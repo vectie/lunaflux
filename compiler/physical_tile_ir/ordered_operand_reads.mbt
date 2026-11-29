@@ -1,8 +1,9 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum OperandReadAction {
   ReadOperand(item~ : Int32, slot~ : Int32)
   ConsumeOperand(item~ : Int32, slot~ : Int32)
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend OperandReadAction with Eq::{equal, not_equal}
@@ -14,10 +15,11 @@ pub extend OperandReadAction with @debug.Debug::{to_repr}
 /// Read-only operands in one published epoch. Read-ahead fills bounded slots;
 /// a slot may be rebound only after its previous value is consumed. Consumers
 /// remain ascending, so this never reassociates any accumulator's reduction.
+#derive(Eq, Debug)
 pub struct OrderedOperandReads {
   priv items : Int32
   priv slots : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend OrderedOperandReads with Eq::{equal, not_equal}

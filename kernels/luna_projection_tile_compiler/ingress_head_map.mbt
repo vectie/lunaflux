@@ -4,11 +4,12 @@
 /// write; tail subgroups have no head and therefore no effects. This is a
 /// logical ownership map, not device launch admission: physical workgroup
 /// limits belong to the selected backend's capability checks.
+#derive(Debug, Eq)
 pub struct AttentionIngressHeadMap {
   priv heads : Int32
   priv lanes_per_head : Int32
   priv heads_per_workgroup : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AttentionIngressNumerics::group_heads(

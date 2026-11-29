@@ -9,14 +9,15 @@ import {
 pub fn build_indexed_parameter_bank_layout(ArrayView[IndexedParameterSliceInput], alignment~ : Int64, maximum_byte_count~ : Int64) -> IndexedParameterBankLayout raise IndexedParameterBankLayoutError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror IndexedParameterBankLayoutError {
   InvalidAlignment
   InvalidExtent
-  DuplicateSourceOrdinal(Int)
+  DuplicateSourceOrdinal(Int32)
   DuplicateSourceName(String)
-  UnexpectedLogicalIndex(expected~ : Int, actual~ : Int)
+  UnexpectedLogicalIndex(expected~ : Int32, actual~ : Int32)
   OffsetOverflow
-} derive(Eq, @debug.Debug)
+}
 pub fn IndexedParameterBankLayoutError::equal(Self, Self) -> Bool
 pub fn IndexedParameterBankLayoutError::not_equal(Self, Self) -> Bool
 pub fn IndexedParameterBankLayoutError::to_repr(Self) -> @debug.Repr
@@ -30,10 +31,11 @@ pub fn IndexedParameterBankLayout::byte_count(Self) -> Int64
 pub fn IndexedParameterBankLayout::digest(Self) -> IndexedParameterBankLayoutDigest
 pub fn IndexedParameterBankLayout::slices(Self) -> ReadOnlyArray[IndexedParameterSlice]
 
-pub struct IndexedParameterBankLayoutDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct IndexedParameterBankLayoutDigest(String)
 pub fn IndexedParameterBankLayoutDigest::as_hex(Self) -> String
 pub fn IndexedParameterBankLayoutDigest::equal(Self, Self) -> Bool
-pub fn IndexedParameterBankLayoutDigest::hash(Self) -> Int
+pub fn IndexedParameterBankLayoutDigest::hash(Self) -> Int32
 pub fn IndexedParameterBankLayoutDigest::hash_combine(Self, Hasher) -> Unit
 pub fn IndexedParameterBankLayoutDigest::not_equal(Self, Self) -> Bool
 pub fn IndexedParameterBankLayoutDigest::to_repr(Self) -> @debug.Repr
@@ -42,15 +44,15 @@ pub struct IndexedParameterSlice {
   // private fields
 }
 pub fn IndexedParameterSlice::byte_count(Self) -> Int64
-pub fn IndexedParameterSlice::logical_index(Self) -> Int
+pub fn IndexedParameterSlice::logical_index(Self) -> Int32
 pub fn IndexedParameterSlice::source_name(Self) -> String
-pub fn IndexedParameterSlice::source_ordinal(Self) -> Int
+pub fn IndexedParameterSlice::source_ordinal(Self) -> Int32
 pub fn IndexedParameterSlice::target_byte_offset(Self) -> Int64
 
 pub struct IndexedParameterSliceInput {
   // private fields
 }
-pub fn IndexedParameterSliceInput::new(logical_index~ : Int, source_ordinal~ : Int, source_name~ : String, byte_count~ : Int64) -> Self raise IndexedParameterBankLayoutError
+pub fn IndexedParameterSliceInput::new(logical_index~ : Int32, source_ordinal~ : Int32, source_name~ : String, byte_count~ : Int64) -> Self raise IndexedParameterBankLayoutError
 
 // Type aliases
 

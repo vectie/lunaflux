@@ -53,7 +53,7 @@ test "Qwen3 plan represents exact wide-head query-key normalization" {
         query_heads=16,
         kv_heads=8,
         head_dimension=128,
-        epsilon=0.000001
+        epsilon=0.000001,
       ) else {
       fail("Qwen3 Q/K normalization shape drift")
     }

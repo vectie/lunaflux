@@ -19,13 +19,13 @@ pub struct DecoderOperators {
 }
 pub fn DecoderOperators::controls(Self) -> @precision_ir.GatedDeltaControlPrecision
 pub fn DecoderOperators::convolution(Self) -> @precision_ir.CausalConvolutionPrecision
-pub fn DecoderOperators::expert_uploads(Self, @minicpm_v47_weights.BoundWeights, layer~ : Int) -> Array[ExpertUpload] raise
+pub fn DecoderOperators::expert_uploads(Self, @minicpm_v47_weights.BoundWeights, layer~ : Int32) -> Array[ExpertUpload] raise
 pub fn DecoderOperators::full_output_gate(Self) -> @precision_ir.PointwiseGatePrecision
 pub fn DecoderOperators::full_projection(Self, FullProjection) -> @grouped_matrix_ir.MatrixTilePlan raise
 pub fn DecoderOperators::geometry(Self) -> @hybrid_moe.Geometry
 pub fn DecoderOperators::key_rotary(Self) -> @precision_ir.MultiAxisRotaryPrecision
 pub fn DecoderOperators::linear_projection(Self, LinearProjection) -> @grouped_matrix_ir.MatrixTilePlan raise
-pub fn DecoderOperators::new(@minicpm_v47.Spec, maximum_rows~ : Int, maximum_sequences? : Int, cache_slots? : Int) -> Self raise
+pub fn DecoderOperators::new(@minicpm_v47.Spec, maximum_rows~ : Int32, maximum_sequences? : Int32, cache_slots? : Int32) -> Self raise
 pub fn DecoderOperators::normalization(Self, NormSite) -> @precision_ir.RmsNormPrecision
 pub fn DecoderOperators::query_rotary(Self) -> @precision_ir.MultiAxisRotaryPrecision
 pub fn DecoderOperators::recurrent(Self) -> @precision_ir.RecurrentDeltaPrecision
@@ -35,10 +35,10 @@ pub fn DecoderOperators::routing(Self) -> @precision_ir.SoftmaxTopKPrecision
 pub fn DecoderOperators::shared_combine(Self) -> @precision_ir.SharedExpertPrecision
 pub fn DecoderOperators::shared_gate_projection(Self) -> @grouped_matrix_ir.MatrixTilePlan
 pub fn DecoderOperators::shared_mlp(Self) -> @precision_ir.DenseSwiGluPrecision
-pub fn DecoderOperators::text_io(Self, maximum_output_rows? : Int, maximum_workspace_bytes~ : Int64) -> @precision_ir.TextIoPrecision raise
+pub fn DecoderOperators::text_io(Self, maximum_output_rows? : Int32, maximum_workspace_bytes~ : Int64) -> @precision_ir.TextIoPrecision raise
 
 pub(all) struct ExpertUpload {
-  shard_index : Int
+  shard_index : Int32
   file_offset : Int64
   bank_offset : Int64
   byte_length : Int64

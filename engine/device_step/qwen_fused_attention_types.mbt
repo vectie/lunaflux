@@ -6,6 +6,7 @@
 /// module once and reuse its function across all shape-identical layer spans.
 /// Prefill and decode remain separate values even for legacy bundles that map
 /// both phases to the same mixed kernel.
+#derive(Eq)
 priv struct ApprovedQwenPrefillVariant {
   mixed_row_coverage : @luna_attention_strategy.AttentionMixedRowCoverage
   query_metadata : Bool
@@ -14,9 +15,10 @@ priv struct ApprovedQwenPrefillVariant {
   symbol : String
   launch : @launch_contract.AotLaunchDimensions
   query_tile_rows : Int32
-} derive(Eq)
+}
 
 ///|
+#derive(Eq)
 priv struct ApprovedQwenPartitionedPrefill {
   query_metadata : Bool
   module_digest : @luna_cuda_fused_parallel_aot.FusedParallelDigest
@@ -28,7 +30,7 @@ priv struct ApprovedQwenPartitionedPrefill {
   query_tile_rows : Int32
   workspace_bytes : Int64
   workspace_alignment : Int64
-} derive(Eq)
+}
 
 ///|
 /// Project semantic tile metadata into both launch plans without inferring it

@@ -245,7 +245,7 @@ fn write_prefill_row(
     write_i32(host.sequence_lengths, row_index, sequence_length)
     write_i32(host.page_offsets, row_index, pages.start())
   }
-  (Int64::from_int(tokens.end()) << 32) | Int64::from_int(pages.end())
+  (tokens.end().to_int64() << 32) | pages.end().to_int64()
 }
 
 ///|
@@ -319,7 +319,7 @@ fn write_decode_row(
     write_i32(host.sequence_lengths, row_index, sequence_length)
     write_i32(host.page_offsets, row_index, pages.start())
   }
-  (Int64::from_int(tokens.end()) << 32) | Int64::from_int(pages.end())
+  (tokens.end().to_int64() << 32) | pages.end().to_int64()
 }
 
 ///|

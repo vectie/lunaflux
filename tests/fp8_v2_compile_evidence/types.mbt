@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq)
 suberror Fp8V2CompileCandidateError {
   InvalidArguments
   CandidateAdmission
   Publication
-} derive(Debug, Eq)
+}
 
 ///|
 priv struct Fp8V2CompileCandidateSet {

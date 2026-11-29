@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum RankGroupProcessRule {
   Limit
   Binding
@@ -10,9 +11,10 @@ pub(all) enum RankGroupProcessRule {
   Completion
   SchedulerCommit
   Cleanup
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RankGroupProcessFailure {
   Spawn(rank~ : Int32)
   StartupTransport(rank~ : Int32)
@@ -26,25 +28,28 @@ pub(all) enum RankGroupProcessFailure {
   GraphTelemetry(rank~ : Int32)
   Streaming(rank~ : Int32)
   RankConfigure(
-    @tensor_parallel_rank_configure.TensorParallelRankConfigureError
+    @tensor_parallel_rank_configure.TensorParallelRankConfigureError,
   )
   Clock
   DeadlineExpired
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RankGroupProcessCleanupFailure {
   RankChildCleanupFailed(rank~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror RankGroupProcessError {
   Invalid(RankGroupProcessRule)
   Backpressured
   Failed(RankGroupProcessFailure)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RankGroupProcessLifecycle {
   Prepared
   Ready
@@ -58,24 +63,26 @@ pub(all) enum RankGroupProcessLifecycle {
   Faulted
   Cleaning
   Closed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum RankGroupProcessProgress {
   ProcessAdvanced
   ProcessPending
   ProcessCompletionReady
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum RankGroupProcessCleanupProgress {
   CleanupAdvanced
   CleanupPending
   CleanupStuck(rank~ : Int32)
   CleanupComplete
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct RankGroupProcessLimits {

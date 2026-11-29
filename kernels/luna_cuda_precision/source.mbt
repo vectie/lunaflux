@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LoweringError {
   InvalidSymbol
   UnsupportedPlacement
   UnsupportedGeometry
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct ConversionSource {

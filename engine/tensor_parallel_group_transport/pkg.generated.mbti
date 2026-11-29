@@ -25,9 +25,10 @@ import {
 pub fn prepare_tensor_parallel_group_transport_approved(@approved_fs.ApprovedRoot, @approved_fs.ApprovedRoot, TensorParallelGroupPlanningInputs, @worker_executable_file.WorkerExecutableAdmission, ArrayView[@worker_protocol.PlanBufferIdentity], previous_plan_sequence_value~ : UInt64) -> TensorParallelGroupTransport raise TensorParallelGroupTransportError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror TensorParallelGroupTransportError {
-  Rejected(rule~ : TensorParallelGroupTransportRule, rank~ : Int)
-} derive(Eq, @debug.Debug)
+  Rejected(rule~ : TensorParallelGroupTransportRule, rank~ : Int32)
+}
 pub fn TensorParallelGroupTransportError::equal(Self, Self) -> Bool
 pub fn TensorParallelGroupTransportError::not_equal(Self, Self) -> Bool
 pub fn TensorParallelGroupTransportError::to_repr(Self) -> @debug.Repr
@@ -35,13 +36,14 @@ pub fn TensorParallelGroupTransportError::to_repr(Self) -> @debug.Repr
 // Types and methods
 pub struct TensorParallelGroupAcceptedCompletion(@rank_group_process.AcceptedRankGroupCompletion)
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TensorParallelGroupCleanupProgress {
   GroupCleanupAdvanced
   GroupCleanupPending
-  GroupCleanupStuck(rank~ : Int)
+  GroupCleanupStuck(rank~ : Int32)
   GroupReplacementReady
   GroupCloseComplete
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelGroupCleanupProgress::equal(Self, Self) -> Bool
 pub fn TensorParallelGroupCleanupProgress::not_equal(Self, Self) -> Bool
 pub fn TensorParallelGroupCleanupProgress::to_repr(Self) -> @debug.Repr
@@ -60,17 +62,19 @@ pub fn TensorParallelGroupPlanningInputs::worker_limits(Self) -> @worker_protoco
 
 pub struct TensorParallelGroupReceivedCompletion(@rank_group_process.ReceivedRankGroupCompletion)
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TensorParallelGroupStart {
   GroupReady
   GroupCleanupRequired
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelGroupStart::equal(Self, Self) -> Bool
 pub fn TensorParallelGroupStart::not_equal(Self, Self) -> Bool
 pub fn TensorParallelGroupStart::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct TensorParallelGroupTemplateDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelGroupTemplateDigest::as_sha256(Self) -> String
 pub fn TensorParallelGroupTemplateDigest::equal(Self, Self) -> Bool
 pub fn TensorParallelGroupTemplateDigest::not_equal(Self, Self) -> Bool
@@ -113,8 +117,9 @@ pub fn TensorParallelGroupTransport::streaming_now_millis(Self) -> UInt64 raise 
 pub fn TensorParallelGroupTransport::take_group_failure(Self) -> @rank_group_protocol.RankGroupFailureReport raise TensorParallelGroupTransportError
 pub fn TensorParallelGroupTransport::taken_group_failure(Self) -> @rank_group_protocol.RankGroupFailureReport raise TensorParallelGroupTransportError
 pub fn TensorParallelGroupTransport::validate_service_identity(Self, model_identity~ : @spec.ModelIdentity, model_generation_value~ : UInt64, bootstrap_source_digest~ : @worker_wire.WorkerBootstrapSourceDigest, worker_limits~ : @worker_protocol.WorkerProtocolLimits, inference_limits~ : @inference.InferenceLimits, previous_plan_sequence_value~ : UInt64) -> Unit raise TensorParallelGroupTransportError
-pub fn TensorParallelGroupTransport::world_size(Self) -> Int
+pub fn TensorParallelGroupTransport::world_size(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TensorParallelGroupTransportLifecycle {
   Prepared
   Ready
@@ -122,11 +127,12 @@ pub(all) enum TensorParallelGroupTransportLifecycle {
   Recovering
   Closing
   Closed
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelGroupTransportLifecycle::equal(Self, Self) -> Bool
 pub fn TensorParallelGroupTransportLifecycle::not_equal(Self, Self) -> Bool
 pub fn TensorParallelGroupTransportLifecycle::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TensorParallelGroupTransportRule {
   Limit
   Lifecycle
@@ -151,7 +157,7 @@ pub(all) enum TensorParallelGroupTransportRule {
   SchedulerPredecessor
   Completion
   Cleanup
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelGroupTransportRule::equal(Self, Self) -> Bool
 pub fn TensorParallelGroupTransportRule::not_equal(Self, Self) -> Bool
 pub fn TensorParallelGroupTransportRule::to_repr(Self) -> @debug.Repr

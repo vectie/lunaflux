@@ -140,11 +140,11 @@ test "official Full and Flash A projections bind exact dense shapes" {
     assert_eq(query_norm.operands()[1].role(), DsaQueryCompressedInput)
     assert_eq(
       query_norm.operands()[1].byte_count(),
-      Int64::from_int(32 * query_rank * 2),
+      (32 * query_rank * 2).to_int64(),
     )
     assert_eq(
       query_norm.operands()[2].byte_count(),
-      Int64::from_int(query_rank * 2),
+      (query_rank * 2).to_int64(),
     )
     assert_eq(query_norm.operands()[3].role(), DsaQueryNormalizedOutput)
     assert_true(

@@ -1,10 +1,12 @@
+pkgtype(kind: "foreign_library")
+
 import {
   "moonbitlang/core/debug",
 }
 
 options(
+  link: { "native": { "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror" } },
   "native-stub": [ "monotonic_clock.c" ],
-  "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror",
   targets: {
     "api.mbt": [ "native" ],
     "ffi.mbt": [ "native" ],

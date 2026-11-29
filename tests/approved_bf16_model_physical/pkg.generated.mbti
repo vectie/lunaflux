@@ -8,7 +8,8 @@ import {
 // Values
 
 // Errors
-type ApprovedBf16PhysicalError derive(@debug.Debug)
+#derive(@debug.Debug)
+type ApprovedBf16PhysicalError
 
 // Types and methods
 type ApprovedBf16Inputs

@@ -13,11 +13,8 @@ fn readonly_physical_valid_sha256(value : String) -> Bool {
 }
 
 ///|
-pub struct PagedAttentionReadOnlyPhysicalEvidenceDigest(String) derive (
-  Debug,
-  Eq,
-  Hash,
-)
+#derive(Debug, Eq, Hash)
+pub struct PagedAttentionReadOnlyPhysicalEvidenceDigest(String)
 
 ///|
 pub fn PagedAttentionReadOnlyPhysicalEvidenceDigest::from_sha256(

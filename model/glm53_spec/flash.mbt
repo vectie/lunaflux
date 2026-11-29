@@ -4,9 +4,10 @@
 /// This is not a smaller instance of the full model. It has a vision tower,
 /// manifold-constrained hyper-connections, and a fixed hybrid KDA/DSA layer
 /// schedule. Keeping a distinct owner prevents accidental dense-plan reuse.
+#derive(Debug, Eq)
 pub struct Glm53FlashSpec {
   priv profile : Glm53ProfileId
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Glm53FlashSpec::official() -> Glm53FlashSpec {

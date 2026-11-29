@@ -1,11 +1,12 @@
 ///|
 /// A pure bijection from a rectangular operand to compact square microtiles.
 /// It changes storage order only: each inner reduction keeps its logical order.
+#derive(Eq, Debug)
 pub struct AttentionOperandTileLayout {
   rows : Int32
   columns : Int32
   side : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn attention_operand_tile_layout(

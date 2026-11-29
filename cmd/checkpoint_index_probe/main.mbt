@@ -119,7 +119,7 @@ async fn main {
           row=1,
           first_column=0,
           second_column=2,
-          value=3L
+          value=3L,
         ) if malformed => ()
         error => raise error
       } noraise {

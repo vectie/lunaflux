@@ -38,7 +38,7 @@ fn add_attention_requirements(
       compression_ratio~,
       index_head_count~,
       index_head_dimension~,
-      index_top_k~
+      index_top_k~,
     ) => {
       add_unique_requirement(
         entries,

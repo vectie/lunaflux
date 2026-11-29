@@ -5,7 +5,7 @@ async fn run_i8_physical_probe() -> Unit {
     args.length() == 4,
     "usage: i8_weight_scale_cuda_probe CUBIN sm_89|sm_90|sm_120 CYCLES",
   )
-  let cycles = @string.parse_int(args[3], base=10) catch {
+  let cycles = @string.parse_int(args[3], radix=10) catch {
     _ => raise I8PhysicalProbeFailure("CYCLES must be an integer")
   }
   require_probe(cycles > 0 && cycles <= 128, "CYCLES must be in 1..128")

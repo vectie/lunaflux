@@ -1,18 +1,20 @@
 ///|
 /// Whether the caller requests token events or one buffered completion.
+#derive(Debug, Eq)
 pub(all) enum StreamPreference {
   Streaming
   TokenIdsStreaming
   Buffered
-} derive(Debug, Eq)
+}
 
 ///|
 /// Cache lookup/insertion authority. Cache sharing remains explicitly scoped.
+#derive(Debug, Eq)
 pub(all) enum CachePermission {
   Disabled
   ReadOnly
   ReadWrite
-} derive(Debug, Eq)
+}
 
 ///|
 /// Scoped cache policy carried by one request.
@@ -41,9 +43,10 @@ pub fn CachePolicy::permission(self : CachePolicy) -> CachePermission {
 
 ///|
 /// Relative monotonic request budget, never a wall-clock timestamp.
+#derive(Debug, Eq)
 pub struct DeadlineBudget {
   priv milliseconds : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DeadlineBudget::from_milliseconds(
@@ -75,9 +78,10 @@ fn DeadlineBudget::validate(
 /// Absolute monotonic deadline fixed at the first trusted request-receipt
 /// boundary. Parsing, tokenization, and mailbox delay consume this budget;
 /// downstream admission must never rebase it from a later clock sample.
+#derive(Debug, Eq)
 pub struct AdmissionDeadline {
   priv at_millis : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Captures one relative request budget against its original monotonic receipt

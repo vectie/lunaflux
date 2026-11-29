@@ -1,6 +1,7 @@
 ///|
 /// Backend-neutral arithmetic families used by tiled attention. Device
 /// instruction names belong to the backend lowering package.
+#derive(Debug, Eq)
 pub(all) enum AttentionTileCompute {
   AttentionScalarDot
   AttentionSubgroupDot
@@ -23,7 +24,7 @@ pub(all) enum AttentionTileCompute {
   /// Owner count and multiply/add contraction both participate in identity.
   AttentionGroupedQueryOwnedBlockwiseDot(
     score_owners~ : Int32,
-    contraction~ : Bool
+    contraction~ : Bool,
   )
   /// Matrix rows represent query heads, not additional sequence tokens.
   AttentionGroupedQueryMatrixQkPv
@@ -31,7 +32,7 @@ pub(all) enum AttentionTileCompute {
   AttentionMatrixQkPv
   /// Explicit opt-in approximate base-two exponential; strict law retained.
   AttentionMatrixQkPvApproxExp
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionTileCompute with @moonbitlang/core/debug.Debug::{to_repr}
@@ -41,11 +42,12 @@ pub extend AttentionTileCompute with Eq::{not_equal, equal}
 
 ///|
 /// Backend-neutral memory pipelines for one query/key-value tile pair.
+#derive(Debug, Eq)
 pub(all) enum AttentionTileMemory {
   AttentionDirectGlobal
   AttentionStagedShared
   AttentionAsyncStagedShared
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionTileMemory with @moonbitlang/core/debug.Debug::{to_repr}
@@ -54,12 +56,13 @@ pub extend AttentionTileMemory with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend AttentionTileMemory with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttentionNumericType {
   AttentionBFloat16
   AttentionFloat16
   AttentionFloat32
   AttentionFloat8
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionNumericType with @moonbitlang/core/debug.Debug::{to_repr}
@@ -68,10 +71,11 @@ pub extend AttentionNumericType with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend AttentionNumericType with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttentionCandidateSource {
   AttentionOfflineAutotune
   AttentionStaticCostModel
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionCandidateSource with @moonbitlang/core/debug.Debug::{
@@ -82,11 +86,12 @@ pub extend AttentionCandidateSource with @moonbitlang/core/debug.Debug::{
 pub extend AttentionCandidateSource with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub struct AttentionMatrixShape {
   priv rows : Int32
   priv columns : Int32
   priv reduction : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionMatrixShape with @moonbitlang/core/debug.Debug::{to_repr}
@@ -97,6 +102,7 @@ pub extend AttentionMatrixShape with Eq::{not_equal, equal}
 ///|
 /// Portable device limits consumed by the attention compiler. CUDA warp,
 /// PTX, MFMA, XMX, and similar vendor concepts are intentionally absent.
+#derive(Debug, Eq)
 pub struct AttentionCompilerCapabilities {
   priv subgroup_width : Int32
   priv max_threads_per_block : Int32
@@ -107,7 +113,7 @@ pub struct AttentionCompilerCapabilities {
   /// of independent workgroups, not a vendor compute-unit or warp concept.
   priv parallel_workgroup_target : Int32
   priv matrix_shape : AttentionMatrixShape?
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionCompilerCapabilities with @moonbitlang/core/debug.Debug::{
@@ -119,6 +125,7 @@ pub extend AttentionCompilerCapabilities with Eq::{not_equal, equal}
 
 ///|
 /// The bounded compilation problem for one serving bucket.
+#derive(Debug, Eq)
 pub struct AttentionCompileProblem {
   priv shape : AttentionShape
   priv phase : AttentionExecutionPhase
@@ -134,7 +141,7 @@ pub struct AttentionCompileProblem {
   priv allow_approximate_exponential : Bool
   priv key_value_read_view : AttentionKeyValueReadView
   priv required_fragment_ownership : AttentionFragmentOwnership?
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionCompileProblem with @moonbitlang/core/debug.Debug::{to_repr}
@@ -144,11 +151,12 @@ pub extend AttentionCompileProblem with Eq::{not_equal, equal}
 
 ///|
 /// Tile geometry selected before device lowering.
+#derive(Debug, Eq)
 pub struct AttentionTileShape {
   priv query_rows : Int32
   priv key_value_rows : Int32
   priv head_columns : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionTileShape with @moonbitlang/core/debug.Debug::{to_repr}
@@ -160,6 +168,7 @@ pub extend AttentionTileShape with Eq::{not_equal, equal}
 /// One deterministic compiler candidate. `stable_id` is part of offline
 /// autotune identity and therefore must never be reused for different
 /// semantics.
+#derive(Debug, Eq)
 pub struct AttentionTileCandidate {
   priv stable_id : Int32
   priv compute : AttentionTileCompute
@@ -177,7 +186,7 @@ pub struct AttentionTileCandidate {
   /// Zero preserves the original provider ownership. Positive values bind
   /// consumer-contiguous read ownership and an ordered read-ahead frontier.
   priv right_operand_read_slots : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionTileCandidate with @moonbitlang/core/debug.Debug::{to_repr}
@@ -186,9 +195,10 @@ pub extend AttentionTileCandidate with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend AttentionTileCandidate with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub struct AttentionBackendId {
   priv stable_name : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionBackendId with @moonbitlang/core/debug.Debug::{to_repr}
@@ -197,9 +207,10 @@ pub extend AttentionBackendId with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend AttentionBackendId with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub struct AttentionTargetId {
   priv stable_name : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionTargetId with @moonbitlang/core/debug.Debug::{to_repr}
@@ -208,12 +219,13 @@ pub extend AttentionTargetId with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend AttentionTargetId with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub struct AttentionAutotuneKey {
   priv backend : AttentionBackendId
   priv target : AttentionTargetId
   priv problem : AttentionCompileProblem
   priv candidate : AttentionTileCandidate
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionAutotuneKey with @moonbitlang/core/debug.Debug::{to_repr}
@@ -224,11 +236,12 @@ pub extend AttentionAutotuneKey with Eq::{not_equal, equal}
 ///|
 /// One offline measurement. Benchmarking and candidate scans never occur in
 /// token-step execution.
+#derive(Debug, Eq)
 pub struct AttentionAutotuneRecord {
   priv key : AttentionAutotuneKey
   priv median_latency_ns : Int64
   priv sample_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionAutotuneRecord with @moonbitlang/core/debug.Debug::{to_repr}
@@ -237,12 +250,13 @@ pub extend AttentionAutotuneRecord with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend AttentionAutotuneRecord with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub struct CompiledAttentionTilePlan {
   priv problem : AttentionCompileProblem
   priv candidate : AttentionTileCandidate
   priv source : AttentionCandidateSource
   priv static_cost : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend CompiledAttentionTilePlan with @moonbitlang/core/debug.Debug::{

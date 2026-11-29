@@ -1,10 +1,11 @@
 ///|
+#derive(Eq)
 priv enum ConditioningPhase {
   Empty
   Prepared
   Complete
   Failed
-} derive(Eq)
+}
 
 ///|
 /// Request-static text conditioning owner. The encoder rows are borrowed;

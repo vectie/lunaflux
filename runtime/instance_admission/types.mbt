@@ -1,5 +1,6 @@
 ///|
 /// Stable pure-join admission stages without paths, digests, or payloads.
+#derive(Debug, Eq)
 pub enum RuntimeInstanceAdmissionStage {
   RuntimeDigest
   TokenizerBinding
@@ -19,13 +20,14 @@ pub enum RuntimeInstanceAdmissionStage {
   CapabilityRecipe
   SchedulerBlueprint
   WorkerBinding
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe pure instance-policy/runtime coherence failure.
+#derive(Debug, Eq)
 pub suberror RuntimeInstanceAdmissionError {
   Rejected(RuntimeInstanceAdmissionStage)
-} derive(Debug, Eq)
+}
 
 ///| Immutable root-free activation foundation for one admitted instance.
 

@@ -8,6 +8,7 @@ pub(all) suberror StreamingError {
 ///|
 /// Startup-only, immutable capacity and measured-policy contract. Host memory
 /// must be a separate physical tier. Costs describe one complete logical page.
+#derive(Eq, Debug)
 pub struct Capability {
   slots : Int32
   host_bytes : Int64
@@ -19,7 +20,7 @@ pub struct Capability {
   transfer_timeout_millis : Int32
   workspace_budget : Int64
   shapes : ReadOnlyArray[Shape]
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend Capability with Eq::{equal, not_equal}
@@ -137,11 +138,12 @@ pub fn Capability::shape_at(self : Capability, index : Int32) -> Shape {
 }
 
 ///|
+#derive(Eq, Debug)
 #valtype
 pub struct Shape {
   tokens : Int32
   workspace_bytes : Int64
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend Shape with Eq::{equal, not_equal}

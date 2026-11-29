@@ -20,9 +20,10 @@ pub fn admit_paged_v4_fp8_e4m3_w8a8(@plan.ModelPlan, @device.DeviceNumericCapabi
 pub fn admit_stateless_fp8_e4m3_w8a8(@plan.ModelPlan, @device.DeviceNumericCapability, @catalog.ResolvedKernelCatalog, @launch_contract.LaunchContractSet, @artifact.KernelArtifactBundle, ArrayView[Fp8KernelManifestClaim], Fp8KernelManifestLimits) -> AdmittedFp8KernelArtifacts raise Fp8KernelManifestError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror Fp8KernelManifestError {
   InvalidFp8KernelManifest(Fp8KernelManifestRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8KernelManifestError::equal(Self, Self) -> Bool
 pub fn Fp8KernelManifestError::not_equal(Self, Self) -> Bool
 pub fn Fp8KernelManifestError::to_repr(Self) -> @debug.Repr
@@ -34,9 +35,10 @@ pub struct AdmittedFp8KernelArtifacts {
 pub fn AdmittedFp8KernelArtifacts::artifacts(Self) -> @artifact.KernelArtifactBundle
 pub fn AdmittedFp8KernelArtifacts::manifest(Self) -> Fp8KernelCapabilityManifest
 
+#derive(Eq, @debug.Debug)
 pub struct Fp8KernelCapabilityManifest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8KernelCapabilityManifest::canonical_bytes(Self) -> Bytes
 pub fn Fp8KernelCapabilityManifest::catalog_version(Self) -> @catalog.CatalogVersion
 pub fn Fp8KernelCapabilityManifest::device_numeric_digest(Self) -> @device.DeviceNumericCapabilityDigest
@@ -51,32 +53,36 @@ pub fn Fp8KernelCapabilityManifest::target(Self) -> @catalog.DeviceTarget
 pub fn Fp8KernelCapabilityManifest::to_repr(Self) -> @debug.Repr
 pub fn Fp8KernelCapabilityManifest::version(Self) -> Fp8KernelCapabilityManifestVersion
 
-pub struct Fp8KernelCapabilityManifestDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct Fp8KernelCapabilityManifestDigest(String)
 pub fn Fp8KernelCapabilityManifestDigest::as_hex(Self) -> String
 pub fn Fp8KernelCapabilityManifestDigest::equal(Self, Self) -> Bool
-pub fn Fp8KernelCapabilityManifestDigest::hash(Self) -> Int
+pub fn Fp8KernelCapabilityManifestDigest::hash(Self) -> Int32
 pub fn Fp8KernelCapabilityManifestDigest::hash_combine(Self, Hasher) -> Unit
 pub fn Fp8KernelCapabilityManifestDigest::not_equal(Self, Self) -> Bool
 pub fn Fp8KernelCapabilityManifestDigest::to_repr(Self) -> @debug.Repr
 
-pub struct Fp8KernelCapabilityManifestVersion(Int) derive(Eq, @debug.Debug)
-pub fn Fp8KernelCapabilityManifestVersion::as_int(Self) -> Int
+#derive(Eq, @debug.Debug)
+pub struct Fp8KernelCapabilityManifestVersion(Int32)
+pub fn Fp8KernelCapabilityManifestVersion::as_int(Self) -> Int32
 pub fn Fp8KernelCapabilityManifestVersion::equal(Self, Self) -> Bool
 pub fn Fp8KernelCapabilityManifestVersion::not_equal(Self, Self) -> Bool
 pub fn Fp8KernelCapabilityManifestVersion::to_repr(Self) -> @debug.Repr
 pub fn Fp8KernelCapabilityManifestVersion::v1() -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Fp8KernelExecutionScope {
   StatelessFullContextV1
   PagedFullGraphV1
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8KernelExecutionScope::equal(Self, Self) -> Bool
 pub fn Fp8KernelExecutionScope::not_equal(Self, Self) -> Bool
 pub fn Fp8KernelExecutionScope::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Fp8KernelManifestClaim {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8KernelManifestClaim::entry_point(Self) -> @catalog.AotKernelEntryPoint
 pub fn Fp8KernelManifestClaim::equal(Self, Self) -> Bool
 pub fn Fp8KernelManifestClaim::execution_digest(Self) -> @numeric_contract.OperationExecutionDigest
@@ -86,10 +92,11 @@ pub fn Fp8KernelManifestClaim::operation(Self) -> @plan.OperationId
 pub fn Fp8KernelManifestClaim::profile(Self) -> @launch_contract.KernelProfileId
 pub fn Fp8KernelManifestClaim::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Fp8KernelManifestEntry {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn Fp8KernelManifestEntry::artifact_module_index(Self) -> Int
+}
+pub fn Fp8KernelManifestEntry::artifact_module_index(Self) -> Int32
 pub fn Fp8KernelManifestEntry::entry_point(Self) -> @catalog.AotKernelEntryPoint
 pub fn Fp8KernelManifestEntry::equal(Self, Self) -> Bool
 pub fn Fp8KernelManifestEntry::execution_digest(Self) -> @numeric_contract.OperationExecutionDigest
@@ -100,14 +107,16 @@ pub fn Fp8KernelManifestEntry::profile(Self) -> @launch_contract.KernelProfileId
 pub fn Fp8KernelManifestEntry::to_repr(Self) -> @debug.Repr
 pub fn Fp8KernelManifestEntry::weights(Self) -> ReadOnlyArray[Fp8KernelWeightBinding]
 
+#derive(Eq, @debug.Debug)
 pub struct Fp8KernelManifestLimits {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8KernelManifestLimits::equal(Self, Self) -> Bool
-pub fn Fp8KernelManifestLimits::new(max_entries~ : Int, max_canonical_bytes~ : Int) -> Self raise Fp8KernelManifestError
+pub fn Fp8KernelManifestLimits::new(max_entries~ : Int32, max_canonical_bytes~ : Int32) -> Self raise Fp8KernelManifestError
 pub fn Fp8KernelManifestLimits::not_equal(Self, Self) -> Bool
 pub fn Fp8KernelManifestLimits::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Fp8KernelManifestRule {
   Limit
   ExecutionScope
@@ -125,14 +134,15 @@ pub(all) enum Fp8KernelManifestRule {
   ClaimEntryPoint
   ArtifactBundle
   CanonicalBytes
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8KernelManifestRule::equal(Self, Self) -> Bool
 pub fn Fp8KernelManifestRule::not_equal(Self, Self) -> Bool
 pub fn Fp8KernelManifestRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Fp8KernelWeightBinding {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8KernelWeightBinding::equal(Self, Self) -> Bool
 pub fn Fp8KernelWeightBinding::not_equal(Self, Self) -> Bool
 pub fn Fp8KernelWeightBinding::scale(Self) -> @plan.ScaleTensorRef

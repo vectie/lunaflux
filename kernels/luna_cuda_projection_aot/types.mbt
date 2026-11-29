@@ -1,24 +1,27 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProjectionAotFamily {
   QkvProjection
   DenseProjection
   GatedMlp
   LanguageModelHead
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProjectionNumericalContract {
   OrderedF32AccumulationBf16RoundV1
   OrderedF32SiluGatedBf16RoundV1
   TensorCoreF32AccumulationBf16RoundV1
   TensorCoreF32SiluGatedBf16RoundV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct ProjectionAotLimits {
   priv max_source_bytes : Int32
   priv max_recipe_bytes : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ProjectionAotLimits::new(
@@ -32,6 +35,7 @@ pub fn ProjectionAotLimits::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct ProjectionCudaLowering {
   priv family : ProjectionAotFamily
   priv operation_id : @plan.OperationId
@@ -55,7 +59,7 @@ pub struct ProjectionCudaLowering {
   priv source_digest : ProjectionCudaSourceDigest
   priv recipe : Bytes
   priv recipe_digest : ProjectionCudaRecipeDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ProjectionCudaLowering::row_variants(
@@ -74,12 +78,13 @@ pub fn ProjectionCudaLowering::family(
 ///|
 /// Exact post-compile join between a deterministic source candidate and the
 /// admitted full-graph contract that owns its content-addressed module.
+#derive(Debug, Eq)
 pub struct ProjectionManifestCudaLowering {
   priv candidate : ProjectionCudaLowering
   priv entry_point : @catalog.AotKernelEntryPoint
   priv binding_record : Bytes
   priv binding_digest : ProjectionCudaManifestBindingDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ProjectionCudaLowering::operation_id(

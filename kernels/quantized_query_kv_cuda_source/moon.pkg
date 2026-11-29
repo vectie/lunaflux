@@ -1,3 +1,5 @@
+pkgtype(kind: "foreign_library")
+
 import {
   "vectie/lunaflux/compiler/precision_ir" @precision,
   "vectie/lunaflux/kernels/block_fp8_ue8m0_projection_cuda_source" @projection,

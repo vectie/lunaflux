@@ -5,20 +5,22 @@
 /// `Unsupported` means it carried an authorization that explicitly does not
 /// admit capture. Neither state is represented by a fabricated zero-byte
 /// bound.
+#derive(Debug, Eq)
 pub(all) enum PagedGraphMemoryAvailability {
   GraphMemoryAbsent
   GraphMemoryUnsupported
   GraphMemoryBounded
-} derive(Debug, Eq)
+}
 
 ///|
 /// Opaque graph-memory evidence derived only from authenticated kernel
 /// metadata during blueprint admission.
+#derive(Debug, Eq)
 pub struct PagedGraphMemoryEvidence {
   priv availability : PagedGraphMemoryAvailability
   priv declared_upper_bound_bytes : Int64?
   priv alignment_bytes : Int64?
-} derive(Debug, Eq)
+}
 
 ///|
 /// Returns authenticated graph-memory evidence for startup admission and

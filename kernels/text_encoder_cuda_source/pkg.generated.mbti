@@ -6,20 +6,21 @@ import {
 }
 
 // Values
-pub fn attention_source(rows~ : Int, query_heads~ : Int, kv_heads~ : Int, dimension~ : Int, epsilon~ : Double, prefix~ : String, square_reduction_law? : @precision_ir.SquareReductionLaw, probability_law? : @precision_ir.AttentionProbabilityLaw) -> Bytes raise TextEncoderSourceError
+pub fn attention_source(rows~ : Int32, query_heads~ : Int32, kv_heads~ : Int32, dimension~ : Int32, epsilon~ : Double, prefix~ : String, square_reduction_law? : @precision_ir.SquareReductionLaw, probability_law? : @precision_ir.AttentionProbabilityLaw) -> Bytes raise TextEncoderSourceError
 
-pub fn norm_source(rows~ : Int, width~ : Int, epsilon~ : Double, symbol~ : String, square_reduction_law? : @precision_ir.SquareReductionLaw) -> Bytes raise TextEncoderSourceError
+pub fn norm_source(rows~ : Int32, width~ : Int32, epsilon~ : Double, symbol~ : String, square_reduction_law? : @precision_ir.SquareReductionLaw) -> Bytes raise TextEncoderSourceError
 
-pub fn visual_scatter_source(rows~ : Int, width~ : Int, prefix~ : String) -> Bytes raise TextEncoderSourceError
+pub fn visual_scatter_source(rows~ : Int32, width~ : Int32, prefix~ : String) -> Bytes raise TextEncoderSourceError
 
 // Errors
+#derive(Eq)
 pub(all) suberror TextEncoderSourceError {
   InvalidShape
   InvalidSymbol
   InvalidEpsilon
   InvalidProbabilityLaw
   UnsupportedSquareReductionLaw
-} derive(Eq)
+}
 pub fn TextEncoderSourceError::equal(Self, Self) -> Bool
 pub fn TextEncoderSourceError::not_equal(Self, Self) -> Bool
 

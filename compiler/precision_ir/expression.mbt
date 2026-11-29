@@ -3,26 +3,29 @@
 /// numbers with an implicit final cast. Rounding is nearest-even, with gradual
 /// underflow. Device transcendental functions remain named primitives: their
 /// implementation is NOT assumed correctly rounded or interchangeable.
+#derive(Eq)
 pub(all) enum NumericScalar {
   Float32
   BFloat16
-} derive(Eq)
+}
 
 ///|
 pub extend NumericScalar with Eq::{equal, not_equal}
 
 ///|
 /// Preconditions of a program, not ranges inferred from a calibration sample.
+#derive(Eq)
 pub(all) enum NumericDomain {
   AnyFloat
   FiniteFloat
   BoundedFinite(Double)
-} derive(Eq)
+}
 
 ///|
 pub extend NumericDomain with Eq::{equal, not_equal}
 
 ///|
+#derive(Eq)
 pub(all) enum NumericBinary {
   AddRN
   SubtractRN
@@ -33,12 +36,13 @@ pub(all) enum NumericBinary {
   DivideEstimate
   MaximumNumber
   MinimumNumber
-} derive(Eq)
+}
 
 ///|
 pub extend NumericBinary with Eq::{equal, not_equal}
 
 ///|
+#derive(Eq)
 pub(all) enum NumericUnary {
   NaturalExp
   NaturalLogOnePlus
@@ -47,7 +51,7 @@ pub(all) enum NumericUnary {
   Sine
   Cosine
   Negate
-} derive(Eq)
+}
 
 ///|
 pub extend NumericUnary with Eq::{equal, not_equal}
@@ -55,10 +59,11 @@ pub extend NumericUnary with Eq::{equal, not_equal}
 ///|
 /// Ordered F32 comparisons; NaN makes both false. Select evaluates only its
 /// selected arm, not both arms followed by an arithmetic blend.
+#derive(Eq)
 pub(all) enum NumericComparison {
   GreaterThan
   GreaterOrEqual
-} derive(Eq)
+}
 
 ///|
 pub extend NumericComparison with Eq::{equal, not_equal}
@@ -66,6 +71,7 @@ pub extend NumericComparison with Eq::{equal, not_equal}
 ///|
 /// Pure expressions; memory reads are bound by the containing effect plan.
 /// Constants retain their literal F32 bits, including signed zero and NaNs.
+#derive(Eq)
 pub(all) enum NumericExpr {
   Input(Int32)
   Float32Bits(UInt32)
@@ -74,7 +80,7 @@ pub(all) enum NumericExpr {
   FusedMultiplyAdd(NumericExpr, NumericExpr, NumericExpr)
   Convert(NumericScalar, NumericExpr)
   Select(NumericComparison, NumericExpr, NumericExpr, NumericExpr, NumericExpr)
-} derive(Eq)
+}
 
 ///|
 pub extend NumericExpr with Eq::{equal, not_equal}

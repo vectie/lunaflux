@@ -1,36 +1,40 @@
 ///|
 /// Caller-owned correctness limits for one offline reference execution.
+#derive(Debug, Eq)
 pub struct ExecutionLimits {
   kernels : @refkernels.ReferenceLimits
   sampling : @sampling.SamplingLimits
   max_operations : Int32
   max_tensors : Int32
   max_input_tokens : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable logits and deterministic greedy selection produced by one plan.
+#derive(Debug, Eq)
 pub struct ExecutionResult {
   identity : @spec.ModelIdentity
   logits : @refkernels.Activation
   selection : @sampling.Selection
   operation_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Identity-bound, once-decoded tensors for repeated reference execution.
+#derive(Debug, Eq)
 pub struct PreparedModel {
   identity : @spec.ModelIdentity
   tensors : ReadOnlyArray[@refkernels.Tensor]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable greedy tokens produced by bounded full-prefill recomputation.
+#derive(Debug, Eq)
 pub struct GenerationResult {
   identity : @spec.ModelIdentity
   input_tokens : Int32
   generated_tokens : ReadOnlyArray[Int32]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Constructs an explicit reference-execution envelope.

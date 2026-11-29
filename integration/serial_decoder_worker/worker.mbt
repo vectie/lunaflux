@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderInputPort {
   Counts
   TokenIds
@@ -9,7 +10,7 @@ pub(all) enum DecoderInputPort {
   OutputCount
   SelectedRows
   Positions
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend DecoderInputPort with @debug.Debug::{to_repr}

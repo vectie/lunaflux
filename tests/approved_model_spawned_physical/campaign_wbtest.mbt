@@ -144,7 +144,7 @@ fn expect_serving_contract_rejection(
     )
   catch {
     @runtime_instance.RuntimeSpawnedServingValidationFailed(
-      SpawnedServingContract
+      SpawnedServingContract,
     ) => ()
     _ => abort("serving contract failed at the wrong boundary")
   } noraise {

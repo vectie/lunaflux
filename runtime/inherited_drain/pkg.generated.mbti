@@ -9,9 +9,10 @@ import {
 pub fn prepare_inherited_drain_v1() -> InheritedDrainPreparation raise InheritedDrainError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror InheritedDrainError {
   InheritedDrainFailed(InheritedDrainRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn InheritedDrainError::equal(Self, Self) -> Bool
 pub fn InheritedDrainError::not_equal(Self, Self) -> Bool
 pub fn InheritedDrainError::to_repr(Self) -> @debug.Repr
@@ -34,32 +35,35 @@ pub struct InheritedDrainPreparation {
 pub fn InheritedDrainPreparation::activate(Self) -> InheritedDrainChannel raise InheritedDrainError
 pub fn InheritedDrainPreparation::close(Self) -> Unit raise InheritedDrainError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum InheritedDrainProgress {
   InheritedDrainPending
   InheritedDrainRequested
   InheritedDrainResponseConfirmed
   InheritedDrainChannelLost
   InheritedDrainClosed
-} derive(Eq, @debug.Debug)
+}
 pub fn InheritedDrainProgress::equal(Self, Self) -> Bool
 pub fn InheritedDrainProgress::not_equal(Self, Self) -> Bool
 pub fn InheritedDrainProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum InheritedDrainResponse {
   InheritedDrainAccepted
   InheritedDrainAlreadyDraining
   InheritedDrainAlreadyClosed
-} derive(Eq, @debug.Debug)
+}
 pub fn InheritedDrainResponse::equal(Self, Self) -> Bool
 pub fn InheritedDrainResponse::not_equal(Self, Self) -> Bool
 pub fn InheritedDrainResponse::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum InheritedDrainRule {
   DescriptorUnavailable
   InvalidDescriptor
   InvalidState
   ChannelLost
-} derive(Eq, @debug.Debug)
+}
 pub fn InheritedDrainRule::equal(Self, Self) -> Bool
 pub fn InheritedDrainRule::not_equal(Self, Self) -> Bool
 pub fn InheritedDrainRule::to_repr(Self) -> @debug.Repr

@@ -6,33 +6,35 @@ import {
 }
 
 // Values
-pub fn aged_prefill_token_budget(token_budget~ : Int, row_limit~ : Int, runnable_decodes~ : Int) -> Int
+pub fn aged_prefill_token_budget(token_budget~ : Int32, row_limit~ : Int32, runnable_decodes~ : Int32) -> Int32
 
-pub fn prefill_query_count(computed~ : Int, target~ : Int, token_budget~ : Int, chunk_limit~ : Int, kv_token_capacity~ : Int) -> Int
+pub fn prefill_query_count(computed~ : Int32, target~ : Int32, token_budget~ : Int32, chunk_limit~ : Int32, kv_token_capacity~ : Int32) -> Int32
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub suberror WorkPlanError {
   InvalidRange
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkPlanError::equal(Self, Self) -> Bool
 pub fn WorkPlanError::not_equal(Self, Self) -> Bool
 pub fn WorkPlanError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct RowWork {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn RowWork::cached_context_end(Self) -> Int
-pub fn RowWork::context_end(Self) -> Int
+}
+pub fn RowWork::cached_context_end(Self) -> Int32
+pub fn RowWork::context_end(Self) -> Int32
 pub fn RowWork::equal(Self, Self) -> Bool
-pub fn RowWork::kv_write_end(Self) -> Int
-pub fn RowWork::kv_write_start(Self) -> Int
-pub fn RowWork::new(packed_start~ : Int, computed~ : Int, query_count~ : Int, kv_token_capacity~ : Int, output_demand~ : Bool) -> Self raise WorkPlanError
+pub fn RowWork::kv_write_end(Self) -> Int32
+pub fn RowWork::kv_write_start(Self) -> Int32
+pub fn RowWork::new(packed_start~ : Int32, computed~ : Int32, query_count~ : Int32, kv_token_capacity~ : Int32, output_demand~ : Bool) -> Self raise WorkPlanError
 pub fn RowWork::not_equal(Self, Self) -> Bool
-pub fn RowWork::output_token_row(Self) -> Int
-pub fn RowWork::query_count(Self) -> Int
-pub fn RowWork::query_end(Self) -> Int
-pub fn RowWork::query_start(Self) -> Int
+pub fn RowWork::output_token_row(Self) -> Int32
+pub fn RowWork::query_count(Self) -> Int32
+pub fn RowWork::query_end(Self) -> Int32
+pub fn RowWork::query_start(Self) -> Int32
 pub fn RowWork::to_repr(Self) -> @debug.Repr
 
 // Type aliases

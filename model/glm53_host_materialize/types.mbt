@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum Glm53HostLimit {
   HeaderBytes
   TensorCount
@@ -7,17 +8,19 @@ pub(all) enum Glm53HostLimit {
   SourceCount
   FileBytes
   ArenaBytes
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Glm53HostDigestKind {
   ExecutionIdentity
   ManifestLayout
   NumericSchema
   NumericBinding
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror Glm53HostMaterializeError {
   InvalidLimit(Glm53HostLimit)
   UnsupportedPhysicalEncoding
@@ -36,7 +39,7 @@ pub(all) suberror Glm53HostMaterializeError {
   Closed
   TensorOrdinalOutOfRange
   TensorByteOutOfRange
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct Glm53HostShardSource {
@@ -73,9 +76,10 @@ pub fn Glm53HostExpectedDigests::new(
 ///|
 /// Manifest association label retained during loading, not a checksum of the
 /// shard set or host segmentation. Execution identity and regions are explicit.
+#derive(Debug, Eq, Hash)
 pub struct Glm53HostSourceDigest {
   priv hex : String
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub struct Glm53HostMaterializationLimits {

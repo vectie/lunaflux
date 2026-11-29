@@ -1,11 +1,12 @@
 ///|
 /// Bounded, payload-safe failures from lexical JSON structure validation.
+#derive(Debug, Eq)
 pub(all) suberror JsonGuardError {
   InvalidDepthLimit
   DepthLimitExceeded(limit~ : Int32)
   DuplicateObjectKey(depth~ : Int32, index~ : Int32)
   MalformedStructure
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend JsonGuardError with @moonbitlang/core/debug.Debug::{to_repr}

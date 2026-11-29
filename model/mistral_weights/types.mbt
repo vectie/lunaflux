@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub enum MistralWeightRule {
   ModelContent
   ModelPlan
@@ -7,30 +8,33 @@ pub enum MistralWeightRule {
   TensorDType
   TensorRank
   TensorDimension
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror MistralWeightsError {
   Mismatch(MistralWeightRule)
   MissingTensor(reference~ : Int32)
   InvalidTensor(reference~ : Int32, MistralWeightRule)
   InvalidModelPlan(@plan.PlanValidationError)
   InvalidNumericWeightFile(@numeric_weight_file.NumericWeightFileError)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct MistralWeightBinding {
   priv reference : @plan.TensorRef
   priv tensor : @safetensors.TensorMetadata
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct MistralWeightManifest {
   priv identity : @spec.ModelIdentity
   priv bindings : ReadOnlyArray[MistralWeightBinding]
   priv materialized_bytes : Int64
   priv manifest_sha256 : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn MistralWeightBinding::reference(self : Self) -> @plan.TensorRef {

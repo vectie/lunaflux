@@ -54,7 +54,7 @@ pub async fn[T] with_checkpoint(
       }
       let bytes = @buffer.Buffer()
       bytes.write_uint64_le(header.length().to_uint64())
-      bytes.write_bytes(header)
+      bytes.write_bytesview(header)
       let path = directory + "/" + filename
       @fs.write_file(path, bytes.to_bytes(), create_mode=CreateNew)
       let file = @fs.open(path, mode=WriteOnly)

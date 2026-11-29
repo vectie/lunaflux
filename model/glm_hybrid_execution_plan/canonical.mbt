@@ -24,7 +24,7 @@ fn GlmPlanCanonicalWriter::bytes(self : Self, value : BytesView) -> Unit {
 
 ///|
 fn GlmPlanCanonicalWriter::int(self : Self, value : Int32) -> Unit {
-  if !self.hasher.update_u64_le(Int64::from_int(value).reinterpret_as_uint64()) {
+  if !self.hasher.update_u64_le(value.to_int64().reinterpret_as_uint64()) {
     abort("finalized GLM hybrid plan canonical hash")
   }
 }

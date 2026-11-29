@@ -2,6 +2,7 @@
 /// Opaque generic operation inventory derived from an admitted program. It
 /// exposes instruction semantics without asserting a model-family contract or
 /// leaking mutable instruction storage.
+#derive(Debug, Eq)
 pub struct LunaTileOperationSummary {
   priv copy_count : Int32
   priv async_copy_count : Int32
@@ -10,7 +11,7 @@ pub struct LunaTileOperationSummary {
   priv mma_count : Int32
   priv reduction_count : Int32
   priv elementwise_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileOperationSummary::copy_count(

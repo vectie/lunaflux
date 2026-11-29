@@ -147,7 +147,7 @@ pub fn lower_hyper_connection_block_control_cuda_aot_candidate(
         stream_width,
         sinkhorn_iterations,
         control_epsilon,
-        normalization_epsilon
+        normalization_epsilon,
       ),
       HyperConnectionBlockControlV1Aot,
     ) else {

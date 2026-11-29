@@ -1,13 +1,15 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LlamaTensorParallelDimension {
   Vocabulary
   Hidden
   Intermediate
   AttentionHeads
   KeyValueHeads
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LlamaTensorParallelError {
   InvalidTopology
   IdentityMismatch
@@ -18,4 +20,4 @@ pub(all) suberror LlamaTensorParallelError {
   ArithmeticOverflow(reference~ : Int32)
   ArenaTooLarge
   InvalidPhysicalPlan(@tensor_parallel_plan.TensorParallelPlanError)
-} derive(Debug, Eq)
+}

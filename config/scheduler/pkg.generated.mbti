@@ -6,38 +6,41 @@ import {
 }
 
 // Values
-pub fn new(step_token_budget~ : Int, max_active_requests~ : Int, max_waiting_requests~ : Int, prefill_chunk_tokens~ : Int, emergency_decode_page_reserve~ : Int, waiting_age_threshold_steps~ : Int, output_event_capacity~ : Int) -> SchedulerConfig raise SchedulerConfigError
+pub fn new(step_token_budget~ : Int32, max_active_requests~ : Int32, max_waiting_requests~ : Int32, prefill_chunk_tokens~ : Int32, emergency_decode_page_reserve~ : Int32, waiting_age_threshold_steps~ : Int32, output_event_capacity~ : Int32) -> SchedulerConfig raise SchedulerConfigError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror SchedulerConfigError {
   Invalid(field~ : SchedulerField, issue~ : SchedulerIssue)
-} derive(Eq, @debug.Debug)
+}
 pub fn SchedulerConfigError::equal(Self, Self) -> Bool
 pub fn SchedulerConfigError::not_equal(Self, Self) -> Bool
 pub fn SchedulerConfigError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct SchedulerConfig {
-  step_token_budget : Int
-  max_active_requests : Int
-  max_waiting_requests : Int
-  prefill_chunk_tokens : Int
-  emergency_decode_page_reserve : Int
-  waiting_age_threshold_steps : Int
-  output_event_capacity : Int
-} derive(Eq, @debug.Debug)
-pub fn SchedulerConfig::emergency_decode_page_reserve(Self) -> Int
+  step_token_budget : Int32
+  max_active_requests : Int32
+  max_waiting_requests : Int32
+  prefill_chunk_tokens : Int32
+  emergency_decode_page_reserve : Int32
+  waiting_age_threshold_steps : Int32
+  output_event_capacity : Int32
+}
+pub fn SchedulerConfig::emergency_decode_page_reserve(Self) -> Int32
 pub fn SchedulerConfig::equal(Self, Self) -> Bool
-pub fn SchedulerConfig::max_active_requests(Self) -> Int
-pub fn SchedulerConfig::max_waiting_requests(Self) -> Int
+pub fn SchedulerConfig::max_active_requests(Self) -> Int32
+pub fn SchedulerConfig::max_waiting_requests(Self) -> Int32
 pub fn SchedulerConfig::not_equal(Self, Self) -> Bool
-pub fn SchedulerConfig::output_event_capacity(Self) -> Int
-pub fn SchedulerConfig::plan_buffer_count(Self) -> Int
-pub fn SchedulerConfig::prefill_chunk_tokens(Self) -> Int
-pub fn SchedulerConfig::step_token_budget(Self) -> Int
+pub fn SchedulerConfig::output_event_capacity(Self) -> Int32
+pub fn SchedulerConfig::plan_buffer_count(Self) -> Int32
+pub fn SchedulerConfig::prefill_chunk_tokens(Self) -> Int32
+pub fn SchedulerConfig::step_token_budget(Self) -> Int32
 pub fn SchedulerConfig::to_repr(Self) -> @debug.Repr
-pub fn SchedulerConfig::waiting_age_threshold_steps(Self) -> Int
+pub fn SchedulerConfig::waiting_age_threshold_steps(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SchedulerField {
   StepTokenBudget
   MaxActiveRequests
@@ -46,18 +49,19 @@ pub(all) enum SchedulerField {
   EmergencyDecodePageReserve
   WaitingAgeThresholdSteps
   OutputEventCapacity
-} derive(Eq, @debug.Debug)
+}
 pub fn SchedulerField::equal(Self, Self) -> Bool
 pub fn SchedulerField::not_equal(Self, Self) -> Bool
 pub fn SchedulerField::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SchedulerIssue {
   BelowMinimum
   AboveMaximum
   ExceedsStepTokenBudget
   CombinedRequestCapacityExceeded
   BelowMaximumRowsPerStep
-} derive(Eq, @debug.Debug)
+}
 pub fn SchedulerIssue::equal(Self, Self) -> Bool
 pub fn SchedulerIssue::not_equal(Self, Self) -> Bool
 pub fn SchedulerIssue::to_repr(Self) -> @debug.Repr

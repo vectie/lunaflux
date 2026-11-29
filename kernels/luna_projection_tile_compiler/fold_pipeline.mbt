@@ -1,6 +1,7 @@
 ///|
 /// Immutable block tiling and lifetime plan for an ordered matrix fold.
 /// A finite transfer ring preserves ordered reduction updates.
+#derive(Debug, Eq)
 pub struct ProjectionFoldPipeline {
   priv tile_width : Int32
   priv tile_count : Int32
@@ -11,7 +12,7 @@ pub struct ProjectionFoldPipeline {
   priv stages : Int32
   priv fragments : Int32?
   priv hoist_addresses : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ProjectionFoldPipeline::tile_width(

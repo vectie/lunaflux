@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub fn online_window_attention_source(@precision_ir.WindowSharedKvPrecision, symbol_prefix~ : String, maximum_slots~ : Int, logical_slots~ : String, setup~ : String, lookup~ : String) -> Bytes raise
+pub fn online_window_attention_source(@precision_ir.WindowSharedKvPrecision, symbol_prefix~ : String, maximum_slots~ : Int32, logical_slots~ : String, setup~ : String, lookup~ : String) -> Bytes raise
 
 pub fn window_shared_kv_source(@precision_ir.WindowSharedKvPrecision, symbol_prefix~ : String) -> WindowSharedKvCudaSource raise
 
@@ -18,10 +18,10 @@ pub fn window_shared_kv_transfer_source(@precision_ir.WindowSharedKvPrecision, s
 pub struct WindowSharedKvCudaSource {
   // private fields
 }
-pub fn WindowSharedKvCudaSource::launch(Self, Int) -> (Int, Int, Int)
+pub fn WindowSharedKvCudaSource::launch(Self, Int32) -> (Int32, Int32, Int32)
 pub fn WindowSharedKvCudaSource::plan(Self) -> @precision_ir.WindowSharedKvPrecision
 pub fn WindowSharedKvCudaSource::source_bytes(Self) -> Bytes
-pub fn WindowSharedKvCudaSource::symbol(Self, Int) -> String
+pub fn WindowSharedKvCudaSource::symbol(Self, Int32) -> String
 
 // Type aliases
 

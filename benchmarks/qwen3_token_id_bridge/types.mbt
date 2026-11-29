@@ -1,16 +1,18 @@
 ///|
+#derive(Eq, Debug)
 pub(all) suberror Qwen3TokenBridgeError {
   MalformedRequest
   UnsupportedRequest
   RequestTooLarge
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) suberror Qwen3DetokenizerError {
   InvalidDetokenizer
   DetokenizerFinished
   TokenDecodeFailed
-} derive(Eq, Debug)
+}
 
 ///|
 pub struct Qwen3TokenIdRequest {

@@ -44,8 +44,8 @@ pub struct VisionWeights {
 }
 pub fn VisionWeights::close(Self) -> Unit raise @device.DeviceError
 pub fn VisionWeights::new() -> Self
-pub fn VisionWeights::prepare(Self, @device.Context, @minimax_h3_host_materialization.MiniMaxH3HostComponentArena, expected_identity~ : @spec.ModelIdentity, max_bytes~ : Int64, chunk_bytes~ : Int) -> Unit raise
-pub fn VisionWeights::prepare_streamed(Self, @device.Context, @approved_fs.ApprovedRoot, @minimax_h3_host_materialization.MiniMaxH3StreamingComponent, max_bytes~ : Int64, chunk_bytes~ : Int) -> Unit raise
+pub fn VisionWeights::prepare(Self, @device.Context, @minimax_h3_host_materialization.MiniMaxH3HostComponentArena, expected_identity~ : @spec.ModelIdentity, max_bytes~ : Int64, chunk_bytes~ : Int32) -> Unit raise
+pub fn VisionWeights::prepare_streamed(Self, @device.Context, @approved_fs.ApprovedRoot, @minimax_h3_host_materialization.MiniMaxH3StreamingComponent, max_bytes~ : Int64, chunk_bytes~ : Int32) -> Unit raise
 
 // Type aliases
 

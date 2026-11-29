@@ -1,6 +1,12 @@
+pkgtype(kind: "foreign_library")
+
 supported_targets = "native"
 
 options(
+  link: {
+    "native": {
+      "stub-cc-flags": "-D_GNU_SOURCE -std=c11 -Wall -Wextra -Werror",
+    },
+  },
   "native-stub": [ "spawn_fixture.c" ],
-  "stub-cc-flags": "-D_GNU_SOURCE -std=c11 -Wall -Wextra -Werror",
 )

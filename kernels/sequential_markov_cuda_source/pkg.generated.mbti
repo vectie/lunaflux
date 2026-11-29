@@ -14,10 +14,10 @@ pub fn sequential_markov_source(@precision_ir.SequentialMarkovPrecision, symbol_
 pub struct SequentialMarkovCudaSource {
   // private fields
 }
-pub fn SequentialMarkovCudaSource::launch(Self, Int) -> (Int, Int) raise
+pub fn SequentialMarkovCudaSource::launch(Self, Int32) -> (Int32, Int32) raise
 pub fn SequentialMarkovCudaSource::plan(Self) -> @precision_ir.SequentialMarkovPrecision
 pub fn SequentialMarkovCudaSource::source_bytes(Self) -> Bytes
-pub fn SequentialMarkovCudaSource::symbol(Self, Int) -> String raise
+pub fn SequentialMarkovCudaSource::symbol(Self, Int32) -> String raise
 
 // Type aliases
 

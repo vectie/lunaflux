@@ -62,7 +62,7 @@ fn execution_policy(j : Json) -> ExecutionPolicy raise {
         "maximum_weight_bytes": Number(bytes, ..),
         "maximum_tiles": Number(tiles, ..),
         ..
-      }
+      },
     ) => {
       guard (k == 32.0 || k == 64.0 || k == 128.0) &&
         bytes >= 1.0 &&
@@ -97,7 +97,7 @@ fn execution_policy(j : Json) -> ExecutionPolicy raise {
         "fragment_inner"? : fragment_inner,
         "fragment_columns"? : fragment_columns,
         ..
-      }
+      },
     ) => {
       for n in [r, k, w, t] {
         guard n >= 0.0 && n <= 1073741760.0 && n.to_int().to_double() == n else {
@@ -244,7 +244,7 @@ test "sparse projection workset selection is independent of fused recurrent scra
     is WorksetBoundedTiles(
       inner_tile=128,
       maximum_weight_bytes=16777216L,
-      maximum_tiles=192
+      maximum_tiles=192,
     ),
   )
   assert_true(

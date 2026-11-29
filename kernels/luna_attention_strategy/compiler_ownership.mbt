@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttentionFragmentOwnership {
   ExchangedScoreTiles
   QueryOwnedFragments
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionFragmentOwnership with @moonbitlang/core/debug.Debug::{

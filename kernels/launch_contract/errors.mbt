@@ -1,28 +1,32 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LaunchContractLimit {
   ProfileCount
   ContractCount
   OperandsPerContract
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProfileRule {
   NonPositiveId
   NonPositiveDimension
   TokenRowOverflow
   TokenRowMismatch
   OutsideModelEnvelope
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LaunchDimensionRule {
   InvalidGrid
   InvalidBlock
   TooManyThreads
   InvalidSharedMemory
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum OperandRule {
   InvalidAlignment
   NonPositiveByteCount
@@ -36,9 +40,10 @@ pub(all) enum OperandRule {
   NumericTensorMismatch
   NumericByteCountMismatch
   UnsupportedNumericMetadata
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LaunchContractError {
   InvalidLimit(LaunchContractLimit)
   InvalidProfile(ProfileRule)
@@ -64,4 +69,4 @@ pub(all) suberror LaunchContractError {
   UnsupportedExecutionContract
   CatalogVersionMismatch
   DeviceKvLayoutMismatch
-} derive(Debug, Eq)
+}

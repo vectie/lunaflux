@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DecoderCompressedKvPrepareCudaSourceError {
   InvalidCompressionRatio
   InvalidHeadDimension
@@ -6,17 +7,19 @@ pub(all) suberror DecoderCompressedKvPrepareCudaSourceError {
   InvalidMaximumBatches
   InvalidFunctionSymbol
   SizeOverflow
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderCompressedKvPrepareOperation {
   NonOverlappingSharedKeyValuePrepareBf16V1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderCompressedKvPrepareNumericalContract {
   BitExactBf16SegmentCopyV1
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct DecoderCompressedKvPrepareCudaSource {

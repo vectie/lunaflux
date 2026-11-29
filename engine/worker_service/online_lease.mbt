@@ -126,8 +126,8 @@ fn classify_online_worker_error(error : WorkerServiceError) -> Int32 {
         issue=Mismatch
         | OutOfOrder
         | InvalidTransition
-        | Stale
-      )
+        | Stale,
+      ),
     ) => 1
     Invalid(Sequence) => 1
     _ => 2

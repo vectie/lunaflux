@@ -12,12 +12,13 @@ fn luna_specialization_is_sha256(value : StringView) -> Bool {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaCompilerIdentity {
   priv toolchain_digest : String
   priv major : Int32
   priv minor : Int32
   priv patch : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaCompilerIdentity::new(
@@ -58,13 +59,14 @@ pub fn LunaCompilerIdentity::patch(self : LunaCompilerIdentity) -> Int32 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaCompilerPolicy {
   priv identity : LunaCompilerIdentity
   priv optimization_level : Int32
   priv fused_multiply_add : Bool
   priv reassociate : Bool
   priv max_registers : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaCompilerPolicy::new(
@@ -121,22 +123,25 @@ pub fn LunaCompilerPolicy::max_registers(self : LunaCompilerPolicy) -> Int32 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaNumericalPolicy {
   LunaBitExactOperationOrderV1
   LunaToleranceV1(
     maximum_absolute_error_ppb~ : Int64,
     maximum_relative_error_ppb~ : Int64,
-    requires_token_agreement~ : Bool
+    requires_token_agreement~ : Bool,
   )
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaQuantizationPolicy {
   LunaUnquantizedBf16V1
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct LunaSpecializationEvidenceDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaSpecializationEvidenceDigest(String)
 
 ///|
 pub fn LunaSpecializationEvidenceDigest::from_sha256(
@@ -156,12 +161,13 @@ pub fn LunaSpecializationEvidenceDigest::as_hex(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaSpecializationEvidence {
   priv scalar_referee : LunaSpecializationEvidenceDigest
   priv admitted_tensor_rows : LunaSpecializationEvidenceDigest
   priv dispatch_canary : LunaSpecializationEvidenceDigest
   priv benchmark : LunaSpecializationEvidenceDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaSpecializationEvidence::new(
@@ -202,10 +208,11 @@ pub fn LunaSpecializationEvidence::benchmark(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaSpecializationLimits {
   priv max_canonical_bytes : Int32
   priv max_bound_regions : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaSpecializationLimits::new(

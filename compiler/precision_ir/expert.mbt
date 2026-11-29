@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum ExpertActivationRounding {
   Bf16Stages
   F32Product
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ExpertActivationRounding with Eq::{equal, not_equal}
@@ -11,10 +12,11 @@ pub extend ExpertActivationRounding with Eq::{equal, not_equal}
 pub extend ExpertActivationRounding with @debug.Debug::{to_repr}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ExpertRoutingPlacement {
   AfterDownOutputRound
   BeforeDownInputRound
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ExpertRoutingPlacement with Eq::{equal, not_equal}
@@ -25,10 +27,11 @@ pub extend ExpertRoutingPlacement with @debug.Debug::{to_repr}
 ///|
 /// A down-projection partial is not an expert output. Collective execution
 /// must complete before its output round and routing/publication expression.
+#derive(Debug, Eq)
 pub(all) enum ExpertDownPublication {
   LocalBFloat16
   ReduceFloat32BeforeRound
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ExpertDownPublication with Eq::{equal, not_equal}
@@ -37,10 +40,11 @@ pub extend ExpertDownPublication with Eq::{equal, not_equal}
 pub extend ExpertDownPublication with @debug.Debug::{to_repr}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ExpertCombineRounding {
   Float32Combine
   Bf16EachAdd
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ExpertCombineRounding with Eq::{equal, not_equal}

@@ -32,13 +32,14 @@ fn MoeReduction::validate_shape(
 }
 
 ///|
+#derive(Eq)
 priv enum MoeExecutionState {
   Idle
   AwaitingSubmission
   AwaitingCompletion
   Failed
   Closed
-} derive(Eq)
+}
 
 ///|
 /// Reusable routed -> reduce -> shared -> finalize execution. Allocation and

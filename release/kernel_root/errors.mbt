@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaKernelRootRule {
   Limits
   Manifest
@@ -6,10 +7,11 @@ pub(all) enum LunaKernelRootRule {
   ModuleOrdering
   Inventory
   Evidence
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaKernelRootError {
   Invalid(LunaKernelRootRule)
   LimitExceeded(LunaKernelRootRule, maximum~ : Int64)
-} derive(Debug, Eq)
+}

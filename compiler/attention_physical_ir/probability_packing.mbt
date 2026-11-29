@@ -3,11 +3,12 @@
 /// word is published immediately after its elements contribute to their row's
 /// denominator. Only one word's scalar inputs are live: no whole-fragment
 /// exponential array or deferred permutation is necessary.
+#derive(Eq, Debug)
 pub struct OrderedProbabilityPacking {
   priv program : OnlineFragmentProgram
   priv owners : ReadOnlyArray[Int32]
   priv elements_per_word : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend OrderedProbabilityPacking with Eq::{equal, not_equal}

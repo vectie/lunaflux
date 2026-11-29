@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum PrefixLimitRule {
   EntryCapacity
   NodeCapacity
@@ -11,9 +12,10 @@ pub(all) enum PrefixLimitRule {
   ActiveReferences
   Generation
   LayoutVersion
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum PrefixInvariantRule {
   CountPartition
   RootCount
@@ -24,9 +26,10 @@ pub(all) enum PrefixInvariantRule {
   CompressedShape
   EntryShape
   GenerationRange
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror PrefixIndexError {
   InvalidLimit(PrefixLimitRule)
   InvalidTokenCount
@@ -49,4 +52,4 @@ pub(all) suberror PrefixIndexError {
   ReferenceOverflow(PrefixEntryId)
   ReferenceUnderflow(PrefixEntryId)
   InvariantViolation(PrefixInvariantRule)
-} derive(Debug, Eq)
+}

@@ -14,7 +14,7 @@ pub fn audio_decoder_weight_packing(AudioDecoderWeightGroup, max_bytes~ : Int64)
 
 pub fn bind(@minimax_h3_spec.MiniMaxH3ModelMetadata, @joint_diffusion_plan.JointDiffusionPlan, MiniMaxH3WeightComponent, @safetensors.SafetensorsMetadata) -> MiniMaxH3PartialShardBinding raise MiniMaxH3WeightsError
 
-pub fn block_weight_packing(@joint_diffusion_plan.JointDiffusionPlan, block~ : Int, max_bytes~ : Int64) -> BlockWeightPacking raise BlockPackingError
+pub fn block_weight_packing(@joint_diffusion_plan.JointDiffusionPlan, block~ : Int32, max_bytes~ : Int64) -> BlockWeightPacking raise BlockPackingError
 
 pub fn context_weight_packing(@joint_diffusion_plan.JointDiffusionPlan, max_bytes~ : Int64) -> ContextWeightPacking raise BlockPackingError
 
@@ -28,13 +28,13 @@ pub fn original_video_vae_source_name(String) -> String?
 
 pub fn output_weight_packing(@joint_diffusion_plan.JointDiffusionPlan, max_bytes~ : Int64) -> OutputWeightPacking raise BlockPackingError
 
-pub fn refiner_weight_packing(@joint_diffusion_plan.JointDiffusionPlan, layer~ : Int, max_bytes~ : Int64) -> RefinerWeightPacking raise BlockPackingError
+pub fn refiner_weight_packing(@joint_diffusion_plan.JointDiffusionPlan, layer~ : Int32, max_bytes~ : Int64) -> RefinerWeightPacking raise BlockPackingError
 
 pub fn timestep_weight_packing(@joint_diffusion_plan.JointDiffusionPlan, max_bytes~ : Int64) -> TimestepWeightPacking raise BlockPackingError
 
-pub fn video_attention_weight_packing(layer~ : Int, max_bytes~ : Int64) -> VideoAttentionWeightPacking raise BlockPackingError
+pub fn video_attention_weight_packing(layer~ : Int32, max_bytes~ : Int64) -> VideoAttentionWeightPacking raise BlockPackingError
 
-pub fn video_block_weight_packing(layer~ : Int, max_bytes~ : Int64) -> VideoBlockWeightPacking raise BlockPackingError
+pub fn video_block_weight_packing(layer~ : Int32, max_bytes~ : Int64) -> VideoBlockWeightPacking raise BlockPackingError
 
 pub fn video_frontend_weight_packing(max_bytes~ : Int64) -> VideoFrontendWeightPacking raise BlockPackingError
 
@@ -46,31 +46,33 @@ pub(all) suberror BlockPackingError {
   BudgetExceeded
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror MiniMaxH3WeightsError {
   EmptyComponentShard(MiniMaxH3WeightComponent)
   ComponentVariantMismatch(MiniMaxH3WeightComponent)
   PlanContentMismatch
   PlanSemanticMismatch
-  UnknownSemanticTensor(index~ : Int)
-  InvalidSemanticRank(index~ : Int)
-  InvalidSemanticDType(index~ : Int)
-  UnsupportedRawLayout(index~ : Int)
-  BindingComponentMismatch(index~ : Int)
-  BindingIdentityMismatch(index~ : Int)
-  DuplicateSemanticTensor(index~ : Int)
-  IncompleteComponent(expected~ : Int, actual~ : Int)
+  UnknownSemanticTensor(index~ : Int32)
+  InvalidSemanticRank(index~ : Int32)
+  InvalidSemanticDType(index~ : Int32)
+  UnsupportedRawLayout(index~ : Int32)
+  BindingComponentMismatch(index~ : Int32)
+  BindingIdentityMismatch(index~ : Int32)
+  DuplicateSemanticTensor(index~ : Int32)
+  IncompleteComponent(expected~ : Int32, actual~ : Int32)
   MaterializationUnavailable(MiniMaxH3WeightComponent)
-} derive(Eq, @debug.Debug)
+}
 pub fn MiniMaxH3WeightsError::equal(Self, Self) -> Bool
 pub fn MiniMaxH3WeightsError::not_equal(Self, Self) -> Bool
 pub fn MiniMaxH3WeightsError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq)
 pub(all) enum AudioDecoderWeightGroup {
   Frontend
-  Upsample(Int)
+  Upsample(Int32)
   WaveformTail
-} derive(Eq)
+}
 pub fn AudioDecoderWeightGroup::equal(Self, Self) -> Bool
 pub fn AudioDecoderWeightGroup::not_equal(Self, Self) -> Bool
 
@@ -89,7 +91,7 @@ pub struct BlockWeightCopy {
 pub fn BlockWeightCopy::new(tensor_name~ : String, source_offset~ : Int64, destination_offset~ : Int64, byte_count~ : Int64) -> Self raise BlockPackingError
 
 pub struct BlockWeightPacking {
-  layer : Int
+  layer : Int32
   attention_offset : Int64
   mlp_offset : Int64
   norm_offset : Int64
@@ -115,87 +117,94 @@ pub struct InputWeightPacking {
   copies : ReadOnlyArray[BlockWeightCopy]
 }
 
+#derive(Eq, @debug.Debug)
 pub struct MiniMaxH3AudioVaeSchema {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn MiniMaxH3AudioVaeSchema::config_sha256(Self) -> String
 pub fn MiniMaxH3AudioVaeSchema::equal(Self, Self) -> Bool
 pub fn MiniMaxH3AudioVaeSchema::file_bytes(Self) -> Int64
 pub fn MiniMaxH3AudioVaeSchema::file_sha256(Self) -> String
 pub fn MiniMaxH3AudioVaeSchema::filename(Self) -> String
-pub fn MiniMaxH3AudioVaeSchema::header_bytes(Self) -> Int
+pub fn MiniMaxH3AudioVaeSchema::header_bytes(Self) -> Int32
 pub fn MiniMaxH3AudioVaeSchema::header_sha256(Self) -> String
 pub fn MiniMaxH3AudioVaeSchema::matches_tensor(Self, String, @safetensors.TensorDType, ReadOnlyArray[Int64]) -> Bool
 pub fn MiniMaxH3AudioVaeSchema::not_equal(Self, Self) -> Bool
 pub fn MiniMaxH3AudioVaeSchema::official_v1() -> Self
 pub fn MiniMaxH3AudioVaeSchema::source_revision(Self) -> String
 pub fn MiniMaxH3AudioVaeSchema::tensor_bytes(Self) -> Int64
-pub fn MiniMaxH3AudioVaeSchema::tensor_count(Self) -> Int
-pub fn MiniMaxH3AudioVaeSchema::tensor_dtype(Self, Int) -> @safetensors.TensorDType?
-pub fn MiniMaxH3AudioVaeSchema::tensor_name(Self, Int) -> String?
-pub fn MiniMaxH3AudioVaeSchema::tensor_shape(Self, Int) -> ReadOnlyArray[Int64]?
+pub fn MiniMaxH3AudioVaeSchema::tensor_count(Self) -> Int32
+pub fn MiniMaxH3AudioVaeSchema::tensor_dtype(Self, Int32) -> @safetensors.TensorDType?
+pub fn MiniMaxH3AudioVaeSchema::tensor_name(Self, Int32) -> String?
+pub fn MiniMaxH3AudioVaeSchema::tensor_shape(Self, Int32) -> ReadOnlyArray[Int64]?
 pub fn MiniMaxH3AudioVaeSchema::to_repr(Self) -> @debug.Repr
-pub fn MiniMaxH3AudioVaeSchema::version(Self) -> Int
+pub fn MiniMaxH3AudioVaeSchema::version(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct MiniMaxH3CompleteComponentBinding {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn MiniMaxH3CompleteComponentBinding::component(Self) -> MiniMaxH3WeightComponent
 pub fn MiniMaxH3CompleteComponentBinding::equal(Self, Self) -> Bool
 pub fn MiniMaxH3CompleteComponentBinding::identity(Self) -> @spec.ModelIdentity
 pub fn MiniMaxH3CompleteComponentBinding::not_equal(Self, Self) -> Bool
 pub fn MiniMaxH3CompleteComponentBinding::require_materialization(Self) -> Unit raise MiniMaxH3WeightsError
-pub fn MiniMaxH3CompleteComponentBinding::schema_version(Self) -> Int
-pub fn MiniMaxH3CompleteComponentBinding::tensor(Self, Int) -> MiniMaxH3SemanticTensorBinding?
-pub fn MiniMaxH3CompleteComponentBinding::tensor_count(Self) -> Int
+pub fn MiniMaxH3CompleteComponentBinding::schema_version(Self) -> Int32
+pub fn MiniMaxH3CompleteComponentBinding::tensor(Self, Int32) -> MiniMaxH3SemanticTensorBinding?
+pub fn MiniMaxH3CompleteComponentBinding::tensor_count(Self) -> Int32
 pub fn MiniMaxH3CompleteComponentBinding::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MiniMaxH3ConditioningUse {
   PromptConditioning
   Fl2vaKeyframeConditioning
   Ref2vaImageConditioning
   Ref2vaVideoConditioning
   Ref2vaAudioConditioning
-} derive(Eq, @debug.Debug)
+}
 pub fn MiniMaxH3ConditioningUse::equal(Self, Self) -> Bool
 pub fn MiniMaxH3ConditioningUse::not_equal(Self, Self) -> Bool
 pub fn MiniMaxH3ConditioningUse::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct MiniMaxH3OriginalVideoVaeSchema {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn MiniMaxH3OriginalVideoVaeSchema::equal(Self, Self) -> Bool
 pub fn MiniMaxH3OriginalVideoVaeSchema::matches_tensor(Self, String, @safetensors.TensorDType, ReadOnlyArray[Int64]) -> Bool
 pub fn MiniMaxH3OriginalVideoVaeSchema::not_equal(Self, Self) -> Bool
 pub fn MiniMaxH3OriginalVideoVaeSchema::official_v1() -> Self
-pub fn MiniMaxH3OriginalVideoVaeSchema::tensor_count(Self) -> Int
-pub fn MiniMaxH3OriginalVideoVaeSchema::tensor_name(Self, Int) -> String?
-pub fn MiniMaxH3OriginalVideoVaeSchema::tensor_shape(Self, Int) -> ReadOnlyArray[Int64]?
+pub fn MiniMaxH3OriginalVideoVaeSchema::tensor_count(Self) -> Int32
+pub fn MiniMaxH3OriginalVideoVaeSchema::tensor_name(Self, Int32) -> String?
+pub fn MiniMaxH3OriginalVideoVaeSchema::tensor_shape(Self, Int32) -> ReadOnlyArray[Int64]?
 pub fn MiniMaxH3OriginalVideoVaeSchema::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct MiniMaxH3PartialShardBinding {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn MiniMaxH3PartialShardBinding::component(Self) -> MiniMaxH3WeightComponent
 pub fn MiniMaxH3PartialShardBinding::equal(Self, Self) -> Bool
 pub fn MiniMaxH3PartialShardBinding::identity(Self) -> @spec.ModelIdentity
 pub fn MiniMaxH3PartialShardBinding::not_equal(Self, Self) -> Bool
 pub fn MiniMaxH3PartialShardBinding::require_materialization(Self) -> Unit raise MiniMaxH3WeightsError
-pub fn MiniMaxH3PartialShardBinding::schema_version(Self) -> Int
-pub fn MiniMaxH3PartialShardBinding::tensor(Self, Int) -> MiniMaxH3SemanticTensorBinding?
-pub fn MiniMaxH3PartialShardBinding::tensor_count(Self) -> Int
+pub fn MiniMaxH3PartialShardBinding::schema_version(Self) -> Int32
+pub fn MiniMaxH3PartialShardBinding::tensor(Self, Int32) -> MiniMaxH3SemanticTensorBinding?
+pub fn MiniMaxH3PartialShardBinding::tensor_count(Self) -> Int32
 pub fn MiniMaxH3PartialShardBinding::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct MiniMaxH3SemanticTensorBinding {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn MiniMaxH3SemanticTensorBinding::equal(Self, Self) -> Bool
 pub fn MiniMaxH3SemanticTensorBinding::not_equal(Self, Self) -> Bool
 pub fn MiniMaxH3SemanticTensorBinding::role(Self) -> MiniMaxH3TensorRole
-pub fn MiniMaxH3SemanticTensorBinding::source_index(Self) -> Int
+pub fn MiniMaxH3SemanticTensorBinding::source_index(Self) -> Int32
 pub fn MiniMaxH3SemanticTensorBinding::tensor(Self) -> @safetensors.TensorMetadata
 pub fn MiniMaxH3SemanticTensorBinding::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MiniMaxH3TensorRole {
   DenoiserProjection
   DenoiserTimeEmbedding
@@ -216,46 +225,48 @@ pub(all) enum MiniMaxH3TensorRole {
   AudioEncoder
   AudioDecoder
   AudioLatentProjection
-} derive(Eq, @debug.Debug)
+}
 pub fn MiniMaxH3TensorRole::equal(Self, Self) -> Bool
 pub fn MiniMaxH3TensorRole::not_equal(Self, Self) -> Bool
 pub fn MiniMaxH3TensorRole::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct MiniMaxH3VideoVaeSchema {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn MiniMaxH3VideoVaeSchema::config_sha256(Self) -> String
 pub fn MiniMaxH3VideoVaeSchema::equal(Self, Self) -> Bool
 pub fn MiniMaxH3VideoVaeSchema::index_sha256(Self) -> String
 pub fn MiniMaxH3VideoVaeSchema::matches_tensor(Self, String, @safetensors.TensorDType, ReadOnlyArray[Int64]) -> Bool
 pub fn MiniMaxH3VideoVaeSchema::not_equal(Self, Self) -> Bool
 pub fn MiniMaxH3VideoVaeSchema::official_v1() -> Self
-pub fn MiniMaxH3VideoVaeSchema::shard_count(Self) -> Int
-pub fn MiniMaxH3VideoVaeSchema::shard_file_bytes(Self, Int) -> Int64?
-pub fn MiniMaxH3VideoVaeSchema::shard_file_sha256(Self, Int) -> String?
-pub fn MiniMaxH3VideoVaeSchema::shard_filename(Self, Int) -> String?
-pub fn MiniMaxH3VideoVaeSchema::shard_payload_bytes(Self, Int) -> Int64?
-pub fn MiniMaxH3VideoVaeSchema::shard_tensor_count(Self, Int) -> Int?
+pub fn MiniMaxH3VideoVaeSchema::shard_count(Self) -> Int32
+pub fn MiniMaxH3VideoVaeSchema::shard_file_bytes(Self, Int32) -> Int64?
+pub fn MiniMaxH3VideoVaeSchema::shard_file_sha256(Self, Int32) -> String?
+pub fn MiniMaxH3VideoVaeSchema::shard_filename(Self, Int32) -> String?
+pub fn MiniMaxH3VideoVaeSchema::shard_payload_bytes(Self, Int32) -> Int64?
+pub fn MiniMaxH3VideoVaeSchema::shard_tensor_count(Self, Int32) -> Int32?
 pub fn MiniMaxH3VideoVaeSchema::source_revision(Self) -> String
 pub fn MiniMaxH3VideoVaeSchema::tensor_bytes(Self) -> Int64
-pub fn MiniMaxH3VideoVaeSchema::tensor_count(Self) -> Int
-pub fn MiniMaxH3VideoVaeSchema::tensor_dtype(Self, Int) -> @safetensors.TensorDType?
-pub fn MiniMaxH3VideoVaeSchema::tensor_name(Self, Int) -> String?
-pub fn MiniMaxH3VideoVaeSchema::tensor_shape(Self, Int) -> ReadOnlyArray[Int64]?
+pub fn MiniMaxH3VideoVaeSchema::tensor_count(Self) -> Int32
+pub fn MiniMaxH3VideoVaeSchema::tensor_dtype(Self, Int32) -> @safetensors.TensorDType?
+pub fn MiniMaxH3VideoVaeSchema::tensor_name(Self, Int32) -> String?
+pub fn MiniMaxH3VideoVaeSchema::tensor_shape(Self, Int32) -> ReadOnlyArray[Int64]?
 pub fn MiniMaxH3VideoVaeSchema::to_repr(Self) -> @debug.Repr
-pub fn MiniMaxH3VideoVaeSchema::version(Self) -> Int
+pub fn MiniMaxH3VideoVaeSchema::version(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MiniMaxH3WeightComponent {
   Fl2vaDenoiser
   Ref2vaDenoiser
   TextConditioner
   VideoVae
   AudioVae
-} derive(Eq, @debug.Debug)
+}
 pub fn MiniMaxH3WeightComponent::conditioning_uses(Self) -> ReadOnlyArray[MiniMaxH3ConditioningUse]
 pub fn MiniMaxH3WeightComponent::equal(Self, Self) -> Bool
 pub fn MiniMaxH3WeightComponent::not_equal(Self, Self) -> Bool
-pub fn MiniMaxH3WeightComponent::required_tensor_count(Self) -> Int
+pub fn MiniMaxH3WeightComponent::required_tensor_count(Self) -> Int32
 pub fn MiniMaxH3WeightComponent::to_repr(Self) -> @debug.Repr
 
 pub struct OutputWeightPacking {
@@ -271,7 +282,7 @@ pub struct OutputWeightPacking {
 }
 
 pub struct RefinerWeightPacking {
-  layer : Int
+  layer : Int32
   attention_offset : Int64
   mlp_offset : Int64
   norm_offset : Int64
@@ -290,13 +301,13 @@ pub struct TimestepWeightPacking {
 }
 
 pub struct VideoAttentionWeightPacking {
-  layer : Int
+  layer : Int32
   byte_count : Int64
   copies : ReadOnlyArray[BlockWeightCopy]
 }
 
 pub struct VideoBlockWeightPacking {
-  layer : Int
+  layer : Int32
   byte_count : Int64
   copies : ReadOnlyArray[BlockWeightCopy]
 }

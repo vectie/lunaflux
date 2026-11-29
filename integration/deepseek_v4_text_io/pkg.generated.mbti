@@ -17,9 +17,9 @@ pub fn bind_text_ingress_weight(@precision_materialize.PackedCheckpoint, @deepse
 
 pub fn bind_text_io_weights(@precision_materialize.PackedCheckpoint, @deepseek_v4_spec.DeepSeekV4ModelSpec) -> Array[@precision_materialize.PackedCheckpointWeight] raise
 
-pub fn learned_text_io_plan(@deepseek_v4_spec.DeepSeekV4ModelSpec, maximum_rows~ : Int, maximum_output_rows~ : Int, maximum_workspace_bytes~ : Int64) -> @precision_ir.LearnedTextIoPrecision raise
+pub fn learned_text_io_plan(@deepseek_v4_spec.DeepSeekV4ModelSpec, maximum_rows~ : Int32, maximum_output_rows~ : Int32, maximum_workspace_bytes~ : Int64) -> @precision_ir.LearnedTextIoPrecision raise
 
-pub fn text_ingress_plan(@deepseek_v4_spec.DeepSeekV4ModelSpec, maximum_rows~ : Int) -> @precision_ir.TextIoPrecision raise
+pub fn text_ingress_plan(@deepseek_v4_spec.DeepSeekV4ModelSpec, maximum_rows~ : Int32) -> @precision_ir.TextIoPrecision raise
 
 // Errors
 
@@ -28,9 +28,9 @@ pub struct DeepSeekTextIngress {
   // private fields
 }
 pub fn DeepSeekTextIngress::close(Self) -> Unit raise
-pub fn DeepSeekTextIngress::new(@deepseek_v4_spec.DeepSeekV4ModelSpec, maximum_rows~ : Int) -> Self raise
+pub fn DeepSeekTextIngress::new(@deepseek_v4_spec.DeepSeekV4ModelSpec, maximum_rows~ : Int32) -> Self raise
 pub fn DeepSeekTextIngress::prefix(Self) -> ArrayView[@device.OrderedKernelLaunch] raise
-pub fn DeepSeekTextIngress::prepare(Self, @device.Context, @device.Module, @precision_materialize.PackedCheckpoint, @approved_fs.ApprovedRoot, maximum_device_bytes~ : Int64, chunk_bytes~ : Int, limits~ : @streaming_safetensors.StreamingSafetensorsLimits, counts~ : @device.Allocation, token_ids~ : @device.Allocation, input_residual~ : @device.Allocation) -> Unit raise
+pub fn DeepSeekTextIngress::prepare(Self, @device.Context, @device.Module, @precision_materialize.PackedCheckpoint, @approved_fs.ApprovedRoot, maximum_device_bytes~ : Int64, chunk_bytes~ : Int32, limits~ : @streaming_safetensors.StreamingSafetensorsLimits, counts~ : @device.Allocation, token_ids~ : @device.Allocation, input_residual~ : @device.Allocation) -> Unit raise
 pub fn DeepSeekTextIngress::required_device_bytes(Self, @precision_materialize.PackedCheckpoint) -> Int64 raise
 pub fn DeepSeekTextIngress::source_bytes(Self) -> Bytes
 
@@ -39,8 +39,8 @@ pub struct DeepSeekTextIo {
 }
 pub fn DeepSeekTextIo::close(Self) -> Unit raise
 pub fn DeepSeekTextIo::logits(Self) -> @device.Allocation raise
-pub fn DeepSeekTextIo::new(@deepseek_v4_spec.DeepSeekV4ModelSpec, maximum_rows~ : Int, maximum_output_rows~ : Int, maximum_workspace_bytes~ : Int64) -> Self raise
-pub fn DeepSeekTextIo::prepare(Self, @device.Context, @device.Module, @precision_materialize.PackedCheckpoint, @approved_fs.ApprovedRoot, maximum_device_bytes~ : Int64, chunk_bytes~ : Int, limits~ : @streaming_safetensors.StreamingSafetensorsLimits, counts~ : @device.Allocation, output_count~ : @device.Allocation, selected_rows~ : @device.Allocation, output_residual~ : @device.Allocation, sampled_tokens~ : @device.Allocation) -> Unit raise
+pub fn DeepSeekTextIo::new(@deepseek_v4_spec.DeepSeekV4ModelSpec, maximum_rows~ : Int32, maximum_output_rows~ : Int32, maximum_workspace_bytes~ : Int64) -> Self raise
+pub fn DeepSeekTextIo::prepare(Self, @device.Context, @device.Module, @precision_materialize.PackedCheckpoint, @approved_fs.ApprovedRoot, maximum_device_bytes~ : Int64, chunk_bytes~ : Int32, limits~ : @streaming_safetensors.StreamingSafetensorsLimits, counts~ : @device.Allocation, output_count~ : @device.Allocation, selected_rows~ : @device.Allocation, output_residual~ : @device.Allocation, sampled_tokens~ : @device.Allocation) -> Unit raise
 pub fn DeepSeekTextIo::projection_suffix(Self) -> ArrayView[@device.OrderedKernelLaunch] raise
 pub fn DeepSeekTextIo::replay_buffers(Self) -> Array[(@precision_ir.NumericBoundary, @device.Allocation)] raise
 pub fn DeepSeekTextIo::required_device_bytes(Self, @precision_materialize.PackedCheckpoint) -> Int64 raise

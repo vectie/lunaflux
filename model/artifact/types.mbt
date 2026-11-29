@@ -1,30 +1,34 @@
 ///|
 /// The three inert files admitted by the dense-Llama v1 bundle loader.
+#derive(Debug, Eq)
 pub(all) enum ArtifactFile {
   ModelConfig
   Tokenizer
   Weights
-} derive(Debug, Eq)
+}
 
 ///|
 /// Filesystem operations whose failures remain payload-safe.
+#derive(Debug, Eq)
 pub(all) enum ArtifactFileOperation {
   OpenFile
   StatFile
   SnapshotFile
   CloseFile
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded filesystem failure classes with no path or native error text.
+#derive(Debug, Eq)
 pub(all) enum ArtifactFileIoIssue {
   AuthorityClosed
   Busy
   Failed
-} derive(Debug, Eq)
+}
 
 ///|
 /// Resource-bound categories for bundle admission.
+#derive(Debug, Eq)
 pub(all) enum ArtifactLimit {
   ModelConfigBytes
   TokenizerBytes
@@ -32,12 +36,13 @@ pub(all) enum ArtifactLimit {
   TotalBytes
   ModelConfigDepth
   TokenizerDepth
-} derive(Debug, Eq)
+}
 
 ///|
 /// Typed, payload-safe bundle admission failures.
 ///
 /// No variant retains a filesystem path, file contents, or vendor error text.
+#derive(Debug, Eq)
 pub(all) suberror ArtifactError {
   InvalidDigest
   InvalidLocator(ArtifactFile)
@@ -48,7 +53,7 @@ pub(all) suberror ArtifactError {
   FileIo(
     file~ : ArtifactFile,
     operation~ : ArtifactFileOperation,
-    issue~ : ArtifactFileIoIssue
+    issue~ : ArtifactFileIoIssue,
   )
   FileTooLarge(file~ : ArtifactFile, maximum~ : Int64)
   TotalTooLarge(maximum~ : Int64)
@@ -59,13 +64,14 @@ pub(all) suberror ArtifactError {
   InvalidModelConfig(@config_reader.ModelConfigReaderError)
   InvalidTokenizer(@json_reader.TokenizerJsonError)
   InvalidSafetensors(@safetensors_reader.SafetensorsReaderError)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Opaque lowercase SHA-256-shaped label; loading does not authenticate bytes.
+#derive(Debug, Eq)
 pub struct ArtifactDigest {
   hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Opaque approved relative source for the three v1 bundle files.
@@ -80,14 +86,16 @@ pub struct ArtifactSource {
 
 ///|
 /// Caller-supplied file labels retained without checksum verification.
+#derive(Debug, Eq)
 pub struct ExpectedDigests {
   model_config : ArtifactDigest
   tokenizer : ArtifactDigest
   weights : ArtifactDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Resource limits applied before each file allocation.
+#derive(Debug, Eq)
 pub struct ArtifactLimits {
   max_model_config_bytes : Int64
   max_tokenizer_bytes : Int64
@@ -97,15 +105,16 @@ pub struct ArtifactLimits {
   max_tokenizer_depth : Int32
   tokenizer_limits : @tokenizer.TokenizerLimits
   safetensors_limits : @safetensors.HeaderLimits
-} derive(Debug, Eq)
+}
 
 ///|
 /// Caller-supplied labels retained alongside the structurally parsed bundle.
+#derive(Debug, Eq)
 pub struct ArtifactIdentity {
   model_config : ArtifactDigest
   tokenizer : @tokenizer.TokenizerDigest
   model_content : @spec.ContentDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable Phase 1 host/reference snapshot of one admitted v1 bundle.

@@ -12,7 +12,7 @@ fn moe_feed_forward_selected_width(
         _,
         experts_per_token,
         _,
-        _
+        _,
       ) &&
       routed_experts == expert_count {
       return Some(experts_per_token)

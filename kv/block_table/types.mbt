@@ -21,8 +21,9 @@ const ABSOLUTE_MAX_TABLE_GENERATION : Int32 = 2_147_483_647
 ///
 /// Releasing and later reusing a slot changes its generation, so a delayed
 /// scheduler or worker message cannot address the new table through an old ID.
+#derive(Debug, Eq, Hash)
 #valtype
-pub struct BlockTableId(Int32, Int32) derive(Debug, Eq, Hash)
+pub struct BlockTableId(Int32, Int32)
 
 ///|
 /// Opaque fixed storage for canonical inline block-table identities.
@@ -44,12 +45,13 @@ pub struct BlockTableAllocationCheckpoint(BlockTableArena, UInt64)
 
 ///|
 /// Checked startup bounds for one dense block-table arena.
+#derive(Debug, Eq)
 pub struct BlockTableLimits {
   table_capacity : Int32
   max_pages_per_table : Int32
   tokens_per_page : Int32
   max_generation : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Reusable caller-owned storage for copied or drained physical page IDs.
@@ -76,28 +78,31 @@ pub struct BlockTablePositionBuffer {
 
 ///|
 /// Diagnostic lifecycle state of one table slot.
+#derive(Debug, Eq)
 pub(all) enum BlockTableResidency {
   Free
   Allocated
   Retired
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable diagnostic copy of one table slot's bounded metadata.
+#derive(Debug, Eq)
 pub struct BlockTableSlotSnapshot {
   id : BlockTableId
   residency : BlockTableResidency
   page_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Allocating diagnostic snapshot. It is excluded from scheduling hot paths.
+#derive(Debug, Eq)
 pub struct BlockTableSnapshot {
   free_tables : Int32
   allocated_tables : Int32
   retired_tables : Int32
   slots : ReadOnlyArray[BlockTableSlotSnapshot]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Single owner of fixed-capacity, per-request logical KV block tables.

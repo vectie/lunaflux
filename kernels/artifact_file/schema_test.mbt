@@ -63,7 +63,7 @@ test "reader pins schema model device catalog and entry identities" {
         area=ManifestRoot,
         field=SchemaVersionField,
         issue=UnsupportedValue,
-        index=0
+        index=0,
       ) if test_case.2 == "schema" => ()
       IdentityMismatch(DeviceComputeMajor) if test_case.2 == "device" => ()
       IdentityMismatch(KernelCatalogVersion) if test_case.2 == "catalog" => ()
@@ -166,7 +166,7 @@ test "manifest byte path count and JSON depth bounds precede allocation" {
       area=ManifestRoot,
       field=ModulesField,
       issue=CountExceeded,
-      index=0
+      index=0,
     ) => ()
     _ => fail("expected module count limit")
   } noraise {
@@ -202,7 +202,7 @@ test "symbol byte bound is enforced during manifest preflight" {
       area=ManifestEntryPoint,
       field=FunctionSymbolField,
       issue=StringTooLong,
-      index=0
+      index=0,
     ) => ()
     _ => fail("expected bounded symbol rejection")
   } noraise {

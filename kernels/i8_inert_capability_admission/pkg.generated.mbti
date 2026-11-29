@@ -18,17 +18,19 @@ pub fn admit_production_llama_symmetric_i8_weight_only_v1(@plan.ModelPlan, @devi
 pub fn preflight_production_llama_symmetric_i8_weight_only_v1(@plan.ModelPlan) -> Unit raise I8InertKernelCapabilityAdmissionError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror I8InertKernelCapabilityAdmissionError {
   I8InertKernelCapabilityRejected(I8InertKernelCapabilityAdmissionRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn I8InertKernelCapabilityAdmissionError::equal(Self, Self) -> Bool
 pub fn I8InertKernelCapabilityAdmissionError::not_equal(Self, Self) -> Bool
 pub fn I8InertKernelCapabilityAdmissionError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct I8InertKernelCapabilityAdmission {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn I8InertKernelCapabilityAdmission::canonical_bytes(Self) -> Bytes
 pub fn I8InertKernelCapabilityAdmission::catalog_version(Self) -> @catalog.CatalogVersion
 pub fn I8InertKernelCapabilityAdmission::device_numeric_digest(Self) -> @device.DeviceNumericCapabilityDigest
@@ -42,24 +44,27 @@ pub fn I8InertKernelCapabilityAdmission::target(Self) -> @catalog.DeviceTarget
 pub fn I8InertKernelCapabilityAdmission::to_repr(Self) -> @debug.Repr
 pub fn I8InertKernelCapabilityAdmission::version(Self) -> I8InertKernelCapabilityAdmissionVersion
 
+#derive(Eq, Hash, @debug.Debug)
 pub struct I8InertKernelCapabilityAdmissionDigest {
   // private fields
-} derive(Eq, Hash, @debug.Debug)
+}
 pub fn I8InertKernelCapabilityAdmissionDigest::as_hex(Self) -> String
 pub fn I8InertKernelCapabilityAdmissionDigest::equal(Self, Self) -> Bool
-pub fn I8InertKernelCapabilityAdmissionDigest::hash(Self) -> Int
+pub fn I8InertKernelCapabilityAdmissionDigest::hash(Self) -> Int32
 pub fn I8InertKernelCapabilityAdmissionDigest::hash_combine(Self, Hasher) -> Unit
 pub fn I8InertKernelCapabilityAdmissionDigest::not_equal(Self, Self) -> Bool
 pub fn I8InertKernelCapabilityAdmissionDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct I8InertKernelCapabilityAdmissionLimits {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn I8InertKernelCapabilityAdmissionLimits::equal(Self, Self) -> Bool
-pub fn I8InertKernelCapabilityAdmissionLimits::new(max_operations~ : Int, max_weights~ : Int, max_canonical_bytes~ : Int) -> Self raise I8InertKernelCapabilityAdmissionError
+pub fn I8InertKernelCapabilityAdmissionLimits::new(max_operations~ : Int32, max_weights~ : Int32, max_canonical_bytes~ : Int32) -> Self raise I8InertKernelCapabilityAdmissionError
 pub fn I8InertKernelCapabilityAdmissionLimits::not_equal(Self, Self) -> Bool
 pub fn I8InertKernelCapabilityAdmissionLimits::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum I8InertKernelCapabilityAdmissionRule {
   Limit
   ExecutionScope
@@ -84,23 +89,25 @@ pub(all) enum I8InertKernelCapabilityAdmissionRule {
   ProductionScaleCoverage
   ProductionGraph
   MixedFp8Execution
-} derive(Eq, @debug.Debug)
+}
 pub fn I8InertKernelCapabilityAdmissionRule::equal(Self, Self) -> Bool
 pub fn I8InertKernelCapabilityAdmissionRule::not_equal(Self, Self) -> Bool
 pub fn I8InertKernelCapabilityAdmissionRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct I8InertKernelCapabilityAdmissionVersion {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn I8InertKernelCapabilityAdmissionVersion::as_int(Self) -> Int
+}
+pub fn I8InertKernelCapabilityAdmissionVersion::as_int(Self) -> Int32
 pub fn I8InertKernelCapabilityAdmissionVersion::equal(Self, Self) -> Bool
 pub fn I8InertKernelCapabilityAdmissionVersion::not_equal(Self, Self) -> Bool
 pub fn I8InertKernelCapabilityAdmissionVersion::to_repr(Self) -> @debug.Repr
 pub fn I8InertKernelCapabilityAdmissionVersion::v1() -> Self
 
+#derive(Eq, @debug.Debug)
 pub struct I8InertOperationEvidence {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn I8InertOperationEvidence::capability(Self) -> @plan.KernelCapabilityId
 pub fn I8InertOperationEvidence::entry_point(Self) -> @catalog.AotKernelEntryPoint
 pub fn I8InertOperationEvidence::equal(Self, Self) -> Bool
@@ -114,9 +121,10 @@ pub fn I8InertOperationEvidence::weights(Self) -> ReadOnlyArray[I8InertWeightEvi
 pub fn I8InertOperationEvidence::workspace_alignment(Self) -> Int64
 pub fn I8InertOperationEvidence::workspace_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub struct I8InertWeightEvidence {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn I8InertWeightEvidence::equal(Self, Self) -> Bool
 pub fn I8InertWeightEvidence::not_equal(Self, Self) -> Bool
 pub fn I8InertWeightEvidence::output_channel_count(Self) -> Int64
@@ -128,18 +136,19 @@ pub fn I8InertWeightEvidence::storage_digest(Self) -> @numeric_contract.TensorSt
 pub fn I8InertWeightEvidence::tensor(Self) -> @plan.TensorRef
 pub fn I8InertWeightEvidence::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct I8ProductionPolicyAdmission {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn I8ProductionPolicyAdmission::catalog_admission(Self) -> I8InertKernelCapabilityAdmission
 pub fn I8ProductionPolicyAdmission::device_numeric_digest(Self) -> @device.DeviceNumericCapabilityDigest
 pub fn I8ProductionPolicyAdmission::digest(Self) -> I8InertKernelCapabilityAdmissionDigest
 pub fn I8ProductionPolicyAdmission::equal(Self, Self) -> Bool
-pub fn I8ProductionPolicyAdmission::i8_parameter_count(Self) -> Int
+pub fn I8ProductionPolicyAdmission::i8_parameter_count(Self) -> Int32
 pub fn I8ProductionPolicyAdmission::model_identity(Self) -> @spec.ModelIdentity
 pub fn I8ProductionPolicyAdmission::not_equal(Self, Self) -> Bool
 pub fn I8ProductionPolicyAdmission::numeric_schema_digest(Self) -> @numeric_contract.ModelNumericSchemaDigest
-pub fn I8ProductionPolicyAdmission::scale_tensor_count(Self) -> Int
+pub fn I8ProductionPolicyAdmission::scale_tensor_count(Self) -> Int32
 pub fn I8ProductionPolicyAdmission::to_repr(Self) -> @debug.Repr
 
 // Type aliases

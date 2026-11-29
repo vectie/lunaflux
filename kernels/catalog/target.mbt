@@ -3,12 +3,13 @@
 ///
 /// It contains semantic inventory facts only. No ordinal, pointer, context,
 /// device name, or raw vendor capability value crosses this boundary.
+#derive(Debug, Eq)
 pub struct DeviceTarget {
   priv compute_major : Int32
   priv compute_minor : Int32
   priv supports_bf16 : Bool
   priv supports_cublas_lt : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DeviceTarget::new(

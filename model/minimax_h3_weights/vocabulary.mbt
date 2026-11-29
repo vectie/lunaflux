@@ -1,6 +1,6 @@
 ///|
 fn bounded_index(text : StringView, upper : Int32) -> Bool {
-  let value = @string.parse_int(text, base=10) catch { _ => return false }
+  let value = @string.parse_int(text, radix=10) catch { _ => return false }
   value >= 0 && value < upper
 }
 

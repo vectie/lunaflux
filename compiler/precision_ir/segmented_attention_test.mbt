@@ -16,9 +16,9 @@ test "segmented attention retains score and normalized probability rounds" {
         Binary(
           MultiplyRN,
           Convert(Float32, Convert(BFloat16, Input(0))),
-          Input(1)
-        )
-      )
+          Input(1),
+        ),
+      ),
     ),
   )
   assert_true(

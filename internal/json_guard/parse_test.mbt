@@ -17,9 +17,13 @@ test "bounded parser retains depth, strings and duplicate-key semantics" {
 
 ///|
 test "bounded parser retains syntax validation and rejects invalid limits" {
+  let expected = try @json.parse("[}") catch {
+    error => error.to_string()
+  } noraise {
+    _ => fail("expected syntax failure")
+  }
   try @json_guard.parse_bounded("[}", max_depth=2) catch {
-    @json.InvalidChar(_, '}') => ()
-    _ => fail("unexpected syntax failure")
+    error => assert_eq(error.to_string(), expected)
   } noraise {
     _ => fail("expected syntax error")
   }

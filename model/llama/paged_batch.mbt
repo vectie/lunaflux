@@ -4,9 +4,10 @@
 /// The value is deliberately separate from scheduler capacity: a loaded plan
 /// and every admitted execution artifact bind this ceiling into their model
 /// identity before runtime scheduling begins.
+#derive(Debug, Eq)
 pub struct LlamaPagedBatchEnvelope {
   priv max_batch_rows : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 #warnings("-unnecessary_annotation")

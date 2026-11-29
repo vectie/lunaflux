@@ -1,6 +1,7 @@
 ///|
 /// Fully bound producer/storage/consumer program. Construction happens before
 /// terminal emission; no consumer may independently reconstruct the ring.
+#derive(Debug, Eq)
 pub struct ProjectionPhysicalPipeline {
   schedule : ProjectionFoldPipeline
   operands : @physical_tile_ir.OperandStorage
@@ -12,7 +13,7 @@ pub struct ProjectionPhysicalPipeline {
   sibling_transport : ProjectionSiblingTransport
   owners_per_group : Int32
   transfer_segments : ReadOnlyArray[ProjectionTransferSegment]
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionPhysicalPipeline with @debug.Debug::{to_repr}

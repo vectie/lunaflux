@@ -80,13 +80,15 @@ const LUNA_HTTP1_HEADER_CONTENT_TYPE : Int32 = 3
 const LUNA_HTTP1_HEADER_TRANSFER_ENCODING : Int32 = 4
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaHttp1Route {
   LunaHttp1Responses
   LunaHttp1ChatCompletions
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaHttp1WorkState {
   LunaHttp1ReceivingHead
@@ -95,16 +97,18 @@ pub(all) enum LunaHttp1WorkState {
   LunaHttp1ReceivingBody
   LunaHttp1Ready
   LunaHttp1Failed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaHttp1Progress {
   LunaHttp1Idle
   LunaHttp1Advanced
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaHttp1Rule {
   LunaHttp1Limits
   LunaHttp1Source
@@ -120,9 +124,10 @@ pub(all) enum LunaHttp1Rule {
   LunaHttp1Head
   LunaHttp1Body
   LunaHttp1Lifecycle
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaHttp1Issue {
   LunaHttp1Invalid
   LunaHttp1Missing
@@ -138,12 +143,13 @@ pub(all) enum LunaHttp1Issue {
   LunaHttp1NotReady
   LunaHttp1Stale
   LunaHttp1Exhausted
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaHttp1Error {
   LunaHttp1Failed(rule~ : LunaHttp1Rule, issue~ : LunaHttp1Issue)
-} derive(Debug, Eq)
+}
 
 ///|
 #valtype

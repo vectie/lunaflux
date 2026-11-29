@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaBf16PromotionRule {
   Limits
   Digest
@@ -17,15 +18,17 @@ pub(all) enum LunaBf16PromotionRule {
   LaunchContract
   ReleaseAuthority
   CanonicalBytes
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaBf16PromotionError {
   LunaBf16PromotionRejected(LunaBf16PromotionRule)
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct LunaBf16PromotionDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaBf16PromotionDigest(String)
 
 ///|
 pub fn LunaBf16PromotionDigest::from_sha256(
@@ -93,13 +96,14 @@ pub fn LunaBf16ProfilerEvidenceLimits::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaBf16BenchmarkShape {
   priv prefill_rows : Int32
   priv decode_rows : Int32
   priv query_tokens : Int32
   priv page_table_entries : Int32
   priv trace : LunaBf16PromotionDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaBf16BenchmarkShape::new(

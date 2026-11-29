@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeviceWorkerBootstrapRule {
   SourceDigest
   Recipe
@@ -14,24 +15,27 @@ pub(all) enum DeviceWorkerBootstrapRule {
   NumericCapability
   NumericWeightArtifact
   ReleaseIdentity
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum BootstrapRootRole {
   ModelRoot
   KernelRoot
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum BootstrapRootIssue {
   Unavailable
   UnsupportedType
   AuthorityClosed
   Busy
   Failed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DeviceWorkerBootstrapError {
   Invalid(DeviceWorkerBootstrapRule)
   Root(role~ : BootstrapRootRole, issue~ : BootstrapRootIssue)
@@ -54,7 +58,7 @@ pub(all) suberror DeviceWorkerBootstrapError {
   CleanupWorker(@device_worker.DeviceWorkerError)
   CleanupI8Worker(@i8_device_worker.I8DeviceWorkerError)
   CleanupFp8Worker(@fp8_device_worker_v3.Fp8DeviceWorkerV3Error)
-} derive(Debug, Eq)
+}
 
 ///|
 priv struct BootstrapRoots {

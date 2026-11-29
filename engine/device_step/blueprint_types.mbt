@@ -3,25 +3,28 @@
 ///
 /// Values contain scalar offsets only. They carry no allocation alias, device
 /// address, kernel argument, or lifecycle authority.
+#derive(Debug, Eq)
 pub(all) enum PagedKvOperandSpace {
   StepDescriptor(DeviceStepStage)
   WeightArena
   ActivationWorkspaceArena
   PersistentKvArena
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable scalar placement for one exact semantic kernel operand.
+#derive(Debug, Eq)
 pub struct PagedKvOperandBinding {
   priv role : @launch_contract.AotOperandRole
   priv space : PagedKvOperandSpace
   priv offset_bytes : Int64
   priv byte_count : Int64
   priv alignment : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// One admitted positioned-rotary or paged-attention launch step.
+#derive(Debug, Eq)
 pub struct PagedKvExecutionStep {
   priv operation_id : @plan.OperationId
   priv operation_kind : @plan.OperationKind
@@ -35,13 +38,14 @@ pub struct PagedKvExecutionStep {
   priv companion_dimensions : @launch_contract.AotLaunchDimensions?
   priv dimensions : @launch_contract.AotLaunchDimensions
   priv operands : ReadOnlyArray[PagedKvOperandBinding]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Opaque immutable startup blueprint for the paged-KV operation subsequence.
 ///
 /// This value is deliberately inert. It opens no module or device resource,
 /// constructs no kernel argument, and cannot launch work.
+#derive(Debug, Eq)
 pub struct PagedKvExecutionBlueprint {
   priv identity : @spec.ModelIdentity
   priv target : @catalog.DeviceTarget
@@ -56,11 +60,12 @@ pub struct PagedKvExecutionBlueprint {
   priv graph_memory : PagedGraphMemoryEvidence
   priv graph_shape : @luna_capability_manifest.LunaGraphShapeClass?
   priv steps : ReadOnlyArray[PagedKvExecutionStep]
-} derive(Debug, Eq)
+}
 
 ///|
 /// One catalog-v4 physical step whose numeric operation identity and complete
 /// positioned operand sequence have been reauthenticated for production I8.
+#derive(Debug, Eq)
 pub struct I8PagedExecutionStep {
   priv operation_id : @plan.OperationId
   priv operation_kind : @plan.OperationKind
@@ -73,7 +78,7 @@ pub struct I8PagedExecutionStep {
   priv function_symbol : String
   priv dimensions : @launch_contract.AotLaunchDimensions
   priv operands : ReadOnlyArray[PagedKvOperandBinding]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Inert pre-hardware blueprint for the complete production symmetric-I8

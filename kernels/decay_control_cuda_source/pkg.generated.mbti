@@ -6,9 +6,10 @@ import {
 }
 
 // Values
-pub fn safe_lower_bound_sigmoid_decay_f32_source(head_count~ : Int, head_dimension~ : Int, lower_bound~ : Double, maximum_rows~ : Int, function_symbol~ : String) -> DecayControlCudaSource raise DecayControlCudaSourceError
+pub fn safe_lower_bound_sigmoid_decay_f32_source(head_count~ : Int32, head_dimension~ : Int32, lower_bound~ : Double, maximum_rows~ : Int32, function_symbol~ : String) -> DecayControlCudaSource raise DecayControlCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DecayControlCudaSourceError {
   InvalidHeadCount
   InvalidHeadDimension
@@ -16,15 +17,16 @@ pub(all) suberror DecayControlCudaSourceError {
   InvalidMaximumRows
   InvalidFunctionSymbol
   DimensionOverflow
-} derive(Eq, @debug.Debug)
+}
 pub fn DecayControlCudaSourceError::equal(Self, Self) -> Bool
 pub fn DecayControlCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn DecayControlCudaSourceError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum DecayControlCudaOperation {
   SafeLowerBoundSigmoidDecayF32
-} derive(Eq, @debug.Debug)
+}
 pub fn DecayControlCudaOperation::equal(Self, Self) -> Bool
 pub fn DecayControlCudaOperation::not_equal(Self, Self) -> Bool
 pub fn DecayControlCudaOperation::to_repr(Self) -> @debug.Repr
@@ -33,17 +35,18 @@ pub struct DecayControlCudaSource {
   // private fields
 }
 pub fn DecayControlCudaSource::function_symbol(Self) -> String
-pub fn DecayControlCudaSource::head_count(Self) -> Int
-pub fn DecayControlCudaSource::head_dimension(Self) -> Int
+pub fn DecayControlCudaSource::head_count(Self) -> Int32
+pub fn DecayControlCudaSource::head_dimension(Self) -> Int32
 pub fn DecayControlCudaSource::lower_bound(Self) -> Double
-pub fn DecayControlCudaSource::maximum_rows(Self) -> Int
+pub fn DecayControlCudaSource::maximum_rows(Self) -> Int32
 pub fn DecayControlCudaSource::numerical_contract(Self) -> DecayControlNumericalContract
 pub fn DecayControlCudaSource::operation(Self) -> DecayControlCudaOperation
 pub fn DecayControlCudaSource::source_bytes(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DecayControlNumericalContract {
   Bf16LogitF32BiasExpRateOrderedSigmoidF32OutputV1
-} derive(Eq, @debug.Debug)
+}
 pub fn DecayControlNumericalContract::equal(Self, Self) -> Bool
 pub fn DecayControlNumericalContract::not_equal(Self, Self) -> Bool
 pub fn DecayControlNumericalContract::to_repr(Self) -> @debug.Repr

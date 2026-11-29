@@ -6,23 +6,25 @@ import {
 }
 
 // Values
-pub fn dsa_key_pool_compression_bf16_source(head_dimension~ : Int, pool_size~ : Int, maximum_tokens~ : Int, function_symbol~ : String) -> GlmHybridDsaPoolingCudaSource raise GlmHybridDsaPoolingCudaSourceError
+pub fn dsa_key_pool_compression_bf16_source(head_dimension~ : Int32, pool_size~ : Int32, maximum_tokens~ : Int32, function_symbol~ : String) -> GlmHybridDsaPoolingCudaSource raise GlmHybridDsaPoolingCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror GlmHybridDsaPoolingCudaSourceError {
   InvalidHeadDimension
   InvalidPoolSize
   InvalidMaximumTokens
   InvalidFunctionSymbol
-} derive(Eq, @debug.Debug)
+}
 pub fn GlmHybridDsaPoolingCudaSourceError::equal(Self, Self) -> Bool
 pub fn GlmHybridDsaPoolingCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn GlmHybridDsaPoolingCudaSourceError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum GlmHybridDsaPoolingCudaOperation {
   DsaKeyPoolCompressionBf16
-} derive(Eq, @debug.Debug)
+}
 pub fn GlmHybridDsaPoolingCudaOperation::equal(Self, Self) -> Bool
 pub fn GlmHybridDsaPoolingCudaOperation::not_equal(Self, Self) -> Bool
 pub fn GlmHybridDsaPoolingCudaOperation::to_repr(Self) -> @debug.Repr
@@ -31,17 +33,18 @@ pub struct GlmHybridDsaPoolingCudaSource {
   // private fields
 }
 pub fn GlmHybridDsaPoolingCudaSource::function_symbol(Self) -> String
-pub fn GlmHybridDsaPoolingCudaSource::head_dimension(Self) -> Int
-pub fn GlmHybridDsaPoolingCudaSource::maximum_tokens(Self) -> Int
+pub fn GlmHybridDsaPoolingCudaSource::head_dimension(Self) -> Int32
+pub fn GlmHybridDsaPoolingCudaSource::maximum_tokens(Self) -> Int32
 pub fn GlmHybridDsaPoolingCudaSource::numerical_contract(Self) -> GlmHybridDsaPoolingNumericalContract
 pub fn GlmHybridDsaPoolingCudaSource::operation(Self) -> GlmHybridDsaPoolingCudaOperation
-pub fn GlmHybridDsaPoolingCudaSource::pool_capacity(Self) -> Int
-pub fn GlmHybridDsaPoolingCudaSource::pool_size(Self) -> Int
+pub fn GlmHybridDsaPoolingCudaSource::pool_capacity(Self) -> Int32
+pub fn GlmHybridDsaPoolingCudaSource::pool_size(Self) -> Int32
 pub fn GlmHybridDsaPoolingCudaSource::source_bytes(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) enum GlmHybridDsaPoolingNumericalContract {
   StableFloat32SoftmaxBf16ProbabilityOrderedFloat32AccumulationV1
-} derive(Eq, @debug.Debug)
+}
 pub fn GlmHybridDsaPoolingNumericalContract::equal(Self, Self) -> Bool
 pub fn GlmHybridDsaPoolingNumericalContract::not_equal(Self, Self) -> Bool
 pub fn GlmHybridDsaPoolingNumericalContract::to_repr(Self) -> @debug.Repr

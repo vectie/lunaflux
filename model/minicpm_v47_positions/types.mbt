@@ -1,9 +1,10 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum Modality {
   Text
   Image
   Video
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend Modality with Eq::{equal, not_equal}

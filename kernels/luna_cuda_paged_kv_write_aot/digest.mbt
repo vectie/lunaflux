@@ -17,7 +17,8 @@ fn paged_kv_write_is_sha256(value : StringView) -> Bool {
 }
 
 ///|
-pub struct PagedKvWriteDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct PagedKvWriteDigest(String)
 
 ///|
 pub fn PagedKvWriteDigest::from_sha256(

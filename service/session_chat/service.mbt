@@ -1,8 +1,9 @@
 ///|
+#derive(Debug)
 pub(all) suberror SessionChatError {
   UnsupportedRequest
   InvalidLifecycle
-} derive(Debug)
+}
 
 ///|
 /// One active request, reusing the existing bounded HTTP/OpenAI parsers and

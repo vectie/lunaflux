@@ -35,7 +35,7 @@ async fn source() -> (@model.Spec, Array[@safetensors.SafetensorsMetadata]) {
     }
     let prefix = @buffer.Buffer()
     prefix.write_uint64_le(bytes.length().to_uint64())
-    prefix.write_bytes(bytes)
+    prefix.write_bytesview(bytes)
     shards.push(
       @safetensors_reader.read_header(
         prefix.to_bytes()[:],

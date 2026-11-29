@@ -8,12 +8,14 @@ const REQUEST_HEADER_BYTES : Int32 = 256
 const EVENT_HEADER_BYTES : Int32 = 208
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum FramedWireFrameKind {
   RequestFrame
   EventFrame
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum FramedWireRule {
   Magic
   Version
@@ -28,17 +30,19 @@ pub(all) enum FramedWireRule {
   StopTable
   Payload
   CanonicalEncoding
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum FramedWireLimitRule {
   FrameBytes
   LunaFramedRequestWorkUnits
   LunaFramedEventWorkUnits
   LunaFramedTextRequestWorkUnits
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror FramedWireError {
   InvalidLimit(FramedWireLimitRule)
   InvalidFrame(frame~ : FramedWireFrameKind, rule~ : FramedWireRule)
@@ -62,13 +66,14 @@ pub(all) suberror FramedWireError {
   LunaFramedTextRequestStale
   LunaFramedTextRequestInvalidRange
   StaleFrame
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct FramedWireLimits {
   priv inference : @inference.InferenceLimits
   priv max_frame_bytes : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn FramedWireLimits::new(

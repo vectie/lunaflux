@@ -73,7 +73,7 @@ pub fn preflight(
   }
   let component_stride = checked_multiply(
     page_stride,
-    Int64::from_int(layout.total_page_count()),
+    layout.total_page_count().to_int64(),
     ComponentStride,
   )
   require_equal(
@@ -85,7 +85,7 @@ pub fn preflight(
   require_equal(layout.layer_stride_bytes(), layer_stride, LayerStride)
   let arena_bytes = checked_multiply(
     layer_stride,
-    Int64::from_int(geometry.layer_count()),
+    geometry.layer_count().to_int64(),
     ArenaBytes,
   )
   require_equal(layout.arena_bytes(), arena_bytes, ArenaBytes)

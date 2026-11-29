@@ -2,6 +2,7 @@
 /// Immutable request-local scheduler observation. Cached input is the exact
 /// full-page prefix ownership acquired for this live request, never a global
 /// telemetry delta.
+#derive(Debug, Eq)
 pub struct RequestStatus {
   handle : RequestHandle
   state : SchedulerRequestState
@@ -11,7 +12,7 @@ pub struct RequestStatus {
   output_tokens : Int32
   deadline_at_millis : UInt64
   in_flight : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RequestStatus::handle(self : RequestStatus) -> RequestHandle {

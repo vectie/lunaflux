@@ -1,14 +1,17 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridSparseAttentionCudaOperation {
   SelectedIndexSparseAttentionBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridSparseAttentionNumericalContract {
   SerialOrderedFloat32QkSoftmaxBf16ProbabilityPvBf16OutputV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror GlmHybridSparseAttentionCudaSourceError {
   InvalidQueryHeadCount
   InvalidKeyValueHeadCount
@@ -18,7 +21,7 @@ pub(all) suberror GlmHybridSparseAttentionCudaSourceError {
   InvalidMaximumTokens
   InvalidFunctionSymbol
   SizeOverflow
-} derive(Debug, Eq)
+}
 
 ///|
 /// Source-only selected-index sparse attention. Q/K/V projection, index

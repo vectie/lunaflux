@@ -4,12 +4,13 @@
 /// Inside that window the reduction axis is outermost: its input operand is
 /// shared by the independent column folds, without reassociating any fold.
 /// Consumers without a column still participate in workgroup effects.
+#derive(Debug, Eq)
 pub struct ProjectionColumnFoldPlan {
   priv output_tiles : Int32
   priv consumer_groups : Int32
   priv live_columns : Int32
   priv rounds : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionColumnFoldPlan with @debug.Debug::{to_repr}

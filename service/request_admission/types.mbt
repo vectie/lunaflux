@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum RequestAdmissionRule {
   ModelIdentity
   TokenizerIdentity
@@ -14,15 +15,16 @@ pub(all) enum RequestAdmissionRule {
   LunaPreparationPool
   LunaPreparationWork
   LunaPreparationStorage
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe admission failures. Request text, token IDs, stop strings,
 /// cache scope, trace data, and tokenizer internals never enter the error.
+#derive(Debug, Eq)
 pub(all) suberror RequestAdmissionError {
   Invalid(RequestAdmissionRule)
   ClockUnavailable
-} derive(Debug, Eq)
+}
 
 ///|
 /// Monotonic timestamp captured inside the trusted frame-receipt operation.

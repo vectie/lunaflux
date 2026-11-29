@@ -58,7 +58,7 @@ async fn run_spawned_benchmark(
   }
   collector.submit(
     request_ordinal=0,
-    input_tokens=Int64::from_int(serving.input_tokens),
+    input_tokens=serving.input_tokens.to_int64(),
   ) catch {
     _ => raise spawned_benchmark_error(SpawnedBenchmarkCollector)
   }

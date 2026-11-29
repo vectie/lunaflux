@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum RemoteStartupRule {
   Count
   Model
@@ -12,12 +13,13 @@ pub(all) enum RemoteStartupRule {
   Destination
   FrameLength
   FrameMismatch
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror RemoteStartupError {
   Rejected(RemoteStartupRule)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable startup message, not a transport or a device readiness capability.

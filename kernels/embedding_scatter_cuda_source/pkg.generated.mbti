@@ -14,8 +14,8 @@ pub fn embedding_scatter_source(@elementwise_physical_ir.EmbeddingScatterProgram
 pub struct EmbeddingScatterSource {
   // private fields
 }
-pub fn EmbeddingScatterSource::launch(Self) -> (Int, Int, Int)
-pub fn EmbeddingScatterSource::parameter_count(Self) -> Int
+pub fn EmbeddingScatterSource::launch(Self) -> (Int32, Int32, Int32)
+pub fn EmbeddingScatterSource::parameter_count(Self) -> Int32
 pub fn EmbeddingScatterSource::plan(Self) -> @elementwise_physical_ir.EmbeddingScatterProgram
 pub fn EmbeddingScatterSource::source_bytes(Self) -> Bytes
 pub fn EmbeddingScatterSource::symbol(Self) -> String

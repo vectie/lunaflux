@@ -2,6 +2,7 @@
 /// Keep scale application outside raw block accumulation when required by the
 /// numeric contract. Matrix accumulation is an arithmetic choice, not a
 /// promise of a particular device instruction or execution geometry.
+#derive(Debug, Eq)
 pub(all) enum ScaledDotReductionLaw {
   DecodeOperandsFloat32
   /// Consume packed operands with block scales in the matrix accumulation;
@@ -9,9 +10,9 @@ pub(all) enum ScaledDotReductionLaw {
   BlockScaledMatrixFloat32(block_columns~ : Int32)
   UnscaledBlockMatrixFloat32(
     block_columns~ : Int32,
-    publication~ : Float32AffineLaw
+    publication~ : Float32AffineLaw,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ScaledDotReductionLaw with Eq::{equal, not_equal}

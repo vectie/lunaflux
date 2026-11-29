@@ -85,7 +85,7 @@ pub fn MoeProgram::new(
   for names in entries {
     for name in names {
       guard !symbols.contains(name) else { raise InvalidArgument(FunctionLoad) }
-      symbols.add(name)
+      symbols.insert(name)
     }
   }
   guard !symbols.contains(combine.symbol()) else {

@@ -1,4 +1,5 @@
 ///|
+#derive(Eq)
 priv enum Phase {
   Empty
   Prepared
@@ -8,14 +9,15 @@ priv enum Phase {
   Failed
   Cancelled
   Closed
-} derive(Eq)
+}
 
 ///|
+#derive(Eq)
 priv enum ObservationMode {
   Disabled
   HiddenLayers
   FirstLayerOperators
-} derive(Eq)
+}
 
 ///|
 /// One-shot request owner, with retryable release after any preparation failure.

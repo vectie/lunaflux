@@ -2,12 +2,13 @@
 /// Explicit alternative numerical law: QK dots use declared owner-local trees,
 /// tile probabilities stay F32, and one max/denominator/numerator state is
 /// merged per ascending key tile. No BF16 probability rounding is permitted.
+#derive(Debug, Eq)
 pub struct BlockwiseFold {
   priv dimensions : Int32
   priv keys : Int32
   priv score_owners : Int32
   priv contraction : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend BlockwiseFold with Eq::{equal, not_equal}
@@ -80,6 +81,7 @@ pub fn BlockwiseFold::rotates_score_groups(self : BlockwiseFold) -> Bool {
 ///|
 /// Pure state/effect ordering. The tile-local score exchange is subgroup
 /// scoped; shared K/V lifetime remains the enclosing workgroup effect plan.
+#derive(Debug, Eq)
 pub(all) enum BlockwiseFoldStep {
   ComputeTileScores
   PublishTileScores
@@ -89,7 +91,7 @@ pub(all) enum BlockwiseFoldStep {
   PublishTileProbabilities
   AccumulateTileValues
   MergeTileState
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend BlockwiseFoldStep with Eq::{equal, not_equal}

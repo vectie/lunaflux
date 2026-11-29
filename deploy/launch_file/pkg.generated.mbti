@@ -9,6 +9,7 @@ import {
 pub fn load_argument(StringView, LaunchFileLimits) -> LaunchFileAdmission raise LaunchFileError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror LaunchFileError {
   InvalidLimit
   InvalidArgument
@@ -28,7 +29,7 @@ pub(all) suberror LaunchFileError {
   FileOperationFailed
   DigestMismatch
   InvalidUtf8
-} derive(Eq, @debug.Debug)
+}
 pub fn LaunchFileError::equal(Self, Self) -> Bool
 pub fn LaunchFileError::not_equal(Self, Self) -> Bool
 pub fn LaunchFileError::to_repr(Self) -> @debug.Repr
@@ -50,6 +51,7 @@ pub fn LaunchFileAdmission::runtime_recipe(Self) -> LaunchRuntimeRecipe
 pub fn LaunchFileAdmission::worker_executable_path(Self) -> String
 pub fn LaunchFileAdmission::worker_executable_sha256(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LaunchFileArea {
   Argument
   Root
@@ -57,12 +59,13 @@ pub(all) enum LaunchFileArea {
   InstancePolicy
   WorkerExecutable
   LunaApproval
-} derive(Eq, @debug.Debug)
+}
 pub fn LaunchFileArea::equal(Self, Self) -> Bool
 pub fn LaunchFileArea::not_equal(Self, Self) -> Bool
 pub fn LaunchFileArea::to_repr(Self) -> @debug.Repr
 
-pub struct LaunchFileDigest(String) derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+pub struct LaunchFileDigest(String)
 pub fn LaunchFileDigest::as_hex(Self) -> String
 pub fn LaunchFileDigest::equal(Self, Self) -> Bool
 pub fn LaunchFileDigest::not_equal(Self, Self) -> Bool
@@ -72,8 +75,8 @@ pub struct LaunchFileLimits {
   // private fields
 }
 pub fn LaunchFileLimits::maximum_bytes(Self) -> Int64
-pub fn LaunchFileLimits::maximum_json_depth(Self) -> Int
-pub fn LaunchFileLimits::new(maximum_bytes~ : Int64, maximum_json_depth~ : Int) -> Self raise LaunchFileError
+pub fn LaunchFileLimits::maximum_json_depth(Self) -> Int32
+pub fn LaunchFileLimits::new(maximum_bytes~ : Int64, maximum_json_depth~ : Int32) -> Self raise LaunchFileError
 
 pub struct LaunchLunaApproval {
   // private fields
@@ -83,6 +86,7 @@ pub fn LaunchLunaApproval::capability_manifest_sha256(Self) -> String
 pub fn LaunchLunaApproval::key_identity_sha256(Self) -> String
 pub fn LaunchLunaApproval::signature_sha256(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LaunchRuntimeRecipe {
   DenseLlamaPagedAotV5
   DenseLlamaI8PagedAotV6
@@ -90,7 +94,7 @@ pub(all) enum LaunchRuntimeRecipe {
   DenseQwen3Bf16PagedAotV12
   DenseLlamaTensorParallelPagedAotApprovedV8
   DenseLlamaFp8ReusablePagedAotApprovedV9
-} derive(Eq, @debug.Debug)
+}
 pub fn LaunchRuntimeRecipe::equal(Self, Self) -> Bool
 pub fn LaunchRuntimeRecipe::not_equal(Self, Self) -> Bool
 pub fn LaunchRuntimeRecipe::to_repr(Self) -> @debug.Repr

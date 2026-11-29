@@ -13,10 +13,11 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror PrefixIndexError {
   InvalidLimit(PrefixLimitRule)
   InvalidTokenCount
-  InvalidToken(Int)
+  InvalidToken(Int32)
   StaleKey
   CachePermissionDenied
   InvalidPageCount
@@ -35,48 +36,50 @@ pub(all) suberror PrefixIndexError {
   ReferenceOverflow(PrefixEntryId)
   ReferenceUnderflow(PrefixEntryId)
   InvariantViolation(PrefixInvariantRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn PrefixIndexError::equal(Self, Self) -> Bool
 pub fn PrefixIndexError::not_equal(Self, Self) -> Bool
 pub fn PrefixIndexError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
-pub struct PrefixEntryId(Int, Int) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct PrefixEntryId(Int32, Int32)
 pub fn PrefixEntryId::equal(Self, Self) -> Bool
-pub fn PrefixEntryId::generation(Self) -> Int
-pub fn PrefixEntryId::hash(Self) -> Int
+pub fn PrefixEntryId::generation(Self) -> Int32
+pub fn PrefixEntryId::hash(Self) -> Int32
 pub fn PrefixEntryId::hash_combine(Self, Hasher) -> Unit
-pub fn PrefixEntryId::index(Self) -> Int
-pub fn PrefixEntryId::new(index~ : Int, generation~ : Int) -> Self raise PrefixIndexError
+pub fn PrefixEntryId::index(Self) -> Int32
+pub fn PrefixEntryId::new(index~ : Int32, generation~ : Int32) -> Self raise PrefixIndexError
 pub fn PrefixEntryId::not_equal(Self, Self) -> Bool
 pub fn PrefixEntryId::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct PrefixEntrySnapshot {
   id : PrefixEntryId
-  token_count : Int
-  page_count : Int
-  active_references : Int
+  token_count : Int32
+  page_count : Int32
+  active_references : Int32
   recency : UInt64
-} derive(Eq, @debug.Debug)
-pub fn PrefixEntrySnapshot::active_reference_count(Self) -> Int
+}
+pub fn PrefixEntrySnapshot::active_reference_count(Self) -> Int32
 pub fn PrefixEntrySnapshot::equal(Self, Self) -> Bool
 pub fn PrefixEntrySnapshot::id(Self) -> PrefixEntryId
 pub fn PrefixEntrySnapshot::not_equal(Self, Self) -> Bool
-pub fn PrefixEntrySnapshot::page_count(Self) -> Int
+pub fn PrefixEntrySnapshot::page_count(Self) -> Int32
 pub fn PrefixEntrySnapshot::recency(Self) -> UInt64
 pub fn PrefixEntrySnapshot::to_repr(Self) -> @debug.Repr
-pub fn PrefixEntrySnapshot::token_count(Self) -> Int
+pub fn PrefixEntrySnapshot::token_count(Self) -> Int32
 
 pub struct PrefixEvictionBuffer {
   // private fields
 }
-pub fn PrefixEvictionBuffer::capacity(Self) -> Int
+pub fn PrefixEvictionBuffer::capacity(Self) -> Int32
 pub fn PrefixEvictionBuffer::clear(Self) -> Unit
 pub fn PrefixEvictionBuffer::entry(Self) -> PrefixEntryId?
-pub fn PrefixEvictionBuffer::host_at(Self, Int) -> @streaming_ir.HostPage raise PrefixIndexError
-pub fn PrefixEvictionBuffer::new(Int) -> Self raise PrefixIndexError
-pub fn PrefixEvictionBuffer::page_at(Self, Int) -> @page_allocator.PageId raise PrefixIndexError
-pub fn PrefixEvictionBuffer::page_count(Self) -> Int
+pub fn PrefixEvictionBuffer::host_at(Self, Int32) -> @streaming_ir.HostPage raise PrefixIndexError
+pub fn PrefixEvictionBuffer::new(Int32) -> Self raise PrefixIndexError
+pub fn PrefixEvictionBuffer::page_at(Self, Int32) -> @page_allocator.PageId raise PrefixIndexError
+pub fn PrefixEvictionBuffer::page_count(Self) -> Int32
 
 pub struct PrefixEvictionPlan {
   // private fields
@@ -95,74 +98,77 @@ pub struct PrefixIndex {
 }
 pub fn PrefixIndex::abort_eviction(Self, PrefixEvictionPlan) -> Unit raise PrefixIndexError
 pub fn PrefixIndex::abort_publish(Self, PrefixPublishPlan) -> Unit raise PrefixIndexError
-pub fn PrefixIndex::active_reference_count(Self, PrefixEntryId) -> Int raise PrefixIndexError
+pub fn PrefixIndex::active_reference_count(Self, PrefixEntryId) -> Int32 raise PrefixIndexError
 pub fn PrefixIndex::commit_eviction(Self, PrefixEvictionPlan, PrefixEvictionBuffer) -> PrefixEntryId raise PrefixIndexError
 pub fn PrefixIndex::debug_check_invariants(Self) -> Unit raise PrefixIndexError
 pub fn PrefixIndex::debug_snapshot(Self) -> PrefixIndexSnapshot
-pub fn PrefixIndex::entry_count(Self) -> Int
+pub fn PrefixIndex::entry_count(Self) -> Int32
 pub fn PrefixIndex::limits(Self) -> PrefixIndexLimits
-pub fn PrefixIndex::lookup(Self, PrefixRequestKey, PrefixTokenBuffer, maximum_reusable_tokens~ : Int, PrefixLookupBuffer) -> Unit raise PrefixIndexError
+pub fn PrefixIndex::lookup(Self, PrefixRequestKey, PrefixTokenBuffer, maximum_reusable_tokens~ : Int32, PrefixLookupBuffer) -> Unit raise PrefixIndexError
 pub fn PrefixIndex::new(PrefixIndexLimits) -> Self raise PrefixIndexError
-pub fn PrefixIndex::node_count(Self) -> Int
-pub fn PrefixIndex::page_count(Self) -> Int
-pub fn PrefixIndex::page_host(Self, Int) -> @streaming_ir.HostPage raise PrefixIndexError
-pub fn PrefixIndex::page_occupied(Self, Int) -> Bool
-pub fn PrefixIndex::page_value(Self, Int) -> @page_allocator.PageId raise PrefixIndexError
-pub fn PrefixIndex::publish(Self, PrefixPublishPlan, PrefixTokenBuffer, PrefixPublishBuffer, priority~ : Int) -> PrefixEntryId raise PrefixIndexError
+pub fn PrefixIndex::node_count(Self) -> Int32
+pub fn PrefixIndex::page_count(Self) -> Int32
+pub fn PrefixIndex::page_host(Self, Int32) -> @streaming_ir.HostPage raise PrefixIndexError
+pub fn PrefixIndex::page_occupied(Self, Int32) -> Bool
+pub fn PrefixIndex::page_value(Self, Int32) -> @page_allocator.PageId raise PrefixIndexError
+pub fn PrefixIndex::publish(Self, PrefixPublishPlan, PrefixTokenBuffer, PrefixPublishBuffer, priority~ : Int32) -> PrefixEntryId raise PrefixIndexError
 pub fn PrefixIndex::release_active(Self, PrefixEntryId) -> Unit raise PrefixIndexError
 pub fn PrefixIndex::required_bool_cells(PrefixIndexLimits) -> UInt64 raise PrefixIndexError
 pub fn PrefixIndex::required_byte_cells(PrefixIndexLimits) -> UInt64 raise PrefixIndexError
 pub fn PrefixIndex::required_int_cells(PrefixIndexLimits) -> UInt64 raise PrefixIndexError
 pub fn PrefixIndex::required_reference_cells(PrefixIndexLimits) -> UInt64 raise PrefixIndexError
-pub fn PrefixIndex::restore_page(Self, Int, @streaming_ir.HostPage, @page_allocator.PageId) -> Bool
+pub fn PrefixIndex::restore_page(Self, Int32, @streaming_ir.HostPage, @page_allocator.PageId) -> Bool
 pub fn PrefixIndex::retain_active(Self, PrefixEntryId) -> Unit raise PrefixIndexError
-pub fn PrefixIndex::retired_entry_count(Self) -> Int
-pub fn PrefixIndex::spill_page(Self, Int, @page_allocator.PageId, @streaming_ir.HostPage) -> Bool
-pub fn PrefixIndex::token_cell_count(Self) -> Int
+pub fn PrefixIndex::retired_entry_count(Self) -> Int32
+pub fn PrefixIndex::spill_page(Self, Int32, @page_allocator.PageId, @streaming_ir.HostPage) -> Bool
+pub fn PrefixIndex::token_cell_count(Self) -> Int32
 pub fn PrefixIndex::touch(Self, PrefixEntryId) -> Unit raise PrefixIndexError
 pub fn PrefixIndex::try_plan_eviction(Self, PrefixEvictionBuffer) -> PrefixEvictionStart raise PrefixIndexError
-pub fn PrefixIndex::try_plan_publish(Self, PrefixRequestKey, PrefixTokenBuffer, PrefixPublishBuffer, priority~ : Int) -> PrefixPublishStart raise PrefixIndexError
+pub fn PrefixIndex::try_plan_publish(Self, PrefixRequestKey, PrefixTokenBuffer, PrefixPublishBuffer, priority~ : Int32) -> PrefixPublishStart raise PrefixIndexError
 
+#derive(Eq, @debug.Debug)
 pub struct PrefixIndexLimits {
-  entry_capacity : Int
-  node_capacity : Int
-  token_capacity : Int
-  max_tokens_per_entry : Int
-  page_capacity : Int
-  max_scope_bytes : Int
-  max_active_references_per_entry : Int
-  max_generation : Int
-} derive(Eq, @debug.Debug)
-pub fn PrefixIndexLimits::entry_capacity(Self) -> Int
+  entry_capacity : Int32
+  node_capacity : Int32
+  token_capacity : Int32
+  max_tokens_per_entry : Int32
+  page_capacity : Int32
+  max_scope_bytes : Int32
+  max_active_references_per_entry : Int32
+  max_generation : Int32
+}
+pub fn PrefixIndexLimits::entry_capacity(Self) -> Int32
 pub fn PrefixIndexLimits::equal(Self, Self) -> Bool
-pub fn PrefixIndexLimits::max_active_references_per_entry(Self) -> Int
-pub fn PrefixIndexLimits::max_generation(Self) -> Int
-pub fn PrefixIndexLimits::max_scope_bytes(Self) -> Int
-pub fn PrefixIndexLimits::max_tokens_per_entry(Self) -> Int
-pub fn PrefixIndexLimits::new(entry_capacity~ : Int, node_capacity~ : Int, max_tokens_per_entry~ : Int, page_capacity~ : Int, max_active_references_per_entry~ : Int, token_capacity? : Int, max_scope_bytes? : Int, max_generation? : Int) -> Self raise PrefixIndexError
-pub fn PrefixIndexLimits::node_capacity(Self) -> Int
+pub fn PrefixIndexLimits::max_active_references_per_entry(Self) -> Int32
+pub fn PrefixIndexLimits::max_generation(Self) -> Int32
+pub fn PrefixIndexLimits::max_scope_bytes(Self) -> Int32
+pub fn PrefixIndexLimits::max_tokens_per_entry(Self) -> Int32
+pub fn PrefixIndexLimits::new(entry_capacity~ : Int32, node_capacity~ : Int32, max_tokens_per_entry~ : Int32, page_capacity~ : Int32, max_active_references_per_entry~ : Int32, token_capacity? : Int32, max_scope_bytes? : Int32, max_generation? : Int32) -> Self raise PrefixIndexError
+pub fn PrefixIndexLimits::node_capacity(Self) -> Int32
 pub fn PrefixIndexLimits::not_equal(Self, Self) -> Bool
-pub fn PrefixIndexLimits::page_capacity(Self) -> Int
+pub fn PrefixIndexLimits::page_capacity(Self) -> Int32
 pub fn PrefixIndexLimits::to_repr(Self) -> @debug.Repr
-pub fn PrefixIndexLimits::token_capacity(Self) -> Int
+pub fn PrefixIndexLimits::token_capacity(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct PrefixIndexSnapshot {
-  entry_count : Int
-  retired_entry_count : Int
-  node_count : Int
-  page_count : Int
+  entry_count : Int32
+  retired_entry_count : Int32
+  node_count : Int32
+  page_count : Int32
   entries : ReadOnlyArray[PrefixEntrySnapshot]
-} derive(Eq, @debug.Debug)
-pub fn PrefixIndexSnapshot::entry_at(Self, Int) -> PrefixEntrySnapshot raise PrefixIndexError
-pub fn PrefixIndexSnapshot::entry_count(Self) -> Int
+}
+pub fn PrefixIndexSnapshot::entry_at(Self, Int32) -> PrefixEntrySnapshot raise PrefixIndexError
+pub fn PrefixIndexSnapshot::entry_count(Self) -> Int32
 pub fn PrefixIndexSnapshot::equal(Self, Self) -> Bool
-pub fn PrefixIndexSnapshot::node_count(Self) -> Int
+pub fn PrefixIndexSnapshot::node_count(Self) -> Int32
 pub fn PrefixIndexSnapshot::not_equal(Self, Self) -> Bool
-pub fn PrefixIndexSnapshot::page_count(Self) -> Int
-pub fn PrefixIndexSnapshot::retired_entry_count(Self) -> Int
-pub fn PrefixIndexSnapshot::snapshot_count(Self) -> Int
+pub fn PrefixIndexSnapshot::page_count(Self) -> Int32
+pub fn PrefixIndexSnapshot::retired_entry_count(Self) -> Int32
+pub fn PrefixIndexSnapshot::snapshot_count(Self) -> Int32
 pub fn PrefixIndexSnapshot::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PrefixInvariantRule {
   CountPartition
   RootCount
@@ -173,22 +179,24 @@ pub(all) enum PrefixInvariantRule {
   CompressedShape
   EntryShape
   GenerationRange
-} derive(Eq, @debug.Debug)
+}
 pub fn PrefixInvariantRule::equal(Self, Self) -> Bool
 pub fn PrefixInvariantRule::not_equal(Self, Self) -> Bool
 pub fn PrefixInvariantRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct PrefixLayout {
-  version : Int
-  tokens_per_page : Int
-} derive(Eq, @debug.Debug)
+  version : Int32
+  tokens_per_page : Int32
+}
 pub fn PrefixLayout::equal(Self, Self) -> Bool
-pub fn PrefixLayout::new(version~ : Int, tokens_per_page~ : Int) -> Self raise PrefixIndexError
+pub fn PrefixLayout::new(version~ : Int32, tokens_per_page~ : Int32) -> Self raise PrefixIndexError
 pub fn PrefixLayout::not_equal(Self, Self) -> Bool
 pub fn PrefixLayout::to_repr(Self) -> @debug.Repr
-pub fn PrefixLayout::tokens_per_page(Self) -> Int
-pub fn PrefixLayout::version(Self) -> Int
+pub fn PrefixLayout::tokens_per_page(Self) -> Int32
+pub fn PrefixLayout::version(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PrefixLimitRule {
   EntryCapacity
   NodeCapacity
@@ -201,7 +209,7 @@ pub(all) enum PrefixLimitRule {
   ActiveReferences
   Generation
   LayoutVersion
-} derive(Eq, @debug.Debug)
+}
 pub fn PrefixLimitRule::equal(Self, Self) -> Bool
 pub fn PrefixLimitRule::not_equal(Self, Self) -> Bool
 pub fn PrefixLimitRule::to_repr(Self) -> @debug.Repr
@@ -209,30 +217,30 @@ pub fn PrefixLimitRule::to_repr(Self) -> @debug.Repr
 pub struct PrefixLookupBuffer {
   // private fields
 }
-pub fn PrefixLookupBuffer::capacity(Self) -> Int
-pub fn PrefixLookupBuffer::cell_at(Self, Int) -> Int raise PrefixIndexError
+pub fn PrefixLookupBuffer::capacity(Self) -> Int32
+pub fn PrefixLookupBuffer::cell_at(Self, Int32) -> Int32 raise PrefixIndexError
 pub fn PrefixLookupBuffer::clear(Self) -> Unit
 pub fn PrefixLookupBuffer::entry(Self) -> PrefixEntryId?
 pub fn PrefixLookupBuffer::entry_id(Self) -> PrefixEntryId raise PrefixIndexError
 pub fn PrefixLookupBuffer::fully_resident(Self) -> Bool
 pub fn PrefixLookupBuffer::has_entry(Self) -> Bool
-pub fn PrefixLookupBuffer::host_at(Self, Int) -> @streaming_ir.HostPage raise PrefixIndexError
-pub fn PrefixLookupBuffer::matched_tokens(Self) -> Int
-pub fn PrefixLookupBuffer::new(Int) -> Self raise PrefixIndexError
-pub fn PrefixLookupBuffer::page_at(Self, Int) -> @page_allocator.PageId raise PrefixIndexError
-pub fn PrefixLookupBuffer::page_count(Self) -> Int
+pub fn PrefixLookupBuffer::host_at(Self, Int32) -> @streaming_ir.HostPage raise PrefixIndexError
+pub fn PrefixLookupBuffer::matched_tokens(Self) -> Int32
+pub fn PrefixLookupBuffer::new(Int32) -> Self raise PrefixIndexError
+pub fn PrefixLookupBuffer::page_at(Self, Int32) -> @page_allocator.PageId raise PrefixIndexError
+pub fn PrefixLookupBuffer::page_count(Self) -> Int32
 
 pub struct PrefixPublishBuffer {
   // private fields
 }
-pub fn PrefixPublishBuffer::capacity(Self) -> Int
+pub fn PrefixPublishBuffer::capacity(Self) -> Int32
 pub fn PrefixPublishBuffer::clear(Self) -> Unit
-pub fn PrefixPublishBuffer::length(Self) -> Int
-pub fn PrefixPublishBuffer::new(Int) -> Self raise PrefixIndexError
-pub fn PrefixPublishBuffer::page_at(Self, Int) -> @page_allocator.PageId raise PrefixIndexError
-pub fn PrefixPublishBuffer::planned_adoption(Self, Int) -> Bool raise PrefixIndexError
+pub fn PrefixPublishBuffer::length(Self) -> Int32
+pub fn PrefixPublishBuffer::new(Int32) -> Self raise PrefixIndexError
+pub fn PrefixPublishBuffer::page_at(Self, Int32) -> @page_allocator.PageId raise PrefixIndexError
+pub fn PrefixPublishBuffer::planned_adoption(Self, Int32) -> Bool raise PrefixIndexError
 pub fn PrefixPublishBuffer::push_page(Self, @page_allocator.PageId) -> Unit raise PrefixIndexError
-pub fn PrefixPublishBuffer::was_adopted(Self, Int) -> Bool raise PrefixIndexError
+pub fn PrefixPublishBuffer::was_adopted(Self, Int32) -> Bool raise PrefixIndexError
 
 pub struct PrefixPublishPlan {
   // private fields
@@ -258,11 +266,11 @@ pub fn PrefixRequestKey::new(model_identity~ : @spec.ModelIdentity, tokenizer~ :
 pub struct PrefixTokenBuffer {
   // private fields
 }
-pub fn PrefixTokenBuffer::capacity(Self) -> Int
+pub fn PrefixTokenBuffer::capacity(Self) -> Int32
 pub fn PrefixTokenBuffer::clear(Self) -> Unit
-pub fn PrefixTokenBuffer::length(Self) -> Int
-pub fn PrefixTokenBuffer::new(Int) -> Self raise PrefixIndexError
-pub fn PrefixTokenBuffer::push_token(Self, Int) -> Unit raise PrefixIndexError
+pub fn PrefixTokenBuffer::length(Self) -> Int32
+pub fn PrefixTokenBuffer::new(Int32) -> Self raise PrefixIndexError
+pub fn PrefixTokenBuffer::push_token(Self, Int32) -> Unit raise PrefixIndexError
 
 // Type aliases
 

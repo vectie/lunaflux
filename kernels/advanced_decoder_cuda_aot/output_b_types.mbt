@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderOutputBProjectionFamily {
   BlockFp8E4M3Ue8M0ProjectionV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderOutputBProjectionNumericalContract {
   PerRowBlock128Ue8M0OrderedF32Bf16RoundV1
-} derive(Debug, Eq)
+}
 
 ///|
 /// Inert single-rank Output-B source; no collective or execution authority.

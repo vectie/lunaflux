@@ -1,11 +1,12 @@
 ///|
 /// Configurable limit owned by the materialization boundary.
+#derive(Debug, Eq)
 pub(all) enum MaterializationLimit {
   HeaderBytes
   TensorCount
   PayloadBytes
   HostBytes
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded failures emitted before or during weight materialization.
@@ -13,6 +14,7 @@ pub(all) enum MaterializationLimit {
 /// Tensor references are bounded by `MaterializationLimits::max_tensor_count`.
 /// No variant retains model bytes, tensor names, file paths, digests, offsets,
 /// or callback error text. Errors raised by a visitor are propagated unchanged.
+#derive(Debug, Eq)
 pub(all) suberror MaterializationError {
   InvalidLimit(MaterializationLimit)
   MissingHeaderLength
@@ -30,4 +32,4 @@ pub(all) suberror MaterializationError {
   TensorRangeOverflow(reference~ : Int32)
   MaterializedSizeMismatch
   HostMaterializationTooLarge
-} derive(Debug, Eq)
+}

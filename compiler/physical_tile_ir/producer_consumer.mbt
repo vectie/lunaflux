@@ -2,11 +2,12 @@
 /// Immutable ownership of a finite ring. Slot publication follows completion
 /// of every producer; reuse follows retirement of every consumer. Epochs, not
 /// backend thread/barrier IDs, define the dependency edges.
+#derive(Eq, Debug)
 pub struct ProducerConsumerPipeline {
   priv stages : Int32
   priv producers : Int32
   priv consumers : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend ProducerConsumerPipeline with Eq::{equal, not_equal}

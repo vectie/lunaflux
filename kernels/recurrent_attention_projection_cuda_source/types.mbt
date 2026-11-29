@@ -1,14 +1,17 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum RecurrentAttentionProjectionOperation {
   QkvForgetAndInputGateBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RecurrentAttentionProjectionNumericalContract {
   OrderedFloat32DenseBf16IntermediateSigmoidV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror RecurrentAttentionProjectionCudaSourceError {
   InvalidHiddenWidth
   InvalidHeadCount
@@ -17,7 +20,7 @@ pub(all) suberror RecurrentAttentionProjectionCudaSourceError {
   InvalidRowCount
   DimensionOverflow
   InvalidFunctionSymbol
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral serial correctness source for recurrent-attention input and

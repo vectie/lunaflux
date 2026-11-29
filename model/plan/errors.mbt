@@ -1,16 +1,18 @@
 ///|
 /// Identifier category rejected while constructing a semantic model plan.
+#derive(Debug, Eq)
 pub(all) enum PlanIdentifierKind {
   Operation
   Tensor
   Activation
   KernelCapability
   KvLayer
-} derive(Debug, Eq)
+}
 
 ///|
 /// Startup construction envelope rejected before any plan-owned proportional
 /// storage is allocated.
+#derive(Debug, Eq)
 pub(all) enum ModelPlanLimitKind {
   Operations
   NumericTensors
@@ -20,10 +22,11 @@ pub(all) enum ModelPlanLimitKind {
   OutputsPerOperation
   CanonicalBytes
   IncoherentLimits
-} derive(Debug, Eq)
+}
 
 ///|
 /// Shape relationship rejected by model-plan validation.
+#derive(Debug, Eq)
 pub(all) enum PlanShapeRule {
   PositiveDimension
   HiddenHeadRelationship
@@ -34,10 +37,11 @@ pub(all) enum PlanShapeRule {
   KvCacheShapeMismatch
   UnsupportedKvCacheDType
   OperationShapeMismatch
-} derive(Debug, Eq)
+}
 
 ///|
 /// Ordered graph invariant rejected by model-plan validation.
+#derive(Debug, Eq)
 pub(all) enum PlanGraphRule {
   EmptyOperationList
   EmptyOperationInputs
@@ -61,10 +65,11 @@ pub(all) enum PlanGraphRule {
   UnreferencedNumericMetadata
   NumericOperationBinding
   NumericActivationType
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded, payload-safe failures from semantic model-plan construction.
+#derive(Debug, Eq)
 pub(all) suberror PlanValidationError {
   InvalidIdentifier(PlanIdentifierKind)
   InvalidShape(PlanShapeRule)
@@ -74,7 +79,7 @@ pub(all) suberror PlanValidationError {
   InvalidLimit(ModelPlanLimitKind)
   LimitExceeded(ModelPlanLimitKind)
   CanonicalEncodingMismatch
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend PlanIdentifierKind with @debug.Debug::{to_repr}

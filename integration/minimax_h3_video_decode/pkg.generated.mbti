@@ -18,7 +18,7 @@ import {
 pub struct AttentionStem {
   source : Bytes
   symbols : ReadOnlyArray[String]
-  rows : Int
+  rows : Int32
   hidden_bytes : Int64
   qkv_bytes : Int64
   table_bytes : Int64
@@ -28,7 +28,7 @@ pub struct AttentionStem {
   weights : @minimax_h3_weights.VideoAttentionWeightPacking
 }
 pub fn AttentionStem::launches(Self, ArrayView[@device.Function], @device.Allocation, @device.Allocation, @device.Allocation, @device.Allocation) -> Array[@device.OrderedKernelLaunch] raise @device.DeviceError
-pub fn AttentionStem::new(temporal~ : Int, height~ : Int, width~ : Int, layer~ : Int, prefix~ : String, max_scratch_bytes~ : Int64) -> Self raise
+pub fn AttentionStem::new(temporal~ : Int32, height~ : Int32, width~ : Int32, layer~ : Int32, prefix~ : String, max_scratch_bytes~ : Int64) -> Self raise
 
 pub struct Block {
   source : Bytes
@@ -43,17 +43,17 @@ pub struct Block {
   mlp_bytes : Int64
 }
 pub fn Block::launches(Self, ArrayView[@device.Function], @minimax_h3_weights.VideoBlockWeightPacking, @device.Allocation, @device.Allocation, @device.Allocation, @device.Allocation) -> Array[@device.OrderedKernelLaunch] raise @device.DeviceError
-pub fn Block::new(temporal~ : Int, height~ : Int, width~ : Int, prefix~ : String, max_scratch_bytes~ : Int64) -> Self raise
+pub fn Block::new(temporal~ : Int32, height~ : Int32, width~ : Int32, prefix~ : String, max_scratch_bytes~ : Int64) -> Self raise
 
 pub struct Frontend {
   source : Bytes
   symbols : ReadOnlyArray[String]
   input_bytes : Int64
   output_bytes : Int64
-  rows_per_batch : Int
+  rows_per_batch : Int32
   weights : @minimax_h3_weights.VideoFrontendWeightPacking
 }
-pub fn Frontend::new(batch~ : Int, temporal~ : Int, height~ : Int, width~ : Int, prefix~ : String, max_workspace_bytes~ : Int64) -> Self raise
+pub fn Frontend::new(batch~ : Int32, temporal~ : Int32, height~ : Int32, width~ : Int32, prefix~ : String, max_workspace_bytes~ : Int64) -> Self raise
 
 pub struct FrontendProgram {
   // private fields
@@ -67,30 +67,30 @@ pub fn[T] FrontendProgram::with_output(Self, (@device.Allocation) -> T raise @de
 pub struct Head {
   source : Bytes
   symbols : ReadOnlyArray[String]
-  rows : Int
+  rows : Int32
   hidden_bytes : Int64
   output_bytes : Int64
   weights : @minimax_h3_weights.VideoFrontendWeightPacking
 }
 pub fn Head::launches(Self, ArrayView[@device.Function], @device.Allocation, @device.Allocation, @device.Allocation, @device.Allocation) -> Array[@device.OrderedKernelLaunch] raise @device.DeviceError
-pub fn Head::new(temporal~ : Int, height~ : Int, width~ : Int, prefix~ : String) -> Self raise
+pub fn Head::new(temporal~ : Int32, height~ : Int32, width~ : Int32, prefix~ : String) -> Self raise
 
 pub struct TemporalTiles {
-  latent_frames : Int
-  pad_tokens : Int
-  chunks : Int
-  available_frames : Int
-  output_frames : Int
-  trim_front : Int
+  latent_frames : Int32
+  pad_tokens : Int32
+  chunks : Int32
+  available_frames : Int32
+  output_frames : Int32
+  trim_front : Int32
 }
-pub fn TemporalTiles::new(Int, output_frames~ : Int) -> Self raise @video_latent_embedding_cuda_source.EmbeddingError
+pub fn TemporalTiles::new(Int32, output_frames~ : Int32) -> Self raise @video_latent_embedding_cuda_source.EmbeddingError
 
 pub struct TileAxis {
-  starts : ReadOnlyArray[Int]
-  length : Int
-  overlaps : ReadOnlyArray[Int]
+  starts : ReadOnlyArray[Int32]
+  length : Int32
+  overlaps : ReadOnlyArray[Int32]
 }
-pub fn TileAxis::new(Int, tile_size~ : Int, minimum_overlap~ : Int, max_tiles? : Int) -> Self raise @video_latent_embedding_cuda_source.EmbeddingError
+pub fn TileAxis::new(Int32, tile_size~ : Int32, minimum_overlap~ : Int32, max_tiles? : Int32) -> Self raise @video_latent_embedding_cuda_source.EmbeddingError
 
 pub struct TileDecoder {
   source : Bytes
@@ -101,7 +101,7 @@ pub struct TileDecoder {
   workspace_bytes : Int64
   scratch_bytes : Int64
 }
-pub fn TileDecoder::new(temporal~ : Int, height~ : Int, width~ : Int, prefix~ : String, max_workspace_bytes~ : Int64) -> Self raise
+pub fn TileDecoder::new(temporal~ : Int32, height~ : Int32, width~ : Int32, prefix~ : String, max_workspace_bytes~ : Int64) -> Self raise
 
 pub struct TileDecoderProgram {
   // private fields
@@ -120,17 +120,17 @@ pub struct TiledDecoder {
   temporal : TemporalTiles
   y : TileAxis
   x : TileAxis
-  tile_count : Int
+  tile_count : Int32
   input_bytes : Int64
   gather_bytes : Int64
   tile_store_bytes : Int64
   clip_bytes : Int64
   output_bytes : Int64
-  output_height : Int
-  output_width : Int
+  output_height : Int32
+  output_width : Int32
   workspace_bytes : Int64
 }
-pub fn TiledDecoder::new(latent_frames~ : Int, latent_height~ : Int, latent_width~ : Int, output_frames~ : Int, tile_size~ : Int, minimum_overlap~ : Int, prefix~ : String, max_jobs~ : Int, max_workspace_bytes~ : Int64) -> Self raise
+pub fn TiledDecoder::new(latent_frames~ : Int32, latent_height~ : Int32, latent_width~ : Int32, output_frames~ : Int32, tile_size~ : Int32, minimum_overlap~ : Int32, prefix~ : String, max_jobs~ : Int32, max_workspace_bytes~ : Int64) -> Self raise
 
 pub struct TiledDecoderProgram {
   // private fields
@@ -149,7 +149,7 @@ pub struct VideoDecodeBundle {
   output : VideoOutput
   workspace_bytes : Int64
 }
-pub fn VideoDecodeBundle::from_plan(@joint_diffusion_loop.PreparedPlan, prefix~ : String, tile_size~ : Int, minimum_overlap~ : Int, max_tiles~ : Int, max_workspace_bytes~ : Int64) -> Self raise
+pub fn VideoDecodeBundle::from_plan(@joint_diffusion_loop.PreparedPlan, prefix~ : String, tile_size~ : Int32, minimum_overlap~ : Int32, max_tiles~ : Int32, max_workspace_bytes~ : Int64) -> Self raise
 pub fn VideoDecodeBundle::new(@minimax_h3_block_source.VideoInputSource, TiledDecoder, max_workspace_bytes~ : Int64) -> Self raise
 
 pub struct VideoDecodeRequest {
@@ -173,13 +173,13 @@ pub impl @joint_diffusion_execution.PreparedFrame for VideoDecodeRequest
 pub struct VideoOutput {
   source : Bytes
   symbol : String
-  frames : Int
-  height : Int
-  width : Int
+  frames : Int32
+  height : Int32
+  width : Int32
   input_bytes : Int64
   output_bytes : Int64
 }
-pub fn VideoOutput::new(frames~ : Int, input_height~ : Int, input_width~ : Int, height~ : Int, width~ : Int, symbol~ : String) -> Self raise
+pub fn VideoOutput::new(frames~ : Int32, input_height~ : Int32, input_width~ : Int32, height~ : Int32, width~ : Int32, symbol~ : String) -> Self raise
 
 // Type aliases
 

@@ -24,7 +24,7 @@ pub struct Permutation {
 pub fn Permutation::element_count(Self) -> Int64
 pub fn Permutation::inverse(Self) -> Self
 pub fn Permutation::is_identity(Self) -> Bool
-pub fn Permutation::new(ArrayView[Int], ArrayView[Int], max_elements~ : Int64) -> Self raise PermutationError
+pub fn Permutation::new(ArrayView[Int32], ArrayView[Int32], max_elements~ : Int64) -> Self raise PermutationError
 pub fn Permutation::source_index(Self, Int64) -> Int64 raise PermutationError
 pub fn Permutation::terms(Self) -> ReadOnlyArray[IndexTerm]
 

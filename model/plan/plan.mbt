@@ -1,5 +1,6 @@
 ///|
 /// Validated immutable semantic graph consumed by later execution planning.
+#derive(Debug, Eq)
 pub struct ModelPlan {
   priv identity : @spec.ModelIdentity
   priv shape_constraints : ShapeConstraints
@@ -10,14 +11,15 @@ pub struct ModelPlan {
   priv final_output : ActivationRef
   priv kv_execution : ModelKvExecution
   priv numeric_binding : ModelNumericBinding
-} derive(Debug, Eq)
+}
 
 ///|
 /// Truthful semantic execution contract for this complete model plan.
+#derive(Debug, Eq)
 pub(all) enum ModelKvExecution {
   StatelessFullContext
   PagedKeyValue
-} derive(Debug, Eq)
+}
 
 ///|
 fn expected_capability(operation : PlanOperation) -> KernelCapabilityId {
@@ -171,7 +173,7 @@ fn valid_operation_shape(
         query_heads=shape_query_heads,
         kv_heads=shape_kv_heads,
         head_dimension=shape_head_dimension,
-        epsilon~
+        epsilon~,
       ),
     ) =>
       shape_query_heads == query_heads &&
@@ -189,7 +191,7 @@ fn valid_operation_shape(
         query_heads=shape_query_heads,
         kv_heads=shape_kv_heads,
         head_dimension=shape_head_dimension,
-        rope_theta~
+        rope_theta~,
       ),
     ) =>
       shape_query_heads == query_heads &&
@@ -203,7 +205,7 @@ fn valid_operation_shape(
       AttentionShape(
         query_heads=shape_query_heads,
         kv_heads=shape_kv_heads,
-        head_dimension=shape_head_dimension
+        head_dimension=shape_head_dimension,
       ),
     ) =>
       shape_query_heads == query_heads &&

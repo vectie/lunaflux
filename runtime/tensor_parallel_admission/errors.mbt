@@ -1,5 +1,6 @@
 ///|
 /// Stable startup area for local tensor-parallel admission failures.
+#derive(Debug, Eq)
 pub(all) enum TensorParallelAdmissionArea {
   Declaration
   Support
@@ -7,11 +8,12 @@ pub(all) enum TensorParallelAdmissionArea {
   RankBinding
   RankMemory
   Aggregate
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe rejection reason. No device name, vendor diagnostic, path, or
 /// model data enters this vocabulary.
+#derive(Debug, Eq)
 pub(all) enum TensorParallelAdmissionReason {
   InvalidCount
   InvalidRank
@@ -32,18 +34,19 @@ pub(all) enum TensorParallelAdmissionReason {
   CeilingExceedsPhysical
   ReservationExceedsCeiling
   Overflow
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded startup rejection. `rank` is an array position or `-1` when the
 /// rejection applies to the complete topology.
+#derive(Debug, Eq)
 pub(all) suberror TensorParallelAdmissionError {
   Rejected(
     area~ : TensorParallelAdmissionArea,
     reason~ : TensorParallelAdmissionReason,
-    rank~ : Int32
+    rank~ : Int32,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 fn reject(

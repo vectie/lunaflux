@@ -1,9 +1,10 @@
 ///|
 /// Released MiniMax H3 base checkpoint family.
+#derive(Debug, Eq)
 pub(all) enum MiniMaxH3Variant {
   Fl2va
   Ref2va
-} derive(Debug, Eq)
+}
 
 ///|
 /// Official checkpoint metadata layout normalized by this package.
@@ -11,20 +12,23 @@ pub(all) enum MiniMaxH3Variant {
 /// `OriginalV1` names the `MiniMaxH3DiTModel` configuration shipped below
 /// `FL2VA/` and `Ref2VA/`. `DiffusersV1` names the equivalent
 /// `MiniMaxH3Transformer3DModel` configuration at the repository root.
+#derive(Debug, Eq)
 pub(all) enum MiniMaxH3CheckpointFormat {
   OriginalV1
   DiffusersV1
-} derive(Debug, Eq)
+}
 
 ///|
 /// Official checkpoint storage profile. Input/output projections and the
 /// timestep MLP are F32; the context path and transformer stack are BF16.
+#derive(Debug, Eq)
 pub(all) enum MiniMaxH3PrecisionProfile {
   OfficialF32BoundaryBFloat16Core
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact official configuration field rejected by schema-v1 admission.
+#derive(Debug, Eq)
 pub(all) enum MiniMaxH3ConfigField {
   HiddenSize
   LayerCount
@@ -48,15 +52,16 @@ pub(all) enum MiniMaxH3ConfigField {
   NormEpsilon
   QueryKeyNormEpsilon
   FinalNormEpsilon
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe MiniMax H3 configuration admission failures.
+#derive(Debug, Eq)
 pub(all) suberror MiniMaxH3SpecError {
   UnsupportedSchemaVersion
   InvalidOfficialValue(MiniMaxH3ConfigField)
   UnsupportedWeightDType
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact normalized schema-v1 profile for the released MiniMax H3 base
@@ -64,6 +69,7 @@ pub(all) suberror MiniMaxH3SpecError {
 ///
 /// This type validates metadata only. It does not claim that LunaFlux's
 /// decoder-only `ModelPlan` can represent audio/video diffusion execution.
+#derive(Debug, Eq)
 pub struct MiniMaxH3TransformerSpec {
   priv variant : MiniMaxH3Variant
   priv checkpoint_format : MiniMaxH3CheckpointFormat
@@ -92,15 +98,16 @@ pub struct MiniMaxH3TransformerSpec {
   priv final_norm_epsilon : Double
   priv core_weight_dtype : @spec.ModelDType
   priv precision_profile : MiniMaxH3PrecisionProfile
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable MiniMax H3 profile bound to independently verified model
 /// content. The digest is content identity, not execution-plan authority.
+#derive(Debug, Eq)
 pub struct MiniMaxH3ModelMetadata {
   priv spec : MiniMaxH3TransformerSpec
   priv content_digest : @spec.ContentDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact `_class_name` accepted for this checkpoint metadata layout.

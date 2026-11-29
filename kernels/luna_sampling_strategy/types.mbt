@@ -1,10 +1,11 @@
 ///|
 /// Backend-neutral placement selected for one request row.
+#derive(Debug, Eq)
 pub(all) enum SamplingRoute {
   DeviceGreedy
   DeviceRestrictiveTopK
   HostCanonical
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend SamplingRoute with @moonbitlang/core/debug.Debug::{to_repr}
@@ -14,6 +15,7 @@ pub extend SamplingRoute with Eq::{not_equal, equal}
 
 ///|
 /// Stable row-parameter ABI fields. Backends choose the physical encoding.
+#derive(Debug, Eq)
 pub(all) enum SamplingParameterField {
   Mode
   TopK
@@ -22,7 +24,7 @@ pub(all) enum SamplingParameterField {
   Seed
   SampleIndex
   Flags
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend SamplingParameterField with @moonbitlang/core/debug.Debug::{to_repr}
@@ -32,12 +34,13 @@ pub extend SamplingParameterField with Eq::{not_equal, equal}
 
 ///|
 /// Failure dimensions for startup-only sampling strategy construction.
+#derive(Debug, Eq)
 pub(all) enum SamplingStrategyRule {
   Shape
   CandidateBound
   Workspace
   Parameters
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend SamplingStrategyRule with @moonbitlang/core/debug.Debug::{to_repr}
@@ -46,9 +49,10 @@ pub extend SamplingStrategyRule with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend SamplingStrategyRule with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror SamplingStrategyError {
   InvalidSamplingStrategy(SamplingStrategyRule)
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend SamplingStrategyError with @moonbitlang/core/debug.Debug::{to_repr}
@@ -64,6 +68,7 @@ pub extend SamplingStrategyError with Eq::{not_equal, equal}
 /// evaluated over the first `top_k` entries, and top-p retains the smallest
 /// prefix reaching the requested probability. A request without top-k uses the
 /// existing full-vocabulary host route, preserving its established semantics.
+#derive(Debug, Eq)
 pub struct SamplingDevicePlan {
   priv maximum_rows : Int32
   priv vocabulary_size : Int32
@@ -73,7 +78,7 @@ pub struct SamplingDevicePlan {
   priv candidate_token_offset_bytes : Int64
   priv candidate_weight_offset_bytes : Int64
   priv workspace_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend SamplingDevicePlan with @moonbitlang/core/debug.Debug::{to_repr}

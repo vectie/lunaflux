@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridMoeScoreAotFamily {
   FullSigmoidCorrection256
   FlashSigmoidCorrection288
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct GlmHybridMoeScoreCudaCandidate {

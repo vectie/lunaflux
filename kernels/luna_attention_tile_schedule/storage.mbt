@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttentionTileStorageRole {
   QueryStorage
   KeyStorage
@@ -12,27 +13,29 @@ pub(all) enum AttentionTileStorageRole {
   ValidationStorage
   QueryBoundsStorage
   AccumulatorLayoutProbeStorage
-} derive(Debug, Eq)
+}
 
 ///|
 /// Half-open lifetimes: -1 = layout prologue, 0 = staging,
 /// 1 = QK, 2 = softmax, 3 = PV, 4 = terminal fold-state export.
 /// Iteration barriers make reuse between these phases explicit in lowering.
+#derive(Debug, Eq)
 pub struct AttentionTileStorageSpan {
   priv role : AttentionTileStorageRole
   priv offset : Int64
   priv bytes : Int64
   priv begin : Int32
   priv end : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable storage extraction for the matrix QK/PV online-softmax rewrite.
 /// No device address-space names or model-family assumptions belong here.
+#derive(Debug, Eq)
 pub struct AttentionTileStorageLayout {
   priv spans : ReadOnlyArray[AttentionTileStorageSpan]
   priv peak_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AttentionTileStorageLayout::spans(

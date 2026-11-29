@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridFoundationAotFamily {
   TokenEmbeddingBf16
   DecoderRmsNormBf16
   FinalRmsNormBf16
   DsaQueryARmsNormBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridDenseProjectionAotFamily {
   AttentionOutputProjectionBf16
   LanguageModelHeadBf16
@@ -15,51 +17,60 @@ pub(all) enum GlmHybridDenseProjectionAotFamily {
   DsaQueryBProjectionBf16
   DsaKeyValueBProjectionBf16
   KdaOutputProjectionBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridDsaPoolingAotFamily {
   DsaKeyPoolCompressionBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridDsaIndexAotFamily {
   RawTokenScoreStableTopKBf16
   PooledScoreStableTopKWithTailBf16
   SelectedIndexReuseI32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridSparseAttentionAotFamily {
   SelectedIndexSparseAttentionBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridKvSplitNormAotFamily {
   DsaKeyValuePrefixRmsNormBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridRotaryAotFamily {
   DsaInterleavedQuerySharedKeyRopeBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridDenseSwiGluAotFamily {
   SeparateGateUpDownWeightsBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridKdaShortConvolutionAotFamily {
   ReusableDepthwiseCausalSiluBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridKdaRecurrentAotFamily {
   SerialNormalizedRecurrentDeltaBf16F32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridFoundationOperandRole {
   StepCountsInput
   TokenIdsInput
@@ -68,16 +79,18 @@ pub(all) enum GlmHybridFoundationOperandRole {
   HiddenOutput
   DsaQueryCompressedInput
   DsaQueryNormalizedOutput
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct GlmHybridFoundationOperand {
   priv role : GlmHybridFoundationOperandRole
   priv byte_count : Int64
   priv alignment : Int64
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridCudaAotInvalidKind {
   Limit
   Requirement
@@ -85,70 +98,71 @@ pub(all) enum GlmHybridCudaAotInvalidKind {
   Target
   Compiler
   Encoding
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror GlmHybridCudaAotError {
   Invalid(GlmHybridCudaAotInvalidKind)
   UnsupportedRequirement(Int32)
   SizeOverflow
   Source(@decoder_foundation_cuda_source.DecoderFoundationCudaSourceError)
   ProjectionSource(
-    @decoder_projection_cuda_source.DecoderProjectionCudaSourceError
+    @decoder_projection_cuda_source.DecoderProjectionCudaSourceError,
   )
   DsaPoolingSource(
-    @glm_hybrid_dsa_pooling_cuda_source.GlmHybridDsaPoolingCudaSourceError
+    @glm_hybrid_dsa_pooling_cuda_source.GlmHybridDsaPoolingCudaSourceError,
   )
   DsaIndexSource(
-    @glm_hybrid_dsa_index_cuda_source.GlmHybridDsaIndexCudaSourceError
+    @glm_hybrid_dsa_index_cuda_source.GlmHybridDsaIndexCudaSourceError,
   )
   SparseAttentionSource(
-    @glm_hybrid_sparse_attention_cuda_source.GlmHybridSparseAttentionCudaSourceError
+    @glm_hybrid_sparse_attention_cuda_source.GlmHybridSparseAttentionCudaSourceError,
   )
   PrefixNormSource(@prefix_rms_norm_cuda_source.PrefixRmsNormCudaSourceError)
   InterleavedRopeSource(
-    @decoder_interleaved_rope_cuda_source.DecoderInterleavedRopeCudaSourceError
+    @decoder_interleaved_rope_cuda_source.DecoderInterleavedRopeCudaSourceError,
   )
   GatedMlpSource(@gated_mlp_cuda_source.GatedMlpCudaSourceError)
   GatedRmsNormSource(@gated_rms_norm_cuda_source.GatedRmsNormCudaSourceError)
   DecayControlSource(@decay_control_cuda_source.DecayControlCudaSourceError)
   RouterProjectionSource(
-    @router_projection_cuda_source.RouterProjectionCudaSourceError
+    @router_projection_cuda_source.RouterProjectionCudaSourceError,
   )
   SigmoidCorrectionSource(
-    @sigmoid_correction_cuda_source.SigmoidCorrectionCudaSourceError
+    @sigmoid_correction_cuda_source.SigmoidCorrectionCudaSourceError,
   )
   GroupedRoutingSource(
-    @grouped_routing_cuda_source.GroupedRoutingCudaSourceError
+    @grouped_routing_cuda_source.GroupedRoutingCudaSourceError,
   )
   SelectedExpertMlpSource(
-    @selected_expert_mlp_cuda_source.SelectedExpertMlpCudaSourceError
+    @selected_expert_mlp_cuda_source.SelectedExpertMlpCudaSourceError,
   )
   Bf16BinarySource(@bf16_binary_cuda_source.Bf16BinaryCudaSourceError)
   HyperConnectionMixSource(
-    @hyper_connection_mix_cuda_source.HyperConnectionMixCudaSourceError
+    @hyper_connection_mix_cuda_source.HyperConnectionMixCudaSourceError,
   )
   HyperConnectionControlSource(
-    @decoder_hyper_connection_cuda_source.DecoderHyperConnectionCudaSourceError
+    @decoder_hyper_connection_cuda_source.DecoderHyperConnectionCudaSourceError,
   )
   KvAssemblySource(
-    @decoder_kv_assembly_cuda_source.DecoderKvAssemblyCudaSourceError
+    @decoder_kv_assembly_cuda_source.DecoderKvAssemblyCudaSourceError,
   )
   CausalShortConvolutionSource(
-    @causal_short_convolution_cuda_source.CausalShortConvolutionCudaSourceError
+    @causal_short_convolution_cuda_source.CausalShortConvolutionCudaSourceError,
   )
   RecurrentDeltaSource(
-    @recurrent_delta_cuda_source.RecurrentDeltaCudaSourceError
+    @recurrent_delta_cuda_source.RecurrentDeltaCudaSourceError,
   )
   RecurrentAttentionProjectionSource(
-    @recurrent_attention_projection_cuda_source.RecurrentAttentionProjectionCudaSourceError
+    @recurrent_attention_projection_cuda_source.RecurrentAttentionProjectionCudaSourceError,
   )
   TwoStageProjectionSource(
-    @two_stage_projection_cuda_source.TwoStageProjectionCudaSourceError
+    @two_stage_projection_cuda_source.TwoStageProjectionCudaSourceError,
   )
   Operand(@glm_hybrid_artifact_admission.GlmHybridArtifactAdmissionError)
   Launch(@launch_contract.LaunchContractError)
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct GlmHybridCudaAotLimits {
@@ -158,10 +172,12 @@ pub struct GlmHybridCudaAotLimits {
 }
 
 ///|
-pub struct GlmHybridCudaSourceDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct GlmHybridCudaSourceDigest(String)
 
 ///|
-pub struct GlmHybridCudaRecipeDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct GlmHybridCudaRecipeDigest(String)
 
 ///|
 /// Offline-only GLM adapter over family-neutral decoder foundation source.

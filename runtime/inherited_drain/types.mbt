@@ -1,17 +1,20 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum InheritedDrainRule {
   DescriptorUnavailable
   InvalidDescriptor
   InvalidState
   ChannelLost
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror InheritedDrainError {
   InheritedDrainFailed(InheritedDrainRule)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum InheritedDrainProgress {
   InheritedDrainPending
@@ -19,15 +22,16 @@ pub(all) enum InheritedDrainProgress {
   InheritedDrainResponseConfirmed
   InheritedDrainChannelLost
   InheritedDrainClosed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum InheritedDrainResponse {
   InheritedDrainAccepted
   InheritedDrainAlreadyDraining
   InheritedDrainAlreadyClosed
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct InheritedDrainPreparation {

@@ -3,12 +3,13 @@
 /// ApproximateBaseTwoExponential changes only the elementary exponential;
 /// ReferenceBf16ProbabilityBaseTwo names a separate algorithm and probability
 /// precision. Neither grants arbitrary dtype conversion or accuracy approval.
+#derive(Debug, Eq)
 pub(all) enum PrefillExponentialLaw {
   StrictNaturalExponential
   ApproximateBaseTwoExponential
   /// Separate algorithm/numerical contract, not an expf peephole rewrite.
   ReferenceBf16ProbabilityBaseTwo
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PrefillExponentialLaw::numeric_law(

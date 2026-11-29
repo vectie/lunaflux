@@ -1,3 +1,5 @@
+pkgtype(kind: "foreign_library")
+
 import {
   "vectie/lunaflux/compiler/precision_ir" @precision,
   "moonbitlang/core/encoding/utf8",

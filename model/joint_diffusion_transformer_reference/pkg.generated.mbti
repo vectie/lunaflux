@@ -8,9 +8,10 @@ import {
 }
 
 // Values
-pub fn run_tiny_joint_transformer_step(@joint_diffusion_plan.JointDiffusionPlan, @joint_diffusion_plan.JointDiffusionRequestShape, JointTinyConditioningInput, JointTinyTransformerWeights, seed~ : Int64, step_index~ : Int, limits~ : JointTinyTransformerLimits) -> JointTinyDenoiseStepResult raise JointTinyTransformerReferenceError
+pub fn run_tiny_joint_transformer_step(@joint_diffusion_plan.JointDiffusionPlan, @joint_diffusion_plan.JointDiffusionRequestShape, JointTinyConditioningInput, JointTinyTransformerWeights, seed~ : Int64, step_index~ : Int32, limits~ : JointTinyTransformerLimits) -> JointTinyDenoiseStepResult raise JointTinyTransformerReferenceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror JointTinyTransformerReferenceError {
   InvalidLimit
   InvalidPlan
@@ -20,37 +21,40 @@ pub(all) suberror JointTinyTransformerReferenceError {
   InvalidDenseShape
   InvalidMlpShape
   InvalidWeightShape
-  InvalidStepIndex(Int)
+  InvalidStepIndex(Int32)
   ElementBudgetExceeded
   NonFiniteInput
   NonFiniteComputation
-} derive(Eq, @debug.Debug)
+}
 pub fn JointTinyTransformerReferenceError::equal(Self, Self) -> Bool
 pub fn JointTinyTransformerReferenceError::not_equal(Self, Self) -> Bool
 pub fn JointTinyTransformerReferenceError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct JointTinyConditioningInput {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointTinyConditioningInput::equal(Self, Self) -> Bool
 pub fn JointTinyConditioningInput::new(text~ : JointTinyConditioningMatrix, keyframe~ : JointTinyConditioningMatrix, reference~ : JointTinyConditioningMatrix) -> Self raise JointTinyTransformerReferenceError
 pub fn JointTinyConditioningInput::not_equal(Self, Self) -> Bool
 pub fn JointTinyConditioningInput::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct JointTinyConditioningMatrix {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointTinyConditioningMatrix::equal(Self, Self) -> Bool
-pub fn JointTinyConditioningMatrix::new(source~ : JointTinyConditioningSource, rows~ : Int, width~ : Int, values~ : ArrayView[Double]) -> Self raise JointTinyTransformerReferenceError
+pub fn JointTinyConditioningMatrix::new(source~ : JointTinyConditioningSource, rows~ : Int32, width~ : Int32, values~ : ArrayView[Double]) -> Self raise JointTinyTransformerReferenceError
 pub fn JointTinyConditioningMatrix::not_equal(Self, Self) -> Bool
 pub fn JointTinyConditioningMatrix::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointTinyConditioningSource {
   TextConditioning
   KeyframeConditioning
   ReferenceConditioning
-} derive(Eq, @debug.Debug)
+}
 pub fn JointTinyConditioningSource::equal(Self, Self) -> Bool
 pub fn JointTinyConditioningSource::not_equal(Self, Self) -> Bool
 pub fn JointTinyConditioningSource::to_repr(Self) -> @debug.Repr
@@ -66,24 +70,26 @@ pub fn JointTinyDenoiseStepResult::initial_audio(Self) -> ReadOnlyArray[Double]
 pub fn JointTinyDenoiseStepResult::initial_video(Self) -> ReadOnlyArray[Double]
 pub fn JointTinyDenoiseStepResult::packed_projected(Self) -> ReadOnlyArray[Double]
 pub fn JointTinyDenoiseStepResult::plan_digest(Self) -> @spec.PlanDigest
-pub fn JointTinyDenoiseStepResult::step_index(Self) -> Int
+pub fn JointTinyDenoiseStepResult::step_index(Self) -> Int32
 pub fn JointTinyDenoiseStepResult::updated_audio(Self) -> ReadOnlyArray[Double]
 pub fn JointTinyDenoiseStepResult::updated_video(Self) -> ReadOnlyArray[Double]
 pub fn JointTinyDenoiseStepResult::video_next_sigma(Self) -> Double
 pub fn JointTinyDenoiseStepResult::video_prediction(Self) -> ReadOnlyArray[Double]
 pub fn JointTinyDenoiseStepResult::video_sigma(Self) -> Double
 
+#derive(Eq, @debug.Debug)
 pub struct JointTinyDense {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointTinyDense::equal(Self, Self) -> Bool
-pub fn JointTinyDense::new(input_width~ : Int, output_width~ : Int, weights~ : ArrayView[Double], bias~ : ArrayView[Double]) -> Self raise JointTinyTransformerReferenceError
+pub fn JointTinyDense::new(input_width~ : Int32, output_width~ : Int32, weights~ : ArrayView[Double], bias~ : ArrayView[Double]) -> Self raise JointTinyTransformerReferenceError
 pub fn JointTinyDense::not_equal(Self, Self) -> Bool
 pub fn JointTinyDense::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct JointTinyMlp {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointTinyMlp::equal(Self, Self) -> Bool
 pub fn JointTinyMlp::new(up~ : JointTinyDense, down~ : JointTinyDense) -> Self raise JointTinyTransformerReferenceError
 pub fn JointTinyMlp::not_equal(Self, Self) -> Bool
@@ -92,12 +98,12 @@ pub fn JointTinyMlp::to_repr(Self) -> @debug.Repr
 pub struct JointTinyTransformerLimits {
   // private fields
 }
-pub fn JointTinyTransformerLimits::new(maximum_rows~ : Int, maximum_hidden_width~ : Int, maximum_feed_forward_width~ : Int, maximum_elements~ : Int) -> Self raise JointTinyTransformerReferenceError
+pub fn JointTinyTransformerLimits::new(maximum_rows~ : Int32, maximum_hidden_width~ : Int32, maximum_feed_forward_width~ : Int32, maximum_elements~ : Int32) -> Self raise JointTinyTransformerReferenceError
 
 pub struct JointTinyTransformerWeights {
   // private fields
 }
-pub fn JointTinyTransformerWeights::new(@joint_diffusion_plan.JointDiffusionPlan, keyframe_input_width~ : Int, reference_input_width~ : Int, text_projection~ : JointTinyDense, keyframe_projection~ : JointTinyDense, reference_projection~ : JointTinyDense, video_input_projection~ : JointTinyDense, audio_input_projection~ : JointTinyDense, query_projection~ : JointTinyDense, key_projection~ : JointTinyDense, value_projection~ : JointTinyDense, attention_output_projection~ : JointTinyDense, video_mlp~ : JointTinyMlp, audio_mlp~ : JointTinyMlp, video_output_projection~ : JointTinyDense, audio_output_projection~ : JointTinyDense) -> Self raise JointTinyTransformerReferenceError
+pub fn JointTinyTransformerWeights::new(@joint_diffusion_plan.JointDiffusionPlan, keyframe_input_width~ : Int32, reference_input_width~ : Int32, text_projection~ : JointTinyDense, keyframe_projection~ : JointTinyDense, reference_projection~ : JointTinyDense, video_input_projection~ : JointTinyDense, audio_input_projection~ : JointTinyDense, query_projection~ : JointTinyDense, key_projection~ : JointTinyDense, value_projection~ : JointTinyDense, attention_output_projection~ : JointTinyDense, video_mlp~ : JointTinyMlp, audio_mlp~ : JointTinyMlp, video_output_projection~ : JointTinyDense, audio_output_projection~ : JointTinyDense) -> Self raise JointTinyTransformerReferenceError
 
 // Type aliases
 

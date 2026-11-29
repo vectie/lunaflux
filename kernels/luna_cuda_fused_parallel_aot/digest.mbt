@@ -1,5 +1,6 @@
 ///|
-pub struct FusedParallelDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct FusedParallelDigest(String)
 
 ///|
 fn fused_parallel_is_sha256(value : String) -> Bool {

@@ -11,28 +11,31 @@ import {
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum AttentionExponentialLaw {
   StrictNaturalExponential
   ApproximateBaseTwoExponential
-} derive(Eq, @debug.Debug)
+}
 pub fn AttentionExponentialLaw::equal(Self, Self) -> Bool
 pub fn AttentionExponentialLaw::not_equal(Self, Self) -> Bool
 pub fn AttentionExponentialLaw::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct BlockwiseFold {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn BlockwiseFold::contracts_multiply_add(Self) -> Bool
-pub fn BlockwiseFold::dimensions(Self) -> (Int, Int)
+pub fn BlockwiseFold::dimensions(Self) -> (Int32, Int32)
 pub fn BlockwiseFold::equal(Self, Self) -> Bool
-pub fn BlockwiseFold::new(dimensions~ : Int, keys~ : Int, score_owners? : Int, contraction? : Bool) -> Self?
+pub fn BlockwiseFold::new(dimensions~ : Int32, keys~ : Int32, score_owners? : Int32, contraction? : Bool) -> Self?
 pub fn BlockwiseFold::not_equal(Self, Self) -> Bool
 pub fn BlockwiseFold::numeric_law(Self) -> String
 pub fn BlockwiseFold::rotates_score_groups(Self) -> Bool
-pub fn BlockwiseFold::score_owners(Self) -> Int
+pub fn BlockwiseFold::score_owners(Self) -> Int32
 pub fn BlockwiseFold::steps(Self) -> ReadOnlyArray[BlockwiseFoldStep]
 pub fn BlockwiseFold::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum BlockwiseFoldStep {
   ComputeTileScores
   PublishTileScores
@@ -42,23 +45,25 @@ pub(all) enum BlockwiseFoldStep {
   PublishTileProbabilities
   AccumulateTileValues
   MergeTileState
-} derive(Eq, @debug.Debug)
+}
 pub fn BlockwiseFoldStep::equal(Self, Self) -> Bool
 pub fn BlockwiseFoldStep::not_equal(Self, Self) -> Bool
 pub fn BlockwiseFoldStep::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct BlockwiseTileStorage {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn BlockwiseTileStorage::accepts_reservation(Self, Int64) -> Bool
 pub fn BlockwiseTileStorage::equal(Self, Self) -> Bool
 pub fn BlockwiseTileStorage::minimum_bytes(Self) -> Int64
-pub fn BlockwiseTileStorage::new(dimensions~ : Int, keys~ : Int, query_consumers~ : Int, stages~ : Int, validity_slots~ : Int) -> Self?
+pub fn BlockwiseTileStorage::new(dimensions~ : Int32, keys~ : Int32, query_consumers~ : Int32, stages~ : Int32, validity_slots~ : Int32) -> Self?
 pub fn BlockwiseTileStorage::not_equal(Self, Self) -> Bool
 pub fn BlockwiseTileStorage::region_offsets_bytes(Self) -> (Int64, Int64, Int64)
 pub fn BlockwiseTileStorage::region_sizes_bytes(Self) -> (Int64, Int64, Int64)
 pub fn BlockwiseTileStorage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FoldOperation {
   ScoreProduct
   PrepareScores
@@ -66,13 +71,14 @@ pub(all) enum FoldOperation {
   RescaleOutput
   AccumulateProbabilityValue
   UpdateDenominator
-} derive(Eq, @debug.Debug)
+}
 pub fn FoldOperation::equal(Self, Self) -> Bool
 pub fn FoldOperation::not_equal(Self, Self) -> Bool
 pub fn FoldOperation::reads(Self) -> ReadOnlyArray[FoldValue]
 pub fn FoldOperation::to_repr(Self) -> @debug.Repr
 pub fn FoldOperation::writes(Self) -> ReadOnlyArray[FoldValue]
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FoldValue {
   QueryOperand
   KeyOperand
@@ -91,83 +97,90 @@ pub(all) enum FoldValue {
   NextOutput
   RescaleFactor
   ProbabilitySum
-} derive(Eq, @debug.Debug)
+}
 pub fn FoldValue::equal(Self, Self) -> Bool
 pub fn FoldValue::not_equal(Self, Self) -> Bool
 pub fn FoldValue::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct GroupedMatrixDecodeFold {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn GroupedMatrixDecodeFold::active_head(Self, Int) -> Bool
+}
+pub fn GroupedMatrixDecodeFold::active_head(Self, Int32) -> Bool
 pub fn GroupedMatrixDecodeFold::equal(Self, Self) -> Bool
 pub fn GroupedMatrixDecodeFold::fold(Self) -> OnlineFold
-pub fn GroupedMatrixDecodeFold::head_rows(Self) -> Int
-pub fn GroupedMatrixDecodeFold::new(heads~ : Int, keys~ : Int, dimensions~ : Int) -> Self?
+pub fn GroupedMatrixDecodeFold::head_rows(Self) -> Int32
+pub fn GroupedMatrixDecodeFold::new(heads~ : Int32, keys~ : Int32, dimensions~ : Int32) -> Self?
 pub fn GroupedMatrixDecodeFold::not_equal(Self, Self) -> Bool
 pub fn GroupedMatrixDecodeFold::numeric_law(Self) -> String
 pub fn GroupedMatrixDecodeFold::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct KeyFold {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn KeyFold::equal(Self, Self) -> Bool
-pub fn KeyFold::new(dimensions~ : Int) -> Self?
+pub fn KeyFold::new(dimensions~ : Int32) -> Self?
 pub fn KeyFold::not_equal(Self, Self) -> Bool
 pub fn KeyFold::scale_steps(Self) -> ReadOnlyArray[KeyScaleStep]
 pub fn KeyFold::to_repr(Self) -> @debug.Repr
-pub fn KeyFold::values_per_owner(Self, Int) -> Int?
+pub fn KeyFold::values_per_owner(Self, Int32) -> Int32?
 
+#derive(Eq, @debug.Debug)
 pub(all) enum KeyScaleStep {
   MergeKeyStatistics
   PublishKeyScales
-} derive(Eq, @debug.Debug)
+}
 pub fn KeyScaleStep::equal(Self, Self) -> Bool
 pub fn KeyScaleStep::not_equal(Self, Self) -> Bool
 pub fn KeyScaleStep::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct OnlineFold {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn OnlineFold::canonical(Self) -> String
 pub fn OnlineFold::carried_state(Self) -> ReadOnlyArray[(FoldValue, FoldValue)]
 pub fn OnlineFold::equal(Self, Self) -> Bool
 pub fn OnlineFold::exponential_law(Self) -> AttentionExponentialLaw
-pub fn OnlineFold::fragment_products(Self, fragment_rows~ : Int, fragment_columns~ : Int, reduction_quantum~ : Int) -> OnlineFragmentProgram?
-pub fn OnlineFold::geometry(Self) -> (Int, Int, Int)
-pub fn OnlineFold::new(queries~ : Int, keys~ : Int, dimensions~ : Int) -> Self?
+pub fn OnlineFold::fragment_products(Self, fragment_rows~ : Int32, fragment_columns~ : Int32, reduction_quantum~ : Int32) -> OnlineFragmentProgram?
+pub fn OnlineFold::geometry(Self) -> (Int32, Int32, Int32)
+pub fn OnlineFold::new(queries~ : Int32, keys~ : Int32, dimensions~ : Int32) -> Self?
 pub fn OnlineFold::not_equal(Self, Self) -> Bool
 pub fn OnlineFold::score_phase(Self) -> ReadOnlyArray[FoldOperation]
 pub fn OnlineFold::to_repr(Self) -> @debug.Repr
 pub fn OnlineFold::value_phase(Self) -> ReadOnlyArray[FoldOperation]
 pub fn OnlineFold::with_exponential_law(Self, AttentionExponentialLaw) -> Self
 
+#derive(Eq, @debug.Debug)
 pub struct OnlineFragmentProgram {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn OnlineFragmentProgram::equal(Self, Self) -> Bool
 pub fn OnlineFragmentProgram::fold(Self) -> OnlineFold
-pub fn OnlineFragmentProgram::geometry(Self) -> (Int, Int, Int)
+pub fn OnlineFragmentProgram::geometry(Self) -> (Int32, Int32, Int32)
 pub fn OnlineFragmentProgram::not_equal(Self, Self) -> Bool
-pub fn OnlineFragmentProgram::pack_probabilities(Self, ArrayView[Int], elements_per_word~ : Int) -> OrderedProbabilityPacking?
+pub fn OnlineFragmentProgram::pack_probabilities(Self, ArrayView[Int32], elements_per_word~ : Int32) -> OrderedProbabilityPacking?
 pub fn OnlineFragmentProgram::score(Self) -> @physical_tile_ir.FragmentProgram
 pub fn OnlineFragmentProgram::to_repr(Self) -> @debug.Repr
 pub fn OnlineFragmentProgram::value(Self) -> @physical_tile_ir.FragmentProgram
 
+#derive(Eq, @debug.Debug)
 pub struct OrderedProbabilityPacking {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn OrderedProbabilityPacking::equal(Self, Self) -> Bool
-pub fn OrderedProbabilityPacking::geometry(Self) -> (Int, Int)
+pub fn OrderedProbabilityPacking::geometry(Self) -> (Int32, Int32)
 pub fn OrderedProbabilityPacking::not_equal(Self, Self) -> Bool
-pub fn OrderedProbabilityPacking::owner(Self, Int, Int) -> Int?
-pub fn OrderedProbabilityPacking::peak_scalar_inputs(Self) -> Int
+pub fn OrderedProbabilityPacking::owner(Self, Int32, Int32) -> Int32?
+pub fn OrderedProbabilityPacking::peak_scalar_inputs(Self) -> Int32
 pub fn OrderedProbabilityPacking::program(Self) -> OnlineFragmentProgram
 pub fn OrderedProbabilityPacking::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct PagedCopyOrigin {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn PagedCopyOrigin::equal(Self, Self) -> Bool
 pub fn PagedCopyOrigin::is_narrow(Self) -> Bool
 pub fn PagedCopyOrigin::new(page_stride~ : Int64, page_capacity~ : Int64, within_page_offset? : Int64) -> Self?
@@ -178,163 +191,174 @@ pub fn PagedCopyOrigin::to_repr(Self) -> @debug.Repr
 pub struct PagedHistoryDomain {
   // private fields
 }
-pub fn PagedHistoryDomain::geometry(Self) -> (Int, Int, Int, Int)
-pub fn PagedHistoryDomain::new(rows_per_page~ : Int, physical_pages~ : Int, maximum_context~ : Int, maximum_sequences~ : Int) -> Self?
-pub fn PagedHistoryDomain::pages_for(Self, Int) -> Int?
-pub fn PagedHistoryDomain::physical_row(Self, Int, Int) -> Int?
-pub fn PagedHistoryDomain::physical_rows(Self) -> Int
-pub fn PagedHistoryDomain::table_capacity(Self) -> Int
+pub fn PagedHistoryDomain::geometry(Self) -> (Int32, Int32, Int32, Int32)
+pub fn PagedHistoryDomain::new(rows_per_page~ : Int32, physical_pages~ : Int32, maximum_context~ : Int32, maximum_sequences~ : Int32) -> Self?
+pub fn PagedHistoryDomain::pages_for(Self, Int32) -> Int32?
+pub fn PagedHistoryDomain::physical_row(Self, Int32, Int32) -> Int32?
+pub fn PagedHistoryDomain::physical_rows(Self) -> Int32
+pub fn PagedHistoryDomain::table_capacity(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct PagedLookupLookahead {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn PagedLookupLookahead::equal(Self, Self) -> Bool
-pub fn PagedLookupLookahead::new(tile_rows~ : Int, page_rows~ : Int, start_alignment~ : Int, owners~ : Int) -> Self?
+pub fn PagedLookupLookahead::new(tile_rows~ : Int32, page_rows~ : Int32, start_alignment~ : Int32, owners~ : Int32) -> Self?
 pub fn PagedLookupLookahead::not_equal(Self, Self) -> Bool
-pub fn PagedLookupLookahead::page_owner(Self, Int, Int) -> Int?
-pub fn PagedLookupLookahead::rows_per_epoch(Self) -> Int
-pub fn PagedLookupLookahead::tiles_per_epoch(Self) -> Int
+pub fn PagedLookupLookahead::page_owner(Self, Int32, Int32) -> Int32?
+pub fn PagedLookupLookahead::rows_per_epoch(Self) -> Int32
+pub fn PagedLookupLookahead::tiles_per_epoch(Self) -> Int32
 pub fn PagedLookupLookahead::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct PagedRowOwnership {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn PagedRowOwnership::address_owner(Self, Int) -> Int
-pub fn PagedRowOwnership::consumers(Self) -> Int
+}
+pub fn PagedRowOwnership::address_owner(Self, Int32) -> Int32
+pub fn PagedRowOwnership::consumers(Self) -> Int32
 pub fn PagedRowOwnership::equal(Self, Self) -> Bool
-pub fn PagedRowOwnership::new(row_elements~ : Int, vector_elements~ : Int, subgroup_size~ : Int, hoist~ : Bool) -> Self?
+pub fn PagedRowOwnership::new(row_elements~ : Int32, vector_elements~ : Int32, subgroup_size~ : Int32, hoist~ : Bool) -> Self?
 pub fn PagedRowOwnership::not_equal(Self, Self) -> Bool
 pub fn PagedRowOwnership::shares_address(Self) -> Bool
 pub fn PagedRowOwnership::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct PagedTileEpochs {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn PagedTileEpochs::equal(Self, Self) -> Bool
-pub fn PagedTileEpochs::new(tile_rows~ : Int, page_rows~ : Int, start_alignment~ : Int, owners~ : Int) -> Self?
+pub fn PagedTileEpochs::new(tile_rows~ : Int32, page_rows~ : Int32, start_alignment~ : Int32, owners~ : Int32) -> Self?
 pub fn PagedTileEpochs::not_equal(Self, Self) -> Bool
-pub fn PagedTileEpochs::page_count(Self) -> Int
-pub fn PagedTileEpochs::page_owner(Self, Int) -> Int?
+pub fn PagedTileEpochs::page_count(Self) -> Int32
+pub fn PagedTileEpochs::page_owner(Self, Int32) -> Int32?
 pub fn PagedTileEpochs::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct PagedValidityOwnership {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn PagedValidityOwnership::equal(Self, Self) -> Bool
-pub fn PagedValidityOwnership::new(tile_rows~ : Int, page_rows~ : Int, start_alignment~ : Int, owners~ : Int) -> Self?
+pub fn PagedValidityOwnership::new(tile_rows~ : Int32, page_rows~ : Int32, start_alignment~ : Int32, owners~ : Int32) -> Self?
 pub fn PagedValidityOwnership::not_equal(Self, Self) -> Bool
-pub fn PagedValidityOwnership::page_count(Self) -> Int
+pub fn PagedValidityOwnership::page_count(Self) -> Int32
 pub fn PagedValidityOwnership::to_repr(Self) -> @debug.Repr
-pub fn PagedValidityOwnership::valid_tile(Self, Int, ReadOnlyArray[Bool]) -> Bool?
+pub fn PagedValidityOwnership::valid_tile(Self, Int32, ReadOnlyArray[Bool]) -> Bool?
 
+#derive(Eq, @debug.Debug)
 pub struct PartitionMerge {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn PartitionMerge::dimensions(Self) -> (Int, Int)
+}
+pub fn PartitionMerge::dimensions(Self) -> (Int32, Int32)
 pub fn PartitionMerge::equal(Self, Self) -> Bool
-pub fn PartitionMerge::new(partitions~ : Int, dimensions~ : Int) -> Self?
+pub fn PartitionMerge::new(partitions~ : Int32, dimensions~ : Int32) -> Self?
 pub fn PartitionMerge::not_equal(Self, Self) -> Bool
 pub fn PartitionMerge::numeric_law(Self) -> String
 pub fn PartitionMerge::steps(Self) -> ReadOnlyArray[PartitionMergeStep]
 pub fn PartitionMerge::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PartitionMergeStep {
   ReducePartitionMaximum
   FormPartitionScalesAndDenominator
   PublishPartitionStatistics
   AccumulatePartitionNumerators
   NormalizePartitionNumerators
-} derive(Eq, @debug.Debug)
+}
 pub fn PartitionMergeStep::equal(Self, Self) -> Bool
 pub fn PartitionMergeStep::not_equal(Self, Self) -> Bool
 pub fn PartitionMergeStep::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct QueryOperandLifetime {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn QueryOperandLifetime::equal(Self, Self) -> Bool
 pub fn QueryOperandLifetime::joint_right_consumers(Self) -> Bool
-pub fn QueryOperandLifetime::new(OnlineFragmentProgram, retained_dimensions~ : Int, operand_words~ : Int, accumulator_words~ : Int, joint_right_consumers? : Bool) -> Self?
+pub fn QueryOperandLifetime::new(OnlineFragmentProgram, retained_dimensions~ : Int32, operand_words~ : Int32, accumulator_words~ : Int32, joint_right_consumers? : Bool) -> Self?
 pub fn QueryOperandLifetime::not_equal(Self, Self) -> Bool
-pub fn QueryOperandLifetime::peak_fragment_words(Self) -> Int
+pub fn QueryOperandLifetime::peak_fragment_words(Self) -> Int32
 pub fn QueryOperandLifetime::program(Self) -> OnlineFragmentProgram
-pub fn QueryOperandLifetime::query_load_count(Self, Int) -> Int64?
-pub fn QueryOperandLifetime::retained_dimensions(Self) -> Int
-pub fn QueryOperandLifetime::retained_fragments(Self) -> Int
+pub fn QueryOperandLifetime::query_load_count(Self, Int32) -> Int64?
+pub fn QueryOperandLifetime::retained_dimensions(Self) -> Int32
+pub fn QueryOperandLifetime::retained_fragments(Self) -> Int32
 pub fn QueryOperandLifetime::to_repr(Self) -> @debug.Repr
 
 pub struct ResidentHistoryCapacity {
   // private fields
 }
-pub fn ResidentHistoryCapacity::decode_reserve_pages(Self) -> Int
+pub fn ResidentHistoryCapacity::decode_reserve_pages(Self) -> Int32
 pub fn ResidentHistoryCapacity::domain(Self) -> PagedHistoryDomain
-pub fn ResidentHistoryCapacity::new(rows_per_page~ : Int, physical_pages~ : Int, maximum_context~ : Int, maximum_sequences~ : Int, decode_reserve_pages~ : Int) -> Self?
-pub fn ResidentHistoryCapacity::resident_sequences_at(Self, Int) -> Int?
+pub fn ResidentHistoryCapacity::new(rows_per_page~ : Int32, physical_pages~ : Int32, maximum_context~ : Int32, maximum_sequences~ : Int32, decode_reserve_pages~ : Int32) -> Self?
+pub fn ResidentHistoryCapacity::resident_sequences_at(Self, Int32) -> Int32?
 
+#derive(Eq, @debug.Debug)
 pub struct RetainedCopyOwnership {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn RetainedCopyOwnership::dimensions(Self) -> (Int, Int, Int)
+}
+pub fn RetainedCopyOwnership::dimensions(Self) -> (Int32, Int32, Int32)
 pub fn RetainedCopyOwnership::equal(Self, Self) -> Bool
-pub fn RetainedCopyOwnership::new(vectors~ : Int, owners~ : Int) -> Self?
+pub fn RetainedCopyOwnership::new(vectors~ : Int32, owners~ : Int32) -> Self?
 pub fn RetainedCopyOwnership::not_equal(Self, Self) -> Bool
 pub fn RetainedCopyOwnership::to_repr(Self) -> @debug.Repr
-pub fn RetainedCopyOwnership::vector_index(Self, Int, Int) -> Int?
+pub fn RetainedCopyOwnership::vector_index(Self, Int32, Int32) -> Int32?
 
 pub struct SelectedMatrixFold {
   // private fields
 }
-pub fn SelectedMatrixFold::geometry(Self) -> (Int, Int)
-pub fn SelectedMatrixFold::new(qk_dimension~ : Int, value_dimension~ : Int, columns~ : Int, reduction~ : Int) -> Self?
-pub fn SelectedMatrixFold::score_tiles(Self, Int) -> Int
+pub fn SelectedMatrixFold::geometry(Self) -> (Int32, Int32)
+pub fn SelectedMatrixFold::new(qk_dimension~ : Int32, value_dimension~ : Int32, columns~ : Int32, reduction~ : Int32) -> Self?
+pub fn SelectedMatrixFold::score_tiles(Self, Int32) -> Int32
 
 pub struct SelectedQueryReuse {
   // private fields
 }
-pub fn SelectedQueryReuse::cohort_rows(Self) -> Int
-pub fn SelectedQueryReuse::dispatch_workgroups(Self) -> Int
-pub fn SelectedQueryReuse::new(queries~ : Int, heads~ : Int, history~ : Int, query_dimension~ : Int, value_dimension~ : Int, rows~ : Int, shared_budget~ : Int64) -> Self?
-pub fn SelectedQueryReuse::owns_sequence(Self, ArrayView[Int], Int) -> Bool
+pub fn SelectedQueryReuse::cohort_rows(Self) -> Int32
+pub fn SelectedQueryReuse::dispatch_workgroups(Self) -> Int32
+pub fn SelectedQueryReuse::new(queries~ : Int32, heads~ : Int32, history~ : Int32, query_dimension~ : Int32, value_dimension~ : Int32, rows~ : Int32, shared_budget~ : Int64) -> Self?
+pub fn SelectedQueryReuse::owns_sequence(Self, ArrayView[Int32], Int32) -> Bool
 pub fn SelectedQueryReuse::scratch_bytes(Self) -> Int64
-pub fn SelectedQueryReuse::workgroups(Self) -> Int
+pub fn SelectedQueryReuse::workgroups(Self) -> Int32
 
 pub struct SelectedScoreTile {
   // private fields
 }
-pub fn SelectedScoreTile::cell(Self, Int, Int) -> Int64?
-pub fn SelectedScoreTile::geometry(Self) -> (Int, Int)
+pub fn SelectedScoreTile::cell(Self, Int32, Int32) -> Int64?
+pub fn SelectedScoreTile::geometry(Self) -> (Int32, Int32)
 pub fn SelectedScoreTile::storage_cells(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub struct SelectedSparseSchedule {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn SelectedSparseSchedule::equal(Self, Self) -> Bool
-pub fn SelectedSparseSchedule::independent_owner(Self, Int) -> Int?
-pub fn SelectedSparseSchedule::new(queries~ : Int, heads~ : Int, selected_width~ : Int, history~ : Int, workers~ : Int) -> Self?
+pub fn SelectedSparseSchedule::independent_owner(Self, Int32) -> Int32?
+pub fn SelectedSparseSchedule::new(queries~ : Int32, heads~ : Int32, selected_width~ : Int32, history~ : Int32, workers~ : Int32) -> Self?
 pub fn SelectedSparseSchedule::not_equal(Self, Self) -> Bool
-pub fn SelectedSparseSchedule::region_cells(Self, Int) -> (Int64, Int64)?
-pub fn SelectedSparseSchedule::retained_slots(Self) -> Int
-pub fn SelectedSparseSchedule::score_tile(Self, Int) -> SelectedScoreTile?
+pub fn SelectedSparseSchedule::region_cells(Self, Int32) -> (Int64, Int64)?
+pub fn SelectedSparseSchedule::retained_slots(Self) -> Int32
+pub fn SelectedSparseSchedule::score_tile(Self, Int32) -> SelectedScoreTile?
 pub fn SelectedSparseSchedule::scratch_bytes(Self) -> Int64
 pub fn SelectedSparseSchedule::to_repr(Self) -> @debug.Repr
-pub fn SelectedSparseSchedule::uniqueness(Self, Int) -> SelectedUniquenessSchedule?
-pub fn SelectedSparseSchedule::workers(Self) -> Int
-pub fn SelectedSparseSchedule::workgroups(Self) -> Int
+pub fn SelectedSparseSchedule::uniqueness(Self, Int32) -> SelectedUniquenessSchedule?
+pub fn SelectedSparseSchedule::workers(Self) -> Int32
+pub fn SelectedSparseSchedule::workgroups(Self) -> Int32
 
+#derive(Eq)
 pub enum SelectedUniquenessSchedule {
   Pairwise
-  WindowedBitmap(words~ : Int)
-} derive(Eq)
+  WindowedBitmap(words~ : Int32)
+}
 pub fn SelectedUniquenessSchedule::equal(Self, Self) -> Bool
 pub fn SelectedUniquenessSchedule::not_equal(Self, Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub struct ValueComponentOwnership {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn ValueComponentOwnership::component(Self, Int, Int) -> Int?
+}
+pub fn ValueComponentOwnership::component(Self, Int32, Int32) -> Int32?
 pub fn ValueComponentOwnership::equal(Self, Self) -> Bool
-pub fn ValueComponentOwnership::fragment_width(Self) -> Int
-pub fn ValueComponentOwnership::new(dimensions~ : Int, owners~ : Int, maximum_fragment~ : Int) -> Self?
+pub fn ValueComponentOwnership::fragment_width(Self) -> Int32
+pub fn ValueComponentOwnership::new(dimensions~ : Int32, owners~ : Int32, maximum_fragment~ : Int32) -> Self?
 pub fn ValueComponentOwnership::not_equal(Self, Self) -> Bool
 pub fn ValueComponentOwnership::to_repr(Self) -> @debug.Repr
 

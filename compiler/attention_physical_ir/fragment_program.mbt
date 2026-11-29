@@ -3,6 +3,7 @@
 /// are reused across right columns; each K/V fragment has one product consumer.
 /// Geometry is supplied by the target's instruction contract, not inferred
 /// from a model name. The outer ascending-key fold and its effects are unchanged.
+#derive(Eq, Debug)
 pub struct OnlineFragmentProgram {
   priv fold : OnlineFold
   priv rows : Int32
@@ -10,7 +11,7 @@ pub struct OnlineFragmentProgram {
   priv quantum : Int32
   priv score : @physical_tile_ir.FragmentProgram
   priv value : @physical_tile_ir.FragmentProgram
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend OnlineFragmentProgram with Eq::{equal, not_equal}

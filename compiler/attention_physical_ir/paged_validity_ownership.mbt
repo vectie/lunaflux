@@ -3,11 +3,12 @@
 /// subgroup, rather than communicated through a mutable workgroup cell. The
 /// producer must use the same uniform tile range and immutable page identities
 /// in every subgroup; this plan proves that every required page has an owner.
+#derive(Debug, Eq)
 pub struct PagedValidityOwnership {
   priv tile_rows : Int32
   priv page_rows : Int32
   priv pages : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend PagedValidityOwnership with Eq::{equal, not_equal}

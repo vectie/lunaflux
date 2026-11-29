@@ -222,7 +222,7 @@ test "abort double failure retains primary and cleanup errors" {
   } catch {
     CompletionAbortFailed(
       primary=Invalid(ResourceState),
-      abort=CompletionFrameWriterNotOpen
+      abort=CompletionFrameWriterNotOpen,
     ) => ()
     _ => fail("unexpected combined abort error")
   } noraise {

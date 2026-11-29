@@ -29,9 +29,10 @@ pub fn admit_i8(@descriptor_file.I8RuntimeDescriptorAdmission, @instance_policy_
 pub fn admit_tensor_parallel(@descriptor_file.TensorParallelRuntimeDescriptorAdmission, @instance_policy_file.InstancePolicyAdmission, @json_file.TokenizerFileAdmission) -> TensorParallelRuntimeInstanceAdmission raise RuntimeInstanceAdmissionError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub suberror RuntimeInstanceAdmissionError {
   Rejected(RuntimeInstanceAdmissionStage)
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeInstanceAdmissionError::equal(Self, Self) -> Bool
 pub fn RuntimeInstanceAdmissionError::not_equal(Self, Self) -> Bool
 pub fn RuntimeInstanceAdmissionError::to_repr(Self) -> @debug.Repr
@@ -46,7 +47,7 @@ pub fn Fp8RuntimeInstanceAdmission::framed_limits(Self) -> @framed_wire.FramedWi
 pub fn Fp8RuntimeInstanceAdmission::inference_limits(Self) -> @inference.InferenceLimits
 pub fn Fp8RuntimeInstanceAdmission::openai_service_policy(Self) -> @instance_policy_file.OpenAiServicePolicyClaims?
 pub fn Fp8RuntimeInstanceAdmission::policy_digest(Self) -> @instance_policy_file.InstancePolicyDigest
-pub fn Fp8RuntimeInstanceAdmission::preparation_lane_count(Self) -> Int
+pub fn Fp8RuntimeInstanceAdmission::preparation_lane_count(Self) -> Int32
 pub fn Fp8RuntimeInstanceAdmission::preparation_step_budget(Self) -> @request_admission.LunaRequestPreparationStepBudget
 pub fn Fp8RuntimeInstanceAdmission::preparation_storage_budget(Self) -> @request_admission.LunaRequestPreparationStorageBudget
 pub fn Fp8RuntimeInstanceAdmission::preparation_work_limit(Self) -> @request_admission.LunaRequestPreparationWorkLimit
@@ -54,7 +55,7 @@ pub fn Fp8RuntimeInstanceAdmission::restart_policy(Self) -> @worker_service.Work
 pub fn Fp8RuntimeInstanceAdmission::runtime_descriptor(Self) -> @descriptor_file.Fp8RuntimeDescriptorAdmission
 pub fn Fp8RuntimeInstanceAdmission::scheduler_blueprint(Self) -> @core.SchedulerBlueprint
 pub fn Fp8RuntimeInstanceAdmission::service_config(Self) -> @service.ServiceConfig
-pub fn Fp8RuntimeInstanceAdmission::telemetry_capacity(Self) -> Int
+pub fn Fp8RuntimeInstanceAdmission::telemetry_capacity(Self) -> Int32
 pub fn Fp8RuntimeInstanceAdmission::tokenizer(Self) -> @tokenizer.TokenizerSpec
 pub fn Fp8RuntimeInstanceAdmission::tokenizer_digest(Self) -> @tokenizer.TokenizerDigest
 pub fn Fp8RuntimeInstanceAdmission::transport_limits(Self) -> @online_tcp.LunaOnlineTcpLimits
@@ -71,7 +72,7 @@ pub fn I8RuntimeInstanceAdmission::framed_limits(Self) -> @framed_wire.FramedWir
 pub fn I8RuntimeInstanceAdmission::inference_limits(Self) -> @inference.InferenceLimits
 pub fn I8RuntimeInstanceAdmission::openai_service_policy(Self) -> @instance_policy_file.OpenAiServicePolicyClaims?
 pub fn I8RuntimeInstanceAdmission::policy_digest(Self) -> @instance_policy_file.InstancePolicyDigest
-pub fn I8RuntimeInstanceAdmission::preparation_lane_count(Self) -> Int
+pub fn I8RuntimeInstanceAdmission::preparation_lane_count(Self) -> Int32
 pub fn I8RuntimeInstanceAdmission::preparation_step_budget(Self) -> @request_admission.LunaRequestPreparationStepBudget
 pub fn I8RuntimeInstanceAdmission::preparation_storage_budget(Self) -> @request_admission.LunaRequestPreparationStorageBudget
 pub fn I8RuntimeInstanceAdmission::preparation_work_limit(Self) -> @request_admission.LunaRequestPreparationWorkLimit
@@ -79,7 +80,7 @@ pub fn I8RuntimeInstanceAdmission::restart_policy(Self) -> @worker_service.Worke
 pub fn I8RuntimeInstanceAdmission::runtime_descriptor(Self) -> @descriptor_file.I8RuntimeDescriptorAdmission
 pub fn I8RuntimeInstanceAdmission::scheduler_blueprint(Self) -> @core.SchedulerBlueprint
 pub fn I8RuntimeInstanceAdmission::service_config(Self) -> @service.ServiceConfig
-pub fn I8RuntimeInstanceAdmission::telemetry_capacity(Self) -> Int
+pub fn I8RuntimeInstanceAdmission::telemetry_capacity(Self) -> Int32
 pub fn I8RuntimeInstanceAdmission::tokenizer(Self) -> @tokenizer.TokenizerSpec
 pub fn I8RuntimeInstanceAdmission::tokenizer_digest(Self) -> @tokenizer.TokenizerDigest
 pub fn I8RuntimeInstanceAdmission::transport_limits(Self) -> @online_tcp.LunaOnlineTcpLimits
@@ -96,7 +97,7 @@ pub fn RuntimeInstanceAdmission::framed_limits(Self) -> @framed_wire.FramedWireL
 pub fn RuntimeInstanceAdmission::inference_limits(Self) -> @inference.InferenceLimits
 pub fn RuntimeInstanceAdmission::openai_service_policy(Self) -> @instance_policy_file.OpenAiServicePolicyClaims?
 pub fn RuntimeInstanceAdmission::policy_digest(Self) -> @instance_policy_file.InstancePolicyDigest
-pub fn RuntimeInstanceAdmission::preparation_lane_count(Self) -> Int
+pub fn RuntimeInstanceAdmission::preparation_lane_count(Self) -> Int32
 pub fn RuntimeInstanceAdmission::preparation_step_budget(Self) -> @request_admission.LunaRequestPreparationStepBudget
 pub fn RuntimeInstanceAdmission::preparation_storage_budget(Self) -> @request_admission.LunaRequestPreparationStorageBudget
 pub fn RuntimeInstanceAdmission::preparation_work_limit(Self) -> @request_admission.LunaRequestPreparationWorkLimit
@@ -104,13 +105,14 @@ pub fn RuntimeInstanceAdmission::restart_policy(Self) -> @worker_service.WorkerR
 pub fn RuntimeInstanceAdmission::runtime_descriptor(Self) -> @descriptor_file.RuntimeDescriptorAdmission
 pub fn RuntimeInstanceAdmission::scheduler_blueprint(Self) -> @core.SchedulerBlueprint
 pub fn RuntimeInstanceAdmission::service_config(Self) -> @service.ServiceConfig
-pub fn RuntimeInstanceAdmission::telemetry_capacity(Self) -> Int
+pub fn RuntimeInstanceAdmission::telemetry_capacity(Self) -> Int32
 pub fn RuntimeInstanceAdmission::tokenizer(Self) -> @tokenizer.TokenizerSpec
 pub fn RuntimeInstanceAdmission::tokenizer_digest(Self) -> @tokenizer.TokenizerDigest
 pub fn RuntimeInstanceAdmission::transport_limits(Self) -> @online_tcp.LunaOnlineTcpLimits
 pub fn RuntimeInstanceAdmission::worker_binding(Self) -> @worker_service.WorkerServiceBinding
 pub fn RuntimeInstanceAdmission::worker_process_limits(Self) -> @worker_process.WorkerProcessLimits
 
+#derive(Eq, @debug.Debug)
 pub enum RuntimeInstanceAdmissionStage {
   RuntimeDigest
   TokenizerBinding
@@ -130,7 +132,7 @@ pub enum RuntimeInstanceAdmissionStage {
   CapabilityRecipe
   SchedulerBlueprint
   WorkerBinding
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeInstanceAdmissionStage::equal(Self, Self) -> Bool
 pub fn RuntimeInstanceAdmissionStage::not_equal(Self, Self) -> Bool
 pub fn RuntimeInstanceAdmissionStage::to_repr(Self) -> @debug.Repr
@@ -144,7 +146,7 @@ pub fn TensorParallelRuntimeInstanceAdmission::framed_limits(Self) -> @framed_wi
 pub fn TensorParallelRuntimeInstanceAdmission::inference_limits(Self) -> @inference.InferenceLimits
 pub fn TensorParallelRuntimeInstanceAdmission::openai_service_policy(Self) -> @instance_policy_file.OpenAiServicePolicyClaims?
 pub fn TensorParallelRuntimeInstanceAdmission::policy_digest(Self) -> @instance_policy_file.InstancePolicyDigest
-pub fn TensorParallelRuntimeInstanceAdmission::preparation_lane_count(Self) -> Int
+pub fn TensorParallelRuntimeInstanceAdmission::preparation_lane_count(Self) -> Int32
 pub fn TensorParallelRuntimeInstanceAdmission::preparation_step_budget(Self) -> @request_admission.LunaRequestPreparationStepBudget
 pub fn TensorParallelRuntimeInstanceAdmission::preparation_storage_budget(Self) -> @request_admission.LunaRequestPreparationStorageBudget
 pub fn TensorParallelRuntimeInstanceAdmission::preparation_work_limit(Self) -> @request_admission.LunaRequestPreparationWorkLimit
@@ -153,7 +155,7 @@ pub fn TensorParallelRuntimeInstanceAdmission::restart_policy(Self) -> @worker_s
 pub fn TensorParallelRuntimeInstanceAdmission::runtime_descriptor(Self) -> @descriptor_file.TensorParallelRuntimeDescriptorAdmission
 pub fn TensorParallelRuntimeInstanceAdmission::scheduler_blueprint(Self) -> @core.SchedulerBlueprint
 pub fn TensorParallelRuntimeInstanceAdmission::service_config(Self) -> @service.ServiceConfig
-pub fn TensorParallelRuntimeInstanceAdmission::telemetry_capacity(Self) -> Int
+pub fn TensorParallelRuntimeInstanceAdmission::telemetry_capacity(Self) -> Int32
 pub fn TensorParallelRuntimeInstanceAdmission::tokenizer(Self) -> @tokenizer.TokenizerSpec
 pub fn TensorParallelRuntimeInstanceAdmission::tokenizer_digest(Self) -> @tokenizer.TokenizerDigest
 pub fn TensorParallelRuntimeInstanceAdmission::transport_limits(Self) -> @online_tcp.LunaOnlineTcpLimits

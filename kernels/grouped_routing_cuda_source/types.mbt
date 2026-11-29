@@ -1,15 +1,18 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum GroupedRoutingCudaOperation {
   GroupedChoiceAndSelectedWeightF32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GroupedRoutingNumericalContract {
   SerialF32TopGroupChoiceGatherNormalizeScaleV1
   SerialF32TopGroupChoiceButterflyGatherNormalizeScaleV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror GroupedRoutingCudaSourceError {
   InvalidExpertGeometry
   InvalidGroupGeometry
@@ -17,7 +20,7 @@ pub(all) suberror GroupedRoutingCudaSourceError {
   InvalidScaling
   InvalidFunctionSymbol
   DimensionOverflow
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral serial correctness source for grouped expert routing. It

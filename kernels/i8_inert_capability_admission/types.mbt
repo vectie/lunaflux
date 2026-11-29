@@ -1,8 +1,9 @@
 ///|
 /// Version of the catalog-only symmetric-I8 admission record.
+#derive(Debug, Eq)
 pub struct I8InertKernelCapabilityAdmissionVersion {
   priv value : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn I8InertKernelCapabilityAdmissionVersion::v1() -> I8InertKernelCapabilityAdmissionVersion {
@@ -18,9 +19,10 @@ pub fn I8InertKernelCapabilityAdmissionVersion::as_int(
 
 ///|
 /// SHA-256 identity of one complete catalog-only inert admission.
+#derive(Debug, Eq, Hash)
 pub struct I8InertKernelCapabilityAdmissionDigest {
   priv value : String
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub fn I8InertKernelCapabilityAdmissionDigest::as_hex(
@@ -32,11 +34,12 @@ pub fn I8InertKernelCapabilityAdmissionDigest::as_hex(
 ///|
 /// Startup bounds for derived evidence. No request-path value reaches these
 /// limits and no resource is acquired by their construction.
+#derive(Debug, Eq)
 pub struct I8InertKernelCapabilityAdmissionLimits {
   priv max_operations : Int32
   priv max_weights : Int32
   priv max_canonical_bytes : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn I8InertKernelCapabilityAdmissionLimits::new(
@@ -61,6 +64,7 @@ pub fn I8InertKernelCapabilityAdmissionLimits::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum I8InertKernelCapabilityAdmissionRule {
   Limit
   ExecutionScope
@@ -85,16 +89,18 @@ pub(all) enum I8InertKernelCapabilityAdmissionRule {
   ProductionScaleCoverage
   ProductionGraph
   MixedFp8Execution
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror I8InertKernelCapabilityAdmissionError {
   I8InertKernelCapabilityRejected(I8InertKernelCapabilityAdmissionRule)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact inert schema evidence for one selected I8 weight and its distinct
 /// per-output-channel F32 scale. These are identities and shapes, not storage.
+#derive(Debug, Eq)
 pub struct I8InertWeightEvidence {
   priv tensor : @plan.TensorRef
   priv storage : @numeric_contract.TensorStorageDigest
@@ -103,12 +109,13 @@ pub struct I8InertWeightEvidence {
   priv scale_storage : @numeric_contract.TensorStorageDigest
   priv scale_shape : @numeric_contract.NumericShape
   priv output_channel_count : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact catalog identity for one selected symmetric-I8 operation.
 /// The entry point is a content-addressed value only; it is not a loaded
 /// module, symbol, launch contract, or callable handle.
+#derive(Debug, Eq)
 pub struct I8InertOperationEvidence {
   priv operation : @plan.OperationId
   priv operation_kind : @plan.OperationKind
@@ -119,13 +126,14 @@ pub struct I8InertOperationEvidence {
   priv workspace_bytes : Int64
   priv workspace_alignment : Int64
   priv weights : ReadOnlyArray[I8InertWeightEvidence]
-} derive(Debug, Eq)
+}
 
 ///|
 /// One pure catalog-only admission for symmetric-I8 weight-only execution.
 ///
 /// This value owns no model plan, resolved catalog, artifact bytes, module,
 /// symbol, launch contract, device plan, executor, or readiness authority.
+#derive(Debug, Eq)
 pub struct I8InertKernelCapabilityAdmission {
   priv version : I8InertKernelCapabilityAdmissionVersion
   priv model_identity : @spec.ModelIdentity
@@ -136,7 +144,7 @@ pub struct I8InertKernelCapabilityAdmission {
   priv operations : ReadOnlyArray[I8InertOperationEvidence]
   priv canonical : Bytes
   priv digest : I8InertKernelCapabilityAdmissionDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact production policy layered over the catalog-only admission.
@@ -146,8 +154,9 @@ pub struct I8InertKernelCapabilityAdmission {
 /// that every I8 parameter owns one unique F32 per-output-channel scale, and
 /// that no FP8 execution or metadata is mixed into the graph. It remains
 /// inert: no artifact, launch, loader, device, or executor authority is held.
+#derive(Debug, Eq)
 pub struct I8ProductionPolicyAdmission {
   priv admission : I8InertKernelCapabilityAdmission
   priv i8_parameter_count : Int32
   priv scale_tensor_count : Int32
-} derive(Debug, Eq)
+}

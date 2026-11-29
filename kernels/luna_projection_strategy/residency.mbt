@@ -2,10 +2,11 @@
 /// Storage scope is distinct from semantic sharing. Both choices compute the
 /// same selected rows and retain the same reduction; their traffic, barriers
 /// and workgroup occupancy differ and must be measured as complete schedules.
+#derive(Debug, Eq)
 pub(all) enum ProjectionInputResidency {
   ReductionTileResidency
   SelectedRowTileResidency
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionInputResidency with @moonbitlang/core/debug.Debug::{

@@ -1,9 +1,11 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4KeyValueParameterPlanStatus {
   InertUnqualified
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DeepSeekV4KeyValueParameterPlanError {
   InvalidEvidence
   ModelIdentityMismatch
@@ -18,7 +20,7 @@ pub(all) suberror DeepSeekV4KeyValueParameterPlanError {
   NoMaterializationAuthority
   NoUploadAuthority
   NoLaunchAuthority
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct DeepSeekV4KeyValueParameterEvidenceInput {

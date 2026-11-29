@@ -6,9 +6,10 @@ import {
 }
 
 // Values
-pub fn causal_normalized_recurrent_delta_bf16_f32_source(head_count~ : Int, key_dimension~ : Int, value_dimension~ : Int, normalization_epsilon~ : Double, log_decay_lower_bound~ : Double, maximum_rows~ : Int, maximum_sequences~ : Int, function_symbol~ : String) -> RecurrentDeltaCudaSource raise RecurrentDeltaCudaSourceError
+pub fn causal_normalized_recurrent_delta_bf16_f32_source(head_count~ : Int32, key_dimension~ : Int32, value_dimension~ : Int32, normalization_epsilon~ : Double, log_decay_lower_bound~ : Double, maximum_rows~ : Int32, maximum_sequences~ : Int32, function_symbol~ : String) -> RecurrentDeltaCudaSource raise RecurrentDeltaCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror RecurrentDeltaCudaSourceError {
   InvalidHeadCount
   InvalidKeyDimension
@@ -19,7 +20,7 @@ pub(all) suberror RecurrentDeltaCudaSourceError {
   InvalidSequenceCount
   DimensionOverflow
   InvalidFunctionSymbol
-} derive(Eq, @debug.Debug)
+}
 pub fn RecurrentDeltaCudaSourceError::equal(Self, Self) -> Bool
 pub fn RecurrentDeltaCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn RecurrentDeltaCudaSourceError::to_repr(Self) -> @debug.Repr
@@ -29,27 +30,29 @@ pub struct RecurrentDeltaCudaSource {
   // private fields
 }
 pub fn RecurrentDeltaCudaSource::function_symbol(Self) -> String
-pub fn RecurrentDeltaCudaSource::head_count(Self) -> Int
-pub fn RecurrentDeltaCudaSource::key_dimension(Self) -> Int
+pub fn RecurrentDeltaCudaSource::head_count(Self) -> Int32
+pub fn RecurrentDeltaCudaSource::key_dimension(Self) -> Int32
 pub fn RecurrentDeltaCudaSource::log_decay_lower_bound(Self) -> Double
-pub fn RecurrentDeltaCudaSource::maximum_rows(Self) -> Int
-pub fn RecurrentDeltaCudaSource::maximum_sequences(Self) -> Int
+pub fn RecurrentDeltaCudaSource::maximum_rows(Self) -> Int32
+pub fn RecurrentDeltaCudaSource::maximum_sequences(Self) -> Int32
 pub fn RecurrentDeltaCudaSource::normalization_epsilon(Self) -> Double
 pub fn RecurrentDeltaCudaSource::numerical_contract(Self) -> RecurrentDeltaNumericalContract
 pub fn RecurrentDeltaCudaSource::operation(Self) -> RecurrentDeltaOperation
 pub fn RecurrentDeltaCudaSource::source_bytes(Self) -> Bytes
-pub fn RecurrentDeltaCudaSource::value_dimension(Self) -> Int
+pub fn RecurrentDeltaCudaSource::value_dimension(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RecurrentDeltaNumericalContract {
   OrderedFloat32NormalizedDeltaBf16OutputV1
-} derive(Eq, @debug.Debug)
+}
 pub fn RecurrentDeltaNumericalContract::equal(Self, Self) -> Bool
 pub fn RecurrentDeltaNumericalContract::not_equal(Self, Self) -> Bool
 pub fn RecurrentDeltaNumericalContract::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RecurrentDeltaOperation {
   CausalNormalizedRecurrentDeltaBf16F32
-} derive(Eq, @debug.Debug)
+}
 pub fn RecurrentDeltaOperation::equal(Self, Self) -> Bool
 pub fn RecurrentDeltaOperation::not_equal(Self, Self) -> Bool
 pub fn RecurrentDeltaOperation::to_repr(Self) -> @debug.Repr

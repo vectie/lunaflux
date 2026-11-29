@@ -1,21 +1,24 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum RouterProjectionCudaOperation {
   Float32InputBf16WeightFloat32OutputProjection
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RouterProjectionNumericalContract {
   OrderedFloat32AccumulationNoBiasV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror RouterProjectionCudaSourceError {
   InvalidInputWidth
   InvalidOutputWidth
   InvalidMaximumRows
   InvalidFunctionSymbol
   DimensionOverflow
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral source for a correctness-grade F32-input, BF16-weight,

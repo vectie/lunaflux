@@ -1,16 +1,18 @@
 ///|
+#derive(Debug)
 pub suberror ConfigError {
   InvalidConfig(String)
-} derive(Debug)
+}
 
 ///|
 pub extend ConfigError with @debug.Debug::{to_repr}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Downsample {
   FourX
   SixteenX
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend Downsample with @debug.Debug::{to_repr}

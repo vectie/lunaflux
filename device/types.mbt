@@ -1,6 +1,7 @@
 ///|
 /// Stable reasons why the CUDA execution backend cannot be used. Values are
 /// deliberately independent of CUDA result numbers and vendor messages.
+#derive(Debug, Eq)
 pub(all) enum UnavailableReason {
   UnsupportedPlatform
   DriverLibraryMissing
@@ -8,27 +9,30 @@ pub(all) enum UnavailableReason {
   DriverInitializationFailed
   NoDevices
   InventoryFailed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct DeviceCapability {
   compute_major : Int32
   compute_minor : Int32
   total_memory_bytes : Int64
   supports_bf16 : Bool
   supports_cublas_lt : Bool
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeviceCapabilityObservationRule {
   InvalidComputeCapability
   InvalidTotalMemory
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DeviceCapabilityObservationError {
   InvalidDeviceCapabilityObservation(DeviceCapabilityObservationRule)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Constructs a semantic capability snapshot from already-observed inventory.
@@ -84,13 +88,14 @@ pub fn DeviceCapability::supports_cublas_lt(self : DeviceCapability) -> Bool {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct DeviceInfo {
   ordinal : Int32
   name : String
   uuid : String
   pci : String
   capability : DeviceCapability
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DeviceInfo::ordinal(self : DeviceInfo) -> Int32 {
@@ -118,10 +123,11 @@ pub fn DeviceInfo::capability(self : DeviceInfo) -> DeviceCapability {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProbeResult {
   Available(driver_version~ : Int32, devices~ : ReadOnlyArray[DeviceInfo])
   Unavailable(UnavailableReason)
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend UnavailableReason with @debug.Debug::{to_repr}

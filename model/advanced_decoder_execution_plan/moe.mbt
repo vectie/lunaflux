@@ -108,7 +108,7 @@ pub fn AdvancedDecoderLayerPlan::new(
       compression_ratio~,
       index_head_count~,
       index_head_dimension~,
-      index_top_k~
+      index_top_k~,
     ) if compression_ratio <= 1 ||
       index_head_count <= 0 ||
       index_head_dimension <= 0 ||

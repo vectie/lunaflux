@@ -1,3 +1,5 @@
+pkgtype(kind: "foreign_library")
+
 import {
   "vectie/lunaflux/compiler/precision_ir" @precision,
   "vectie/lunaflux/kernels/rotary_kv_cuda_source" @rotary,

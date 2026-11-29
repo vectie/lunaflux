@@ -3,13 +3,14 @@
 /// device scheduling choice. The online law rounds P before each block's P×V,
 /// but keeps maxima, rescaling factors, denominators and accumulators in F32.
 /// Sink mass is added to the final denominator without participating in maxima.
+#derive(Eq, Debug)
 pub(all) enum AttentionProbabilityLaw {
   GlobalF32
   /// Round exp(score-global_max) before P×V; denominator stays unrounded F32.
   GlobalUnnormalizedBf16
   OrderedOnlineF32
   OnlineBf16(block_tokens~ : Int32)
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn AttentionProbabilityLaw::validate(

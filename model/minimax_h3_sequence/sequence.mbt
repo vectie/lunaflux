@@ -9,20 +9,22 @@ pub(all) enum ConditionBlock {
 }
 
 ///|
+#derive(Eq)
 pub(all) enum SegmentKind {
   Text
   ConditionVideo
   ConditionAudio
   TargetAudio
   TargetVideo
-} derive(Eq)
+}
 
 ///|
+#derive(Eq)
 pub struct Segment {
   kind : SegmentKind
   start : Int32
   count : Int32
-} derive(Eq)
+}
 
 ///|
 pub(all) suberror SequenceError {

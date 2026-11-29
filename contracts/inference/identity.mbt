@@ -1,8 +1,9 @@
 ///|
 /// Independently versioned native inference protocol identity.
+#derive(Debug, Eq)
 pub struct ProtocolVersion {
   priv wire_code : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Returns the only protocol version implemented by this package.
@@ -28,9 +29,10 @@ pub fn ProtocolVersion::wire_code(self : ProtocolVersion) -> Int32 {
 
 ///|
 /// Payload-safe stable identity of one externally submitted request.
+#derive(Debug, Eq)
 pub struct RequestId {
   priv value : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RequestId::new(value : UInt64) -> RequestId raise InferenceContractError {
@@ -53,9 +55,10 @@ fn RequestId::validate(self : RequestId) -> Unit raise InferenceContractError {
 
 ///|
 /// Monotonic cancellation generation shared by scheduler/worker contracts.
+#derive(Debug, Eq)
 pub struct RequestGeneration {
   value : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RequestGeneration::initial() -> RequestGeneration {

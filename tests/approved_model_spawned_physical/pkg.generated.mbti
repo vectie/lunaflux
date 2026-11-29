@@ -8,11 +8,14 @@ import {
 // Values
 
 // Errors
-type ApprovedModelSpawnedPhysicalError derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type ApprovedModelSpawnedPhysicalError
 
-type ContextChurnCampaignError derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type ContextChurnCampaignError
 
-type LongContextCampaignError derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type LongContextCampaignError
 
 // Types and methods
 

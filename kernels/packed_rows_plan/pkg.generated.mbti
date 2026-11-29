@@ -15,15 +15,15 @@ pub struct Plan {
   // private fields
 }
 pub fn Plan::element_count(Self) -> Int64
-pub fn Plan::input_rows(Self, Source) -> Int
+pub fn Plan::input_rows(Self, Source) -> Int32
 pub fn Plan::mapping(Self) -> Bytes
-pub fn Plan::new(width~ : Int, total_rows~ : Int, conditioning~ : ArrayView[Int], video~ : ArrayView[Int], audio~ : ArrayView[Int], max_elements~ : Int64) -> Self raise PlanError
+pub fn Plan::new(width~ : Int32, total_rows~ : Int32, conditioning~ : ArrayView[Int32], video~ : ArrayView[Int32], audio~ : ArrayView[Int32], max_elements~ : Int64) -> Self raise PlanError
 pub fn Plan::rows(Self) -> ReadOnlyArray[Row]
-pub fn Plan::width(Self) -> Int
+pub fn Plan::width(Self) -> Int32
 
 pub struct Row {
   source : Source
-  index : Int
+  index : Int32
 }
 
 pub(all) enum Source {

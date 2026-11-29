@@ -12,24 +12,26 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror SerialGenerationError {
   InvalidLimit
   Busy
   Finished
   InvalidSeed
-} derive(Eq, @debug.Debug)
+}
 pub fn SerialGenerationError::equal(Self, Self) -> Bool
 pub fn SerialGenerationError::not_equal(Self, Self) -> Bool
 pub fn SerialGenerationError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum GenerationFinish {
   Running
   Length
   StopToken
   Cancelled
   Failed
-} derive(Eq, @debug.Debug)
+}
 pub fn GenerationFinish::equal(Self, Self) -> Bool
 pub fn GenerationFinish::not_equal(Self, Self) -> Bool
 pub fn GenerationFinish::to_repr(Self) -> @debug.Repr
@@ -40,31 +42,32 @@ pub struct SerialGreedyGeneration {
 pub fn SerialGreedyGeneration::accept(Self, @worker_wire.ValidatedCompletionFrame) -> Unit raise
 pub fn SerialGreedyGeneration::cancel(Self) -> Unit
 pub fn SerialGreedyGeneration::finish_reason(Self) -> GenerationFinish
-pub fn SerialGreedyGeneration::new(@worker_wire.ValidatedPlanFrame, @worker_wire.ValidatedCompletionFrame, @worker_protocol.WorkerProtocolLimits, @inference.InferenceLimits, maximum_new_tokens~ : Int, maximum_context~ : Int, stop_tokens~ : ArrayView[Int]) -> Self raise
+pub fn SerialGreedyGeneration::new(@worker_wire.ValidatedPlanFrame, @worker_wire.ValidatedCompletionFrame, @worker_protocol.WorkerProtocolLimits, @inference.InferenceLimits, maximum_new_tokens~ : Int32, maximum_context~ : Int32, stop_tokens~ : ArrayView[Int32]) -> Self raise
 pub fn SerialGreedyGeneration::next_decode(Self) -> @worker_wire.ValidatedPlanFrame raise
-pub fn SerialGreedyGeneration::token_at(Self, Int) -> Int raise SerialGenerationError
-pub fn SerialGreedyGeneration::token_count(Self) -> Int
+pub fn SerialGreedyGeneration::token_at(Self, Int32) -> Int32 raise SerialGenerationError
+pub fn SerialGreedyGeneration::token_count(Self) -> Int32
 
+#derive(Eq)
 pub struct SerialRequestCancellation {
   // private fields
-} derive(Eq)
-pub fn SerialRequestCancellation::after_steps_for(Self, Int) -> Int
+}
+pub fn SerialRequestCancellation::after_steps_for(Self, Int32) -> Int32
 pub fn SerialRequestCancellation::equal(Self, Self) -> Bool
-pub fn SerialRequestCancellation::new(request_index~ : Int, after_submitted_steps~ : Int) -> Self raise SerialGenerationError
+pub fn SerialRequestCancellation::new(request_index~ : Int32, after_submitted_steps~ : Int32) -> Self raise SerialGenerationError
 pub fn SerialRequestCancellation::not_equal(Self, Self) -> Bool
-pub fn SerialRequestCancellation::validate_request_count(Self, Int) -> Unit raise SerialGenerationError
+pub fn SerialRequestCancellation::validate_request_count(Self, Int32) -> Unit raise SerialGenerationError
 
 pub struct SpeculativeGreedyGeneration {
   // private fields
 }
 pub fn SpeculativeGreedyGeneration::cancel(Self) -> Unit
 pub fn SpeculativeGreedyGeneration::finish_reason(Self) -> GenerationFinish
-pub fn SpeculativeGreedyGeneration::new(@worker_wire.ValidatedPlanFrame, @worker_wire.ValidatedCompletionFrame, @worker_protocol.WorkerProtocolLimits, @inference.InferenceLimits, maximum_new_tokens~ : Int, maximum_context~ : Int, stop_tokens~ : ArrayView[Int]) -> Self raise
-pub fn SpeculativeGreedyGeneration::next_verification(Self, ArrayView[Int], sequence_value~ : UInt64) -> @worker_wire.ValidatedPlanFrame raise
-pub fn SpeculativeGreedyGeneration::record_commit(Self, @greedy_verification.VerifiedGreedyPrefix, ArrayView[Int]) -> Unit raise
-pub fn SpeculativeGreedyGeneration::remaining_new_tokens(Self) -> Int
-pub fn SpeculativeGreedyGeneration::token_at(Self, Int) -> Int raise SerialGenerationError
-pub fn SpeculativeGreedyGeneration::token_count(Self) -> Int
+pub fn SpeculativeGreedyGeneration::new(@worker_wire.ValidatedPlanFrame, @worker_wire.ValidatedCompletionFrame, @worker_protocol.WorkerProtocolLimits, @inference.InferenceLimits, maximum_new_tokens~ : Int32, maximum_context~ : Int32, stop_tokens~ : ArrayView[Int32]) -> Self raise
+pub fn SpeculativeGreedyGeneration::next_verification(Self, ArrayView[Int32], sequence_value~ : UInt64) -> @worker_wire.ValidatedPlanFrame raise
+pub fn SpeculativeGreedyGeneration::record_commit(Self, @greedy_verification.VerifiedGreedyPrefix, ArrayView[Int32]) -> Unit raise
+pub fn SpeculativeGreedyGeneration::remaining_new_tokens(Self) -> Int32
+pub fn SpeculativeGreedyGeneration::token_at(Self, Int32) -> Int32 raise SerialGenerationError
+pub fn SpeculativeGreedyGeneration::token_count(Self) -> Int32
 
 // Type aliases
 

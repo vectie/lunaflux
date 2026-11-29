@@ -1,11 +1,13 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttentionTileInputRole {
   QueryTileStream
   PagedKeyTileStream
   PagedValueTileStream
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttentionTileValueKind {
   QueryTileValue
   KeyTileValue
@@ -13,12 +15,14 @@ pub(all) enum AttentionTileValueKind {
   ScoreTileValue
   OnlineSoftmaxStateValue
   OutputTileValue
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct AttentionTileValueId(Int32) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct AttentionTileValueId(Int32)
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttentionTileExpression {
   AttentionTileInput(AttentionTileInputRole)
   AttentionTileDot(AttentionTileValueId, AttentionTileValueId)
@@ -26,25 +30,28 @@ pub(all) enum AttentionTileExpression {
   AttentionTileCausalMask(AttentionTileValueId)
   AttentionTileOnlineSoftmax(
     scores~ : AttentionTileValueId,
-    values~ : AttentionTileValueId
+    values~ : AttentionTileValueId,
   )
   AttentionTileFoldKeyValueStream(AttentionTileValueId)
   AttentionTileNormalize(AttentionTileValueId)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct AttentionTileBinding {
   priv id : AttentionTileValueId
   priv kind : AttentionTileValueKind
   priv expression : AttentionTileExpression
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct AttentionTileProgramDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct AttentionTileProgramDigest(String)
 
 ///|
 /// Immutable functional attention tile program. Every binding is a pure value;
 /// the only recurrence is the explicit online-softmax fold combinator.
+#derive(Debug, Eq)
 pub struct AttentionTileProgram {
   priv problem : @luna_attention_strategy.AttentionCompileProblem
   priv candidate : @luna_attention_strategy.AttentionTileCandidate
@@ -52,17 +59,19 @@ pub struct AttentionTileProgram {
   priv root : AttentionTileValueId
   priv canonical : Bytes
   priv digest : AttentionTileProgramDigest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttentionTileIrRule {
   InvalidValueId
   InvalidTopology
   InvalidValueKind
   InvalidRoot
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror AttentionTileIrError {
   InvalidAttentionTileIr(AttentionTileIrRule)
-} derive(Debug, Eq)
+}

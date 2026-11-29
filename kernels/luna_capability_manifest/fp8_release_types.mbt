@@ -1,6 +1,7 @@
 ///|
 /// One externally reviewed FP8 ABI-v2 operation. Construction is inert: only
 /// the separately admitted detached-signature approval grants authority.
+#derive(Debug, Eq)
 pub struct LunaFp8ReleaseOperationV2 {
   priv operation : @plan.OperationId
   priv entry_point : @catalog.AotKernelEntryPoint
@@ -12,7 +13,7 @@ pub struct LunaFp8ReleaseOperationV2 {
   priv operands : ReadOnlyArray[@launch_contract.AotOperand]
   priv workspace_bytes : Int64
   priv workspace_alignment : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaFp8ReleaseOperationV2::new(
@@ -54,6 +55,7 @@ pub fn LunaFp8ReleaseOperationV2::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaFp8ReleaseManifestV2 {
   priv identity : @spec.ModelIdentity
   priv target : @catalog.DeviceTarget
@@ -61,15 +63,16 @@ pub struct LunaFp8ReleaseManifestV2 {
   priv operations : ReadOnlyArray[LunaFp8ReleaseOperationV2]
   priv canonical : Bytes
   priv digest : LunaCapabilityManifestDigest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaAdmittedFp8ReleaseManifestV2 {
   priv manifest : LunaFp8ReleaseManifestV2
   priv approved_source : LunaApprovedImmutableSourceIdentity
   priv key_identity : LunaSignatureKeyIdentityDigest
   priv signature_digest : LunaDetachedSignatureDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaFp8ReleaseManifestV2::model_identity(

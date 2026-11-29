@@ -1,17 +1,19 @@
 ///|
+#derive(FromJson)
 priv struct QualificationMemory {
   address : UInt64
   words : Array[UInt32]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct QualificationFixture {
   schema : String
   source_program : String
   program_words : Array[UInt32]
   assets : Array[QualificationMemory]
   outputs : Array[QualificationMemory]
-} derive(FromJson)
+}
 
 ///|
 fn words_bytes(words : ArrayView[UInt32]) -> Bytes {

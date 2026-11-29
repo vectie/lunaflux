@@ -1,10 +1,11 @@
 ///|
 /// Abstract matrix operands. Instruction widths and lane mappings belong to
 /// the backend; neither changes the ordered reduction described here.
+#derive(Eq, Debug)
 pub(all) enum FragmentOperand {
   LeftOperand
   RightOperand
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend FragmentOperand with Eq::{equal, not_equal}
@@ -13,11 +14,12 @@ pub extend FragmentOperand with Eq::{equal, not_equal}
 pub extend FragmentOperand with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum FragmentAction {
   ReadCurrent
   ReadNextIfPresent
   AccumulateCurrent
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend FragmentAction with Eq::{equal, not_equal}
@@ -30,13 +32,14 @@ pub extend FragmentAction with @debug.Debug::{to_repr}
 /// values: right column c has ID c, left row r has ID columns+r. Products refer
 /// to those values, rather than hiding repeated loads in arithmetic strings.
 /// Construction is constant-space even for large representable domains.
+#derive(Eq, Debug)
 pub struct FragmentProgram {
   priv rows : Int32
   priv columns : Int32
   priv extent : Int32
   priv quantum : Int32
   priv slots : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend FragmentProgram with Eq::{equal, not_equal}

@@ -1,6 +1,7 @@
 ///|
 /// Physical dtype tags admitted from official DeepSeek-V4 safetensors headers.
 /// These are metadata semantics only and do not grant byte materialization.
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4SafetensorsDType {
   BF16
   F32
@@ -8,36 +9,41 @@ pub(all) enum DeepSeekV4SafetensorsDType {
   I8
   F8E4M3
   F8E8M0
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4TensorScope {
   Global
   DecoderLayer(Int32)
   PredictionStage(Int32)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4QuantizedPart {
   QuantizedWeight
   QuantizationScale
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4ExpertMatrix {
   ExpertW1
   ExpertW2
   ExpertW3
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4HyperConnectionPart {
   HyperBase
   HyperFunction
   HyperScale
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4AttentionTensor {
   AttentionSink
   QueryNorm
@@ -47,17 +53,19 @@ pub(all) enum DeepSeekV4AttentionTensor {
   KeyValue(DeepSeekV4QuantizedPart)
   OutputA(DeepSeekV4QuantizedPart)
   OutputB(DeepSeekV4QuantizedPart)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4CompressorTensor {
   CompressorApe
   CompressorNorm
   CompressorGate
   CompressorKeyValue
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4IndexerTensor {
   IndexCompressorApe
   IndexCompressorNorm
@@ -65,11 +73,12 @@ pub(all) enum DeepSeekV4IndexerTensor {
   IndexCompressorKeyValue
   IndexWeightsProjection
   IndexQuery(DeepSeekV4QuantizedPart)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Closed semantic vocabulary for every tensor role in the five official
 /// schema-v1 checkpoints.
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4TensorRole {
   TokenEmbedding
   OutputHead
@@ -99,20 +108,22 @@ pub(all) enum DeepSeekV4TensorRole {
   DsparkConfidenceProjection
   DsparkMarkovW1
   DsparkMarkovW2
-} derive(Debug, Eq)
+}
 
 ///|
 /// Fixed codebook semantics required to interpret packed official FP4 expert
 /// weights. It is intentionally not represented as a fabricated tensor.
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4Fp4Codebook {
   E2M1Canonical
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct DeepSeekV4TensorSemantic {
   priv scope : DeepSeekV4TensorScope
   priv role : DeepSeekV4TensorRole
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DeepSeekV4TensorSemantic::scope(self : Self) -> DeepSeekV4TensorScope {
@@ -125,6 +136,7 @@ pub fn DeepSeekV4TensorSemantic::role(self : Self) -> DeepSeekV4TensorRole {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct DeepSeekV4SafetensorsTensor {
   priv name : String
   priv dtype : DeepSeekV4SafetensorsDType
@@ -132,28 +144,32 @@ pub struct DeepSeekV4SafetensorsTensor {
   priv shard : Int32
   priv data_start : Int64
   priv data_end : Int64
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct DeepSeekV4TensorBinding {
   priv semantic : DeepSeekV4TensorSemantic
   priv tensor : DeepSeekV4SafetensorsTensor
   priv encoding : DeepSeekV4WeightEncoding
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct DeepSeekV4WeightBinding {
   priv profile : @deepseek_v4_spec.DeepSeekV4Profile
   priv identity : @spec.ModelIdentity
   priv tensors : ReadOnlyArray[DeepSeekV4TensorBinding]
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4MaterializationReadiness {
   UnsupportedByteLayouts(ReadOnlyArray[DeepSeekV4WeightEncoding])
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DeepSeekV4TensorSchemaError {
   InvalidName
   InvalidDTypeTag
@@ -166,7 +182,7 @@ pub(all) suberror DeepSeekV4TensorSchemaError {
   DuplicateTensor(Int32, Int32)
   IncorrectTensorCount(expected~ : Int32, actual~ : Int32)
   IdentityMismatch
-} derive(Debug, Eq)
+}
 
 ///|
 fn dtype_width(dtype : DeepSeekV4SafetensorsDType) -> Int64 {

@@ -1,6 +1,7 @@
 ///|
 /// Supplied lowercase SHA-256-format policy label, not a verified checksum.
-pub struct InstancePolicyDigest(String) derive(Debug, Eq)
+#derive(Debug, Eq)
+pub struct InstancePolicyDigest(String)
 
 ///|
 /// Startup ceilings for one policy snapshot and structural scan.
@@ -11,6 +12,7 @@ pub struct InstancePolicyFileLimits {
 
 ///|
 /// Strict tokenizer artifact binding and bounded parser/use limits.
+#derive(Debug, Eq)
 pub struct TokenizerPolicyClaims {
   priv locator : String
   priv sha256 : String
@@ -23,10 +25,11 @@ pub struct TokenizerPolicyClaims {
   priv max_merge_rules : Int32
   priv max_token_bytes : Int32
   priv max_special_tokens : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact SchedulerConfig constructor claims.
+#derive(Debug, Eq)
 pub struct SchedulerPolicyClaims {
   priv step_token_budget : Int32
   priv max_active_requests : Int32
@@ -35,10 +38,11 @@ pub struct SchedulerPolicyClaims {
   priv emergency_decode_page_reserve : Int32
   priv waiting_age_threshold_steps : Int32
   priv output_event_capacity : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact CacheConfig constructor claims.
+#derive(Debug, Eq)
 pub struct CachePolicyClaims {
   priv tokens_per_page : Int32
   priv total_page_count : Int32
@@ -52,39 +56,43 @@ pub struct CachePolicyClaims {
   priv max_active_references_per_page : Int32
   priv max_cached_references_per_page : Int32
   priv layout_version : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact native ServiceConfig constructor claims.
+#derive(Debug, Eq)
 pub struct ServicePolicyClaims {
   priv listen_host : String
   priv listen_port : Int32
   priv max_request_bytes : Int32
   priv graceful_drain_milliseconds : Int32
   priv diagnostic_mode : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact external protocol selected by the authenticated instance policy.
+#derive(Debug, Eq)
 pub(all) enum ExternalProtocolMode {
   NativeFramedV1
   OpenAiResponsesV1
-} derive(Debug, Eq)
+}
 
 ///|
 /// Transport ownership remains explicit. Loopback plaintext is not authority
 /// for public exposure; deployment TLS requires a separately approved ingress.
+#derive(Debug, Eq)
 pub(all) enum ExternalTransportSecurity {
   LoopbackPlaintext
   PrivateNetworkPlaintext
   DeploymentTls
-} derive(Debug, Eq)
+}
 
 ///|
 /// LunaFlux retains no deployment credential in the instance policy.
+#derive(Debug, Eq)
 pub(all) enum ExternalControlAuthentication {
   DeploymentBearer
-} derive(Debug, Eq)
+}
 
 ///|
 /// Digest-bound endpoint intent. These claims own no socket, credential, TLS
@@ -130,30 +138,34 @@ pub struct OpenAiServicePolicyClaims {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror ExternalProtocolPolicyError {
   InvalidExternalProtocolPolicy
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact worker-process envelope claims.
+#derive(Debug, Eq)
 pub struct WorkerProcessPolicyClaims {
   priv max_frame_bytes : Int32
   priv startup_io_timeout_millis : Int32
   priv io_timeout_millis : Int32
   priv shutdown_timeout_millis : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact worker-restart policy claims.
+#derive(Debug, Eq)
 pub struct RestartPolicyClaims {
   priv initial_backoff_millis : UInt64
   priv maximum_backoff_millis : UInt64
   priv stable_after_millis : UInt64
   priv maximum_attempts : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact native TCP transport claims.
+#derive(Debug, Eq)
 pub struct TransportPolicyClaims {
   priv read_chunk_bytes : Int32
   priv write_chunk_bytes : Int32
@@ -161,10 +173,11 @@ pub struct TransportPolicyClaims {
   priv input_idle_timeout_millis : Int32
   priv write_timeout_millis : Int32
   priv reactor_transition_budget : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact bounded request/event preparation claims.
+#derive(Debug, Eq)
 pub struct PreparationPolicyClaims {
   priv framed_max_frame_bytes : Int32
   priv lane_count : Int32
@@ -174,13 +187,14 @@ pub struct PreparationPolicyClaims {
   priv storage_byte_cells : UInt64
   priv storage_reference_cells : UInt64
   priv event_work_units : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact bounded instance-telemetry claims.
+#derive(Debug, Eq)
 pub struct TelemetryPolicyClaims {
   priv instance_log_capacity : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Root-free syntactic admission of one exact instance-policy document.

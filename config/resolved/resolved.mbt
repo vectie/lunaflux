@@ -1,36 +1,40 @@
 ///|
 /// Startup choice represented by one explanation entry.
+#derive(Debug, Eq)
 pub(all) enum DecisionSubject {
   DiagnosticMode
   ModelArchitecture
   PrimaryDevice
   MemoryCeiling
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable reason vocabulary for an effective startup choice.
+#derive(Debug, Eq)
 pub(all) enum DecisionReason {
   ExplicitConfiguration
   FirstAllowedArchitecture
   FirstVisibleDevice
-} derive(Debug, Eq)
+}
 
 ///|
 /// One immutable, bounded startup explanation.
+#derive(Debug, Eq)
 pub struct Decision {
   subject : DecisionSubject
   reason : DecisionReason
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable startup decisions derived from already validated focused records.
+#derive(Debug, Eq)
 pub struct ResolvedPlan {
   diagnostic_mode : @service.DiagnosticMode
   selected_architecture : String
   primary_device : Int32
   memory_ceiling_bytes : Int64
   decisions : ReadOnlyArray[Decision]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Resolves deterministic startup choices without probing or materializing a

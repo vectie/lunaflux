@@ -1,9 +1,10 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum PredictionPhase {
   Prime
   Predict
   PredictCommitted
-} derive(Eq, Debug)
+}
 
 ///|
 /// Startup-prepared phase queues sharing explicit parent retirement; the

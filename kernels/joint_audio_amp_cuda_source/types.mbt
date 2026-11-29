@@ -1,14 +1,16 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum JointAudioAmpCudaNumericalContract {
   OrderedF32ResidualAndThreeWayAverageV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror JointAudioAmpCudaSourceError {
   InvalidElementCount
   InvalidFunctionSymbol
   InvalidReferenceShape
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct JointAudioAmpCudaSource {

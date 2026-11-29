@@ -6,42 +6,44 @@ import {
 }
 
 // Values
-pub fn bf16_shift_scale_f32_fixed_rows_source(rows~ : Int64, width~ : Int, function_symbol~ : String) -> AffineModulationCudaSource raise AffineModulationCudaSourceError
+pub fn bf16_shift_scale_f32_fixed_rows_source(rows~ : Int64, width~ : Int32, function_symbol~ : String) -> AffineModulationCudaSource raise AffineModulationCudaSourceError
 
-pub fn f32_channel_major_destandardization_source(batch_count~ : Int, channels~ : Int, elements_per_channel~ : Int64, function_symbol~ : String) -> AffineModulationCudaSource raise AffineModulationCudaSourceError
+pub fn f32_channel_major_destandardization_source(batch_count~ : Int32, channels~ : Int32, elements_per_channel~ : Int64, function_symbol~ : String) -> AffineModulationCudaSource raise AffineModulationCudaSourceError
 
 pub fn f32_silu_to_bf16_source(elements~ : Int64, function_symbol~ : String) -> Bytes raise AffineModulationCudaSourceError
 
-pub fn final_adaln_parameter_row_source(input_width~ : Int, hidden_size~ : Int, function_symbol~ : String) -> AffineModulationCudaSource raise AffineModulationCudaSourceError
+pub fn final_adaln_parameter_row_source(input_width~ : Int32, hidden_size~ : Int32, function_symbol~ : String) -> AffineModulationCudaSource raise AffineModulationCudaSourceError
 
-pub fn final_adaln_parameter_rows_source(rows~ : Int, input_width~ : Int, hidden_size~ : Int, function_symbol~ : String) -> AffineModulationCudaSource raise AffineModulationCudaSourceError
+pub fn final_adaln_parameter_rows_source(rows~ : Int32, input_width~ : Int32, hidden_size~ : Int32, function_symbol~ : String) -> AffineModulationCudaSource raise AffineModulationCudaSourceError
 
-pub fn grouped_parameter_projection_source(rows~ : Int, input_width~ : Int, width~ : Int, groups~ : Int, fields~ : Int, function_symbol~ : String) -> Bytes raise AffineModulationCudaSourceError
+pub fn grouped_parameter_projection_source(rows~ : Int32, input_width~ : Int32, width~ : Int32, groups~ : Int32, fields~ : Int32, function_symbol~ : String) -> Bytes raise AffineModulationCudaSourceError
 
-pub fn indexed_bf16_modulation_source(rows~ : Int, width~ : Int, parameter_rows~ : Int, function_prefix~ : String) -> Bytes raise AffineModulationCudaSourceError
+pub fn indexed_bf16_modulation_source(rows~ : Int32, width~ : Int32, parameter_rows~ : Int32, function_prefix~ : String) -> Bytes raise AffineModulationCudaSourceError
 
-pub fn indexed_bf16_shift_scale_f32_source(rows~ : Int, width~ : Int, parameter_rows~ : Int, function_symbol~ : String) -> Bytes raise AffineModulationCudaSourceError
+pub fn indexed_bf16_shift_scale_f32_source(rows~ : Int32, width~ : Int32, parameter_rows~ : Int32, function_symbol~ : String) -> Bytes raise AffineModulationCudaSourceError
 
-pub fn packed_modality_adaln_gather_source(packed_rows~ : Int, video_rows~ : Int, audio_rows~ : Int, hidden_size~ : Int, function_symbol~ : String) -> AffineModulationCudaSource raise AffineModulationCudaSourceError
+pub fn packed_modality_adaln_gather_source(packed_rows~ : Int32, video_rows~ : Int32, audio_rows~ : Int32, hidden_size~ : Int32, function_symbol~ : String) -> AffineModulationCudaSource raise AffineModulationCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror AffineModulationCudaSourceError {
   InvalidRowCount
   InvalidWidth
   DimensionOverflow
   InvalidFunctionSymbol
-} derive(Eq, @debug.Debug)
+}
 pub fn AffineModulationCudaSourceError::equal(Self, Self) -> Bool
 pub fn AffineModulationCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn AffineModulationCudaSourceError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum AffineModulationCudaOperation {
   Bf16ShiftScaleToF32
   FinalAdaLnParameterRow
   PackedModalityAdaLnGather
   F32ChannelMajorDestandardization
-} derive(Eq, @debug.Debug)
+}
 pub fn AffineModulationCudaOperation::equal(Self, Self) -> Bool
 pub fn AffineModulationCudaOperation::not_equal(Self, Self) -> Bool
 pub fn AffineModulationCudaOperation::to_repr(Self) -> @debug.Repr
@@ -54,14 +56,15 @@ pub fn AffineModulationCudaSource::numerical_contract(Self) -> AffineModulationN
 pub fn AffineModulationCudaSource::operation(Self) -> AffineModulationCudaOperation
 pub fn AffineModulationCudaSource::row_count(Self) -> Int64
 pub fn AffineModulationCudaSource::source_bytes(Self) -> Bytes
-pub fn AffineModulationCudaSource::width(Self) -> Int
+pub fn AffineModulationCudaSource::width(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AffineModulationNumericalContract {
   StagedBf16ShiftScaleF32OutputV1
   SiluF32CastBf16OrderedDenseBf16OutputV1
   BitExactBf16PackedModalityGatherV1
   OrderedF32ChannelMajorMultiplyAddV1
-} derive(Eq, @debug.Debug)
+}
 pub fn AffineModulationNumericalContract::equal(Self, Self) -> Bool
 pub fn AffineModulationNumericalContract::not_equal(Self, Self) -> Bool
 pub fn AffineModulationNumericalContract::to_repr(Self) -> @debug.Repr

@@ -1,3 +1,5 @@
+pkgtype(kind: "foreign_library")
+
 import {
   "moonbitlang/core/debug",
   "vectie/lunaflux/engine/worker_wire" @wire,

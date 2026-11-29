@@ -25,7 +25,7 @@ test "strided BF16 output gate preserves sigmoid round and packed output" {
     @precision.Bf16GateExpression::Product.program().root()
     is Convert(
       BFloat16,
-      Binary(MultiplyRN, Convert(Float32, Input(0)), Convert(Float32, Input(1)))
+      Binary(MultiplyRN, Convert(Float32, Input(0)), Convert(Float32, Input(1))),
     ),
   )
 }

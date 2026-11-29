@@ -1,20 +1,23 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderCompressedIndexCudaOperation {
   CausalCompleteSlotsI32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderCompressedIndexNumericalContract {
   BitExactCausalCompleteSlotsI32V1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DecoderCompressedIndexCudaSourceError {
   InvalidCompressionRatio
   InvalidMaximumPositionCount
   InvalidMaximumRows
   InvalidFunctionSymbol
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral source for deterministic causal compressed-cache indices.

@@ -221,8 +221,8 @@ fn write_frame_prefill(
     write_i32(host.sequence_lengths, row_index, sequence_length)
     write_i32(host.page_offsets, row_index, page_start)
   }
-  (Int64::from_int(token_start + token_length) << 32) |
-  Int64::from_int(page_start + page_length)
+  ((token_start + token_length).to_int64() << 32) |
+  (page_start + page_length).to_int64()
 }
 
 ///|
@@ -292,8 +292,7 @@ fn write_frame_decode(
     write_i32(host.sequence_lengths, row_index, sequence_length)
     write_i32(host.page_offsets, row_index, page_start)
   }
-  (Int64::from_int(token_start + 1) << 32) |
-  Int64::from_int(page_start + page_length)
+  ((token_start + 1).to_int64() << 32) | (page_start + page_length).to_int64()
 }
 
 ///|

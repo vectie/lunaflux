@@ -17,7 +17,8 @@ fn luna_cuda_aot_sha256(bytes : Bytes) -> String {
 }
 
 ///|
-pub struct LunaCudaSourceDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaCudaSourceDigest(String)
 
 ///|
 pub fn LunaCudaSourceDigest::from_sha256(
@@ -35,7 +36,8 @@ pub fn LunaCudaSourceDigest::as_hex(self : LunaCudaSourceDigest) -> String {
 }
 
 ///|
-pub struct LunaCudaRecipeDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaCudaRecipeDigest(String)
 
 ///|
 pub fn LunaCudaRecipeDigest::from_sha256(
@@ -53,7 +55,8 @@ pub fn LunaCudaRecipeDigest::as_hex(self : LunaCudaRecipeDigest) -> String {
 }
 
 ///|
-pub struct LunaCudaArtifactDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaCudaArtifactDigest(String)
 
 ///|
 pub fn LunaCudaArtifactDigest::from_sha256(
@@ -71,7 +74,8 @@ pub fn LunaCudaArtifactDigest::as_hex(self : LunaCudaArtifactDigest) -> String {
 }
 
 ///|
-pub struct LunaCudaEvidenceDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaCudaEvidenceDigest(String)
 
 ///|
 pub fn LunaCudaEvidenceDigest::from_sha256(

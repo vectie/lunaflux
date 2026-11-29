@@ -1,5 +1,6 @@
 ///|
 /// Payload-safe validation classes for offline full-graph manifest production.
+#derive(Debug, Eq)
 pub(all) enum FullGraphManifestRule {
   Limits
   ContractScope
@@ -17,13 +18,14 @@ pub(all) enum FullGraphManifestRule {
   FunctionSymbol
   ModuleOrdering
   ManifestBytes
-} derive(Debug, Eq)
+}
 
 ///|
 /// Offline production failures never retain a path, symbol, model payload, or
 /// generated document fragment.
+#derive(Debug, Eq)
 pub(all) suberror FullGraphManifestError {
   Invalid(FullGraphManifestRule)
   Mismatch(rule~ : FullGraphManifestRule, operation_index~ : Int32)
   LimitExceeded(rule~ : FullGraphManifestRule, maximum~ : Int64)
-} derive(Debug, Eq)
+}

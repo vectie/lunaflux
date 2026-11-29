@@ -8,17 +8,19 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror RemoteLeaseError {
   InvalidConfiguration
-} derive(Eq, @debug.Debug)
+}
 pub fn RemoteLeaseError::equal(Self, Self) -> Bool
 pub fn RemoteLeaseError::not_equal(Self, Self) -> Bool
 pub fn RemoteLeaseError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct RemoteLease {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn RemoteLease::deadline_millis(Self) -> UInt64
 pub fn RemoteLease::equal(Self, Self) -> Bool
 pub fn RemoteLease::generation_value(Self) -> UInt64
@@ -31,6 +33,7 @@ pub fn RemoteLease::status(Self) -> RemoteLeaseStatus
 pub fn RemoteLease::to_repr(Self) -> @debug.Repr
 pub fn RemoteLease::transport_lost(Self) -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RemoteLeaseStatus {
   Active
   Expired
@@ -38,7 +41,7 @@ pub(all) enum RemoteLeaseStatus {
   ClockOverflow
   InvalidRenewal
   TransportLost
-} derive(Eq, @debug.Debug)
+}
 pub fn RemoteLeaseStatus::equal(Self, Self) -> Bool
 pub fn RemoteLeaseStatus::not_equal(Self, Self) -> Bool
 pub fn RemoteLeaseStatus::to_repr(Self) -> @debug.Repr

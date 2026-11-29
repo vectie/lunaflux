@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTileOptimizerPromotionRule {
   Digest
   Candidate
@@ -12,11 +13,12 @@ pub(all) enum LunaTileOptimizerPromotionRule {
   Deployment
   Replay
   CanonicalBytes
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaTileOptimizerPromotionError {
   LunaTileOptimizerPromotionInvalid(LunaTileOptimizerPromotionRule)
   LunaTileOptimizerPromotionMismatch(LunaTileOptimizerPromotionRule)
   LunaTileOptimizerPromotionUnsupported(LunaTileOptimizerPromotionRule)
-} derive(Debug, Eq)
+}

@@ -2,10 +2,11 @@
 /// Immutable request-local cancellation plan for bounded execution/replay.
 /// Steps count actual submitted ordinary or verification transactions, not
 /// tokens or polling iterations. Zero never means an implicit lifecycle limit.
+#derive(Eq)
 pub struct SerialRequestCancellation {
   priv request_index : Int32
   priv submitted_steps : Int32
-} derive(Eq)
+}
 
 ///|
 pub extend SerialRequestCancellation with Eq::{equal, not_equal}

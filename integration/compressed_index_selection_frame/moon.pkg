@@ -1,3 +1,5 @@
+pkgtype(kind: "foreign_library")
+
 import {
   "vectie/lunaflux/device",
   "vectie/lunaflux/kernels/compressed_index_selection_cuda_source" @source,

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeviceStepLimitRule {
   Rows
   Tokens
@@ -6,9 +7,10 @@ pub(all) enum DeviceStepLimitRule {
   SequenceTokens
   TokenId
   ByteCapacity
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeviceStepPlanRule {
   ModelGeneration
   PlanSequence
@@ -22,10 +24,11 @@ pub(all) enum DeviceStepPlanRule {
   PageIndex
   PageIdStructure
   CapabilityRecipe
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded startup-admission rules for inert paged-KV execution metadata.
+#derive(Debug, Eq)
 pub(all) enum PagedKvBlueprintRule {
   Identity
   Target
@@ -51,19 +54,21 @@ pub(all) enum PagedKvBlueprintRule {
   ScaleRegion
   MixedFp8Execution
   GraphMemory
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeviceStepLifecycle {
   Ready
   Staged
   Poisoned
   ClosingFailed
   Closed
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable allocation, upload, and cleanup stages.
+#derive(Debug, Eq)
 pub(all) enum DeviceStepStage {
   Counts
   TokenIds
@@ -72,10 +77,11 @@ pub(all) enum DeviceStepStage {
   SequenceLengths
   PageOffsets
   PhysicalPageIndices
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable native-resource stages for the full paged graph executor.
+#derive(Debug, Eq)
 pub(all) enum PagedGraphResource {
   WeightLease
   Stream
@@ -91,9 +97,10 @@ pub(all) enum PagedGraphResource {
   SamplingParameters
   SamplingWorkspace
   DecodeSplitWorkspace
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum FusedGroupedOperationRule {
   Catalog
   Target
@@ -116,17 +123,19 @@ pub(all) enum FusedGroupedOperationRule {
   RuntimeDevice
   StreamOrder
   DispatchAuthority
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror FusedGroupedOperationError {
   InvalidFusedGroupedOperation(FusedGroupedOperationRule)
   MismatchedFusedGroupedOperation(FusedGroupedOperationRule)
   QkvRequiresReadOnlyAttentionSplit
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded executor evidence rejected before dispatch.
+#derive(Debug, Eq)
 pub(all) enum PagedGraphExecutorRule {
   BlueprintScope
   ContextTarget
@@ -144,10 +153,11 @@ pub(all) enum PagedGraphExecutorRule {
   Fp8ScaleEvidence
   GraphBucket
   ResourceState
-} derive(Debug, Eq)
+}
 
 ///|
 /// Single-owner synchronous paged execution lifecycle.
+#derive(Debug, Eq)
 pub(all) enum PagedGraphLifecycle {
   GraphReady
   GraphStaged
@@ -156,20 +166,22 @@ pub(all) enum PagedGraphLifecycle {
   GraphPoisoned
   GraphClosingFailed
   GraphClosed
-} derive(Debug, Eq)
+}
 
 ///|
 /// Startup-only selection for an already admitted immutable launch sequence.
 /// The fallback variant is the sole policy that permits capture unavailability
 /// to select the ordered eager base.
+#derive(Debug, Eq)
 pub(all) enum PagedGraphExecutionPolicy {
   PagedOrderedEagerOnly
   PagedCapturedRequired
   PagedCapturedWithEagerFallback
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe failures for reusable device-step staging.
+#derive(Debug, Eq)
 pub(all) suberror DeviceStepError {
   InvalidLimit(DeviceStepLimitRule)
   InvalidModelPlan
@@ -179,7 +191,7 @@ pub(all) suberror DeviceStepError {
   InvalidPlan(DeviceStepPlanRule)
   InvalidLifecycle(
     expected~ : DeviceStepLifecycle,
-    actual~ : DeviceStepLifecycle
+    actual~ : DeviceStepLifecycle,
   )
   StaleStage
   StageOwnerMismatch
@@ -190,7 +202,7 @@ pub(all) suberror DeviceStepError {
   InvalidExecutorOperation(@plan.OperationId, PagedGraphExecutorRule)
   InvalidExecutorLifecycle(
     expected~ : PagedGraphLifecycle,
-    actual~ : PagedGraphLifecycle
+    actual~ : PagedGraphLifecycle,
   )
   ExecutorDevice(PagedGraphResource, @device.DeviceError)
   ExecutorLaunchFailed(@plan.OperationId, @device.DeviceError)
@@ -201,4 +213,4 @@ pub(all) suberror DeviceStepError {
   Protocol(@worker_protocol.WorkerProtocolError)
   Wire(@worker_wire.WorkerWireError)
   Device(DeviceStepStage, @device.DeviceError)
-} derive(Debug, Eq)
+}

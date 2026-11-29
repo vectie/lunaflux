@@ -15,52 +15,57 @@ pub fn validate_amp_execution_stages(ArrayView[JointAudioAmpExecutionStage]) -> 
 pub fn validate_first_stage_amp_execution_stages(ArrayView[JointAudioAmpExecutionStage]) -> Unit raise JointAudioAmpWorkspaceLayoutError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror JointAudioAmpWorkspaceLayoutError {
   InvalidGeometry
   InvalidStageCount
-  InvalidStageOrder(Int)
+  InvalidStageOrder(Int32)
   InvalidRegionCount
-  InvalidRegion(Int)
-  OverlappingLiveRegions(Int, Int)
+  InvalidRegion(Int32)
+  OverlappingLiveRegions(Int32, Int32)
   SizeOverflow
-} derive(Eq, @debug.Debug)
+}
 pub fn JointAudioAmpWorkspaceLayoutError::equal(Self, Self) -> Bool
 pub fn JointAudioAmpWorkspaceLayoutError::not_equal(Self, Self) -> Bool
 pub fn JointAudioAmpWorkspaceLayoutError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum JointAudioAmpActivationPhase {
   Upsample
   SnakeBeta
   Downsample
-} derive(Eq, @debug.Debug)
+}
 pub fn JointAudioAmpActivationPhase::equal(Self, Self) -> Bool
 pub fn JointAudioAmpActivationPhase::not_equal(Self, Self) -> Bool
 pub fn JointAudioAmpActivationPhase::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointAudioAmpConvolutionPhase {
   Normalize
   Convolve
-} derive(Eq, @debug.Debug)
+}
 pub fn JointAudioAmpConvolutionPhase::equal(Self, Self) -> Bool
 pub fn JointAudioAmpConvolutionPhase::not_equal(Self, Self) -> Bool
 pub fn JointAudioAmpConvolutionPhase::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointAudioAmpExecutionStage {
-  Activation(Int, Int, JointAudioAmpActivationPhase)
-  Convolution(Int, Int, Int, JointAudioAmpConvolutionPhase)
-  Residual(Int, Int)
+  Activation(Int32, Int32, JointAudioAmpActivationPhase)
+  Convolution(Int32, Int32, Int32, JointAudioAmpConvolutionPhase)
+  Residual(Int32, Int32)
   ParallelAverage
-} derive(Eq, @debug.Debug)
+}
 pub fn JointAudioAmpExecutionStage::equal(Self, Self) -> Bool
 pub fn JointAudioAmpExecutionStage::not_equal(Self, Self) -> Bool
 pub fn JointAudioAmpExecutionStage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointAudioAmpStorageClass {
   ExternalInput
   Workspace
   ExternalOutput
-} derive(Eq, @debug.Debug)
+}
 pub fn JointAudioAmpStorageClass::equal(Self, Self) -> Bool
 pub fn JointAudioAmpStorageClass::not_equal(Self, Self) -> Bool
 pub fn JointAudioAmpStorageClass::to_repr(Self) -> @debug.Repr
@@ -73,9 +78,10 @@ pub fn JointAudioAmpWorkspaceLayout::regions(Self) -> ReadOnlyArray[JointAudioAm
 pub fn JointAudioAmpWorkspaceLayout::stages(Self) -> ReadOnlyArray[JointAudioAmpExecutionStage]
 pub fn JointAudioAmpWorkspaceLayout::workspace_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub struct JointAudioAmpWorkspaceLayoutDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointAudioAmpWorkspaceLayoutDigest::as_hex(Self) -> String
 pub fn JointAudioAmpWorkspaceLayoutDigest::equal(Self, Self) -> Bool
 pub fn JointAudioAmpWorkspaceLayoutDigest::not_equal(Self, Self) -> Bool
@@ -86,11 +92,12 @@ pub struct JointAudioAmpWorkspaceRegion {
 }
 pub fn JointAudioAmpWorkspaceRegion::byte_count(Self) -> Int64
 pub fn JointAudioAmpWorkspaceRegion::byte_offset(Self) -> Int64
-pub fn JointAudioAmpWorkspaceRegion::live_end(Self) -> Int
-pub fn JointAudioAmpWorkspaceRegion::live_start(Self) -> Int
+pub fn JointAudioAmpWorkspaceRegion::live_end(Self) -> Int32
+pub fn JointAudioAmpWorkspaceRegion::live_start(Self) -> Int32
 pub fn JointAudioAmpWorkspaceRegion::role(Self) -> JointAudioAmpWorkspaceRole
 pub fn JointAudioAmpWorkspaceRegion::storage_class(Self) -> JointAudioAmpStorageClass
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointAudioAmpWorkspaceRole {
   OriginalUpsamplerOutput
   PrecomputedBlock0Activation0
@@ -101,9 +108,9 @@ pub(all) enum JointAudioAmpWorkspaceRole {
   ConvolutionOutputWorkspace
   ResidualPingWorkspace
   ResidualPongWorkspace
-  ParallelBlockOutput(Int)
+  ParallelBlockOutput(Int32)
   FinalOutput
-} derive(Eq, @debug.Debug)
+}
 pub fn JointAudioAmpWorkspaceRole::equal(Self, Self) -> Bool
 pub fn JointAudioAmpWorkspaceRole::not_equal(Self, Self) -> Bool
 pub fn JointAudioAmpWorkspaceRole::to_repr(Self) -> @debug.Repr

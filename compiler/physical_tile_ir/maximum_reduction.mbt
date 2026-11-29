@@ -3,10 +3,11 @@
 /// the tree; non-finite rejection is a separate effect. Max on this domain is
 /// associative and exact, unlike floating-point sum. Leaf and group sizes are
 /// supplied by device planning rather than encoded as arithmetic semantics.
+#derive(Eq, Debug)
 pub struct MaximumReductionTree {
   priv leaves : Int32
   priv group : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend MaximumReductionTree with Eq::{equal, not_equal}

@@ -1,5 +1,6 @@
 ///|
 /// Immutable architecture geometry shared by all decoder layers.
+#derive(Debug, Eq)
 pub struct AdvancedDecoderShape {
   priv vocabulary_size : Int32
   priv hidden_size : Int32
@@ -12,20 +13,22 @@ pub struct AdvancedDecoderShape {
   priv output_low_rank : Int32
   priv output_group_count : Int32
   priv maximum_position_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Low-rank attention projection and normalization semantics.
+#derive(Debug, Eq)
 pub struct LowRankAttentionPlan {
   priv query_rank : Int32
   priv output_rank : Int32
   priv output_group_count : Int32
   priv query_key_norm_epsilon : Double
-} derive(Debug, Eq)
+}
 
 ///|
 /// Architecture-neutral position encoding with a distinct theta for indexed
 /// compressed attention.
+#derive(Debug, Eq)
 pub struct PositionEncodingPlan {
   priv rope_theta : Double
   priv compressed_rope_theta : Double
@@ -33,40 +36,45 @@ pub struct PositionEncodingPlan {
   priv scaling_factor : Double
   priv beta_fast : Double
   priv beta_slow : Double
-} derive(Debug, Eq)
+}
 
 ///|
 /// Multi-stream residual mixing applied around every decoder block.
+#derive(Debug, Eq)
 pub struct HyperConnectionPlan {
   priv width : Int32
   priv control_epsilon : Double
   priv normalization_epsilon : Double
   priv sinkhorn_iterations : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Architecture-neutral expert gate scoring semantics.
+#derive(Debug, Eq)
 pub(all) enum ExpertScoreFunction {
   SqrtSoftplus
   Sigmoid
-} derive(Debug, Eq)
+}
 
 ///|
 /// Architecture-neutral routed-expert selection semantics.
+#derive(Debug, Eq)
 pub(all) enum ExpertSelectionMethod {
   NoAuxiliaryLossTokenChoice
   TokenHashThenNoAuxiliaryLossTokenChoice(hash_layer_count~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Expert activation semantics. The finite limit is part of the plan identity.
+#derive(Debug, Eq)
 pub(all) enum ExpertActivation {
   SwiGlu
   ClampedSwiGlu(Double)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable routed and shared-expert execution semantics.
+#derive(Debug, Eq)
 pub struct MoeExecutionPlan {
   priv routed_expert_count : Int32
   priv shared_expert_count : Int32
@@ -77,52 +85,57 @@ pub struct MoeExecutionPlan {
   priv score_function : ExpertScoreFunction
   priv selection_method : ExpertSelectionMethod
   priv activation : ExpertActivation
-} derive(Debug, Eq)
+}
 
 ///|
 /// Per-layer attention kind. Both variants retain their complete geometry;
 /// no family identifier is needed at execution-planning time.
+#derive(Debug, Eq)
 pub(all) enum AdvancedAttentionPlan {
   SlidingWindowCausal(window_size~ : Int32)
   IndexedCompressed(
     compression_ratio~ : Int32,
     index_head_count~ : Int32,
     index_head_dimension~ : Int32,
-    index_top_k~ : Int32
+    index_top_k~ : Int32,
   )
   DeterministicCompressed(compression_ratio~ : Int32, window_size~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 /// One decoder layer in exact execution order.
+#derive(Debug, Eq)
 pub struct AdvancedDecoderLayerPlan {
   priv layer_index : Int32
   priv attention : AdvancedAttentionPlan
-} derive(Debug, Eq)
+}
 
 ///|
 /// Optional DSpark prediction module attached outside the base decoder layers.
+#derive(Debug, Eq)
 pub struct DsparkExecutionPlan {
   priv block_size : Int32
   priv noise_token_id : Int32
   priv target_layer_ids : ReadOnlyArray[Int32]
   priv markov_rank : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Auxiliary prediction work executed after the base decoder graph.
+#derive(Debug, Eq)
 pub(all) enum AuxiliaryPredictionPlan {
   MultiTokenPrediction(layer_count~ : Int32)
   MultiTokenPredictionWithDspark(
     layer_count~ : Int32,
-    dspark~ : DsparkExecutionPlan
+    dspark~ : DsparkExecutionPlan,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 /// Validated immutable semantic execution plan for advanced decoder-only
 /// architectures. It selects no device, artifact, kernel, or scheduling
 /// policy.
+#derive(Debug, Eq)
 pub struct AdvancedDecoderExecutionPlan {
   priv schema_version : Int32
   priv profile_identity : String
@@ -135,7 +148,7 @@ pub struct AdvancedDecoderExecutionPlan {
   priv layers : ReadOnlyArray[AdvancedDecoderLayerPlan]
   priv auxiliary_prediction : AuxiliaryPredictionPlan
   priv plan_digest : @spec.PlanDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AdvancedDecoderShape with @debug.Debug::{to_repr}

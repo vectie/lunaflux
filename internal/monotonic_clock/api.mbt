@@ -9,10 +9,11 @@ const NATIVE_OUT_OF_RANGE : Int32 = 2
 
 ///|
 /// Payload-free internal failure vocabulary for the private native ABI.
+#derive(Debug, Eq)
 pub(all) suberror MonotonicClockNativeError {
   NativeUnavailable
   NativeOutOfRange
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend MonotonicClockNativeError with @moonbitlang/core/debug.Debug::{

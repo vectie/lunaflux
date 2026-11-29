@@ -13,7 +13,7 @@ fn video_body(op : @plan.Operation) -> String raise @plan.PlanError {
       start_x~,
       tile_frames~,
       tile_height~,
-      tile_width~
+      tile_width~,
     ) =>
       guard_flat +
       (
@@ -31,7 +31,7 @@ fn video_body(op : @plan.Operation) -> String raise @plan.PlanError {
       temporal_stride~,
       spatial_stride~,
       spatial_before~,
-      spatial_after~
+      spatial_after~,
     ) => {
       let (ot, oh, ow) = @plan.conv3d_shape(
         frames, height, width, kernel, temporal_stride, spatial_stride, spatial_before,
@@ -72,7 +72,7 @@ fn video_body(op : @plan.Operation) -> String raise @plan.PlanError {
       copy_height~,
       copy_width~,
       overlap_y~,
-      overlap_x~
+      overlap_x~,
     ) =>
       guard_flat +
       (
@@ -99,7 +99,7 @@ fn video_body(op : @plan.Operation) -> String raise @plan.PlanError {
       width~,
       tile_frames~,
       start~,
-      count~
+      count~,
     ) =>
       guard_flat +
       (

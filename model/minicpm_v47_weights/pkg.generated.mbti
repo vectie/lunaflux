@@ -13,9 +13,10 @@ pub fn bind(@minicpm_v47.Spec, ArrayView[@safetensors.SafetensorsMetadata]) -> B
 pub fn requirements(@minicpm_v47.Spec) -> Array[Requirement]
 
 // Errors
+#derive(@debug.Debug)
 pub suberror WeightError {
   InvalidWeights(String)
-} derive(@debug.Debug)
+}
 pub fn WeightError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
@@ -23,8 +24,8 @@ pub(all) struct Binding {
   name : String
   shape : ReadOnlyArray[Int64]
   component : Component
-  shard_index : Int
-  tensor_index : Int
+  shard_index : Int32
+  tensor_index : Int32
   file_offset : Int64
   byte_length : Int64
 }
@@ -33,21 +34,22 @@ pub struct BoundWeights {
   // private fields
 }
 pub fn BoundWeights::find_tensor(Self, String) -> Binding?
-pub fn BoundWeights::tensor(Self, Int) -> Binding?
-pub fn BoundWeights::tensor_count(Self) -> Int
+pub fn BoundWeights::tensor(Self, Int32) -> Binding?
+pub fn BoundWeights::tensor_count(Self) -> Int32
 pub fn BoundWeights::total_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Component {
   Embedding
-  Decoder(Int)
+  Decoder(Int32)
   FinalNorm
   LanguageHead
   VisionEmbedding
-  VisionLayer(Int)
+  VisionLayer(Int32)
   VisionFinalNorm
   EarlyVisionMerger
   OutputVisionMerger
-} derive(Eq, @debug.Debug)
+}
 pub fn Component::equal(Self, Self) -> Bool
 pub fn Component::not_equal(Self, Self) -> Bool
 pub fn Component::to_repr(Self) -> @debug.Repr

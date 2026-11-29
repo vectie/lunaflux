@@ -207,7 +207,7 @@ test "dense Llama dimensions and workspace are explicit and bounded" {
       query_heads=4,
       kv_heads=2,
       head_dimension=4,
-      rope_theta=10000.0
+      rope_theta=10000.0,
     ) else {
     fail("unexpected rotary dimensions or parameters")
   }

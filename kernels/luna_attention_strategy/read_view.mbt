@@ -3,6 +3,7 @@
 /// require current rows to contain exactly the K/V values committed to the
 /// cache (including normalization/position transforms). It does not authorize
 /// skipping the cache write needed by future requests.
+#derive(Debug, Eq)
 pub(all) enum AttentionKeyValueReadView {
   PagedCacheOnly
   DenseCurrentAndPagedHistory
@@ -10,7 +11,7 @@ pub(all) enum AttentionKeyValueReadView {
   /// This is a semantic precondition, not a shape heuristic. Frontends with
   /// arbitrary positions must retain DenseCurrentAndPagedHistory.
   AffineDenseCurrentAndPagedHistory
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionKeyValueReadView with @moonbitlang/core/debug.Debug::{
@@ -21,10 +22,11 @@ pub extend AttentionKeyValueReadView with @moonbitlang/core/debug.Debug::{
 pub extend AttentionKeyValueReadView with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttentionKeyValueReadAddress {
   CurrentRow(Int32)
   HistoricalPosition(Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionKeyValueReadAddress with @moonbitlang/core/debug.Debug::{

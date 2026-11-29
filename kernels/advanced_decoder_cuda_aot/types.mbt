@@ -1,102 +1,119 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderFoundationAotFamily {
   TokenEmbeddingBf16
   QueryKeyRmsNormBf16
   FinalRmsNormBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderFoundationNumericalContract {
   BitExactBf16Copy
   OrderedFloat32ReductionBf16RoundV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderProjectionAotFamily {
   LanguageModelHeadBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderProjectionNumericalContract {
   OrderedF32AccumulationBf16RoundV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderRotaryAotFamily {
   CompressedScaledYarnRopeBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderRotaryNumericalContract {
   AdjacentPairF32YarnBf16RoundV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderHyperConnectionAotFamily {
   BlockControlBf16F32V1
   PreReduceBf16V1
   PostCombineBf16V1
   HeadReduceBf16F32V1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderHyperConnectionNumericalContract {
   OrderedF32ControlProjectionSinkhornV1
   OrderedF32PreReductionBf16RoundV1
   OrderedF32PostCombinationBf16RoundV1
   OrderedF32HeadControlReductionBf16RoundV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderRoutingAotFamily {
   ExpertScoreTransformF32
   TokenHashRoutingI32
   NoAuxiliaryLossTopKI32
   SelectedExpertWeightFinalizeF32
-} derive(Debug, Eq)
+}
 
 ///|
 /// The source fixes the same finite-input piecewise sqrt-softplus formula as
 /// the advanced-decoder scalar reference. Transcendental results remain bound
 /// to the exact CUDA toolchain and require independent numeric qualification.
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderRoutingNumericalContract {
   FiniteInputStableSqrtSoftplusF32V1
   BitExactInt32TableLookupV1
   StableLowerExpertIdTopKV1
   OrderedF32NormalizeScaleV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderCompressedIndexAotFamily {
   CausalCompleteSlotsI32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderCompressedIndexNumericalContract {
   BitExactCausalCompleteSlotsI32V1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderWindowCompressedJoinAotFamily {
   DeterministicWindowCompressedJoinI32V1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderWindowCompressedJoinNumericalContract {
   BitExactOfficialWindowThenCompressedI32V1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderSparseAttentionAotFamily {
   SharedKeyValueSelectedAttentionBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderSparseAttentionNumericalContract {
   SerialOrderedF32SinkDenominatorBf16OutputV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderCudaAotInvalidKind {
   Limit
   Requirement
@@ -104,47 +121,48 @@ pub(all) enum AdvancedDecoderCudaAotInvalidKind {
   Target
   Compiler
   Encoding
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror AdvancedDecoderCudaAotError {
   Invalid(AdvancedDecoderCudaAotInvalidKind)
   UnsupportedRequirement(Int32)
   SizeOverflow
   Operand(
-    @advanced_decoder_artifact_admission.AdvancedDecoderArtifactAdmissionError
+    @advanced_decoder_artifact_admission.AdvancedDecoderArtifactAdmissionError,
   )
   Source(@decoder_foundation_cuda_source.DecoderFoundationCudaSourceError)
   ProjectionSource(
-    @decoder_projection_cuda_source.DecoderProjectionCudaSourceError
+    @decoder_projection_cuda_source.DecoderProjectionCudaSourceError,
   )
   TokenHashSource(
-    @decoder_token_hash_cuda_source.DecoderTokenHashCudaSourceError
+    @decoder_token_hash_cuda_source.DecoderTokenHashCudaSourceError,
   )
   CompressedIndexSource(
-    @decoder_compressed_index_cuda_source.DecoderCompressedIndexCudaSourceError
+    @decoder_compressed_index_cuda_source.DecoderCompressedIndexCudaSourceError,
   )
   SparseAttentionSource(
-    @decoder_selected_sparse_attention_cuda_source.DecoderSelectedSparseAttentionCudaSourceError
+    @decoder_selected_sparse_attention_cuda_source.DecoderSelectedSparseAttentionCudaSourceError,
   )
   WindowCompressedJoinSource(
-    @decoder_window_compressed_join_cuda_source.DecoderWindowCompressedJoinCudaSourceError
+    @decoder_window_compressed_join_cuda_source.DecoderWindowCompressedJoinCudaSourceError,
   )
   CompressedKvPrepareSource(
-    @decoder_compressed_kv_prepare_cuda_source.DecoderCompressedKvPrepareCudaSourceError
+    @decoder_compressed_kv_prepare_cuda_source.DecoderCompressedKvPrepareCudaSourceError,
   )
   RoutingSource(@decoder_routing_cuda_source.DecoderRoutingCudaSourceError)
   RotarySource(
-    @decoder_scaled_rope_cuda_source.DecoderScaledRopeCudaSourceError
+    @decoder_scaled_rope_cuda_source.DecoderScaledRopeCudaSourceError,
   )
   HyperConnectionSource(
-    @decoder_hyper_connection_cuda_source.DecoderHyperConnectionCudaSourceError
+    @decoder_hyper_connection_cuda_source.DecoderHyperConnectionCudaSourceError,
   )
   BlockFp8Ue8M0Source(
-    @block_fp8_ue8m0_projection_cuda_source.BlockFp8Ue8M0ProjectionCudaSourceError
+    @block_fp8_ue8m0_projection_cuda_source.BlockFp8Ue8M0ProjectionCudaSourceError,
   )
   Launch(@launch_contract.LaunchContractError)
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct AdvancedDecoderCudaAotLimits {
@@ -154,10 +172,12 @@ pub struct AdvancedDecoderCudaAotLimits {
 }
 
 ///|
-pub struct AdvancedDecoderCudaSourceDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct AdvancedDecoderCudaSourceDigest(String)
 
 ///|
-pub struct AdvancedDecoderCudaRecipeDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct AdvancedDecoderCudaRecipeDigest(String)
 
 ///|
 /// Offline-only, non-bindable CUDA source candidate. It contains no module

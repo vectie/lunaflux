@@ -1,5 +1,6 @@
 ///|
 /// Limit whose configured value cannot define a safe metadata envelope.
+#derive(Debug, Eq)
 pub(all) enum MetadataLimit {
   HeaderBytes
   TensorCount
@@ -7,7 +8,7 @@ pub(all) enum MetadataLimit {
   TensorNameLength
   PayloadBytes
   MaterializedTensorBytes
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend MetadataLimit with @moonbitlang/core/debug.Debug::{to_repr}
@@ -20,6 +21,7 @@ pub extend MetadataLimit with Eq::{not_equal, equal}
 ///
 /// Tensor positions are bounded by `HeaderLimits::max_tensor_count`; raw tensor
 /// names, file paths, header fragments, and numeric attacker input are omitted.
+#derive(Debug, Eq)
 pub(all) suberror SafetensorsError {
   InvalidLimit(MetadataLimit)
   HeaderTooLarge
@@ -35,7 +37,7 @@ pub(all) suberror SafetensorsError {
   DuplicateTensor(Int32, Int32)
   OverlappingTensors(Int32, Int32)
   MaterializedSizeExceeded
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend SafetensorsError with @moonbitlang/core/debug.Debug::{to_repr}

@@ -14,8 +14,8 @@ pub fn gated_delta_control_source(@precision_ir.GatedDeltaControlPrecision, symb
 pub struct GatedDeltaControlCudaSource {
   // private fields
 }
-pub fn GatedDeltaControlCudaSource::launch(Self) -> (Int, Int, Int)
-pub fn GatedDeltaControlCudaSource::parameter_count(Self) -> Int
+pub fn GatedDeltaControlCudaSource::launch(Self) -> (Int32, Int32, Int32)
+pub fn GatedDeltaControlCudaSource::parameter_count(Self) -> Int32
 pub fn GatedDeltaControlCudaSource::plan(Self) -> @precision_ir.GatedDeltaControlPrecision
 pub fn GatedDeltaControlCudaSource::source_bytes(Self) -> Bytes
 pub fn GatedDeltaControlCudaSource::symbol(Self) -> String

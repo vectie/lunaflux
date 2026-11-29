@@ -14,19 +14,21 @@ import {
 pub fn derive_requirements(@glm_hybrid_execution_plan.GlmHybridExecutionPlan, limits~ : GlmHybridKernelRequirementLimits) -> GlmHybridKernelRequirements raise GlmHybridKernelRequirementsError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror GlmHybridKernelRequirementsError {
   InvalidLimit
   UnsupportedSchema
   PlanExceedsLimits
-  DuplicateSemanticOperation(Int)
+  DuplicateSemanticOperation(Int32)
   RequirementsEncodingTooLarge
-  UnsupportedGenericKernelOperation(Int, GlmHybridSemanticOperation)
-} derive(Eq, @debug.Debug)
+  UnsupportedGenericKernelOperation(Int32, GlmHybridSemanticOperation)
+}
 pub fn GlmHybridKernelRequirementsError::equal(Self, Self) -> Bool
 pub fn GlmHybridKernelRequirementsError::not_equal(Self, Self) -> Bool
 pub fn GlmHybridKernelRequirementsError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum GlmHybridAotCapability {
   Advanced(@advanced_decoder_kernel_requirements.AdvancedDecoderAotCapability)
   DecoderRmsNormAot
@@ -63,28 +65,30 @@ pub(all) enum GlmHybridAotCapability {
   KdaDecayControlAot
   KdaOutputGateProjectionAot
   KdaGatedRmsNormAot
-} derive(Eq, @debug.Debug)
+}
 pub fn GlmHybridAotCapability::equal(Self, Self) -> Bool
 pub fn GlmHybridAotCapability::not_equal(Self, Self) -> Bool
 pub fn GlmHybridAotCapability::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct GlmHybridKernelGeometry {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn GlmHybridKernelGeometry::context_length(Self) -> Int
-pub fn GlmHybridKernelGeometry::decoder_layer_count(Self) -> Int
-pub fn GlmHybridKernelGeometry::dense_intermediate_size(Self) -> Int
+}
+pub fn GlmHybridKernelGeometry::context_length(Self) -> Int32
+pub fn GlmHybridKernelGeometry::decoder_layer_count(Self) -> Int32
+pub fn GlmHybridKernelGeometry::dense_intermediate_size(Self) -> Int32
 pub fn GlmHybridKernelGeometry::equal(Self, Self) -> Bool
-pub fn GlmHybridKernelGeometry::hidden_size(Self) -> Int
+pub fn GlmHybridKernelGeometry::hidden_size(Self) -> Int32
 pub fn GlmHybridKernelGeometry::not_equal(Self, Self) -> Bool
 pub fn GlmHybridKernelGeometry::to_repr(Self) -> @debug.Repr
-pub fn GlmHybridKernelGeometry::vocabulary_size(Self) -> Int
+pub fn GlmHybridKernelGeometry::vocabulary_size(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct GlmHybridKernelRequirement {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn GlmHybridKernelRequirement::capability(Self) -> GlmHybridAotCapability
-pub fn GlmHybridKernelRequirement::current_generic_capability(Self, ordinal~ : Int) -> @plan.KernelCapabilityId raise GlmHybridKernelRequirementsError
+pub fn GlmHybridKernelRequirement::current_generic_capability(Self, ordinal~ : Int32) -> @plan.KernelCapabilityId raise GlmHybridKernelRequirementsError
 pub fn GlmHybridKernelRequirement::equal(Self, Self) -> Bool
 pub fn GlmHybridKernelRequirement::not_equal(Self, Self) -> Bool
 pub fn GlmHybridKernelRequirement::operation(Self) -> GlmHybridSemanticOperation
@@ -93,11 +97,12 @@ pub fn GlmHybridKernelRequirement::to_repr(Self) -> @debug.Repr
 pub struct GlmHybridKernelRequirementLimits {
   // private fields
 }
-pub fn GlmHybridKernelRequirementLimits::new(maximum_layers~ : Int, maximum_vision_layers~ : Int, maximum_requirements~ : Int) -> Self raise GlmHybridKernelRequirementsError
+pub fn GlmHybridKernelRequirementLimits::new(maximum_layers~ : Int32, maximum_vision_layers~ : Int32, maximum_requirements~ : Int32) -> Self raise GlmHybridKernelRequirementsError
 
+#derive(Eq, @debug.Debug)
 pub struct GlmHybridKernelRequirements {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn GlmHybridKernelRequirements::capabilities(Self) -> ReadOnlyArray[GlmHybridAotCapability]
 pub fn GlmHybridKernelRequirements::digest(Self) -> GlmHybridKernelRequirementsDigest
 pub fn GlmHybridKernelRequirements::equal(Self, Self) -> Bool
@@ -106,68 +111,70 @@ pub fn GlmHybridKernelRequirements::not_equal(Self, Self) -> Bool
 pub fn GlmHybridKernelRequirements::require_current_generic_capabilities(Self) -> ReadOnlyArray[@plan.KernelCapabilityId] raise GlmHybridKernelRequirementsError
 pub fn GlmHybridKernelRequirements::requirements(Self) -> ReadOnlyArray[GlmHybridKernelRequirement]
 pub fn GlmHybridKernelRequirements::source_identity(Self) -> @spec.ModelIdentity
-pub fn GlmHybridKernelRequirements::source_schema_version(Self) -> Int
+pub fn GlmHybridKernelRequirements::source_schema_version(Self) -> Int32
 pub fn GlmHybridKernelRequirements::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct GlmHybridKernelRequirementsDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn GlmHybridKernelRequirementsDigest::as_hex(Self) -> String
 pub fn GlmHybridKernelRequirementsDigest::equal(Self, Self) -> Bool
 pub fn GlmHybridKernelRequirementsDigest::not_equal(Self, Self) -> Bool
 pub fn GlmHybridKernelRequirementsDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum GlmHybridSemanticOperation {
   TokenEmbedding
-  DecoderRmsNorm(Int, Double)
-  QueryLowRankProjection(Int)
-  KeyValueLowRankProjection(Int, Int, Int, Int)
+  DecoderRmsNorm(Int32, Double)
+  QueryLowRankProjection(Int32)
+  KeyValueLowRankProjection(Int32, Int32, Int32, Int32)
   QueryKeyRmsNorm(Double)
   GlmRotaryPosition(Double?, Bool)
-  DsaIndexCompute(Int, Int, Int, Bool)
-  DsaIndexPooling(Int, Bool, Bool)
+  DsaIndexCompute(Int32, Int32, Int32, Bool)
+  DsaIndexPooling(Int32, Bool, Bool)
   DsaIndexReuse
-  DsaSparseAttention(Int, Int, Int, Int)
-  AttentionOutputProjection(Int, Int)
-  KdaProjection(Int, Int)
-  KdaShortConvolution(Int, Int)
-  KdaRecurrentUpdate(Int, Int, Double)
-  KdaOutputProjection(Int, Int)
-  HyperConnectionFunction(Int, Int, Double, Double)
-  HyperConnectionSinkhorn(Int, Int, Double)
-  HyperConnectionMix(Int)
-  DenseSwiGlu(Int, Int)
-  MoeRouterProjection(Int, Int, Bool)
-  MoeSigmoidAndCorrectionBias(Int)
+  DsaSparseAttention(Int32, Int32, Int32, Int32)
+  AttentionOutputProjection(Int32, Int32)
+  KdaProjection(Int32, Int32)
+  KdaShortConvolution(Int32, Int32)
+  KdaRecurrentUpdate(Int32, Int32, Double)
+  KdaOutputProjection(Int32, Int32)
+  HyperConnectionFunction(Int32, Int32, Double, Double)
+  HyperConnectionSinkhorn(Int32, Int32, Double)
+  HyperConnectionMix(Int32)
+  DenseSwiGlu(Int32, Int32)
+  MoeRouterProjection(Int32, Int32, Bool)
+  MoeSigmoidAndCorrectionBias(Int32)
   ExpertScoreTransform(@advanced_decoder_execution_plan.ExpertScoreFunction)
-  MoeGroupedNoAuxiliaryLossTopK(Int, Int, Int, Int, Int, Bool, Double)
-  RoutedExpertFeedForward(Int, Int, @advanced_decoder_execution_plan.ExpertActivation)
-  SharedExpertFeedForward(Int, Int, @advanced_decoder_execution_plan.ExpertActivation)
-  RoutedSharedExpertCombine(Int, Bool, Double)
-  MoeDecoderResidualAdd(Int)
-  DsaKeyValueAttentionAssembly(Int, Int, Int, Int)
+  MoeGroupedNoAuxiliaryLossTopK(Int32, Int32, Int32, Int32, Int32, Bool, Double)
+  RoutedExpertFeedForward(Int32, Int32, @advanced_decoder_execution_plan.ExpertActivation)
+  SharedExpertFeedForward(Int32, Int32, @advanced_decoder_execution_plan.ExpertActivation)
+  RoutedSharedExpertCombine(Int32, Bool, Double)
+  MoeDecoderResidualAdd(Int32)
+  DsaKeyValueAttentionAssembly(Int32, Int32, Int32, Int32)
   MultiTokenPredictionInputProjection
-  AuxiliaryDecoderStage(Int)
+  AuxiliaryDecoderStage(Int32)
   AuxiliaryOutputHead
-  VisionPatchProjection(Int, Int, Int, Int)
-  VisionRmsNorm(Int)
-  VisionQkvProjection(Int, Int)
-  VisionAttention(Int, Int)
-  VisionOutputProjection(Int)
-  VisionSwiGlu(Int, Int)
-  VisionSpatialMerge(Int, Int, Int)
-  VisionDecoderProjection(Int, Int)
-  VisionPostProjectionNorm(Int)
-  FinalRmsNorm(Int, Double)
-  LanguageModelHead(Int, Int)
-  DsaQueryAProjection(Int, Int)
-  DsaKeyValueAProjection(Int, Int, Int)
-  DsaQueryARmsNorm(Int, Double)
-  DsaQueryBProjection(Int, Int, Int)
-  KdaDecayControl(Int, Int, Double)
-  KdaOutputGateProjection(Int, Int, Int)
-  KdaGatedRmsNorm(Int, Int, Double)
-} derive(Eq, @debug.Debug)
+  VisionPatchProjection(Int32, Int32, Int32, Int32)
+  VisionRmsNorm(Int32)
+  VisionQkvProjection(Int32, Int32)
+  VisionAttention(Int32, Int32)
+  VisionOutputProjection(Int32)
+  VisionSwiGlu(Int32, Int32)
+  VisionSpatialMerge(Int32, Int32, Int32)
+  VisionDecoderProjection(Int32, Int32)
+  VisionPostProjectionNorm(Int32)
+  FinalRmsNorm(Int32, Double)
+  LanguageModelHead(Int32, Int32)
+  DsaQueryAProjection(Int32, Int32)
+  DsaKeyValueAProjection(Int32, Int32, Int32)
+  DsaQueryARmsNorm(Int32, Double)
+  DsaQueryBProjection(Int32, Int32, Int32)
+  KdaDecayControl(Int32, Int32, Double)
+  KdaOutputGateProjection(Int32, Int32, Int32)
+  KdaGatedRmsNorm(Int32, Int32, Double)
+}
 pub fn GlmHybridSemanticOperation::equal(Self, Self) -> Bool
 pub fn GlmHybridSemanticOperation::not_equal(Self, Self) -> Bool
 pub fn GlmHybridSemanticOperation::to_repr(Self) -> @debug.Repr

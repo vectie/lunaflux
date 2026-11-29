@@ -5,7 +5,7 @@ fn shape_is(actual : ReadOnlyArray[Int64], expected : ArrayView[Int64]) -> Bool 
 
 ///|
 fn index_in(value : StringView, upper : Int32) -> Bool {
-  let parsed = @string.parse_int(value, base=10) catch { _ => return false }
+  let parsed = @string.parse_int(value, radix=10) catch { _ => return false }
   parsed >= 0 && parsed < upper
 }
 

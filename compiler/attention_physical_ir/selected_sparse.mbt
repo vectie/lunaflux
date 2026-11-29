@@ -3,6 +3,7 @@
 /// disjoint region; workers map independent scores or value columns, never
 /// split an ordered numeric reduction. Units are portable logical workers,
 /// not CUDA warps. Sentinel filtering preserves selected-rank order.
+#derive(Debug, Eq)
 pub struct SelectedSparseSchedule {
   priv groups : Int32
   priv slots : Int32
@@ -10,7 +11,7 @@ pub struct SelectedSparseSchedule {
   priv scratch : Int64
   priv history : Int32
   priv selected_width : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend SelectedSparseSchedule with Eq::{equal, not_equal}

@@ -17,6 +17,7 @@ import {
 pub fn prepare(@device.Context, @device_plan.StaticDevicePlan, @device_memory.DeviceMemoryPlan, @device_profile.DeviceExecutionProfile, @launch_contract.KernelProfileId, @device_materialize.DeviceWeights, @launch_contract.LaunchContractSet, @artifact.KernelArtifactBundle) -> PreparationOutcome raise DeviceExecutorError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DeviceExecutorError {
   InvalidPlan(DeviceExecutorValidationRule)
   InvalidOperation(@plan.OperationId, DeviceExecutorOperationRule)
@@ -24,24 +25,26 @@ pub(all) suberror DeviceExecutorError {
   MemoryFailed(DeviceExecutorStage, @device_memory.DeviceMemoryError)
   CleanupFailed(DeviceExecutorStage, DeviceExecutorCleanupCause)
   InvalidTokenBytes(expected~ : Int64, actual~ : Int64)
-  InvalidTokenId(index~ : Int)
-  InvalidOutputRow(index~ : Int)
+  InvalidTokenId(index~ : Int32)
+  InvalidOutputRow(index~ : Int32)
   OutputUnavailable
   Closed
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceExecutorError::equal(Self, Self) -> Bool
 pub fn DeviceExecutorError::not_equal(Self, Self) -> Bool
 pub fn DeviceExecutorError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceExecutorCleanupCause {
   Device(@device.DeviceError)
   Memory(@device_memory.DeviceMemoryError)
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceExecutorCleanupCause::equal(Self, Self) -> Bool
 pub fn DeviceExecutorCleanupCause::not_equal(Self, Self) -> Bool
 pub fn DeviceExecutorCleanupCause::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceExecutorOperationRule {
   ProfileMissing
   ProfileOrder
@@ -56,11 +59,12 @@ pub(all) enum DeviceExecutorOperationRule {
   VendorShape
   VendorInputs
   SizeOverflow
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceExecutorOperationRule::equal(Self, Self) -> Bool
 pub fn DeviceExecutorOperationRule::not_equal(Self, Self) -> Bool
 pub fn DeviceExecutorOperationRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceExecutorStage {
   Stream
   ActivationWorkspaceArena
@@ -75,11 +79,12 @@ pub(all) enum DeviceExecutorStage {
   OutputTransfer
   AotLaunch
   VendorGemmRun
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceExecutorStage::equal(Self, Self) -> Bool
 pub fn DeviceExecutorStage::not_equal(Self, Self) -> Bool
 pub fn DeviceExecutorStage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceExecutorValidationRule {
   Identity
   Target
@@ -95,7 +100,7 @@ pub(all) enum DeviceExecutorValidationRule {
   ArtifactEntryPoint
   UnsupportedVendorOperation
   LaunchDimensions
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceExecutorValidationRule::equal(Self, Self) -> Bool
 pub fn DeviceExecutorValidationRule::not_equal(Self, Self) -> Bool
 pub fn DeviceExecutorValidationRule::to_repr(Self) -> @debug.Repr
@@ -117,7 +122,7 @@ pub struct PreparedDeviceExecutor {
   // private fields
 }
 pub fn PreparedDeviceExecutor::close(Self) -> Unit raise DeviceExecutorError
-pub fn PreparedDeviceExecutor::copy_terminal_row(Self, Int) -> Bytes raise DeviceExecutorError
+pub fn PreparedDeviceExecutor::copy_terminal_row(Self, Int32) -> Bytes raise DeviceExecutorError
 pub fn PreparedDeviceExecutor::dispatch(Self, Bytes) -> Unit raise DeviceExecutorError
 pub fn PreparedDeviceExecutor::final_output_view(Self) -> @device_profile.FinalOutputView
 pub fn PreparedDeviceExecutor::token_byte_count(Self) -> Int64

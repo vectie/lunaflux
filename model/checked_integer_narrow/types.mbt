@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror CheckedIntegerNarrowError {
   InvalidGeometry
   InputByteCountMismatch(expected~ : Int32, actual~ : Int32)
@@ -10,9 +11,9 @@ pub(all) suberror CheckedIntegerNarrowError {
     row~ : Int32,
     first_column~ : Int32,
     second_column~ : Int32,
-    value~ : Int64
+    value~ : Int64,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 /// Explicitly releasable, little-endian I32 row-major table produced only

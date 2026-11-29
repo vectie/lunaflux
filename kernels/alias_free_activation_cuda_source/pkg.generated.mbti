@@ -6,14 +6,15 @@ import {
 }
 
 // Values
-pub fn f32_alias_free_snake_beta_source(batch_count~ : Int, channel_count~ : Int, time_count~ : Int, ratio~ : Int, kernel_size~ : Int, upsample_symbol~ : String, activation_symbol~ : String, downsample_symbol~ : String) -> AliasFreeActivationCudaSource raise AliasFreeActivationCudaSourceError
+pub fn f32_alias_free_snake_beta_source(batch_count~ : Int32, channel_count~ : Int32, time_count~ : Int32, ratio~ : Int32, kernel_size~ : Int32, upsample_symbol~ : String, activation_symbol~ : String, downsample_symbol~ : String) -> AliasFreeActivationCudaSource raise AliasFreeActivationCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror AliasFreeActivationCudaSourceError {
   InvalidGeometry
   InvalidFunctionSymbol
   DimensionOverflow
-} derive(Eq, @debug.Debug)
+}
 pub fn AliasFreeActivationCudaSourceError::equal(Self, Self) -> Bool
 pub fn AliasFreeActivationCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn AliasFreeActivationCudaSourceError::to_repr(Self) -> @debug.Repr
@@ -23,23 +24,24 @@ pub struct AliasFreeActivationCudaSource {
   // private fields
 }
 pub fn AliasFreeActivationCudaSource::activation_symbol(Self) -> String
-pub fn AliasFreeActivationCudaSource::batch_count(Self) -> Int
-pub fn AliasFreeActivationCudaSource::channel_count(Self) -> Int
+pub fn AliasFreeActivationCudaSource::batch_count(Self) -> Int32
+pub fn AliasFreeActivationCudaSource::channel_count(Self) -> Int32
 pub fn AliasFreeActivationCudaSource::downsample_symbol(Self) -> String
 pub fn AliasFreeActivationCudaSource::input_element_count(Self) -> Int64
 pub fn AliasFreeActivationCudaSource::intermediate_element_count(Self) -> Int64
-pub fn AliasFreeActivationCudaSource::kernel_size(Self) -> Int
+pub fn AliasFreeActivationCudaSource::kernel_size(Self) -> Int32
 pub fn AliasFreeActivationCudaSource::numerical_contract(Self) -> AliasFreeActivationNumericalContract
 pub fn AliasFreeActivationCudaSource::output_element_count(Self) -> Int64
-pub fn AliasFreeActivationCudaSource::ratio(Self) -> Int
+pub fn AliasFreeActivationCudaSource::ratio(Self) -> Int32
 pub fn AliasFreeActivationCudaSource::source_bytes(Self) -> Bytes
-pub fn AliasFreeActivationCudaSource::time_count(Self) -> Int
+pub fn AliasFreeActivationCudaSource::time_count(Self) -> Int32
 pub fn AliasFreeActivationCudaSource::upsample_symbol(Self) -> String
-pub fn AliasFreeActivationCudaSource::upsample_time(Self) -> Int
+pub fn AliasFreeActivationCudaSource::upsample_time(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AliasFreeActivationNumericalContract {
   OrderedF32UpsampleSnakeBetaDownsampleV1
-} derive(Eq, @debug.Debug)
+}
 pub fn AliasFreeActivationNumericalContract::equal(Self, Self) -> Bool
 pub fn AliasFreeActivationNumericalContract::not_equal(Self, Self) -> Bool
 pub fn AliasFreeActivationNumericalContract::to_repr(Self) -> @debug.Repr

@@ -7,9 +7,10 @@ import {
 }
 
 // Values
-pub fn prefix_rms_norm_bf16_with_optional_suffix_copy_source(prefix_width~ : Int, suffix_width~ : Int, maximum_rows~ : Int, epsilon~ : Double, function_symbol~ : String, square_law? : @precision_ir.SquareReductionLaw) -> PrefixRmsNormCudaSource raise PrefixRmsNormCudaSourceError
+pub fn prefix_rms_norm_bf16_with_optional_suffix_copy_source(prefix_width~ : Int32, suffix_width~ : Int32, maximum_rows~ : Int32, epsilon~ : Double, function_symbol~ : String, square_law? : @precision_ir.SquareReductionLaw) -> PrefixRmsNormCudaSource raise PrefixRmsNormCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror PrefixRmsNormCudaSourceError {
   InvalidPrefixWidth
   InvalidSuffixWidth
@@ -17,15 +18,16 @@ pub(all) suberror PrefixRmsNormCudaSourceError {
   InvalidEpsilon
   InvalidFunctionSymbol
   UnsupportedSquareReductionLaw
-} derive(Eq, @debug.Debug)
+}
 pub fn PrefixRmsNormCudaSourceError::equal(Self, Self) -> Bool
 pub fn PrefixRmsNormCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn PrefixRmsNormCudaSourceError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum PrefixRmsNormCudaOperation {
   PrefixRmsNormBf16WithOptionalSuffixCopy
-} derive(Eq, @debug.Debug)
+}
 pub fn PrefixRmsNormCudaOperation::equal(Self, Self) -> Bool
 pub fn PrefixRmsNormCudaOperation::not_equal(Self, Self) -> Bool
 pub fn PrefixRmsNormCudaOperation::to_repr(Self) -> @debug.Repr
@@ -35,18 +37,19 @@ pub struct PrefixRmsNormCudaSource {
 }
 pub fn PrefixRmsNormCudaSource::epsilon(Self) -> Double
 pub fn PrefixRmsNormCudaSource::function_symbol(Self) -> String
-pub fn PrefixRmsNormCudaSource::launch_threads(Self) -> Int
-pub fn PrefixRmsNormCudaSource::maximum_rows(Self) -> Int
+pub fn PrefixRmsNormCudaSource::launch_threads(Self) -> Int32
+pub fn PrefixRmsNormCudaSource::maximum_rows(Self) -> Int32
 pub fn PrefixRmsNormCudaSource::numerical_contract(Self) -> PrefixRmsNormNumericalContract
 pub fn PrefixRmsNormCudaSource::operation(Self) -> PrefixRmsNormCudaOperation
-pub fn PrefixRmsNormCudaSource::prefix_width(Self) -> Int
+pub fn PrefixRmsNormCudaSource::prefix_width(Self) -> Int32
 pub fn PrefixRmsNormCudaSource::source_bytes(Self) -> Bytes
-pub fn PrefixRmsNormCudaSource::suffix_width(Self) -> Int
+pub fn PrefixRmsNormCudaSource::suffix_width(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PrefixRmsNormNumericalContract {
   OrderedFloat32PrefixReductionBf16RoundAndBitExactSuffixCopyV1
   VectorizedTreeFloat32PrefixReductionBf16RoundAndBitExactSuffixCopyV1(@precision_ir.SquareReductionLaw)
-} derive(Eq, @debug.Debug)
+}
 pub fn PrefixRmsNormNumericalContract::equal(Self, Self) -> Bool
 pub fn PrefixRmsNormNumericalContract::not_equal(Self, Self) -> Bool
 pub fn PrefixRmsNormNumericalContract::to_repr(Self) -> @debug.Repr

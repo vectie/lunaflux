@@ -7,9 +7,10 @@ import {
 }
 
 // Values
-pub fn staged_joint_attention_bf16_source(rows~ : Int, hidden_size~ : Int, head_count~ : Int, head_dimension~ : Int, rotary_dimension~ : Int, epsilon_numerator~ : Int, epsilon_denominator~ : Int, apply_rotary~ : Bool, function_prefix~ : String, document_boundaries? : ArrayView[Int], probability_law? : @precision_ir.AttentionProbabilityLaw) -> JointAttentionCudaSource raise JointAttentionCudaSourceError
+pub fn staged_joint_attention_bf16_source(rows~ : Int32, hidden_size~ : Int32, head_count~ : Int32, head_dimension~ : Int32, rotary_dimension~ : Int32, epsilon_numerator~ : Int32, epsilon_denominator~ : Int32, apply_rotary~ : Bool, function_prefix~ : String, document_boundaries? : ArrayView[Int32], probability_law? : @precision_ir.AttentionProbabilityLaw) -> JointAttentionCudaSource raise JointAttentionCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror JointAttentionCudaSourceError {
   InvalidRowCount
   InvalidDocumentBoundaries
@@ -18,7 +19,7 @@ pub(all) suberror JointAttentionCudaSourceError {
   DimensionOverflow
   InvalidFunctionSymbol
   InvalidProbabilityLaw
-} derive(Eq, @debug.Debug)
+}
 pub fn JointAttentionCudaSourceError::equal(Self, Self) -> Bool
 pub fn JointAttentionCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn JointAttentionCudaSourceError::to_repr(Self) -> @debug.Repr
@@ -29,19 +30,20 @@ pub struct JointAttentionCudaSource {
 }
 pub fn JointAttentionCudaSource::applies_rotary(Self) -> Bool
 pub fn JointAttentionCudaSource::function_prefix(Self) -> String
-pub fn JointAttentionCudaSource::head_count(Self) -> Int
-pub fn JointAttentionCudaSource::head_dimension(Self) -> Int
-pub fn JointAttentionCudaSource::hidden_size(Self) -> Int
+pub fn JointAttentionCudaSource::head_count(Self) -> Int32
+pub fn JointAttentionCudaSource::head_dimension(Self) -> Int32
+pub fn JointAttentionCudaSource::hidden_size(Self) -> Int32
 pub fn JointAttentionCudaSource::numerical_contract(Self) -> JointAttentionNumericalContract
-pub fn JointAttentionCudaSource::rotary_dimension(Self) -> Int
-pub fn JointAttentionCudaSource::row_count(Self) -> Int
+pub fn JointAttentionCudaSource::rotary_dimension(Self) -> Int32
+pub fn JointAttentionCudaSource::row_count(Self) -> Int32
 pub fn JointAttentionCudaSource::source_bytes(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointAttentionNumericalContract {
   OrderedF32AccumulationBf16StagedAttentionV1
   GlobalBf16ProbabilityF32DenominatorStagedAttentionV1
-  OnlineBf16ProbabilityF32DenominatorStagedAttentionV1(block_tokens~ : Int)
-} derive(Eq, @debug.Debug)
+  OnlineBf16ProbabilityF32DenominatorStagedAttentionV1(block_tokens~ : Int32)
+}
 pub fn JointAttentionNumericalContract::equal(Self, Self) -> Bool
 pub fn JointAttentionNumericalContract::not_equal(Self, Self) -> Bool
 pub fn JointAttentionNumericalContract::to_repr(Self) -> @debug.Repr

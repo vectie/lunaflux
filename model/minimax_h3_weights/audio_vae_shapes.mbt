@@ -32,7 +32,7 @@ fn audio_encoder_shape(parts : Array[StringView]) -> Array[Int64]? {
     parts[3] != "block" {
     return None
   }
-  let stage = @string.parse_int(parts[2], base=10) catch { _ => return None }
+  let stage = @string.parse_int(parts[2], radix=10) catch { _ => return None }
   guard audio_stage_channels(stage - 1) is Some((input, output)) else {
     return None
   }
@@ -89,7 +89,7 @@ fn audio_decoder_resblock_shape(parts : Array[StringView]) -> Array[Int64]? {
     !bounded_index(parts[2], 21) {
     return None
   }
-  let block = @string.parse_int(parts[2], base=10) catch { _ => return None }
+  let block = @string.parse_int(parts[2], radix=10) catch { _ => return None }
   guard audio_decoder_channels(block) is Some(channels) else { return None }
   if parts.length() == 7 &&
     parts[3] == "activations" &&
@@ -137,7 +137,7 @@ fn audio_decoder_up_shape(parts : Array[StringView]) -> Array[Int64]? {
     parts[3] != "0" {
     return None
   }
-  let stage = @string.parse_int(parts[2], base=10) catch { _ => return None }
+  let stage = @string.parse_int(parts[2], radix=10) catch { _ => return None }
   let input = 1024L >> stage
   let output = input / 2L
   let kernel = if stage < 2 { 9L } else { 4L }

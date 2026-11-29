@@ -1,4 +1,5 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum StochasticFinalStep {
   OrderedSoftmax
   RequireFiniteMass
@@ -7,7 +8,7 @@ pub(all) enum StochasticFinalStep {
   CounterDraw
   OrderedInverseCdf
   PublishSample
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend StochasticFinalStep with Eq::{equal, not_equal}
@@ -19,10 +20,11 @@ pub extend StochasticFinalStep with @debug.Debug::{to_repr}
 /// Serial F64 probability fold over the previously selected total-order top-k.
 /// Prefix selection and the second sum stay distinct: replacing the latter by
 /// a subtraction or parallel reduction changes deterministic replay semantics.
+#derive(Eq, Debug)
 pub struct StochasticProgram {
   priv selection : SelectionProgram
   priv maximum_top_k : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend StochasticProgram with Eq::{equal, not_equal}

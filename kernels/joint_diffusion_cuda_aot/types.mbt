@@ -1,6 +1,7 @@
 ///|
 /// RF updates retain F32 state and velocity, with three prepared F32
 /// coefficients and separately rounded multiply/add stages (no BF16 cast).
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionCudaNumericalContract {
   OrderedFloat32RfVelocityEtaZeroV1
   OrderedFloat32DenseF32BoundaryBf16RoundV1
@@ -19,9 +20,10 @@ pub(all) enum JointDiffusionCudaNumericalContract {
   OrderedF32PerInputWeightNormConvTranspose1dV1
   OrderedF32AliasFreeSnakeBetaV1
   OrderedF32AmpParallelResidualAverageV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionCudaAotInvalidKind {
   Limit
   Requirement
@@ -29,39 +31,40 @@ pub(all) enum JointDiffusionCudaAotInvalidKind {
   Target
   Compiler
   Encoding
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror JointDiffusionCudaAotError {
   Invalid(JointDiffusionCudaAotInvalidKind)
   UnsupportedRequirement(Int32)
   SizeOverflow
   Request(@joint_diffusion_plan.JointDiffusionPlanError)
   Operand(
-    @joint_diffusion_artifact_admission.JointDiffusionArtifactAdmissionError
+    @joint_diffusion_artifact_admission.JointDiffusionArtifactAdmissionError,
   )
   Launch(@launch_contract.LaunchContractError)
   Source(@decoder_projection_cuda_source.DecoderProjectionCudaSourceError)
   FoundationSource(
-    @decoder_foundation_cuda_source.DecoderFoundationCudaSourceError
+    @decoder_foundation_cuda_source.DecoderFoundationCudaSourceError,
   )
   AffineSource(@affine_modulation_cuda_source.AffineModulationCudaSourceError)
   ChannelMajorSource(
-    @channel_major_projection_cuda_source.ChannelMajorProjectionCudaSourceError
+    @channel_major_projection_cuda_source.ChannelMajorProjectionCudaSourceError,
   )
   GatedMlpSource(@gated_mlp_cuda_source.GatedMlpCudaSourceError)
   AttentionSource(@joint_attention_cuda_source.JointAttentionCudaSourceError)
   AliasFreeSource(
-    @alias_free_activation_cuda_source.AliasFreeActivationCudaSourceError
+    @alias_free_activation_cuda_source.AliasFreeActivationCudaSourceError,
   )
   JointAudioAmpSource(@joint_audio_amp_cuda_source.JointAudioAmpCudaSourceError)
   AmpParameterLayout(
-    @joint_audio_amp_parameter_layout.JointAudioAmpParameterLayoutError
+    @joint_audio_amp_parameter_layout.JointAudioAmpParameterLayoutError,
   )
   AmpWorkspaceLayout(
-    @joint_audio_amp_workspace_layout.JointAudioAmpWorkspaceLayoutError
+    @joint_audio_amp_workspace_layout.JointAudioAmpWorkspaceLayoutError,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct JointDiffusionCudaAotLimits {
@@ -71,10 +74,12 @@ pub struct JointDiffusionCudaAotLimits {
 }
 
 ///|
-pub struct JointDiffusionCudaSourceDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct JointDiffusionCudaSourceDigest(String)
 
 ///|
-pub struct JointDiffusionCudaRecipeDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct JointDiffusionCudaRecipeDigest(String)
 
 ///|
 /// Offline-only, request-shape-specialized shifted-flow CUDA candidate. It has
@@ -402,19 +407,21 @@ pub struct JointDiffusionTransformerMlpCudaCandidate {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionAttentionRowScope {
   PackedRows
   RefinerRows
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionAttentionStageKind {
   QkvProjection
   QkNormRotary
   QkNorm
   FullAttention
   OutputProjection
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct JointDiffusionAttentionCudaStage {

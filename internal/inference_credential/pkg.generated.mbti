@@ -2,17 +2,17 @@
 package "vectie/lunaflux/internal/inference_credential"
 
 // Values
-pub fn close(InferenceCredentialHandle) -> Int
+pub fn close(InferenceCredentialHandle) -> Int32
 
 pub fn is_closed(InferenceCredentialHandle) -> Bool
 
 pub fn open_fixed() -> InferenceCredentialHandle
 
-pub fn open_status(InferenceCredentialHandle) -> Int
+pub fn open_status(InferenceCredentialHandle) -> Int32
 
-pub fn peek(InferenceCredentialHandle) -> Int
+pub fn peek(InferenceCredentialHandle) -> Int32
 
-pub fn try_read(InferenceCredentialHandle, FixedArray[Byte], Int, Int) -> Int
+pub fn try_read(InferenceCredentialHandle, FixedArray[Byte], Int32, Int32) -> Int32
 
 // Errors
 

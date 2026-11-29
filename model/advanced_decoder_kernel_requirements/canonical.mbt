@@ -37,7 +37,7 @@ fn RequirementCanonicalWriter::int(
   value : Int32,
 ) -> Unit raise AdvancedDecoderKernelRequirementsError {
   self.reserve(8)
-  if !self.hasher.update_u64_le(Int64::from_int(value).reinterpret_as_uint64()) {
+  if !self.hasher.update_u64_le(value.to_int64().reinterpret_as_uint64()) {
     abort("finalized advanced decoder requirement hash")
   }
 }
@@ -128,7 +128,7 @@ fn encode_operation(
       original_positions,
       factor,
       beta_fast,
-      beta_slow
+      beta_slow,
     ) => {
       writer.byte(5)
       writer.double(theta)
@@ -142,7 +142,7 @@ fn encode_operation(
       width,
       iterations,
       control_epsilon,
-      normalization_epsilon
+      normalization_epsilon,
     ) => {
       writer.byte(6)
       writer.int(width)
@@ -228,7 +228,7 @@ fn encode_operation(
       layer_count,
       vocabulary_size,
       experts_per_token,
-      routed_expert_count
+      routed_expert_count,
     ) => {
       writer.byte(15)
       writer.int(layer_count)

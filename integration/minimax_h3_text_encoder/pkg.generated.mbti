@@ -24,14 +24,14 @@ pub fn EncoderRequest::cancel(Self) -> Unit raise @device.DeviceError
 pub fn EncoderRequest::close(Self) -> Unit raise @device.DeviceError
 pub fn EncoderRequest::drain(Self) -> Unit raise
 pub fn EncoderRequest::execute(Self) -> Unit raise @device.DeviceError
-pub fn EncoderRequest::execute_observed(Self, on_hidden_state~ : (Int, Bytes) -> Unit raise, original_hidden_state? : (Int) -> Bytes raise) -> Unit raise
+pub fn EncoderRequest::execute_observed(Self, on_hidden_state~ : (Int32, Bytes) -> Unit raise, original_hidden_state? : (Int32) -> Bytes raise) -> Unit raise
 pub fn EncoderRequest::execute_operator_observed(Self, on_tensor~ : (String, Bytes) -> Unit raise) -> Unit raise
 pub fn EncoderRequest::new(TextEncoderSource, @vectie/lunaflux/model/minimax_h3_text_encoder.EncoderConfig) -> Self raise @device.DeviceError
 pub fn EncoderRequest::poll(Self) -> Bool raise @device.DeviceError
 pub fn EncoderRequest::prebind_refiner(Self, @minimax_h3_block_program.TextConditioningProgram, @device.Context, @device.Stream, @device.Module, ArrayView[(@minimax_h3_weights.RefinerWeightPacking, @device.Allocation)], weights~ : @device.Allocation, max_workspace_bytes~ : Int64, max_output_bytes~ : Int64) -> Unit raise @device.DeviceError
-pub fn EncoderRequest::prepare(Self, @device.Context, @device.Stream, @device.Module, EncoderWeights, ArrayView[Int], max_device_bytes~ : Int64, max_table_bytes~ : Int64, visual? : (@device.Allocation, @vectie/lunaflux/model/minimax_h3_text_encoder.VisualPlacement)) -> Unit raise
-pub fn EncoderRequest::prepare_observed(Self, @device.Context, @device.Stream, @device.Module, EncoderWeights, ArrayView[Int], max_device_bytes~ : Int64, max_table_bytes~ : Int64, visual? : (@device.Allocation, @vectie/lunaflux/model/minimax_h3_text_encoder.VisualPlacement)) -> Unit raise
-pub fn EncoderRequest::prepare_operator_observed(Self, @device.Context, @device.Stream, @device.Module, EncoderWeights, ArrayView[Int], max_device_bytes~ : Int64, max_table_bytes~ : Int64) -> Unit raise
+pub fn EncoderRequest::prepare(Self, @device.Context, @device.Stream, @device.Module, EncoderWeights, ArrayView[Int32], max_device_bytes~ : Int64, max_table_bytes~ : Int64, visual? : (@device.Allocation, @vectie/lunaflux/model/minimax_h3_text_encoder.VisualPlacement)) -> Unit raise
+pub fn EncoderRequest::prepare_observed(Self, @device.Context, @device.Stream, @device.Module, EncoderWeights, ArrayView[Int32], max_device_bytes~ : Int64, max_table_bytes~ : Int64, visual? : (@device.Allocation, @vectie/lunaflux/model/minimax_h3_text_encoder.VisualPlacement)) -> Unit raise
+pub fn EncoderRequest::prepare_operator_observed(Self, @device.Context, @device.Stream, @device.Module, EncoderWeights, ArrayView[Int32], max_device_bytes~ : Int64, max_table_bytes~ : Int64) -> Unit raise
 pub fn EncoderRequest::prepare_refiner(Self, @minimax_h3_block_program.TextConditioningProgram, @device.Context, @device.Stream, @device.Module, ArrayView[(@minimax_h3_weights.RefinerWeightPacking, @device.Allocation)], weights~ : @device.Allocation, max_workspace_bytes~ : Int64, max_output_bytes~ : Int64) -> Unit raise @device.DeviceError
 pub fn EncoderRequest::release(Self) -> Unit raise
 pub fn EncoderRequest::submit(Self) -> Unit raise @device.DeviceError
@@ -45,15 +45,15 @@ pub struct EncoderWeights {
 }
 pub fn EncoderWeights::close(Self) -> Unit raise @device.DeviceError
 pub fn EncoderWeights::new() -> Self
-pub fn EncoderWeights::prepare(Self, @device.Context, @minimax_h3_host_materialization.MiniMaxH3HostComponentArena, expected_identity~ : @spec.ModelIdentity, max_bytes~ : Int64, chunk_bytes~ : Int) -> Unit raise
-pub fn EncoderWeights::prepare_streamed(Self, @device.Context, @approved_fs.ApprovedRoot, @minimax_h3_host_materialization.MiniMaxH3StreamingComponent, max_bytes~ : Int64, chunk_bytes~ : Int) -> Unit raise
+pub fn EncoderWeights::prepare(Self, @device.Context, @minimax_h3_host_materialization.MiniMaxH3HostComponentArena, expected_identity~ : @spec.ModelIdentity, max_bytes~ : Int64, chunk_bytes~ : Int32) -> Unit raise
+pub fn EncoderWeights::prepare_streamed(Self, @device.Context, @approved_fs.ApprovedRoot, @minimax_h3_host_materialization.MiniMaxH3StreamingComponent, max_bytes~ : Int64, chunk_bytes~ : Int32) -> Unit raise
 
 pub struct TextEncoderSource {
   plan : @vectie/lunaflux/model/minimax_h3_text_encoder.TextEncoderPlan
   symbols : ReadOnlyArray[String]
   source : Bytes
 }
-pub fn TextEncoderSource::bind(Self, ArrayView[@device.Function], ArrayView[(@vectie/lunaflux/model/minimax_h3_text_encoder.LayerWeights, @device.Allocation)], counts~ : @device.Allocation, token_ids~ : @device.Allocation, embedding~ : @device.Allocation, workspace~ : @device.Allocation, cosine~ : @device.Allocation, sine~ : @device.Allocation, visual? : (Int, @device.Allocation, @device.Allocation)) -> Array[@device.OrderedKernelLaunch] raise @device.DeviceError
+pub fn TextEncoderSource::bind(Self, ArrayView[@device.Function], ArrayView[(@vectie/lunaflux/model/minimax_h3_text_encoder.LayerWeights, @device.Allocation)], counts~ : @device.Allocation, token_ids~ : @device.Allocation, embedding~ : @device.Allocation, workspace~ : @device.Allocation, cosine~ : @device.Allocation, sine~ : @device.Allocation, visual? : (Int32, @device.Allocation, @device.Allocation)) -> Array[@device.OrderedKernelLaunch] raise @device.DeviceError
 pub fn TextEncoderSource::first_layer_observation_bytes(Self) -> Int64
 
 // Type aliases

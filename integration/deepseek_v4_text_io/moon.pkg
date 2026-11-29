@@ -1,3 +1,5 @@
+pkgtype(kind: "foreign_library")
+
 import {
   "vectie/lunaflux/model/deepseek_v4_spec" @spec,
   "vectie/lunaflux/model/precision_format" @format,

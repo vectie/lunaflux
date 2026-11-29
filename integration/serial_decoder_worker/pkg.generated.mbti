@@ -13,6 +13,7 @@ import {
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum DecoderInputPort {
   Counts
   TokenIds
@@ -23,7 +24,7 @@ pub(all) enum DecoderInputPort {
   OutputCount
   SelectedRows
   Positions
-} derive(Eq, @debug.Debug)
+}
 pub fn DecoderInputPort::equal(Self, Self) -> Bool
 pub fn DecoderInputPort::not_equal(Self, Self) -> Bool
 pub fn DecoderInputPort::to_repr(Self) -> @debug.Repr
@@ -32,35 +33,35 @@ pub struct SerialDecoderRank {
   // private fields
 }
 pub fn SerialDecoderRank::begin(Self, @worker_wire.ValidatedPlanFrame, @worker_wire.CompletionFrameWriter) -> Unit raise
-pub fn SerialDecoderRank::bind_executor(Self, @device.Context, submit~ : (Int) -> Unit raise, poll~ : () -> Bool raise, close~ : () -> Unit raise, append_descriptors~ : ArrayView[@device.Allocation]) -> Unit raise
+pub fn SerialDecoderRank::bind_executor(Self, @device.Context, submit~ : (Int32) -> Unit raise, poll~ : () -> Bool raise, close~ : () -> Unit raise, append_descriptors~ : ArrayView[@device.Allocation]) -> Unit raise
 pub fn SerialDecoderRank::close(Self) -> Unit raise
 pub fn SerialDecoderRank::commit(Self, pipeline_failed~ : Bool) -> Unit raise
 pub fn SerialDecoderRank::execution_failed(Self) -> Bool raise
 pub fn SerialDecoderRank::inputs_ready(Self) -> Bool raise
-pub fn SerialDecoderRank::live_rows(Self) -> Int raise
+pub fn SerialDecoderRank::live_rows(Self) -> Int32 raise
 pub fn SerialDecoderRank::new(@serial_decoder_frame.SerialDecoderFrame, outputs_token~ : Bool) -> Self
-pub fn SerialDecoderRank::output_rows(Self) -> Int raise
+pub fn SerialDecoderRank::output_rows(Self) -> Int32 raise
 pub fn SerialDecoderRank::outputs_token(Self) -> Bool
 pub fn SerialDecoderRank::ports(Self) -> SerialDecoderWorker
 pub fn SerialDecoderRank::produces_token(Self) -> Bool raise
 pub fn SerialDecoderRank::progress(Self) -> Bool raise
 pub fn SerialDecoderRank::release_request(Self) -> Unit raise
 pub fn SerialDecoderRank::rollback_retired(Self) -> Unit raise
-pub fn SerialDecoderRank::sampled_token(Self) -> Int raise
-pub fn SerialDecoderRank::sampled_token_at(Self, Int) -> Int raise
+pub fn SerialDecoderRank::sampled_token(Self) -> Int32 raise
+pub fn SerialDecoderRank::sampled_token_at(Self, Int32) -> Int32 raise
 pub fn SerialDecoderRank::submit(Self) -> Unit raise
 
 pub struct SerialDecoderWorker {
   // private fields
 }
 pub fn SerialDecoderWorker::begin(Self, @worker_wire.ValidatedPlanFrame, @worker_wire.CompletionFrameWriter) -> Unit raise
-pub fn SerialDecoderWorker::bind_executor(Self, @device.Context, submit~ : (Int) -> Unit raise, poll~ : () -> Bool raise, close~ : () -> Unit raise, append_descriptors~ : ArrayView[@device.Allocation]) -> Unit raise
+pub fn SerialDecoderWorker::bind_executor(Self, @device.Context, submit~ : (Int32) -> Unit raise, poll~ : () -> Bool raise, close~ : () -> Unit raise, append_descriptors~ : ArrayView[@device.Allocation]) -> Unit raise
 pub fn SerialDecoderWorker::close(Self) -> Unit raise
 pub fn SerialDecoderWorker::completion(Self) -> @worker_wire.ValidatedCompletionFrame raise
-pub fn SerialDecoderWorker::geometry(Self) -> (Int, Int, Int)
+pub fn SerialDecoderWorker::geometry(Self) -> (Int32, Int32, Int32)
 pub fn SerialDecoderWorker::input(Self, DecoderInputPort) -> @device.Allocation raise
 pub fn SerialDecoderWorker::new(@serial_decoder_frame.SerialDecoderFrame) -> Self
-pub fn SerialDecoderWorker::output_capacity(Self) -> Int
+pub fn SerialDecoderWorker::output_capacity(Self) -> Int32
 pub fn SerialDecoderWorker::prepare_ports(Self, @device.Context, maximum_device_bytes~ : Int64) -> Unit raise
 pub fn SerialDecoderWorker::progress(Self) -> Bool raise
 pub fn SerialDecoderWorker::release_request(Self) -> Unit raise

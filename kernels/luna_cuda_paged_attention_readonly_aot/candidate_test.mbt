@@ -77,7 +77,7 @@ test "read-only CUDA source has separate symbol/raw ABI and no KV write channel"
 test "read-only lowering rejects fallback symbol substitution and bounded output" {
   try readonly_fixture_candidate(entry=3) catch {
     @luna_cuda_paged_attention_readonly_aot.PagedAttentionReadOnlyMismatch(
-      Symbol
+      Symbol,
     ) => ()
     _ => fail("unexpected symbol rejection")
   } noraise {
@@ -96,7 +96,7 @@ test "read-only lowering rejects fallback symbol substitution and bounded output
     )
   catch {
     @luna_cuda_paged_attention_readonly_aot.PagedAttentionReadOnlyLimitExceeded(
-      Source
+      Source,
     ) => ()
     _ => fail("unexpected source limit rejection")
   } noraise {
@@ -138,7 +138,7 @@ test "read-only lowering rejects compact or padded full-QKV row substitution and
     )
   catch {
     @luna_cuda_paged_attention_readonly_aot.PagedAttentionReadOnlyMismatch(
-      KernelAbi
+      KernelAbi,
     ) => ()
     _ => fail("unexpected full-QKV row-width rejection")
   } noraise {
@@ -146,7 +146,7 @@ test "read-only lowering rejects compact or padded full-QKV row substitution and
   }
   try readonly_fixture_candidate(entry=1500000000) catch {
     @luna_cuda_paged_attention_readonly_aot.PagedAttentionReadOnlyInvalid(
-      KernelAbi
+      KernelAbi,
     ) => ()
     _ => fail("unexpected dispatch canary overflow rejection")
   } noraise {

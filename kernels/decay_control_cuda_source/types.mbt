@@ -1,14 +1,17 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecayControlCudaOperation {
   SafeLowerBoundSigmoidDecayF32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecayControlNumericalContract {
   Bf16LogitF32BiasExpRateOrderedSigmoidF32OutputV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DecayControlCudaSourceError {
   InvalidHeadCount
   InvalidHeadDimension
@@ -16,7 +19,7 @@ pub(all) suberror DecayControlCudaSourceError {
   InvalidMaximumRows
   InvalidFunctionSymbol
   DimensionOverflow
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral pointwise correctness source for a safe negative log-decay

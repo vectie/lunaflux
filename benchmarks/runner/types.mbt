@@ -1,5 +1,6 @@
 ///|
 /// Payload-free failures from the bounded benchmark lifecycle collector.
+#derive(Debug, Eq)
 pub(all) suberror BenchmarkRunnerError {
   BenchmarkRunnerInvalidCapacity
   BenchmarkRunnerInvalidTrial
@@ -15,7 +16,7 @@ pub(all) suberror BenchmarkRunnerError {
   BenchmarkRunnerIncompleteTrial
   BenchmarkRunnerAlreadyFinished
   BenchmarkRunnerEvidenceRejected
-} derive(Debug, Eq)
+}
 
 ///|
 enum BenchmarkRequestState {
@@ -53,9 +54,10 @@ pub struct BenchmarkTrialCollector {
 /// A monotonic timestamp captured by the external owner of a replay artifact.
 /// Construction validates only its numeric domain; it does not claim that the
 /// current process sampled the clock or owned the original transport.
+#derive(Debug, Eq)
 pub struct CapturedMonotonicTimestamp {
   priv nanoseconds : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend BenchmarkRunnerError with @debug.Debug::{to_repr}

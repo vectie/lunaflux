@@ -17,7 +17,8 @@ fn is_lower_sha256(value : StringView) -> Bool {
 }
 
 ///|
-pub struct PointwiseSourceDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct PointwiseSourceDigest(String)
 
 ///|
 pub fn PointwiseSourceDigest::from_sha256(
@@ -35,7 +36,8 @@ pub fn PointwiseSourceDigest::as_hex(self : PointwiseSourceDigest) -> String {
 }
 
 ///|
-pub struct PointwiseRecipeDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct PointwiseRecipeDigest(String)
 
 ///|
 pub fn PointwiseRecipeDigest::from_sha256(
@@ -53,7 +55,8 @@ pub fn PointwiseRecipeDigest::as_hex(self : PointwiseRecipeDigest) -> String {
 }
 
 ///|
-pub struct PointwiseManifestBindingDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct PointwiseManifestBindingDigest(String)
 
 ///|
 pub fn PointwiseManifestBindingDigest::as_hex(

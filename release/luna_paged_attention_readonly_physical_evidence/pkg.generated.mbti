@@ -15,11 +15,12 @@ pub fn admit_paged_attention_readonly_physical_evidence(@luna_cuda_paged_attenti
 pub fn bind_qualified_paged_attention_readonly_artifact(@luna_cuda_paged_attention_readonly_aot.PagedAttentionReadOnlyCudaCandidate, @luna_cuda_paged_attention_readonly_aot.PagedAttentionReadOnlyCompiledBinding, AdmittedPagedAttentionReadOnlyPhysicalEvidence) -> QualifiedPagedAttentionReadOnlyArtifact raise PagedAttentionReadOnlyPhysicalEvidenceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror PagedAttentionReadOnlyPhysicalEvidenceError {
   PagedAttentionReadOnlyPhysicalEvidenceInvalid(PagedAttentionReadOnlyPhysicalEvidenceRule)
   PagedAttentionReadOnlyPhysicalEvidenceMismatch(PagedAttentionReadOnlyPhysicalEvidenceRule)
   PagedAttentionReadOnlyPhysicalEvidenceLimitExceeded
-} derive(Eq, @debug.Debug)
+}
 pub fn PagedAttentionReadOnlyPhysicalEvidenceError::equal(Self, Self) -> Bool
 pub fn PagedAttentionReadOnlyPhysicalEvidenceError::not_equal(Self, Self) -> Bool
 pub fn PagedAttentionReadOnlyPhysicalEvidenceError::to_repr(Self) -> @debug.Repr
@@ -33,13 +34,13 @@ pub fn AdmittedPagedAttentionReadOnlyPhysicalEvidence::canonical_bytes(Self) -> 
 pub fn AdmittedPagedAttentionReadOnlyPhysicalEvidence::compiled_binding_digest(Self) -> String
 pub fn AdmittedPagedAttentionReadOnlyPhysicalEvidence::cubin_digest(Self) -> PagedAttentionReadOnlyPhysicalEvidenceDigest
 pub fn AdmittedPagedAttentionReadOnlyPhysicalEvidence::digest(Self) -> PagedAttentionReadOnlyPhysicalEvidenceDigest
-pub fn AdmittedPagedAttentionReadOnlyPhysicalEvidence::dispatch_canary_cell_count(Self) -> Int
-pub fn AdmittedPagedAttentionReadOnlyPhysicalEvidence::dispatch_canary_per_token(Self) -> Int
+pub fn AdmittedPagedAttentionReadOnlyPhysicalEvidence::dispatch_canary_cell_count(Self) -> Int32
+pub fn AdmittedPagedAttentionReadOnlyPhysicalEvidence::dispatch_canary_per_token(Self) -> Int32
 pub fn AdmittedPagedAttentionReadOnlyPhysicalEvidence::files_manifest_digest(Self) -> PagedAttentionReadOnlyPhysicalEvidenceDigest
 pub fn AdmittedPagedAttentionReadOnlyPhysicalEvidence::input_activation(Self) -> @plan.ActivationRef
-pub fn AdmittedPagedAttentionReadOnlyPhysicalEvidence::input_row_width(Self) -> Int
+pub fn AdmittedPagedAttentionReadOnlyPhysicalEvidence::input_row_width(Self) -> Int32
 pub fn AdmittedPagedAttentionReadOnlyPhysicalEvidence::manifest_bindable(Self) -> Bool
-pub fn AdmittedPagedAttentionReadOnlyPhysicalEvidence::numeric_case_count(Self) -> Int
+pub fn AdmittedPagedAttentionReadOnlyPhysicalEvidence::numeric_case_count(Self) -> Int32
 pub fn AdmittedPagedAttentionReadOnlyPhysicalEvidence::operation_id(Self) -> @plan.OperationId
 pub fn AdmittedPagedAttentionReadOnlyPhysicalEvidence::outer_seal_digest(Self) -> PagedAttentionReadOnlyPhysicalEvidenceDigest
 pub fn AdmittedPagedAttentionReadOnlyPhysicalEvidence::promotion_authorized(Self) -> Bool
@@ -50,11 +51,12 @@ pub struct ApprovedPagedAttentionReadOnlyPhysicalPolicy {
 pub fn ApprovedPagedAttentionReadOnlyPhysicalPolicy::canonical_bytes(Self) -> Bytes
 pub fn ApprovedPagedAttentionReadOnlyPhysicalPolicy::digest(Self) -> PagedAttentionReadOnlyPhysicalEvidenceDigest
 
-pub struct PagedAttentionReadOnlyPhysicalEvidenceDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct PagedAttentionReadOnlyPhysicalEvidenceDigest(String)
 pub fn PagedAttentionReadOnlyPhysicalEvidenceDigest::as_hex(Self) -> String
 pub fn PagedAttentionReadOnlyPhysicalEvidenceDigest::equal(Self, Self) -> Bool
 pub fn PagedAttentionReadOnlyPhysicalEvidenceDigest::from_sha256(String) -> Self raise PagedAttentionReadOnlyPhysicalEvidenceError
-pub fn PagedAttentionReadOnlyPhysicalEvidenceDigest::hash(Self) -> Int
+pub fn PagedAttentionReadOnlyPhysicalEvidenceDigest::hash(Self) -> Int32
 pub fn PagedAttentionReadOnlyPhysicalEvidenceDigest::hash_combine(Self, Hasher) -> Unit
 pub fn PagedAttentionReadOnlyPhysicalEvidenceDigest::not_equal(Self, Self) -> Bool
 pub fn PagedAttentionReadOnlyPhysicalEvidenceDigest::to_repr(Self) -> @debug.Repr
@@ -62,8 +64,9 @@ pub fn PagedAttentionReadOnlyPhysicalEvidenceDigest::to_repr(Self) -> @debug.Rep
 pub struct PagedAttentionReadOnlyPhysicalEvidenceLimits {
   // private fields
 }
-pub fn PagedAttentionReadOnlyPhysicalEvidenceLimits::new(maximum_result_bytes~ : Int, maximum_manifest_bytes~ : Int) -> Self raise PagedAttentionReadOnlyPhysicalEvidenceError
+pub fn PagedAttentionReadOnlyPhysicalEvidenceLimits::new(maximum_result_bytes~ : Int32, maximum_manifest_bytes~ : Int32) -> Self raise PagedAttentionReadOnlyPhysicalEvidenceError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PagedAttentionReadOnlyPhysicalEvidenceRule {
   Canonical
   Digest
@@ -81,7 +84,7 @@ pub(all) enum PagedAttentionReadOnlyPhysicalEvidenceRule {
   Sanitizer
   Seal
   Authority
-} derive(Eq, @debug.Debug)
+}
 pub fn PagedAttentionReadOnlyPhysicalEvidenceRule::equal(Self, Self) -> Bool
 pub fn PagedAttentionReadOnlyPhysicalEvidenceRule::not_equal(Self, Self) -> Bool
 pub fn PagedAttentionReadOnlyPhysicalEvidenceRule::to_repr(Self) -> @debug.Repr

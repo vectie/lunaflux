@@ -11,7 +11,7 @@ fn bridge_parse_positive(
   value : String,
   label : String,
 ) -> Int32 raise BridgeRuntimeError {
-  let parsed = @string.parse_int(value, base=10) catch {
+  let parsed = @string.parse_int(value, radix=10) catch {
     _ => raise InvalidArgument(label + " is not numeric")
   }
   if parsed <= 0 {

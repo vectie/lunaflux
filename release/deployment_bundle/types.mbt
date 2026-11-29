@@ -1,13 +1,15 @@
 ///|
 /// Exact supported Linux architecture of one staged deployment bundle.
+#derive(Debug, Eq)
 pub(all) enum DeploymentBundleArchitecture {
   X86_64
   Aarch64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Independent lowercase SHA-256 of the canonical bundle-evidence bytes.
-pub struct DeploymentBundleDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct DeploymentBundleDigest(String)
 
 ///|
 /// Startup bounds for canonical bundle-evidence admission.
@@ -48,6 +50,7 @@ pub struct DeploymentBundleEvidence {
 
 ///|
 /// Stable payload-free bundle-evidence areas.
+#derive(Debug, Eq)
 pub(all) enum DeploymentBundleArea {
   Evidence
   BaseImage
@@ -65,10 +68,11 @@ pub(all) enum DeploymentBundleArea {
   AssemblyInput
   Assembler
   Policy
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable payload-free bundle-evidence admission failures.
+#derive(Debug, Eq)
 pub(all) suberror DeploymentBundleError {
   InvalidLimit
   InvalidExpectedDigest
@@ -78,7 +82,7 @@ pub(all) suberror DeploymentBundleError {
   InvalidField(DeploymentBundleArea)
   DigestMismatch
   ReleaseEvidenceRejected
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend DeploymentBundleArchitecture with @debug.Debug::{to_repr}

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum PagedAttentionAotRule {
   Limits
   Contract
@@ -16,13 +17,14 @@ pub(all) enum PagedAttentionAotRule {
   CompilerPolicy
   Source
   Recipe
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror PagedAttentionAotError {
   Invalid(PagedAttentionAotRule)
   Unsupported(PagedAttentionAotRule)
   Mismatch(PagedAttentionAotRule)
   LimitExceeded(PagedAttentionAotRule)
   SizeOverflow(PagedAttentionAotRule)
-} derive(Debug, Eq)
+}

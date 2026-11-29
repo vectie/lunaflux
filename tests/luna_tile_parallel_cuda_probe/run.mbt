@@ -212,7 +212,7 @@ async fn run_luna_tile_parallel_probe(args : Array[String]) -> Unit {
     args.length() == 5,
     "usage: luna_tile_parallel_cuda_probe run SERIAL_CUBIN PARALLEL_CUBIN CYCLES",
   )
-  let cycles = @string.parse_int(args[4], base=10) catch {
+  let cycles = @string.parse_int(args[4], radix=10) catch {
     _ => raise LunaTileParallelCudaProbeRejected("CYCLES must be an integer")
   }
   require_luna_tile_parallel_probe(

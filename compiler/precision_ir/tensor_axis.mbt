@@ -33,11 +33,12 @@ pub fn TensorAxisPartition::range(self : Self) -> (Int32, Int32) {
 /// Round-before-reduce is a different program, not an algebraic equivalence:
 /// each rank rounds locally, then the collective publishes a BF16 sum.
 /// Transport remains an explicit effect outside the local projection.
+#derive(Eq, Debug)
 pub(all) enum ProjectionPublication {
   LocalBFloat16
   ReduceFloat32BeforeRound
   ReduceBFloat16AfterRound
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend ProjectionPublication with Eq::{equal, not_equal}

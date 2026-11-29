@@ -118,6 +118,9 @@ fn[S] prepared_matches_inspection(
 }
 
 ///|
+// The retry path must retain resource ownership on cleanup failure.
+// Both outcomes are inspected as data before choosing retry authority.
+#warnings("-result_error_return")
 fn[T] close_failed_numeric_resource(
   resource : T,
   close : (T) -> Unit raise @device.DeviceError,
@@ -136,7 +139,7 @@ priv enum GenericNumericPreparation[T] {
     T,
     NumericWeightFileError,
     NumericWeightFailureStage,
-    @device.DeviceError
+    @device.DeviceError,
   )
 }
 

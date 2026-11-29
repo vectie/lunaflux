@@ -2,6 +2,7 @@
 /// Immutable startup plan for identically indexed rank-local KV arenas.
 ///
 /// It owns no page table, allocator, device allocation, or backend handle.
+#derive(Debug, Eq)
 pub struct TensorParallelKvPlan {
   priv identity : @spec.ModelIdentity
   priv generation_value : UInt64
@@ -12,17 +13,19 @@ pub struct TensorParallelKvPlan {
   priv full_arena_bytes : Int64
   priv rank_kv_reservations : ReadOnlyArray[Int64]
   priv rank_bindings : ReadOnlyArray[TensorParallelKvRankBinding]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Opaque digest of one canonical rank-local KV bootstrap contract.
+#derive(Debug, Eq)
 pub struct TensorParallelKvContractDigest {
   priv sha256 : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Output-only proof binding one admitted rank to the shared logical-page
 /// geometry and its exact local arena. It has no public constructor.
+#derive(Debug, Eq)
 pub struct TensorParallelKvRankBinding {
   priv identity : @spec.ModelIdentity
   priv generation_value : UInt64
@@ -44,11 +47,12 @@ pub struct TensorParallelKvRankBinding {
   priv arena_bytes : Int64
   priv kv_reservation_bytes : Int64
   priv digest : TensorParallelKvContractDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// One authority-free rank-local byte region for an allocator-issued logical
 /// page identity. The exact page generation is retained unchanged.
+#derive(Debug, Eq)
 #valtype
 pub struct TensorParallelKvPageRegion {
   priv rank : Int32
@@ -57,22 +61,24 @@ pub struct TensorParallelKvPageRegion {
   priv offset_bytes : Int64
   priv logical_bytes : Int64
   priv reserved_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 struct RankDeviceFacts {
   identity : @spec.ModelIdentity
   rank : Int32
   world_size : Int32
   device_ordinal : Int32
   target : @catalog.DeviceTarget
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 struct RankRuntimeFacts {
   rank : Int32
   world_size : Int32
   process_ordinal : Int32
   target : @catalog.DeviceTarget
   kv_reserved_bytes : Int64
-} derive(Debug, Eq)
+}

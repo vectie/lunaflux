@@ -3,11 +3,12 @@
 ///
 /// Recognition is intentionally wider than v1 execution support so unsupported
 /// precision is reported explicitly during model validation.
+#derive(Debug, Eq)
 pub(all) enum ModelDType {
   BFloat16
   Float16
   Float32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Parses a canonical model dtype name without accepting aliases or fallbacks.

@@ -1,9 +1,10 @@
 ///|
 /// Pure numeric placement of the routed-output round, independent of device.
+#derive(Debug, Eq)
 pub(all) enum MoeCombineRounding {
   SumThenBf16
   Bf16RoutedThenSum
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend MoeCombineRounding with Eq::{equal, not_equal}

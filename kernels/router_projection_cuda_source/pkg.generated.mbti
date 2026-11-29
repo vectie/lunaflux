@@ -6,24 +6,26 @@ import {
 }
 
 // Values
-pub fn f32_input_bf16_weight_projection_source(input_width~ : Int, output_width~ : Int, maximum_rows~ : Int, function_symbol~ : String) -> RouterProjectionCudaSource raise RouterProjectionCudaSourceError
+pub fn f32_input_bf16_weight_projection_source(input_width~ : Int32, output_width~ : Int32, maximum_rows~ : Int32, function_symbol~ : String) -> RouterProjectionCudaSource raise RouterProjectionCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror RouterProjectionCudaSourceError {
   InvalidInputWidth
   InvalidOutputWidth
   InvalidMaximumRows
   InvalidFunctionSymbol
   DimensionOverflow
-} derive(Eq, @debug.Debug)
+}
 pub fn RouterProjectionCudaSourceError::equal(Self, Self) -> Bool
 pub fn RouterProjectionCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn RouterProjectionCudaSourceError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum RouterProjectionCudaOperation {
   Float32InputBf16WeightFloat32OutputProjection
-} derive(Eq, @debug.Debug)
+}
 pub fn RouterProjectionCudaOperation::equal(Self, Self) -> Bool
 pub fn RouterProjectionCudaOperation::not_equal(Self, Self) -> Bool
 pub fn RouterProjectionCudaOperation::to_repr(Self) -> @debug.Repr
@@ -32,16 +34,17 @@ pub struct RouterProjectionCudaSource {
   // private fields
 }
 pub fn RouterProjectionCudaSource::function_symbol(Self) -> String
-pub fn RouterProjectionCudaSource::input_width(Self) -> Int
-pub fn RouterProjectionCudaSource::maximum_rows(Self) -> Int
+pub fn RouterProjectionCudaSource::input_width(Self) -> Int32
+pub fn RouterProjectionCudaSource::maximum_rows(Self) -> Int32
 pub fn RouterProjectionCudaSource::numerical_contract(Self) -> RouterProjectionNumericalContract
 pub fn RouterProjectionCudaSource::operation(Self) -> RouterProjectionCudaOperation
-pub fn RouterProjectionCudaSource::output_width(Self) -> Int
+pub fn RouterProjectionCudaSource::output_width(Self) -> Int32
 pub fn RouterProjectionCudaSource::source_bytes(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RouterProjectionNumericalContract {
   OrderedFloat32AccumulationNoBiasV1
-} derive(Eq, @debug.Debug)
+}
 pub fn RouterProjectionNumericalContract::equal(Self, Self) -> Bool
 pub fn RouterProjectionNumericalContract::not_equal(Self, Self) -> Bool
 pub fn RouterProjectionNumericalContract::to_repr(Self) -> @debug.Repr

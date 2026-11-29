@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum PagedAttentionReadOnlyPhysicalEvidenceRule {
   Canonical
   Digest
@@ -16,15 +17,16 @@ pub(all) enum PagedAttentionReadOnlyPhysicalEvidenceRule {
   Sanitizer
   Seal
   Authority
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror PagedAttentionReadOnlyPhysicalEvidenceError {
   PagedAttentionReadOnlyPhysicalEvidenceInvalid(
-    PagedAttentionReadOnlyPhysicalEvidenceRule
+    PagedAttentionReadOnlyPhysicalEvidenceRule,
   )
   PagedAttentionReadOnlyPhysicalEvidenceMismatch(
-    PagedAttentionReadOnlyPhysicalEvidenceRule
+    PagedAttentionReadOnlyPhysicalEvidenceRule,
   )
   PagedAttentionReadOnlyPhysicalEvidenceLimitExceeded
-} derive(Debug, Eq)
+}

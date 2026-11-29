@@ -20,7 +20,7 @@ fn BenchmarkEncoder::append_int(
   self : BenchmarkEncoder,
   value : Int32,
 ) -> Unit raise BenchmarkEvidenceError {
-  for byte in Int64::from_int(value).reinterpret_as_uint64().to_le_bytes() {
+  for byte in value.to_int64().reinterpret_as_uint64().to_le_bytes() {
     self.append_byte(byte)
   }
 }

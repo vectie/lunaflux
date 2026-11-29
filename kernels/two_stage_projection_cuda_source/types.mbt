@@ -1,14 +1,17 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum TwoStageProjectionOperation {
   BiasFreeBf16LowRankProjection
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TwoStageProjectionNumericalContract {
   OrderedFloat32AccumulationBf16IntermediateAndOutputV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror TwoStageProjectionCudaSourceError {
   InvalidInputWidth
   InvalidIntermediateWidth
@@ -16,7 +19,7 @@ pub(all) suberror TwoStageProjectionCudaSourceError {
   InvalidRowCount
   DimensionOverflow
   InvalidFunctionSymbol
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct TwoStageProjectionCudaSource {

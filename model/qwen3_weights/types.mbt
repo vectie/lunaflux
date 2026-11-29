@@ -1,5 +1,6 @@
 ///|
 /// Exact validation rule rejected while binding dense Qwen3 BF16 weights.
+#derive(Debug, Eq)
 pub(all) enum Qwen3WeightRule {
   TensorCount
   TensorName
@@ -10,10 +11,11 @@ pub(all) enum Qwen3WeightRule {
   TiedOutput
   TiedOutputByteEquality
   RouteManifest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe dense Qwen3 weight-binding failures.
+#derive(Debug, Eq)
 pub(all) suberror Qwen3WeightsError {
   Mismatch(Qwen3WeightRule)
   UnknownTensor(index~ : Int32)
@@ -28,15 +30,16 @@ pub(all) suberror Qwen3WeightsError {
   SourceFileTooLarge
   SourceFileChanged
   SourceArtifactDigestMismatch
-} derive(Debug, Eq)
+}
 
 ///|
 /// One immutable mapping from the future Qwen3 semantic tensor order to
 /// validated safetensors metadata.
+#derive(Debug, Eq)
 pub struct Qwen3TensorBinding {
   priv reference : @plan.TensorRef
   priv tensor : @safetensors.TensorMetadata
-} derive(Debug, Eq)
+}
 
 ///|
 /// Complete unique-storage weight mapping for one dense Qwen3 model.
@@ -44,6 +47,7 @@ pub struct Qwen3TensorBinding {
 /// Qwen3's language-model head aliases reference zero, the embedding table.
 /// A redundant physical `lm_head.weight` is shape-validated but ignored under
 /// the model's tied-embedding contract, without scanning its payload.
+#derive(Debug, Eq)
 pub struct Qwen3WeightBindings {
   priv content_digest : @spec.ContentDigest
   priv bindings : ReadOnlyArray[Qwen3TensorBinding]
@@ -51,14 +55,15 @@ pub struct Qwen3WeightBindings {
   priv source_bytes : Int64
   priv materialized_bytes : Int64
   priv redundant_lm_head : @safetensors.TensorMetadata?
-} derive(Debug, Eq)
+}
 
 ///|
 /// Startup bounds for offline admission of an original Qwen3 safetensors file.
+#derive(Debug, Eq)
 pub struct Qwen3SourceFileLimits {
   priv max_file_bytes : Int64
   priv safetensors : @safetensors.HeaderLimits
-} derive(Debug, Eq)
+}
 
 ///|
 /// Header inspection of an original dense-Qwen3 artifact's tensor vocabulary.

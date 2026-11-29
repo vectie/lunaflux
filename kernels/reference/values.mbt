@@ -1,18 +1,20 @@
 ///|
 /// Immutable, finite rank-2 activation owned by the reference package.
+#derive(Debug, Eq)
 pub struct Activation {
   rows : Int32
   columns : Int32
   values : ReadOnlyArray[Float]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable, finite rank-2 model tensor owned by the reference package.
+#derive(Debug, Eq)
 pub struct Tensor {
   rows : Int32
   columns : Int32
   values : ReadOnlyArray[Float]
-} derive(Debug, Eq)
+}
 
 ///|
 fn copy_finite_values(

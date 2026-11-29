@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror MaterializeError {
   WrongPlan
   Conversion(@format.PrecisionError)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Startup binding only. The model loader must authenticate source bytes before

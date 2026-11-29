@@ -3,12 +3,13 @@
 /// product. The producer's packed words feed the instruction operands by name;
 /// the permutation is a renaming, never a copy or a numeric conversion.
 /// Multiple left rows or lookahead slots require a different lifetime proof.
+#derive(Eq, Debug)
 pub struct FragmentForwarding {
   priv program : FragmentProgram
   priv words : Int32
   priv instruction_words : Int32
   priv order : ReadOnlyArray[Int32]
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend FragmentForwarding with Eq::{equal, not_equal}

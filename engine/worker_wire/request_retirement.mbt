@@ -1,13 +1,14 @@
 ///|
 /// A request release follows the acknowledged plan predecessor. It is separate
 /// from plan completion: cancellation may precede the first GPU submission.
+#derive(Eq, Debug)
 #valtype
 pub(all) struct RequestRetirement {
   predecessor : UInt64
   request_id : UInt64
   generation : UInt64
   acknowledged : Bool
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn is_request_retirement(bytes : FixedArray[Byte], length : Int32) -> Bool {

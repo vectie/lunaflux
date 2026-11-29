@@ -14,7 +14,7 @@ pub fn render(@media_encode_plan.Graph) -> Source raise @media_encode_plan.PlanE
 pub struct Source {
   source : Bytes
   symbols : ReadOnlyArray[String]
-  grids : ReadOnlyArray[(Int, Int)]
+  grids : ReadOnlyArray[(Int32, Int32)]
 }
 
 // Type aliases

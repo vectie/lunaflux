@@ -98,7 +98,7 @@ async test "DeepSeek router checkpoint has no bias in hash layers" {
       )
     catch {
       @materialize.PackedCheckpointError::MissingTensor(
-        "layers.1.ffn.gate.tid2eid"
+        "layers.1.ffn.gate.tid2eid",
       ) => ()
       error => raise error
     } noraise {

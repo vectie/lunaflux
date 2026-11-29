@@ -1,5 +1,6 @@
 ///|
-pub struct LunaSpecializedEntryPointId(Int32) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaSpecializedEntryPointId(Int32)
 
 ///|
 pub fn LunaSpecializedEntryPointId::from_stable_int(
@@ -19,20 +20,22 @@ pub fn LunaSpecializedEntryPointId::as_int(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaSpecializedRegionSpace {
   LunaWeightArena
   LunaTokenInput
   LunaActivationWorkspaceArena
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaSpecializedRegion {
   priv space : LunaSpecializedRegionSpace
   priv semantic_id : Int32
   priv offset_bytes : Int64
   priv byte_length : Int64
   priv alignment_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaSpecializedRegion::space(
@@ -70,7 +73,8 @@ pub fn LunaSpecializedRegion::alignment_bytes(
 }
 
 ///|
-pub struct LunaSpecializationDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaSpecializationDigest(String)
 
 ///|
 pub fn LunaSpecializationDigest::from_sha256(
@@ -90,6 +94,7 @@ pub fn LunaSpecializationDigest::as_hex(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaSpecializationRecord {
   priv identity : @spec.ModelIdentity
   priv target : @catalog.DeviceTarget
@@ -115,7 +120,7 @@ pub struct LunaSpecializationRecord {
   priv evidence : LunaSpecializationEvidence
   priv canonical : Bytes
   priv digest : LunaSpecializationDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaSpecializationRecord::identity(

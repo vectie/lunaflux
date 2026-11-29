@@ -25,9 +25,10 @@ pub struct PreparedExclusiveAdmission {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum ExclusiveAdmissionCommit {
   ExclusiveAdmissionCommitted
   ExclusiveAdmissionExpired
   ExclusiveAdmissionInvalidated
-} derive(Debug, Eq)
+}

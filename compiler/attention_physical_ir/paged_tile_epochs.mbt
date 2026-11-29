@@ -1,10 +1,11 @@
 ///|
 /// Immutable page ownership for an aligned tile. Each page is loaded once
 /// per owner group; rows retain their physical page identity and offset.
+#derive(Debug, Eq)
 pub struct PagedTileEpochs {
   priv pages : Int32
   priv page_rows : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend PagedTileEpochs with Eq::{equal, not_equal}

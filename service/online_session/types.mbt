@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaOnlineInstanceRule {
   LunaOnlineLifecycle
   LunaOnlineOwnership
@@ -7,46 +8,51 @@ pub(all) enum LunaOnlineInstanceRule {
   LunaOnlineModelIdentity
   LunaOnlineEventCredit
   LunaOnlineRequestEpoch
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaOnlineInstanceFailure {
   LunaOnlineAdmissionFailure
   LunaOnlineAdmissionCapacity
   LunaOnlineServicePreparationFailure
   LunaOnlineAdmissionPreparationFailure(
-    @request_admission.RequestAdmissionError
+    @request_admission.RequestAdmissionError,
   )
   LunaOnlineFramedPreparationFailure(@framed_wire.FramedWireError)
   LunaOnlineWorkerPreparationFailure(
-    @worker_service.OwnedWorkerServicePreparationError
+    @worker_service.OwnedWorkerServicePreparationError,
   )
   LunaOnlineServiceFailure
   LunaOnlineInvalid(LunaOnlineInstanceRule)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaOnlineInstancePreparationError {
   LunaOnlineInstancePreparationFailed(LunaOnlineInstanceFailure)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaOnlineInstanceError {
   LunaOnlineInstanceFailed(LunaOnlineInstanceFailure)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaOnlineInstancePreparationState {
   LunaOnlineInstanceReady
   LunaOnlineInstanceCleanupRequired
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Eq)
 #valtype
 pub struct LunaOnlineRequestTicket {
   priv lane : Int32
   priv epoch : UInt64
-} derive(Eq)
+}
 
 ///|
 /// One exact request/event-epoch capability. It grants semantic read access
@@ -60,12 +66,13 @@ pub struct LunaOnlineEventCredit {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineInstanceAdmissionKind {
   LunaOnlineInstanceAdmitted
   LunaOnlineInstanceBusy
   LunaOnlineInstanceDraining
-} derive(Debug, Eq)
+}
 
 ///|
 /// Allocation-free admission disposition. Its ticket epoch remains private
@@ -78,6 +85,7 @@ pub struct LunaOnlineInstanceAdmission {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineInstanceProgress {
   LunaOnlineInstancePending
@@ -85,24 +93,27 @@ pub(all) enum LunaOnlineInstanceProgress {
   LunaOnlineInstanceEventReady
   LunaOnlineInstanceTerminalizationRequired
   LunaOnlineInstanceRequestRetirementRequired
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineInstanceRetirementProgress {
   LunaOnlineInstanceRetirementPending
   LunaOnlineInstanceIdle
   LunaOnlineInstanceClosed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineInstanceShutdownProgress {
   LunaOnlineInstanceShutdownPending
   LunaOnlineInstanceShutdownClosed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug)
 #valtype
 #warnings("-unused_constructor")
 priv enum SessionEventKind {
@@ -114,7 +125,7 @@ priv enum SessionEventKind {
   CompletedEvent
   FailureUsageEvent
   FailedEvent
-} derive(Debug)
+}
 
 ///|
 #valtype
@@ -126,14 +137,16 @@ priv enum SessionFinishKind {
 }
 
 ///|
+#derive(Eq)
 #valtype
 priv enum SessionStringCut {
   NoStringCut
   CancelledStringCut
   NaturalStringCut
-} derive(Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 priv enum SessionTerminalCut {
   NoTerminalCut
@@ -142,18 +155,20 @@ priv enum SessionTerminalCut {
   OutputCancellationCut
   WorkerFailureCut
   NaturalOutputFailureCut
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 priv enum SessionLatchedFailure {
   NoLatchedFailure
   DeadlineLatchedFailure
   OutputLatchedFailure
   WorkerLatchedFailure
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 priv enum LunaInstancePhase {
   LunaInstanceIdlePhase
@@ -166,7 +181,7 @@ priv enum LunaInstancePhase {
   LunaInstanceDrainingPhase
   LunaInstanceRetryingEmptyClosePhase
   LunaInstanceClosedPhase
-} derive(Debug, Eq)
+}
 
 ///|
 #valtype

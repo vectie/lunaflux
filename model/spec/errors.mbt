@@ -1,5 +1,6 @@
 ///|
 /// Dimension whose value violated the dense Llama model contract.
+#derive(Debug, Eq)
 pub(all) enum ModelDimension {
   BatchRows
   Vocabulary
@@ -9,21 +10,23 @@ pub(all) enum ModelDimension {
   AttentionHeadCount
   KvHeadCount
   ContextLength
-} derive(Debug, Eq)
+}
 
 ///|
 /// Relationship between otherwise positive dimensions that was invalid.
+#derive(Debug, Eq)
 pub(all) enum HeadRelationship {
   HiddenNotDivisibleByAttentionHeads
   AttentionHeadsNotDivisibleByKvHeads
   KvHeadsExceedAttentionHeads
   HeadDimensionMismatch
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded, payload-safe model metadata validation failures.
 ///
 /// No constructor carries paths, raw configuration text, or untrusted values.
+#derive(Debug, Eq)
 pub(all) suberror ModelSpecError {
   InvalidDimension(ModelDimension)
   InvalidHeadRelationship(HeadRelationship)
@@ -33,7 +36,7 @@ pub(all) suberror ModelSpecError {
   UnsupportedKvDType
   UnknownDType
   InvalidDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ModelDimension with @debug.Debug::{to_repr}

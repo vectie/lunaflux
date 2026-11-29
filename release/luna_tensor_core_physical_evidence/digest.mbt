@@ -13,7 +13,8 @@ fn tensor_core_evidence_valid_sha256(value : String) -> Bool {
 }
 
 ///|
-pub struct LunaTensorCorePhysicalEvidenceDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaTensorCorePhysicalEvidenceDigest(String)
 
 ///|
 pub fn LunaTensorCorePhysicalEvidenceDigest::from_sha256(

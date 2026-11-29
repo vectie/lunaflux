@@ -18,27 +18,30 @@ pub fn admit_dynamic_activation_scale_launch(@plan.ModelPlan, @numeric_capabilit
 pub fn admit_staged_dynamic_activation_scale_launch_v2(@plan.ModelPlan, @numeric_capability_manifest.AdmittedFp8KernelArtifacts, Fp8LaunchContractSource, operation~ : @plan.OperationId, shape~ : Fp8ExactExecutionShape, weight_scale_regions~ : ArrayView[Fp8LaunchStorageRegion], workspace~ : Fp8LaunchStorageRegion) -> Fp8StagedDynamicLaunchAbi raise Fp8LaunchAbiError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror Fp8LaunchAbiError {
   InvalidFp8LaunchAbi(Fp8LaunchAbiRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8LaunchAbiError::equal(Self, Self) -> Bool
 pub fn Fp8LaunchAbiError::not_equal(Self, Self) -> Bool
 pub fn Fp8LaunchAbiError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct Fp8ActivationScaleStageRegion {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8ActivationScaleStageRegion::equal(Self, Self) -> Bool
 pub fn Fp8ActivationScaleStageRegion::not_equal(Self, Self) -> Bool
-pub fn Fp8ActivationScaleStageRegion::ordinal(Self) -> Int
+pub fn Fp8ActivationScaleStageRegion::ordinal(Self) -> Int32
 pub fn Fp8ActivationScaleStageRegion::region(Self) -> Fp8LaunchStorageRegion
 pub fn Fp8ActivationScaleStageRegion::stage(Self) -> @numeric_contract.ActivationScaleStage
 pub fn Fp8ActivationScaleStageRegion::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Fp8DynamicLaunchAbi {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8DynamicLaunchAbi::activation_scale_workspace(Self) -> Fp8LaunchStorageRegion
 pub fn Fp8DynamicLaunchAbi::digest(Self) -> Fp8LaunchAbiDigest
 pub fn Fp8DynamicLaunchAbi::entry_point(Self) -> @catalog.AotKernelEntryPoint
@@ -80,17 +83,19 @@ pub fn Fp8DynamicLaunchOwner::close(Self) -> Unit
 pub fn Fp8DynamicLaunchOwner::new(Fp8DynamicLaunchAbi, generation~ : UInt64) -> Self raise Fp8LaunchAbiError
 pub fn Fp8DynamicLaunchOwner::state(Self) -> Fp8LaunchOwnerState
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Fp8DynamicScaleKind {
   FiniteE4M3DynamicF32V1
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8DynamicScaleKind::equal(Self, Self) -> Bool
 pub fn Fp8DynamicScaleKind::not_equal(Self, Self) -> Bool
 pub fn Fp8DynamicScaleKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Fp8ExactExecutionShape {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn Fp8ExactExecutionShape::batch_rows(Self) -> Int
+}
+pub fn Fp8ExactExecutionShape::batch_rows(Self) -> Int32
 pub fn Fp8ExactExecutionShape::equal(Self, Self) -> Bool
 pub fn Fp8ExactExecutionShape::not_equal(Self, Self) -> Bool
 pub fn Fp8ExactExecutionShape::paged_full_graph(profile~ : @launch_contract.KernelProfileId, rows~ : ArrayView[Fp8PagedRowShape]) -> Self raise Fp8LaunchAbiError
@@ -101,14 +106,16 @@ pub fn Fp8ExactExecutionShape::scope(Self) -> Fp8LaunchScope
 pub fn Fp8ExactExecutionShape::stateless_full_prefill(profile~ : @launch_contract.KernelProfileId, @device_profile.ExactExecutionShape) -> Self raise Fp8LaunchAbiError
 pub fn Fp8ExactExecutionShape::to_repr(Self) -> @debug.Repr
 
-pub struct Fp8LaunchAbiDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct Fp8LaunchAbiDigest(String)
 pub fn Fp8LaunchAbiDigest::as_sha256(Self) -> String
 pub fn Fp8LaunchAbiDigest::equal(Self, Self) -> Bool
-pub fn Fp8LaunchAbiDigest::hash(Self) -> Int
+pub fn Fp8LaunchAbiDigest::hash(Self) -> Int32
 pub fn Fp8LaunchAbiDigest::hash_combine(Self, Hasher) -> Unit
 pub fn Fp8LaunchAbiDigest::not_equal(Self, Self) -> Bool
 pub fn Fp8LaunchAbiDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Fp8LaunchAbiRule {
   InvalidShape
   ShapeOverflow
@@ -135,13 +142,14 @@ pub(all) enum Fp8LaunchAbiRule {
   StaleLease
   EpochExhausted
   InvalidTransition
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8LaunchAbiRule::equal(Self, Self) -> Bool
 pub fn Fp8LaunchAbiRule::not_equal(Self, Self) -> Bool
 pub fn Fp8LaunchAbiRule::to_repr(Self) -> @debug.Repr
 
-pub struct Fp8LaunchAbiVersion(Int) derive(Eq, @debug.Debug)
-pub fn Fp8LaunchAbiVersion::as_int(Self) -> Int
+#derive(Eq, @debug.Debug)
+pub struct Fp8LaunchAbiVersion(Int32)
+pub fn Fp8LaunchAbiVersion::as_int(Self) -> Int32
 pub fn Fp8LaunchAbiVersion::equal(Self, Self) -> Bool
 pub fn Fp8LaunchAbiVersion::not_equal(Self, Self) -> Bool
 pub fn Fp8LaunchAbiVersion::to_repr(Self) -> @debug.Repr
@@ -154,36 +162,40 @@ pub(all) enum Fp8LaunchContractSource {
   PagedV4(@launch_contract.PagedV4LaunchContractSet)
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Fp8LaunchOwnerState {
   Available
   Acquired
   InUse
   Closed
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8LaunchOwnerState::equal(Self, Self) -> Bool
 pub fn Fp8LaunchOwnerState::not_equal(Self, Self) -> Bool
 pub fn Fp8LaunchOwnerState::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Fp8LaunchScope {
   StatelessFullPrefillV1
   PagedFullGraphV1
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8LaunchScope::equal(Self, Self) -> Bool
 pub fn Fp8LaunchScope::not_equal(Self, Self) -> Bool
 pub fn Fp8LaunchScope::to_repr(Self) -> @debug.Repr
 
-pub struct Fp8LaunchStorageIdentity(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct Fp8LaunchStorageIdentity(String)
 pub fn Fp8LaunchStorageIdentity::as_sha256(Self) -> String
 pub fn Fp8LaunchStorageIdentity::equal(Self, Self) -> Bool
 pub fn Fp8LaunchStorageIdentity::from_sha256(String) -> Self raise Fp8LaunchAbiError
-pub fn Fp8LaunchStorageIdentity::hash(Self) -> Int
+pub fn Fp8LaunchStorageIdentity::hash(Self) -> Int32
 pub fn Fp8LaunchStorageIdentity::hash_combine(Self, Hasher) -> Unit
 pub fn Fp8LaunchStorageIdentity::not_equal(Self, Self) -> Bool
 pub fn Fp8LaunchStorageIdentity::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Fp8LaunchStorageRegion {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8LaunchStorageRegion::alignment(Self) -> Int64
 pub fn Fp8LaunchStorageRegion::byte_length(Self) -> Int64
 pub fn Fp8LaunchStorageRegion::equal(Self, Self) -> Bool
@@ -194,20 +206,22 @@ pub fn Fp8LaunchStorageRegion::storage(Self) -> Fp8LaunchStorageIdentity
 pub fn Fp8LaunchStorageRegion::storage_bytes(Self) -> Int64
 pub fn Fp8LaunchStorageRegion::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Fp8PagedRowShape {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn Fp8PagedRowShape::context_tokens(Self) -> Int
+}
+pub fn Fp8PagedRowShape::context_tokens(Self) -> Int32
 pub fn Fp8PagedRowShape::equal(Self, Self) -> Bool
-pub fn Fp8PagedRowShape::new(query_tokens~ : Int, context_tokens~ : Int, page_table_entries~ : Int) -> Self raise Fp8LaunchAbiError
+pub fn Fp8PagedRowShape::new(query_tokens~ : Int32, context_tokens~ : Int32, page_table_entries~ : Int32) -> Self raise Fp8LaunchAbiError
 pub fn Fp8PagedRowShape::not_equal(Self, Self) -> Bool
-pub fn Fp8PagedRowShape::page_table_entries(Self) -> Int
-pub fn Fp8PagedRowShape::query_tokens(Self) -> Int
+pub fn Fp8PagedRowShape::page_table_entries(Self) -> Int32
+pub fn Fp8PagedRowShape::query_tokens(Self) -> Int32
 pub fn Fp8PagedRowShape::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Fp8ScaleTensorStorageRegion {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8ScaleTensorStorageRegion::equal(Self, Self) -> Bool
 pub fn Fp8ScaleTensorStorageRegion::not_equal(Self, Self) -> Bool
 pub fn Fp8ScaleTensorStorageRegion::region(Self) -> Fp8LaunchStorageRegion
@@ -215,9 +229,10 @@ pub fn Fp8ScaleTensorStorageRegion::storage_digest(Self) -> @numeric_contract.Te
 pub fn Fp8ScaleTensorStorageRegion::tensor(Self) -> @plan.ScaleTensorRef
 pub fn Fp8ScaleTensorStorageRegion::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Fp8StagedDynamicLaunchAbi {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8StagedDynamicLaunchAbi::activation_scale_policy(Self) -> @numeric_contract.ActivationScalePolicy
 pub fn Fp8StagedDynamicLaunchAbi::digest(Self) -> Fp8LaunchAbiDigest
 pub fn Fp8StagedDynamicLaunchAbi::entry_point(Self) -> @catalog.AotKernelEntryPoint
@@ -245,17 +260,19 @@ pub fn Fp8StagedDynamicLaunchAbi::version(Self) -> Fp8LaunchAbiVersion
 pub fn Fp8StagedDynamicLaunchAbi::weight_scales(Self) -> ReadOnlyArray[@numeric_capability_manifest.Fp8KernelWeightBinding]
 pub fn Fp8StagedDynamicLaunchAbi::workspace(Self) -> Fp8LaunchStorageRegion
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Fp8StagedDynamicScaleKind {
   SimpleExternalFiniteE4M3F32V2
   GatedExternalAndPostSiluFiniteE4M3F32V2
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8StagedDynamicScaleKind::equal(Self, Self) -> Bool
 pub fn Fp8StagedDynamicScaleKind::not_equal(Self, Self) -> Bool
 pub fn Fp8StagedDynamicScaleKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Fp8V2LaunchContractSourceVersion {
   PagedNumericV4
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8V2LaunchContractSourceVersion::equal(Self, Self) -> Bool
 pub fn Fp8V2LaunchContractSourceVersion::not_equal(Self, Self) -> Bool
 pub fn Fp8V2LaunchContractSourceVersion::to_repr(Self) -> @debug.Repr

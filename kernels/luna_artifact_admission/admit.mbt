@@ -24,8 +24,8 @@ fn find_luna_specialized_contract(
       contract.entry_point().entry_point_id().as_int() == expected_id {
       let profile = contract.profile()
       let tokens_per_page = contract.tokens_per_page()
-      let context = Int64::from_int(shape.context_tokens())
-      let page_tokens = Int64::from_int(tokens_per_page)
+      let context = shape.context_tokens().to_int64()
+      let page_tokens = tokens_per_page.to_int64()
       let pages_per_row = if context == 0L {
         0L
       } else {
@@ -34,15 +34,15 @@ fn find_luna_specialized_contract(
         }
         (context + page_tokens - 1L) / page_tokens
       }
-      let batch_rows = Int64::from_int(shape.batch_rows())
+      let batch_rows = shape.batch_rows().to_int64()
       if pages_per_row != 0L &&
         batch_rows > 9223372036854775807L / pages_per_row {
         raise Mismatch(Profile)
       }
       let page_entries = pages_per_row * batch_rows
       if profile.max_query_rows() < shape.batch_rows() ||
-        Int64::from_int(profile.max_query_tokens()) < shape.token_rows() ||
-        Int64::from_int(profile.max_page_table_entries()) < page_entries {
+        profile.max_query_tokens().to_int64() < shape.token_rows() ||
+        profile.max_page_table_entries().to_int64() < page_entries {
         raise Mismatch(Profile)
       }
       if found is Some(_) {

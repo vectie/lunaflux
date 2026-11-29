@@ -1,22 +1,25 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum StreamingSafetensorsDTypeKind {
   BFloat16
   Float32
   OpaqueFixedWidth
-} derive(Debug, Eq)
+}
 
 ///|
 /// Closed caller-registered storage spelling and byte width.
+#derive(Debug, Eq)
 pub struct StreamingSafetensorsDTypeSpec {
   priv kind : StreamingSafetensorsDTypeKind
   priv tag : String
   priv bytes_per_element : Int64
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq, Hash)
 pub struct StreamingSafetensorsFileDigest {
   priv hex : String
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 /// One relative shard and its declared inventory label. Loading does not hash it.
@@ -26,6 +29,7 @@ pub struct StreamingSafetensorsShardInput {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct StreamingSafetensorsLimits {
   priv maximum_shards : Int32
   priv maximum_file_bytes : Int64
@@ -37,27 +41,29 @@ pub struct StreamingSafetensorsLimits {
   priv maximum_dtype_specs : Int32
   priv maximum_copy_requests : Int32
   priv maximum_copy_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Validated payload-relative range for one tensor.
+#derive(Debug, Eq)
 pub struct StreamingSafetensorsTensorMetadata {
   priv name : String
   priv dtype : StreamingSafetensorsDTypeSpec
   priv shape : ReadOnlyArray[Int64]
   priv data_start : Int64
   priv data_end : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Public metadata for one structurally inspected shard, not hash-verified bytes.
+#derive(Debug, Eq)
 pub struct StreamingSafetensorsShardMetadata {
   priv file_byte_count : Int64
   priv payload_offset : Int64
   priv payload_byte_count : Int64
   priv file_digest : StreamingSafetensorsFileDigest
   priv tensors : ReadOnlyArray[StreamingSafetensorsTensorMetadata]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Internal retained replay key plus public metadata.
@@ -76,26 +82,29 @@ pub struct StreamingSafetensorsInspection {
 
 ///|
 /// One validated partial or complete tensor copy request.
+#derive(Debug, Eq)
 pub struct StreamingSafetensorsCopyRequest {
   priv shard_ordinal : Int32
   priv tensor_ordinal : Int32
   priv tensor_byte_offset : Int64
   priv destination_offset : Int32
   priv byte_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Authority-free visit evidence emitted after a direct copy.
+#derive(Debug, Eq)
 pub struct StreamingSafetensorsVisitedRange {
   priv shard_ordinal : Int32
   priv tensor_ordinal : Int32
   priv tensor_byte_offset : Int64
   priv destination_offset : Int32
   priv byte_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// One validated partial or complete tensor copy into a selected final arena.
+#derive(Debug, Eq)
 pub struct StreamingSafetensorsSegmentedCopyRequest {
   priv shard_ordinal : Int32
   priv tensor_ordinal : Int32
@@ -103,10 +112,11 @@ pub struct StreamingSafetensorsSegmentedCopyRequest {
   priv destination_arena_ordinal : Int32
   priv destination_offset : Int32
   priv byte_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Authority-free evidence emitted after a direct segmented copy.
+#derive(Debug, Eq)
 pub struct StreamingSafetensorsSegmentedVisitedRange {
   priv shard_ordinal : Int32
   priv tensor_ordinal : Int32
@@ -114,16 +124,18 @@ pub struct StreamingSafetensorsSegmentedVisitedRange {
   priv destination_arena_ordinal : Int32
   priv destination_offset : Int32
   priv byte_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum StreamingSafetensorsJsonField {
   DType
   Shape
   DataOffsets
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror StreamingSafetensorsError {
   InvalidLimit
   InvalidDTypeSpec
@@ -150,13 +162,13 @@ pub(all) suberror StreamingSafetensorsError {
   MissingTensorField(
     shard~ : Int32,
     tensor~ : Int32,
-    StreamingSafetensorsJsonField
+    StreamingSafetensorsJsonField,
   )
   UnexpectedTensorField(shard~ : Int32, tensor~ : Int32)
   InvalidTensorField(
     shard~ : Int32,
     tensor~ : Int32,
-    StreamingSafetensorsJsonField
+    StreamingSafetensorsJsonField,
   )
   InvalidInteger(shard~ : Int32, tensor~ : Int32, StreamingSafetensorsJsonField)
   InvalidTensorName(shard~ : Int32, tensor~ : Int32)
@@ -171,7 +183,7 @@ pub(all) suberror StreamingSafetensorsError {
     first_shard~ : Int32,
     first_tensor~ : Int32,
     second_shard~ : Int32,
-    second_tensor~ : Int32
+    second_tensor~ : Int32,
   )
   OverlappingTensorRanges(shard~ : Int32, first~ : Int32, second~ : Int32)
   InvalidCopyRequest(Int32)
@@ -182,4 +194,4 @@ pub(all) suberror StreamingSafetensorsError {
   CopyBudgetExceeded
   InspectionReplayMismatch(Int32)
   VisitorRejected(Int32)
-} derive(Debug, Eq)
+}

@@ -1,13 +1,14 @@
 ///|
 /// One exact release obligation. Only the performance role may carry workload
 /// counts; its losing count is preserved even when the role passes.
+#derive(Debug, Eq)
 pub struct ReleaseEvidenceEntry {
   priv role : ReleaseEvidenceRole
   priv status : ReleaseEvidenceStatus
   priv artifact : ReleaseEvidenceArtifact?
   priv workload_count : Int32
   priv losing_workload_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ReleaseEvidenceEntry::new(
@@ -77,12 +78,13 @@ pub fn ReleaseEvidenceEntry::losing_workload_count(
 ///|
 /// One named review obligation. Terminal review states require both an
 /// identity digest and a separately digest-bound attestation artifact.
+#derive(Debug, Eq)
 pub struct ReleaseReviewerEntry {
   priv role : ReleaseReviewerRole
   priv status : ReleaseEvidenceStatus
   priv identity : ReleaseReviewerIdentityDigest?
   priv attestation : ReleaseEvidenceArtifact?
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ReleaseReviewerEntry::new(

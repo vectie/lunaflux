@@ -1,3 +1,5 @@
+pkgtype(kind: "foreign_library")
+
 supported_targets = "native"
 
 import {
@@ -20,6 +22,10 @@ options(
     "process_maintenance.c",
     "child_control.c",
   ],
-  "stub-cc-flags": "-D_GNU_SOURCE -std=c11 -Wall -Wextra -Werror -pthread",
-  link: { "native": { "cc-link-flags": "-pthread" } },
+  link: {
+    "native": {
+      "stub-cc-flags": "-D_GNU_SOURCE -std=c11 -Wall -Wextra -Werror -pthread",
+      "cc-link-flags": "-pthread",
+    },
+  },
 )

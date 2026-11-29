@@ -2,11 +2,12 @@
 /// Ordered effects retain their original order inside a region. A boundary
 /// effect must remain a standalone region (for example an externally observed
 /// synchronization). This vocabulary never authorizes deleting an effect.
+#derive(Eq, Debug)
 pub(all) enum Effect {
   Pure
   Ordered
   Boundary
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend Effect with Eq::{equal, not_equal}
@@ -15,6 +16,7 @@ pub extend Effect with Eq::{equal, not_equal}
 pub extend Effect with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, Debug)
 pub(all) suberror FusionRegionError {
   InvalidGraph
   InvalidRegion
@@ -24,7 +26,7 @@ pub(all) suberror FusionRegionError {
   InvalidCost
   InvalidComparison
   NoFeasiblePartition
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend FusionRegionError with Eq::{equal, not_equal}
@@ -35,11 +37,12 @@ pub extend FusionRegionError with @debug.Debug::{to_repr}
 ///|
 /// One SSA value per node. Inputs outside this graph are not edges; the owner
 /// binds those operands separately. Observable values must be materialized.
+#derive(Eq)
 pub struct Node {
   priv inputs : ReadOnlyArray[Int32]
   priv observable : Bool
   priv effect : Effect
-} derive(Eq)
+}
 
 ///|
 pub extend Node with Eq::{equal, not_equal}
@@ -56,9 +59,10 @@ pub fn Node::new(
 ///|
 /// A topological operation order is part of the numerical/effect contract.
 /// Partitioning never reorders nodes or reassociates arithmetic.
+#derive(Eq)
 pub struct Graph {
   priv nodes : ReadOnlyArray[Node]
-} derive(Eq)
+}
 
 ///|
 pub extend Graph with Eq::{equal, not_equal}

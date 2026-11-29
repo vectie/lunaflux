@@ -4,23 +4,25 @@
 /// The decoder-layer identity is semantic. Persistent KV is passed as exact
 /// per-layer Key and Value component bases; ordered page metadata indexes the
 /// bound layout without specializing on total physical page count.
+#derive(Debug, Eq)
 pub struct KernelExecutionSemantics {
   priv kv_layer : @plan.KvLayerId?
   priv runtime_inputs : ReadOnlyArray[@plan.OperationRuntimeInput]
   priv persistent_state : @plan.PersistentStateAccess
   priv kv_layout : PagedKvLayoutContract?
-} derive(Debug, Eq)
+}
 
 ///|
 /// Capacity-independent physical KV indexing contract for catalog v3.
 ///
 /// Total physical page count is deliberately absent: it sizes admitted
 /// component spans but must not specialize kernel indexing.
+#derive(Debug, Eq)
 pub struct PagedKvLayoutContract {
   priv layout : @plan.KvCacheLayout
   priv stable_version : Int32
   priv tokens_per_page : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PagedKvLayoutContract::new(

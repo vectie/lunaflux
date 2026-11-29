@@ -174,8 +174,8 @@ test "one-way peer and unadmitted version fail closed without degraded mode" {
         area=AdmissionLinks,
         rule=Unsupported,
         first=0,
-        second=1
-      )
+        second=1,
+      ),
     ),
   )
   let version = @physical_topology_diagnostic.evaluate_observations(

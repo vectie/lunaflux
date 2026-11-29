@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum RemoteLeaseStatus {
   Active
   Expired
@@ -6,17 +7,19 @@ pub(all) enum RemoteLeaseStatus {
   ClockOverflow
   InvalidRenewal
   TransportLost
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror RemoteLeaseError {
   InvalidConfiguration
-} derive(Debug, Eq)
+}
 
 ///|
 /// Pure value transition for one remote worker generation's local watchdog.
 /// A caller replaces its state with each returned value and fences its owned
 /// resources whenever status is not Active. This type performs no I/O/cleanup.
+#derive(Debug, Eq)
 #valtype
 pub struct RemoteLease {
   priv generation : UInt64
@@ -25,7 +28,7 @@ pub struct RemoteLease {
   priv deadline : UInt64
   priv renewal_sequence : UInt64
   priv status : RemoteLeaseStatus
-} derive(Debug, Eq)
+}
 
 ///|
 /// Start from this worker's monotonic millisecond clock, never a peer timestamp.

@@ -3,10 +3,11 @@
 /// invents additional sequence tokens or shares KV across different requests.
 /// Inactive instruction rows are explicitly masked. Probability quantization
 /// is a named alternative law, not an exact rewrite of the SIMT F32 fold.
+#derive(Debug, Eq)
 pub struct GroupedMatrixDecodeFold {
   priv heads : Int32
   priv fold : OnlineFold
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend GroupedMatrixDecodeFold with Eq::{equal, not_equal}

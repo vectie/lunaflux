@@ -9,18 +9,20 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror InferenceContractError {
-  Invalid(field~ : ContractField, issue~ : ContractIssue, index~ : Int)
-} derive(Eq, @debug.Debug)
+  Invalid(field~ : ContractField, issue~ : ContractIssue, index~ : Int32)
+}
 pub fn InferenceContractError::equal(Self, Self) -> Bool
 pub fn InferenceContractError::not_equal(Self, Self) -> Bool
 pub fn InferenceContractError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct AcceptedEvent {
   model_identity : @spec.ModelIdentity
   effective_limits : EffectiveLimits
-} derive(Eq, @debug.Debug)
+}
 pub fn AcceptedEvent::effective_limits(Self) -> EffectiveLimits
 pub fn AcceptedEvent::equal(Self, Self) -> Bool
 pub fn AcceptedEvent::model_identity(Self) -> @spec.ModelIdentity
@@ -28,9 +30,10 @@ pub fn AcceptedEvent::new(model_identity~ : @spec.ModelIdentity, effective_limit
 pub fn AcceptedEvent::not_equal(Self, Self) -> Bool
 pub fn AcceptedEvent::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct AdmissionDeadline {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn AdmissionDeadline::at_millis(Self) -> UInt64
 pub fn AdmissionDeadline::equal(Self, Self) -> Bool
 pub fn AdmissionDeadline::from_receipt(UInt64, DeadlineBudget) -> Self raise InferenceContractError
@@ -38,11 +41,12 @@ pub fn AdmissionDeadline::is_expired(Self, UInt64) -> Bool
 pub fn AdmissionDeadline::not_equal(Self, Self) -> Bool
 pub fn AdmissionDeadline::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CachePermission {
   Disabled
   ReadOnly
   ReadWrite
-} derive(Eq, @debug.Debug)
+}
 pub fn CachePermission::equal(Self, Self) -> Bool
 pub fn CachePermission::not_equal(Self, Self) -> Bool
 pub fn CachePermission::to_repr(Self) -> @debug.Repr
@@ -60,11 +64,12 @@ pub struct CacheScope {
 pub fn CacheScope::as_string(Self) -> String
 pub fn CacheScope::from_ascii(BytesView, InferenceLimits) -> Self raise InferenceContractError
 
+#derive(Eq)
 pub struct CompletedEvent {
   finish_reason : FinishReason
   final_usage : Usage
   final_delta : DecodedDelta?
-} derive(Eq)
+}
 pub fn CompletedEvent::equal(Self, Self) -> Bool
 pub fn CompletedEvent::final_delta(Self) -> DecodedDelta?
 pub fn CompletedEvent::final_usage(Self) -> Usage
@@ -73,6 +78,7 @@ pub fn CompletedEvent::new(finish_reason~ : FinishReason, final_usage~ : Usage) 
 pub fn CompletedEvent::not_equal(Self, Self) -> Bool
 pub fn CompletedEvent::with_final_delta(finish_reason~ : FinishReason, final_usage~ : Usage, final_delta~ : DecodedDelta, InferenceLimits) -> Self raise InferenceContractError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ContractField {
   ProtocolVersion
   RequestId
@@ -99,11 +105,12 @@ pub(all) enum ContractField {
   UsageCachedInput
   UsageOutput
   PublicErrorCode
-} derive(Eq, @debug.Debug)
+}
 pub fn ContractField::equal(Self, Self) -> Bool
 pub fn ContractField::not_equal(Self, Self) -> Bool
 pub fn ContractField::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ContractIssue {
   Empty
   TooLong
@@ -118,37 +125,40 @@ pub(all) enum ContractIssue {
   LunaStorageBusy
   LunaStorageStale
   LunaStorageLifecycle
-} derive(Eq, @debug.Debug)
+}
 pub fn ContractIssue::equal(Self, Self) -> Bool
 pub fn ContractIssue::not_equal(Self, Self) -> Bool
 pub fn ContractIssue::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct DeadlineBudget {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn DeadlineBudget::equal(Self, Self) -> Bool
 pub fn DeadlineBudget::from_milliseconds(UInt64, InferenceLimits) -> Self raise InferenceContractError
 pub fn DeadlineBudget::milliseconds(Self) -> UInt64
 pub fn DeadlineBudget::not_equal(Self, Self) -> Bool
 pub fn DeadlineBudget::to_repr(Self) -> @debug.Repr
 
+#derive(Eq)
 pub struct DecodedDelta {
   text : String
-  utf8_bytes : Int
-} derive(Eq)
+  utf8_bytes : Int32
+}
 pub fn DecodedDelta::equal(Self, Self) -> Bool
 pub fn DecodedDelta::from_utf8(BytesView, InferenceLimits) -> Self raise InferenceContractError
 pub fn DecodedDelta::not_equal(Self, Self) -> Bool
 pub fn DecodedDelta::text(Self) -> String
-pub fn DecodedDelta::utf8_bytes(Self) -> Int
+pub fn DecodedDelta::utf8_bytes(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct EffectiveLimits {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn EffectiveLimits::context_ceiling(Self) -> Int
+}
+pub fn EffectiveLimits::context_ceiling(Self) -> Int32
 pub fn EffectiveLimits::equal(Self, Self) -> Bool
-pub fn EffectiveLimits::max_new_tokens(Self) -> Int
-pub fn EffectiveLimits::new(max_new_tokens~ : Int, context_ceiling~ : Int, InferenceLimits) -> Self raise InferenceContractError
+pub fn EffectiveLimits::max_new_tokens(Self) -> Int32
+pub fn EffectiveLimits::new(max_new_tokens~ : Int32, context_ceiling~ : Int32, InferenceLimits) -> Self raise InferenceContractError
 pub fn EffectiveLimits::not_equal(Self, Self) -> Bool
 pub fn EffectiveLimits::to_repr(Self) -> @debug.Repr
 
@@ -160,11 +170,12 @@ pub fn FailedEvent::code(Self) -> PublicErrorCode
 pub fn FailedEvent::new(code~ : PublicErrorCode, retryable~ : Bool) -> Self
 pub fn FailedEvent::retryable(Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FinishReason {
   StopSequence
   TokenLimit
   Cancelled
-} derive(Eq, @debug.Debug)
+}
 pub fn FinishReason::equal(Self, Self) -> Bool
 pub fn FinishReason::not_equal(Self, Self) -> Bool
 pub fn FinishReason::to_repr(Self) -> @debug.Repr
@@ -173,12 +184,12 @@ pub struct GenerateRequest {
   // private fields
 }
 pub fn GenerateRequest::cache(Self) -> CachePolicy
-pub fn GenerateRequest::context_ceiling(Self) -> Int
+pub fn GenerateRequest::context_ceiling(Self) -> Int32
 pub fn GenerateRequest::deadline(Self) -> DeadlineBudget
 pub fn GenerateRequest::input(Self) -> Input
-pub fn GenerateRequest::max_new_tokens(Self) -> Int
+pub fn GenerateRequest::max_new_tokens(Self) -> Int32
 pub fn GenerateRequest::model_identity(Self) -> @spec.ModelIdentity
-pub fn GenerateRequest::new(protocol_version~ : ProtocolVersion, request_id~ : RequestId, model_identity~ : @spec.ModelIdentity, input~ : Input, max_new_tokens~ : Int, context_ceiling~ : Int, sampling~ : SamplingParameters, sampling_seed~ : SamplingSeed, stops~ : StopConditions, stream_preference~ : StreamPreference, deadline~ : DeadlineBudget, cache~ : CachePolicy, trace~ : TraceCorrelation?, limits~ : InferenceLimits) -> Self raise InferenceContractError
+pub fn GenerateRequest::new(protocol_version~ : ProtocolVersion, request_id~ : RequestId, model_identity~ : @spec.ModelIdentity, input~ : Input, max_new_tokens~ : Int32, context_ceiling~ : Int32, sampling~ : SamplingParameters, sampling_seed~ : SamplingSeed, stops~ : StopConditions, stream_preference~ : StreamPreference, deadline~ : DeadlineBudget, cache~ : CachePolicy, trace~ : TraceCorrelation?, limits~ : InferenceLimits) -> Self raise InferenceContractError
 pub fn GenerateRequest::protocol_version(Self) -> ProtocolVersion
 pub fn GenerateRequest::request_id(Self) -> RequestId
 pub fn GenerateRequest::sampling(Self) -> SamplingParameters
@@ -187,25 +198,26 @@ pub fn GenerateRequest::stops(Self) -> StopConditions
 pub fn GenerateRequest::stream_preference(Self) -> StreamPreference
 pub fn GenerateRequest::trace(Self) -> TraceCorrelation?
 
+#derive(Eq, @debug.Debug)
 pub struct InferenceLimits {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn InferenceLimits::equal(Self, Self) -> Bool
-pub fn InferenceLimits::max_cache_scope_bytes(Self) -> Int
-pub fn InferenceLimits::max_context_tokens(Self) -> Int
+pub fn InferenceLimits::max_cache_scope_bytes(Self) -> Int32
+pub fn InferenceLimits::max_context_tokens(Self) -> Int32
 pub fn InferenceLimits::max_deadline_millis(Self) -> UInt64
-pub fn InferenceLimits::max_decoded_delta_bytes(Self) -> Int
-pub fn InferenceLimits::max_input_tokens(Self) -> Int
-pub fn InferenceLimits::max_new_tokens(Self) -> Int
-pub fn InferenceLimits::max_stop_string_bytes(Self) -> Int
-pub fn InferenceLimits::max_stop_strings(Self) -> Int
-pub fn InferenceLimits::max_stop_token_ids(Self) -> Int
+pub fn InferenceLimits::max_decoded_delta_bytes(Self) -> Int32
+pub fn InferenceLimits::max_input_tokens(Self) -> Int32
+pub fn InferenceLimits::max_new_tokens(Self) -> Int32
+pub fn InferenceLimits::max_stop_string_bytes(Self) -> Int32
+pub fn InferenceLimits::max_stop_strings(Self) -> Int32
+pub fn InferenceLimits::max_stop_token_ids(Self) -> Int32
 pub fn InferenceLimits::max_temperature(Self) -> Double
-pub fn InferenceLimits::max_text_bytes(Self) -> Int
-pub fn InferenceLimits::max_token_id(Self) -> Int
-pub fn InferenceLimits::max_top_k(Self) -> Int
-pub fn InferenceLimits::max_trace_bytes(Self) -> Int
-pub fn InferenceLimits::new(max_text_bytes~ : Int, max_input_tokens~ : Int, max_new_tokens~ : Int, max_context_tokens~ : Int, max_token_id~ : Int, max_stop_token_ids~ : Int, max_stop_strings~ : Int, max_stop_string_bytes~ : Int, max_trace_bytes~ : Int, max_cache_scope_bytes~ : Int, max_decoded_delta_bytes~ : Int, max_deadline_millis~ : UInt64, max_top_k~ : Int, max_temperature~ : Double) -> Self raise InferenceContractError
+pub fn InferenceLimits::max_text_bytes(Self) -> Int32
+pub fn InferenceLimits::max_token_id(Self) -> Int32
+pub fn InferenceLimits::max_top_k(Self) -> Int32
+pub fn InferenceLimits::max_trace_bytes(Self) -> Int32
+pub fn InferenceLimits::new(max_text_bytes~ : Int32, max_input_tokens~ : Int32, max_new_tokens~ : Int32, max_context_tokens~ : Int32, max_token_id~ : Int32, max_stop_token_ids~ : Int32, max_stop_strings~ : Int32, max_stop_string_bytes~ : Int32, max_trace_bytes~ : Int32, max_cache_scope_bytes~ : Int32, max_decoded_delta_bytes~ : Int32, max_deadline_millis~ : UInt64, max_top_k~ : Int32, max_temperature~ : Double) -> Self raise InferenceContractError
 pub fn InferenceLimits::not_equal(Self, Self) -> Bool
 pub fn InferenceLimits::to_repr(Self) -> @debug.Repr
 
@@ -213,7 +225,7 @@ pub(all) enum Input {
   TokenIds(TokenBuffer)
   Text(TextInput)
 }
-pub fn Input::from_token_ids(ArrayView[Int], InferenceLimits) -> Self raise InferenceContractError
+pub fn Input::from_token_ids(ArrayView[Int32], InferenceLimits) -> Self raise InferenceContractError
 pub fn Input::from_utf8(BytesView, InferenceLimits) -> Self raise InferenceContractError
 
 pub struct LunaRequestPrefixView {
@@ -222,14 +234,14 @@ pub struct LunaRequestPrefixView {
 pub fn LunaRequestPrefixView::binds_stop_tokens(Self, LunaRequestStopTokenView) -> Bool
 pub fn LunaRequestPrefixView::cache_permission(Self) -> CachePermission raise InferenceContractError
 pub fn LunaRequestPrefixView::is_live(Self) -> Bool
-pub fn LunaRequestPrefixView::scope_byte_at(Self, Int) -> Byte raise InferenceContractError
-pub fn LunaRequestPrefixView::scope_length(Self) -> Int raise InferenceContractError
+pub fn LunaRequestPrefixView::scope_byte_at(Self, Int32) -> Byte raise InferenceContractError
+pub fn LunaRequestPrefixView::scope_length(Self) -> Int32 raise InferenceContractError
 
 pub struct LunaRequestSemanticFailure {
   // private fields
 }
 pub fn LunaRequestSemanticFailure::field(Self) -> ContractField
-pub fn LunaRequestSemanticFailure::index(Self) -> Int
+pub fn LunaRequestSemanticFailure::index(Self) -> Int32
 pub fn LunaRequestSemanticFailure::issue(Self) -> ContractIssue
 
 pub struct LunaRequestSemanticLease {
@@ -257,8 +269,8 @@ pub fn LunaRequestSemanticState::is_validating(Self) -> Bool
 pub struct LunaRequestSemanticStepBudget {
   // private fields
 }
-pub fn LunaRequestSemanticStepBudget::new(Int) -> Self raise InferenceContractError
-pub fn LunaRequestSemanticStepBudget::work_units(Self) -> Int
+pub fn LunaRequestSemanticStepBudget::new(Int32) -> Self raise InferenceContractError
+pub fn LunaRequestSemanticStepBudget::work_units(Self) -> Int32
 
 pub struct LunaRequestSemanticStopTokenStatus {
   // private fields
@@ -266,12 +278,12 @@ pub struct LunaRequestSemanticStopTokenStatus {
 pub fn LunaRequestSemanticStopTokenStatus::is_absent(Self) -> Bool
 pub fn LunaRequestSemanticStopTokenStatus::is_present(Self) -> Bool
 pub fn LunaRequestSemanticStopTokenStatus::is_stale(Self) -> Bool
-pub fn LunaRequestSemanticStopTokenStatus::work_units(Self) -> Int
+pub fn LunaRequestSemanticStopTokenStatus::work_units(Self) -> Int32
 
 pub struct LunaRequestSemanticStorage {
   // private fields
 }
-pub fn LunaRequestSemanticStorage::begin(Self, stop_token_count~ : Int, stop_string_count~ : Int, cache_scope_byte_count~ : Int, cache_permission~ : CachePermission) -> LunaRequestSemanticWrite raise InferenceContractError
+pub fn LunaRequestSemanticStorage::begin(Self, stop_token_count~ : Int32, stop_string_count~ : Int32, cache_scope_byte_count~ : Int32, cache_permission~ : CachePermission) -> LunaRequestSemanticWrite raise InferenceContractError
 pub fn LunaRequestSemanticStorage::new(InferenceLimits, LunaRequestSemanticStepBudget) -> Self raise InferenceContractError
 pub fn LunaRequestSemanticStorage::required_byte_cells(InferenceLimits) -> UInt64 raise InferenceContractError
 pub fn LunaRequestSemanticStorage::required_int_cells(InferenceLimits) -> UInt64 raise InferenceContractError
@@ -280,22 +292,22 @@ pub struct LunaRequestSemanticView {
   // private fields
 }
 pub fn LunaRequestSemanticView::cache_permission(Self) -> CachePermission raise InferenceContractError
-pub fn LunaRequestSemanticView::cache_scope_byte_at(Self, Int) -> Byte raise InferenceContractError
-pub fn LunaRequestSemanticView::cache_scope_length(Self) -> Int raise InferenceContractError
+pub fn LunaRequestSemanticView::cache_scope_byte_at(Self, Int32) -> Byte raise InferenceContractError
+pub fn LunaRequestSemanticView::cache_scope_length(Self) -> Int32 raise InferenceContractError
 pub fn LunaRequestSemanticView::inference_limits(Self) -> InferenceLimits raise InferenceContractError
-pub fn LunaRequestSemanticView::is_stop_token(Self, Int) -> LunaRequestSemanticStopTokenStatus
-pub fn LunaRequestSemanticView::stop_string_byte_at(Self, string_index~ : Int, byte_index~ : Int) -> Byte raise InferenceContractError
-pub fn LunaRequestSemanticView::stop_string_count(Self) -> Int raise InferenceContractError
-pub fn LunaRequestSemanticView::stop_string_length(Self, Int) -> Int raise InferenceContractError
-pub fn LunaRequestSemanticView::stop_token_at(Self, Int) -> Int raise InferenceContractError
-pub fn LunaRequestSemanticView::stop_token_count(Self) -> Int raise InferenceContractError
+pub fn LunaRequestSemanticView::is_stop_token(Self, Int32) -> LunaRequestSemanticStopTokenStatus
+pub fn LunaRequestSemanticView::stop_string_byte_at(Self, string_index~ : Int32, byte_index~ : Int32) -> Byte raise InferenceContractError
+pub fn LunaRequestSemanticView::stop_string_count(Self) -> Int32 raise InferenceContractError
+pub fn LunaRequestSemanticView::stop_string_length(Self, Int32) -> Int32 raise InferenceContractError
+pub fn LunaRequestSemanticView::stop_token_at(Self, Int32) -> Int32 raise InferenceContractError
+pub fn LunaRequestSemanticView::stop_token_count(Self) -> Int32 raise InferenceContractError
 
 pub struct LunaRequestSemanticWork {
   // private fields
 }
 pub fn LunaRequestSemanticWork::abort(Self) -> Unit raise InferenceContractError
 pub fn LunaRequestSemanticWork::failure(Self) -> LunaRequestSemanticFailure raise InferenceContractError
-pub fn LunaRequestSemanticWork::last_work_units(Self) -> Int raise InferenceContractError
+pub fn LunaRequestSemanticWork::last_work_units(Self) -> Int32 raise InferenceContractError
 pub fn LunaRequestSemanticWork::progress(Self) -> LunaRequestSemanticProgress raise InferenceContractError
 pub fn LunaRequestSemanticWork::state(Self) -> LunaRequestSemanticState raise InferenceContractError
 pub fn LunaRequestSemanticWork::take_lease(Self) -> LunaRequestSemanticLease raise InferenceContractError
@@ -308,14 +320,14 @@ pub fn LunaRequestSemanticWrite::abort(Self) -> Unit raise InferenceContractErro
 pub fn LunaRequestSemanticWrite::finish(Self) -> LunaRequestSemanticWork raise InferenceContractError
 pub fn LunaRequestSemanticWrite::push_cache_scope_byte(Self, Byte) -> Unit raise InferenceContractError
 pub fn LunaRequestSemanticWrite::push_stop_string_byte(Self, Byte) -> Unit raise InferenceContractError
-pub fn LunaRequestSemanticWrite::push_stop_string_length(Self, Int) -> Unit raise InferenceContractError
-pub fn LunaRequestSemanticWrite::push_stop_token(Self, Int) -> Unit raise InferenceContractError
+pub fn LunaRequestSemanticWrite::push_stop_string_length(Self, Int32) -> Unit raise InferenceContractError
+pub fn LunaRequestSemanticWrite::push_stop_token(Self, Int32) -> Unit raise InferenceContractError
 
 pub struct LunaRequestStopTokenRetentionSlot {
   // private fields
 }
 pub fn LunaRequestStopTokenRetentionSlot::is_live(Self) -> Bool
-pub fn LunaRequestStopTokenRetentionSlot::is_stop_token(Self, Int) -> LunaRequestSemanticStopTokenStatus
+pub fn LunaRequestStopTokenRetentionSlot::is_stop_token(Self, Int32) -> LunaRequestSemanticStopTokenStatus
 pub fn LunaRequestStopTokenRetentionSlot::new() -> Self
 pub fn LunaRequestStopTokenRetentionSlot::release(Self) -> Unit raise InferenceContractError
 
@@ -323,14 +335,14 @@ pub struct LunaRequestStopTokenView {
   // private fields
 }
 pub fn LunaRequestStopTokenView::is_live(Self) -> Bool
-pub fn LunaRequestStopTokenView::is_stop_token(Self, Int) -> LunaRequestSemanticStopTokenStatus
+pub fn LunaRequestStopTokenView::is_stop_token(Self, Int32) -> LunaRequestSemanticStopTokenStatus
 pub fn LunaRequestStopTokenView::retain_into(Self, LunaRequestStopTokenRetentionSlot) -> Unit raise InferenceContractError
 
 pub struct LunaTextRequestHandoffClaim {
   // private fields
 }
-pub fn LunaTextRequestHandoffClaim::prompt_byte_at(Self, Int) -> Byte raise InferenceContractError
-pub fn LunaTextRequestHandoffClaim::prompt_length(Self) -> Int raise InferenceContractError
+pub fn LunaTextRequestHandoffClaim::prompt_byte_at(Self, Int32) -> Byte raise InferenceContractError
+pub fn LunaTextRequestHandoffClaim::prompt_length(Self) -> Int32 raise InferenceContractError
 pub fn LunaTextRequestHandoffClaim::release(Self) -> Unit raise InferenceContractError
 pub fn LunaTextRequestHandoffClaim::take_semantics(Self) -> LunaRequestSemanticLease raise InferenceContractError
 
@@ -341,8 +353,8 @@ pub fn LunaTextRequestHandoffLease::deadline(Self) -> DeadlineBudget raise Infer
 pub fn LunaTextRequestHandoffLease::effective_limits(Self) -> EffectiveLimits raise InferenceContractError
 pub fn LunaTextRequestHandoffLease::inference_limits(Self) -> InferenceLimits raise InferenceContractError
 pub fn LunaTextRequestHandoffLease::model_identity(Self) -> @spec.ModelIdentity raise InferenceContractError
-pub fn LunaTextRequestHandoffLease::prompt_byte_at(Self, Int) -> Byte raise InferenceContractError
-pub fn LunaTextRequestHandoffLease::prompt_length(Self) -> Int raise InferenceContractError
+pub fn LunaTextRequestHandoffLease::prompt_byte_at(Self, Int32) -> Byte raise InferenceContractError
+pub fn LunaTextRequestHandoffLease::prompt_length(Self) -> Int32 raise InferenceContractError
 pub fn LunaTextRequestHandoffLease::release(Self) -> Unit raise InferenceContractError
 pub fn LunaTextRequestHandoffLease::request_id(Self) -> RequestId raise InferenceContractError
 pub fn LunaTextRequestHandoffLease::sampling_seed(Self) -> SamplingSeed raise InferenceContractError
@@ -354,7 +366,7 @@ pub fn LunaTextRequestHandoffLease::validated_sampling(Self) -> LunaValidatedSam
 pub struct LunaTextRequestHandoffStorage {
   // private fields
 }
-pub fn LunaTextRequestHandoffStorage::begin(Self, prompt_byte_limit~ : Int, stop_token_count~ : Int, stop_string_count~ : Int, request_id~ : RequestId, effective~ : EffectiveLimits, sampling~ : LunaValidatedSampling, sampling_seed~ : SamplingSeed, stream_preference~ : StreamPreference, deadline~ : DeadlineBudget) -> LunaTextRequestHandoffWrite raise InferenceContractError
+pub fn LunaTextRequestHandoffStorage::begin(Self, prompt_byte_limit~ : Int32, stop_token_count~ : Int32, stop_string_count~ : Int32, request_id~ : RequestId, effective~ : EffectiveLimits, sampling~ : LunaValidatedSampling, sampling_seed~ : SamplingSeed, stream_preference~ : StreamPreference, deadline~ : DeadlineBudget) -> LunaTextRequestHandoffWrite raise InferenceContractError
 pub fn LunaTextRequestHandoffStorage::new(InferenceLimits, @spec.ModelIdentity, CacheScope, LunaRequestSemanticStepBudget) -> Self raise InferenceContractError
 pub fn LunaTextRequestHandoffStorage::required_byte_cells(InferenceLimits) -> UInt64 raise InferenceContractError
 pub fn LunaTextRequestHandoffStorage::required_int_cells(InferenceLimits) -> UInt64 raise InferenceContractError
@@ -374,8 +386,8 @@ pub fn LunaTextRequestHandoffWrite::abort(Self) -> Unit raise InferenceContractE
 pub fn LunaTextRequestHandoffWrite::finish(Self) -> LunaTextRequestHandoffWork raise InferenceContractError
 pub fn LunaTextRequestHandoffWrite::push_prompt_byte(Self, Byte) -> Unit raise InferenceContractError
 pub fn LunaTextRequestHandoffWrite::push_stop_string_byte(Self, Byte) -> Unit raise InferenceContractError
-pub fn LunaTextRequestHandoffWrite::push_stop_string_length(Self, Int) -> Unit raise InferenceContractError
-pub fn LunaTextRequestHandoffWrite::push_stop_token(Self, Int) -> Unit raise InferenceContractError
+pub fn LunaTextRequestHandoffWrite::push_stop_string_length(Self, Int32) -> Unit raise InferenceContractError
+pub fn LunaTextRequestHandoffWrite::push_stop_token(Self, Int32) -> Unit raise InferenceContractError
 
 pub struct LunaTokenBufferBoundStatus {
   // private fields
@@ -390,43 +402,44 @@ pub struct LunaTokenBufferLease {
 pub fn LunaTokenBufferLease::release(Self) -> Unit raise InferenceContractError
 pub fn LunaTokenBufferLease::token_buffer(Self) -> TokenBuffer raise InferenceContractError
 
-pub struct LunaTokenBufferReadStatus(Int, Int)
+pub struct LunaTokenBufferReadStatus(Int32, Int32)
 pub fn LunaTokenBufferReadStatus::is_ready(Self) -> Bool
 pub fn LunaTokenBufferReadStatus::is_stale(Self) -> Bool
-pub fn LunaTokenBufferReadStatus::token_id(Self) -> Int
+pub fn LunaTokenBufferReadStatus::token_id(Self) -> Int32
 
 pub struct LunaTokenBufferStorage {
   // private fields
 }
-pub fn LunaTokenBufferStorage::begin(Self, token_count~ : Int) -> LunaTokenBufferWrite raise InferenceContractError
-pub fn LunaTokenBufferStorage::capacity(Self) -> Int
-pub fn LunaTokenBufferStorage::new(capacity~ : Int, limits~ : InferenceLimits) -> Self raise InferenceContractError
-pub fn LunaTokenBufferStorage::required_int_cells(Int) -> UInt64 raise InferenceContractError
+pub fn LunaTokenBufferStorage::begin(Self, token_count~ : Int32) -> LunaTokenBufferWrite raise InferenceContractError
+pub fn LunaTokenBufferStorage::capacity(Self) -> Int32
+pub fn LunaTokenBufferStorage::new(capacity~ : Int32, limits~ : InferenceLimits) -> Self raise InferenceContractError
+pub fn LunaTokenBufferStorage::required_int_cells(Int32) -> UInt64 raise InferenceContractError
 
 pub struct LunaTokenBufferWrite {
   // private fields
 }
 pub fn LunaTokenBufferWrite::abort(Self) -> Unit raise InferenceContractError
-pub fn LunaTokenBufferWrite::push(Self, Int) -> Unit raise InferenceContractError
+pub fn LunaTokenBufferWrite::push(Self, Int32) -> Unit raise InferenceContractError
 pub fn LunaTokenBufferWrite::seal(Self) -> LunaTokenBufferLease raise InferenceContractError
-pub fn LunaTokenBufferWrite::written_count(Self) -> Int raise InferenceContractError
+pub fn LunaTokenBufferWrite::written_count(Self) -> Int32 raise InferenceContractError
 
 pub struct LunaValidatedSampling {
   // private fields
 }
 pub fn LunaValidatedSampling::greedy() -> Self
 pub fn LunaValidatedSampling::materialize(Self) -> SamplingParameters
-pub fn LunaValidatedSampling::sample(temperature~ : Double, has_top_k~ : Bool, top_k~ : Int, has_top_p~ : Bool, top_p~ : Double, InferenceLimits) -> Self raise InferenceContractError
+pub fn LunaValidatedSampling::sample(temperature~ : Double, has_top_k~ : Bool, top_k~ : Int32, has_top_p~ : Bool, top_p~ : Double, InferenceLimits) -> Self raise InferenceContractError
 
+#derive(Eq, @debug.Debug)
 pub struct ProtocolVersion {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn ProtocolVersion::equal(Self, Self) -> Bool
-pub fn ProtocolVersion::from_wire(Int) -> Self raise InferenceContractError
+pub fn ProtocolVersion::from_wire(Int32) -> Self raise InferenceContractError
 pub fn ProtocolVersion::not_equal(Self, Self) -> Bool
 pub fn ProtocolVersion::to_repr(Self) -> @debug.Repr
 pub fn ProtocolVersion::v1() -> Self
-pub fn ProtocolVersion::wire_code(Self) -> Int
+pub fn ProtocolVersion::wire_code(Self) -> Int32
 
 pub struct PublicErrorCode {
   value : String
@@ -434,9 +447,10 @@ pub struct PublicErrorCode {
 pub fn PublicErrorCode::as_string(Self) -> String
 pub fn PublicErrorCode::from_ascii(BytesView) -> Self raise InferenceContractError
 
+#derive(Eq, @debug.Debug)
 pub struct RequestGeneration {
   value : UInt64
-} derive(Eq, @debug.Debug)
+}
 pub fn RequestGeneration::equal(Self, Self) -> Bool
 pub fn RequestGeneration::from_wire(UInt64) -> Self
 pub fn RequestGeneration::initial() -> Self
@@ -445,39 +459,43 @@ pub fn RequestGeneration::not_equal(Self, Self) -> Bool
 pub fn RequestGeneration::to_repr(Self) -> @debug.Repr
 pub fn RequestGeneration::value(Self) -> UInt64
 
+#derive(Eq, @debug.Debug)
 pub struct RequestId {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn RequestId::equal(Self, Self) -> Bool
 pub fn RequestId::new(UInt64) -> Self raise InferenceContractError
 pub fn RequestId::not_equal(Self, Self) -> Bool
 pub fn RequestId::to_repr(Self) -> @debug.Repr
 pub fn RequestId::value(Self) -> UInt64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SamplingMode {
   Greedy
   Sample
-} derive(Eq, @debug.Debug)
+}
 pub fn SamplingMode::equal(Self, Self) -> Bool
 pub fn SamplingMode::not_equal(Self, Self) -> Bool
 pub fn SamplingMode::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct SamplingParameters {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn SamplingParameters::equal(Self, Self) -> Bool
 pub fn SamplingParameters::greedy() -> Self
 pub fn SamplingParameters::mode(Self) -> SamplingMode
 pub fn SamplingParameters::not_equal(Self, Self) -> Bool
-pub fn SamplingParameters::sample(temperature~ : Double, top_k? : Int, top_p? : Double, InferenceLimits) -> Self raise InferenceContractError
+pub fn SamplingParameters::sample(temperature~ : Double, top_k? : Int32, top_p? : Double, InferenceLimits) -> Self raise InferenceContractError
 pub fn SamplingParameters::temperature(Self) -> Double
 pub fn SamplingParameters::to_repr(Self) -> @debug.Repr
-pub fn SamplingParameters::top_k(Self) -> Int?
+pub fn SamplingParameters::top_k(Self) -> Int32?
 pub fn SamplingParameters::top_p(Self) -> Double?
 
+#derive(Eq)
 pub struct SamplingSeed {
   // private fields
-} derive(Eq)
+}
 pub fn SamplingSeed::equal(Self, Self) -> Bool
 pub fn SamplingSeed::new(UInt64) -> Self raise InferenceContractError
 pub fn SamplingSeed::not_equal(Self, Self) -> Bool
@@ -486,9 +504,9 @@ pub fn SamplingSeed::value(Self) -> UInt64
 pub struct StopConditions {
   // private fields
 }
-pub fn StopConditions::new(ArrayView[Int], ArrayView[Bytes], InferenceLimits) -> Self raise InferenceContractError
+pub fn StopConditions::new(ArrayView[Int32], ArrayView[Bytes], InferenceLimits) -> Self raise InferenceContractError
 pub fn StopConditions::strings(Self) -> ReadOnlyArray[String]
-pub fn StopConditions::token_ids(Self) -> ReadOnlyArray[Int]
+pub fn StopConditions::token_ids(Self) -> ReadOnlyArray[Int32]
 pub fn StopConditions::token_only(Self) -> Self
 
 pub(all) enum StreamEvent {
@@ -499,11 +517,12 @@ pub(all) enum StreamEvent {
   Failed(FailedEvent)
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum StreamPreference {
   Streaming
   TokenIdsStreaming
   Buffered
-} derive(Eq, @debug.Debug)
+}
 pub fn StreamPreference::equal(Self, Self) -> Bool
 pub fn StreamPreference::not_equal(Self, Self) -> Bool
 pub fn StreamPreference::to_repr(Self) -> @debug.Repr
@@ -514,27 +533,27 @@ pub struct TextInput {
 pub fn TextInput::from_utf8(BytesView, InferenceLimits) -> Self raise InferenceContractError
 pub fn TextInput::text(Self) -> String
 pub fn TextInput::utf8(Self) -> Bytes
-pub fn TextInput::utf8_bytes(Self) -> Int
+pub fn TextInput::utf8_bytes(Self) -> Int32
 
 pub struct TokenBuffer {
   // private fields
 }
 pub fn TokenBuffer::is_live(Self) -> Bool
-pub fn TokenBuffer::length(Self) -> Int
-pub fn TokenBuffer::maximum_token_status(Self, Int) -> LunaTokenBufferBoundStatus
-pub fn TokenBuffer::new(ArrayView[Int], InferenceLimits) -> Self raise InferenceContractError
-pub fn TokenBuffer::token_at(Self, Int) -> Int raise InferenceContractError
-pub fn TokenBuffer::token_status(Self, Int) -> LunaTokenBufferReadStatus
+pub fn TokenBuffer::length(Self) -> Int32
+pub fn TokenBuffer::maximum_token_status(Self, Int32) -> LunaTokenBufferBoundStatus
+pub fn TokenBuffer::new(ArrayView[Int32], InferenceLimits) -> Self raise InferenceContractError
+pub fn TokenBuffer::token_at(Self, Int32) -> Int32 raise InferenceContractError
+pub fn TokenBuffer::token_status(Self, Int32) -> LunaTokenBufferReadStatus
 
 pub struct TokenEvent {
-  token_id : Int
+  token_id : Int32
   decoded_delta : DecodedDelta?
-  position : Int
+  position : Int32
 }
 pub fn TokenEvent::decoded_delta(Self) -> DecodedDelta?
-pub fn TokenEvent::new(token_id~ : Int, decoded_delta~ : DecodedDelta?, position~ : Int, InferenceLimits) -> Self raise InferenceContractError
-pub fn TokenEvent::position(Self) -> Int
-pub fn TokenEvent::token_id(Self) -> Int
+pub fn TokenEvent::new(token_id~ : Int32, decoded_delta~ : DecodedDelta?, position~ : Int32, InferenceLimits) -> Self raise InferenceContractError
+pub fn TokenEvent::position(Self) -> Int32
+pub fn TokenEvent::token_id(Self) -> Int32
 
 pub struct TraceCorrelation {
   // private fields
@@ -542,21 +561,22 @@ pub struct TraceCorrelation {
 pub fn TraceCorrelation::as_string(Self) -> String
 pub fn TraceCorrelation::from_ascii(BytesView, InferenceLimits) -> Self raise InferenceContractError
 
+#derive(Eq, @debug.Debug)
 pub struct Usage {
-  input_tokens : Int
-  cached_input_tokens : Int
-  output_tokens : Int
-  total_tokens : Int
-} derive(Eq, @debug.Debug)
-pub fn Usage::advance(Self, output_tokens~ : Int, InferenceLimits) -> Self raise InferenceContractError
-pub fn Usage::cached_input_tokens(Self) -> Int
+  input_tokens : Int32
+  cached_input_tokens : Int32
+  output_tokens : Int32
+  total_tokens : Int32
+}
+pub fn Usage::advance(Self, output_tokens~ : Int32, InferenceLimits) -> Self raise InferenceContractError
+pub fn Usage::cached_input_tokens(Self) -> Int32
 pub fn Usage::equal(Self, Self) -> Bool
-pub fn Usage::initial(input_tokens~ : Int, cached_input_tokens~ : Int, InferenceLimits) -> Self raise InferenceContractError
-pub fn Usage::input_tokens(Self) -> Int
+pub fn Usage::initial(input_tokens~ : Int32, cached_input_tokens~ : Int32, InferenceLimits) -> Self raise InferenceContractError
+pub fn Usage::input_tokens(Self) -> Int32
 pub fn Usage::not_equal(Self, Self) -> Bool
-pub fn Usage::output_tokens(Self) -> Int
+pub fn Usage::output_tokens(Self) -> Int32
 pub fn Usage::to_repr(Self) -> @debug.Repr
-pub fn Usage::total_tokens(Self) -> Int
+pub fn Usage::total_tokens(Self) -> Int32
 
 // Type aliases
 

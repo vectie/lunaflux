@@ -3,7 +3,7 @@ fn qwen3_serving_int(
   value : String,
   label : String,
 ) -> Int32 raise Qwen3PhysicalError {
-  let parsed = @string.parse_int(value, base=10) catch {
+  let parsed = @string.parse_int(value, radix=10) catch {
     _ => raise InvalidInput(label + " is not numeric")
   }
   qwen3_require(parsed > 0, label + " is not positive")

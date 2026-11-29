@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum ExecutionGraphPhase {
   PrefillGraph
   DecodeGraph
   MixedGraph
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ExecutionGraphPhase with @moonbitlang/core/debug.Debug::{to_repr}
@@ -12,11 +13,12 @@ pub extend ExecutionGraphPhase with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend ExecutionGraphPhase with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ExecutionGraphBucketRule {
   Shape
   Limit
   Capacity
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ExecutionGraphBucketRule with @moonbitlang/core/debug.Debug::{
@@ -27,9 +29,10 @@ pub extend ExecutionGraphBucketRule with @moonbitlang/core/debug.Debug::{
 pub extend ExecutionGraphBucketRule with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror ExecutionGraphBucketError {
   InvalidExecutionGraphBucket(ExecutionGraphBucketRule)
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ExecutionGraphBucketError with @moonbitlang/core/debug.Debug::{

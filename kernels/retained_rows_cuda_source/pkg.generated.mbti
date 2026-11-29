@@ -14,10 +14,10 @@ pub fn retained_rows_source(@precision_ir.RetainedRowsPrecision, symbol_prefix~ 
 pub struct RetainedRowsCudaSource {
   // private fields
 }
-pub fn RetainedRowsCudaSource::launch(Self, Int) -> (Int, Int, Int)
+pub fn RetainedRowsCudaSource::launch(Self, Int32) -> (Int32, Int32, Int32)
 pub fn RetainedRowsCudaSource::plan(Self) -> @precision_ir.RetainedRowsPrecision
 pub fn RetainedRowsCudaSource::source_bytes(Self) -> Bytes
-pub fn RetainedRowsCudaSource::symbol(Self, Int) -> String
+pub fn RetainedRowsCudaSource::symbol(Self, Int32) -> String
 
 // Type aliases
 

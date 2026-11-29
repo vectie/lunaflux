@@ -1,11 +1,12 @@
 ///|
 /// Truthful state of one evidence or reviewer obligation.
+#derive(Debug, Eq)
 pub(all) enum ReleaseEvidenceStatus {
   Pending
   Passed
   Failed
   NotRun
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact release obligations owned by the LunaFlux campaign record.
@@ -13,6 +14,7 @@ pub(all) enum ReleaseEvidenceStatus {
 /// External-adapter roles are intentionally product-neutral. A deployment
 /// system may own an adapter, but this package has no adapter or credential
 /// authority.
+#derive(Debug, Eq)
 pub(all) enum ReleaseEvidenceRole {
   PhysicalTarget
   ReferenceCorrectness
@@ -30,15 +32,16 @@ pub(all) enum ReleaseEvidenceRole {
   DirectPath
   ExternalAdapterPath
   OperationalLifecycle
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact human review roles required by the Phase 9 release gate.
+#derive(Debug, Eq)
 pub(all) enum ReleaseReviewerRole {
   SecurityReviewer
   OperationsReviewer
   PerformanceReviewer
-} derive(Debug, Eq)
+}
 
 ///|
 fn evidence_status_tag(status : ReleaseEvidenceStatus) -> Int32 {

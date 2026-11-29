@@ -41,11 +41,12 @@ fn exact_opaque_bench_argument(arguments : ArrayView[String]) -> String? {
 ///|
 /// Canonical inert operator diagnostics. Each variant retains the one opaque
 /// deployment argument only until the shared release admission consumes it.
+#derive(Debug, Eq)
 enum ReleaseDiagnosticArgument {
   ReleaseDoctor(String)
   ReleasePlan(String)
   ReleaseInspectKernels(String)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Selects only the three canonical digest-pinned diagnostic grammars. The
@@ -169,11 +170,12 @@ fn validate_materialized_release(bundle : String) -> Unit raise {
 }
 
 ///|
+#derive(Debug, Eq)
 enum NativeDrainAction {
   NativeDrainComplete
   NativeDrainRequest
   NativeDrainProgress
-} derive(Debug, Eq)
+}
 
 ///|
 /// Classifies only terminal runtime state. Poll count is deliberately absent:

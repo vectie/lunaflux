@@ -45,12 +45,13 @@ fn ReleaseVerificationPolicy::reviewer_identity(
 ///|
 /// Host-observed identity of one evidence artifact after reading or streaming
 /// that artifact outside this authority-free package.
+#derive(Debug, Eq)
 pub struct ReleaseEvidenceObservation {
   priv role : ReleaseEvidenceRole
   priv locator : String
   priv byte_length : Int64
   priv digest : ReleaseArtifactDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ReleaseEvidenceObservation::new(
@@ -78,13 +79,13 @@ pub fn ReleaseEvidenceObservation::from_payload(
 ) -> ReleaseEvidenceObservation raise ReleaseEvidenceError {
   validate_release_artifact_locator(locator, limits)
   if payload.length() <= 0 ||
-    Int64::from_int(payload.length()) > limits.max_artifact_bytes() {
+    payload.length().to_int64() > limits.max_artifact_bytes() {
     raise InvalidObservation
   }
   ReleaseEvidenceObservation::new(
     role~,
     locator,
-    byte_length=Int64::from_int(payload.length()),
+    byte_length=payload.length().to_int64(),
     digest=ReleaseArtifactDigest::from_sha256(
       @crypto.bytes_to_hex_string(@crypto.sha256(payload)),
     ),
@@ -108,12 +109,13 @@ pub fn ReleaseEvidenceObservation::locator(
 
 ///|
 /// Host-observed identity of one reviewer's bounded attestation artifact.
+#derive(Debug, Eq)
 pub struct ReleaseReviewerObservation {
   priv role : ReleaseReviewerRole
   priv locator : String
   priv byte_length : Int64
   priv digest : ReleaseArtifactDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ReleaseReviewerObservation::new(
@@ -139,13 +141,13 @@ pub fn ReleaseReviewerObservation::from_payload(
 ) -> ReleaseReviewerObservation raise ReleaseEvidenceError {
   validate_release_artifact_locator(locator, limits)
   if payload.length() <= 0 ||
-    Int64::from_int(payload.length()) > limits.max_artifact_bytes() {
+    payload.length().to_int64() > limits.max_artifact_bytes() {
     raise InvalidObservation
   }
   ReleaseReviewerObservation::new(
     role~,
     locator,
-    byte_length=Int64::from_int(payload.length()),
+    byte_length=payload.length().to_int64(),
     digest=ReleaseArtifactDigest::from_sha256(
       @crypto.bytes_to_hex_string(@crypto.sha256(payload)),
     ),
@@ -291,10 +293,11 @@ fn verify_reviewer_observations(
 ///|
 /// Opaque result of complete host verification. It has no public constructor;
 /// a declared state alone cannot fabricate this capability.
+#derive(Debug, Eq)
 pub struct VerifiedReleaseCampaign {
   priv campaign_digest : ReleaseCampaignDigest
   priv status : ReleaseEvidenceStatus
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn VerifiedReleaseCampaign::campaign_digest(

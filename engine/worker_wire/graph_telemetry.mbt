@@ -14,11 +14,12 @@ const WORKER_GRAPH_TELEMETRY_KIND : UInt32 = 5
 const WORKER_GRAPH_TELEMETRY_CHECKSUM_OFFSET : Int32 = 72
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum WorkerGraphExecutionPath {
   WorkerGraphCaptured
   WorkerGraphOrderedEager
-} derive(Debug, Eq)
+}
 
 ///|
 /// Validated scalar graph shape carried across the private worker channel.
@@ -50,10 +51,10 @@ const WORKER_GRAPH_SHAPE_FIELD_MAX : Int32 = 0x1fffff
 
 ///|
 fn worker_graph_shape_code(shape : WorkerGraphShapeClass) -> UInt64 {
-  let phase = Int64::from_int(shape.phase).reinterpret_as_uint64()
-  let batch = Int64::from_int(shape.batch_rows).reinterpret_as_uint64()
-  let query = Int64::from_int(shape.query_tokens_per_row).reinterpret_as_uint64()
-  let context = Int64::from_int(shape.context_tokens).reinterpret_as_uint64()
+  let phase = shape.phase.to_int64().reinterpret_as_uint64()
+  let batch = shape.batch_rows.to_int64().reinterpret_as_uint64()
+  let query = shape.query_tokens_per_row.to_int64().reinterpret_as_uint64()
+  let context = shape.context_tokens.to_int64().reinterpret_as_uint64()
   phase | (batch << 1) | (query << 22) | (context << 43)
 }
 
@@ -69,8 +70,8 @@ fn worker_graph_shape_from_code(
     batch_rows=((code >> 1) & 0x1fffffUL).to_int(),
     query_tokens_per_row=((code >> 22) & 0x1fffffUL).to_int(),
     context_tokens=((code >> 43) & 0x1fffffUL).to_int(),
-    token_rows=Int64::from_int(((code >> 1) & 0x1fffffUL).to_int()) *
-      Int64::from_int(((code >> 22) & 0x1fffffUL).to_int()),
+    token_rows=((code >> 1) & 0x1fffffUL).to_int().to_int64() *
+      ((code >> 22) & 0x1fffffUL).to_int().to_int64(),
   )
 }
 
@@ -90,8 +91,7 @@ pub fn WorkerGraphShapeClass::new(
     query_tokens_per_row > WORKER_GRAPH_SHAPE_FIELD_MAX ||
     context_tokens > WORKER_GRAPH_SHAPE_FIELD_MAX ||
     token_rows <= 0L ||
-    Int64::from_int(batch_rows) * Int64::from_int(query_tokens_per_row) !=
-    token_rows {
+    batch_rows.to_int64() * query_tokens_per_row.to_int64() != token_rows {
     raise InvalidFrame(Counts)
   }
   { phase, batch_rows, query_tokens_per_row, context_tokens, token_rows, }

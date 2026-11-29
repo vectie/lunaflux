@@ -12,6 +12,7 @@ const MAX_SHARED_MEMORY_BYTES : Int32 = 98304
 
 ///|
 /// Exact bounded CUDA launch geometry retained as inert startup metadata.
+#derive(Debug, Eq)
 pub struct AotLaunchDimensions {
   priv grid_x : Int32
   priv grid_y : Int32
@@ -20,7 +21,7 @@ pub struct AotLaunchDimensions {
   priv block_y : Int32
   priv block_z : Int32
   priv shared_memory_bytes : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AotLaunchDimensions::new(

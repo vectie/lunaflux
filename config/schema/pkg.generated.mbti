@@ -9,13 +9,14 @@ import {
 pub fn validate_document(StringView, ArrayView[String]) -> DocumentSchema raise SchemaError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror SchemaError {
-  TooManyFields(limit~ : Int)
+  TooManyFields(limit~ : Int32)
   UnsupportedVersion
-  UnknownField(index~ : Int)
-  DuplicateField(index~ : Int, first_index~ : Int)
+  UnknownField(index~ : Int32)
+  DuplicateField(index~ : Int32, first_index~ : Int32)
   MissingSection(Section)
-} derive(Eq, @debug.Debug)
+}
 pub fn SchemaError::equal(Self, Self) -> Bool
 pub fn SchemaError::not_equal(Self, Self) -> Bool
 pub fn SchemaError::to_repr(Self) -> @debug.Repr
@@ -26,20 +27,22 @@ pub struct DocumentSchema {
 }
 pub fn DocumentSchema::version(Self) -> SchemaVersion
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SchemaVersion {
   V1Alpha1
-} derive(Eq, @debug.Debug)
+}
 pub fn SchemaVersion::equal(Self, Self) -> Bool
 pub fn SchemaVersion::name(Self) -> String
 pub fn SchemaVersion::not_equal(Self, Self) -> Bool
 pub fn SchemaVersion::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Section {
   SchemaVersion
   Service
   Model
   Device
-} derive(Eq, @debug.Debug)
+}
 pub fn Section::equal(Self, Self) -> Bool
 pub fn Section::not_equal(Self, Self) -> Bool
 pub fn Section::to_repr(Self) -> @debug.Repr

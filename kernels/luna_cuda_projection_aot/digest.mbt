@@ -17,7 +17,8 @@ fn projection_is_sha256(value : StringView) -> Bool {
 }
 
 ///|
-pub struct ProjectionCudaSourceDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct ProjectionCudaSourceDigest(String)
 
 ///|
 pub fn ProjectionCudaSourceDigest::from_sha256(
@@ -37,10 +38,12 @@ pub fn ProjectionCudaSourceDigest::as_hex(
 }
 
 ///|
-pub struct ProjectionCudaRecipeDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct ProjectionCudaRecipeDigest(String)
 
 ///|
-pub struct ProjectionCudaManifestBindingDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct ProjectionCudaManifestBindingDigest(String)
 
 ///|
 pub fn ProjectionCudaRecipeDigest::from_sha256(

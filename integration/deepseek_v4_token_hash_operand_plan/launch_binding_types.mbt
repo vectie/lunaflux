@@ -1,10 +1,12 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4TokenHashLaunchBindingStatus {
   InertCompleteUnqualified
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct DeepSeekV4TokenHashLaunchBindingDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct DeepSeekV4TokenHashLaunchBindingDigest(String)
 
 ///|
 pub struct DeepSeekV4TokenHashLaunchBinding {
@@ -33,10 +35,11 @@ pub struct DeepSeekV4TokenHashLaunchBinding {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DeepSeekV4TokenHashLaunchBindingError {
   ArtifactBinding(DeepSeekV4TokenHashArtifactBindingError)
   OperandRegions(
-    @advanced_decoder_operand_region_plan.AdvancedDecoderOperandRegionPlanError
+    @advanced_decoder_operand_region_plan.AdvancedDecoderOperandRegionPlanError,
   )
   OperandPlanMismatch
   SidecarLayoutMismatch
@@ -46,4 +49,4 @@ pub(all) suberror DeepSeekV4TokenHashLaunchBindingError {
   LoaderAuthorityUnavailable
   LaunchAuthorityUnavailable
   PhysicalQualificationUnavailable
-} derive(Debug, Eq)
+}

@@ -1,5 +1,6 @@
 ///|
 /// Fail-closed rules for the bounded loopback qualification campaign.
+#derive(Debug, Eq)
 pub enum RuntimeOpenAiQualificationValidationRule {
   OpenAiQualificationContract
   OpenAiQualificationOwner
@@ -11,7 +12,7 @@ pub enum RuntimeOpenAiQualificationValidationRule {
   OpenAiQualificationMetrics
   OpenAiQualificationPostDrainAdmission
   OpenAiQualificationCleanup
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RuntimeOpenAiQualificationValidationRule::code(
@@ -32,11 +33,12 @@ pub fn RuntimeOpenAiQualificationValidationRule::code(
 }
 
 ///|
+#derive(Debug, Eq)
 pub suberror RuntimeOpenAiQualificationValidationError {
   RuntimeOpenAiQualificationValidationFailed(
-    RuntimeOpenAiQualificationValidationRule
+    RuntimeOpenAiQualificationValidationRule,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact bounded client authority. The credential is copied from the caller;

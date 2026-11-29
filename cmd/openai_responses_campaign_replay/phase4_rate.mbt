@@ -68,7 +68,7 @@ fn phase4_rate_within_budget(
   if budget_bps < 0 || budget_bps > PHASE4_MAX_COLD_REGRESSION_BPS {
     raise Phase4InvalidPolicy
   }
-  let retained = PHASE4_BASIS_POINTS - Int64::from_int(budget_bps)
+  let retained = PHASE4_BASIS_POINTS - budget_bps.to_int64()
   let required_numerator = baseline.completed * retained
   let required_denominator = baseline.elapsed_ns * PHASE4_BASIS_POINTS
   if required_numerator < 0L || required_denominator <= 0L {

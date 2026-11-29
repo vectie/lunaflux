@@ -14,7 +14,8 @@ pub fn LunaTileCudaLoweringLimits::new(
 }
 
 ///|
-pub struct LunaTileCudaSourceDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaTileCudaSourceDigest(String)
 
 ///|
 pub fn LunaTileCudaSourceDigest::from_sha256(
@@ -34,7 +35,8 @@ pub fn LunaTileCudaSourceDigest::as_hex(
 }
 
 ///|
-pub struct LunaTileCudaTranslationDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaTileCudaTranslationDigest(String)
 
 ///|
 pub fn LunaTileCudaTranslationDigest::from_sha256(
@@ -56,6 +58,7 @@ pub fn LunaTileCudaTranslationDigest::as_hex(
 ///|
 /// Deterministic, inert CUDA translation unit. It owns no compiler, file,
 /// process, module, device, manifest, or promotion authority.
+#derive(Debug, Eq)
 pub struct LunaTileCudaTranslationUnit {
   priv entry_point_id : LunaTileEntryPointId
   priv entry_point : String
@@ -66,7 +69,7 @@ pub struct LunaTileCudaTranslationUnit {
   priv source_digest : LunaTileCudaSourceDigest
   priv canonical : Bytes
   priv digest : LunaTileCudaTranslationDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileCudaTranslationUnit::entry_point_id(
@@ -159,7 +162,7 @@ fn luna_tile_region_supports_vector(
   width : Int32,
 ) -> Bool raise LunaTileError {
   let last = tensor.shape.length() - 1
-  let width64 = Int64::from_int(width)
+  let width64 = width.to_int64()
   let element_bytes = luna_tile_dtype_bytes(tensor.dtype)
   if tensor.alignment_bytes < width64 ||
     tensor.offset_bytes % width64 != 0L ||

@@ -12,54 +12,61 @@ fn luna_tile_is_sha256(value : StringView) -> Bool {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTileDType {
   BFloat16
   Float16
   Float32
   Int8
   Int32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTileAddressSpace {
   Global
   Shared
   Register
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTileBarrierScope {
   Warp
   Block
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTileReductionKind {
   Sum
   Maximum
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTileElementwiseKind {
   Add
   Multiply
   Maximum
   Silu
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTileConstraint {
   LunaTileDimensionEquals(LunaTileConstraintId, LunaTileTensorId, Int32, Int64)
   LunaTileDimensionMultipleOf(
     LunaTileConstraintId,
     LunaTileTensorId,
     Int32,
-    Int64
+    Int64,
   )
   LunaTileAlignmentAtLeast(LunaTileConstraintId, LunaTileTensorId, Int64)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaTileLimits {
   priv max_tensors : Int32
   priv max_instructions : Int32
@@ -68,7 +75,7 @@ pub struct LunaTileLimits {
   priv max_constraints : Int32
   priv max_canonical_bytes : Int32
   priv max_shared_memory_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileLimits::new(

@@ -1,20 +1,23 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderProjectionCudaOperation {
   DenseProjectionBf16
   DenseProjectionF32BiasBf16
   DenseProjectionF32BiasF32
   GroupedDenseProjectionBf16V1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderProjectionNumericalContract {
   OrderedFloat32AccumulationBf16RoundV1
   OrderedFloat32BiasAccumulationBf16RoundV1
   OrderedFloat32AccumulationF32OutputV1
   CompensatedFloat32AccumulationBf16RoundV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DecoderProjectionCudaSourceError {
   UnsupportedDotReductionLaw
   InvalidInputWidth
@@ -22,7 +25,7 @@ pub(all) suberror DecoderProjectionCudaSourceError {
   InvalidMaximumRows
   InvalidRowCount
   InvalidFunctionSymbol
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral deterministic dense-projection CUDA source. This is source

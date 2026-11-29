@@ -1,12 +1,14 @@
 ///|
 /// Closed official GLM-5.3 checkpoint encodings.
+#derive(Debug, Eq)
 pub(all) enum Glm53WeightEncoding {
   BFloat16WithFloat32Routing
   Fp8E4M3Block128Dynamic
-} derive(Debug, Eq)
+}
 
 ///|
 /// Text-layer tensor roles whose shapes are fixed by the architecture.
+#derive(Debug, Eq)
 pub(all) enum Glm53TextTensorRole {
   InputNorm
   PostAttentionNorm
@@ -53,16 +55,18 @@ pub(all) enum Glm53TextTensorRole {
   HyperFfnFunction
   HyperFfnBase
   HyperFfnScale
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Glm53GlobalTensorRole {
   TokenEmbedding
   FinalNorm
   LanguageModelHead
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror Glm53WeightsError {
   InvalidLayerIndex
   TensorRoleNotPresent(Glm53TextTensorRole)
@@ -73,16 +77,17 @@ pub(all) suberror Glm53WeightsError {
   TensorNameMismatch(ordinal~ : Int32)
   TensorDTypeMismatch(ordinal~ : Int32)
   TensorShapeMismatch(ordinal~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Startup-only exact weight layout. It grants no file, allocation, plan, or
 /// execution authority.
+#derive(Debug, Eq)
 pub struct Glm53WeightSchema {
   priv profile : @glm53_spec.Glm53ProfileId
   priv content_digest : @spec.ContentDigest
   priv encoding : Glm53WeightEncoding
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Glm53WeightSchema::profile(self : Self) -> @glm53_spec.Glm53ProfileId {

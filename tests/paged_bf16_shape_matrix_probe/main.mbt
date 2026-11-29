@@ -5,7 +5,7 @@ async fn main {
     args.length() == 9,
     "usage: paged_bf16_shape_matrix_probe CONTRACT POINTWISE QKV DENSE MLP LM_HEAD PAGED CYCLES",
   )
-  let cycles = @string.parse_int(args[8], base=10) catch {
+  let cycles = @string.parse_int(args[8], radix=10) catch {
     _ => raise ShapeMatrixFailure("CYCLES must be an integer")
   }
   require_matrix(cycles > 0 && cycles <= 32, "CYCLES must be in 1..32")

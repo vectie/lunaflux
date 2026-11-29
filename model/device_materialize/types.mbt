@@ -1,13 +1,15 @@
 ///|
 /// Final device-arena placement for one semantic model tensor.
+#derive(Debug, Eq)
 pub struct DeviceWeightRegion {
   priv reference : @plan.TensorRef
   priv offset_bytes : Int64
   priv byte_length : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Deterministic immutable layout for one complete model weight arena.
+#derive(Debug, Eq)
 pub struct DeviceWeightLayout {
   priv identity : @spec.ModelIdentity
   priv numeric_schema_digest : @numeric_contract.ModelNumericSchemaDigest?
@@ -15,7 +17,7 @@ pub struct DeviceWeightLayout {
   priv arena_bytes : Int64
   priv materialized_bytes : Int64
   priv regions : ReadOnlyArray[DeviceWeightRegion]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Lifecycle owner of one completely loaded device-weight arena.

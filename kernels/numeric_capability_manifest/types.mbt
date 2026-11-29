@@ -1,5 +1,6 @@
 ///|
-pub struct Fp8KernelCapabilityManifestVersion(Int32) derive(Debug, Eq)
+#derive(Debug, Eq)
+pub struct Fp8KernelCapabilityManifestVersion(Int32)
 
 ///|
 pub fn Fp8KernelCapabilityManifestVersion::v1() -> Fp8KernelCapabilityManifestVersion {
@@ -14,13 +15,15 @@ pub fn Fp8KernelCapabilityManifestVersion::as_int(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8KernelExecutionScope {
   StatelessFullContextV1
   PagedFullGraphV1
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct Fp8KernelCapabilityManifestDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct Fp8KernelCapabilityManifestDigest(String)
 
 ///|
 pub fn Fp8KernelCapabilityManifestDigest::as_hex(
@@ -33,12 +36,13 @@ pub fn Fp8KernelCapabilityManifestDigest::as_hex(
 /// Deployment claim for one exact profile and FP8 operation launch.
 ///
 /// The claim owns no module bytes, symbol text, device, or execution resource.
+#derive(Debug, Eq)
 pub struct Fp8KernelManifestClaim {
   priv profile : @launch_contract.KernelProfileId
   priv operation : @plan.OperationId
   priv execution : @numeric_contract.OperationExecutionDigest
   priv entry_point : @catalog.AotKernelEntryPoint
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Fp8KernelManifestClaim::new(
@@ -52,15 +56,17 @@ pub fn Fp8KernelManifestClaim::new(
 
 ///|
 /// Exact model-schema identity for one FP8 weight and its scalar F32 scale.
+#derive(Debug, Eq)
 pub struct Fp8KernelWeightBinding {
   priv tensor : @plan.TensorRef
   priv storage : @numeric_contract.TensorStorageDigest
   priv scale : @plan.ScaleTensorRef
   priv scale_storage : @numeric_contract.TensorStorageDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable admitted view of one exact FP8 launch capability.
+#derive(Debug, Eq)
 pub struct Fp8KernelManifestEntry {
   priv profile : @launch_contract.KernelProfileId
   priv operation : @plan.OperationId
@@ -69,10 +75,11 @@ pub struct Fp8KernelManifestEntry {
   priv module_digest : @catalog.AotArtifactDigest
   priv artifact_module_index : Int32
   priv weights : ReadOnlyArray[Fp8KernelWeightBinding]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Canonical numeric kernel capability for one model, target, and launch set.
+#derive(Debug, Eq)
 pub struct Fp8KernelCapabilityManifest {
   priv version : Fp8KernelCapabilityManifestVersion
   priv scope : Fp8KernelExecutionScope
@@ -84,7 +91,7 @@ pub struct Fp8KernelCapabilityManifest {
   priv entries : ReadOnlyArray[Fp8KernelManifestEntry]
   priv canonical : Bytes
   priv digest : Fp8KernelCapabilityManifestDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Inert startup admission retaining exactly one previously admitted artifact
@@ -95,10 +102,11 @@ pub struct AdmittedFp8KernelArtifacts {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct Fp8KernelManifestLimits {
   priv max_entries : Int32
   priv max_canonical_bytes : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Fp8KernelManifestLimits::new(
@@ -115,6 +123,7 @@ pub fn Fp8KernelManifestLimits::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8KernelManifestRule {
   Limit
   ExecutionScope
@@ -132,12 +141,13 @@ pub(all) enum Fp8KernelManifestRule {
   ClaimEntryPoint
   ArtifactBundle
   CanonicalBytes
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror Fp8KernelManifestError {
   InvalidFp8KernelManifest(Fp8KernelManifestRule)
-} derive(Debug, Eq)
+}
 
 ///|
 priv struct ExpectedFp8Operation {

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum CudaAttentionComputePrimitive {
   CudaScalarFma
   CudaSubgroupShuffleDot
@@ -7,21 +8,24 @@ pub(all) enum CudaAttentionComputePrimitive {
   CudaGroupedQueryBlockwiseShuffleDot
   CudaMatrixMultiplyAccumulate
   CudaMatrixQkPvMultiplyAccumulate
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum CudaAttentionCopyPrimitive {
   CudaDirectGlobalLoad
   CudaCooperativeSharedLoad
   CudaAsynchronousSharedLoad
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct CudaAttentionTileLoweringDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct CudaAttentionTileLoweringDigest(String)
 
 ///|
 /// Concrete NVIDIA mapping. No value of this type may cross back into the
 /// model, scheduler, generic attention strategy, or LunaTile semantic layers.
+#derive(Debug, Eq)
 pub struct CudaAttentionTileLowering {
   priv program_digest : @luna_attention_tile_ir.AttentionTileProgramDigest
   priv optimization_digest : @luna_attention_tile_optimizer.AttentionTileOptimizationDigest
@@ -57,9 +61,10 @@ pub struct CudaAttentionTileLowering {
   priv matrix_storage_layout : @luna_attention_tile_schedule.AttentionTileStorageLayout?
   priv canonical : Bytes
   priv digest : CudaAttentionTileLoweringDigest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum CudaAttentionTileLoweringRule {
   UnsupportedTarget
   UnsupportedCompute
@@ -67,9 +72,10 @@ pub(all) enum CudaAttentionTileLoweringRule {
   InvalidOptimization
   InvalidLaunch
   SharedMemory
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror CudaAttentionTileLoweringError {
   InvalidCudaAttentionTileLowering(CudaAttentionTileLoweringRule)
-} derive(Debug, Eq)
+}

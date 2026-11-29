@@ -1,10 +1,12 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaDetachedSignatureAlgorithm {
   LunaExternalEd25519V1
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct LunaSignatureKeyIdentityDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaSignatureKeyIdentityDigest(String)
 
 ///|
 pub fn LunaSignatureKeyIdentityDigest::from_sha256(
@@ -24,7 +26,8 @@ pub fn LunaSignatureKeyIdentityDigest::as_hex(
 }
 
 ///|
-pub struct LunaDetachedSignatureDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaDetachedSignatureDigest(String)
 
 ///|
 pub fn LunaDetachedSignatureDigest::from_sha256(
@@ -44,7 +47,8 @@ pub fn LunaDetachedSignatureDigest::as_hex(
 }
 
 ///|
-pub struct LunaApprovedImmutableSourceIdentity(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaApprovedImmutableSourceIdentity(String)
 
 ///|
 pub fn LunaApprovedImmutableSourceIdentity::from_sha256(
@@ -64,11 +68,12 @@ pub fn LunaApprovedImmutableSourceIdentity::as_hex(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaDetachedSignatureEnvelope {
   priv algorithm : LunaDetachedSignatureAlgorithm
   priv key_identity : LunaSignatureKeyIdentityDigest
   priv signature_digest : LunaDetachedSignatureDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Records detached-signature metadata without granting verification authority.
@@ -84,24 +89,26 @@ pub fn LunaDetachedSignatureEnvelope::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaAuthenticatedExternalApproval {
   priv manifest_digest : LunaCapabilityManifestDigest
   priv algorithm : LunaDetachedSignatureAlgorithm
   priv key_identity : LunaSignatureKeyIdentityDigest
   priv signature_digest : LunaDetachedSignatureDigest
   priv approved_source : LunaApprovedImmutableSourceIdentity
-} derive(Debug, Eq)
+}
 
 ///|
 /// Opaque acknowledgement that the deployment trust boundary approved one
 /// exact immutable record. The record's owning package still decides what the
 /// approved bytes mean; this type only carries the external signature join.
+#derive(Debug, Eq)
 pub struct LunaAdmittedExternalRecord {
   priv record_digest : LunaCapabilityManifestDigest
   priv approved_source : LunaApprovedImmutableSourceIdentity
   priv key_identity : LunaSignatureKeyIdentityDigest
   priv signature_digest : LunaDetachedSignatureDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Consumes deployment-owned approval metadata and bounds the supplied record.

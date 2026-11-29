@@ -1,5 +1,6 @@
 ///|
-pub struct Fp8LaunchStorageIdentity(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct Fp8LaunchStorageIdentity(String)
 
 ///|
 fn is_lower_hex(value : StringView) -> Bool {
@@ -32,13 +33,14 @@ pub fn Fp8LaunchStorageIdentity::as_sha256(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct Fp8LaunchStorageRegion {
   priv storage : Fp8LaunchStorageIdentity
   priv storage_bytes : Int64
   priv offset : Int64
   priv byte_length : Int64
   priv alignment : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 fn valid_alignment(value : Int64) -> Bool {

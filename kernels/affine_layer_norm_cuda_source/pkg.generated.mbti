@@ -6,14 +6,15 @@ import {
 }
 
 // Values
-pub fn affine_layer_norm_bf16_source(width~ : Int, maximum_rows~ : Int, epsilon~ : Double, function_symbol~ : String) -> AffineLayerNormCudaSource raise AffineLayerNormSourceError
+pub fn affine_layer_norm_bf16_source(width~ : Int32, maximum_rows~ : Int32, epsilon~ : Double, function_symbol~ : String) -> AffineLayerNormCudaSource raise AffineLayerNormSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror AffineLayerNormSourceError {
   InvalidGeometry
   InvalidEpsilon
   InvalidSymbol
-} derive(Eq, @debug.Debug)
+}
 pub fn AffineLayerNormSourceError::equal(Self, Self) -> Bool
 pub fn AffineLayerNormSourceError::not_equal(Self, Self) -> Bool
 pub fn AffineLayerNormSourceError::to_repr(Self) -> @debug.Repr
@@ -22,7 +23,7 @@ pub fn AffineLayerNormSourceError::to_repr(Self) -> @debug.Repr
 pub struct AffineLayerNormCudaSource {
   // private fields
 }
-pub fn AffineLayerNormCudaSource::launch(Self) -> (Int, Int)
+pub fn AffineLayerNormCudaSource::launch(Self) -> (Int32, Int32)
 pub fn AffineLayerNormCudaSource::source_bytes(Self) -> Bytes
 
 // Type aliases

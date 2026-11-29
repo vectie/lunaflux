@@ -2,10 +2,11 @@
 /// Register ownership of a split-half pair. Both components have the same
 /// owner as the original strided component fold, so retaining them removes
 /// scratch round trips without changing either reduction order or rounding.
+#derive(Eq, Debug)
 pub struct SplitPairRetention {
   priv half : Int32
   priv owners : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend SplitPairRetention with Eq::{equal, not_equal}

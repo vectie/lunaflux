@@ -8,36 +8,38 @@ import {
 // Values
 pub fn copy_bf16_source(elements~ : Int64, function_symbol~ : String) -> Bytes raise DecoderFoundationCudaSourceError
 
-pub fn paired_rms_norm_bf16_source(first_width~ : Int, second_width~ : Int, maximum_rows~ : Int, epsilon~ : Double, function_symbol~ : String) -> DecoderFoundationCudaSource raise DecoderFoundationCudaSourceError
+pub fn paired_rms_norm_bf16_source(first_width~ : Int32, second_width~ : Int32, maximum_rows~ : Int32, epsilon~ : Double, function_symbol~ : String) -> DecoderFoundationCudaSource raise DecoderFoundationCudaSourceError
 
 pub fn residual_add_bf16_source(elements~ : Int64, function_symbol~ : String) -> Bytes raise DecoderFoundationCudaSourceError
 
-pub fn rms_norm_bf16_fixed_rows_source(rows~ : Int64, hidden_size~ : Int, epsilon~ : Double, function_symbol~ : String) -> DecoderFoundationCudaSource raise DecoderFoundationCudaSourceError
+pub fn rms_norm_bf16_fixed_rows_source(rows~ : Int64, hidden_size~ : Int32, epsilon~ : Double, function_symbol~ : String) -> DecoderFoundationCudaSource raise DecoderFoundationCudaSourceError
 
-pub fn rms_norm_bf16_source(hidden_size~ : Int, epsilon~ : Double, function_symbol~ : String) -> DecoderFoundationCudaSource raise DecoderFoundationCudaSourceError
+pub fn rms_norm_bf16_source(hidden_size~ : Int32, epsilon~ : Double, function_symbol~ : String) -> DecoderFoundationCudaSource raise DecoderFoundationCudaSourceError
 
 pub fn tanh_f32_source(elements~ : Int64, function_symbol~ : String) -> Bytes raise DecoderFoundationCudaSourceError
 
-pub fn token_embedding_bf16_source(vocabulary_size~ : Int, hidden_size~ : Int, function_symbol~ : String) -> DecoderFoundationCudaSource raise DecoderFoundationCudaSourceError
+pub fn token_embedding_bf16_source(vocabulary_size~ : Int32, hidden_size~ : Int32, function_symbol~ : String) -> DecoderFoundationCudaSource raise DecoderFoundationCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DecoderFoundationCudaSourceError {
   InvalidVocabularySize
   InvalidRowCount
   InvalidHiddenSize
   InvalidEpsilon
   InvalidFunctionSymbol
-} derive(Eq, @debug.Debug)
+}
 pub fn DecoderFoundationCudaSourceError::equal(Self, Self) -> Bool
 pub fn DecoderFoundationCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn DecoderFoundationCudaSourceError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum DecoderFoundationCudaOperation {
   TokenEmbeddingBf16
   RmsNormBf16
   PairedRmsNormBf16
-} derive(Eq, @debug.Debug)
+}
 pub fn DecoderFoundationCudaOperation::equal(Self, Self) -> Bool
 pub fn DecoderFoundationCudaOperation::not_equal(Self, Self) -> Bool
 pub fn DecoderFoundationCudaOperation::to_repr(Self) -> @debug.Repr
@@ -50,10 +52,11 @@ pub fn DecoderFoundationCudaSource::numerical_contract(Self) -> DecoderFoundatio
 pub fn DecoderFoundationCudaSource::operation(Self) -> DecoderFoundationCudaOperation
 pub fn DecoderFoundationCudaSource::source_bytes(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DecoderFoundationNumericalContract {
   BitExactBf16Copy
   OrderedFloat32ReductionBf16RoundV1
-} derive(Eq, @debug.Debug)
+}
 pub fn DecoderFoundationNumericalContract::equal(Self, Self) -> Bool
 pub fn DecoderFoundationNumericalContract::not_equal(Self, Self) -> Bool
 pub fn DecoderFoundationNumericalContract::to_repr(Self) -> @debug.Repr

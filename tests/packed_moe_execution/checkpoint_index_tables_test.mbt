@@ -130,12 +130,12 @@ async fn exercise_checkpoint_index_tables(
           row=1,
           first_column=0,
           second_column=2,
-          value=3L
+          value=3L,
         ) if invalid => ()
         @narrow.CheckedIntegerNarrowError::ValueOutOfRange(
           row=1,
           column=2,
-          value=8L
+          value=8L,
         ) if invalid => ()
         e => raise e
       } noraise {

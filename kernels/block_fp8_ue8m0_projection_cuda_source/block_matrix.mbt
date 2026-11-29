@@ -12,7 +12,7 @@ fn matrix_projection_source(
   guard scaled_dot_law
     is UnscaledBlockMatrixFloat32(
       block_columns=128,
-      publication=SeparateMultiplyAdd
+      publication=SeparateMultiplyAdd,
     ) else {
     raise UnsupportedArithmetic
   }

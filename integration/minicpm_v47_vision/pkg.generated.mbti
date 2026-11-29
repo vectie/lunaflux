@@ -35,9 +35,9 @@ pub fn Buffers::region(Self, Plane) -> BufferRegion raise @device.DeviceError
 pub struct Entry {
   // private fields
 }
-pub fn Entry::launch(Self) -> (Int, Int, Int)
-pub fn Entry::parameters(Self) -> Int
-pub fn Entry::shared_bytes(Self) -> Int
+pub fn Entry::launch(Self) -> (Int32, Int32, Int32)
+pub fn Entry::parameters(Self) -> Int32
+pub fn Entry::shared_bytes(Self) -> Int32
 pub fn Entry::symbol(Self) -> String
 
 pub struct Execution {
@@ -56,10 +56,10 @@ pub fn Execution::wait(Self) -> Unit raise
 
 pub struct FeatureView {
   allocation : @device.Allocation
-  rows : Int
+  rows : Int32
 }
 pub fn FeatureView::allocation(Self) -> @device.Allocation
-pub fn FeatureView::rows(Self) -> Int
+pub fn FeatureView::rows(Self) -> Int32
 
 pub struct Frame {
   // private fields
@@ -72,10 +72,10 @@ pub fn Frame::prepare(Self, @device.Context, aot~ : @device.Module, weights~ : W
 pub struct Input {
   // private fields
 }
-pub fn Input::feature_rows(Self) -> Int
+pub fn Input::feature_rows(Self) -> Int32
 pub fn Input::from_images(Program, @vectie/lunaflux/model/minicpm_v47_vision.Layout, ArrayView[@minicpm_v47_processor.Pixels]) -> Self raise
 pub fn Input::new(Program, @vectie/lunaflux/model/minicpm_v47_vision.Layout, @minicpm_v47_processor.Pixels) -> Self raise
-pub fn Input::patch_rows(Self) -> Int
+pub fn Input::patch_rows(Self) -> Int32
 
 pub struct Loaded {
   // private fields
@@ -85,6 +85,7 @@ pub fn Loaded::new(WeightPlan) -> Self
 pub fn Loaded::prepare(Self, @device.Context, @approved_fs.ApprovedRoot, maximum_device_bytes~ : Int64, scratch~ : FixedArray[Byte], limits~ : @streaming_safetensors.StreamingSafetensorsLimits) -> Unit raise
 pub fn Loaded::weights(Self) -> Weights raise @device.DeviceError
 
+#derive(Eq)
 pub(all) enum Plane {
   RawCounts
   EncodedCounts
@@ -108,7 +109,7 @@ pub(all) enum Plane {
   Branch
   Intermediate
   Features
-} derive(Eq)
+}
 pub fn Plane::equal(Self, Self) -> Bool
 pub fn Plane::not_equal(Self, Self) -> Bool
 
@@ -116,10 +117,10 @@ pub struct Program {
   // private fields
 }
 pub fn Program::entries(Self) -> ReadOnlyArray[Entry]
-pub fn Program::maximum_crop_patches(Self) -> Int
-pub fn Program::new(@minicpm_v47.Spec, maximum_patches~ : Int, maximum_crop_patches~ : Int) -> Self raise
+pub fn Program::maximum_crop_patches(Self) -> Int32
+pub fn Program::new(@minicpm_v47.Spec, maximum_patches~ : Int32, maximum_crop_patches~ : Int32) -> Self raise
 pub fn Program::regions(Self) -> ReadOnlyArray[Region]
-pub fn Program::row_capacities(Self) -> (Int, Int, Int)
+pub fn Program::row_capacities(Self) -> (Int32, Int32, Int32)
 pub fn Program::source_bytes(Self) -> Bytes
 pub fn Program::stages(Self) -> ReadOnlyArray[Stage]
 pub fn Program::storage_bytes(Self) -> Int64
@@ -136,7 +137,7 @@ pub struct Stage {
   // private fields
 }
 pub fn Stage::arguments(Self) -> ReadOnlyArray[Argument]
-pub fn Stage::entry(Self) -> Int
+pub fn Stage::entry(Self) -> Int32
 
 pub struct Storage {
   // private fields
@@ -158,7 +159,7 @@ pub struct WeightPlan {
 pub fn WeightPlan::byte_count(Self) -> Int64
 pub fn WeightPlan::entries(Self) -> ReadOnlyArray[WeightEntry]
 pub fn WeightPlan::new(@minicpm_v47.Spec, Program, @precision_materialize.PackedCheckpoint) -> Self raise
-pub fn WeightPlan::transfer(Self, @approved_fs.ApprovedRoot, scratch~ : FixedArray[Byte], limits~ : @streaming_safetensors.StreamingSafetensorsLimits, consume~ : (Int, Int64, FixedArray[Byte], Int) -> Bool) -> Unit raise
+pub fn WeightPlan::transfer(Self, @approved_fs.ApprovedRoot, scratch~ : FixedArray[Byte], limits~ : @streaming_safetensors.StreamingSafetensorsLimits, consume~ : (Int32, Int64, FixedArray[Byte], Int32) -> Bool) -> Unit raise
 
 pub struct Weights {
   // private fields

@@ -1,5 +1,6 @@
 ///|
 /// Fail-closed stages for the owner-retained two-request prefix qualification.
+#derive(Debug, Eq)
 pub enum RuntimeSpawnedPrefixValidationRule {
   SpawnedPrefixContract
   SpawnedPrefixOwner
@@ -10,7 +11,7 @@ pub enum RuntimeSpawnedPrefixValidationRule {
   SpawnedPrefixUsage
   SpawnedPrefixTelemetry
   SpawnedPrefixCleanup
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RuntimeSpawnedPrefixValidationRule::code(
@@ -30,9 +31,10 @@ pub fn RuntimeSpawnedPrefixValidationRule::code(
 }
 
 ///|
+#derive(Debug, Eq)
 pub suberror RuntimeSpawnedPrefixValidationError {
   RuntimeSpawnedPrefixValidationFailed(RuntimeSpawnedPrefixValidationRule)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact two-request qualification input. The first prompt must fill complete

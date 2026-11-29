@@ -8,7 +8,8 @@ import {
 // Values
 
 // Errors
-type BridgeRuntimeError derive(@debug.Debug)
+#derive(@debug.Debug)
+type BridgeRuntimeError
 
 // Types and methods
 type BridgeConfig

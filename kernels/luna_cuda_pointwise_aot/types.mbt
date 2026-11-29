@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum PointwiseAotFamily {
   EmbeddingLookup
   RmsNorm
@@ -6,21 +7,23 @@ pub(all) enum PointwiseAotFamily {
   PositionedRotary
   ResidualAdd
   KvCacheWrite
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum PointwiseNumericalContract {
   BitExactBf16Copy
   OrderedBf16Add
   Float32ReductionToleranceV1
   Float32TranscendentalToleranceV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct PointwiseAotLimits {
   priv max_source_bytes : Int32
   priv max_recipe_bytes : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PointwiseAotLimits::new(
@@ -34,6 +37,7 @@ pub fn PointwiseAotLimits::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct PointwiseCudaLowering {
   priv physical_program : PointwiseProgram
   priv family : PointwiseAotFamily
@@ -50,17 +54,18 @@ pub struct PointwiseCudaLowering {
   priv source_digest : PointwiseSourceDigest
   priv recipe : Bytes
   priv recipe_digest : PointwiseRecipeDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact post-artifact join between one deterministic lowering candidate and
 /// the admitted full-graph launch contract that names its module family.
+#derive(Debug, Eq)
 pub struct PointwiseManifestCudaLowering {
   priv candidate : PointwiseCudaLowering
   priv entry_point : @catalog.AotKernelEntryPoint
   priv binding_record : Bytes
   priv binding_digest : PointwiseManifestBindingDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PointwiseCudaLowering::family(

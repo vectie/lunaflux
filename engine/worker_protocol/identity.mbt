@@ -1,8 +1,9 @@
 ///|
 /// Monotonic nonzero identity of one submitted schedule plan.
+#derive(Debug, Eq, Hash)
 pub struct PlanSequence {
   value : UInt64
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub fn PlanSequence::first() -> PlanSequence {
@@ -46,9 +47,10 @@ pub fn PlanSequence::immediately_follows(
 
 ///|
 /// Monotonic nonzero identity of the immutable model plan loaded by a worker.
+#derive(Debug, Eq, Hash)
 pub struct ModelPlanGeneration {
   value : UInt64
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub fn ModelPlanGeneration::first() -> ModelPlanGeneration {

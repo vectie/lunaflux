@@ -1,9 +1,10 @@
 ///|
 /// Bounded policy-admission failures for the homogeneous dense-Llama finite
 /// E4M3 W8A8 representation.
+#derive(Debug, Eq)
 pub(all) suberror LlamaFp8W8A8PolicyError {
   TiedFp8EmbeddingsUnsupported
-} derive(Debug, Eq)
+}
 
 ///|
 /// Opaque all-or-nothing policy for dense-Llama finite-E4M3 W8A8 plans.
@@ -11,20 +12,22 @@ pub(all) suberror LlamaFp8W8A8PolicyError {
 /// Every eligible projection is FP8 with its own scalar F32 weight scale.
 /// Embeddings and normalization parameters remain BF16. Activations for every
 /// FP8 projection use the canonical dynamic per-tensor F32 scale policy.
+#derive(Debug, Eq)
 #valtype
 pub struct LlamaFp8W8A8Policy {
   priv version : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Opaque dense-Llama finite-E4M3 W8A8 v2 policy.
 ///
 /// V2 authenticates the gated MLP's distinct external-input and post-SiLU
 /// scales. A separate type prevents replay into a v1 builder.
+#derive(Debug, Eq)
 #valtype
 pub struct LlamaFp8W8A8V2Policy {
   priv version : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Admits the exact untied-embedding finite-E4M3 W8A8 v1 policy.
@@ -226,10 +229,10 @@ fn build_fp8_llama_numeric_schema(
   let tensors : Array[@numeric_contract.NumericTensorSchema] = []
   let bf16 = fp8_llama_plain_storage(@numeric_contract.StorageDType::bfloat16())
   let fp8 = fp8_llama_weight_storage()
-  let hidden = Int64::from_int(spec.hidden_size())
-  let intermediate = Int64::from_int(spec.intermediate_size())
-  let vocabulary = Int64::from_int(spec.vocabulary_size())
-  let kv_width = Int64::from_int(spec.kv_head_count() * spec.head_dimension())
+  let hidden = spec.hidden_size().to_int64()
+  let intermediate = spec.intermediate_size().to_int64()
+  let vocabulary = spec.vocabulary_size().to_int64()
+  let kv_width = (spec.kv_head_count() * spec.head_dimension()).to_int64()
   let mut next_scale = 0
   append_fp8_llama_bf16_parameter(tensors, [vocabulary, hidden], bf16)
   for _ in 0..<layer_count {

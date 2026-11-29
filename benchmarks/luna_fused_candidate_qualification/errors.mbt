@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum FusedCandidateBenchmarkStage {
   Protocol
   CandidateIdentity
@@ -10,12 +11,13 @@ pub(all) enum FusedCandidateBenchmarkStage {
   DurationSummary
   WinPolicy
   EvidenceSize
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror FusedCandidateBenchmarkError {
   InvalidFusedCandidateBenchmark(FusedCandidateBenchmarkStage)
   MismatchedFusedCandidateBenchmark(FusedCandidateBenchmarkStage)
   OverflowedFusedCandidateBenchmark(FusedCandidateBenchmarkStage)
   FusedCandidateBenchmarkLimitExceeded(FusedCandidateBenchmarkStage)
-} derive(Debug, Eq)
+}

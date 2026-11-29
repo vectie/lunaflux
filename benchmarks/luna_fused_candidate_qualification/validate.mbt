@@ -72,9 +72,8 @@ fn fused_benchmark_validate_observation(
     observation.repetitions != protocol.repetitions_per_arm {
     raise MismatchedFusedCandidateBenchmark(ObservationOrder)
   }
-  let expected_work = Int64::from_int(
-    observation.repetitions * fused_benchmark_shape_tokens(expected_shape),
-  )
+  let expected_work = (observation.repetitions *
+  fused_benchmark_shape_tokens(expected_shape)).to_int64()
   if observation.baseline.work_units != expected_work ||
     observation.candidate.work_units != expected_work {
     raise MismatchedFusedCandidateBenchmark(WorkCounter)

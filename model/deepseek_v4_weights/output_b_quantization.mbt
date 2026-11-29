@@ -2,9 +2,10 @@
 /// Official checkpoint contract retained by `inference/convert.py` for the
 /// second attention output projection. The converter shards axis 1 for tensor
 /// parallelism and does not dequantize this pair.
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4OutputBQuantizationContract {
   Fp8E4M3Ue8M0Block128RowMajorV1
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct DeepSeekV4OutputBQuantizedLayout {

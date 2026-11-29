@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8ProjectionAotRule {
   Limits
   ModelIdentity
@@ -17,12 +18,13 @@ pub(all) enum Fp8ProjectionAotRule {
   Source
   Recipe
   FinalBinding
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror Fp8ProjectionAotError {
   Invalid(Fp8ProjectionAotRule)
   Unsupported(Fp8ProjectionAotRule)
   Mismatch(Fp8ProjectionAotRule)
   LimitExceeded(rule~ : Fp8ProjectionAotRule, maximum~ : Int32)
-} derive(Debug, Eq)
+}

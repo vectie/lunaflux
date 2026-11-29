@@ -18,17 +18,19 @@ pub fn prepare_exchange_with_approved_executable(@worker_executable_file.WorkerE
 pub fn prepare_with_approved_executable(@worker_executable_file.WorkerExecutableAdmission, @worker_wire.WorkerStartupContract, @worker_wire.EncodedBootstrapSource, WorkerProcessLimits, @approved_fs.ApprovedRoot, @approved_fs.ApprovedRoot, parent_approval? : @worker_wire.WorkerParentApprovalSubjects?) -> RootBoundWorkerProcessPreparation raise RootBoundWorkerProcessError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror RootBoundWorkerProcessError {
   RootBoundInvalidLifecycle
   RootBoundOwnerMismatch
   RootBoundFailure(RootBoundWorkerProcessFailure)
   RootBoundCompoundFailure(RootBoundWorkerProcessFailure, RootBoundWorkerProcessFailure)
   RootBoundTripleFailure(RootBoundWorkerProcessFailure, RootBoundWorkerProcessFailure, RootBoundWorkerProcessFailure)
-} derive(Eq, @debug.Debug)
+}
 pub fn RootBoundWorkerProcessError::equal(Self, Self) -> Bool
 pub fn RootBoundWorkerProcessError::not_equal(Self, Self) -> Bool
 pub fn RootBoundWorkerProcessError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror WorkerProcessError {
   Invalid(WorkerProcessRule)
   Backpressured
@@ -36,7 +38,7 @@ pub(all) suberror WorkerProcessError {
   Transport(WorkerTransportFailure)
   Wire(@worker_wire.WorkerWireError)
   Protocol(@worker_protocol.WorkerProtocolError)
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkerProcessError::equal(Self, Self) -> Bool
 pub fn WorkerProcessError::not_equal(Self, Self) -> Bool
 pub fn WorkerProcessError::to_repr(Self) -> @debug.Repr
@@ -59,12 +61,12 @@ pub fn FailedWorkerProcessStartup::cleanup_failure(Self) -> WorkerProcessError
 pub fn FailedWorkerProcessStartup::is_closed(Self) -> Bool
 pub fn FailedWorkerProcessStartup::retry_close(Self) -> Unit raise WorkerProcessError
 
-pub struct ReceivedWorkerCompletion(WorkerProcessSupervisor, Int, UInt64)
+pub struct ReceivedWorkerCompletion(WorkerProcessSupervisor, Int32, UInt64)
 pub fn ReceivedWorkerCompletion::frame(Self, WorkerProcessSupervisor) -> @worker_wire.ValidatedCompletionFrame raise WorkerProcessError
 pub fn ReceivedWorkerCompletion::graph_telemetry(Self, WorkerProcessSupervisor) -> @worker_wire.WorkerGraphTelemetry raise WorkerProcessError
 pub fn ReceivedWorkerCompletion::sequence_value(Self) -> UInt64
 
-pub struct RootBoundReceivedWorkerCompletion(RootBoundWorkerProcessSupervisor, Int, UInt64)
+pub struct RootBoundReceivedWorkerCompletion(RootBoundWorkerProcessSupervisor, Int32, UInt64)
 pub fn RootBoundReceivedWorkerCompletion::frame(Self, RootBoundWorkerProcessSupervisor) -> @worker_wire.ValidatedCompletionFrame raise RootBoundWorkerProcessError
 pub fn RootBoundReceivedWorkerCompletion::graph_telemetry(Self, RootBoundWorkerProcessSupervisor) -> @worker_wire.WorkerGraphTelemetry raise RootBoundWorkerProcessError
 pub fn RootBoundReceivedWorkerCompletion::sequence_value(Self) -> UInt64
@@ -74,6 +76,7 @@ pub enum RootBoundWorkerExchangeProgress {
   ExchangeCompleted
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RootBoundWorkerProcessFailure {
   Process(WorkerProcessError)
   ModelRootBinding(@approved_fs.ApprovedFsError)
@@ -82,11 +85,12 @@ pub(all) enum RootBoundWorkerProcessFailure {
   RootsCloseFailed
   ExecutableBusy
   ExecutableCloseFailed
-} derive(Eq, @debug.Debug)
+}
 pub fn RootBoundWorkerProcessFailure::equal(Self, Self) -> Bool
 pub fn RootBoundWorkerProcessFailure::not_equal(Self, Self) -> Bool
 pub fn RootBoundWorkerProcessFailure::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RootBoundWorkerProcessLifecycle {
   RootBoundReady
   RootBoundRecoveryRequired
@@ -95,7 +99,7 @@ pub(all) enum RootBoundWorkerProcessLifecycle {
   RootBoundReplacementCleanup
   RootBoundClosingFailed
   RootBoundClosed
-} derive(Eq, @debug.Debug)
+}
 pub fn RootBoundWorkerProcessLifecycle::equal(Self, Self) -> Bool
 pub fn RootBoundWorkerProcessLifecycle::not_equal(Self, Self) -> Bool
 pub fn RootBoundWorkerProcessLifecycle::to_repr(Self) -> @debug.Repr
@@ -131,8 +135,8 @@ pub fn RootBoundWorkerProcessSupervisor::has_exchange_capacity(Self) -> Bool
 pub fn RootBoundWorkerProcessSupervisor::is_closed(Self) -> Bool
 pub fn RootBoundWorkerProcessSupervisor::lifecycle(Self) -> RootBoundWorkerProcessLifecycle
 pub fn RootBoundWorkerProcessSupervisor::maintenance_exit(Self) -> WorkerProcessExit raise RootBoundWorkerProcessError
-pub fn RootBoundWorkerProcessSupervisor::maintenance_remaining_millis(Self) -> Int raise RootBoundWorkerProcessError
-pub fn RootBoundWorkerProcessSupervisor::outstanding_count(Self) -> Int
+pub fn RootBoundWorkerProcessSupervisor::maintenance_remaining_millis(Self) -> Int32 raise RootBoundWorkerProcessError
+pub fn RootBoundWorkerProcessSupervisor::outstanding_count(Self) -> Int32
 pub fn RootBoundWorkerProcessSupervisor::progress_exchange(Self) -> RootBoundWorkerExchangeProgress raise RootBoundWorkerProcessError
 pub fn RootBoundWorkerProcessSupervisor::progress_maintenance(Self) -> WorkerProcessMaintenanceProgress raise RootBoundWorkerProcessError
 pub fn RootBoundWorkerProcessSupervisor::progress_request_retirement(Self, UInt64, UInt64) -> Bool raise RootBoundWorkerProcessError
@@ -151,24 +155,25 @@ pub fn RootBoundWorkerProcessSupervisor::streaming_now_millis(Self) -> UInt64 ra
 pub fn RootBoundWorkerProcessSupervisor::submission_for_sequence(Self, UInt64) -> RootBoundWorkerSubmission raise RootBoundWorkerProcessError
 pub fn RootBoundWorkerProcessSupervisor::submit(Self, @worker_protocol.SubmittedSchedulePlan) -> RootBoundWorkerSubmission raise RootBoundWorkerProcessError
 pub fn RootBoundWorkerProcessSupervisor::validate_abandonment(Self, RootBoundWorkerSubmission) -> Unit raise RootBoundWorkerProcessError
-pub fn RootBoundWorkerProcessSupervisor::validate_recovery_binding(Self, @spec.ModelIdentity, @worker_wire.WorkerBootstrapDigest, @worker_wire.WorkerBootstrapSourceDigest, Int, UInt64, @worker_protocol.WorkerProtocolLimits, @inference.InferenceLimits, UInt64) -> Unit raise RootBoundWorkerProcessError
+pub fn RootBoundWorkerProcessSupervisor::validate_recovery_binding(Self, @spec.ModelIdentity, @worker_wire.WorkerBootstrapDigest, @worker_wire.WorkerBootstrapSourceDigest, Int32, UInt64, @worker_protocol.WorkerProtocolLimits, @inference.InferenceLimits, UInt64) -> Unit raise RootBoundWorkerProcessError
 pub fn RootBoundWorkerProcessSupervisor::validate_retirement(Self, RootBoundReceivedWorkerCompletion) -> Unit raise RootBoundWorkerProcessError
 
-pub struct RootBoundWorkerSubmission(RootBoundWorkerProcessSupervisor, Int, UInt64)
+pub struct RootBoundWorkerSubmission(RootBoundWorkerProcessSupervisor, Int32, UInt64)
 pub fn RootBoundWorkerSubmission::sequence_value(Self) -> UInt64
 
 pub struct WorkerProcessExit {
   // private fields
 }
-pub fn WorkerProcessExit::code(Self) -> Int
-pub fn WorkerProcessExit::kind(Self) -> Int
+pub fn WorkerProcessExit::code(Self) -> Int32
+pub fn WorkerProcessExit::kind(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum WorkerProcessLifecycle {
   Ready
   Failed
   ClosingFailed
   Closed
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkerProcessLifecycle::equal(Self, Self) -> Bool
 pub fn WorkerProcessLifecycle::not_equal(Self, Self) -> Bool
 pub fn WorkerProcessLifecycle::to_repr(Self) -> @debug.Repr
@@ -176,11 +181,11 @@ pub fn WorkerProcessLifecycle::to_repr(Self) -> @debug.Repr
 pub struct WorkerProcessLimits {
   // private fields
 }
-pub fn WorkerProcessLimits::io_timeout_millis(Self) -> Int
-pub fn WorkerProcessLimits::max_frame_bytes(Self) -> Int
-pub fn WorkerProcessLimits::new(max_frame_bytes~ : Int, startup_io_timeout_millis~ : Int, io_timeout_millis~ : Int, shutdown_timeout_millis~ : Int) -> Self raise WorkerProcessError
-pub fn WorkerProcessLimits::shutdown_timeout_millis(Self) -> Int
-pub fn WorkerProcessLimits::startup_io_timeout_millis(Self) -> Int
+pub fn WorkerProcessLimits::io_timeout_millis(Self) -> Int32
+pub fn WorkerProcessLimits::max_frame_bytes(Self) -> Int32
+pub fn WorkerProcessLimits::new(max_frame_bytes~ : Int32, startup_io_timeout_millis~ : Int32, io_timeout_millis~ : Int32, shutdown_timeout_millis~ : Int32) -> Self raise WorkerProcessError
+pub fn WorkerProcessLimits::shutdown_timeout_millis(Self) -> Int32
+pub fn WorkerProcessLimits::startup_io_timeout_millis(Self) -> Int32
 
 pub struct WorkerProcessMaintenanceProgress {
   // private fields
@@ -196,6 +201,7 @@ pub(all) enum WorkerProcessPreparation {
   CleanupRequired(FailedWorkerProcessStartup)
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum WorkerProcessRule {
   Capacity
   SourceMismatch
@@ -204,7 +210,7 @@ pub(all) enum WorkerProcessRule {
   Completion
   Lifecycle
   Recovery
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkerProcessRule::equal(Self, Self) -> Bool
 pub fn WorkerProcessRule::not_equal(Self, Self) -> Bool
 pub fn WorkerProcessRule::to_repr(Self) -> @debug.Repr
@@ -218,7 +224,7 @@ pub fn WorkerProcessSupervisor::bootstrap_source(Self) -> @worker_wire.EncodedBo
 pub fn WorkerProcessSupervisor::close(Self) -> Unit raise WorkerProcessError
 pub fn WorkerProcessSupervisor::has_capacity(Self) -> Bool
 pub fn WorkerProcessSupervisor::lifecycle(Self) -> WorkerProcessLifecycle
-pub fn WorkerProcessSupervisor::outstanding_count(Self) -> Int
+pub fn WorkerProcessSupervisor::outstanding_count(Self) -> Int32
 pub fn WorkerProcessSupervisor::progress_shutdown_maintenance(Self) -> WorkerProcessMaintenanceProgress raise WorkerProcessError
 pub fn WorkerProcessSupervisor::receive(Self, WorkerSubmission, @worker_protocol.SubmittedSchedulePlan) -> ReceivedWorkerCompletion raise WorkerProcessError
 pub fn WorkerProcessSupervisor::received_for_sequence(Self, UInt64) -> ReceivedWorkerCompletion raise WorkerProcessError
@@ -226,16 +232,17 @@ pub fn WorkerProcessSupervisor::recovery_startup_contract(Self) -> @worker_wire.
 pub fn WorkerProcessSupervisor::retire_received(Self, ReceivedWorkerCompletion) -> Unit raise WorkerProcessError
 pub fn WorkerProcessSupervisor::shutdown_clean(Self) -> Unit raise WorkerProcessError
 pub fn WorkerProcessSupervisor::shutdown_maintenance_exit(Self) -> WorkerProcessExit raise WorkerProcessError
-pub fn WorkerProcessSupervisor::shutdown_maintenance_remaining_millis(Self) -> Int raise WorkerProcessError
+pub fn WorkerProcessSupervisor::shutdown_maintenance_remaining_millis(Self) -> Int32 raise WorkerProcessError
 pub fn WorkerProcessSupervisor::startup_contract(Self) -> @worker_wire.WorkerStartupContract
 pub fn WorkerProcessSupervisor::submission_for_sequence(Self, UInt64) -> WorkerSubmission raise WorkerProcessError
 pub fn WorkerProcessSupervisor::submit(Self, @worker_protocol.SubmittedSchedulePlan) -> WorkerSubmission raise WorkerProcessError
 pub fn WorkerProcessSupervisor::validate_abandonment(Self, WorkerSubmission) -> Unit raise WorkerProcessError
 pub fn WorkerProcessSupervisor::validate_retirement(Self, ReceivedWorkerCompletion) -> Unit raise WorkerProcessError
 
-pub struct WorkerSubmission(WorkerProcessSupervisor, Int, UInt64)
+pub struct WorkerSubmission(WorkerProcessSupervisor, Int32, UInt64)
 pub fn WorkerSubmission::sequence_value(Self) -> UInt64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum WorkerTransportFailure {
   InvalidConfiguration
   InvalidState
@@ -243,7 +250,7 @@ pub(all) enum WorkerTransportFailure {
   ChannelClosed
   OperationFailed
   SpawnFailed
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkerTransportFailure::equal(Self, Self) -> Bool
 pub fn WorkerTransportFailure::not_equal(Self, Self) -> Bool
 pub fn WorkerTransportFailure::to_repr(Self) -> @debug.Repr

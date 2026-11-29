@@ -1,5 +1,6 @@
 ///|
 /// Payload-safe rules for offline kernel-bundle admission.
+#derive(Debug, Eq)
 pub(all) enum LunaKernelBundleRule {
   Limits
   Digest
@@ -23,14 +24,15 @@ pub(all) enum LunaKernelBundleRule {
   DuplicateModule
   TotalModuleBytes
   Manifest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Errors retain only bounded rules and integer operation locations. Compiler
 /// paths, symbols, source, model payloads, and artifact bytes are excluded.
+#derive(Debug, Eq)
 pub(all) suberror LunaKernelBundleError {
   Invalid(LunaKernelBundleRule)
   Unsupported(LunaKernelBundleRule)
   Mismatch(rule~ : LunaKernelBundleRule, operation_index~ : Int32)
   LimitExceeded(rule~ : LunaKernelBundleRule, maximum~ : Int64)
-} derive(Debug, Eq)
+}

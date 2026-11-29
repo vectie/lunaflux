@@ -160,7 +160,7 @@ pub fn lower_final_rms_norm_cuda_aot_candidate(
       VideoFinalRmsNorm(
         operation_hidden,
         operation_numerator,
-        operation_denominator
+        operation_denominator,
       ),
       VideoFinalRmsNormAot,
     ) => {
@@ -197,7 +197,7 @@ pub fn lower_final_rms_norm_cuda_aot_candidate(
       AudioFinalRmsNorm(
         operation_hidden,
         operation_numerator,
-        operation_denominator
+        operation_denominator,
       ),
       AudioFinalRmsNormAot,
     ) => {

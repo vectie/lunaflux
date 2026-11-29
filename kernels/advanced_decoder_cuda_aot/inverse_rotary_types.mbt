@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderInverseRotaryAotFamily {
   AttentionOutputInverseScaledYarnBf16V1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderInverseRotaryNumericalContract {
   PrefixBitExactAdjacentPairInverseF32YarnBf16RoundV1
-} derive(Debug, Eq)
+}
 
 ///|
 /// Offline-only source candidate for full-head attention-output inverse RoPE.

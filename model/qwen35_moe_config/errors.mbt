@@ -1,14 +1,16 @@
 ///|
 /// Bounded area vocabulary for Qwen3.5-MoE config diagnostics.
+#derive(Debug, Eq)
 pub(all) enum Qwen35ConfigArea {
   Root
   Text
   Rope
   Quantization
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded field vocabulary for Qwen3.5-MoE config diagnostics.
+#derive(Debug, Eq)
 pub(all) enum Qwen35ConfigField {
   Architectures
   RootModelType
@@ -62,10 +64,11 @@ pub(all) enum Qwen35ConfigField {
   QuantizationMethod
   ModulesNotConverted
   WeightBlockSize
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe issue vocabulary. No variant contains source JSON or paths.
+#derive(Debug, Eq)
 pub(all) enum Qwen35ConfigValueIssue {
   ExpectedObject
   ExpectedString
@@ -77,10 +80,11 @@ pub(all) enum Qwen35ConfigValueIssue {
   InvalidArrayElement
   MissingRequiredEntry
   UnsupportedValue
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe failures for the exact Qwen3.5-MoE config route.
+#derive(Debug, Eq)
 pub(all) suberror Qwen35ConfigError {
   InvalidByteLimit
   InvalidDepthLimit
@@ -96,6 +100,6 @@ pub(all) suberror Qwen35ConfigError {
     area~ : Qwen35ConfigArea,
     field~ : Qwen35ConfigField,
     issue~ : Qwen35ConfigValueIssue,
-    index~ : Int32
+    index~ : Int32,
   )
-} derive(Debug, Eq)
+}

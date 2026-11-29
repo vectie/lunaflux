@@ -2,13 +2,14 @@
 /// Joint lifetime refinement of the query/score/probability/value program.
 /// Query operands are immutable across ascending KV epochs; score and PV
 /// operands are epoch-local. Retention changes storage, not the fold law.
+#derive(Eq, Debug)
 pub struct QueryOperandLifetime {
   priv program : OnlineFragmentProgram
   priv retained_dimensions : Int32
   priv operand_words : Int32
   priv accumulator_words : Int32
   priv joint_right_consumers : Bool
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend QueryOperandLifetime with Eq::{equal, not_equal}

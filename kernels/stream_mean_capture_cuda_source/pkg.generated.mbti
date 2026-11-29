@@ -14,10 +14,10 @@ pub fn stream_mean_capture_source(@precision_ir.StreamMeanCapturePrecision, symb
 pub struct StreamMeanCaptureCudaSource {
   // private fields
 }
-pub fn StreamMeanCaptureCudaSource::grid_x(Self) -> Int
+pub fn StreamMeanCaptureCudaSource::grid_x(Self) -> Int32
 pub fn StreamMeanCaptureCudaSource::plan(Self) -> @precision_ir.StreamMeanCapturePrecision
 pub fn StreamMeanCaptureCudaSource::source_bytes(Self) -> Bytes
-pub fn StreamMeanCaptureCudaSource::symbol(Self, Int) -> String raise @precision_ir.PrecisionPlanError
+pub fn StreamMeanCaptureCudaSource::symbol(Self, Int32) -> String raise @precision_ir.PrecisionPlanError
 
 // Type aliases
 

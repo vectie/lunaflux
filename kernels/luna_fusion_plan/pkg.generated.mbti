@@ -13,12 +13,13 @@ pub fn find_qkv_qknorm_positioned_rope_paged_kv_write_plans(@plan.ModelPlan) -> 
 
 pub fn match_qkv_qknorm_positioned_rope_paged_kv_write(@plan.ModelPlan, @plan.OperationId) -> QkvQkNormPositionedRopePagedKvWritePlan raise FusionPlanError
 
-pub fn select_attention_ingress_cut(ArrayView[@luna_fusion_strategy.FusionAlternative], qkv_operation~ : Int, maximum_workspace_bytes~ : Int64, maximum_local_bytes~ : Int64) -> AttentionIngressCutPlan raise FusionPlanError
+pub fn select_attention_ingress_cut(ArrayView[@luna_fusion_strategy.FusionAlternative], qkv_operation~ : Int32, maximum_workspace_bytes~ : Int64, maximum_local_bytes~ : Int64) -> AttentionIngressCutPlan raise FusionPlanError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror FusionPlanError {
   InvalidFusionPlan(FusionPlanRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn FusionPlanError::equal(Self, Self) -> Bool
 pub fn FusionPlanError::not_equal(Self, Self) -> Bool
 pub fn FusionPlanError::to_repr(Self) -> @debug.Repr
@@ -28,12 +29,13 @@ pub struct AttentionIngressCutPlan {
   // private fields
 }
 pub fn AttentionIngressCutPlan::materialized_values(Self) -> (Bool, Bool, Bool)
-pub fn AttentionIngressCutPlan::module_span(Self) -> (Int, Int)?
-pub fn AttentionIngressCutPlan::new(@luna_fusion_strategy.FusionSchedule, qkv_operation~ : Int) -> Self raise FusionPlanError
+pub fn AttentionIngressCutPlan::module_span(Self) -> (Int32, Int32)?
+pub fn AttentionIngressCutPlan::new(@luna_fusion_strategy.FusionSchedule, qkv_operation~ : Int32) -> Self raise FusionPlanError
 pub fn AttentionIngressCutPlan::partition(Self) -> @fusion_regions.Partition
 pub fn AttentionIngressCutPlan::permits_readonly_attention(Self) -> Bool
 pub fn AttentionIngressCutPlan::schedule(Self) -> @luna_fusion_strategy.FusionSchedule
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FusionPlanRule {
   OperationOrder
   Dataflow
@@ -41,14 +43,15 @@ pub(all) enum FusionPlanRule {
   PersistentState
   InvalidSelection
   NoFeasibleCut
-} derive(Eq, @debug.Debug)
+}
 pub fn FusionPlanRule::equal(Self, Self) -> Bool
 pub fn FusionPlanRule::not_equal(Self, Self) -> Bool
 pub fn FusionPlanRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FusionSemanticFamily {
   QkvQkNormPositionedRopePagedKvWrite
-} derive(Eq, @debug.Debug)
+}
 pub fn FusionSemanticFamily::equal(Self, Self) -> Bool
 pub fn FusionSemanticFamily::not_equal(Self, Self) -> Bool
 pub fn FusionSemanticFamily::to_repr(Self) -> @debug.Repr
@@ -56,15 +59,15 @@ pub fn FusionSemanticFamily::to_repr(Self) -> @debug.Repr
 pub struct QkvQkNormPositionedRopePagedKvWritePlan {
   // private fields
 }
-pub fn QkvQkNormPositionedRopePagedKvWritePlan::attention_shape(Self) -> (Int, Int, Int)
+pub fn QkvQkNormPositionedRopePagedKvWritePlan::attention_shape(Self) -> (Int32, Int32, Int32)
 pub fn QkvQkNormPositionedRopePagedKvWritePlan::cut(Self, @luna_fusion_strategy.FusionSchedule) -> AttentionIngressCutPlan raise FusionPlanError
 pub fn QkvQkNormPositionedRopePagedKvWritePlan::family(Self) -> FusionSemanticFamily
 pub fn QkvQkNormPositionedRopePagedKvWritePlan::kv_layer(Self) -> @plan.KvLayerId
 pub fn QkvQkNormPositionedRopePagedKvWritePlan::norm_epsilon(Self) -> Double
-pub fn QkvQkNormPositionedRopePagedKvWritePlan::operation_indices(Self) -> (Int, Int, Int, Int)
+pub fn QkvQkNormPositionedRopePagedKvWritePlan::operation_indices(Self) -> (Int32, Int32, Int32, Int32)
 pub fn QkvQkNormPositionedRopePagedKvWritePlan::positioned_qkv(Self) -> @plan.ActivationRef
 pub fn QkvQkNormPositionedRopePagedKvWritePlan::projected_qkv(Self) -> @plan.ActivationRef
-pub fn QkvQkNormPositionedRopePagedKvWritePlan::projection_shape(Self) -> (Int, Int)
+pub fn QkvQkNormPositionedRopePagedKvWritePlan::projection_shape(Self) -> (Int32, Int32)
 pub fn QkvQkNormPositionedRopePagedKvWritePlan::rope_theta(Self) -> Double
 pub fn QkvQkNormPositionedRopePagedKvWritePlan::select_cut(Self, ArrayView[@luna_fusion_strategy.FusionAlternative], maximum_workspace_bytes~ : Int64, maximum_local_bytes~ : Int64) -> AttentionIngressCutPlan raise FusionPlanError
 

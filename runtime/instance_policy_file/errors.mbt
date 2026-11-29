@@ -1,12 +1,14 @@
 ///|
 /// Bounded policy-file limit categories.
+#derive(Debug, Eq)
 pub(all) enum InstancePolicyLimit {
   PolicyBytes
   JsonDepth
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable schema sections; no field names or payload text escape.
+#derive(Debug, Eq)
 pub(all) enum InstancePolicyArea {
   Root
   Tokenizer
@@ -20,29 +22,32 @@ pub(all) enum InstancePolicyArea {
   Transport
   Preparation
   Telemetry
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe structural failure categories.
+#derive(Debug, Eq)
 pub(all) enum InstancePolicyIssue {
   ExpectedObject
   ExpectedString
   ExpectedInteger
   ExpectedBoolean
   UnsupportedValue
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe approved-file operation categories.
+#derive(Debug, Eq)
 pub(all) enum InstancePolicyFileOperation {
   BindRoot
   Open
   Snapshot
   Close
-} derive(Debug, Eq)
+}
 
 ///|
 /// Fail-closed policy snapshot and strict-schema failures.
+#derive(Debug, Eq)
 pub(all) suberror InstancePolicyFileError {
   InvalidExpectedDigest
   InvalidLimit(InstancePolicyLimit)
@@ -63,6 +68,6 @@ pub(all) suberror InstancePolicyFileError {
   InvalidField(
     area~ : InstancePolicyArea,
     issue~ : InstancePolicyIssue,
-    index~ : Int32
+    index~ : Int32,
   )
-} derive(Debug, Eq)
+}

@@ -7,13 +7,14 @@ import {
 }
 
 // Values
-pub fn admit_runtime(minimum_version_code~ : Int, maximum_version_code~ : Int) -> NcclRuntimeAdmission raise NcclError
+pub fn admit_runtime(minimum_version_code~ : Int32, maximum_version_code~ : Int32) -> NcclRuntimeAdmission raise NcclError
 
 pub fn communicator_id_from_bytes(BytesView) -> NcclCommunicatorId raise NcclError
 
 pub fn probe() -> NcclRuntimeInventory
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror NcclError {
   Unavailable(NcclOperation)
   VersionMismatch(NcclOperation)
@@ -24,35 +25,38 @@ pub(all) suberror NcclError {
   GenerationMismatch(NcclOperation)
   SequenceMismatch(NcclOperation)
   Failed(NcclOperation)
-} derive(Eq, @debug.Debug)
+}
 pub fn NcclError::equal(Self, Self) -> Bool
 pub fn NcclError::not_equal(Self, Self) -> Bool
 pub fn NcclError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq)
 pub(all) enum CollectiveElementType {
   Bf16
   F32
-} derive(Eq)
+}
 pub fn CollectiveElementType::equal(Self, Self) -> Bool
 pub fn CollectiveElementType::not_equal(Self, Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) enum NcclAvailability {
   Available
   UnsupportedPlatform
   LibraryMissing
   AbiIncomplete
   VersionUnavailable
-} derive(Eq, @debug.Debug)
+}
 pub fn NcclAvailability::equal(Self, Self) -> Bool
 pub fn NcclAvailability::not_equal(Self, Self) -> Bool
 pub fn NcclAvailability::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum NcclCollectiveOperation {
   AllReduce
   AllGather
   ReduceScatter
-} derive(Eq, @debug.Debug)
+}
 pub fn NcclCollectiveOperation::equal(Self, Self) -> Bool
 pub fn NcclCollectiveOperation::not_equal(Self, Self) -> Bool
 pub fn NcclCollectiveOperation::to_repr(Self) -> @debug.Repr
@@ -70,19 +74,20 @@ pub fn NcclCommunicator::poll_collective(Self) -> Bool raise NcclError
 pub fn NcclCommunicator::poll_deferred(Self) -> Bool raise NcclError
 pub fn NcclCommunicator::poll_ready(Self) -> Bool raise NcclError
 pub fn NcclCommunicator::poll_submitted(Self) -> Bool raise NcclError
-pub fn NcclCommunicator::prepare_deferred(Self, Int) -> Unit raise NcclError
-pub fn NcclCommunicator::rank(Self) -> Int
+pub fn NcclCommunicator::prepare_deferred(Self, Int32) -> Unit raise NcclError
+pub fn NcclCommunicator::rank(Self) -> Int32
 pub fn NcclCommunicator::release_graph(Self) -> Unit raise NcclError
-pub fn NcclCommunicator::seal_graph(Self, UInt64, Int) -> Unit raise NcclError
-pub fn NcclCommunicator::submit_bf16(Self, generation~ : UInt64, plan_sequence~ : UInt64, collective_sequence~ : UInt64, operation_id~ : Int, collective_kind~ : NcclCollectiveOperation, context~ : @device_collective_interop.ContextToken, send~ : @device_collective_interop.RegionToken, send_offset~ : Int64, send_elements~ : Int64, receive~ : @device_collective_interop.RegionToken, receive_offset~ : Int64, receive_elements~ : Int64, stream~ : @device_collective_interop.QueueToken) -> Unit raise NcclError
-pub fn NcclCommunicator::submit_typed(Self, element_type~ : CollectiveElementType, generation~ : UInt64, plan_sequence~ : UInt64, collective_sequence~ : UInt64, operation_id~ : Int, collective_kind~ : NcclCollectiveOperation, context~ : @device_collective_interop.ContextToken, send~ : @device_collective_interop.RegionToken, send_offset~ : Int64, send_elements~ : Int64, receive~ : @device_collective_interop.RegionToken, receive_offset~ : Int64, receive_elements~ : Int64, stream~ : @device_collective_interop.QueueToken) -> Unit raise NcclError
-pub fn NcclCommunicator::world_size(Self) -> Int
+pub fn NcclCommunicator::seal_graph(Self, UInt64, Int32) -> Unit raise NcclError
+pub fn NcclCommunicator::submit_bf16(Self, generation~ : UInt64, plan_sequence~ : UInt64, collective_sequence~ : UInt64, operation_id~ : Int32, collective_kind~ : NcclCollectiveOperation, context~ : @device_collective_interop.ContextToken, send~ : @device_collective_interop.RegionToken, send_offset~ : Int64, send_elements~ : Int64, receive~ : @device_collective_interop.RegionToken, receive_offset~ : Int64, receive_elements~ : Int64, stream~ : @device_collective_interop.QueueToken) -> Unit raise NcclError
+pub fn NcclCommunicator::submit_typed(Self, element_type~ : CollectiveElementType, generation~ : UInt64, plan_sequence~ : UInt64, collective_sequence~ : UInt64, operation_id~ : Int32, collective_kind~ : NcclCollectiveOperation, context~ : @device_collective_interop.ContextToken, send~ : @device_collective_interop.RegionToken, send_offset~ : Int64, send_elements~ : Int64, receive~ : @device_collective_interop.RegionToken, receive_offset~ : Int64, receive_elements~ : Int64, stream~ : @device_collective_interop.QueueToken) -> Unit raise NcclError
+pub fn NcclCommunicator::world_size(Self) -> Int32
 
 pub struct NcclCommunicatorId {
   // private fields
 }
 pub fn NcclCommunicatorId::to_bytes(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) enum NcclOperation {
   RuntimeAdmission
   CommunicatorIdCreate
@@ -92,7 +97,7 @@ pub(all) enum NcclOperation {
   CommunicatorInvalidate
   CommunicatorClose
   CommunicatorAbort
-} derive(Eq, @debug.Debug)
+}
 pub fn NcclOperation::equal(Self, Self) -> Bool
 pub fn NcclOperation::not_equal(Self, Self) -> Bool
 pub fn NcclOperation::to_repr(Self) -> @debug.Repr
@@ -100,19 +105,20 @@ pub fn NcclOperation::to_repr(Self) -> @debug.Repr
 pub struct NcclRuntimeAdmission {
   // private fields
 }
-pub fn NcclRuntimeAdmission::create_communicator(Self, NcclCommunicatorId, world_size~ : Int, rank~ : Int, generation~ : UInt64, previous_plan_sequence~ : UInt64) -> NcclCommunicator raise NcclError
+pub fn NcclRuntimeAdmission::create_communicator(Self, NcclCommunicatorId, world_size~ : Int32, rank~ : Int32, generation~ : UInt64, previous_plan_sequence~ : UInt64) -> NcclCommunicator raise NcclError
 pub fn NcclRuntimeAdmission::create_communicator_id(Self) -> NcclCommunicatorId raise NcclError
-pub fn NcclRuntimeAdmission::create_communicator_on_context(Self, NcclCommunicatorId, world_size~ : Int, rank~ : Int, generation~ : UInt64, previous_plan_sequence~ : UInt64, context~ : @device_collective_interop.ContextToken) -> NcclCommunicator raise NcclError
-pub fn NcclRuntimeAdmission::version_code(Self) -> Int
+pub fn NcclRuntimeAdmission::create_communicator_on_context(Self, NcclCommunicatorId, world_size~ : Int32, rank~ : Int32, generation~ : UInt64, previous_plan_sequence~ : UInt64, context~ : @device_collective_interop.ContextToken) -> NcclCommunicator raise NcclError
+pub fn NcclRuntimeAdmission::version_code(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct NcclRuntimeInventory {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn NcclRuntimeInventory::availability(Self) -> NcclAvailability
 pub fn NcclRuntimeInventory::equal(Self, Self) -> Bool
 pub fn NcclRuntimeInventory::not_equal(Self, Self) -> Bool
 pub fn NcclRuntimeInventory::to_repr(Self) -> @debug.Repr
-pub fn NcclRuntimeInventory::version_code(Self) -> Int
+pub fn NcclRuntimeInventory::version_code(Self) -> Int32
 
 // Type aliases
 

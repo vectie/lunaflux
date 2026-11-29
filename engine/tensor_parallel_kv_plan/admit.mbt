@@ -97,8 +97,8 @@ fn admit_facts(
     -1,
   )
   if local_layout.page_logical_bytes() !=
-    full_layout.page_logical_bytes() / Int64::from_int(world_size) ||
-    full_layout.page_logical_bytes() % Int64::from_int(world_size) != 0L {
+    full_layout.page_logical_bytes() / world_size.to_int64() ||
+    full_layout.page_logical_bytes() % world_size.to_int64() != 0L {
     raise rejected(SizeOverflow, -1)
   }
   if world_size > 1 && local_layout.arena_bytes() >= full_layout.arena_bytes() {

@@ -17,20 +17,20 @@ pub struct IndexedSparseAttentionCudaSource {
   // private fields
 }
 pub fn IndexedSparseAttentionCudaSource::attention_scratch_bytes(Self) -> Int64
-pub fn IndexedSparseAttentionCudaSource::execution_order(Self) -> ReadOnlyArray[Int]
-pub fn IndexedSparseAttentionCudaSource::launch(Self, Int) -> (Int, Int)
+pub fn IndexedSparseAttentionCudaSource::execution_order(Self) -> ReadOnlyArray[Int32]
+pub fn IndexedSparseAttentionCudaSource::launch(Self, Int32) -> (Int32, Int32)
 pub fn IndexedSparseAttentionCudaSource::plan(Self) -> @precision_ir.IndexedSparseAttentionPrecision
 pub fn IndexedSparseAttentionCudaSource::scratch_bytes(Self) -> Int64
 pub fn IndexedSparseAttentionCudaSource::source_bytes(Self) -> Bytes
-pub fn IndexedSparseAttentionCudaSource::symbol(Self, Int) -> String
+pub fn IndexedSparseAttentionCudaSource::symbol(Self, Int32) -> String
 
 pub struct IndexedSparseHistoryCudaSource {
   // private fields
 }
-pub fn IndexedSparseHistoryCudaSource::launch(Self, Int) -> (Int, Int)
+pub fn IndexedSparseHistoryCudaSource::launch(Self, Int32) -> (Int32, Int32)
 pub fn IndexedSparseHistoryCudaSource::plan(Self) -> @precision_ir.IndexedSparseHistoryPrecision
 pub fn IndexedSparseHistoryCudaSource::source_bytes(Self) -> Bytes
-pub fn IndexedSparseHistoryCudaSource::symbol(Self, Int) -> String
+pub fn IndexedSparseHistoryCudaSource::symbol(Self, Int32) -> String
 
 // Type aliases
 

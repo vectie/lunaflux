@@ -1,7 +1,8 @@
 ///|
+#derive(Debug, Eq)
 pub struct KernelProfileId {
   priv value : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact full-prefill shape understood by an AOT launch contract.
@@ -9,12 +10,13 @@ pub struct KernelProfileId {
 /// `token_rows` is checked rather than inferred by a kernel. This prevents an
 /// entry point admitted for the plan envelope from being reused silently for
 /// a smaller live profile.
+#derive(Debug, Eq)
 pub struct KernelProfile {
   priv id : KernelProfileId
   priv batch_rows : Int32
   priv sequence_tokens : Int32
   priv token_rows : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn KernelProfileId::from_stable_int(

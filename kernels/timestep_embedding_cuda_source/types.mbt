@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum TimestepEmbeddingNumericalContract {
   Float32CosSinExpfPeriod10000V1
   OrderedFloat32DenseSiluDenseV1
-} derive(Debug, Eq)
+}
 
 ///|
 pub(all) suberror TimestepEmbeddingCudaSourceError {

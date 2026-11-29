@@ -265,7 +265,7 @@ async fn main {
     args.length() == 3 || args.length() == 4,
     "usage: physical_cuda PTX_PATH CYCLES [RESIDUAL_CUBIN_PATH]",
   )
-  let cycles = @string.parse_int(args[2], base=10) catch {
+  let cycles = @string.parse_int(args[2], radix=10) catch {
     _ => raise PhysicalCudaFailure("CYCLES must be an integer")
   }
   require(cycles > 0 && cycles <= 10000, "CYCLES must be in 1..10000")

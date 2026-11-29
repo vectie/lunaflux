@@ -2,6 +2,7 @@
 /// Immutable final refinement shared by every projection emitter. The device
 /// supplies layout and transfer capabilities; semantic geometry and numerical
 /// laws are taken from the scheduled program, not reconstructed from strings.
+#derive(Debug, Eq)
 pub struct PhysicalProjectionTileCompilation {
   scheduled : ScheduledProjectionTileCompilation
   scalar : ProjectionScalarFoldPlan
@@ -18,7 +19,7 @@ pub struct PhysicalProjectionTileCompilation {
   weight_selection : ProjectionRowSelection
   matrix_weights : ProjectionWeightTransferPlan?
   materialization : ProjectionMaterializationEffects
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend PhysicalProjectionTileCompilation with @debug.Debug::{to_repr}

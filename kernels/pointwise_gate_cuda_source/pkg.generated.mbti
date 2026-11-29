@@ -14,8 +14,8 @@ pub fn pointwise_gate_source(@precision_ir.PointwiseGatePrecision, symbol~ : Str
 pub struct PointwiseGateCudaSource {
   // private fields
 }
-pub fn PointwiseGateCudaSource::launch(Self) -> (Int, Int, Int)
-pub fn PointwiseGateCudaSource::parameter_count(Self) -> Int
+pub fn PointwiseGateCudaSource::launch(Self) -> (Int32, Int32, Int32)
+pub fn PointwiseGateCudaSource::parameter_count(Self) -> Int32
 pub fn PointwiseGateCudaSource::plan(Self) -> @precision_ir.PointwiseGatePrecision
 pub fn PointwiseGateCudaSource::source_bytes(Self) -> Bytes
 pub fn PointwiseGateCudaSource::symbol(Self) -> String

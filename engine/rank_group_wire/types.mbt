@@ -8,24 +8,28 @@ const RANK_GROUP_WIRE_MAX_PAYLOAD_BYTES : Int32 = 67108220
 const RANK_GROUP_WIRE_HEADER_BYTES : Int32 = 644
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RankGroupWireDirection {
   ParentToChild
   ChildToParent
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RankGroupWireSlot {
   A
   B
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RankGroupWirePlanFailure {
   CollectiveFailure
   RankExecutionFailure
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RankGroupWireKind {
   StreamingRequest
   StreamingReply
@@ -42,9 +46,10 @@ pub(all) enum RankGroupWireKind {
   Drained
   Close
   Closed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RankGroupWireLifecycle {
   NewGroup
   Configuring
@@ -58,9 +63,10 @@ pub(all) enum RankGroupWireLifecycle {
   Closing
   ClosedGroup
   Faulted
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RankGroupWireRule {
   Limit
   Magic
@@ -84,14 +90,15 @@ pub(all) enum RankGroupWireRule {
   TransportLost
   FrameEpoch
   Destination
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror RankGroupWireError {
   Invalid(RankGroupWireRule)
   ProtocolFault(RankGroupWireRule)
   TranscriptFaulted(RankGroupWireRule)
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct RankGroupWireLimits {

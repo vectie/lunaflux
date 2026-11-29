@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror BatchFrameError {
   InvalidCapacity
   Busy
@@ -11,7 +12,7 @@ pub(all) suberror BatchFrameError {
   GenerationMismatch
   ModelGenerationMismatch
   InvalidPages
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend BatchFrameError with @debug.Debug::{to_repr}
@@ -30,6 +31,7 @@ priv enum State {
 ///|
 /// Batched ABI, deliberately distinct from the one-history serial decoder ABI.
 /// Sequence ordinals are frame-local; slots persist until explicit retirement.
+#derive(Debug, Eq)
 pub(all) enum BatchInputPort {
   Counts
   TokenIds
@@ -46,7 +48,7 @@ pub(all) enum BatchInputPort {
   PageOffsets
   PageIds
   PageGenerations
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend BatchInputPort with @debug.Debug::{to_repr}

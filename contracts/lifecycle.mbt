@@ -6,6 +6,7 @@ pub fn protocol_version() -> String {
 
 ///|
 /// Coarse lifecycle of one engine instance.
+#derive(Debug, Eq)
 pub(all) enum EngineState {
   Loading
   Warming
@@ -13,12 +14,13 @@ pub(all) enum EngineState {
   Draining
   Stopped
   Failed
-} derive(Debug, Eq)
+}
 
 ///|
 /// Lifecycle of one accepted generation request.
 ///
 /// The scheduler owns every transition after admission.
+#derive(Debug, Eq)
 pub(all) enum RequestState {
   Admitted
   Tokenizing
@@ -29,7 +31,7 @@ pub(all) enum RequestState {
   Cancelled
   Finished
   Failed
-} derive(Debug, Eq)
+}
 
 ///|
 /// Returns whether a request transition is valid in the v1 state machine.

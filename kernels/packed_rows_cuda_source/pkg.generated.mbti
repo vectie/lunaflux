@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub fn render(@packed_rows_plan.Plan, block_size~ : Int) -> Bytes raise SourceError
+pub fn render(@packed_rows_plan.Plan, block_size~ : Int32) -> Bytes raise SourceError
 
 // Errors
 pub(all) suberror SourceError {

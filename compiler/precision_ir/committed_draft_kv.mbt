@@ -1,11 +1,12 @@
 ///|
 /// Startup-selected phases. Priming retains main KV without evaluating draft
 /// attention. Prediction publishes one committed row before noncausal draft reads.
+#derive(Eq, Debug)
 pub(all) enum CommittedDraftPhase {
   Prime
   Predict
   PredictCommitted
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend CommittedDraftPhase with Eq::{equal, not_equal}

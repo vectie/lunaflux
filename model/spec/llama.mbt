@@ -3,6 +3,7 @@
 ///
 /// Construction is only available through `LlamaModelSpec::new`, so every
 /// instance is safe for immutable model-plan construction.
+#derive(Debug, Eq)
 pub struct LlamaModelSpec {
   priv vocabulary_size : Int32
   priv hidden_size : Int32
@@ -16,14 +17,15 @@ pub struct LlamaModelSpec {
   priv rms_norm_epsilon : Double
   priv weight_dtype : ModelDType
   priv kv_dtype : ModelDType
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable validated model metadata and verified artifact content identity.
+#derive(Debug, Eq)
 pub struct LlamaModelMetadata {
   priv spec : LlamaModelSpec
   priv content_digest : ContentDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Dense Llama emits exactly `3 + 9 * layer_count` plan operations and numeric

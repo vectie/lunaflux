@@ -1,44 +1,50 @@
 ///|
 /// The two official GLM-5.3 architecture profiles have different execution
 /// semantics and must never be selected by a shared family-name branch.
+#derive(Debug, Eq)
 pub(all) enum Glm53ProfileId {
   FullText
   FlashMultimodal
-} derive(Debug, Eq)
+}
 
 ///|
 /// Per-layer attention semantics declared by an exact GLM-5.3 profile.
+#derive(Debug, Eq)
 pub(all) enum Glm53AttentionKind {
   DeepSeekSparseAttention
   KimiDeltaAttention
-} derive(Debug, Eq)
+}
 
 ///|
 /// Per-layer feed-forward semantics declared by an exact GLM-5.3 profile.
+#derive(Debug, Eq)
 pub(all) enum Glm53FeedForwardKind {
   DenseSwiGlu
   RoutedMixtureOfExperts
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe profile validation failures.
+#derive(Debug, Eq)
 pub(all) suberror Glm53SpecError {
   InvalidLayerIndex
-} derive(Debug, Eq)
+}
 
 ///|
 /// Independently authenticated metadata for the full text-only profile.
+#derive(Debug, Eq)
 pub struct Glm53FullMetadata {
   priv spec : Glm53FullSpec
   priv content_digest : @spec.ContentDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Independently authenticated metadata for the Flash multimodal profile.
+#derive(Debug, Eq)
 pub struct Glm53FlashMetadata {
   priv spec : Glm53FlashSpec
   priv content_digest : @spec.ContentDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Glm53FullMetadata::from_verified_content(

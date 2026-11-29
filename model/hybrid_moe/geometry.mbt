@@ -1,8 +1,9 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum LayerKind {
   GatedDeltaLinearAttention
   FullAttention
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend LayerKind with Eq::{equal, not_equal}
@@ -11,12 +12,13 @@ pub extend LayerKind with Eq::{equal, not_equal}
 pub extend LayerKind with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct FullAttention {
   query_heads : Int32
   kv_heads : Int32
   head_width : Int32
   output_gate : Bool
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend FullAttention with Eq::{equal, not_equal}
@@ -25,13 +27,14 @@ pub extend FullAttention with Eq::{equal, not_equal}
 pub extend FullAttention with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct RecurrentAttention {
   key_heads : Int32
   key_width : Int32
   value_heads : Int32
   value_width : Int32
   convolution_width : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend RecurrentAttention with Eq::{equal, not_equal}
@@ -40,12 +43,13 @@ pub extend RecurrentAttention with Eq::{equal, not_equal}
 pub extend RecurrentAttention with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Experts {
   routed : Int32
   selected : Int32
   intermediate_width : Int32
   shared_width : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend Experts with Eq::{equal, not_equal}
@@ -54,9 +58,10 @@ pub extend Experts with Eq::{equal, not_equal}
 pub extend Experts with @debug.Debug::{to_repr}
 
 ///|
+#derive(Debug)
 pub suberror GeometryError {
   InvalidGeometry(String)
-} derive(Debug)
+}
 
 ///|
 pub extend GeometryError with @debug.Debug::{to_repr}

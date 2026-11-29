@@ -2,10 +2,11 @@
 /// Two exact physical decompositions of stable top-k. Neither changes score
 /// arithmetic or tie order. Independent ranks consume immutable scores;
 /// cooperative maxima publish one winner before the next selection round.
+#derive(Eq)
 pub enum StableSelectionSchedule {
   IndependentRanks
   CooperativeMaxima
-} derive(Eq)
+}
 
 ///|
 pub extend StableSelectionSchedule with Eq::{equal, not_equal}

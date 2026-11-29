@@ -37,7 +37,7 @@ fn RequirementCanonicalWriter::int(
   value : Int32,
 ) -> Unit raise JointDiffusionKernelRequirementsError {
   self.reserve(8)
-  if !self.hasher.update_u64_le(Int64::from_int(value).reinterpret_as_uint64()) {
+  if !self.hasher.update_u64_le(value.to_int64().reinterpret_as_uint64()) {
     abort("finalized joint diffusion requirement hash")
   }
 }
@@ -160,7 +160,7 @@ fn encode_operation(
       output,
       kernel,
       storage,
-      layout
+      layout,
     ) => {
       writer.byte(23)
       writer.int(batch)
@@ -187,7 +187,7 @@ fn encode_operation(
       stride,
       storage,
       axes,
-      layout
+      layout,
     ) => {
       writer.byte(24)
       writer.int(batch)
@@ -229,7 +229,7 @@ fn encode_operation(
       padding,
       storage,
       axes,
-      layout
+      layout,
     ) => {
       writer.byte(25)
       writer.int(batch)
@@ -261,7 +261,7 @@ fn encode_operation(
       ratio,
       kernel,
       storage,
-      layout
+      layout,
     ) => {
       writer.byte(27)
       writer.int(batch)
@@ -286,7 +286,7 @@ fn encode_operation(
       blocks,
       pairs,
       storage,
-      layout
+      layout,
     ) => {
       writer.byte(28)
       writer.int(batch)
@@ -315,7 +315,7 @@ fn encode_operation(
       padding,
       storage,
       axes,
-      layout
+      layout,
     ) => {
       writer.byte(29)
       writer.int(stage)
@@ -349,7 +349,7 @@ fn encode_operation(
       ratio,
       kernel,
       storage,
-      layout
+      layout,
     ) =>
       encode_audio_amp_activation(
         writer, stage, batch, channels, ratio, kernel, storage, layout,
@@ -362,7 +362,7 @@ fn encode_operation(
       pairs,
       schedule,
       storage,
-      layout
+      layout,
     ) =>
       encode_audio_amp_stage(
         writer, stage, batch, channels, blocks, pairs, schedule, storage, layout,

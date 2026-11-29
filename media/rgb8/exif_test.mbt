@@ -16,13 +16,13 @@ fn tiff(orientation : Int32, little : Bool) -> Bytes {
 ///|
 fn png_exif(image : Bytes, metadata : Bytes) -> Bytes {
   let output = @buffer.Buffer()
-  output.write_bytes(image[:33])
+  output.write_bytesview(image[:33])
   let length = metadata.length().reinterpret_as_uint()
   for shift in [24, 16, 8, 0] {
     output.write_byte((length >> shift).to_byte())
   }
   let all = b"eXIf" + metadata
-  output.write_bytes(all)
+  output.write_bytesview(all)
   let mut crc = 0xffffffffU
   for byte in all {
     crc = crc ^ byte.to_uint()
@@ -34,7 +34,7 @@ fn png_exif(image : Bytes, metadata : Bytes) -> Bytes {
   for shift in [24, 16, 8, 0] {
     output.write_byte((crc >> shift).to_byte())
   }
-  output.write_bytes(image[33:])
+  output.write_bytesview(image[33:])
   output.to_bytes()
 }
 

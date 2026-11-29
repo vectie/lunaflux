@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum FusedCandidateBenchmarkPairOrder {
   BaselineThenCandidate
   CandidateThenBaseline
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct FusedCandidateBenchmarkArmObservation {

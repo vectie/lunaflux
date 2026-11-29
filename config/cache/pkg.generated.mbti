@@ -6,47 +6,50 @@ import {
 }
 
 // Values
-pub fn new(tokens_per_page~ : Int, total_page_count~ : Int, block_table_pages_per_request~ : Int, prefix_enabled~ : Bool, max_prefix_entries~ : Int, max_prefix_nodes~ : Int, max_prefix_tokens_per_entry~ : Int, max_prefix_pages~ : Int, max_active_references_per_page~ : Int, max_cached_references_per_page~ : Int, layout_version~ : Int, max_prefix_scope_bytes? : Int) -> CacheConfig raise CacheConfigError
+pub fn new(tokens_per_page~ : Int32, total_page_count~ : Int32, block_table_pages_per_request~ : Int32, prefix_enabled~ : Bool, max_prefix_entries~ : Int32, max_prefix_nodes~ : Int32, max_prefix_tokens_per_entry~ : Int32, max_prefix_pages~ : Int32, max_active_references_per_page~ : Int32, max_cached_references_per_page~ : Int32, layout_version~ : Int32, max_prefix_scope_bytes? : Int32) -> CacheConfig raise CacheConfigError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror CacheConfigError {
   Invalid(field~ : CacheField, issue~ : CacheIssue)
-} derive(Eq, @debug.Debug)
+}
 pub fn CacheConfigError::equal(Self, Self) -> Bool
 pub fn CacheConfigError::not_equal(Self, Self) -> Bool
 pub fn CacheConfigError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct CacheConfig {
-  tokens_per_page : Int
-  total_page_count : Int
-  block_table_pages_per_request : Int
+  tokens_per_page : Int32
+  total_page_count : Int32
+  block_table_pages_per_request : Int32
   prefix_enabled : Bool
-  max_prefix_entries : Int
-  max_prefix_nodes : Int
-  max_prefix_tokens_per_entry : Int
-  max_prefix_pages : Int
-  max_prefix_scope_bytes : Int
-  max_active_references_per_page : Int
-  max_cached_references_per_page : Int
-  layout_version : Int
-} derive(Eq, @debug.Debug)
-pub fn CacheConfig::block_table_pages_per_request(Self) -> Int
+  max_prefix_entries : Int32
+  max_prefix_nodes : Int32
+  max_prefix_tokens_per_entry : Int32
+  max_prefix_pages : Int32
+  max_prefix_scope_bytes : Int32
+  max_active_references_per_page : Int32
+  max_cached_references_per_page : Int32
+  layout_version : Int32
+}
+pub fn CacheConfig::block_table_pages_per_request(Self) -> Int32
 pub fn CacheConfig::equal(Self, Self) -> Bool
-pub fn CacheConfig::layout_version(Self) -> Int
-pub fn CacheConfig::max_active_references_per_page(Self) -> Int
-pub fn CacheConfig::max_cached_references_per_page(Self) -> Int
-pub fn CacheConfig::max_prefix_entries(Self) -> Int
-pub fn CacheConfig::max_prefix_nodes(Self) -> Int
-pub fn CacheConfig::max_prefix_pages(Self) -> Int
-pub fn CacheConfig::max_prefix_scope_bytes(Self) -> Int
-pub fn CacheConfig::max_prefix_tokens_per_entry(Self) -> Int
+pub fn CacheConfig::layout_version(Self) -> Int32
+pub fn CacheConfig::max_active_references_per_page(Self) -> Int32
+pub fn CacheConfig::max_cached_references_per_page(Self) -> Int32
+pub fn CacheConfig::max_prefix_entries(Self) -> Int32
+pub fn CacheConfig::max_prefix_nodes(Self) -> Int32
+pub fn CacheConfig::max_prefix_pages(Self) -> Int32
+pub fn CacheConfig::max_prefix_scope_bytes(Self) -> Int32
+pub fn CacheConfig::max_prefix_tokens_per_entry(Self) -> Int32
 pub fn CacheConfig::not_equal(Self, Self) -> Bool
 pub fn CacheConfig::prefix_enabled(Self) -> Bool
 pub fn CacheConfig::to_repr(Self) -> @debug.Repr
-pub fn CacheConfig::tokens_per_page(Self) -> Int
-pub fn CacheConfig::total_page_count(Self) -> Int
+pub fn CacheConfig::tokens_per_page(Self) -> Int32
+pub fn CacheConfig::total_page_count(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CacheField {
   TokensPerPage
   TotalPageCount
@@ -59,11 +62,12 @@ pub(all) enum CacheField {
   MaxActiveReferencesPerPage
   MaxCachedReferencesPerPage
   LayoutVersion
-} derive(Eq, @debug.Debug)
+}
 pub fn CacheField::equal(Self, Self) -> Bool
 pub fn CacheField::not_equal(Self, Self) -> Bool
 pub fn CacheField::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CacheIssue {
   BelowMinimum
   AboveMaximum
@@ -71,7 +75,7 @@ pub(all) enum CacheIssue {
   RequiredWhenPrefixEnabled
   MustBeZeroWhenPrefixDisabled
   ExceedsPrefixNodeCapacity
-} derive(Eq, @debug.Debug)
+}
 pub fn CacheIssue::equal(Self, Self) -> Bool
 pub fn CacheIssue::not_equal(Self, Self) -> Bool
 pub fn CacheIssue::to_repr(Self) -> @debug.Repr

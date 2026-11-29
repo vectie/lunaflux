@@ -15,7 +15,7 @@ import {
 pub struct StreamMeanCaptureFrame {
   // private fields
 }
-pub fn StreamMeanCaptureFrame::capture(Self, @device.Allocation, segment~ : Int) -> @device.OrderedKernelLaunch raise
+pub fn StreamMeanCaptureFrame::capture(Self, @device.Allocation, segment~ : Int32) -> @device.OrderedKernelLaunch raise
 pub fn StreamMeanCaptureFrame::close(Self) -> Unit raise
 pub fn StreamMeanCaptureFrame::new(@stream_mean_capture_cuda_source.StreamMeanCaptureCudaSource) -> Self
 pub fn StreamMeanCaptureFrame::output(Self) -> @device.Allocation raise

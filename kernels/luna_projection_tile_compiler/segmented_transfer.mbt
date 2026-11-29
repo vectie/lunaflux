@@ -2,13 +2,14 @@
 /// One intersection of an immutable operand and a worker-round of a vector
 /// map. A worker owns the same vector before and after segmentation. Operand
 /// selection and the round offset are static, not predicates in the fold.
+#derive(Debug, Eq)
 pub struct ProjectionTransferSegment {
   operand : Int32
   round : Int32
   worker_begin : Int32
   worker_end : Int32
   operand_vector_origin : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Pure interval intersection of concatenated operands with round-robin

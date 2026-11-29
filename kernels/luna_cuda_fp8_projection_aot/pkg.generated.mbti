@@ -25,12 +25,13 @@ pub fn lower_fp8_projection_cuda_aot_candidate(@plan.ModelPlan, operation~ : @pl
 pub fn lower_fp8_projection_cuda_aot_candidate_v2(@plan.ModelPlan, operation~ : @plan.OperationId, @launch_contract.PagedKernelProfile, @catalog.DeviceTarget, @luna_specialization.LunaCompilerPolicy, ArrayView[@launch_contract.AotOperand], Fp8ProjectionAotLimits) -> Fp8ProjectionCudaLoweringV2 raise Fp8ProjectionAotError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror Fp8ProjectionAotError {
   Invalid(Fp8ProjectionAotRule)
   Unsupported(Fp8ProjectionAotRule)
   Mismatch(Fp8ProjectionAotRule)
-  LimitExceeded(rule~ : Fp8ProjectionAotRule, maximum~ : Int)
-} derive(Eq, @debug.Debug)
+  LimitExceeded(rule~ : Fp8ProjectionAotRule, maximum~ : Int32)
+}
 pub fn Fp8ProjectionAotError::equal(Self, Self) -> Bool
 pub fn Fp8ProjectionAotError::not_equal(Self, Self) -> Bool
 pub fn Fp8ProjectionAotError::to_repr(Self) -> @debug.Repr
@@ -39,8 +40,9 @@ pub fn Fp8ProjectionAotError::to_repr(Self) -> @debug.Repr
 pub struct Fp8ProjectionAotLimits {
   // private fields
 }
-pub fn Fp8ProjectionAotLimits::new(max_source_bytes~ : Int, max_recipe_bytes~ : Int) -> Self raise Fp8ProjectionAotError
+pub fn Fp8ProjectionAotLimits::new(max_source_bytes~ : Int32, max_recipe_bytes~ : Int32) -> Self raise Fp8ProjectionAotError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Fp8ProjectionAotRule {
   Limits
   ModelIdentity
@@ -59,14 +61,15 @@ pub(all) enum Fp8ProjectionAotRule {
   Source
   Recipe
   FinalBinding
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8ProjectionAotRule::equal(Self, Self) -> Bool
 pub fn Fp8ProjectionAotRule::not_equal(Self, Self) -> Bool
 pub fn Fp8ProjectionAotRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Fp8ProjectionCudaLowering {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8ProjectionCudaLowering::compiler_policy(Self) -> @luna_specialization.LunaCompilerPolicy
 pub fn Fp8ProjectionCudaLowering::entry_point_id(Self) -> @catalog.AotKernelEntryPointId
 pub fn Fp8ProjectionCudaLowering::equal(Self, Self) -> Bool
@@ -87,9 +90,10 @@ pub fn Fp8ProjectionCudaLowering::source_digest(Self) -> Fp8ProjectionCudaSource
 pub fn Fp8ProjectionCudaLowering::target(Self) -> @catalog.DeviceTarget
 pub fn Fp8ProjectionCudaLowering::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Fp8ProjectionCudaLoweringV2 {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8ProjectionCudaLoweringV2::activation_scale_policy(Self) -> @numeric_contract.ActivationScalePolicy
 pub fn Fp8ProjectionCudaLoweringV2::compiler_policy(Self) -> @luna_specialization.LunaCompilerPolicy
 pub fn Fp8ProjectionCudaLoweringV2::entry_point_id(Self) -> @catalog.AotKernelEntryPointId
@@ -112,43 +116,48 @@ pub fn Fp8ProjectionCudaLoweringV2::target(Self) -> @catalog.DeviceTarget
 pub fn Fp8ProjectionCudaLoweringV2::to_repr(Self) -> @debug.Repr
 pub fn Fp8ProjectionCudaLoweringV2::workspace_bytes(Self) -> Int64
 
-pub struct Fp8ProjectionCudaRecipeDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct Fp8ProjectionCudaRecipeDigest(String)
 pub fn Fp8ProjectionCudaRecipeDigest::as_hex(Self) -> String
 pub fn Fp8ProjectionCudaRecipeDigest::equal(Self, Self) -> Bool
-pub fn Fp8ProjectionCudaRecipeDigest::hash(Self) -> Int
+pub fn Fp8ProjectionCudaRecipeDigest::hash(Self) -> Int32
 pub fn Fp8ProjectionCudaRecipeDigest::hash_combine(Self, Hasher) -> Unit
 pub fn Fp8ProjectionCudaRecipeDigest::not_equal(Self, Self) -> Bool
 pub fn Fp8ProjectionCudaRecipeDigest::to_repr(Self) -> @debug.Repr
 
-pub struct Fp8ProjectionCudaSourceDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct Fp8ProjectionCudaSourceDigest(String)
 pub fn Fp8ProjectionCudaSourceDigest::as_hex(Self) -> String
 pub fn Fp8ProjectionCudaSourceDigest::equal(Self, Self) -> Bool
-pub fn Fp8ProjectionCudaSourceDigest::hash(Self) -> Int
+pub fn Fp8ProjectionCudaSourceDigest::hash(Self) -> Int32
 pub fn Fp8ProjectionCudaSourceDigest::hash_combine(Self, Hasher) -> Unit
 pub fn Fp8ProjectionCudaSourceDigest::not_equal(Self, Self) -> Bool
 pub fn Fp8ProjectionCudaSourceDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Fp8ProjectionFamily {
   QkvProjection
   DenseProjection
   GatedMlp
   LanguageModelHead
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8ProjectionFamily::equal(Self, Self) -> Bool
 pub fn Fp8ProjectionFamily::not_equal(Self, Self) -> Bool
 pub fn Fp8ProjectionFamily::to_repr(Self) -> @debug.Repr
 
-pub struct Fp8ProjectionManifestBindingDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct Fp8ProjectionManifestBindingDigest(String)
 pub fn Fp8ProjectionManifestBindingDigest::as_hex(Self) -> String
 pub fn Fp8ProjectionManifestBindingDigest::equal(Self, Self) -> Bool
-pub fn Fp8ProjectionManifestBindingDigest::hash(Self) -> Int
+pub fn Fp8ProjectionManifestBindingDigest::hash(Self) -> Int32
 pub fn Fp8ProjectionManifestBindingDigest::hash_combine(Self, Hasher) -> Unit
 pub fn Fp8ProjectionManifestBindingDigest::not_equal(Self, Self) -> Bool
 pub fn Fp8ProjectionManifestBindingDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Fp8ProjectionManifestCudaLowering {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8ProjectionManifestCudaLowering::binding_digest(Self) -> Fp8ProjectionManifestBindingDigest
 pub fn Fp8ProjectionManifestCudaLowering::candidate(Self) -> Fp8ProjectionCudaLowering
 pub fn Fp8ProjectionManifestCudaLowering::entry_point(Self) -> @catalog.AotKernelEntryPoint
@@ -156,9 +165,10 @@ pub fn Fp8ProjectionManifestCudaLowering::equal(Self, Self) -> Bool
 pub fn Fp8ProjectionManifestCudaLowering::not_equal(Self, Self) -> Bool
 pub fn Fp8ProjectionManifestCudaLowering::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Fp8ProjectionManifestCudaLoweringV2 {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8ProjectionManifestCudaLoweringV2::binding_digest(Self) -> Fp8ProjectionManifestBindingDigest
 pub fn Fp8ProjectionManifestCudaLoweringV2::candidate(Self) -> Fp8ProjectionCudaLoweringV2
 pub fn Fp8ProjectionManifestCudaLoweringV2::entry_point(Self) -> @catalog.AotKernelEntryPoint
@@ -166,18 +176,20 @@ pub fn Fp8ProjectionManifestCudaLoweringV2::equal(Self, Self) -> Bool
 pub fn Fp8ProjectionManifestCudaLoweringV2::not_equal(Self, Self) -> Bool
 pub fn Fp8ProjectionManifestCudaLoweringV2::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Fp8ProjectionNumericalContract {
   DynamicPerTensorFiniteE4M3F32AccumulateBf16V1
   DynamicPerTensorFiniteE4M3F32SiluGatedBf16V1
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8ProjectionNumericalContract::equal(Self, Self) -> Bool
 pub fn Fp8ProjectionNumericalContract::not_equal(Self, Self) -> Bool
 pub fn Fp8ProjectionNumericalContract::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Fp8ProjectionV2NumericalContract {
   ExternalDynamicPerTensorFiniteE4M3F32AccumulateBf16V2
   GatedExternalAndPostSiluBoundExpfFiniteE4M3F32AccumulateBf16V2
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8ProjectionV2NumericalContract::equal(Self, Self) -> Bool
 pub fn Fp8ProjectionV2NumericalContract::not_equal(Self, Self) -> Bool
 pub fn Fp8ProjectionV2NumericalContract::to_repr(Self) -> @debug.Repr

@@ -1,10 +1,11 @@
 ///|
 /// Runtime row kind for one measured paged-attention step. This is profiler
 /// evidence vocabulary only; it grants no scheduler or execution authority.
+#derive(Debug, Eq)
 pub(all) enum LunaPagedProfileRowPhase {
   PagedPrefill
   PagedDecode
-} derive(Debug, Eq)
+}
 
 ///|
 fn LunaPagedProfileRowPhase::stable_int(
@@ -21,6 +22,7 @@ fn LunaPagedProfileRowPhase::stable_int(
 /// position, `context_length` is the visible context after the row, and the
 /// block-table slice addresses `block_count` packed page identities starting
 /// at `page_table_start`.
+#derive(Debug, Eq)
 pub struct LunaPagedProfileRow {
   priv phase : LunaPagedProfileRowPhase
   priv query_length : Int32
@@ -28,7 +30,7 @@ pub struct LunaPagedProfileRow {
   priv cache_position : Int32
   priv page_table_start : Int32
   priv block_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaPagedProfileRow::new(
@@ -99,7 +101,8 @@ pub fn LunaPagedProfileRow::block_count(self : LunaPagedProfileRow) -> Int32 {
 /// Caller-asserted digest of the raw page-table bytes observed by the offline
 /// profiler. It is trace identity only: it authenticates neither device-page
 /// ownership nor execution operands.
-pub struct LunaPagedPageTableTraceDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaPagedPageTableTraceDigest(String)
 
 ///|
 pub fn LunaPagedPageTableTraceDigest::from_sha256(
@@ -122,6 +125,7 @@ pub fn LunaPagedPageTableTraceDigest::as_hex(
 /// Exact live step shape. The page-table trace claim binds the raw profiler
 /// bytes while the rows bind their non-overlapping slices and geometry. The
 /// claim never proves physical page identity, ownership, or execution.
+#derive(Debug, Eq)
 pub struct LunaPagedProfileShape {
   priv tokens_per_page : Int32
   priv prefill_row_count : Int32
@@ -131,7 +135,7 @@ pub struct LunaPagedProfileShape {
   priv page_table_trace_digest : LunaPagedPageTableTraceDigest
   priv rows : ReadOnlyArray[LunaPagedProfileRow]
   priv digest : LunaKernelProfileDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaPagedProfileShape::new(
@@ -278,6 +282,7 @@ pub fn LunaPagedProfileShape::digest(
 /// There is deliberately no public constructor. Admission derives every field
 /// from the opaque launch authority; profiler input cannot assemble target,
 /// scope, capacity, or KV-layout claims.
+#derive(Debug, Eq)
 pub struct LunaPagedProfileContract {
   priv scope : @launch_contract.PagedContractScope
   priv catalog_version : @catalog.CatalogVersion
@@ -285,7 +290,7 @@ pub struct LunaPagedProfileContract {
   priv device_kv_layout : @device_layout.DeviceKvLayout
   priv launches : ReadOnlyArray[@launch_contract.PagedKvAotLaunchContract]
   priv launch_identity : LunaKernelProfileDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaPagedProfileContract::scope(

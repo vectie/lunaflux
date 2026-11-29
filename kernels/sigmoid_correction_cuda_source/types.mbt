@@ -1,20 +1,23 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum SigmoidCorrectionCudaOperation {
   SigmoidAndCorrectionF32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum SigmoidCorrectionNumericalContract {
   Float32SigmoidThenCorrectionAddV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror SigmoidCorrectionCudaSourceError {
   InvalidExpertCount
   InvalidMaximumRows
   InvalidFunctionSymbol
   DimensionOverflow
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral correctness source for a sigmoid-and-correction boundary.

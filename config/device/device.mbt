@@ -1,33 +1,37 @@
 ///|
 /// Fields accepted by the device configuration constructor.
+#derive(Debug, Eq)
 pub(all) enum DeviceField {
   VisibleDevices
   DeviceId
   MemoryCeilingBytes
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded validation categories for device settings.
+#derive(Debug, Eq)
 pub(all) enum DeviceIssue {
   Empty
   TooMany
   BelowMinimum
   AboveMaximum
   Duplicate
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe device configuration validation failure.
+#derive(Debug, Eq)
 pub(all) suberror DeviceConfigError {
   Invalid(field~ : DeviceField, issue~ : DeviceIssue, index~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable assignment and memory ceiling for local accelerators.
+#derive(Debug, Eq)
 pub struct DeviceConfig {
   visible_devices : ReadOnlyArray[Int32]
   memory_ceiling_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Constructs validated explicit device settings.

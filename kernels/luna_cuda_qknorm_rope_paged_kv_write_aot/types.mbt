@@ -2,9 +2,10 @@
 /// Exact production ABI consumed after a separately admitted QKV projection.
 /// The name records the first model-plan consumer without putting model-family
 /// branching into the lowering implementation.
+#derive(Debug, Eq)
 pub(all) enum QkNormRopePagedKvWriteKernelAbi {
   QwenQkNormPositionedRopePagedKvWriteProductionV2
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn QkNormRopePagedKvWriteKernelAbi::canonical_name(

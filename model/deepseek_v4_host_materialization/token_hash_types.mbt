@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DeepSeekV4TokenHashMaterializationError {
   TokenHashInvalidLimit
   TokenHashSourceReleased
@@ -11,9 +12,9 @@ pub(all) suberror DeepSeekV4TokenHashMaterializationError {
   TokenHashTableIndexOutOfBounds(Int32)
   TokenHashNarrowingFailure(
     layer~ : Int32,
-    @checked_integer_narrow.CheckedIntegerNarrowError
+    @checked_integer_narrow.CheckedIntegerNarrowError,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct DeepSeekV4TokenHashMaterializationLimits {

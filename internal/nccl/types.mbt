@@ -1,19 +1,21 @@
 ///|
 /// Bounded dynamic NCCL loader state. Vendor result codes, library paths, and
 /// vendor strings never enter this representation.
+#derive(Debug, Eq)
 pub(all) enum NcclAvailability {
   Available
   UnsupportedPlatform
   LibraryMissing
   AbiIncomplete
   VersionUnavailable
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct NcclRuntimeInventory {
   priv availability : NcclAvailability
   priv version_code : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn NcclRuntimeInventory::availability(
@@ -45,13 +47,15 @@ pub struct NcclCommunicatorId {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum NcclCollectiveOperation {
   AllReduce
   AllGather
   ReduceScatter
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum NcclOperation {
   RuntimeAdmission
   CommunicatorIdCreate
@@ -61,11 +65,12 @@ pub(all) enum NcclOperation {
   CommunicatorInvalidate
   CommunicatorClose
   CommunicatorAbort
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe private-native failure. No vendor code, text, path, or handle
 /// can cross this boundary.
+#derive(Debug, Eq)
 pub(all) suberror NcclError {
   Unavailable(NcclOperation)
   VersionMismatch(NcclOperation)
@@ -76,7 +81,7 @@ pub(all) suberror NcclError {
   GenerationMismatch(NcclOperation)
   SequenceMismatch(NcclOperation)
   Failed(NcclOperation)
-} derive(Debug, Eq)
+}
 
 ///|
 /// One explicitly owned native communicator for one admitted rank.

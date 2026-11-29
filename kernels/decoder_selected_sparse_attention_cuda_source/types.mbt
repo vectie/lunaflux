@@ -1,14 +1,17 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderSelectedSparseAttentionCudaOperation {
   SharedKeyValueSelectedAttentionBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderSelectedSparseAttentionNumericalContract {
   SerialOrderedF32SinkDenominatorBf16OutputV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DecoderSelectedSparseAttentionCudaSourceError {
   InvalidQueryHeadCount
   InvalidHeadDimension
@@ -18,7 +21,7 @@ pub(all) suberror DecoderSelectedSparseAttentionCudaSourceError {
   InvalidMaximumBatches
   InvalidFunctionSymbol
   SizeOverflow
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral source-only selected sparse attention. It consumes already

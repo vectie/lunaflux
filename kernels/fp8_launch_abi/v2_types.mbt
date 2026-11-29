@@ -4,10 +4,11 @@ pub fn Fp8LaunchAbiVersion::v2() -> Fp8LaunchAbiVersion {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8StagedDynamicScaleKind {
   SimpleExternalFiniteE4M3F32V2
   GatedExternalAndPostSiluFiniteE4M3F32V2
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact admitted raw-launch authority retained by ABI v2.
@@ -15,18 +16,20 @@ pub(all) enum Fp8StagedDynamicScaleKind {
 /// V2 deliberately accepts only catalog-v4 paged contracts because they are
 /// the first launch-contract schema that authenticates numeric execution and
 /// interleaved weight/scale operands.
+#derive(Debug, Eq)
 pub(all) enum Fp8V2LaunchContractSourceVersion {
   PagedNumericV4
-} derive(Debug, Eq)
+}
 
 ///|
 /// One package-derived 4-byte cell inside the single caller-owned Workspace.
 /// Callers cannot construct or reorder stage bindings.
+#derive(Debug, Eq)
 pub struct Fp8ActivationScaleStageRegion {
   priv stage : @numeric_contract.ActivationScaleStage
   priv ordinal : Int32
   priv region : Fp8LaunchStorageRegion
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Fp8ActivationScaleStageRegion::stage(
@@ -52,6 +55,7 @@ pub fn Fp8ActivationScaleStageRegion::region(
 ///|
 /// Version-2 whole-Workspace FP8 ABI. One authenticated caller region owns
 /// every ordered activation-scale stage; typed subregions are derived here.
+#derive(Debug, Eq)
 pub struct Fp8StagedDynamicLaunchAbi {
   priv version : Fp8LaunchAbiVersion
   priv scope : Fp8LaunchScope
@@ -78,7 +82,7 @@ pub struct Fp8StagedDynamicLaunchAbi {
   priv workspace : Fp8LaunchStorageRegion
   priv stages : ReadOnlyArray[Fp8ActivationScaleStageRegion]
   priv digest : Fp8LaunchAbiDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Fp8StagedDynamicLaunchAbi::version(

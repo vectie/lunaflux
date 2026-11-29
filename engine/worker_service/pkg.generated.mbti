@@ -34,19 +34,21 @@ pub fn prepare_owned_tensor_parallel_approved(@core.SchedulerBlueprint, @tensor_
 pub fn prepare_owned_tensor_parallel_online_approved(@core.SchedulerBlueprint, @tensor_parallel_group_transport.TensorParallelGroupPlanningInputs, @worker_executable_file.WorkerExecutableAdmission, @approved_fs.ApprovedRoot, @approved_fs.ApprovedRoot, @core.TokenizedRequest, @monotonic_clock.MonotonicClock, WorkerRestartBackoffPolicy) -> OwnedWorkerServicePreparation raise OwnedWorkerServicePreparationError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror OwnedWorkerServicePreparationError {
   OwnedPreparationFailure(OwnedWorkerServiceFailure)
   OwnedPreparationCompoundFailure(OwnedWorkerServiceFailure, OwnedWorkerServiceFailure)
-} derive(Eq, @debug.Debug)
+}
 pub fn OwnedWorkerServicePreparationError::equal(Self, Self) -> Bool
 pub fn OwnedWorkerServicePreparationError::not_equal(Self, Self) -> Bool
 pub fn OwnedWorkerServicePreparationError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror WorkerServiceError {
   Invalid(WorkerServiceRule)
   PhysicalTransport(WorkerPhysicalTransportFailure)
   Scheduler(@core.SchedulerError)
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkerServiceError::equal(Self, Self) -> Bool
 pub fn WorkerServiceError::not_equal(Self, Self) -> Bool
 pub fn WorkerServiceError::to_repr(Self) -> @debug.Repr
@@ -66,11 +68,12 @@ pub struct LunaOnlineWorkerAdmission {
 pub fn LunaOnlineWorkerAdmission::kind(Self) -> LunaOnlineWorkerAdmissionKind
 pub fn LunaOnlineWorkerAdmission::request(Self) -> LunaOnlineWorkerRequest raise WorkerServiceError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineWorkerAdmissionKind {
   LunaOnlineWorkerAdmitted
   LunaOnlineWorkerSaturated
   LunaOnlineWorkerDraining
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineWorkerAdmissionKind::equal(Self, Self) -> Bool
 pub fn LunaOnlineWorkerAdmissionKind::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineWorkerAdmissionKind::to_repr(Self) -> @debug.Repr
@@ -89,6 +92,7 @@ pub fn LunaOnlineWorkerRequest::reserve_cancel(Self) -> OnlineCancelReservationS
 pub fn LunaOnlineWorkerRequest::retire_terminal(Self) -> Unit raise WorkerServiceError
 pub fn LunaOnlineWorkerRequest::take_reserved_token(Self) -> OnlineWorkerPublication raise WorkerServiceError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaWorkerServiceMaintenanceProgress {
   LunaWorkerServiceMaintenancePending
   LunaWorkerServiceMaintenanceAdvanced
@@ -98,59 +102,65 @@ pub(all) enum LunaWorkerServiceMaintenanceProgress {
   LunaWorkerServiceFailCloseReady
   LunaWorkerServiceRestartReady
   LunaWorkerServiceClosed
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaWorkerServiceMaintenanceProgress::equal(Self, Self) -> Bool
 pub fn LunaWorkerServiceMaintenanceProgress::not_equal(Self, Self) -> Bool
 pub fn LunaWorkerServiceMaintenanceProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OnlineCancelReservationCommit {
   OnlineCancelCommitted
   OnlineCancelReservationAbsent
-} derive(Eq, @debug.Debug)
+}
 pub fn OnlineCancelReservationCommit::equal(Self, Self) -> Bool
 pub fn OnlineCancelReservationCommit::not_equal(Self, Self) -> Bool
 pub fn OnlineCancelReservationCommit::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OnlineCancelReservationStart {
   OnlineCancelReserved
   OnlineCancelNaturalTerminal
-} derive(Eq, @debug.Debug)
+}
 pub fn OnlineCancelReservationStart::equal(Self, Self) -> Bool
 pub fn OnlineCancelReservationStart::not_equal(Self, Self) -> Bool
 pub fn OnlineCancelReservationStart::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OnlineExpiry {
   OnlineDeadlinePending
   OnlineDeadlineNaturalTerminal
   OnlineDeadlineCommitted
-} derive(Eq, @debug.Debug)
+}
 pub fn OnlineExpiry::equal(Self, Self) -> Bool
 pub fn OnlineExpiry::not_equal(Self, Self) -> Bool
 pub fn OnlineExpiry::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OnlinePreparedAdmissionCommit {
   OnlineAdmissionCommitted
   OnlineAdmissionClockFailed
   OnlineAdmissionExpired
   OnlineAdmissionInvalidated
-} derive(Eq, @debug.Debug)
+}
 pub fn OnlinePreparedAdmissionCommit::equal(Self, Self) -> Bool
 pub fn OnlinePreparedAdmissionCommit::not_equal(Self, Self) -> Bool
 pub fn OnlinePreparedAdmissionCommit::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OnlineTerminalRecoveryProgress {
   OnlineTerminalRecoveryPending
   OnlineTerminalRecoveryPublicationReady
-} derive(Eq, @debug.Debug)
+}
 pub fn OnlineTerminalRecoveryProgress::equal(Self, Self) -> Bool
 pub fn OnlineTerminalRecoveryProgress::not_equal(Self, Self) -> Bool
 pub fn OnlineTerminalRecoveryProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OnlineTerminalRecoveryStatus {
   OnlineTerminalRecoveryRetryable
   OnlineTerminalRecoveryStillPending
   OnlineTerminalRecoveryReady
-} derive(Eq, @debug.Debug)
+}
 pub fn OnlineTerminalRecoveryStatus::equal(Self, Self) -> Bool
 pub fn OnlineTerminalRecoveryStatus::not_equal(Self, Self) -> Bool
 pub fn OnlineTerminalRecoveryStatus::to_repr(Self) -> @debug.Repr
@@ -160,7 +170,7 @@ pub struct OnlineWorkerLease {
 }
 pub fn OnlineWorkerLease::abandon_restart(Self) -> Unit raise WorkerServiceError
 pub fn OnlineWorkerLease::abort_cancel(Self) -> Unit raise WorkerServiceError
-pub fn OnlineWorkerLease::active_request_count(Self) -> Int raise WorkerServiceError
+pub fn OnlineWorkerLease::active_request_count(Self) -> Int32 raise WorkerServiceError
 pub fn OnlineWorkerLease::admit(Self, @core.TokenizedRequest) -> Unit raise WorkerServiceError
 pub fn OnlineWorkerLease::begin_recovery(Self) -> Unit raise WorkerServiceError
 pub fn OnlineWorkerLease::begin_recovery_maintenance(Self, @worker_protocol.WorkerFailure) -> Unit raise WorkerServiceError
@@ -173,11 +183,11 @@ pub fn OnlineWorkerLease::drain_restart_forbidden(Self) -> @core.InstanceLossDra
 pub fn OnlineWorkerLease::expire(Self) -> OnlineExpiry raise WorkerServiceError
 pub fn OnlineWorkerLease::has_luna_graph_runtime_telemetry(Self) -> Bool raise WorkerServiceError
 pub fn OnlineWorkerLease::has_publication(Self) -> Bool raise WorkerServiceError
-pub fn OnlineWorkerLease::invalidate_device_state(Self) -> Int raise WorkerServiceError
+pub fn OnlineWorkerLease::invalidate_device_state(Self) -> Int32 raise WorkerServiceError
 pub fn OnlineWorkerLease::luna_graph_runtime_telemetry(Self) -> @worker_wire.WorkerGraphTelemetry raise WorkerServiceError
 pub fn OnlineWorkerLease::luna_scheduler_plan_telemetry(Self) -> @core.LunaSchedulerPlanTelemetry raise WorkerServiceError
 pub fn OnlineWorkerLease::luna_scheduler_telemetry(Self) -> @core.LunaSchedulerTelemetry raise WorkerServiceError
-pub fn OnlineWorkerLease::maintenance_remaining_millis(Self) -> Int raise WorkerServiceError
+pub fn OnlineWorkerLease::maintenance_remaining_millis(Self) -> Int32 raise WorkerServiceError
 pub fn OnlineWorkerLease::next_publication_route(Self) -> @core.SchedulerPublicationRoute raise WorkerServiceError
 pub fn OnlineWorkerLease::prepare_restarted_failure_terminal(Self) -> Unit raise WorkerServiceError
 pub fn OnlineWorkerLease::progress(Self) -> WorkerServiceProgress raise WorkerServiceError
@@ -188,9 +198,9 @@ pub fn OnlineWorkerLease::progress_status(Self) -> OnlineWorkerStep raise Worker
 pub fn OnlineWorkerLease::progress_terminal_recovery(Self, @worker_protocol.WorkerFailure) -> OnlineTerminalRecoveryProgress raise WorkerServiceError
 pub fn OnlineWorkerLease::progress_terminal_recovery_status(Self, @worker_protocol.WorkerFailure) -> OnlineTerminalRecoveryStatus
 pub fn OnlineWorkerLease::recover_flight(Self, @worker_protocol.WorkerFailure) -> UInt64 raise WorkerServiceError
-pub fn OnlineWorkerLease::request_capacity(Self) -> Int
+pub fn OnlineWorkerLease::request_capacity(Self) -> Int32
 pub fn OnlineWorkerLease::reserve_cancel(Self) -> OnlineCancelReservationStart raise WorkerServiceError
-pub fn OnlineWorkerLease::restart_backoff_remaining_millis(Self) -> Int raise WorkerServiceError
+pub fn OnlineWorkerLease::restart_backoff_remaining_millis(Self) -> Int32 raise WorkerServiceError
 pub fn OnlineWorkerLease::retire_terminal_request(Self) -> Unit raise WorkerServiceError
 pub fn OnlineWorkerLease::retry_close_empty(Self) -> Unit raise WorkerServiceError
 pub fn OnlineWorkerLease::retry_close_terminal(Self) -> Unit raise WorkerServiceError
@@ -201,61 +211,66 @@ pub fn OnlineWorkerLease::take_publication(Self) -> OnlineWorkerPublication rais
 pub fn OnlineWorkerLease::take_reserved_token(Self) -> OnlineWorkerPublication raise WorkerServiceError
 pub fn OnlineWorkerLease::try_admit_request(Self, @core.TokenizedRequest) -> LunaOnlineWorkerAdmission raise WorkerServiceError
 
-pub struct OnlineWorkerPublication(Int, Int, Int, UInt64, Int, UInt64)
-pub fn OnlineWorkerPublication::cached_input_tokens(Self) -> Int raise WorkerServiceError
+pub struct OnlineWorkerPublication(Int32, Int32, Int32, UInt64, Int32, UInt64)
+pub fn OnlineWorkerPublication::cached_input_tokens(Self) -> Int32 raise WorkerServiceError
 pub fn OnlineWorkerPublication::kind(Self) -> OnlineWorkerPublicationKind
-pub fn OnlineWorkerPublication::position(Self) -> Int raise WorkerServiceError
+pub fn OnlineWorkerPublication::position(Self) -> Int32 raise WorkerServiceError
 pub fn OnlineWorkerPublication::publication_sequence(Self) -> UInt64
 pub fn OnlineWorkerPublication::route(Self) -> @core.SchedulerPublicationRoute
 pub fn OnlineWorkerPublication::terminal_reason(Self) -> OnlineWorkerTerminalReason raise WorkerServiceError
-pub fn OnlineWorkerPublication::token_id(Self) -> Int raise WorkerServiceError
+pub fn OnlineWorkerPublication::token_id(Self) -> Int32 raise WorkerServiceError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OnlineWorkerPublicationKind {
   OnlineGeneratedTokenPublication
   OnlineSuppressedTokenPublication
   OnlineTerminalPublication
-} derive(Eq, @debug.Debug)
+}
 pub fn OnlineWorkerPublicationKind::equal(Self, Self) -> Bool
 pub fn OnlineWorkerPublicationKind::not_equal(Self, Self) -> Bool
 pub fn OnlineWorkerPublicationKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OnlineWorkerRestartProgress {
-  OnlineWorkerRestartWaiting(Int)
+  OnlineWorkerRestartWaiting(Int32)
   OnlineWorkerRestarted
   OnlineWorkerRestartCleanupRequired
   OnlineWorkerRestartForbidden
-} derive(Eq, @debug.Debug)
+}
 pub fn OnlineWorkerRestartProgress::equal(Self, Self) -> Bool
 pub fn OnlineWorkerRestartProgress::not_equal(Self, Self) -> Bool
 pub fn OnlineWorkerRestartProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OnlineWorkerStep {
   OnlineWorkerAdvanced
   OnlineWorkerWaiting
   OnlineWorkerRetryable
   OnlineWorkerOutputInvalid
   OnlineWorkerUnavailable
-} derive(Eq, @debug.Debug)
+}
 pub fn OnlineWorkerStep::equal(Self, Self) -> Bool
 pub fn OnlineWorkerStep::not_equal(Self, Self) -> Bool
 pub fn OnlineWorkerStep::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OnlineWorkerTerminalReason {
   OnlineCancelledByCaller
   OnlineDeadlineReached
   OnlineStopTokenReached
   OnlineMaximumOutputReached
   OnlineWorkerFailed
-} derive(Eq, @debug.Debug)
+}
 pub fn OnlineWorkerTerminalReason::equal(Self, Self) -> Bool
 pub fn OnlineWorkerTerminalReason::not_equal(Self, Self) -> Bool
 pub fn OnlineWorkerTerminalReason::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OwnedWorkerServiceFailure {
   OwnedSchedulerFailure(@core.SchedulerError)
   OwnedPhysicalTransportFailure(WorkerPhysicalTransportFailure)
   OwnedServiceFailure(WorkerServiceError)
-} derive(Eq, @debug.Debug)
+}
 pub fn OwnedWorkerServiceFailure::equal(Self, Self) -> Bool
 pub fn OwnedWorkerServiceFailure::not_equal(Self, Self) -> Bool
 pub fn OwnedWorkerServiceFailure::to_repr(Self) -> @debug.Repr
@@ -269,10 +284,11 @@ pub fn OwnedWorkerServicePreparation::take_online(Self, @monotonic_clock.Monoton
 pub fn OwnedWorkerServicePreparation::take_prepared_online(Self) -> OnlineWorkerLease raise OwnedWorkerServicePreparationError
 pub fn OwnedWorkerServicePreparation::take_raw_ready(Self) -> WorkerService raise OwnedWorkerServicePreparationError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OwnedWorkerServicePreparationState {
   OwnedServiceReady
   OwnedServiceCleanupRequired
-} derive(Eq, @debug.Debug)
+}
 pub fn OwnedWorkerServicePreparationState::equal(Self, Self) -> Bool
 pub fn OwnedWorkerServicePreparationState::not_equal(Self, Self) -> Bool
 pub fn OwnedWorkerServicePreparationState::to_repr(Self) -> @debug.Repr
@@ -280,8 +296,8 @@ pub fn OwnedWorkerServicePreparationState::to_repr(Self) -> @debug.Repr
 pub struct RemoteWorkerServiceControl {
   // private fields
 }
-pub fn RemoteWorkerServiceControl::confirm_release(Self, Int, @remote_release.RemoteReleaseReceipt) -> Unit raise
-pub fn RemoteWorkerServiceControl::confirm_replacement_release(Self, Int, @remote_release.RemoteReleaseReceipt) -> Unit raise
+pub fn RemoteWorkerServiceControl::confirm_release(Self, Int32, @remote_release.RemoteReleaseReceipt) -> Unit raise
+pub fn RemoteWorkerServiceControl::confirm_replacement_release(Self, Int32, @remote_release.RemoteReleaseReceipt) -> Unit raise
 pub fn RemoteWorkerServiceControl::group(Self) -> @remote_group.RemoteGroup
 pub fn RemoteWorkerServiceControl::prepare_replacement(Self, @remote_startup.RemoteGroupStartup, @tensor_parallel_worker_bootstrap.TensorParallelGroupBootstrap) -> @remote_group.RemoteGroup raise
 
@@ -291,22 +307,24 @@ pub struct RemoteWorkerServicePreparation {
 pub fn RemoteWorkerServicePreparation::control(Self) -> RemoteWorkerServiceControl
 pub fn RemoteWorkerServicePreparation::poll_ready(Self) -> OwnedWorkerServicePreparation? raise
 
+#derive(Eq, @debug.Debug)
 pub(all) enum WorkerPhysicalTransportFailure {
   PhysicalBackpressured
   PhysicalInvalidOutput
   PhysicalUnavailable
   PhysicalCleanupFailed
   PhysicalLifecycleViolation
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkerPhysicalTransportFailure::equal(Self, Self) -> Bool
 pub fn WorkerPhysicalTransportFailure::not_equal(Self, Self) -> Bool
 pub fn WorkerPhysicalTransportFailure::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct WorkerRestartBackoffPolicy {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkerRestartBackoffPolicy::equal(Self, Self) -> Bool
-pub fn WorkerRestartBackoffPolicy::new(initial_delay_millis~ : UInt64, maximum_delay_millis~ : UInt64, stable_success_millis~ : UInt64, maximum_attempts~ : Int) -> Self raise WorkerServiceError
+pub fn WorkerRestartBackoffPolicy::new(initial_delay_millis~ : UInt64, maximum_delay_millis~ : UInt64, stable_success_millis~ : UInt64, maximum_attempts~ : Int32) -> Self raise WorkerServiceError
 pub fn WorkerRestartBackoffPolicy::not_equal(Self, Self) -> Bool
 pub fn WorkerRestartBackoffPolicy::to_repr(Self) -> @debug.Repr
 
@@ -315,7 +333,7 @@ pub struct WorkerService {
 }
 pub fn WorkerService::abandon_restart(Self) -> Unit raise WorkerServiceError
 pub fn WorkerService::admit(Self, @core.TokenizedRequest, UInt64) -> @core.RequestHandle raise WorkerServiceError
-pub fn WorkerService::allocated_block_table_count(Self) -> Int raise WorkerServiceError
+pub fn WorkerService::allocated_block_table_count(Self) -> Int32 raise WorkerServiceError
 pub fn WorkerService::begin_recovery(Self) -> Unit raise WorkerServiceError
 pub fn WorkerService::begin_recovery_maintenance(Self, @worker_protocol.WorkerFailure) -> Unit raise WorkerServiceError
 pub fn WorkerService::begin_restart_cleanup_maintenance(Self) -> Unit raise WorkerServiceError
@@ -323,16 +341,16 @@ pub fn WorkerService::begin_shutdown_maintenance(Self) -> Unit raise WorkerServi
 pub fn WorkerService::cancel(Self, @core.RequestHandle) -> Unit raise WorkerServiceError
 pub fn WorkerService::close(Self) -> Unit raise WorkerServiceError
 pub fn WorkerService::drain_restart_forbidden(Self) -> @core.InstanceLossDrain raise WorkerServiceError
-pub fn WorkerService::expire_deadlines(Self, UInt64) -> Int raise WorkerServiceError
-pub fn WorkerService::free_page_count(Self) -> Int raise WorkerServiceError
-pub fn WorkerService::generated_token_count(Self) -> Int raise WorkerServiceError
+pub fn WorkerService::expire_deadlines(Self, UInt64) -> Int32 raise WorkerServiceError
+pub fn WorkerService::free_page_count(Self) -> Int32 raise WorkerServiceError
+pub fn WorkerService::generated_token_count(Self) -> Int32 raise WorkerServiceError
 pub fn WorkerService::identity(Self) -> WorkerServiceIdentity
-pub fn WorkerService::invalidate_device_state(Self) -> Int raise WorkerServiceError
+pub fn WorkerService::invalidate_device_state(Self) -> Int32 raise WorkerServiceError
 pub fn WorkerService::lifecycle(Self) -> WorkerServiceLifecycle
-pub fn WorkerService::live_request_count(Self) -> Int raise WorkerServiceError
-pub fn WorkerService::maintenance_remaining_millis(Self) -> Int raise WorkerServiceError
+pub fn WorkerService::live_request_count(Self) -> Int32 raise WorkerServiceError
+pub fn WorkerService::maintenance_remaining_millis(Self) -> Int32 raise WorkerServiceError
 pub fn WorkerService::next_publication_kind(Self) -> @core.SchedulerPublicationKind raise WorkerServiceError
-pub fn WorkerService::outstanding_count(Self) -> Int raise WorkerServiceError
+pub fn WorkerService::outstanding_count(Self) -> Int32 raise WorkerServiceError
 pub fn WorkerService::progress(Self) -> WorkerServiceProgress raise WorkerServiceError
 pub fn WorkerService::progress_maintenance(Self) -> LunaWorkerServiceMaintenanceProgress raise WorkerServiceError
 pub fn WorkerService::recover_flight(Self, @worker_protocol.WorkerFailure) -> UInt64 raise WorkerServiceError
@@ -344,24 +362,26 @@ pub fn WorkerService::status(Self, @inference.RequestId) -> @core.RequestStatus?
 pub fn WorkerService::take_generated_token(Self) -> @core.GeneratedTokenNotice raise WorkerServiceError
 pub fn WorkerService::take_next_publication(Self) -> @core.SchedulerPublication raise WorkerServiceError
 pub fn WorkerService::take_terminal_notice(Self) -> @core.TerminalNotice raise WorkerServiceError
-pub fn WorkerService::terminal_notice_count(Self) -> Int raise WorkerServiceError
+pub fn WorkerService::terminal_notice_count(Self) -> Int32 raise WorkerServiceError
 
+#derive(Eq, @debug.Debug)
 pub struct WorkerServiceBinding {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkerServiceBinding::bootstrap_digest(Self) -> @worker_wire.WorkerBootstrapDigest
 pub fn WorkerServiceBinding::bootstrap_source_digest(Self) -> @worker_wire.WorkerBootstrapSourceDigest
-pub fn WorkerServiceBinding::device_ordinal(Self) -> Int
+pub fn WorkerServiceBinding::device_ordinal(Self) -> Int32
 pub fn WorkerServiceBinding::equal(Self, Self) -> Bool
 pub fn WorkerServiceBinding::inference_limits(Self) -> @inference.InferenceLimits
-pub fn WorkerServiceBinding::new(bootstrap_digest~ : @worker_wire.WorkerBootstrapDigest, bootstrap_source_digest~ : @worker_wire.WorkerBootstrapSourceDigest, device_ordinal~ : Int, inference_limits~ : @inference.InferenceLimits, luna_authorization? : @luna_artifact_admission.LunaAotKernelAdmission?, fp8_authorization? : @fp8_release_authority.Fp8ReusablePagedEnvelopeAuthorityV3?) -> Self raise WorkerServiceError
+pub fn WorkerServiceBinding::new(bootstrap_digest~ : @worker_wire.WorkerBootstrapDigest, bootstrap_source_digest~ : @worker_wire.WorkerBootstrapSourceDigest, device_ordinal~ : Int32, inference_limits~ : @inference.InferenceLimits, luna_authorization? : @luna_artifact_admission.LunaAotKernelAdmission?, fp8_authorization? : @fp8_release_authority.Fp8ReusablePagedEnvelopeAuthorityV3?) -> Self raise WorkerServiceError
 pub fn WorkerServiceBinding::not_equal(Self, Self) -> Bool
 pub fn WorkerServiceBinding::parent_approval(Self) -> @worker_wire.WorkerParentApprovalSubjects?
 pub fn WorkerServiceBinding::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct WorkerServiceIdentity {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkerServiceIdentity::bootstrap_source_digest(Self) -> @worker_wire.WorkerBootstrapSourceDigest
 pub fn WorkerServiceIdentity::equal(Self, Self) -> Bool
 pub fn WorkerServiceIdentity::inference_limits(Self) -> @inference.InferenceLimits
@@ -371,6 +391,7 @@ pub fn WorkerServiceIdentity::not_equal(Self, Self) -> Bool
 pub fn WorkerServiceIdentity::to_repr(Self) -> @debug.Repr
 pub fn WorkerServiceIdentity::worker_limits(Self) -> @worker_protocol.WorkerProtocolLimits
 
+#derive(Eq, @debug.Debug)
 pub(all) enum WorkerServiceLifecycle {
   ServiceReady
   ServiceRecovering
@@ -381,7 +402,7 @@ pub(all) enum WorkerServiceLifecycle {
   ServiceReplacementCleanup
   ServiceClosingFailed
   ServiceClosed
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkerServiceLifecycle::equal(Self, Self) -> Bool
 pub fn WorkerServiceLifecycle::not_equal(Self, Self) -> Bool
 pub fn WorkerServiceLifecycle::to_repr(Self) -> @debug.Repr
@@ -403,6 +424,7 @@ pub(all) enum WorkerServiceRestart {
   RestartCleanupRequired
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum WorkerServiceRule {
   Identity
   BootstrapIdentity
@@ -418,7 +440,7 @@ pub(all) enum WorkerServiceRule {
   Clock
   RestartBackoff
   WorkerOutput
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkerServiceRule::equal(Self, Self) -> Bool
 pub fn WorkerServiceRule::not_equal(Self, Self) -> Bool
 pub fn WorkerServiceRule::to_repr(Self) -> @debug.Repr

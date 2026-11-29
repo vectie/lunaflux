@@ -2,10 +2,11 @@
 /// Per-key online softmax differs from the tiled BF16 probability fold:
 /// its probability and denominator remain F32, and statistics are published
 /// to the owners of the output components before their ordered value update.
+#derive(Debug, Eq)
 pub(all) enum KeyScaleStep {
   MergeKeyStatistics
   PublishKeyScales
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend KeyScaleStep with Eq::{equal, not_equal}
@@ -14,9 +15,10 @@ pub extend KeyScaleStep with Eq::{equal, not_equal}
 pub extend KeyScaleStep with @debug.Debug::{to_repr}
 
 ///|
+#derive(Debug, Eq)
 pub struct KeyFold {
   priv dimensions : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend KeyFold with Eq::{equal, not_equal}

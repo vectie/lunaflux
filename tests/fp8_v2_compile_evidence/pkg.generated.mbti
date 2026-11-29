@@ -8,7 +8,8 @@ import {
 // Values
 
 // Errors
-type Fp8V2CompileCandidateError derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type Fp8V2CompileCandidateError
 
 // Types and methods
 

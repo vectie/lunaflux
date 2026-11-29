@@ -1,8 +1,9 @@
 ///|
+#derive(Eq)
 priv enum TensorParallelCompletionRole {
   LeaderRole
   FollowerRole
-} derive(Eq)
+}
 
 ///|
 fn completion_role(rank : Int32) -> TensorParallelCompletionRole {

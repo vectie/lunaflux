@@ -1,9 +1,10 @@
 ///|
 /// Semantic request phase, separate from the computational kernel shape.
+#derive(Debug, Eq)
 pub(all) enum ExecutionPhase {
   FullPrefill
   FullRecompute
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact request dimensions consumed by one prepared dispatch profile.
@@ -12,38 +13,42 @@ pub(all) enum ExecutionPhase {
 /// and context. `FullRecompute` makes the current phase-1 generation contract
 /// explicit: every step recomputes the complete sequence because this graph
 /// has no KV-cache input or paged-attention state.
+#derive(Debug, Eq)
 pub struct ExactExecutionShape {
   priv phase : ExecutionPhase
   priv batch_rows : Int32
   priv query_tokens_per_row : Int32
   priv context_tokens : Int32
   priv token_rows : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact computational dimensions that an admitted kernel profile must match.
 ///
 /// Full prefill and full recompute share this key when their dimensions are
 /// identical because both execute the same stateless full-sequence graph.
+#derive(Debug, Eq)
 pub struct ExactKernelShape {
   priv batch_rows : Int32
   priv sequence_tokens : Int32
   priv token_rows : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable physical allocation class for an exact region view.
+#derive(Debug, Eq)
 pub(all) enum ExecutionBufferSpace {
   TokenInput
   WeightArena
   ActivationWorkspaceArena
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable integer region identity within one `DeviceExecutionProfile`.
+#derive(Debug, Eq)
 pub struct ProfileRegionId {
   priv value : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// One immutable logical slice of a reusable device allocation.
@@ -51,6 +56,7 @@ pub struct ProfileRegionId {
 /// `logical_bytes` is the exact request requirement. `reserved_bytes` is the
 /// capacity already planned for its buffer space and is never expanded during
 /// dispatch.
+#derive(Debug, Eq)
 pub struct ExecutionRegionView {
   priv id : ProfileRegionId
   priv space : ExecutionBufferSpace
@@ -58,44 +64,48 @@ pub struct ExecutionRegionView {
   priv logical_bytes : Int64
   priv reserved_bytes : Int64
   priv alignment_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact activation value metadata used to validate operation dataflow.
+#derive(Debug, Eq)
 pub struct ActivationValueView {
   priv reference : @plan.ActivationRef
   priv width : Int64
   priv token_rows : Int64
   priv region : ExecutionRegionView
-} derive(Debug, Eq)
+}
 
 ///|
 /// One exact operation input, preserving the semantic input order.
+#derive(Debug, Eq)
 pub(all) enum OperationInputView {
   TokenIds(ExecutionRegionView)
   Weight(@plan.TensorRef, ExecutionRegionView)
   Activation(ActivationValueView)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable, allocation-free dispatch metadata for one operation.
 ///
 /// `kernel_shape` must be matched exactly by the selected AOT/vendor execution
 /// plan. The maximum memory-envelope shape is not a compatible substitute.
+#derive(Debug, Eq)
 pub struct OperationExecutionProfile {
   priv operation_id : @plan.OperationId
   priv kernel_shape : ExactKernelShape
   priv inputs : ReadOnlyArray[OperationInputView]
   priv outputs : ReadOnlyArray[ActivationValueView]
   priv workspace : ExecutionRegionView
-} derive(Debug, Eq)
+}
 
 ///|
 /// Semantic interpretation of the graph's terminal activation.
+#derive(Debug, Eq)
 pub(all) enum FinalOutputSemantics {
   LanguageModelLogits
   ActivationOutput
-} derive(Debug, Eq)
+}
 
 ///|
 /// One bounded row subview into the terminal activation region.
@@ -103,13 +113,14 @@ pub(all) enum FinalOutputSemantics {
 /// This is intentionally not an `ExecutionRegionView`: its backing region ID
 /// retains one exact physical-region meaning while the row carries a narrower
 /// offset and length.
+#derive(Debug, Eq)
 pub struct FinalRowView {
   priv batch_index : Int32
   priv backing_region : ProfileRegionId
   priv offset_bytes : Int64
   priv byte_length : Int64
   priv alignment_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact terminal output plus one precomputed terminal row per batch item.
@@ -118,18 +129,20 @@ pub struct FinalRowView {
 /// used by sampling. For other graph outputs they are the last query-token
 /// activation rows. Multi-batch prefill rows may be non-contiguous and are
 /// therefore represented individually.
+#derive(Debug, Eq)
 pub struct FinalOutputView {
   priv semantics : FinalOutputSemantics
   priv value : ActivationValueView
   priv row_bytes : Int64
   priv selected_rows : ReadOnlyArray[FinalRowView]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable exact-shape bridge from startup plans to prepared dispatch.
 ///
 /// Building this value may allocate its bounded metadata arrays. Reading its
 /// operation, input, output, workspace, and terminal views does not allocate.
+#derive(Debug, Eq)
 pub struct DeviceExecutionProfile {
   priv identity : @spec.ModelIdentity
   priv target : @catalog.DeviceTarget
@@ -139,7 +152,7 @@ pub struct DeviceExecutionProfile {
   priv regions : ReadOnlyArray[ExecutionRegionView]
   priv operations : ReadOnlyArray[OperationExecutionProfile]
   priv final_output : FinalOutputView
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ExactExecutionShape::full_prefill(
@@ -227,7 +240,7 @@ pub fn ProfileRegionId::as_int(self : ProfileRegionId) -> Int32 {
 pub fn ProfileRegionId::from_stable_int(
   value : Int32,
 ) -> ProfileRegionId raise DeviceProfileError {
-  checked_region_id(Int64::from_int(value))
+  checked_region_id(value.to_int64())
 }
 
 ///|

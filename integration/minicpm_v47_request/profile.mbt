@@ -2,12 +2,13 @@
 pub using @attention {type Phase}
 
 ///|
+#derive(Debug)
 pub suberror RequestError {
   InvalidProfile
   InvalidRequest
   InvalidLifecycle
   InvalidToken
-} derive(Debug)
+}
 
 ///|
 pub extend RequestError with @debug.Debug::{to_repr}
@@ -61,6 +62,7 @@ pub fn Profile::page_capacity(self : Self) -> Int32 {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum Port {
   Counts
   TokenIds
@@ -75,7 +77,7 @@ pub(all) enum Port {
   OutputCount
   SelectedRows
   SampledToken
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend Port with Eq::{equal, not_equal}

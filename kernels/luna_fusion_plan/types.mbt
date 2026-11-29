@@ -1,11 +1,13 @@
 ///|
 /// Backend-neutral semantic fusion families. Device backends may lower these
 /// plans, but model builders and schedulers never name a vendor implementation.
+#derive(Debug, Eq)
 pub(all) enum FusionSemanticFamily {
   QkvQkNormPositionedRopePagedKvWrite
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum FusionPlanRule {
   OperationOrder
   Dataflow
@@ -13,12 +15,13 @@ pub(all) enum FusionPlanRule {
   PersistentState
   InvalidSelection
   NoFeasibleCut
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror FusionPlanError {
   InvalidFusionPlan(FusionPlanRule)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact Qwen-style attention ingress fusion. This is semantic IR only: it

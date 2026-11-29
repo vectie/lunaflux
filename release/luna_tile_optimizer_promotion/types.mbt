@@ -15,7 +15,8 @@ fn luna_tile_promotion_is_sha256(value : StringView) -> Bool {
 }
 
 ///|
-pub struct LunaTileOptimizerDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaTileOptimizerDigest(String)
 
 ///|
 pub fn LunaTileOptimizerDigest::from_sha256(
@@ -40,10 +41,11 @@ fn luna_tile_promotion_digest(bytes : Bytes) -> LunaTileOptimizerDigest {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTileOptimizerPath {
   LunaTileParallelSimtV1
   LunaTileTensorCoreBf16Mma16x16x16V1
-} derive(Debug, Eq)
+}
 
 ///|
 fn LunaTileOptimizerPath::stable_name(self : LunaTileOptimizerPath) -> String {
@@ -54,10 +56,8 @@ fn LunaTileOptimizerPath::stable_name(self : LunaTileOptimizerPath) -> String {
 }
 
 ///|
-pub struct LunaTilePromotionDeploymentIdentity(LunaTileOptimizerDigest) derive (
-  Debug,
-  Eq,
-)
+#derive(Debug, Eq)
+pub struct LunaTilePromotionDeploymentIdentity(LunaTileOptimizerDigest)
 
 ///|
 pub fn LunaTilePromotionDeploymentIdentity::from_sha256(
@@ -88,10 +88,11 @@ pub struct AdmittedLunaTileSimtPhysicalEvidence {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaTilePairedBenchmarkObservation {
   priv candidate_time_ns : Int64
   priv fallback_time_ns : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct AdmittedLunaTilePairedBenchmarkWin {

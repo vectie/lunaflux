@@ -1,9 +1,10 @@
 ///|
 /// Pixel dimensions, rather than a patch grid.
+#derive(Eq, Debug)
 pub(all) struct Size {
   height : Int32
   width : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 /// A thumbnail or a row-major crop of the resized detail canvas.

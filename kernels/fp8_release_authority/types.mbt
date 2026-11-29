@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8ReleaseAuthorityRule {
   Limit
   TotalModuleBytes
@@ -16,12 +17,13 @@ pub(all) enum Fp8ReleaseAuthorityRule {
   ModuleFile
   ModuleDigest
   ArtifactBytes
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror Fp8ReleaseAuthorityError {
   InvalidFp8ReleaseAuthority(Fp8ReleaseAuthorityRule)
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct Fp8ReleaseAuthorityLimits {
@@ -80,7 +82,8 @@ pub struct Fp8ReleaseAuthorityV2 {
 }
 
 ///|
-pub struct Fp8ReleaseAuthorityDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct Fp8ReleaseAuthorityDigest(String)
 
 ///|
 pub fn Fp8ReleaseAuthorityDigest::as_hex(

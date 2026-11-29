@@ -19,17 +19,19 @@ pub fn resolve(@scheduler.SchedulerConfig, @cache.CacheConfig, @plan.ShapeConstr
 pub fn resolve_graph_memory(@device_step.PagedKvExecutionBlueprint, Int64?, weight_reserved_bytes~ : Int64, activation_workspace_reserved_bytes~ : Int64, kv_reserved_bytes~ : Int64) -> ResolvedGraphMemoryCapacity raise RuntimeCapacityError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror RuntimeCapacityError {
   Invalid(RuntimeCapacityRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeCapacityError::equal(Self, Self) -> Bool
 pub fn RuntimeCapacityError::not_equal(Self, Self) -> Bool
 pub fn RuntimeCapacityError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct ResolvedGraphMemoryCapacity {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn ResolvedGraphMemoryCapacity::arena_reserved_total_bytes(Self) -> Int64
 pub fn ResolvedGraphMemoryCapacity::availability(Self) -> RuntimeGraphMemoryAvailability
 pub fn ResolvedGraphMemoryCapacity::declared_alignment_bytes(Self) -> Int64?
@@ -40,57 +42,60 @@ pub fn ResolvedGraphMemoryCapacity::equal(Self, Self) -> Bool
 pub fn ResolvedGraphMemoryCapacity::not_equal(Self, Self) -> Bool
 pub fn ResolvedGraphMemoryCapacity::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct ResolvedRuntimeCapacity {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn ResolvedRuntimeCapacity::block_table_limits(Self) -> @block_table.BlockTableLimits
-pub fn ResolvedRuntimeCapacity::block_table_pages_per_request(Self) -> Int
-pub fn ResolvedRuntimeCapacity::context_pages_per_request(Self) -> Int
+pub fn ResolvedRuntimeCapacity::block_table_pages_per_request(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::context_pages_per_request(Self) -> Int32
 pub fn ResolvedRuntimeCapacity::decisions(Self) -> ReadOnlyArray[RuntimeCapacityDecision]
-pub fn ResolvedRuntimeCapacity::emergency_decode_page_reserve(Self) -> Int
+pub fn ResolvedRuntimeCapacity::emergency_decode_page_reserve(Self) -> Int32
 pub fn ResolvedRuntimeCapacity::equal(Self, Self) -> Bool
-pub fn ResolvedRuntimeCapacity::max_active_requests(Self) -> Int
-pub fn ResolvedRuntimeCapacity::max_rows_per_step(Self) -> Int
-pub fn ResolvedRuntimeCapacity::max_waiting_requests(Self) -> Int
-pub fn ResolvedRuntimeCapacity::maximum_generated_tokens_per_request(Self) -> Int
-pub fn ResolvedRuntimeCapacity::model_max_batch_rows(Self) -> Int
-pub fn ResolvedRuntimeCapacity::model_max_sequence_tokens(Self) -> Int
+pub fn ResolvedRuntimeCapacity::max_active_requests(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::max_rows_per_step(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::max_waiting_requests(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::maximum_generated_tokens_per_request(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::model_max_batch_rows(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::model_max_sequence_tokens(Self) -> Int32
 pub fn ResolvedRuntimeCapacity::not_equal(Self, Self) -> Bool
-pub fn ResolvedRuntimeCapacity::output_event_capacity(Self) -> Int
+pub fn ResolvedRuntimeCapacity::output_event_capacity(Self) -> Int32
 pub fn ResolvedRuntimeCapacity::page_allocator_limits(Self) -> @page_allocator.PageAllocatorLimits
-pub fn ResolvedRuntimeCapacity::plan_buffer_count(Self) -> Int
-pub fn ResolvedRuntimeCapacity::prefill_chunk_tokens(Self) -> Int
+pub fn ResolvedRuntimeCapacity::plan_buffer_count(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::prefill_chunk_tokens(Self) -> Int32
 pub fn ResolvedRuntimeCapacity::prefix_enabled(Self) -> Bool
 pub fn ResolvedRuntimeCapacity::prefix_index_limits(Self) -> @radix.PrefixIndexLimits?
 pub fn ResolvedRuntimeCapacity::prefix_layout(Self) -> @radix.PrefixLayout
-pub fn ResolvedRuntimeCapacity::required_recompute_history_cells(Self) -> Int
-pub fn ResolvedRuntimeCapacity::required_worker_page_table_cells(Self) -> Int
-pub fn ResolvedRuntimeCapacity::step_token_budget(Self) -> Int
+pub fn ResolvedRuntimeCapacity::required_recompute_history_cells(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::required_worker_page_table_cells(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::step_token_budget(Self) -> Int32
 pub fn ResolvedRuntimeCapacity::to_repr(Self) -> @debug.Repr
-pub fn ResolvedRuntimeCapacity::tokens_per_page(Self) -> Int
-pub fn ResolvedRuntimeCapacity::total_page_count(Self) -> Int
-pub fn ResolvedRuntimeCapacity::total_request_slots(Self) -> Int
-pub fn ResolvedRuntimeCapacity::waiting_age_threshold_steps(Self) -> Int
-pub fn ResolvedRuntimeCapacity::worker_max_capabilities(Self) -> Int
-pub fn ResolvedRuntimeCapacity::worker_max_completion_slots(Self) -> Int
-pub fn ResolvedRuntimeCapacity::worker_max_decode_rows(Self) -> Int
-pub fn ResolvedRuntimeCapacity::worker_max_plan_pages(Self) -> Int
-pub fn ResolvedRuntimeCapacity::worker_max_plan_rows(Self) -> Int
-pub fn ResolvedRuntimeCapacity::worker_max_plan_tokens(Self) -> Int
-pub fn ResolvedRuntimeCapacity::worker_max_prefill_rows(Self) -> Int
-pub fn ResolvedRuntimeCapacity::worker_max_sequence_tokens(Self) -> Int
-pub fn ResolvedRuntimeCapacity::worker_max_token_id(Self) -> Int
+pub fn ResolvedRuntimeCapacity::tokens_per_page(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::total_page_count(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::total_request_slots(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::waiting_age_threshold_steps(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::worker_max_capabilities(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::worker_max_completion_slots(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::worker_max_decode_rows(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::worker_max_plan_pages(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::worker_max_plan_rows(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::worker_max_plan_tokens(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::worker_max_prefill_rows(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::worker_max_sequence_tokens(Self) -> Int32
+pub fn ResolvedRuntimeCapacity::worker_max_token_id(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct RuntimeCapacityDecision {
   subject : RuntimeCapacitySubject
   reason : RuntimeCapacityReason
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeCapacityDecision::equal(Self, Self) -> Bool
 pub fn RuntimeCapacityDecision::not_equal(Self, Self) -> Bool
 pub fn RuntimeCapacityDecision::reason(Self) -> RuntimeCapacityReason
 pub fn RuntimeCapacityDecision::subject(Self) -> RuntimeCapacitySubject
 pub fn RuntimeCapacityDecision::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RuntimeCapacityReason {
   CeilingDivision
   CombinedConfiguredCapacity
@@ -100,11 +105,12 @@ pub(all) enum RuntimeCapacityReason {
   RequestSlotsTimesMaximumGeneratedTokens
   FixedDoubleBuffer
   OwnerMaximumGenerationDefault
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeCapacityReason::equal(Self, Self) -> Bool
 pub fn RuntimeCapacityReason::not_equal(Self, Self) -> Bool
 pub fn RuntimeCapacityReason::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RuntimeCapacityRule {
   EmergencyReserveWithinPhysicalPages
   ContextFitsBlockTable
@@ -126,11 +132,12 @@ pub(all) enum RuntimeCapacityRule {
   GraphMemoryEvidence
   GraphMemoryCeiling
   DeviceMemoryUpperBound
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeCapacityRule::equal(Self, Self) -> Bool
 pub fn RuntimeCapacityRule::not_equal(Self, Self) -> Bool
 pub fn RuntimeCapacityRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RuntimeCapacitySubject {
   ContextPagesPerRequest
   TotalRequestSlots
@@ -140,16 +147,17 @@ pub(all) enum RuntimeCapacitySubject {
   PlanBufferCount
   PageGenerationLimit
   BlockTableGenerationLimit
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeCapacitySubject::equal(Self, Self) -> Bool
 pub fn RuntimeCapacitySubject::not_equal(Self, Self) -> Bool
 pub fn RuntimeCapacitySubject::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RuntimeGraphMemoryAvailability {
   GraphAccountingAbsent
   GraphAccountingUnsupported
   GraphAccountingBounded
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeGraphMemoryAvailability::equal(Self, Self) -> Bool
 pub fn RuntimeGraphMemoryAvailability::not_equal(Self, Self) -> Bool
 pub fn RuntimeGraphMemoryAvailability::to_repr(Self) -> @debug.Repr

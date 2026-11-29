@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum JointAudioAmpParameterRole {
   ActivationAlpha(Int32, Int32)
   ActivationBeta(Int32, Int32)
@@ -7,9 +8,10 @@ pub(all) enum JointAudioAmpParameterRole {
   ConvolutionBias(Int32, Int32, Int32)
   ConvolutionWeightG(Int32, Int32, Int32)
   ConvolutionWeightV(Int32, Int32, Int32)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror JointAudioAmpParameterLayoutError {
   InvalidRegionCount
   InvalidRegion(Int32)
@@ -17,7 +19,7 @@ pub(all) suberror JointAudioAmpParameterLayoutError {
   InvalidRegionOffset(Int32)
   DuplicateRegion(Int32)
   SizeOverflow
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct JointAudioAmpParameterRegionInput {
@@ -28,18 +30,20 @@ pub struct JointAudioAmpParameterRegionInput {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct JointAudioAmpParameterRegion {
   priv role : JointAudioAmpParameterRole
   priv tensor_name : String
   priv element_count : Int64
   priv byte_offset : Int64
   priv byte_count : Int64
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct JointAudioAmpParameterLayoutDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct JointAudioAmpParameterLayout {

@@ -1,11 +1,12 @@
 ///|
 /// Fail-closed stages for the physical LunaFlux benchmark adapter.
+#derive(Debug, Eq)
 pub enum RuntimeSpawnedBenchmarkRule {
   SpawnedBenchmarkContract
   SpawnedBenchmarkCollector
   SpawnedBenchmarkServing
   SpawnedBenchmarkCleanup
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RuntimeSpawnedBenchmarkRule::code(
@@ -20,9 +21,10 @@ pub fn RuntimeSpawnedBenchmarkRule::code(
 }
 
 ///|
+#derive(Debug, Eq)
 pub suberror RuntimeSpawnedBenchmarkError {
   RuntimeSpawnedBenchmarkFailed(RuntimeSpawnedBenchmarkRule)
-} derive(Debug, Eq)
+}
 
 ///|
 fn spawned_benchmark_error(

@@ -7,24 +7,25 @@ import {
 }
 
 // Values
-pub fn packed_swiglu_dense_bf16_rows_source(rows~ : Int, hidden_size~ : Int, intermediate_size~ : Int, function_symbol~ : String) -> GatedMlpCudaSource raise GatedMlpCudaSourceError
+pub fn packed_swiglu_dense_bf16_rows_source(rows~ : Int32, hidden_size~ : Int32, intermediate_size~ : Int32, function_symbol~ : String) -> GatedMlpCudaSource raise GatedMlpCudaSourceError
 
-pub fn separate_gate_up_clamped_swiglu_dense_bf16_source(hidden_size~ : Int, intermediate_size~ : Int, maximum_rows~ : Int, clamp_limit~ : Double, function_symbol~ : String) -> SeparateWeightGatedMlpCudaSource raise GatedMlpCudaSourceError
+pub fn separate_gate_up_clamped_swiglu_dense_bf16_source(hidden_size~ : Int32, intermediate_size~ : Int32, maximum_rows~ : Int32, clamp_limit~ : Double, function_symbol~ : String) -> SeparateWeightGatedMlpCudaSource raise GatedMlpCudaSourceError
 
-pub fn separate_gate_up_swiglu_dense_bf16_source(hidden_size~ : Int, intermediate_size~ : Int, maximum_rows~ : Int, function_symbol~ : String) -> SeparateWeightGatedMlpCudaSource raise GatedMlpCudaSourceError
+pub fn separate_gate_up_swiglu_dense_bf16_source(hidden_size~ : Int32, intermediate_size~ : Int32, maximum_rows~ : Int32, function_symbol~ : String) -> SeparateWeightGatedMlpCudaSource raise GatedMlpCudaSourceError
 
-pub fn staged_packed_swiglu_bf16_source(rows~ : Int, hidden_size~ : Int, intermediate_size~ : Int, function_prefix~ : String, dot_reduction_law? : @precision_ir.DotReductionLaw) -> Bytes raise GatedMlpCudaSourceError
+pub fn staged_packed_swiglu_bf16_source(rows~ : Int32, hidden_size~ : Int32, intermediate_size~ : Int32, function_prefix~ : String, dot_reduction_law? : @precision_ir.DotReductionLaw) -> Bytes raise GatedMlpCudaSourceError
 
-pub fn staged_separate_swiglu_bf16_source(hidden_size~ : Int, intermediate_size~ : Int, maximum_rows~ : Int, function_prefix~ : String, publication? : @precision_ir.ProjectionPublication) -> Bytes raise GatedMlpCudaSourceError
+pub fn staged_separate_swiglu_bf16_source(hidden_size~ : Int32, intermediate_size~ : Int32, maximum_rows~ : Int32, function_prefix~ : String, publication? : @precision_ir.ProjectionPublication) -> Bytes raise GatedMlpCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror GatedMlpCudaSourceError {
   UnsupportedDotReductionLaw
   InvalidRowCount
   InvalidWidth
   DimensionOverflow
   InvalidFunctionSymbol
-} derive(Eq, @debug.Debug)
+}
 pub fn GatedMlpCudaSourceError::equal(Self, Self) -> Bool
 pub fn GatedMlpCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn GatedMlpCudaSourceError::to_repr(Self) -> @debug.Repr
@@ -34,16 +35,17 @@ pub struct GatedMlpCudaSource {
   // private fields
 }
 pub fn GatedMlpCudaSource::function_symbol(Self) -> String
-pub fn GatedMlpCudaSource::hidden_size(Self) -> Int
-pub fn GatedMlpCudaSource::intermediate_size(Self) -> Int
+pub fn GatedMlpCudaSource::hidden_size(Self) -> Int32
+pub fn GatedMlpCudaSource::intermediate_size(Self) -> Int32
 pub fn GatedMlpCudaSource::numerical_contract(Self) -> GatedMlpNumericalContract
-pub fn GatedMlpCudaSource::row_count(Self) -> Int
+pub fn GatedMlpCudaSource::row_count(Self) -> Int32
 pub fn GatedMlpCudaSource::source_bytes(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) enum GatedMlpNumericalContract {
   OrderedF32AccumulationBf16SwiGluDownBf16V1
   OrderedF32AccumulationClampedBf16SwiGluDownBf16V1
-} derive(Eq, @debug.Debug)
+}
 pub fn GatedMlpNumericalContract::equal(Self, Self) -> Bool
 pub fn GatedMlpNumericalContract::not_equal(Self, Self) -> Bool
 pub fn GatedMlpNumericalContract::to_repr(Self) -> @debug.Repr
@@ -52,9 +54,9 @@ pub struct SeparateWeightGatedMlpCudaSource {
   // private fields
 }
 pub fn SeparateWeightGatedMlpCudaSource::function_symbol(Self) -> String
-pub fn SeparateWeightGatedMlpCudaSource::hidden_size(Self) -> Int
-pub fn SeparateWeightGatedMlpCudaSource::intermediate_size(Self) -> Int
-pub fn SeparateWeightGatedMlpCudaSource::maximum_rows(Self) -> Int
+pub fn SeparateWeightGatedMlpCudaSource::hidden_size(Self) -> Int32
+pub fn SeparateWeightGatedMlpCudaSource::intermediate_size(Self) -> Int32
+pub fn SeparateWeightGatedMlpCudaSource::maximum_rows(Self) -> Int32
 pub fn SeparateWeightGatedMlpCudaSource::numerical_contract(Self) -> GatedMlpNumericalContract
 pub fn SeparateWeightGatedMlpCudaSource::source_bytes(Self) -> Bytes
 

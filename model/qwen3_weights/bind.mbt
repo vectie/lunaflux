@@ -22,12 +22,12 @@ fn expected_tensor(
 fn expected_qwen3_tensors(
   spec : @qwen3_spec.Qwen3ModelSpec,
 ) -> Array[ExpectedQwen3Tensor] {
-  let hidden = Int64::from_int(spec.hidden_size())
-  let intermediate = Int64::from_int(spec.intermediate_size())
-  let vocabulary = Int64::from_int(spec.vocabulary_size())
-  let query_width = Int64::from_int(spec.query_projection_width())
-  let kv_width = Int64::from_int(spec.kv_projection_width())
-  let head_dimension = Int64::from_int(spec.head_dimension())
+  let hidden = spec.hidden_size().to_int64()
+  let intermediate = spec.intermediate_size().to_int64()
+  let vocabulary = spec.vocabulary_size().to_int64()
+  let query_width = spec.query_projection_width().to_int64()
+  let kv_width = spec.kv_projection_width().to_int64()
+  let head_dimension = spec.head_dimension().to_int64()
   let expected : Array[ExpectedQwen3Tensor] = []
   expected_tensor(expected, "model.embed_tokens.weight", [vocabulary, hidden])
   for layer in 0..<spec.layer_count() {

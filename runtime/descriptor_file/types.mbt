@@ -1,6 +1,7 @@
 ///|
 /// Supplied lowercase SHA-256-format descriptor label, not a verified checksum.
-pub struct RuntimeDescriptorDigest(String) derive(Debug, Eq)
+#derive(Debug, Eq)
+pub struct RuntimeDescriptorDigest(String)
 
 ///|
 pub fn RuntimeDescriptorDigest::from_sha256(

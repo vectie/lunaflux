@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum PagedKvWritePhysicalRule {
   Canonical
   Digest
@@ -12,11 +13,12 @@ pub(all) enum PagedKvWritePhysicalRule {
   Resource
   Seal
   Authority
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror PagedKvWritePhysicalError {
   Invalid(PagedKvWritePhysicalRule)
   Mismatch(PagedKvWritePhysicalRule)
   LimitExceeded
-} derive(Debug, Eq)
+}

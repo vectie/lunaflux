@@ -1,6 +1,7 @@
 ///|
 /// Named values of the online fold. Previous and next state are distinct even
 /// when a backend realizes them with the same registers after their last use.
+#derive(Eq, Debug)
 pub(all) enum FoldValue {
   QueryOperand
   KeyOperand
@@ -19,7 +20,7 @@ pub(all) enum FoldValue {
   NextOutput
   RescaleFactor
   ProbabilitySum
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend FoldValue with Eq::{equal, not_equal}
@@ -31,6 +32,7 @@ pub extend FoldValue with @debug.Debug::{to_repr}
 /// These are domain operations, not device instructions. In particular,
 /// probability rounding is inside AccumulateProbabilityValue, after computing
 /// the unrounded probability sum; moving it earlier changes the denominator.
+#derive(Eq, Debug)
 pub(all) enum FoldOperation {
   ScoreProduct
   PrepareScores
@@ -38,7 +40,7 @@ pub(all) enum FoldOperation {
   RescaleOutput
   AccumulateProbabilityValue
   UpdateDenominator
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend FoldOperation with Eq::{equal, not_equal}
@@ -73,12 +75,13 @@ pub fn FoldOperation::writes(self : FoldOperation) -> ReadOnlyArray[FoldValue] {
 
 ///|
 /// Numerical contract carried independently of memory ownership and schedule.
+#derive(Eq, Debug)
 pub(all) enum AttentionExponentialLaw {
   StrictNaturalExponential
   /// Explicitly permits base-two approximation and F32 subnormal flush. This
   /// is a numerical alternative, not an equality-preserving compiler rewrite.
   ApproximateBaseTwoExponential
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend AttentionExponentialLaw with Eq::{equal, not_equal}
@@ -90,12 +93,13 @@ pub extend AttentionExponentialLaw with @debug.Debug::{to_repr}
 /// A closed physical state program for register-owned online softmax. Geometry
 /// is scalar and construction is constant-space. There is no CUDA, model name,
 /// source string, memory allocation or transfer scheduling authority here.
+#derive(Eq, Debug)
 pub struct OnlineFold {
   priv queries : Int32
   priv keys : Int32
   priv dimensions : Int32
   priv exponential : AttentionExponentialLaw
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend OnlineFold with Eq::{equal, not_equal}

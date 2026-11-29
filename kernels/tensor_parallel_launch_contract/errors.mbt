@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum TensorParallelLaunchContractRule {
   InvalidLimit
   Identity
@@ -32,16 +33,17 @@ pub(all) enum TensorParallelLaunchContractRule {
   OperandCount
   RankConstantsDestination
   CapacityOverflow
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror TensorParallelLaunchContractError {
   InvalidTensorParallelLaunchContract(
     rule~ : TensorParallelLaunchContractRule,
     profile~ : Int32,
-    operation~ : Int32
+    operation~ : Int32,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 fn invalid(

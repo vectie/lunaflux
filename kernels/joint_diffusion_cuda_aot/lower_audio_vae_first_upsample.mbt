@@ -78,7 +78,7 @@ pub fn lower_audio_vae_decoder_first_upsample_cuda_aot_candidate(
         padding,
         storage,
         axes,
-        layout
+        layout,
       ),
       AudioVaeDecoderFirstUpsampleAot,
     ) else {

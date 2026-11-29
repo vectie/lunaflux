@@ -9,6 +9,7 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror BlockTableError {
   InvalidLimit(BlockTableLimitRule)
   IdentityOverflow(BlockTableIdentity)
@@ -33,7 +34,7 @@ pub(all) suberror BlockTableError {
   LogicalPageIndexOutOfBounds(BlockTableId)
   TokenPositionOutOfBounds(BlockTableId)
   InvariantViolation(BlockTableInvariantRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn BlockTableError::equal(Self, Self) -> Bool
 pub fn BlockTableError::not_equal(Self, Self) -> Bool
 pub fn BlockTableError::to_repr(Self) -> @debug.Repr
@@ -45,7 +46,7 @@ pub struct BlockTableArena {
   // private fields
 }
 pub fn BlockTableArena::allocate(Self) -> BlockTableId raise BlockTableError
-pub fn BlockTableArena::allocated_table_count(Self) -> Int
+pub fn BlockTableArena::allocated_table_count(Self) -> Int32
 pub fn BlockTableArena::append_page(Self, BlockTableId, @page_allocator.PageId) -> Unit raise BlockTableError
 pub fn BlockTableArena::append_pages(Self, BlockTableId, ArrayView[@page_allocator.PageId]) -> Unit raise BlockTableError
 pub fn BlockTableArena::append_run(Self, BlockTableId, @page_allocator.PageRunBuffer) -> Unit raise BlockTableError
@@ -54,47 +55,50 @@ pub fn BlockTableArena::commit_checkpoint(Self, BlockTableAllocationCheckpoint) 
 pub fn BlockTableArena::copy_pages(Self, BlockTableId, BlockTablePageBuffer) -> Unit raise BlockTableError
 pub fn BlockTableArena::debug_check_invariants(Self) -> Unit raise BlockTableError
 pub fn BlockTableArena::debug_snapshot(Self) -> BlockTableSnapshot
-pub fn BlockTableArena::detach_suffix_for_checkpoint(Self, BlockTableAllocationCheckpoint, BlockTableId, Int) -> Unit raise BlockTableError
-pub fn BlockTableArena::free_table_count(Self) -> Int
+pub fn BlockTableArena::detach_suffix_for_checkpoint(Self, BlockTableAllocationCheckpoint, BlockTableId, Int32) -> Unit raise BlockTableError
+pub fn BlockTableArena::free_table_count(Self) -> Int32
 pub fn BlockTableArena::limits(Self) -> BlockTableLimits
 pub fn BlockTableArena::new(BlockTableLimits) -> Self raise BlockTableError
-pub fn BlockTableArena::page_at(Self, BlockTableId, Int) -> @page_allocator.PageId raise BlockTableError
-pub fn BlockTableArena::page_count(Self, BlockTableId) -> Int raise BlockTableError
+pub fn BlockTableArena::page_at(Self, BlockTableId, Int32) -> @page_allocator.PageId raise BlockTableError
+pub fn BlockTableArena::page_count(Self, BlockTableId) -> Int32 raise BlockTableError
 pub fn BlockTableArena::release(Self, BlockTableId) -> Unit raise BlockTableError
 pub fn BlockTableArena::reset(Self, BlockTableId, BlockTablePageBuffer) -> Unit raise BlockTableError
 pub fn BlockTableArena::reset_and_release(Self, BlockTableId, BlockTablePageBuffer) -> Unit raise BlockTableError
-pub fn BlockTableArena::resolve_token_position(Self, BlockTableId, Int, BlockTablePositionBuffer) -> Unit raise BlockTableError
-pub fn BlockTableArena::retired_table_count(Self) -> Int
+pub fn BlockTableArena::resolve_token_position(Self, BlockTableId, Int32, BlockTablePositionBuffer) -> Unit raise BlockTableError
+pub fn BlockTableArena::retired_table_count(Self) -> Int32
 pub fn BlockTableArena::rollback_to(Self, BlockTableAllocationCheckpoint) -> Unit raise BlockTableError
-pub fn BlockTableArena::truncate(Self, BlockTableId, Int, BlockTablePageBuffer) -> Unit raise BlockTableError
+pub fn BlockTableArena::truncate(Self, BlockTableId, Int32, BlockTablePageBuffer) -> Unit raise BlockTableError
 
-pub struct BlockTableId(Int, Int) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct BlockTableId(Int32, Int32)
 pub fn BlockTableId::equal(Self, Self) -> Bool
-pub fn BlockTableId::generation(Self) -> Int
-pub fn BlockTableId::hash(Self) -> Int
+pub fn BlockTableId::generation(Self) -> Int32
+pub fn BlockTableId::hash(Self) -> Int32
 pub fn BlockTableId::hash_combine(Self, Hasher) -> Unit
-pub fn BlockTableId::index(Self) -> Int
+pub fn BlockTableId::index(Self) -> Int32
 pub fn BlockTableId::not_equal(Self, Self) -> Bool
 pub fn BlockTableId::to_repr(Self) -> @debug.Repr
 
 pub struct BlockTableIdStorage {
   // private fields
 }
-pub fn BlockTableIdStorage::capacity(Self) -> Int
-pub fn BlockTableIdStorage::clear(Self, Int) -> Unit raise BlockTableError
-pub fn BlockTableIdStorage::is_occupied(Self, Int) -> Bool raise BlockTableError
-pub fn BlockTableIdStorage::new(Int) -> Self raise BlockTableError
-pub fn BlockTableIdStorage::read(Self, Int) -> BlockTableId raise BlockTableError
-pub fn BlockTableIdStorage::write(Self, Int, BlockTableId) -> Unit raise BlockTableError
+pub fn BlockTableIdStorage::capacity(Self) -> Int32
+pub fn BlockTableIdStorage::clear(Self, Int32) -> Unit raise BlockTableError
+pub fn BlockTableIdStorage::is_occupied(Self, Int32) -> Bool raise BlockTableError
+pub fn BlockTableIdStorage::new(Int32) -> Self raise BlockTableError
+pub fn BlockTableIdStorage::read(Self, Int32) -> BlockTableId raise BlockTableError
+pub fn BlockTableIdStorage::write(Self, Int32, BlockTableId) -> Unit raise BlockTableError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum BlockTableIdentity {
   AllocationCheckpointEpochIdentity
   TableGenerationIdentity
-} derive(Eq, @debug.Debug)
+}
 pub fn BlockTableIdentity::equal(Self, Self) -> Bool
 pub fn BlockTableIdentity::not_equal(Self, Self) -> Bool
 pub fn BlockTableIdentity::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum BlockTableInvariantRule {
   CountPartition
   QueueEndpoint
@@ -105,11 +109,12 @@ pub(all) enum BlockTableInvariantRule {
   TableShape
   ClearedCells
   GenerationRange
-} derive(Eq, @debug.Debug)
+}
 pub fn BlockTableInvariantRule::equal(Self, Self) -> Bool
 pub fn BlockTableInvariantRule::not_equal(Self, Self) -> Bool
 pub fn BlockTableInvariantRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum BlockTableLimitRule {
   TableCapacity
   StorageCapacity
@@ -117,78 +122,82 @@ pub(all) enum BlockTableLimitRule {
   PageCellCapacity
   TokensPerPage
   Generation
-} derive(Eq, @debug.Debug)
+}
 pub fn BlockTableLimitRule::equal(Self, Self) -> Bool
 pub fn BlockTableLimitRule::not_equal(Self, Self) -> Bool
 pub fn BlockTableLimitRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct BlockTableLimits {
-  table_capacity : Int
-  max_pages_per_table : Int
-  tokens_per_page : Int
-  max_generation : Int
-} derive(Eq, @debug.Debug)
+  table_capacity : Int32
+  max_pages_per_table : Int32
+  tokens_per_page : Int32
+  max_generation : Int32
+}
 pub fn BlockTableLimits::equal(Self, Self) -> Bool
-pub fn BlockTableLimits::max_generation(Self) -> Int
-pub fn BlockTableLimits::max_pages_per_table(Self) -> Int
-pub fn BlockTableLimits::new(table_capacity~ : Int, max_pages_per_table~ : Int, tokens_per_page~ : Int, max_generation? : Int) -> Self raise BlockTableError
+pub fn BlockTableLimits::max_generation(Self) -> Int32
+pub fn BlockTableLimits::max_pages_per_table(Self) -> Int32
+pub fn BlockTableLimits::new(table_capacity~ : Int32, max_pages_per_table~ : Int32, tokens_per_page~ : Int32, max_generation? : Int32) -> Self raise BlockTableError
 pub fn BlockTableLimits::not_equal(Self, Self) -> Bool
-pub fn BlockTableLimits::table_capacity(Self) -> Int
+pub fn BlockTableLimits::table_capacity(Self) -> Int32
 pub fn BlockTableLimits::to_repr(Self) -> @debug.Repr
-pub fn BlockTableLimits::tokens_per_page(Self) -> Int
+pub fn BlockTableLimits::tokens_per_page(Self) -> Int32
 
 pub struct BlockTablePageBuffer {
   // private fields
 }
-pub fn BlockTablePageBuffer::capacity(Self) -> Int
-pub fn BlockTablePageBuffer::length(Self) -> Int
-pub fn BlockTablePageBuffer::new(Int) -> Self raise BlockTableError
-pub fn BlockTablePageBuffer::page_at(Self, Int) -> @page_allocator.PageId raise BlockTableError
+pub fn BlockTablePageBuffer::capacity(Self) -> Int32
+pub fn BlockTablePageBuffer::length(Self) -> Int32
+pub fn BlockTablePageBuffer::new(Int32) -> Self raise BlockTableError
+pub fn BlockTablePageBuffer::page_at(Self, Int32) -> @page_allocator.PageId raise BlockTableError
 
 pub struct BlockTablePositionBuffer {
   // private fields
 }
 pub fn BlockTablePositionBuffer::clear(Self) -> Unit raise BlockTableError
 pub fn BlockTablePositionBuffer::is_set(Self) -> Bool
-pub fn BlockTablePositionBuffer::logical_page_index(Self) -> Int raise BlockTableError
+pub fn BlockTablePositionBuffer::logical_page_index(Self) -> Int32 raise BlockTableError
 pub fn BlockTablePositionBuffer::new() -> Self raise BlockTableError
 pub fn BlockTablePositionBuffer::page(Self) -> @page_allocator.PageId raise BlockTableError
-pub fn BlockTablePositionBuffer::token_offset(Self) -> Int raise BlockTableError
+pub fn BlockTablePositionBuffer::token_offset(Self) -> Int32 raise BlockTableError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum BlockTableResidency {
   Free
   Allocated
   Retired
-} derive(Eq, @debug.Debug)
+}
 pub fn BlockTableResidency::equal(Self, Self) -> Bool
 pub fn BlockTableResidency::not_equal(Self, Self) -> Bool
 pub fn BlockTableResidency::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct BlockTableSlotSnapshot {
   id : BlockTableId
   residency : BlockTableResidency
-  page_count : Int
-} derive(Eq, @debug.Debug)
+  page_count : Int32
+}
 pub fn BlockTableSlotSnapshot::equal(Self, Self) -> Bool
 pub fn BlockTableSlotSnapshot::id(Self) -> BlockTableId
 pub fn BlockTableSlotSnapshot::not_equal(Self, Self) -> Bool
-pub fn BlockTableSlotSnapshot::page_count(Self) -> Int
+pub fn BlockTableSlotSnapshot::page_count(Self) -> Int32
 pub fn BlockTableSlotSnapshot::residency(Self) -> BlockTableResidency
 pub fn BlockTableSlotSnapshot::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct BlockTableSnapshot {
-  free_tables : Int
-  allocated_tables : Int
-  retired_tables : Int
+  free_tables : Int32
+  allocated_tables : Int32
+  retired_tables : Int32
   slots : ReadOnlyArray[BlockTableSlotSnapshot]
-} derive(Eq, @debug.Debug)
-pub fn BlockTableSnapshot::allocated_table_count(Self) -> Int
+}
+pub fn BlockTableSnapshot::allocated_table_count(Self) -> Int32
 pub fn BlockTableSnapshot::equal(Self, Self) -> Bool
-pub fn BlockTableSnapshot::free_table_count(Self) -> Int
+pub fn BlockTableSnapshot::free_table_count(Self) -> Int32
 pub fn BlockTableSnapshot::not_equal(Self, Self) -> Bool
-pub fn BlockTableSnapshot::retired_table_count(Self) -> Int
-pub fn BlockTableSnapshot::slot_at(Self, Int) -> BlockTableSlotSnapshot raise BlockTableError
-pub fn BlockTableSnapshot::slot_count(Self) -> Int
+pub fn BlockTableSnapshot::retired_table_count(Self) -> Int32
+pub fn BlockTableSnapshot::slot_at(Self, Int32) -> BlockTableSlotSnapshot raise BlockTableError
+pub fn BlockTableSnapshot::slot_count(Self) -> Int32
 pub fn BlockTableSnapshot::to_repr(Self) -> @debug.Repr
 
 // Type aliases

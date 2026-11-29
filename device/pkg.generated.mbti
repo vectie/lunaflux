@@ -10,11 +10,11 @@ pub fn admit_finite_fp8_e4m3_w8a8(DeviceCapability) -> DeviceNumericCapability r
 
 pub fn admit_symmetric_i8_weight_only_per_output_channel_v1(DeviceCapability) -> DeviceNumericCapability raise DeviceNumericCapabilityError
 
-pub fn admit_tensor_collective_runtime(minimum_version_code~ : Int, maximum_version_code~ : Int) -> TensorCollectiveRuntime raise DeviceError
+pub fn admit_tensor_collective_runtime(minimum_version_code~ : Int32, maximum_version_code~ : Int32) -> TensorCollectiveRuntime raise DeviceError
 
-pub fn can_access_peer(Int, Int) -> Bool raise DeviceError
+pub fn can_access_peer(Int32, Int32) -> Bool raise DeviceError
 
-pub fn open_context(Int, runtime_interoperable? : Bool) -> Context raise DeviceError
+pub fn open_context(Int32, runtime_interoperable? : Bool) -> Context raise DeviceError
 
 pub fn probe() -> ProbeResult
 
@@ -23,13 +23,15 @@ pub fn probe_tensor_collective_runtime() -> TensorCollectiveRuntimeInventory
 pub fn tensor_collective_group_id_from_bytes(BytesView) -> TensorCollectiveGroupId raise DeviceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DeviceCapabilityObservationError {
   InvalidDeviceCapabilityObservation(DeviceCapabilityObservationRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceCapabilityObservationError::equal(Self, Self) -> Bool
 pub fn DeviceCapabilityObservationError::not_equal(Self, Self) -> Bool
 pub fn DeviceCapabilityObservationError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror DeviceError {
   Unavailable(DeviceOperation)
   InvalidArgument(DeviceOperation)
@@ -40,14 +42,15 @@ pub(all) suberror DeviceError {
   SizeOverflow(DeviceOperation)
   Unsupported(DeviceOperation)
   InvalidOutput(DeviceOperation)
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceError::equal(Self, Self) -> Bool
 pub fn DeviceError::not_equal(Self, Self) -> Bool
 pub fn DeviceError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror DeviceNumericCapabilityError {
   InvalidDeviceNumericCapability(DeviceNumericCapabilityRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceNumericCapabilityError::equal(Self, Self) -> Bool
 pub fn DeviceNumericCapabilityError::not_equal(Self, Self) -> Bool
 pub fn DeviceNumericCapabilityError::to_repr(Self) -> @debug.Repr
@@ -95,19 +98,20 @@ pub fn Context::device_identity(Self) -> ContextDeviceIdentity
 pub fn Context::has_separate_host_memory(Self) -> Bool raise DeviceError
 pub fn Context::lease_allocation(Self, Allocation) -> AllocationLease raise DeviceError
 pub fn Context::load_module(Self, Bytes) -> Module raise DeviceError
-pub fn Context::ordinal(Self) -> Int
+pub fn Context::ordinal(Self) -> Int32
 pub fn Context::prepare_device_copy(Self, Stream, ArrayView[DeviceCopyRegion]) -> DeviceCopyBatch raise DeviceError
-pub fn Context::prepare_transfer_pool(Self, Allocation, host_bytes~ : Int64, lanes~ : Int, max_regions_per_lane~ : Int) -> TransferPool
+pub fn Context::prepare_transfer_pool(Self, Allocation, host_bytes~ : Int64, lanes~ : Int32, max_regions_per_lane~ : Int32) -> TransferPool
 pub fn Context::validate_allocation_region(Self, Allocation, offset~ : Int64, byte_count~ : Int64, alignment~ : Int64) -> Unit raise DeviceError
 
+#derive(Eq, @debug.Debug)
 pub struct ContextDeviceIdentity {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn ContextDeviceIdentity::capability(Self) -> DeviceCapability
 pub fn ContextDeviceIdentity::equal(Self, Self) -> Bool
 pub fn ContextDeviceIdentity::name(Self) -> String
 pub fn ContextDeviceIdentity::not_equal(Self, Self) -> Bool
-pub fn ContextDeviceIdentity::ordinal(Self) -> Int
+pub fn ContextDeviceIdentity::ordinal(Self) -> Int32
 pub fn ContextDeviceIdentity::pci(Self) -> String
 pub fn ContextDeviceIdentity::to_repr(Self) -> @debug.Repr
 pub fn ContextDeviceIdentity::total_memory_bytes(Self) -> Int64
@@ -119,27 +123,29 @@ pub struct CublasLt {
 pub fn CublasLt::close(Self) -> Unit raise DeviceError
 pub fn CublasLt::create_bf16_gemm_plan(Self, Int64, Int64, Int64, Int64) -> Bf16GemmPlan raise DeviceError
 
+#derive(Eq, @debug.Debug)
 pub struct DeviceCapability {
-  compute_major : Int
-  compute_minor : Int
+  compute_major : Int32
+  compute_minor : Int32
   total_memory_bytes : Int64
   supports_bf16 : Bool
   supports_cublas_lt : Bool
-} derive(Eq, @debug.Debug)
-pub fn DeviceCapability::compute_major(Self) -> Int
-pub fn DeviceCapability::compute_minor(Self) -> Int
+}
+pub fn DeviceCapability::compute_major(Self) -> Int32
+pub fn DeviceCapability::compute_minor(Self) -> Int32
 pub fn DeviceCapability::equal(Self, Self) -> Bool
-pub fn DeviceCapability::from_observed_facts(compute_major~ : Int, compute_minor~ : Int, total_memory_bytes~ : Int64, supports_bf16~ : Bool, supports_cublas_lt~ : Bool) -> Self raise DeviceCapabilityObservationError
+pub fn DeviceCapability::from_observed_facts(compute_major~ : Int32, compute_minor~ : Int32, total_memory_bytes~ : Int64, supports_bf16~ : Bool, supports_cublas_lt~ : Bool) -> Self raise DeviceCapabilityObservationError
 pub fn DeviceCapability::not_equal(Self, Self) -> Bool
 pub fn DeviceCapability::supports_bf16(Self) -> Bool
 pub fn DeviceCapability::supports_cublas_lt(Self) -> Bool
 pub fn DeviceCapability::to_repr(Self) -> @debug.Repr
 pub fn DeviceCapability::total_memory_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceCapabilityObservationRule {
   InvalidComputeCapability
   InvalidTotalMemory
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceCapabilityObservationRule::equal(Self, Self) -> Bool
 pub fn DeviceCapabilityObservationRule::not_equal(Self, Self) -> Bool
 pub fn DeviceCapabilityObservationRule::to_repr(Self) -> @debug.Repr
@@ -157,28 +163,30 @@ pub struct DeviceCopyRegion {
 }
 pub fn DeviceCopyRegion::new(Allocation, Allocation, source_offset? : Int64, destination_offset? : Int64, byte_count~ : Int64) -> Self raise DeviceError
 
+#derive(Eq, @debug.Debug)
 pub struct DeviceInfo {
-  ordinal : Int
+  ordinal : Int32
   name : String
   uuid : String
   pci : String
   capability : DeviceCapability
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceInfo::capability(Self) -> DeviceCapability
 pub fn DeviceInfo::equal(Self, Self) -> Bool
 pub fn DeviceInfo::name(Self) -> String
 pub fn DeviceInfo::not_equal(Self, Self) -> Bool
-pub fn DeviceInfo::ordinal(Self) -> Int
+pub fn DeviceInfo::ordinal(Self) -> Int32
 pub fn DeviceInfo::pci(Self) -> String
 pub fn DeviceInfo::to_repr(Self) -> @debug.Repr
 pub fn DeviceInfo::uuid(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub struct DeviceNumericCapability {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceNumericCapability::canonical_bytes(Self) -> Bytes
-pub fn DeviceNumericCapability::compute_major(Self) -> Int
-pub fn DeviceNumericCapability::compute_minor(Self) -> Int
+pub fn DeviceNumericCapability::compute_major(Self) -> Int32
+pub fn DeviceNumericCapability::compute_minor(Self) -> Int32
 pub fn DeviceNumericCapability::digest(Self) -> DeviceNumericCapabilityDigest
 pub fn DeviceNumericCapability::equal(Self, Self) -> Bool
 pub fn DeviceNumericCapability::feature(Self) -> DeviceNumericFeature
@@ -188,42 +196,47 @@ pub fn DeviceNumericCapability::supports_cublas_lt(Self) -> Bool
 pub fn DeviceNumericCapability::to_repr(Self) -> @debug.Repr
 pub fn DeviceNumericCapability::version(Self) -> DeviceNumericCapabilityVersion
 
+#derive(Eq, Hash, @debug.Debug)
 pub struct DeviceNumericCapabilityDigest {
   // private fields
-} derive(Eq, Hash, @debug.Debug)
+}
 pub fn DeviceNumericCapabilityDigest::as_hex(Self) -> String
 pub fn DeviceNumericCapabilityDigest::equal(Self, Self) -> Bool
-pub fn DeviceNumericCapabilityDigest::hash(Self) -> Int
+pub fn DeviceNumericCapabilityDigest::hash(Self) -> Int32
 pub fn DeviceNumericCapabilityDigest::hash_combine(Self, Hasher) -> Unit
 pub fn DeviceNumericCapabilityDigest::not_equal(Self, Self) -> Bool
 pub fn DeviceNumericCapabilityDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceNumericCapabilityRule {
   InvalidObservedCapability
   UnsupportedArchitecture
   MissingBf16BoundarySupport
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceNumericCapabilityRule::equal(Self, Self) -> Bool
 pub fn DeviceNumericCapabilityRule::not_equal(Self, Self) -> Bool
 pub fn DeviceNumericCapabilityRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct DeviceNumericCapabilityVersion {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn DeviceNumericCapabilityVersion::as_int(Self) -> Int
+}
+pub fn DeviceNumericCapabilityVersion::as_int(Self) -> Int32
 pub fn DeviceNumericCapabilityVersion::equal(Self, Self) -> Bool
 pub fn DeviceNumericCapabilityVersion::not_equal(Self, Self) -> Bool
 pub fn DeviceNumericCapabilityVersion::to_repr(Self) -> @debug.Repr
 pub fn DeviceNumericCapabilityVersion::v1() -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceNumericFeature {
   FiniteFp8E4M3W8A8F32AccumulateBf16OutputV1
   SymmetricI8WeightOnlyPerOutputChannelF32ScaleF32AccumulateBf16OutputV1
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceNumericFeature::equal(Self, Self) -> Bool
 pub fn DeviceNumericFeature::not_equal(Self, Self) -> Bool
 pub fn DeviceNumericFeature::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceOperation {
   DeviceInventory
   DevicePeerAccess
@@ -278,7 +291,7 @@ pub(all) enum DeviceOperation {
   TensorCollectiveInvalidate
   TensorCollectiveClose
   TensorCollectiveAbort
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceOperation::equal(Self, Self) -> Bool
 pub fn DeviceOperation::not_equal(Self, Self) -> Bool
 pub fn DeviceOperation::to_repr(Self) -> @debug.Repr
@@ -306,13 +319,13 @@ pub fn KernelArgument::requiring_alignment(Self, Int64) -> Self raise DeviceErro
 pub struct KernelArguments {
   // private fields
 }
-pub fn KernelArguments::length(Self) -> Int
+pub fn KernelArguments::length(Self) -> Int32
 pub fn KernelArguments::new(ArrayView[KernelArgument]) -> Self raise DeviceError
 
 pub struct KernelLaunchDimensions {
   // private fields
 }
-pub fn KernelLaunchDimensions::new(grid_x~ : Int, grid_y~ : Int, grid_z~ : Int, block_x~ : Int, block_y~ : Int, block_z~ : Int, shared_memory_bytes~ : Int) -> Self raise DeviceError
+pub fn KernelLaunchDimensions::new(grid_x~ : Int32, grid_y~ : Int32, grid_z~ : Int32, block_x~ : Int32, block_y~ : Int32, block_z~ : Int32, shared_memory_bytes~ : Int32) -> Self raise DeviceError
 
 pub struct Module {
   // private fields
@@ -320,27 +333,30 @@ pub struct Module {
 pub fn Module::close(Self) -> Unit raise DeviceError
 pub fn Module::load_function(Self, Bytes) -> Function raise DeviceError
 
+#derive(Eq, @debug.Debug)
 pub struct OrderedBf16Projection {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn OrderedBf16Projection::equal(Self, Self) -> Bool
-pub fn OrderedBf16Projection::new(launch_index~ : Int, rows~ : Int, columns~ : Int, inner~ : Int, input_argument~ : Int, weight_argument~ : Int, output_argument~ : Int) -> Self raise DeviceError
+pub fn OrderedBf16Projection::new(launch_index~ : Int32, rows~ : Int32, columns~ : Int32, inner~ : Int32, input_argument~ : Int32, weight_argument~ : Int32, output_argument~ : Int32) -> Self raise DeviceError
 pub fn OrderedBf16Projection::not_equal(Self, Self) -> Bool
 pub fn OrderedBf16Projection::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OrderedKernelExecutionMode {
   OrderedKernelEager
   OrderedKernelCaptured
-} derive(Eq, @debug.Debug)
+}
 pub fn OrderedKernelExecutionMode::equal(Self, Self) -> Bool
 pub fn OrderedKernelExecutionMode::not_equal(Self, Self) -> Bool
 pub fn OrderedKernelExecutionMode::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OrderedKernelExecutionPolicy {
   OrderedKernelEagerOnly
   OrderedKernelCaptureRequired
   OrderedKernelCaptureWithEagerFallback
-} derive(Eq, @debug.Debug)
+}
 pub fn OrderedKernelExecutionPolicy::equal(Self, Self) -> Bool
 pub fn OrderedKernelExecutionPolicy::not_equal(Self, Self) -> Bool
 pub fn OrderedKernelExecutionPolicy::to_repr(Self) -> @debug.Repr
@@ -353,9 +369,9 @@ pub fn OrderedKernelExecutor::begin_effect_capture(Self) -> Unit raise DeviceErr
 pub fn OrderedKernelExecutor::close(Self) -> Unit raise DeviceError
 pub fn OrderedKernelExecutor::discard_effect_graph(Self) -> Unit raise DeviceError
 pub fn OrderedKernelExecutor::end_effect_capture(Self) -> Unit raise DeviceError
-pub fn OrderedKernelExecutor::enqueue(Self, Int) -> Unit raise DeviceError
+pub fn OrderedKernelExecutor::enqueue(Self, Int32) -> Unit raise DeviceError
 pub fn OrderedKernelExecutor::execution_mode(Self) -> OrderedKernelExecutionMode
-pub fn OrderedKernelExecutor::kernel_count(Self) -> Int
+pub fn OrderedKernelExecutor::kernel_count(Self) -> Int32
 pub fn OrderedKernelExecutor::launch_captured(Self) -> Unit raise DeviceError
 pub fn OrderedKernelExecutor::poll_completion(Self) -> Bool raise DeviceError
 pub fn OrderedKernelExecutor::record_completion(Self) -> Unit raise DeviceError
@@ -368,10 +384,11 @@ pub struct OrderedKernelLaunch {
 pub fn OrderedKernelLaunch::new(Function, KernelLaunchDimensions, KernelArguments) -> Self
 pub fn OrderedKernelLaunch::with_arguments(Self, KernelArguments) -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ProbeResult {
-  Available(driver_version~ : Int, devices~ : ReadOnlyArray[DeviceInfo])
+  Available(driver_version~ : Int32, devices~ : ReadOnlyArray[DeviceInfo])
   Unavailable(UnavailableReason)
-} derive(Eq, @debug.Debug)
+}
 pub fn ProbeResult::equal(Self, Self) -> Bool
 pub fn ProbeResult::not_equal(Self, Self) -> Bool
 pub fn ProbeResult::to_repr(Self) -> @debug.Repr
@@ -387,15 +404,16 @@ pub struct TensorCollectiveContract {
   // private fields
 }
 pub fn TensorCollectiveContract::digest(Self) -> TensorCollectiveContractDigest
-pub fn TensorCollectiveContract::max_query_tokens(Self) -> Int
-pub fn TensorCollectiveContract::new(digest~ : TensorCollectiveContractDigest, rank~ : Int, world_size~ : Int, max_query_tokens~ : Int, sites~ : ArrayView[TensorCollectiveSite]) -> Self raise DeviceError
-pub fn TensorCollectiveContract::rank(Self) -> Int
-pub fn TensorCollectiveContract::site_count(Self) -> Int
-pub fn TensorCollectiveContract::world_size(Self) -> Int
+pub fn TensorCollectiveContract::max_query_tokens(Self) -> Int32
+pub fn TensorCollectiveContract::new(digest~ : TensorCollectiveContractDigest, rank~ : Int32, world_size~ : Int32, max_query_tokens~ : Int32, sites~ : ArrayView[TensorCollectiveSite]) -> Self raise DeviceError
+pub fn TensorCollectiveContract::rank(Self) -> Int32
+pub fn TensorCollectiveContract::site_count(Self) -> Int32
+pub fn TensorCollectiveContract::world_size(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct TensorCollectiveContractDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorCollectiveContractDigest::as_hex(Self) -> String
 pub fn TensorCollectiveContractDigest::equal(Self, Self) -> Bool
 pub fn TensorCollectiveContractDigest::from_sha256(StringView) -> Self raise DeviceError
@@ -407,12 +425,13 @@ pub struct TensorCollectiveGroupId {
 }
 pub fn TensorCollectiveGroupId::to_bytes(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TensorCollectiveKind {
   Bf16SumAllReduce
   Bf16AllGather
   F32SumAllReduce
   F32AllGather
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorCollectiveKind::equal(Self, Self) -> Bool
 pub fn TensorCollectiveKind::not_equal(Self, Self) -> Bool
 pub fn TensorCollectiveKind::to_repr(Self) -> @debug.Repr
@@ -433,14 +452,15 @@ pub fn TensorCollectiveOwner::poll_submitted(Self) -> Bool raise DeviceError
 pub fn TensorCollectiveOwner::prepare_deferred(Self) -> Unit raise DeviceError
 pub fn TensorCollectiveOwner::release_graph(Self) -> Unit raise DeviceError
 pub fn TensorCollectiveOwner::seal_graph(Self, UInt64) -> Unit raise DeviceError
-pub fn TensorCollectiveOwner::submit(Self, generation~ : UInt64, plan_sequence~ : UInt64, global_sequence~ : UInt64, site_sequence~ : Int, operation_id~ : Int, kind~ : TensorCollectiveKind, live_query_tokens~ : Int, send~ : Allocation, send_offset~ : Int64, receive~ : Allocation, receive_offset~ : Int64, stream~ : Stream) -> Unit raise DeviceError
-pub fn TensorCollectiveOwner::validate_f32_site(Self, site_sequence~ : Int, operation_id~ : Int, maximum_rows~ : Int, width~ : Int, local_width~ : Int, kind~ : TensorCollectiveKind) -> Unit raise DeviceError
-pub fn TensorCollectiveOwner::validate_group(Self, rank~ : Int, world_size~ : Int) -> Unit raise DeviceError
-pub fn TensorCollectiveOwner::validate_site(Self, site_sequence~ : Int, operation_id~ : Int, maximum_rows~ : Int, width~ : Int, local_width~ : Int, kind~ : TensorCollectiveKind) -> Unit raise DeviceError
-pub fn TensorCollectiveOwner::validate_site_count(Self, Int) -> Unit raise DeviceError
-pub fn TensorCollectiveOwner::validate_sum_site(Self, site_sequence~ : Int, operation_id~ : Int, maximum_rows~ : Int, width~ : Int) -> Unit raise DeviceError
+pub fn TensorCollectiveOwner::submit(Self, generation~ : UInt64, plan_sequence~ : UInt64, global_sequence~ : UInt64, site_sequence~ : Int32, operation_id~ : Int32, kind~ : TensorCollectiveKind, live_query_tokens~ : Int32, send~ : Allocation, send_offset~ : Int64, receive~ : Allocation, receive_offset~ : Int64, stream~ : Stream) -> Unit raise DeviceError
+pub fn TensorCollectiveOwner::validate_f32_site(Self, site_sequence~ : Int32, operation_id~ : Int32, maximum_rows~ : Int32, width~ : Int32, local_width~ : Int32, kind~ : TensorCollectiveKind) -> Unit raise DeviceError
+pub fn TensorCollectiveOwner::validate_group(Self, rank~ : Int32, world_size~ : Int32) -> Unit raise DeviceError
+pub fn TensorCollectiveOwner::validate_site(Self, site_sequence~ : Int32, operation_id~ : Int32, maximum_rows~ : Int32, width~ : Int32, local_width~ : Int32, kind~ : TensorCollectiveKind) -> Unit raise DeviceError
+pub fn TensorCollectiveOwner::validate_site_count(Self, Int32) -> Unit raise DeviceError
+pub fn TensorCollectiveOwner::validate_sum_site(Self, site_sequence~ : Int32, operation_id~ : Int32, maximum_rows~ : Int32, width~ : Int32) -> Unit raise DeviceError
 
-type TensorCollectiveOwnerState derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type TensorCollectiveOwnerState
 pub fn TensorCollectiveOwnerState::equal(Self, Self) -> Bool
 pub fn TensorCollectiveOwnerState::not_equal(Self, Self) -> Bool
 pub fn TensorCollectiveOwnerState::to_repr(Self) -> @debug.Repr
@@ -448,34 +468,37 @@ pub fn TensorCollectiveOwnerState::to_repr(Self) -> @debug.Repr
 pub struct TensorCollectiveRuntime {
   // private fields
 }
-pub fn TensorCollectiveRuntime::collective_runtime_version_code(Self) -> Int
+pub fn TensorCollectiveRuntime::collective_runtime_version_code(Self) -> Int32
 pub fn TensorCollectiveRuntime::create_group_id(Self) -> TensorCollectiveGroupId raise DeviceError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TensorCollectiveRuntimeAvailability {
   CollectiveRuntimeAvailable
   CollectiveRuntimeUnsupportedPlatform
   CollectiveRuntimeLibraryMissing
   CollectiveRuntimeAbiIncomplete
   CollectiveRuntimeVersionUnavailable
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorCollectiveRuntimeAvailability::equal(Self, Self) -> Bool
 pub fn TensorCollectiveRuntimeAvailability::not_equal(Self, Self) -> Bool
 pub fn TensorCollectiveRuntimeAvailability::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct TensorCollectiveRuntimeInventory {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorCollectiveRuntimeInventory::availability(Self) -> TensorCollectiveRuntimeAvailability
 pub fn TensorCollectiveRuntimeInventory::equal(Self, Self) -> Bool
 pub fn TensorCollectiveRuntimeInventory::not_equal(Self, Self) -> Bool
 pub fn TensorCollectiveRuntimeInventory::to_repr(Self) -> @debug.Repr
-pub fn TensorCollectiveRuntimeInventory::version_code(Self) -> Int
+pub fn TensorCollectiveRuntimeInventory::version_code(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct TensorCollectiveSite {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorCollectiveSite::equal(Self, Self) -> Bool
-pub fn TensorCollectiveSite::new(sequence~ : Int, operation_id~ : Int, kind~ : TensorCollectiveKind, full_width~ : Int, local_width~ : Int) -> Self raise DeviceError
+pub fn TensorCollectiveSite::new(sequence~ : Int32, operation_id~ : Int32, kind~ : TensorCollectiveKind, full_width~ : Int32, local_width~ : Int32) -> Self raise DeviceError
 pub fn TensorCollectiveSite::not_equal(Self, Self) -> Bool
 pub fn TensorCollectiveSite::to_repr(Self) -> @debug.Repr
 
@@ -484,15 +507,16 @@ pub struct TransferPool {
 }
 pub fn TransferPool::check_prepared(Self) -> Unit raise DeviceError
 pub fn TransferPool::close(Self) -> Unit raise DeviceError
-pub fn TransferPool::drain(Self, Int) -> Unit raise DeviceError
-pub fn TransferPool::enqueue(Self, lane~ : Int, host_offset~ : Int64, device_offset~ : Int64, bytes~ : Int64, to_device~ : Bool) -> Unit raise DeviceError
+pub fn TransferPool::drain(Self, Int32) -> Unit raise DeviceError
+pub fn TransferPool::enqueue(Self, lane~ : Int32, host_offset~ : Int64, device_offset~ : Int64, bytes~ : Int64, to_device~ : Bool) -> Unit raise DeviceError
 pub fn TransferPool::is_prepared(Self) -> Bool
-pub fn TransferPool::poll(Self, Int) -> Bool raise DeviceError
-pub fn TransferPool::read_host(Self, FixedArray[Byte], host_offset~ : Int64, destination_offset~ : Int, bytes~ : Int) -> Unit raise DeviceError
-pub fn TransferPool::record(Self, Int) -> Unit raise DeviceError
-pub fn TransferPool::reset(Self, Int) -> Unit raise DeviceError
-pub fn TransferPool::write_host(Self, FixedArray[Byte], host_offset~ : Int64, source_offset~ : Int, bytes~ : Int) -> Unit raise DeviceError
+pub fn TransferPool::poll(Self, Int32) -> Bool raise DeviceError
+pub fn TransferPool::read_host(Self, FixedArray[Byte], host_offset~ : Int64, destination_offset~ : Int32, bytes~ : Int32) -> Unit raise DeviceError
+pub fn TransferPool::record(Self, Int32) -> Unit raise DeviceError
+pub fn TransferPool::reset(Self, Int32) -> Unit raise DeviceError
+pub fn TransferPool::write_host(Self, FixedArray[Byte], host_offset~ : Int64, source_offset~ : Int32, bytes~ : Int32) -> Unit raise DeviceError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum UnavailableReason {
   UnsupportedPlatform
   DriverLibraryMissing
@@ -500,7 +524,7 @@ pub(all) enum UnavailableReason {
   DriverInitializationFailed
   NoDevices
   InventoryFailed
-} derive(Eq, @debug.Debug)
+}
 pub fn UnavailableReason::equal(Self, Self) -> Bool
 pub fn UnavailableReason::not_equal(Self, Self) -> Bool
 pub fn UnavailableReason::to_repr(Self) -> @debug.Repr

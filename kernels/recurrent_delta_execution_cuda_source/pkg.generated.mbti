@@ -14,12 +14,12 @@ pub fn recurrent_delta_source(@precision_ir.RecurrentDeltaPrecision, symbol~ : S
 pub struct RecurrentDeltaCudaSource {
   // private fields
 }
-pub fn RecurrentDeltaCudaSource::launch(Self) -> (Int, Int, Int)
+pub fn RecurrentDeltaCudaSource::launch(Self) -> (Int32, Int32, Int32)
 pub fn RecurrentDeltaCudaSource::plan(Self) -> @precision_ir.RecurrentDeltaPrecision
 pub fn RecurrentDeltaCudaSource::source_bytes(Self) -> Bytes
-pub fn RecurrentDeltaCudaSource::stage_count(Self) -> Int
-pub fn RecurrentDeltaCudaSource::stage_launch(Self, Int) -> (Int, Int, Int, Int)
-pub fn RecurrentDeltaCudaSource::stage_symbol(Self, Int) -> String
+pub fn RecurrentDeltaCudaSource::stage_count(Self) -> Int32
+pub fn RecurrentDeltaCudaSource::stage_launch(Self, Int32) -> (Int32, Int32, Int32, Int32)
+pub fn RecurrentDeltaCudaSource::stage_symbol(Self, Int32) -> String
 pub fn RecurrentDeltaCudaSource::symbol(Self) -> String
 pub fn RecurrentDeltaCudaSource::workspace_bytes(Self) -> Int64
 

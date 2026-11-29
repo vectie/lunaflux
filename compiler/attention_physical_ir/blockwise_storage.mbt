@@ -3,11 +3,12 @@
 /// cells are a distinct lifetime-owned region, not unconditional padding.
 /// Device launch reservation may exceed this live extent for a measured
 /// resource policy; the storage plan does not select residency or a device.
+#derive(Debug, Eq)
 pub struct BlockwiseTileStorage {
   priv operand_bytes : Int64
   priv score_bytes : Int64
   priv validity_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend BlockwiseTileStorage with Eq::{equal, not_equal}

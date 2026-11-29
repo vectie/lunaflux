@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaEventRule {
   LunaEventLifecycle
   LunaEventEpoch
@@ -7,23 +8,26 @@ pub(all) enum LunaEventRule {
   LunaEventLength
   LunaEventPayload
   LunaEventDestination
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaEventError {
   LunaEventInvalid(LunaEventRule)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaEventPublishStatus {
   LunaEventPublishReady
   LunaEventPublishPayloadInvalid
   LunaEventPublishEpochExhausted
   LunaEventPublishCreditUnavailable
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Eq)
 #valtype
 priv enum LunaEventSlotKind {
   LunaNoEventSlot
@@ -32,7 +36,7 @@ priv enum LunaEventSlotKind {
   LunaUsageEventSlot
   LunaCompletedEventSlot
   LunaFailedEventSlot
-} derive(Eq)
+}
 
 ///|
 pub struct LunaEventOwner {
@@ -54,6 +58,7 @@ pub struct LunaEventOwner {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaEventKind {
   LunaAcceptedEventKind
@@ -61,7 +66,7 @@ pub(all) enum LunaEventKind {
   LunaUsageEventKind
   LunaCompletedEventKind
   LunaFailedEventKind
-} derive(Debug, Eq)
+}
 
 ///|
 #valtype

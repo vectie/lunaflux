@@ -17,7 +17,7 @@ test "normalization preserves model-specific gamma and intermediate BF16 rounds"
     is Binary(
       MultiplyRN,
       Input(0),
-      Binary(AddRN, Float32Bits(0x3f800000U), Convert(Float32, Input(1)))
+      Binary(AddRN, Float32Bits(0x3f800000U), Convert(Float32, Input(1))),
     ),
   )
   let gated = @precision_ir.RmsNormPrecision::new(

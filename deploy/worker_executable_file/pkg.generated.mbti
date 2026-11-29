@@ -13,6 +13,7 @@ pub fn verify(StringView, WorkerExecutableDigest, WorkerExecutableFileLimits) ->
 pub fn verify_materialized(@approved_fs.ApprovedRootMaterializationView, StringView, StringView, WorkerExecutableDigest, WorkerExecutableFileLimits) -> MaterializedWorkerExecutableEvidence raise WorkerExecutableFileError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror WorkerExecutableFileError {
   InvalidPath
   InvalidDigest
@@ -26,7 +27,7 @@ pub(all) suberror WorkerExecutableFileError {
   FileOperationFailed
   DigestMismatch
   UnsupportedPlatform
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkerExecutableFileError::equal(Self, Self) -> Bool
 pub fn WorkerExecutableFileError::not_equal(Self, Self) -> Bool
 pub fn WorkerExecutableFileError::to_repr(Self) -> @debug.Repr
@@ -47,7 +48,8 @@ pub fn WorkerExecutableAdmission::digest(Self) -> WorkerExecutableDigest
 pub fn WorkerExecutableAdmission::is_activation_live(Self) -> Bool
 pub fn WorkerExecutableAdmission::prepare_child(Self, @process.ProcessLimits) -> @process.PreparedChildProcess raise WorkerExecutableFileError
 
-pub struct WorkerExecutableDigest(String) derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+pub struct WorkerExecutableDigest(String)
 pub fn WorkerExecutableDigest::as_hex(Self) -> String
 pub fn WorkerExecutableDigest::equal(Self, Self) -> Bool
 pub fn WorkerExecutableDigest::from_sha256(StringView) -> Self raise WorkerExecutableFileError

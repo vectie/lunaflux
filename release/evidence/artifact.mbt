@@ -44,11 +44,12 @@ fn validate_release_artifact_locator(
 /// One immutable evidence object in a host-provided release bundle.
 ///
 /// The locator is strict-relative inventory, not ambient filesystem authority.
+#derive(Debug, Eq)
 pub struct ReleaseEvidenceArtifact {
   priv locator : String
   priv byte_length : Int64
   priv digest : ReleaseArtifactDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ReleaseEvidenceArtifact::new(

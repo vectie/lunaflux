@@ -7,9 +7,9 @@ import {
 }
 
 // Values
-pub fn chat_template(@inference.InferenceLimits, max_rendered_prompt_bytes~ : Int) -> @openai_compat.LunaOpenAIChatTemplate raise @openai_compat.LunaOpenAICompatError
+pub fn chat_template(@inference.InferenceLimits, max_rendered_prompt_bytes~ : Int32) -> @openai_compat.LunaOpenAIChatTemplate raise @openai_compat.LunaOpenAICompatError
 
-pub fn stop_token_ids() -> Array[Int]
+pub fn stop_token_ids() -> Array[Int32]
 
 // Errors
 

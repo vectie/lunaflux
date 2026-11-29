@@ -2,11 +2,12 @@
 /// Partition a product of independent ordered folds. Only the independent row
 /// axis is distributed: no reduction term moves across another term, and no
 /// accumulator is shared between consumers.
+#derive(Debug, Eq)
 pub struct ProjectionProductFoldDistribution {
   priv row_groups : Int32
   priv output_groups : Int32
   priv rows_per_group : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// A column-window consumer owns every row in its assigned columns. Idle

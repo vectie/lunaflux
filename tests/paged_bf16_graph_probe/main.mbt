@@ -5,7 +5,7 @@ async fn main {
     args.length() == 8,
     "usage: paged_bf16_graph_probe POINTWISE QKV DENSE MLP LM_HEAD PAGED CYCLES",
   )
-  let cycles = @string.parse_int(args[7], base=10) catch {
+  let cycles = @string.parse_int(args[7], radix=10) catch {
     _ => raise GraphProbeFailure("CYCLES must be an integer")
   }
   require_graph(cycles > 0 && cycles <= 128, "CYCLES must be in 1..128")

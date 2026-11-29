@@ -1,10 +1,11 @@
 ///|
 /// Tensor fields decoded by the bounded safetensors reader.
+#derive(Debug, Eq)
 pub(all) enum TensorField {
   DType
   Shape
   DataOffsets
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded, payload-safe failures from a safetensors byte reader.
@@ -12,6 +13,7 @@ pub(all) enum TensorField {
 /// These errors never retain the encoded header, tensor names, paths, or
 /// attacker-controlled numeric text. Tensor positions are bounded by the
 /// supplied `HeaderLimits`.
+#derive(Debug, Eq)
 pub(all) suberror SafetensorsReaderError {
   MissingHeaderLength
   HeaderLengthOverflow
@@ -32,4 +34,4 @@ pub(all) suberror SafetensorsReaderError {
   InvalidInteger(Int32, TensorField)
   PayloadSizeMismatch
   Validation(@safetensors.SafetensorsError)
-} derive(Debug, Eq)
+}

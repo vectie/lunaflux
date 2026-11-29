@@ -11,7 +11,7 @@ fn run_luna_tile_elementwise_canary(
   let decoded = decode_luna_tile_cuda_aot_plan(planned)
   match decoded.semantic {
     LunaTileDecodedResidualAdd(width~, ..) => {
-      if width != Int64::from_int(destination.length()) {
+      if width != destination.length().to_int64() {
         raise InvalidProgram(Elementwise)
       }
       for index in 0..<destination.length() {

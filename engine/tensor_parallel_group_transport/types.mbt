@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum TensorParallelGroupTransportRule {
   Limit
   Lifecycle
@@ -23,14 +24,16 @@ pub(all) enum TensorParallelGroupTransportRule {
   SchedulerPredecessor
   Completion
   Cleanup
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror TensorParallelGroupTransportError {
   Rejected(rule~ : TensorParallelGroupTransportRule, rank~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TensorParallelGroupTransportLifecycle {
   Prepared
   Ready
@@ -38,16 +41,18 @@ pub(all) enum TensorParallelGroupTransportLifecycle {
   Recovering
   Closing
   Closed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum TensorParallelGroupStart {
   GroupReady
   GroupCleanupRequired
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum TensorParallelGroupCleanupProgress {
   GroupCleanupAdvanced
@@ -55,7 +60,7 @@ pub(all) enum TensorParallelGroupCleanupProgress {
   GroupCleanupStuck(rank~ : Int32)
   GroupReplacementReady
   GroupCloseComplete
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct TensorParallelGroupPlanningInputs {
@@ -86,9 +91,10 @@ pub struct TensorParallelGroupPlanningInputs {
 
 ///|
 /// Canonical pre-resource identity of the required production group shape.
+#derive(Debug, Eq)
 pub struct TensorParallelGroupTemplateDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn TensorParallelGroupTemplateDigest::as_sha256(self : Self) -> String {
@@ -102,7 +108,7 @@ priv enum TensorParallelGroupOwnerState {
   Failed(@rank_group_process.RankGroupProcessSupervisor)
   Cleaning(
     @rank_group_process.RankGroupProcessSupervisor,
-    replace_after_cleanup~ : Bool
+    replace_after_cleanup~ : Bool,
   )
   ClosingRoots
   OwnerClosed
@@ -129,12 +135,12 @@ pub struct TensorParallelGroupTransport {
 
 ///|
 pub struct TensorParallelGroupReceivedCompletion(
-  @rank_group_process.ReceivedRankGroupCompletion
+  @rank_group_process.ReceivedRankGroupCompletion,
 )
 
 ///|
 pub struct TensorParallelGroupAcceptedCompletion(
-  @rank_group_process.AcceptedRankGroupCompletion
+  @rank_group_process.AcceptedRankGroupCompletion,
 )
 
 ///|

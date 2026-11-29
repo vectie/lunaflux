@@ -1,11 +1,12 @@
 ///|
+#derive(Eq)
 pub(all) suberror EncoderConfigError {
   InvalidDocument
   InvalidArchitecture
   UnsupportedRotary
   InvalidRequest
   ByteBudgetExceeded
-} derive(Eq)
+}
 
 ///|
 /// Values are read from the admitted encoder config, never from DiT defaults.

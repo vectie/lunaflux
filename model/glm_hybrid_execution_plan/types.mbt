@@ -1,22 +1,25 @@
 ///|
 /// Per-layer DSA index authority. A shared layer consumes the most recently
 /// computed index selection and may not appear before a computing layer.
+#derive(Debug, Eq)
 pub(all) enum GlmSparseIndexAction {
   ComputeTopK
   ReusePreviousTopK
-} derive(Debug, Eq)
+}
 
 ///|
 /// Optional learned compression before DSA top-k selection.
+#derive(Debug, Eq)
 pub struct GlmSparseIndexPoolingPlan {
   priv kernel_size : Int32
   priv compress : Bool
   priv always_select_tail : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 /// Complete GLM low-rank dynamic sparse-attention geometry shared by DSA
 /// layers in one profile.
+#derive(Debug, Eq)
 pub struct GlmDynamicSparseAttentionPlan {
   priv query_head_count : Int32
   priv kv_head_count : Int32
@@ -34,44 +37,49 @@ pub struct GlmDynamicSparseAttentionPlan {
   priv indexer_rope_interleave : Bool
   priv index_share_for_mtp_iteration : Bool
   priv index_pooling : GlmSparseIndexPoolingPlan?
-} derive(Debug, Eq)
+}
 
 ///|
 /// Kimi Delta Attention recurrent-state geometry. The convolution history and
 /// delta state are distinct from a decoder KV cache.
+#derive(Debug, Eq)
 pub struct GlmKdaExecutionPlan {
   priv head_count : Int32
   priv head_dimension : Int32
   priv short_convolution_kernel_size : Int32
   priv gate_lower_bound : Double
-} derive(Debug, Eq)
+}
 
 ///|
 /// Closed per-layer attention schedule for GLM hybrid decoders.
+#derive(Debug, Eq)
 pub(all) enum GlmLayerAttentionPlan {
   DynamicSparse(GlmSparseIndexAction)
   KimiDelta
-} derive(Debug, Eq)
+}
 
 ///|
 /// Closed per-layer feed-forward schedule. Exact dense and routed geometry is
 /// retained once at the complete-plan level.
+#derive(Debug, Eq)
 pub(all) enum GlmLayerFeedForwardPlan {
   DenseSwiGlu
   RoutedMoe
-} derive(Debug, Eq)
+}
 
 ///|
 /// One immutable decoder layer in execution order.
+#derive(Debug, Eq)
 pub struct GlmHybridLayerPlan {
   priv layer_index : Int32
   priv attention : GlmLayerAttentionPlan
   priv feed_forward : GlmLayerFeedForwardPlan
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact vision frontend and special-token contract for a conditional GLM
 /// decoder. This grants no image decoding or preprocessing authority.
+#derive(Debug, Eq)
 pub struct GlmVisionConditioningPlan {
   priv layer_count : Int32
   priv hidden_size : Int32
@@ -88,10 +96,11 @@ pub struct GlmVisionConditioningPlan {
   priv image_end_token_id : Int32
   priv video_start_token_id : Int32
   priv video_end_token_id : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Public, payload-safe validation failures.
+#derive(Debug, Eq)
 pub(all) suberror GlmHybridExecutionPlanError {
   InvalidSchemaVersion
   InvalidProfileIdentity
@@ -107,12 +116,13 @@ pub(all) suberror GlmHybridExecutionPlanError {
   MissingRoutedMoeLayer
   InvalidVisionConditioning
   InvalidAuxiliaryPrediction
-} derive(Debug, Eq)
+}
 
 ///|
 /// Validated GLM hybrid decoder plan. Shared MoE, mHC, and MTP vocabulary is
 /// imported from the architecture-neutral advanced decoder package; only
 /// DSA-sharing, KDA, layer mixing, and vision conditioning are GLM-owned here.
+#derive(Debug, Eq)
 pub struct GlmHybridExecutionPlan {
   priv identity : @spec.ModelIdentity
   priv schema_version : Int32
@@ -133,4 +143,4 @@ pub struct GlmHybridExecutionPlan {
   priv layers : ReadOnlyArray[GlmHybridLayerPlan]
   priv auxiliary_prediction : @advanced_decoder_execution_plan.AuxiliaryPredictionPlan
   priv vision_conditioning : GlmVisionConditioningPlan?
-} derive(Debug, Eq)
+}

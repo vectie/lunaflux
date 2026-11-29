@@ -39,8 +39,8 @@ pub struct Program {
   // private fields
 }
 pub fn Program::decoder_program(Self) -> @minicpm_v47_decoder.Program
-pub fn Program::launch_count(Self, @minicpm_v47_attention.Phase) -> Int
-pub fn Program::new(@minicpm_v47_operators.DecoderOperators, @minicpm_v47_decoder.Program, maximum_output_rows? : Int, maximum_workspace_bytes~ : Int64) -> Self raise
+pub fn Program::launch_count(Self, @minicpm_v47_attention.Phase) -> Int32
+pub fn Program::new(@minicpm_v47_operators.DecoderOperators, @minicpm_v47_decoder.Program, maximum_output_rows? : Int32, maximum_workspace_bytes~ : Int64) -> Self raise
 pub fn Program::source_bytes(Self) -> Bytes
 pub fn Program::storage_budget(Self) -> StorageBudget
 pub fn Program::text_source(Self) -> @text_io_execution_cuda_source.TextIoCudaSource

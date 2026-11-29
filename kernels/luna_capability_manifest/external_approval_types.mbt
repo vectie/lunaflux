@@ -100,12 +100,13 @@ pub struct LunaExternalApprovalVerifier {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaStartupVerifierKeyProgress {
   LunaStartupVerifierKeyPending
   LunaStartupVerifierKeyReady
   LunaStartupVerifierKeyFailedProgress
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct LunaStartupVerifierKeyOwner {

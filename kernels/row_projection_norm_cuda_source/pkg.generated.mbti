@@ -14,10 +14,10 @@ pub fn row_projection_norm_source(@precision_ir.RowProjectionNormPrecision, symb
 pub struct RowProjectionNormCudaSource {
   // private fields
 }
-pub fn RowProjectionNormCudaSource::launch(Self, Int) -> (Int, Int, Int)
+pub fn RowProjectionNormCudaSource::launch(Self, Int32) -> (Int32, Int32, Int32)
 pub fn RowProjectionNormCudaSource::plan(Self) -> @precision_ir.RowProjectionNormPrecision
 pub fn RowProjectionNormCudaSource::source_bytes(Self) -> Bytes
-pub fn RowProjectionNormCudaSource::symbol(Self, Int) -> String
+pub fn RowProjectionNormCudaSource::symbol(Self, Int32) -> String
 
 // Type aliases
 

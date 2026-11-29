@@ -1,10 +1,11 @@
 ///|
 /// An existing materialized boundary or an owner-interned continuation. Scoped
 /// IDs are local to one comparison, not model names or backend instructions.
+#derive(Eq, Debug)
 pub(all) enum ContinuationClass {
   Materialized
   Scoped(Int32)
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend ContinuationClass with Eq::{equal, not_equal}

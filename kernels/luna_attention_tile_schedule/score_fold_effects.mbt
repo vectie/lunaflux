@@ -1,6 +1,7 @@
 ///|
 /// Shared-score fold operations. Publication separates cross-owner writes and
 /// reads; a resident output fold does not need a shared rescale operation.
+#derive(Debug, Eq)
 pub(all) enum AttentionScoreFoldStep {
   PublishProducedScores
   UpdateResidentStatisticsAndProbabilities
@@ -8,7 +9,7 @@ pub(all) enum AttentionScoreFoldStep {
   RescaleSharedOutput
   UpdateSharedProbabilitiesAndDenominator
   PublishScoreFold
-} derive(Debug, Eq)
+}
 
 ///|
 /// Order the online fold without reassociating its arithmetic. Resident

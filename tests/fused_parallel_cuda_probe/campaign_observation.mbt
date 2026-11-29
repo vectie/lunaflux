@@ -21,7 +21,7 @@ fn campaign_field(token : StringView, key : String) -> String raise {
 ///|
 fn campaign_int(token : StringView, key : String) -> Int32 raise {
   let field = campaign_field(token, key)
-  let value = @string.parse_int(field, base=10) catch {
+  let value = @string.parse_int(field, radix=10) catch {
     _ => raise FusedCudaProbeRejected("invalid physical integer: " + key)
   }
   require_fused_probe(
@@ -34,7 +34,7 @@ fn campaign_int(token : StringView, key : String) -> Int32 raise {
 ///|
 fn campaign_int64(token : StringView, key : String) -> Int64 raise {
   let field = campaign_field(token, key)
-  let value = @string.parse_int64(field, base=10) catch {
+  let value = @string.parse_int64(field, radix=10) catch {
     _ => raise FusedCudaProbeRejected("invalid physical int64: " + key)
   }
   require_fused_probe(
@@ -47,7 +47,7 @@ fn campaign_int64(token : StringView, key : String) -> Int64 raise {
 ///|
 fn campaign_uint(token : StringView, key : String) -> UInt32 raise {
   let field = campaign_field(token, key)
-  let value = @string.parse_uint(field, base=10) catch {
+  let value = @string.parse_uint(field, radix=10) catch {
     _ => raise FusedCudaProbeRejected("invalid physical uint: " + key)
   }
   require_fused_probe(

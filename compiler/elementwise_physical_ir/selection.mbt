@@ -1,8 +1,9 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum SelectionReduction {
   OwnerTree
   SubgroupTree
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend SelectionReduction with Eq::{equal, not_equal}
@@ -11,6 +12,7 @@ pub extend SelectionReduction with Eq::{equal, not_equal}
 pub extend SelectionReduction with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum SelectionEffect {
   ScanOwnedValues
   PublishOwnerSummaries
@@ -20,7 +22,7 @@ pub(all) enum SelectionEffect {
   PublishSubgroupSummaries
   ReducePublishedSubgroups(Int32)
   StoreSelection
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend SelectionEffect with Eq::{equal, not_equal}
@@ -32,11 +34,12 @@ pub extend SelectionEffect with @debug.Debug::{to_repr}
 /// Greatest finite value, lowest token on ties, and lowest invalid token form
 /// one associative summary. Unlike softmax, this fold permits partitioning
 /// without reassociating a floating-point sum.
+#derive(Eq, Debug)
 pub struct SelectionProgram {
   priv ownership : @physical_tile_ir.VectorOwnership
   priv subgroup_lanes : Int32
   priv reduction : SelectionReduction
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend SelectionProgram with Eq::{equal, not_equal}

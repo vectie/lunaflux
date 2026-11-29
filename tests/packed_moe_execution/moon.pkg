@@ -1,3 +1,5 @@
+pkgtype(kind: "foreign_library")
+
 import {
 }
 
@@ -103,9 +105,9 @@ options(
     "fake_collective.c",
     "fake_overlap.c",
   ],
-  "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror",
   link: {
     "native": {
+      "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror",
       "cc-flags": "-O2 -include tests/tensor_parallel_device_worker_alloc/runtime_redirect.h -include tests/packed_moe_execution/transfer_redirect.h",
     },
   },

@@ -29,7 +29,7 @@ fn check_equal_partition_aot_symbols(
         variant_request.functional_request([record]),
       ) catch {
         @luna_attention_tile_compiler.AttentionTileCompilerError::InvalidAttentionTileCompilation(
-          ScheduleDerivation
+          ScheduleDerivation,
         ) => continue
         error => raise error
       }

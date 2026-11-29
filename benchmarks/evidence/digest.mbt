@@ -1,9 +1,10 @@
 ///|
 /// A validated lowercase SHA-256. Digests bind external artifacts and raw
 /// evidence without granting filesystem or process authority.
+#derive(Debug, Eq, Hash)
 pub struct BenchmarkDigest {
   priv hex : String
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 fn is_lower_sha256(value : StringView) -> Bool {

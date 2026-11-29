@@ -1,7 +1,8 @@
 ///|
+#derive(Debug)
 pub suberror DeltaError {
   InvalidDelta(String)
-} derive(Debug)
+}
 
 ///|
 pub extend DeltaError with @debug.Debug::{to_repr}

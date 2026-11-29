@@ -21,13 +21,14 @@ pub fn admit_tensor_parallel(@tensor_parallel_launch_contract.TensorParallelAotL
 pub fn validate_entry_point_symbols(ArrayView[KernelEntryPointInput], KernelArtifactLimits) -> Unit raise KernelArtifactError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror KernelArtifactError {
   InvalidRowVariants(@catalog.AotKernelEntryPoint)
   CatalogVersionMismatch(expected~ : @catalog.CatalogVersion, actual~ : @catalog.CatalogVersion)
   InvalidLimit(KernelArtifactLimit)
-  ModuleCountExceeded(maximum~ : Int)
-  EntryPointCountExceeded(maximum~ : Int)
-  ContractCountExceeded(maximum~ : Int)
+  ModuleCountExceeded(maximum~ : Int32)
+  EntryPointCountExceeded(maximum~ : Int32)
+  ContractCountExceeded(maximum~ : Int32)
   EmptyModule(@catalog.AotArtifactDigest)
   ModuleTooLarge(digest~ : @catalog.AotArtifactDigest, maximum~ : Int64)
   TotalModuleBytesExceeded(maximum~ : Int64)
@@ -39,19 +40,20 @@ pub(all) suberror KernelArtifactError {
   DuplicateEntryPoint(@catalog.AotKernelEntryPoint)
   MissingEntryPoint(@catalog.AotKernelEntryPoint)
   UnreferencedEntryPoint(@catalog.AotKernelEntryPoint)
-} derive(Eq, @debug.Debug)
+}
 pub fn KernelArtifactError::equal(Self, Self) -> Bool
 pub fn KernelArtifactError::not_equal(Self, Self) -> Bool
 pub fn KernelArtifactError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum FunctionSymbolRule {
   Empty
   TooLong
   NonAscii
   InvalidInitial
   InvalidContinuation
-} derive(Eq, @debug.Debug)
+}
 pub fn FunctionSymbolRule::equal(Self, Self) -> Bool
 pub fn FunctionSymbolRule::not_equal(Self, Self) -> Bool
 pub fn FunctionSymbolRule::to_repr(Self) -> @debug.Repr
@@ -63,21 +65,22 @@ pub fn KernelArtifactBundle::authenticates_tensor_parallel(Self, @tensor_paralle
 pub fn KernelArtifactBundle::catalog_version(Self) -> @catalog.CatalogVersion
 pub fn KernelArtifactBundle::device_target(Self) -> @catalog.DeviceTarget
 pub fn KernelArtifactBundle::entry_point(Self, @catalog.AotKernelEntryPoint) -> KernelEntryPoint?
-pub fn KernelArtifactBundle::entry_point_count(Self) -> Int
+pub fn KernelArtifactBundle::entry_point_count(Self) -> Int32
 pub fn KernelArtifactBundle::entry_points(Self) -> ReadOnlyArray[KernelEntryPoint]
 pub fn KernelArtifactBundle::find_module(Self, @catalog.AotArtifactDigest) -> KernelModule?
 pub fn KernelArtifactBundle::model_identity(Self) -> @spec.ModelIdentity
-pub fn KernelArtifactBundle::module_count(Self) -> Int
+pub fn KernelArtifactBundle::module_count(Self) -> Int32
 pub fn KernelArtifactBundle::modules(Self) -> ReadOnlyArray[KernelModule]
 pub fn KernelArtifactBundle::total_module_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum KernelArtifactLimit {
   ModuleCount
   EntryPointCount
   ModuleBytes
   TotalModuleBytes
   FunctionSymbolBytes
-} derive(Eq, @debug.Debug)
+}
 pub fn KernelArtifactLimit::equal(Self, Self) -> Bool
 pub fn KernelArtifactLimit::not_equal(Self, Self) -> Bool
 pub fn KernelArtifactLimit::to_repr(Self) -> @debug.Repr
@@ -85,12 +88,12 @@ pub fn KernelArtifactLimit::to_repr(Self) -> @debug.Repr
 pub struct KernelArtifactLimits {
   // private fields
 }
-pub fn KernelArtifactLimits::max_entry_points(Self) -> Int
-pub fn KernelArtifactLimits::max_function_symbol_bytes(Self) -> Int
+pub fn KernelArtifactLimits::max_entry_points(Self) -> Int32
+pub fn KernelArtifactLimits::max_function_symbol_bytes(Self) -> Int32
 pub fn KernelArtifactLimits::max_module_bytes(Self) -> Int64
-pub fn KernelArtifactLimits::max_modules(Self) -> Int
+pub fn KernelArtifactLimits::max_modules(Self) -> Int32
 pub fn KernelArtifactLimits::max_total_module_bytes(Self) -> Int64
-pub fn KernelArtifactLimits::new(max_modules~ : Int, max_entry_points~ : Int, max_module_bytes~ : Int64, max_total_module_bytes~ : Int64, max_function_symbol_bytes~ : Int) -> Self raise KernelArtifactError
+pub fn KernelArtifactLimits::new(max_modules~ : Int32, max_entry_points~ : Int32, max_module_bytes~ : Int64, max_total_module_bytes~ : Int64, max_function_symbol_bytes~ : Int32) -> Self raise KernelArtifactError
 
 pub struct KernelEntryPoint {
   // private fields
@@ -98,7 +101,7 @@ pub struct KernelEntryPoint {
 pub fn KernelEntryPoint::companion_dimensions(Self) -> @launch_contract.AotLaunchDimensions?
 pub fn KernelEntryPoint::function_symbol(Self) -> String
 pub fn KernelEntryPoint::identity(Self) -> @catalog.AotKernelEntryPoint
-pub fn KernelEntryPoint::module_index(Self) -> Int
+pub fn KernelEntryPoint::module_index(Self) -> Int32
 pub fn KernelEntryPoint::row_variants(Self) -> ReadOnlyArray[KernelRowVariant]
 
 pub struct KernelEntryPointInput {
@@ -122,16 +125,17 @@ pub struct KernelModuleInput {
 pub fn KernelModuleInput::from_bytes(digest~ : @catalog.AotArtifactDigest, module_bytes~ : Bytes) -> Self
 pub fn KernelModuleInput::new(digest~ : @catalog.AotArtifactDigest, module_bytes~ : FixedArray[Byte]) -> Self
 
+#derive(Eq, @debug.Debug)
 pub struct KernelRowVariant {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn KernelRowVariant::bounded_work_grid_x(Self) -> Int?
+}
+pub fn KernelRowVariant::bounded_work_grid_x(Self) -> Int32?
 pub fn KernelRowVariant::companion_dimensions(Self) -> @launch_contract.AotLaunchDimensions?
 pub fn KernelRowVariant::dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn KernelRowVariant::equal(Self, Self) -> Bool
 pub fn KernelRowVariant::function_symbol(Self) -> String
-pub fn KernelRowVariant::maximum_token_rows(Self) -> Int
-pub fn KernelRowVariant::new(maximum_token_rows~ : Int, function_symbol~ : String, dimensions~ : @launch_contract.AotLaunchDimensions, companion_dimensions? : @launch_contract.AotLaunchDimensions?, bounded_work_grid_x? : Int?) -> Self
+pub fn KernelRowVariant::maximum_token_rows(Self) -> Int32
+pub fn KernelRowVariant::new(maximum_token_rows~ : Int32, function_symbol~ : String, dimensions~ : @launch_contract.AotLaunchDimensions, companion_dimensions? : @launch_contract.AotLaunchDimensions?, bounded_work_grid_x? : Int32?) -> Self
 pub fn KernelRowVariant::not_equal(Self, Self) -> Bool
 pub fn KernelRowVariant::to_repr(Self) -> @debug.Repr
 

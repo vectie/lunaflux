@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub struct LunaTileTensorView {
   priv id : LunaTileTensorId
   priv dtype : LunaTileDType
@@ -7,7 +8,7 @@ pub struct LunaTileTensorView {
   priv strides_bytes : ReadOnlyArray[Int64]
   priv offset_bytes : Int64
   priv alignment_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileTensorView::new(
@@ -72,10 +73,11 @@ pub fn LunaTileTensorView::alignment_bytes(self : LunaTileTensorView) -> Int64 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaTileAffineTerm {
   priv loop_dimension : Int32
   priv coefficient : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileAffineTerm::new(
@@ -86,10 +88,11 @@ pub fn LunaTileAffineTerm::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaTileAffineExpr {
   priv constant : Int64
   priv terms : ReadOnlyArray[LunaTileAffineTerm]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileAffineExpr::new(
@@ -112,11 +115,12 @@ pub fn LunaTileAffineExpr::terms(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaTileRegion {
   priv tensor : LunaTileTensorId
   priv origins : ReadOnlyArray[LunaTileAffineExpr]
   priv extents : ReadOnlyArray[Int64]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileRegion::new(

@@ -1,5 +1,6 @@
 ///|
 /// Exact logical storage role retained alongside the generic numeric schema.
+#derive(Debug, Eq)
 pub(all) enum Glm53LogicalTensorRole {
   BFloat16Parameter
   Float32RoutingCorrection
@@ -7,10 +8,11 @@ pub(all) enum Glm53LogicalTensorRole {
   Float32HyperConnectionParameter
   Fp8Parameter
   Fp8BlockScaleMetadata
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable graph location for one numeric operation requirement.
+#derive(Debug, Eq)
 pub(all) enum Glm53NumericOperationScope {
   Global
   DecoderLayer(layer_index~ : Int32)
@@ -18,10 +20,11 @@ pub(all) enum Glm53NumericOperationScope {
   VisionFrontend
   VisionLayer(layer_index~ : Int32)
   VisionProjector
-} derive(Debug, Eq)
+}
 
 ///|
 /// Closed semantic operation vocabulary for both official GLM-5.3 profiles.
+#derive(Debug, Eq)
 pub(all) enum Glm53NumericOperationKind {
   TokenEmbedding
   LayerNorm
@@ -59,9 +62,10 @@ pub(all) enum Glm53NumericOperationKind {
   KdaOutputGateProjection
   KdaGatedRmsNorm
   KdaOutputProjection
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror Glm53NumericPlanError {
   UnsupportedFp8BlockScaleLayout(block_rows~ : Int32, block_columns~ : Int32)
   MixedDTypeMaterializationUnsupported
@@ -70,7 +74,7 @@ pub(all) suberror Glm53NumericPlanError {
   ManifestOrdinalMismatch(ordinal~ : Int32)
   UnexpectedFloat32Tensor(ordinal~ : Int32)
   NumericSchemaConstructionFailed
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct Glm53NumericTensorBinding {

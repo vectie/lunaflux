@@ -1,5 +1,6 @@
 ///|
 /// Bounded validation reasons for catalog data supplied at startup.
+#derive(Debug, Eq)
 pub(all) enum CatalogValidationRule {
   NonPositiveVersion
   UnsupportedCatalogVersion
@@ -19,11 +20,12 @@ pub(all) enum CatalogValidationRule {
   InvalidVendorImplementationKind
   CatalogSemanticVersionMismatch
   InvalidExecutionSemantics
-} derive(Debug, Eq)
+}
 
 ///|
 /// Startup kernel selection failures. Operation IDs are semantic plan
 /// positions and do not disclose device handles, paths, or vendor diagnostics.
+#derive(Debug, Eq)
 pub(all) suberror CatalogError {
   InvalidCatalog(CatalogValidationRule)
   UnsupportedExecutionContract
@@ -36,4 +38,4 @@ pub(all) suberror CatalogError {
   WorkspaceSizeOverflow(@plan.OperationId)
   WorkspaceRequirementMismatch(@plan.OperationId)
   WorkspaceLimitExceeded(@plan.OperationId)
-} derive(Debug, Eq)
+}

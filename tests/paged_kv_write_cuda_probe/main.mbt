@@ -9,7 +9,7 @@ async fn kv_run(args : Array[String]) -> Unit {
     args.length() == 9,
     "usage: run TOOLCHAIN_SHA256 FIRST_CUBIN SECOND_CUBIN RECEIPT ORACLE_FIRST ORACLE_SECOND CYCLES",
   )
-  let cycles = @string.parse_int(args[8], base=10) catch {
+  let cycles = @string.parse_int(args[8], radix=10) catch {
     _ => raise KvWriteProbeRejected("cycles is not an integer")
   }
   require_kv_probe(cycles > 0 && cycles <= 32, "cycles outside 1..32")

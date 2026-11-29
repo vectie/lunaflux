@@ -6,9 +6,10 @@ import {
 }
 
 // Values
-pub fn depthwise_causal_silu_bf16_source(channel_count~ : Int, kernel_size~ : Int, maximum_rows~ : Int, maximum_sequences~ : Int, function_symbol~ : String) -> CausalShortConvolutionCudaSource raise CausalShortConvolutionCudaSourceError
+pub fn depthwise_causal_silu_bf16_source(channel_count~ : Int32, kernel_size~ : Int32, maximum_rows~ : Int32, maximum_sequences~ : Int32, function_symbol~ : String) -> CausalShortConvolutionCudaSource raise CausalShortConvolutionCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror CausalShortConvolutionCudaSourceError {
   InvalidChannelCount
   InvalidKernelSize
@@ -16,7 +17,7 @@ pub(all) suberror CausalShortConvolutionCudaSourceError {
   InvalidSequenceCount
   DimensionOverflow
   InvalidFunctionSymbol
-} derive(Eq, @debug.Debug)
+}
 pub fn CausalShortConvolutionCudaSourceError::equal(Self, Self) -> Bool
 pub fn CausalShortConvolutionCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn CausalShortConvolutionCudaSourceError::to_repr(Self) -> @debug.Repr
@@ -25,25 +26,27 @@ pub fn CausalShortConvolutionCudaSourceError::to_repr(Self) -> @debug.Repr
 pub struct CausalShortConvolutionCudaSource {
   // private fields
 }
-pub fn CausalShortConvolutionCudaSource::channel_count(Self) -> Int
+pub fn CausalShortConvolutionCudaSource::channel_count(Self) -> Int32
 pub fn CausalShortConvolutionCudaSource::function_symbol(Self) -> String
-pub fn CausalShortConvolutionCudaSource::kernel_size(Self) -> Int
-pub fn CausalShortConvolutionCudaSource::maximum_rows(Self) -> Int
-pub fn CausalShortConvolutionCudaSource::maximum_sequences(Self) -> Int
+pub fn CausalShortConvolutionCudaSource::kernel_size(Self) -> Int32
+pub fn CausalShortConvolutionCudaSource::maximum_rows(Self) -> Int32
+pub fn CausalShortConvolutionCudaSource::maximum_sequences(Self) -> Int32
 pub fn CausalShortConvolutionCudaSource::numerical_contract(Self) -> CausalShortConvolutionNumericalContract
 pub fn CausalShortConvolutionCudaSource::operation(Self) -> CausalShortConvolutionOperation
 pub fn CausalShortConvolutionCudaSource::source_bytes(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CausalShortConvolutionNumericalContract {
   OrderedFloat32AccumulationSiluBf16RoundV1
-} derive(Eq, @debug.Debug)
+}
 pub fn CausalShortConvolutionNumericalContract::equal(Self, Self) -> Bool
 pub fn CausalShortConvolutionNumericalContract::not_equal(Self, Self) -> Bool
 pub fn CausalShortConvolutionNumericalContract::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CausalShortConvolutionOperation {
   DepthwiseCausalSiluBf16
-} derive(Eq, @debug.Debug)
+}
 pub fn CausalShortConvolutionOperation::equal(Self, Self) -> Bool
 pub fn CausalShortConvolutionOperation::not_equal(Self, Self) -> Bool
 pub fn CausalShortConvolutionOperation::to_repr(Self) -> @debug.Repr

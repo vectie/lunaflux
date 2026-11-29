@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror IndexedParameterBankLayoutError {
   InvalidAlignment
   InvalidExtent
@@ -6,7 +7,7 @@ pub(all) suberror IndexedParameterBankLayoutError {
   DuplicateSourceName(String)
   UnexpectedLogicalIndex(expected~ : Int32, actual~ : Int32)
   OffsetOverflow
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct IndexedParameterSliceInput {
@@ -47,7 +48,8 @@ pub struct IndexedParameterBankLayout {
 }
 
 ///|
-pub struct IndexedParameterBankLayoutDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct IndexedParameterBankLayoutDigest(String)
 
 ///|
 pub fn build_indexed_parameter_bank_layout(

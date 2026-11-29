@@ -1,5 +1,6 @@
 ///|
 /// Stable, payload-free reasons numeric weight admission or ownership failed.
+#derive(Debug, Eq)
 pub(all) suberror NumericWeightFileError {
   InvalidLimit(NumericWeightFileLimit)
   InvalidArtifactDigest
@@ -40,27 +41,30 @@ pub(all) suberror NumericWeightFileError {
   AuthorityMismatch(NumericWeightAuthorityRule)
   DeviceFailed(@device.DeviceError)
   CleanupFailed(stage~ : NumericWeightFailureStage, @device.DeviceError)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum NumericWeightAuthorityRule {
   Identity
   NumericSchema
   Layout
   Artifact
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum NumericWeightFileLimit {
   FileBytes
   HeaderBytes
   TransferChunkBytes
   TensorCount
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum NumericWeightFailureStage {
   Transfer
   SourceRevalidation
   SourceClose
-} derive(Debug, Eq)
+}

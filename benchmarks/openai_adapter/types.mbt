@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror OpenAIBaselineAdapterError {
   OpenAIBaselineInvalidIdentity
   OpenAIBaselineInvalidInputs
@@ -13,15 +14,16 @@ pub(all) suberror OpenAIBaselineAdapterError {
   OpenAIBaselineInvalidUsage
   OpenAIBaselineCollectorRejected
   OpenAIBaselineIncompleteTrial
-} derive(Debug, Eq)
+}
 
 ///|
 /// Closed identity of the protocol lifecycle this package actually observes.
 /// A declared request-protocol digest cannot change this semantic identity.
+#derive(Debug, Eq)
 pub(all) enum OpenAIBaselineObservedProtocol {
   ChatCompletionsSseV1
   ResponsesSseV1
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct OpenAIBaselineIdentity {

@@ -1,14 +1,17 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum RecurrentDeltaOperation {
   CausalNormalizedRecurrentDeltaBf16F32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RecurrentDeltaNumericalContract {
   OrderedFloat32NormalizedDeltaBf16OutputV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror RecurrentDeltaCudaSourceError {
   InvalidHeadCount
   InvalidKeyDimension
@@ -19,7 +22,7 @@ pub(all) suberror RecurrentDeltaCudaSourceError {
   InvalidSequenceCount
   DimensionOverflow
   InvalidFunctionSymbol
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral, serial correctness source for a causal normalized recurrent

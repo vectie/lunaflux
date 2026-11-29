@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum Slot {
   Counts
   Input
@@ -19,7 +20,7 @@ pub(all) enum Slot {
   SharedProduct
   SharedOutput
   SharedGateLogits
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend Slot with Eq::{equal, not_equal}

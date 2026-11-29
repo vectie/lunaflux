@@ -71,12 +71,12 @@ pub fn Qwen3ModelSpec::numeric_schema(
   self : Self,
 ) -> @numeric_contract.ModelNumericSchema {
   let tensors : Array[@numeric_contract.NumericTensorSchema] = []
-  let hidden = Int64::from_int(self.hidden_size())
-  let intermediate = Int64::from_int(self.intermediate_size())
-  let vocabulary = Int64::from_int(self.vocabulary_size())
-  let query_width = Int64::from_int(self.query_projection_width())
-  let kv_width = Int64::from_int(self.kv_projection_width())
-  let head = Int64::from_int(self.head_dimension())
+  let hidden = self.hidden_size().to_int64()
+  let intermediate = self.intermediate_size().to_int64()
+  let vocabulary = self.vocabulary_size().to_int64()
+  let query_width = self.query_projection_width().to_int64()
+  let kv_width = self.kv_projection_width().to_int64()
+  let head = self.head_dimension().to_int64()
   append_qwen3_tensor(tensors, [vocabulary, hidden])
   for _ in 0..<self.layer_count() {
     append_qwen3_tensor(tensors, [hidden])

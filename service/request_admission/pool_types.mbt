@@ -186,29 +186,32 @@ pub fn LunaRequestPreparationStorageBudget::new(
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaRequestPreparationAdmissionKind {
   LunaRequestPreparationAdmitted
   LunaRequestPreparationSaturated
   LunaRequestPreparationDraining
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaRequestPreparationWorkState {
   LunaRequestPreparationPending
   LunaRequestPreparationReady
   LunaRequestPreparationFailed
   LunaRequestPreparationCancelRequested
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaRequestPreparationPoolProgress {
   LunaRequestPreparationPoolIdle
   LunaRequestPreparationPoolAwaitingInput
   LunaRequestPreparationPoolAdvanced
-} derive(Debug, Eq)
+}
 
 ///|
 #valtype

@@ -1,17 +1,20 @@
 ///|
 /// Direction of one startup handshake frame.
+#derive(Debug, Eq)
 pub(all) enum StartupFrameKind {
   Configure
   Ready
-} derive(Debug, Eq)
+}
 
 ///|
 /// Content identity of the complete admitted worker bootstrap evidence.
-pub struct WorkerBootstrapDigest(String) derive(Debug, Eq)
+#derive(Debug, Eq)
+pub struct WorkerBootstrapDigest(String)
 
 ///|
 /// Exact model, bootstrap/source identities, generation, sequence domain, and
 /// bounded runtime envelope.
+#derive(Debug, Eq)
 pub struct WorkerStartupContract {
   priv streaming : @streaming_ir.Capability?
   priv streaming_epoch : UInt64
@@ -24,7 +27,7 @@ pub struct WorkerStartupContract {
   priv inference_limits : @inference.InferenceLimits
   priv has_predecessor : Bool
   priv predecessor_value : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Startup-owned fixed storage for one startup handshake frame.

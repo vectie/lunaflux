@@ -8,10 +8,11 @@ pub struct WorkerI8BootstrapModelSource {
 
 ///|
 /// Exact pre-hardware device facts admitted by the production I8 recipe.
+#derive(Debug, Eq)
 pub struct WorkerI8BootstrapExecution {
   priv execution : WorkerBootstrapExecution
   priv total_memory_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn WorkerI8BootstrapModelSource::new(

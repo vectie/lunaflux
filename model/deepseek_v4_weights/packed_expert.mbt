@@ -57,7 +57,7 @@ pub fn packed_block_expert_weights(
       !seen.contains(expert) else {
       fail("invalid or duplicate routed expert")
     }
-    seen.add(expert)
+    seen.insert(expert)
     for
       (name, rows, columns) in [
         ("w1", spec.moe_intermediate_size(), spec.hidden_size()),

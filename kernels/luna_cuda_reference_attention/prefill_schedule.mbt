@@ -2,10 +2,11 @@
 /// Explicit terminal alternatives for the pinned paged reference adapter.
 /// Same output ownership and numerical permission; different reduction tiles
 /// are not claimed bitwise equivalent. Selection is offline, never per token.
+#derive(Debug, Eq)
 pub(all) enum ReferencePrefillSchedule {
   Query64Kv128
   Query64Kv64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ReferencePrefillSchedule::key_tile_rows(

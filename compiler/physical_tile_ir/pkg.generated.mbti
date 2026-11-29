@@ -10,178 +10,194 @@ import {
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum FragmentAction {
   ReadCurrent
   ReadNextIfPresent
   AccumulateCurrent
-} derive(Eq, @debug.Debug)
+}
 pub fn FragmentAction::equal(Self, Self) -> Bool
 pub fn FragmentAction::not_equal(Self, Self) -> Bool
 pub fn FragmentAction::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct FragmentForwarding {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn FragmentForwarding::canonical(Self) -> String
-pub fn FragmentForwarding::contiguous_read(Self, provider_group_width~ : Int) -> FragmentReadOwnership?
+pub fn FragmentForwarding::contiguous_read(Self, provider_group_width~ : Int32) -> FragmentReadOwnership?
 pub fn FragmentForwarding::equal(Self, Self) -> Bool
-pub fn FragmentForwarding::geometry(Self) -> (Int, Int, Int)
+pub fn FragmentForwarding::geometry(Self) -> (Int32, Int32, Int32)
 pub fn FragmentForwarding::not_equal(Self, Self) -> Bool
 pub fn FragmentForwarding::program(Self) -> FragmentProgram
 pub fn FragmentForwarding::to_repr(Self) -> @debug.Repr
-pub fn FragmentForwarding::word(Self, Int, Int) -> Int?
+pub fn FragmentForwarding::word(Self, Int32, Int32) -> Int32?
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FragmentOperand {
   LeftOperand
   RightOperand
-} derive(Eq, @debug.Debug)
+}
 pub fn FragmentOperand::equal(Self, Self) -> Bool
 pub fn FragmentOperand::not_equal(Self, Self) -> Bool
 pub fn FragmentOperand::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct FragmentProgram {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn FragmentProgram::canonical(Self) -> String
 pub fn FragmentProgram::equal(Self, Self) -> Bool
-pub fn FragmentProgram::forward_right(Self, words~ : Int, instruction_words~ : Int, ArrayView[Int]) -> FragmentForwarding?
-pub fn FragmentProgram::geometry(Self) -> (Int, Int, Int, Int, Int)
+pub fn FragmentProgram::forward_right(Self, words~ : Int32, instruction_words~ : Int32, ArrayView[Int32]) -> FragmentForwarding?
+pub fn FragmentProgram::geometry(Self) -> (Int32, Int32, Int32, Int32, Int32)
 pub fn FragmentProgram::iteration(Self) -> ReadOnlyArray[FragmentAction]
-pub fn FragmentProgram::load(Self, Int) -> (FragmentOperand, Int)?
-pub fn FragmentProgram::load_count(Self) -> Int
-pub fn FragmentProgram::new(rows~ : Int, columns~ : Int, extent~ : Int, quantum~ : Int, slots~ : Int) -> Self?
+pub fn FragmentProgram::load(Self, Int32) -> (FragmentOperand, Int32)?
+pub fn FragmentProgram::load_count(Self) -> Int32
+pub fn FragmentProgram::new(rows~ : Int32, columns~ : Int32, extent~ : Int32, quantum~ : Int32, slots~ : Int32) -> Self?
 pub fn FragmentProgram::not_equal(Self, Self) -> Bool
 pub fn FragmentProgram::primes_operands(Self) -> Bool
-pub fn FragmentProgram::product(Self, Int) -> (Int, Int, Int)?
-pub fn FragmentProgram::product_count(Self) -> Int
-pub fn FragmentProgram::read_at(Self, Int, next~ : Bool) -> (Int, Int)?
-pub fn FragmentProgram::row_domain(Self, quantum~ : Int) -> FragmentRowDomain?
+pub fn FragmentProgram::product(Self, Int32) -> (Int32, Int32, Int32)?
+pub fn FragmentProgram::product_count(Self) -> Int32
+pub fn FragmentProgram::read_at(Self, Int32, next~ : Bool) -> (Int32, Int32)?
+pub fn FragmentProgram::row_domain(Self, quantum~ : Int32) -> FragmentRowDomain?
 pub fn FragmentProgram::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct FragmentReadOwnership {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn FragmentReadOwnership::canonical(Self) -> String
 pub fn FragmentReadOwnership::equal(Self, Self) -> Bool
 pub fn FragmentReadOwnership::not_equal(Self, Self) -> Bool
-pub fn FragmentReadOwnership::provider(Self, Int) -> Int?
-pub fn FragmentReadOwnership::source_word(Self, Int) -> Int?
+pub fn FragmentReadOwnership::provider(Self, Int32) -> Int32?
+pub fn FragmentReadOwnership::source_word(Self, Int32) -> Int32?
 pub fn FragmentReadOwnership::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct FragmentRowDomain {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn FragmentRowDomain::active_groups(Self, Int) -> Int
+}
+pub fn FragmentRowDomain::active_groups(Self, Int32) -> Int32
 pub fn FragmentRowDomain::equal(Self, Self) -> Bool
-pub fn FragmentRowDomain::geometry(Self) -> (Int, Int)
+pub fn FragmentRowDomain::geometry(Self) -> (Int32, Int32)
 pub fn FragmentRowDomain::not_equal(Self, Self) -> Bool
 pub fn FragmentRowDomain::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct MaximumReductionTree {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn MaximumReductionTree::equal(Self, Self) -> Bool
-pub fn MaximumReductionTree::geometry(Self) -> (Int, Int, Int)
-pub fn MaximumReductionTree::new(leaves~ : Int, group~ : Int) -> Self?
+pub fn MaximumReductionTree::geometry(Self) -> (Int32, Int32, Int32)
+pub fn MaximumReductionTree::new(leaves~ : Int32, group~ : Int32) -> Self?
 pub fn MaximumReductionTree::not_equal(Self, Self) -> Bool
 pub fn MaximumReductionTree::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct OperandLayout {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn OperandLayout::canonical(Self) -> String
 pub fn OperandLayout::equal(Self, Self) -> Bool
 pub fn OperandLayout::factor_rows(Self) -> OperandRowFactoring
-pub fn OperandLayout::geometry(Self) -> (Int, Int, Int, Int)
-pub fn OperandLayout::new(columns~ : Int, vector~ : Int, rotations~ : Int, row_group~ : Int, row_stride? : Int) -> Self?
+pub fn OperandLayout::geometry(Self) -> (Int32, Int32, Int32, Int32)
+pub fn OperandLayout::new(columns~ : Int32, vector~ : Int32, rotations~ : Int32, row_group~ : Int32, row_stride? : Int32) -> Self?
 pub fn OperandLayout::not_equal(Self, Self) -> Bool
-pub fn OperandLayout::offset(Self, Int, Int) -> Int?
-pub fn OperandLayout::row_stride(Self) -> Int
+pub fn OperandLayout::offset(Self, Int32, Int32) -> Int32?
+pub fn OperandLayout::row_stride(Self) -> Int32
 pub fn OperandLayout::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OperandReadAction {
-  ReadOperand(item~ : Int, slot~ : Int)
-  ConsumeOperand(item~ : Int, slot~ : Int)
-} derive(Eq, @debug.Debug)
+  ReadOperand(item~ : Int32, slot~ : Int32)
+  ConsumeOperand(item~ : Int32, slot~ : Int32)
+}
 pub fn OperandReadAction::equal(Self, Self) -> Bool
 pub fn OperandReadAction::not_equal(Self, Self) -> Bool
 pub fn OperandReadAction::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct OperandRegion {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn OperandRegion::copy_at(Self, Int, Int) -> (Int, Int, Int)?
+}
+pub fn OperandRegion::copy_at(Self, Int32, Int32) -> (Int32, Int32, Int32)?
 pub fn OperandRegion::equal(Self, Self) -> Bool
-pub fn OperandRegion::geometry(Self) -> (Int, Int, Int)
+pub fn OperandRegion::geometry(Self) -> (Int32, Int32, Int32)
 pub fn OperandRegion::layout(Self) -> OperandLayout
 pub fn OperandRegion::not_equal(Self, Self) -> Bool
-pub fn OperandRegion::offset(Self, Int, Int) -> Int?
+pub fn OperandRegion::offset(Self, Int32, Int32) -> Int32?
 pub fn OperandRegion::ownership(Self) -> VectorOwnership
 pub fn OperandRegion::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct OperandRowFactoring {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn OperandRowFactoring::column(Self, Int, Int) -> Int?
+}
+pub fn OperandRowFactoring::column(Self, Int32, Int32) -> Int32?
 pub fn OperandRowFactoring::equal(Self, Self) -> Bool
 pub fn OperandRowFactoring::layout(Self) -> OperandLayout
 pub fn OperandRowFactoring::not_equal(Self, Self) -> Bool
-pub fn OperandRowFactoring::row(Self, Int) -> (Int, Int)?
+pub fn OperandRowFactoring::row(Self, Int32) -> (Int32, Int32)?
 pub fn OperandRowFactoring::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct OperandStorage {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn OperandStorage::allocation_elements(Self) -> Int
+}
+pub fn OperandStorage::allocation_elements(Self) -> Int32
 pub fn OperandStorage::canonical(Self) -> String
 pub fn OperandStorage::equal(Self, Self) -> Bool
 pub fn OperandStorage::has_concatenated_layout(Self) -> Bool
 pub fn OperandStorage::layout(Self) -> OperandLayout
-pub fn OperandStorage::new(OperandLayout, ArrayView[Int], owners~ : Int, stages~ : Int) -> Self?
+pub fn OperandStorage::new(OperandLayout, ArrayView[Int32], owners~ : Int32, stages~ : Int32) -> Self?
 pub fn OperandStorage::not_equal(Self, Self) -> Bool
-pub fn OperandStorage::region(Self, Int) -> OperandRegion?
-pub fn OperandStorage::slot_elements(Self) -> Int
+pub fn OperandStorage::region(Self, Int32) -> OperandRegion?
+pub fn OperandStorage::slot_elements(Self) -> Int32
 pub fn OperandStorage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct OrderedOperandReads {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn OrderedOperandReads::actions(Self) -> ReadOnlyArray[OperandReadAction]
 pub fn OrderedOperandReads::canonical(Self) -> String
 pub fn OrderedOperandReads::equal(Self, Self) -> Bool
-pub fn OrderedOperandReads::geometry(Self) -> (Int, Int)
-pub fn OrderedOperandReads::new(items~ : Int, slots~ : Int) -> Self?
+pub fn OrderedOperandReads::geometry(Self) -> (Int32, Int32)
+pub fn OrderedOperandReads::new(items~ : Int32, slots~ : Int32) -> Self?
 pub fn OrderedOperandReads::not_equal(Self, Self) -> Bool
 pub fn OrderedOperandReads::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct PartitionedMaximum {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn PartitionedMaximum::allocation_bytes(Self) -> Int64
 pub fn PartitionedMaximum::equal(Self, Self) -> Bool
-pub fn PartitionedMaximum::group_elements(Self) -> Int
-pub fn PartitionedMaximum::live_partitions(Self, Int) -> Int
-pub fn PartitionedMaximum::new(partitions~ : Int, group_elements~ : Int, after_bytes~ : Int64) -> Self?
+pub fn PartitionedMaximum::group_elements(Self) -> Int32
+pub fn PartitionedMaximum::live_partitions(Self, Int32) -> Int32
+pub fn PartitionedMaximum::new(partitions~ : Int32, group_elements~ : Int32, after_bytes~ : Int64) -> Self?
 pub fn PartitionedMaximum::not_equal(Self, Self) -> Bool
-pub fn PartitionedMaximum::owner(Self, Int64, Int) -> Int?
+pub fn PartitionedMaximum::owner(Self, Int64, Int32) -> Int32?
 pub fn PartitionedMaximum::partial_offset(Self) -> Int64
-pub fn PartitionedMaximum::partitions(Self) -> Int
+pub fn PartitionedMaximum::partitions(Self) -> Int32
 pub fn PartitionedMaximum::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct ProducerConsumerPipeline {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn ProducerConsumerPipeline::equal(Self, Self) -> Bool
-pub fn ProducerConsumerPipeline::geometry(Self) -> (Int, Int, Int)
-pub fn ProducerConsumerPipeline::new(stages~ : Int, producers~ : Int, consumers~ : Int) -> Self?
+pub fn ProducerConsumerPipeline::geometry(Self) -> (Int32, Int32, Int32)
+pub fn ProducerConsumerPipeline::new(stages~ : Int32, producers~ : Int32, consumers~ : Int32) -> Self?
 pub fn ProducerConsumerPipeline::not_equal(Self, Self) -> Bool
-pub fn ProducerConsumerPipeline::reuse_after(Self, Int) -> Int?
-pub fn ProducerConsumerPipeline::slot(Self, Int) -> Int?
+pub fn ProducerConsumerPipeline::reuse_after(Self, Int32) -> Int32?
+pub fn ProducerConsumerPipeline::slot(Self, Int32) -> Int32?
 pub fn ProducerConsumerPipeline::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct SequentialScratch {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn SequentialScratch::allocation_bytes(Self) -> Int64
 pub fn SequentialScratch::equal(Self, Self) -> Bool
 pub fn SequentialScratch::new(producer_bytes~ : Int64, consumer_bytes~ : Int64, overlapping~ : Bool) -> Self?
@@ -189,27 +205,29 @@ pub fn SequentialScratch::not_equal(Self, Self) -> Bool
 pub fn SequentialScratch::reuses_storage(Self) -> Bool
 pub fn SequentialScratch::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct TiledPlane {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn TiledPlane::elements(Self) -> Int
+}
+pub fn TiledPlane::elements(Self) -> Int32
 pub fn TiledPlane::equal(Self, Self) -> Bool
-pub fn TiledPlane::geometry(Self) -> (Int, Int, Int, Int)
+pub fn TiledPlane::geometry(Self) -> (Int32, Int32, Int32, Int32)
 pub fn TiledPlane::layout(Self) -> OperandLayout
-pub fn TiledPlane::new(rows~ : Int, columns~ : Int, tile_rows~ : Int, layout~ : OperandLayout) -> Self?
+pub fn TiledPlane::new(rows~ : Int32, columns~ : Int32, tile_rows~ : Int32, layout~ : OperandLayout) -> Self?
 pub fn TiledPlane::not_equal(Self, Self) -> Bool
-pub fn TiledPlane::offset(Self, Int, Int) -> Int?
+pub fn TiledPlane::offset(Self, Int32, Int32) -> Int32?
 pub fn TiledPlane::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct VectorOwnership {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn VectorOwnership::equal(Self, Self) -> Bool
-pub fn VectorOwnership::geometry(Self) -> (Int, Int, Int)
-pub fn VectorOwnership::new(vectors~ : Int, owners~ : Int) -> Self?
+pub fn VectorOwnership::geometry(Self) -> (Int32, Int32, Int32)
+pub fn VectorOwnership::new(vectors~ : Int32, owners~ : Int32) -> Self?
 pub fn VectorOwnership::not_equal(Self, Self) -> Bool
 pub fn VectorOwnership::to_repr(Self) -> @debug.Repr
-pub fn VectorOwnership::vector_at(Self, Int, Int) -> Int?
+pub fn VectorOwnership::vector_at(Self, Int32, Int32) -> Int32?
 
 // Type aliases
 

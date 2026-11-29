@@ -11,24 +11,25 @@ import {
 }
 
 // Values
-pub fn parse_bytes(BytesView, max_bytes~ : Int) -> ConfigDocument raise ConfigDocumentError
+pub fn parse_bytes(BytesView, max_bytes~ : Int32) -> ConfigDocument raise ConfigDocumentError
 
-pub fn parse_string(StringView, max_bytes~ : Int) -> ConfigDocument raise ConfigDocumentError
+pub fn parse_string(StringView, max_bytes~ : Int32) -> ConfigDocument raise ConfigDocumentError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror ConfigDocumentError {
   InvalidByteLimit
-  ByteLimitExceeded(limit~ : Int)
+  ByteLimitExceeded(limit~ : Int32)
   InvalidUtf8
   MalformedJson
   NonObjectRoot
   UnsupportedSchemaVersion
-  NestingLimitExceeded(limit~ : Int)
-  DuplicateField(depth~ : Int, index~ : Int)
-  UnknownField(area~ : DocumentArea, index~ : Int)
+  NestingLimitExceeded(limit~ : Int32)
+  DuplicateField(depth~ : Int32, index~ : Int32)
+  UnknownField(area~ : DocumentArea, index~ : Int32)
   MissingField(area~ : DocumentArea, field~ : DocumentField)
-  InvalidValue(area~ : DocumentArea, field~ : DocumentField, issue~ : DocumentValueIssue, index~ : Int)
-} derive(Eq, @debug.Debug)
+  InvalidValue(area~ : DocumentArea, field~ : DocumentField, issue~ : DocumentValueIssue, index~ : Int32)
+}
 pub fn ConfigDocumentError::equal(Self, Self) -> Bool
 pub fn ConfigDocumentError::not_equal(Self, Self) -> Bool
 pub fn ConfigDocumentError::to_repr(Self) -> @debug.Repr
@@ -47,16 +48,18 @@ pub fn ConfigDocument::resolved_plan(Self) -> @resolved.ResolvedPlan
 pub fn ConfigDocument::schema(Self) -> @schema.DocumentSchema
 pub fn ConfigDocument::service(Self) -> @service.ServiceConfig
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DocumentArea {
   RootArea
   ServiceArea
   ModelArea
   DeviceArea
-} derive(Eq, @debug.Debug)
+}
 pub fn DocumentArea::equal(Self, Self) -> Bool
 pub fn DocumentArea::not_equal(Self, Self) -> Bool
 pub fn DocumentArea::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DocumentField {
   SchemaVersionField
   ServiceObjectField
@@ -72,11 +75,12 @@ pub(all) enum DocumentField {
   DeviceObjectField
   VisibleDevicesField
   MemoryCeilingBytesField
-} derive(Eq, @debug.Debug)
+}
 pub fn DocumentField::equal(Self, Self) -> Bool
 pub fn DocumentField::not_equal(Self, Self) -> Bool
 pub fn DocumentField::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DocumentValueIssue {
   ExpectedString
   ExpectedInteger
@@ -85,7 +89,7 @@ pub(all) enum DocumentValueIssue {
   InvalidArrayElement
   UnsupportedValue
   RejectedByFocusedValidator
-} derive(Eq, @debug.Debug)
+}
 pub fn DocumentValueIssue::equal(Self, Self) -> Bool
 pub fn DocumentValueIssue::not_equal(Self, Self) -> Bool
 pub fn DocumentValueIssue::to_repr(Self) -> @debug.Repr

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeviceWorkerRule {
   StartupContract
   ModelIdentity
@@ -6,19 +7,21 @@ pub(all) enum DeviceWorkerRule {
   DeviceOrdinal
   DeviceTarget
   ResourceState
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable device-worker lifecycle. Only `WorkerReady` may emit readiness.
+#derive(Debug, Eq)
 pub(all) enum DeviceWorkerLifecycle {
   WorkerReady
   WorkerFaulted
   WorkerClosingFailed
   WorkerClosed
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe device-worker preparation and cleanup failures.
+#derive(Debug, Eq)
 pub(all) suberror DeviceWorkerError {
   Invalid(DeviceWorkerRule)
   Bootstrap(@device_step.DeviceBootstrapError)
@@ -34,10 +37,10 @@ pub(all) suberror DeviceWorkerError {
   CleanupExecutor(@device_step.DeviceStepError)
   CompletionAbortFailed(
     primary~ : DeviceWorkerError,
-    abort~ : @worker_wire.WorkerWireError
+    abort~ : @worker_wire.WorkerWireError,
   )
   InvalidLifecycle(DeviceWorkerLifecycle)
-} derive(Debug, Eq)
+}
 
 ///|
 priv enum ExecutorOwner {

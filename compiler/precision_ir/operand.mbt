@@ -1,44 +1,49 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum OperandRole {
   Weight
   Activation
   KeyCache
   ValueCache
   Output
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Placement {
   NativeOperand
   DecodeInOperandTile
   StartupExpandBf16
   QuantizeBeforeConsumer
   QuantizeOnCacheWrite
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum NumericEffect {
   Pure
   StartupWrite
   StepWrite
   CacheCommit
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror PrecisionPlanError {
   IllegalPlacement
   MissingAccuracyContract
   MemoryBudgetExceeded
   ArithmeticOverflow
   NoImplementation
-} derive(Debug, Eq)
+}
 
 ///|
 /// Accuracy is a semantic input to schedule selection, not emitter policy.
+#derive(Debug, Eq)
 pub struct Accuracy {
   priv absolute : Double
   priv relative : Double
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Accuracy::new(
@@ -62,6 +67,7 @@ pub fn Accuracy::bounds(self : Accuracy) -> (Double, Double) {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct OperandPlan {
   priv role : OperandRole
   priv representation : @format.Representation
@@ -70,7 +76,7 @@ pub struct OperandPlan {
   priv persistent_bytes : Int64
   priv scratch_bytes : Int64
   priv accuracy : Accuracy
-} derive(Debug, Eq)
+}
 
 ///|
 /// Pure startup/AOT placement pass. Backend-supported placements are supplied

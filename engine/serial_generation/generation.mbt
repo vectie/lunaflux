@@ -1,10 +1,11 @@
 ///|
+#derive(Eq, Debug)
 pub(all) suberror SerialGenerationError {
   InvalidLimit
   Busy
   Finished
   InvalidSeed
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend SerialGenerationError with Eq::{equal, not_equal}
@@ -13,13 +14,14 @@ pub extend SerialGenerationError with Eq::{equal, not_equal}
 pub extend SerialGenerationError with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum GenerationFinish {
   Running
   Length
   StopToken
   Cancelled
   Failed
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend GenerationFinish with Eq::{equal, not_equal}

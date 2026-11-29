@@ -15,7 +15,6 @@ import {
   "moonbitlang/core/env",
   "moonbitlang/core/buffer",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/async",
   "moonbitlang/async/fs",
 }
 

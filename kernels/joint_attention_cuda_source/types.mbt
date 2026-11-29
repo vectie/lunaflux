@@ -1,11 +1,13 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum JointAttentionNumericalContract {
   OrderedF32AccumulationBf16StagedAttentionV1
   GlobalBf16ProbabilityF32DenominatorStagedAttentionV1
   OnlineBf16ProbabilityF32DenominatorStagedAttentionV1(block_tokens~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror JointAttentionCudaSourceError {
   InvalidRowCount
   InvalidDocumentBoundaries
@@ -14,7 +16,7 @@ pub(all) suberror JointAttentionCudaSourceError {
   DimensionOverflow
   InvalidFunctionSymbol
   InvalidProbabilityLaw
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct JointAttentionCudaSource {

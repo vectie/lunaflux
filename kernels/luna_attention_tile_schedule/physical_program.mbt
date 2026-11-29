@@ -2,24 +2,25 @@
 /// One authoritative terminal program, selected before device source exists.
 /// Numeric laws remain distinct: scalar F32 probabilities are not silently
 /// substituted for the BF16 matrix probability fold.
+#derive(Debug, Eq)
 pub(all) enum AttentionPhysicalProgram {
   DirectKeyProgram(@attention_physical_ir.KeyFold)
   GroupedKeyProgram(@attention_physical_ir.KeyFold, AttentionGroupedEffectPlan)
   SplitKeyProgram(@attention_physical_ir.KeyFold, AttentionGroupedEffectPlan)
   BlockwiseKeyProgram(
     @attention_physical_ir.BlockwiseFold,
-    AttentionGroupedEffectPlan
+    AttentionGroupedEffectPlan,
   )
   GroupedMatrixKeyProgram(
     @attention_physical_ir.GroupedMatrixDecodeFold,
-    AttentionGroupedEffectPlan
+    AttentionGroupedEffectPlan,
   )
   SharedScoreProgram(AttentionSharedScoreProgram)
   QueryFragmentProgram(
     @attention_physical_ir.OnlineFold,
-    AttentionQueryEffectPlan
+    AttentionQueryEffectPlan,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionPhysicalProgram with Eq::{equal, not_equal}
@@ -28,6 +29,7 @@ pub extend AttentionPhysicalProgram with Eq::{equal, not_equal}
 pub extend AttentionPhysicalProgram with @debug.Debug::{to_repr}
 
 ///|
+#derive(Debug, Eq)
 pub struct AttentionSharedScoreProgram {
   priv transfer : AttentionScoreTransferMode
   priv resident_statistics : Bool
@@ -35,7 +37,7 @@ pub struct AttentionSharedScoreProgram {
   priv matrix_probability : Bool
   priv factor_shared_key : Bool
   priv query_offsets : ReadOnlyArray[Int32]
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionSharedScoreProgram with Eq::{equal, not_equal}

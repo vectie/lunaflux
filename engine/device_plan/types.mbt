@@ -4,15 +4,17 @@
 /// Weight inputs carry checked byte regions, while activation and model-input
 /// references remain semantic identifiers. No allocation or raw address is
 /// stored in this plan.
+#derive(Debug, Eq)
 pub(all) enum StaticInput {
   ExternalInput(@plan.ModelInputRef)
   WeightRegion(@device_materialize.DeviceWeightRegion)
   ActivationValue(@plan.ActivationRef)
-} derive(Debug, Eq)
+}
 
 ///|
 /// One immutable semantic operation paired with its exact startup-selected
 /// kernel binding.
+#derive(Debug, Eq)
 pub struct StaticOperation {
   priv id : @plan.OperationId
   priv kind : @plan.OperationKind
@@ -21,7 +23,7 @@ pub struct StaticOperation {
   priv outputs : ReadOnlyArray[@plan.ActivationRef]
   priv binding : @catalog.KernelBinding
   priv operation_execution_digest : @numeric_contract.OperationExecutionDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable startup bridge from semantic model data to device execution.
@@ -29,6 +31,7 @@ pub struct StaticOperation {
 /// This value owns no device resource and launches no work. It pins exact
 /// model, weight-arena, workspace, target, and kernel-selection facts for a
 /// later executor.
+#derive(Debug, Eq)
 pub struct StaticDevicePlan {
   priv identity : @spec.ModelIdentity
   priv shape_constraints : @plan.ShapeConstraints
@@ -40,7 +43,7 @@ pub struct StaticDevicePlan {
   priv workspace_alignment : Int64
   priv operations : ReadOnlyArray[StaticOperation]
   priv final_output : @plan.ActivationRef
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn StaticOperation::id(self : StaticOperation) -> @plan.OperationId {

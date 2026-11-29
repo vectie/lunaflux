@@ -5,15 +5,12 @@ test "fixed uniqueness scratch sorts arbitrary scalar order" {
   for shift in 0..<32 {
     for index in 0..<32 {
       let value = (index * 17 + shift) % 32
-      requests[index] = Int64::from_int(value + 1).reinterpret_as_uint64()
+      requests[index] = (value + 1).to_int64().reinterpret_as_uint64()
       slots[index] = 31 - value
     }
     validate_unique_scalar_identities(requests, slots, 32)
     for index in 0..<32 {
-      assert_eq(
-        requests[index],
-        Int64::from_int(index + 1).reinterpret_as_uint64(),
-      )
+      assert_eq(requests[index], (index + 1).to_int64().reinterpret_as_uint64())
       assert_eq(slots[index], index)
     }
   }

@@ -6,23 +6,25 @@ import {
 }
 
 // Values
-pub fn sigmoid_and_correction_f32_source(expert_count~ : Int, maximum_rows~ : Int, function_symbol~ : String) -> SigmoidCorrectionCudaSource raise SigmoidCorrectionCudaSourceError
+pub fn sigmoid_and_correction_f32_source(expert_count~ : Int32, maximum_rows~ : Int32, function_symbol~ : String) -> SigmoidCorrectionCudaSource raise SigmoidCorrectionCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror SigmoidCorrectionCudaSourceError {
   InvalidExpertCount
   InvalidMaximumRows
   InvalidFunctionSymbol
   DimensionOverflow
-} derive(Eq, @debug.Debug)
+}
 pub fn SigmoidCorrectionCudaSourceError::equal(Self, Self) -> Bool
 pub fn SigmoidCorrectionCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn SigmoidCorrectionCudaSourceError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum SigmoidCorrectionCudaOperation {
   SigmoidAndCorrectionF32
-} derive(Eq, @debug.Debug)
+}
 pub fn SigmoidCorrectionCudaOperation::equal(Self, Self) -> Bool
 pub fn SigmoidCorrectionCudaOperation::not_equal(Self, Self) -> Bool
 pub fn SigmoidCorrectionCudaOperation::to_repr(Self) -> @debug.Repr
@@ -30,16 +32,17 @@ pub fn SigmoidCorrectionCudaOperation::to_repr(Self) -> @debug.Repr
 pub struct SigmoidCorrectionCudaSource {
   // private fields
 }
-pub fn SigmoidCorrectionCudaSource::expert_count(Self) -> Int
+pub fn SigmoidCorrectionCudaSource::expert_count(Self) -> Int32
 pub fn SigmoidCorrectionCudaSource::function_symbol(Self) -> String
-pub fn SigmoidCorrectionCudaSource::maximum_rows(Self) -> Int
+pub fn SigmoidCorrectionCudaSource::maximum_rows(Self) -> Int32
 pub fn SigmoidCorrectionCudaSource::numerical_contract(Self) -> SigmoidCorrectionNumericalContract
 pub fn SigmoidCorrectionCudaSource::operation(Self) -> SigmoidCorrectionCudaOperation
 pub fn SigmoidCorrectionCudaSource::source_bytes(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SigmoidCorrectionNumericalContract {
   Float32SigmoidThenCorrectionAddV1
-} derive(Eq, @debug.Debug)
+}
 pub fn SigmoidCorrectionNumericalContract::equal(Self, Self) -> Bool
 pub fn SigmoidCorrectionNumericalContract::not_equal(Self, Self) -> Bool
 pub fn SigmoidCorrectionNumericalContract::to_repr(Self) -> @debug.Repr

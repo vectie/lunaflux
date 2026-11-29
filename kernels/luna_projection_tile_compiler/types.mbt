@@ -2,12 +2,14 @@
 /// Observable projection rows. `QueryRowEnds` is legal only for a final
 /// language-model head whose consumer requests one next-token distribution
 /// per packed query row.
+#derive(Debug, Eq)
 pub(all) enum ProjectionResultDemand {
   AllTokenRows
   QueryRowEnds
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq, Hash)
 pub(all) enum ProjectionTileValueKind {
   ProjectionInputRows
   ProjectionSelectedRows
@@ -17,9 +19,10 @@ pub(all) enum ProjectionTileValueKind {
   ProjectionNormalizedRows
   ProjectionPositionedRows
   ProjectionOutputRows
-} derive(Debug, Eq, Hash)
+}
 
 ///|
+#derive(Debug, Eq, Hash)
 pub(all) enum ProjectionTileWeightRole {
   ProjectionDenseWeight
   ProjectionGateWeight
@@ -27,30 +30,34 @@ pub(all) enum ProjectionTileWeightRole {
   ProjectionDownWeight
   ProjectionQueryNormWeight
   ProjectionKeyNormWeight
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 /// Backend-neutral parameters for an attention-ingress projection epilogue.
 /// The compiler sees heads and scalar semantics; subgroup and device details
 /// are introduced only by a terminal lowering.
+#derive(Debug, Eq)
 pub struct ProjectionAttentionIngressEpilogue {
   priv query_heads : Int32
   priv kv_heads : Int32
   priv head_dimension : Int32
   priv norm_epsilon : Double
   priv rope_theta : Double
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProjectionTileEpilogue {
   ProjectionStoreRows
   ProjectionAttentionIngress(ProjectionAttentionIngressEpilogue)
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct ProjectionTileValueId(Int32) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct ProjectionTileValueId(Int32)
 
 ///|
+#derive(Debug, Eq, Hash)
 pub(all) enum ProjectionTileExpression {
   ProjectionTileInput
   ProjectionTileWeight(ProjectionTileWeightRole)
@@ -60,24 +67,27 @@ pub(all) enum ProjectionTileExpression {
   ProjectionQkHeadRmsNorm(
     ProjectionTileValueId,
     ProjectionTileValueId,
-    ProjectionTileValueId
+    ProjectionTileValueId,
   )
   ProjectionPositionedRotary(ProjectionTileValueId)
   ProjectionStoreAndCommitPagedKv(ProjectionTileValueId)
   ProjectionStore(ProjectionTileValueId)
-} derive(Debug, Eq, Hash)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct ProjectionTileBinding {
   priv id : ProjectionTileValueId
   priv kind : ProjectionTileValueKind
   priv expression : ProjectionTileExpression
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct ProjectionTileProgramDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct ProjectionTileProgramDigest(String)
 
 ///|
+#derive(Debug, Eq)
 pub struct ProjectionTileProgram {
   priv concatenated_weights : ReadOnlyArray[ProjectionRowSegment]
   priv shape : @luna_projection_strategy.ProjectionShape
@@ -89,9 +99,10 @@ pub struct ProjectionTileProgram {
   priv root : ProjectionTileValueId
   priv canonical : Bytes
   priv digest : ProjectionTileProgramDigest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProjectionTileRewriteRule {
   PruneUnobservedTokenRows
   HoistSelectedInputTile
@@ -102,32 +113,37 @@ pub(all) enum ProjectionTileRewriteRule {
   ElideProjectedQkvRoundTrip
   HoistRotaryInverseFrequencies
   FuseRotaryPairEvaluation
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct ProjectionTileRewriteStep {
   priv rule : ProjectionTileRewriteRule
   priv changed : Bool
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct ProjectionTileOptimizationDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct ProjectionTileOptimizationDigest(String)
 
 ///|
+#derive(Debug, Eq)
 pub struct ProjectionTileOptimization {
   priv program_digest : ProjectionTileProgramDigest
   priv trace : ReadOnlyArray[ProjectionTileRewriteStep]
   priv canonical : Bytes
   priv digest : ProjectionTileOptimizationDigest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProjectionIterationKind {
   ProjectionParallelMap
   ProjectionSequentialFold
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProjectionIterationAxis {
   ProjectionRowAxis
   ProjectionIntermediateColumnAxis
@@ -136,29 +152,33 @@ pub(all) enum ProjectionIterationAxis {
   ProjectionIntermediateReductionAxis
   ProjectionHeadAxis
   ProjectionHeadComponentAxis
-} derive(Debug, Eq)
+}
 
 ///|
 /// Backend-neutral handling for the final, partially populated projection
 /// row tile. Matrix backends lower zero padding with their own local-memory
 /// and matrix-instruction vocabulary; scalar backends retain the live extent.
+#derive(Debug, Eq)
 pub(all) enum ProjectionRowTailPolicy {
   ScalarRowTail
   ZeroPaddedMatrixRowTail
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct ProjectionLoopCombinator {
   priv kind : ProjectionIterationKind
   priv axis : ProjectionIterationAxis
   priv extent : Int32
   priv tile : Int32
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct ProjectionTileScheduleDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct ProjectionTileScheduleDigest(String)
 
 ///|
+#derive(Debug, Eq)
 pub struct ProjectionTileSchedule {
   priv program_digest : ProjectionTileProgramDigest
   priv optimization_digest : ProjectionTileOptimizationDigest
@@ -177,9 +197,10 @@ pub struct ProjectionTileSchedule {
   priv single_row_reduction : ProjectionSingleRowReduction
   priv canonical : Bytes
   priv digest : ProjectionTileScheduleDigest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct ProjectionTileCompilerRequest {
   priv ingress_row_tiles : Int32
   priv ingress_head_tiles : Int32
@@ -191,50 +212,57 @@ pub struct ProjectionTileCompilerRequest {
   priv single_row_numerics : ProjectionSingleRowNumerics
   priv fold_choices : ReadOnlyArray[ProjectionFoldChoice]
   priv concatenated_weights : ReadOnlyArray[ProjectionRowSegment]
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct SelectedProjectionTileCompilation {
   priv request : ProjectionTileCompilerRequest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct SemanticProjectionTileCompilation {
   priv selected : SelectedProjectionTileCompilation
   priv program : ProjectionTileProgram
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct OptimizedProjectionTileCompilation {
   priv semantic : SemanticProjectionTileCompilation
   priv normalized : ProjectionTileNormalization
   priv optimization : ProjectionTileOptimization
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct ProjectionTileCompilationDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct ProjectionTileCompilationDigest(String)
 
 ///|
+#derive(Debug, Eq)
 pub struct ScheduledProjectionTileCompilation {
   priv optimized : OptimizedProjectionTileCompilation
   priv schedule : ProjectionTileSchedule
   priv canonical : Bytes
   priv digest : ProjectionTileCompilationDigest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProjectionTileCompilerRule {
   InvalidProblem
   InvalidDemand
   InvalidSemanticProgram
   InvalidRewritePipeline
   InvalidSchedule
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror ProjectionTileCompilerError {
   InvalidProjectionTileCompilation(ProjectionTileCompilerRule)
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionResultDemand with @debug.Debug::{to_repr}

@@ -1,35 +1,39 @@
 ///|
 /// Fields accepted by the model configuration constructor.
+#derive(Debug, Eq)
 pub(all) enum ModelField {
   ArtifactPath
   ExpectedDigest
   ArchitectureAllowlist
   ArchitectureName
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded validation categories for model settings.
+#derive(Debug, Eq)
 pub(all) enum ModelIssue {
   Empty
   TooLong
   TooMany
   InvalidFormat
   Duplicate
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe model configuration validation failure.
+#derive(Debug, Eq)
 pub(all) suberror ModelConfigError {
   Invalid(field~ : ModelField, issue~ : ModelIssue, index~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable artifact identity and architecture policy.
+#derive(Debug, Eq)
 pub struct ModelConfig {
   artifact_path : String
   expected_digest : String
   architecture_allowlist : ReadOnlyArray[String]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Constructs validated model settings.

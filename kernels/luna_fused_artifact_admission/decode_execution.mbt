@@ -1,5 +1,6 @@
 ///|
 /// Closed numerical permissions, independent of tuning-candidate identity.
+#derive(Debug, Eq)
 pub(all) enum DecodeNumericLaw {
   OrderedBlockwise
   DualScoreBlockwise
@@ -7,7 +8,7 @@ pub(all) enum DecodeNumericLaw {
   OwnedSeparate(Int32)
   OwnedContracting(Int32)
   MatrixBf16
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend DecodeNumericLaw with Eq::{equal, not_equal}
@@ -16,12 +17,13 @@ pub extend DecodeNumericLaw with Eq::{equal, not_equal}
 /// The exact immutable numerical/storage descriptor admitted at startup.
 /// It is not a tuning ID, runtime heuristic, or permission to reinterpret an
 /// older artifact. KV extent and stage count participate in bundle identity.
+#derive(Debug, Eq)
 pub struct DecodeExecutionDescriptor {
   priv law : DecodeNumericLaw
   priv key_value_tile_rows : Int32
   priv pipeline_stages : Int32
   priv partition_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend DecodeExecutionDescriptor with Eq::{equal, not_equal}

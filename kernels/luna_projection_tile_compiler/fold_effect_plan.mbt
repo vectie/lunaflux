@@ -1,41 +1,45 @@
 ///|
 /// Priming is distinct from iteration: no current operand may be consumed
 /// before initial producers are ready and their writes are published.
+#derive(Debug, Eq)
 pub enum ProjectionFoldBootstrapEffect {
   IssueInitialOperands
   AwaitInitialOperands
   PublishInitialOperands
-} derive(Debug, Eq)
+}
 
 ///|
 /// Transfer completion is an explicit effect, independent of instruction set.
 /// Overlap issues a future immutable operand before consuming the current one;
 /// serial transfer issues it afterward. Both publish before the next consume.
+#derive(Debug, Eq)
 pub(all) enum ProjectionTransferExecution {
   SerialTransfer
   CompletedPrefetch
   OverlappedTransfer
-} derive(Debug, Eq)
+}
 
 ///|
 /// Ordered effects of one ring iteration. Publication is workgroup-wide;
 /// consumption retains the original ordered arithmetic body.
+#derive(Debug, Eq)
 pub(all) enum ProjectionFoldEffect {
   IssueFutureOperand
   ConsumeCurrentOperand
   AwaitOperandTransfers
   PublishOperandSlot
-} derive(Debug, Eq)
+}
 
 ///|
 /// Finite, immutable control plan for a ring of operand materializations.
 /// Counts describe transfer groups, not CUDA async instructions or subgroups.
+#derive(Debug, Eq)
 pub struct ProjectionFoldEffectPlan {
   priv stages : Int32
   priv width : Int32
   priv extent : Int32
   priv execution : ProjectionTransferExecution
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ProjectionFoldPipeline::effect_plan(

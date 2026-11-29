@@ -146,7 +146,7 @@ test "declared full-profile artifact input fails before contract publication" {
     @tensor_parallel_launch_contract.TensorParallelLaunchContractError::InvalidTensorParallelLaunchContract(
       rule=ArtifactProfile,
       profile=0,
-      operation=2
+      operation=2,
     ) => ()
     _ => fail("unexpected full-profile rejection")
   } noraise {
@@ -175,7 +175,7 @@ test "foreign artifact family and reordered launch input fail closed" {
     @tensor_parallel_launch_contract.TensorParallelLaunchContractError::InvalidTensorParallelLaunchContract(
       rule=ArtifactFamily,
       profile=0,
-      operation=4
+      operation=4,
     ) => ()
     _ => fail("unexpected artifact-family rejection")
   } noraise {

@@ -11,31 +11,31 @@ import {
 }
 
 // Values
-pub fn build(@joint_diffusion_plan.JointDiffusionPlan, @minimax_h3_sequence.Sequence, distinct_timesteps~ : Int, block_norm_epsilon~ : Double, function_prefix~ : String, probability_law? : @precision_ir.AttentionProbabilityLaw) -> BlockSource raise
+pub fn build(@joint_diffusion_plan.JointDiffusionPlan, @minimax_h3_sequence.Sequence, distinct_timesteps~ : Int32, block_norm_epsilon~ : Double, function_prefix~ : String, probability_law? : @precision_ir.AttentionProbabilityLaw) -> BlockSource raise
 
-pub fn build_audio_amp(batch~ : Int, channels~ : Int, time~ : Int, function_prefix~ : String) -> AudioAmpSource raise
+pub fn build_audio_amp(batch~ : Int32, channels~ : Int32, time~ : Int32, function_prefix~ : String) -> AudioAmpSource raise
 
 pub fn build_audio_decoder(ArrayView[@joint_diffusion_vae_reference.JointVaeAudioDecoderUpsampleTransition]) -> AudioDecoderSources raise
 
-pub fn build_audio_frontend(batch~ : Int, time~ : Int, function_prefix~ : String) -> AudioFrontendSource raise
+pub fn build_audio_frontend(batch~ : Int32, time~ : Int32, function_prefix~ : String) -> AudioFrontendSource raise
 
-pub fn build_audio_input(time~ : Int, max_elements~ : Int64) -> AudioInputSource raise
+pub fn build_audio_input(time~ : Int32, max_elements~ : Int64) -> AudioInputSource raise
 
-pub fn build_audio_tail(batch~ : Int, channels~ : Int, time~ : Int, function_prefix~ : String) -> AudioTailSource raise
+pub fn build_audio_tail(batch~ : Int32, channels~ : Int32, time~ : Int32, function_prefix~ : String) -> AudioTailSource raise
 
-pub fn build_audio_upsample(batch~ : Int, input_channels~ : Int, output_channels~ : Int, input_time~ : Int, kernel~ : Int, stride~ : Int, padding~ : Int, function_prefix~ : String) -> AudioUpsampleSource raise
+pub fn build_audio_upsample(batch~ : Int32, input_channels~ : Int32, output_channels~ : Int32, input_time~ : Int32, kernel~ : Int32, stride~ : Int32, padding~ : Int32, function_prefix~ : String) -> AudioUpsampleSource raise
 
 pub fn build_conditioning(@joint_diffusion_plan.JointDiffusionPlan, @minimax_h3_sequence.Sequence, function_prefix~ : String) -> ConditioningSource raise
 
 pub fn build_input(@joint_diffusion_plan.JointDiffusionPlan, @minimax_h3_sequence.Sequence, function_prefix~ : String) -> InputSource raise
 
-pub fn build_output(@joint_diffusion_plan.JointDiffusionPlan, @minimax_h3_sequence.Sequence, distinct_timesteps~ : Int, function_prefix~ : String) -> OutputSource raise
+pub fn build_output(@joint_diffusion_plan.JointDiffusionPlan, @minimax_h3_sequence.Sequence, distinct_timesteps~ : Int32, function_prefix~ : String) -> OutputSource raise
 
-pub fn build_prediction_sources(@joint_diffusion_plan.JointDiffusionPlan, @minimax_h3_sequence.Sequence, distinct_timesteps~ : Int, block_norm_epsilon~ : Double, function_prefix~ : String, probability_law? : @precision_ir.AttentionProbabilityLaw) -> PredictionSources raise
+pub fn build_prediction_sources(@joint_diffusion_plan.JointDiffusionPlan, @minimax_h3_sequence.Sequence, distinct_timesteps~ : Int32, block_norm_epsilon~ : Double, function_prefix~ : String, probability_law? : @precision_ir.AttentionProbabilityLaw) -> PredictionSources raise
 
-pub fn build_refiner(@joint_diffusion_plan.JointDiffusionPlan, text_rows~ : Int, block_norm_epsilon~ : Double, function_prefix~ : String, probability_law? : @precision_ir.AttentionProbabilityLaw) -> RefinerSource raise
+pub fn build_refiner(@joint_diffusion_plan.JointDiffusionPlan, text_rows~ : Int32, block_norm_epsilon~ : Double, function_prefix~ : String, probability_law? : @precision_ir.AttentionProbabilityLaw) -> RefinerSource raise
 
-pub fn build_timestep(@joint_diffusion_plan.JointDiffusionPlan, distinct_timesteps~ : Int, function_prefix~ : String) -> TimestepSource raise
+pub fn build_timestep(@joint_diffusion_plan.JointDiffusionPlan, distinct_timesteps~ : Int32, function_prefix~ : String) -> TimestepSource raise
 
 pub fn build_video_input(@joint_diffusion_loop.PreparedPlan) -> VideoInputSource raise
 
@@ -48,9 +48,9 @@ pub(all) suberror BlockSourceError {
 pub struct AudioAmpSource {
   source : Bytes
   symbols : ReadOnlyArray[String]
-  batch : Int
-  channels : Int
-  time : Int
+  batch : Int32
+  channels : Int32
+  time : Int32
 }
 
 pub struct AudioDecoderSources {
@@ -63,42 +63,42 @@ pub struct AudioDecoderSources {
 pub struct AudioFrontendSource {
   source : Bytes
   symbols : ReadOnlyArray[String]
-  batch : Int
-  time : Int
+  batch : Int32
+  time : Int32
 }
 
 pub struct AudioInputSource {
   source : Bytes
   symbols : ReadOnlyArray[String]
-  time : Int
+  time : Int32
   value_bytes : Int64
 }
 
 pub struct AudioTailSource {
   source : Bytes
   symbols : ReadOnlyArray[String]
-  batch : Int
-  channels : Int
-  time : Int
+  batch : Int32
+  channels : Int32
+  time : Int32
 }
 
 pub struct AudioUpsampleSource {
   source : Bytes
   symbols : ReadOnlyArray[String]
-  batch : Int
-  input_channels : Int
-  output_channels : Int
-  input_time : Int
-  kernel : Int
-  stride : Int
-  padding : Int
+  batch : Int32
+  input_channels : Int32
+  output_channels : Int32
+  input_time : Int32
+  kernel : Int32
+  stride : Int32
+  padding : Int32
 }
 
 pub struct BlockSource {
   source : Bytes
   symbols : ReadOnlyArray[String]
-  rows : Int
-  distinct_timesteps : Int
+  rows : Int32
+  distinct_timesteps : Int32
   shape : @joint_diffusion_plan.JointDiffusionDenoiserShape
   model : @joint_diffusion_plan.JointDiffusionPlan
   packed_mapping : Bytes
@@ -106,11 +106,11 @@ pub struct BlockSource {
 }
 
 pub struct ConditioningCopy {
-  rows : Int
+  rows : Int32
   destination_offset : Int64
   byte_count : Int64
   latent : @joint_diffusion_plan.JointDiffusionLatentKind?
-  input_width : Int
+  input_width : Int32
 }
 
 pub struct ConditioningSource {
@@ -132,13 +132,13 @@ pub struct InputSource {
 pub struct OutputSource {
   source : Bytes
   symbols : ReadOnlyArray[String]
-  video_start : Int
-  video_rows : Int
-  audio_start : Int
-  audio_rows : Int
+  video_start : Int32
+  video_rows : Int32
+  audio_start : Int32
+  audio_rows : Int32
   model : @joint_diffusion_plan.JointDiffusionPlan
-  packed_rows : Int
-  distinct_timesteps : Int
+  packed_rows : Int32
+  distinct_timesteps : Int32
   packed_mapping : Bytes
 }
 
@@ -152,17 +152,17 @@ pub struct RefinerSource {
   source : Bytes
   symbols : ReadOnlyArray[String]
   model : @joint_diffusion_plan.JointDiffusionPlan
-  rows : Int
+  rows : Int32
   probability_law : @precision_ir.AttentionProbabilityLaw
 }
 
 pub struct TimestepSource {
   source : Bytes
   symbols : ReadOnlyArray[String]
-  rows : Int
-  input_width : Int
-  hidden_width : Int
-  output_width : Int
+  rows : Int32
+  input_width : Int32
+  hidden_width : Int32
+  output_width : Int32
 }
 
 pub struct VideoInputSource {

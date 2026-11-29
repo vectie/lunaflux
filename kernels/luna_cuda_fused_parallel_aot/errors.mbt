@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum FusedParallelAotRule {
   Limits
   Plan
@@ -25,13 +26,14 @@ pub(all) enum FusedParallelAotRule {
   ObservationOrder
   Correctness
   MicrobenchmarkWin
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror FusedParallelAotError {
   FusedParallelInvalid(FusedParallelAotRule)
   FusedParallelUnsupported(FusedParallelAotRule)
   FusedParallelMismatch(FusedParallelAotRule)
   FusedParallelLimitExceeded(FusedParallelAotRule)
   FusedParallelOverflow(FusedParallelAotRule)
-} derive(Debug, Eq)
+}

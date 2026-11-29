@@ -1,17 +1,19 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum GatedMlpNumericalContract {
   OrderedF32AccumulationBf16SwiGluDownBf16V1
   OrderedF32AccumulationClampedBf16SwiGluDownBf16V1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror GatedMlpCudaSourceError {
   UnsupportedDotReductionLaw
   InvalidRowCount
   InvalidWidth
   DimensionOverflow
   InvalidFunctionSymbol
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct GatedMlpCudaSource {

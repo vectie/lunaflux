@@ -24,9 +24,10 @@ pub fn bind_token_hash_artifact(DeepSeekV4TokenHashOperandPlan, @advanced_decode
 
 pub fn bind_token_hash_compile_evidence(DeepSeekV4TokenHashArtifactBinding, @advanced_decoder_cuda_aot.AdvancedDecoderRoutingCudaCandidate, @cuda_offline_compile_evidence.CudaOfflineCompileEvidence) -> DeepSeekV4TokenHashCompileEvidenceBinding raise DeepSeekV4TokenHashCompileEvidenceBindingError
 
-pub fn plan_token_hash_table_operand(@deepseek_v4_host_materialization.DeepSeekV4TokenHashTables, @segmented_device_materialize.SegmentedDeviceLayout, @advanced_decoder_kernel_requirements.AdvancedDecoderKernelRequirements, @advanced_decoder_cuda_aot.AdvancedDecoderRoutingCudaCandidate, layer_index~ : Int) -> DeepSeekV4TokenHashOperandPlan raise DeepSeekV4TokenHashOperandPlanError
+pub fn plan_token_hash_table_operand(@deepseek_v4_host_materialization.DeepSeekV4TokenHashTables, @segmented_device_materialize.SegmentedDeviceLayout, @advanced_decoder_kernel_requirements.AdvancedDecoderKernelRequirements, @advanced_decoder_cuda_aot.AdvancedDecoderRoutingCudaCandidate, layer_index~ : Int32) -> DeepSeekV4TokenHashOperandPlan raise DeepSeekV4TokenHashOperandPlanError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DeepSeekV4TokenHashArtifactBindingError {
   CandidateIdentityMismatch
   CandidateRequirementsDigestMismatch
@@ -37,14 +38,14 @@ pub(all) suberror DeepSeekV4TokenHashArtifactBindingError {
   CandidateSourceDigestMismatch
   CandidateRecipeDigestMismatch
   CandidateUnexpectedlyBindable
-  CandidateOperandMismatch(Int)
+  CandidateOperandMismatch(Int32)
   ArtifactIdentityMismatch
   ArtifactRequirementsDigestMismatch
   ArtifactTargetMismatch
   ArtifactUnexpectedStatus
-  ArtifactLaunchMissing(Int)
+  ArtifactLaunchMissing(Int32)
   ArtifactLaunchMismatch
-  ArtifactOperandMismatch(Int)
+  ArtifactOperandMismatch(Int32)
   ArtifactEntryPointMissing
   ArtifactSymbolMismatch
   ArtifactModuleMissing
@@ -53,11 +54,12 @@ pub(all) suberror DeepSeekV4TokenHashArtifactBindingError {
   LoaderAuthorityUnavailable
   LaunchAuthorityUnavailable
   PhysicalQualificationUnavailable
-} derive(Eq, @debug.Debug)
+}
 pub fn DeepSeekV4TokenHashArtifactBindingError::equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashArtifactBindingError::not_equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashArtifactBindingError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror DeepSeekV4TokenHashCompileEvidenceBindingError {
   CandidateIdentityMismatch
   CandidateRequirementsDigestMismatch
@@ -80,11 +82,12 @@ pub(all) suberror DeepSeekV4TokenHashCompileEvidenceBindingError {
   LoaderAuthorityUnavailable
   LaunchAuthorityUnavailable
   PhysicalQualificationUnavailable
-} derive(Eq, @debug.Debug)
+}
 pub fn DeepSeekV4TokenHashCompileEvidenceBindingError::equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashCompileEvidenceBindingError::not_equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashCompileEvidenceBindingError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror DeepSeekV4TokenHashLaunchBindingError {
   ArtifactBinding(DeepSeekV4TokenHashArtifactBindingError)
   OperandRegions(@advanced_decoder_operand_region_plan.AdvancedDecoderOperandRegionPlanError)
@@ -92,25 +95,26 @@ pub(all) suberror DeepSeekV4TokenHashLaunchBindingError {
   SidecarLayoutMismatch
   ArtifactEvidenceMismatch
   CompileEvidenceMismatch
-  CandidateGeometryMismatch(Int)
+  CandidateGeometryMismatch(Int32)
   LoaderAuthorityUnavailable
   LaunchAuthorityUnavailable
   PhysicalQualificationUnavailable
-} derive(Eq, @debug.Debug)
+}
 pub fn DeepSeekV4TokenHashLaunchBindingError::equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashLaunchBindingError::not_equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashLaunchBindingError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror DeepSeekV4TokenHashOperandPlanError {
   Sidecar(@deepseek_v4_device_upload.DeepSeekV4DeviceUploadError)
   TokenHash(@deepseek_v4_host_materialization.DeepSeekV4TokenHashMaterializationError)
   SourceReleased
   InvalidSourceMetadata
-  InvalidLayer(Int)
+  InvalidLayer(Int32)
   SourceIdentityMismatch
   RequirementsIdentityMismatch
   RequirementsDigestMismatch
-  CandidateRequirementOrdinalMismatch(Int)
+  CandidateRequirementOrdinalMismatch(Int32)
   CandidateOperationMismatch
   CandidateCapabilityMismatch
   CandidateContractMismatch
@@ -119,9 +123,9 @@ pub(all) suberror DeepSeekV4TokenHashOperandPlanError {
   OperandRoleMismatch
   OperandByteCountMismatch
   OperandAlignmentMismatch
-  LayoutRegionMismatch(Int)
+  LayoutRegionMismatch(Int32)
   NoLaunchAuthority
-} derive(Eq, @debug.Debug)
+}
 pub fn DeepSeekV4TokenHashOperandPlanError::equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashOperandPlanError::not_equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashOperandPlanError::to_repr(Self) -> @debug.Repr
@@ -135,34 +139,36 @@ pub fn DeepSeekV4TokenHashArtifactBinding::digest(Self) -> DeepSeekV4TokenHashAr
 pub fn DeepSeekV4TokenHashArtifactBinding::dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn DeepSeekV4TokenHashArtifactBinding::entry_point(Self) -> @catalog.AotKernelEntryPoint
 pub fn DeepSeekV4TokenHashArtifactBinding::function_symbol(Self) -> String
-pub fn DeepSeekV4TokenHashArtifactBinding::layer_index(Self) -> Int
-pub fn DeepSeekV4TokenHashArtifactBinding::module_byte_count(Self) -> Int
+pub fn DeepSeekV4TokenHashArtifactBinding::layer_index(Self) -> Int32
+pub fn DeepSeekV4TokenHashArtifactBinding::module_byte_count(Self) -> Int32
 pub fn DeepSeekV4TokenHashArtifactBinding::module_digest(Self) -> @catalog.AotArtifactDigest
-pub fn DeepSeekV4TokenHashArtifactBinding::operand_count(Self) -> Int
+pub fn DeepSeekV4TokenHashArtifactBinding::operand_count(Self) -> Int32
 pub fn DeepSeekV4TokenHashArtifactBinding::operand_plan_digest(Self) -> DeepSeekV4TokenHashOperandPlanDigest
 pub fn DeepSeekV4TokenHashArtifactBinding::require_compilation_provenance(Self) -> Unit raise DeepSeekV4TokenHashArtifactBindingError
 pub fn DeepSeekV4TokenHashArtifactBinding::require_launch_authority(Self) -> Unit raise DeepSeekV4TokenHashArtifactBindingError
 pub fn DeepSeekV4TokenHashArtifactBinding::require_loader_authority(Self) -> Unit raise DeepSeekV4TokenHashArtifactBindingError
 pub fn DeepSeekV4TokenHashArtifactBinding::require_physical_qualification(Self) -> Unit raise DeepSeekV4TokenHashArtifactBindingError
-pub fn DeepSeekV4TokenHashArtifactBinding::requirement_ordinal(Self) -> Int
+pub fn DeepSeekV4TokenHashArtifactBinding::requirement_ordinal(Self) -> Int32
 pub fn DeepSeekV4TokenHashArtifactBinding::requirements_digest(Self) -> @advanced_decoder_kernel_requirements.AdvancedDecoderKernelRequirementsDigest
 pub fn DeepSeekV4TokenHashArtifactBinding::source_identity(Self) -> @spec.ModelIdentity
 pub fn DeepSeekV4TokenHashArtifactBinding::status(Self) -> DeepSeekV4TokenHashArtifactBindingStatus
 pub fn DeepSeekV4TokenHashArtifactBinding::target(Self) -> @catalog.DeviceTarget
 pub fn DeepSeekV4TokenHashArtifactBinding::token_hash_device_offset(Self) -> Int64
-pub fn DeepSeekV4TokenHashArtifactBinding::token_hash_operand_ordinal(Self) -> Int
+pub fn DeepSeekV4TokenHashArtifactBinding::token_hash_operand_ordinal(Self) -> Int32
 
-pub struct DeepSeekV4TokenHashArtifactBindingDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct DeepSeekV4TokenHashArtifactBindingDigest(String)
 pub fn DeepSeekV4TokenHashArtifactBindingDigest::as_hex(Self) -> String
 pub fn DeepSeekV4TokenHashArtifactBindingDigest::equal(Self, Self) -> Bool
-pub fn DeepSeekV4TokenHashArtifactBindingDigest::hash(Self) -> Int
+pub fn DeepSeekV4TokenHashArtifactBindingDigest::hash(Self) -> Int32
 pub fn DeepSeekV4TokenHashArtifactBindingDigest::hash_combine(Self, Hasher) -> Unit
 pub fn DeepSeekV4TokenHashArtifactBindingDigest::not_equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashArtifactBindingDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeepSeekV4TokenHashArtifactBindingStatus {
   InertUnqualified
-} derive(Eq, @debug.Debug)
+}
 pub fn DeepSeekV4TokenHashArtifactBindingStatus::equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashArtifactBindingStatus::not_equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashArtifactBindingStatus::to_repr(Self) -> @debug.Repr
@@ -175,32 +181,34 @@ pub fn DeepSeekV4TokenHashCompileEvidenceBinding::compile_evidence_digest(Self) 
 pub fn DeepSeekV4TokenHashCompileEvidenceBinding::digest(Self) -> DeepSeekV4TokenHashCompileEvidenceBindingDigest
 pub fn DeepSeekV4TokenHashCompileEvidenceBinding::driver_identity_sha256(Self) -> String
 pub fn DeepSeekV4TokenHashCompileEvidenceBinding::function_symbol(Self) -> String
-pub fn DeepSeekV4TokenHashCompileEvidenceBinding::layer_index(Self) -> Int
-pub fn DeepSeekV4TokenHashCompileEvidenceBinding::module_byte_count(Self) -> Int
+pub fn DeepSeekV4TokenHashCompileEvidenceBinding::layer_index(Self) -> Int32
+pub fn DeepSeekV4TokenHashCompileEvidenceBinding::module_byte_count(Self) -> Int32
 pub fn DeepSeekV4TokenHashCompileEvidenceBinding::module_digest(Self) -> @catalog.AotArtifactDigest
 pub fn DeepSeekV4TokenHashCompileEvidenceBinding::recipe_digest_sha256(Self) -> String
 pub fn DeepSeekV4TokenHashCompileEvidenceBinding::require_compilation_provenance(Self) -> Unit raise DeepSeekV4TokenHashCompileEvidenceBindingError
 pub fn DeepSeekV4TokenHashCompileEvidenceBinding::require_launch_authority(Self) -> Unit raise DeepSeekV4TokenHashCompileEvidenceBindingError
 pub fn DeepSeekV4TokenHashCompileEvidenceBinding::require_loader_authority(Self) -> Unit raise DeepSeekV4TokenHashCompileEvidenceBindingError
 pub fn DeepSeekV4TokenHashCompileEvidenceBinding::require_physical_qualification(Self) -> Unit raise DeepSeekV4TokenHashCompileEvidenceBindingError
-pub fn DeepSeekV4TokenHashCompileEvidenceBinding::requirement_ordinal(Self) -> Int
+pub fn DeepSeekV4TokenHashCompileEvidenceBinding::requirement_ordinal(Self) -> Int32
 pub fn DeepSeekV4TokenHashCompileEvidenceBinding::requirements_digest(Self) -> @advanced_decoder_kernel_requirements.AdvancedDecoderKernelRequirementsDigest
 pub fn DeepSeekV4TokenHashCompileEvidenceBinding::source_digest_sha256(Self) -> String
 pub fn DeepSeekV4TokenHashCompileEvidenceBinding::source_identity(Self) -> @spec.ModelIdentity
 pub fn DeepSeekV4TokenHashCompileEvidenceBinding::status(Self) -> DeepSeekV4TokenHashCompileEvidenceBindingStatus
 pub fn DeepSeekV4TokenHashCompileEvidenceBinding::target(Self) -> @catalog.DeviceTarget
 
-pub struct DeepSeekV4TokenHashCompileEvidenceBindingDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct DeepSeekV4TokenHashCompileEvidenceBindingDigest(String)
 pub fn DeepSeekV4TokenHashCompileEvidenceBindingDigest::as_hex(Self) -> String
 pub fn DeepSeekV4TokenHashCompileEvidenceBindingDigest::equal(Self, Self) -> Bool
-pub fn DeepSeekV4TokenHashCompileEvidenceBindingDigest::hash(Self) -> Int
+pub fn DeepSeekV4TokenHashCompileEvidenceBindingDigest::hash(Self) -> Int32
 pub fn DeepSeekV4TokenHashCompileEvidenceBindingDigest::hash_combine(Self, Hasher) -> Unit
 pub fn DeepSeekV4TokenHashCompileEvidenceBindingDigest::not_equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashCompileEvidenceBindingDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeepSeekV4TokenHashCompileEvidenceBindingStatus {
   InertSelfConsistentUnqualified
-} derive(Eq, @debug.Debug)
+}
 pub fn DeepSeekV4TokenHashCompileEvidenceBindingStatus::equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashCompileEvidenceBindingStatus::not_equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashCompileEvidenceBindingStatus::to_repr(Self) -> @debug.Repr
@@ -215,10 +223,10 @@ pub fn DeepSeekV4TokenHashLaunchBinding::compiler_policy(Self) -> @luna_speciali
 pub fn DeepSeekV4TokenHashLaunchBinding::digest(Self) -> DeepSeekV4TokenHashLaunchBindingDigest
 pub fn DeepSeekV4TokenHashLaunchBinding::dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn DeepSeekV4TokenHashLaunchBinding::entry_point(Self) -> @catalog.AotKernelEntryPoint
-pub fn DeepSeekV4TokenHashLaunchBinding::experts_per_token(Self) -> Int
+pub fn DeepSeekV4TokenHashLaunchBinding::experts_per_token(Self) -> Int32
 pub fn DeepSeekV4TokenHashLaunchBinding::function_symbol(Self) -> String
-pub fn DeepSeekV4TokenHashLaunchBinding::layer_index(Self) -> Int
-pub fn DeepSeekV4TokenHashLaunchBinding::maximum_tokens(Self) -> Int
+pub fn DeepSeekV4TokenHashLaunchBinding::layer_index(Self) -> Int32
+pub fn DeepSeekV4TokenHashLaunchBinding::maximum_tokens(Self) -> Int32
 pub fn DeepSeekV4TokenHashLaunchBinding::module_digest(Self) -> @catalog.AotArtifactDigest
 pub fn DeepSeekV4TokenHashLaunchBinding::operand_plan_digest(Self) -> DeepSeekV4TokenHashOperandPlanDigest
 pub fn DeepSeekV4TokenHashLaunchBinding::operand_regions(Self) -> @advanced_decoder_operand_region_plan.AdvancedDecoderOperandRegionPlan
@@ -226,26 +234,28 @@ pub fn DeepSeekV4TokenHashLaunchBinding::recipe_digest_sha256(Self) -> String
 pub fn DeepSeekV4TokenHashLaunchBinding::require_launch_authority(Self) -> Unit raise DeepSeekV4TokenHashLaunchBindingError
 pub fn DeepSeekV4TokenHashLaunchBinding::require_loader_authority(Self) -> Unit raise DeepSeekV4TokenHashLaunchBindingError
 pub fn DeepSeekV4TokenHashLaunchBinding::require_physical_qualification(Self) -> Unit raise DeepSeekV4TokenHashLaunchBindingError
-pub fn DeepSeekV4TokenHashLaunchBinding::requirement_ordinal(Self) -> Int
+pub fn DeepSeekV4TokenHashLaunchBinding::requirement_ordinal(Self) -> Int32
 pub fn DeepSeekV4TokenHashLaunchBinding::requirements_digest(Self) -> @advanced_decoder_kernel_requirements.AdvancedDecoderKernelRequirementsDigest
-pub fn DeepSeekV4TokenHashLaunchBinding::routed_expert_count(Self) -> Int
+pub fn DeepSeekV4TokenHashLaunchBinding::routed_expert_count(Self) -> Int32
 pub fn DeepSeekV4TokenHashLaunchBinding::sidecar_layout_digest(Self) -> @segmented_device_materialize.SegmentedDeviceLayoutDigest
 pub fn DeepSeekV4TokenHashLaunchBinding::source_digest_sha256(Self) -> String
 pub fn DeepSeekV4TokenHashLaunchBinding::source_identity(Self) -> @spec.ModelIdentity
 pub fn DeepSeekV4TokenHashLaunchBinding::status(Self) -> DeepSeekV4TokenHashLaunchBindingStatus
 pub fn DeepSeekV4TokenHashLaunchBinding::target(Self) -> @catalog.DeviceTarget
 
-pub struct DeepSeekV4TokenHashLaunchBindingDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct DeepSeekV4TokenHashLaunchBindingDigest(String)
 pub fn DeepSeekV4TokenHashLaunchBindingDigest::as_hex(Self) -> String
 pub fn DeepSeekV4TokenHashLaunchBindingDigest::equal(Self, Self) -> Bool
-pub fn DeepSeekV4TokenHashLaunchBindingDigest::hash(Self) -> Int
+pub fn DeepSeekV4TokenHashLaunchBindingDigest::hash(Self) -> Int32
 pub fn DeepSeekV4TokenHashLaunchBindingDigest::hash_combine(Self, Hasher) -> Unit
 pub fn DeepSeekV4TokenHashLaunchBindingDigest::not_equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashLaunchBindingDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeepSeekV4TokenHashLaunchBindingStatus {
   InertCompleteUnqualified
-} derive(Eq, @debug.Debug)
+}
 pub fn DeepSeekV4TokenHashLaunchBindingStatus::equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashLaunchBindingStatus::not_equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashLaunchBindingStatus::to_repr(Self) -> @debug.Repr
@@ -257,30 +267,32 @@ pub fn DeepSeekV4TokenHashOperandPlan::alignment(Self) -> Int64
 pub fn DeepSeekV4TokenHashOperandPlan::byte_count(Self) -> Int64
 pub fn DeepSeekV4TokenHashOperandPlan::device_offset(Self) -> Int64
 pub fn DeepSeekV4TokenHashOperandPlan::digest(Self) -> DeepSeekV4TokenHashOperandPlanDigest
-pub fn DeepSeekV4TokenHashOperandPlan::layer_index(Self) -> Int
-pub fn DeepSeekV4TokenHashOperandPlan::operand_ordinal(Self) -> Int
+pub fn DeepSeekV4TokenHashOperandPlan::layer_index(Self) -> Int32
+pub fn DeepSeekV4TokenHashOperandPlan::operand_ordinal(Self) -> Int32
 pub fn DeepSeekV4TokenHashOperandPlan::operand_role(Self) -> @advanced_decoder_artifact_admission.AdvancedDecoderLaunchOperandRole
-pub fn DeepSeekV4TokenHashOperandPlan::region_ordinal(Self) -> Int
-pub fn DeepSeekV4TokenHashOperandPlan::region_tensor_ordinal(Self) -> Int
+pub fn DeepSeekV4TokenHashOperandPlan::region_ordinal(Self) -> Int32
+pub fn DeepSeekV4TokenHashOperandPlan::region_tensor_ordinal(Self) -> Int32
 pub fn DeepSeekV4TokenHashOperandPlan::require_launch_authority(Self) -> Unit raise DeepSeekV4TokenHashOperandPlanError
-pub fn DeepSeekV4TokenHashOperandPlan::requirement_ordinal(Self) -> Int
+pub fn DeepSeekV4TokenHashOperandPlan::requirement_ordinal(Self) -> Int32
 pub fn DeepSeekV4TokenHashOperandPlan::requirements_digest(Self) -> @advanced_decoder_kernel_requirements.AdvancedDecoderKernelRequirementsDigest
-pub fn DeepSeekV4TokenHashOperandPlan::routed_expert_count(Self) -> Int
+pub fn DeepSeekV4TokenHashOperandPlan::routed_expert_count(Self) -> Int32
 pub fn DeepSeekV4TokenHashOperandPlan::sidecar_layout_digest(Self) -> @segmented_device_materialize.SegmentedDeviceLayoutDigest
 pub fn DeepSeekV4TokenHashOperandPlan::source_identity(Self) -> @spec.ModelIdentity
 pub fn DeepSeekV4TokenHashOperandPlan::status(Self) -> DeepSeekV4TokenHashOperandPlanStatus
 
-pub struct DeepSeekV4TokenHashOperandPlanDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct DeepSeekV4TokenHashOperandPlanDigest(String)
 pub fn DeepSeekV4TokenHashOperandPlanDigest::as_hex(Self) -> String
 pub fn DeepSeekV4TokenHashOperandPlanDigest::equal(Self, Self) -> Bool
-pub fn DeepSeekV4TokenHashOperandPlanDigest::hash(Self) -> Int
+pub fn DeepSeekV4TokenHashOperandPlanDigest::hash(Self) -> Int32
 pub fn DeepSeekV4TokenHashOperandPlanDigest::hash_combine(Self, Hasher) -> Unit
 pub fn DeepSeekV4TokenHashOperandPlanDigest::not_equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashOperandPlanDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeepSeekV4TokenHashOperandPlanStatus {
   InertUnqualified
-} derive(Eq, @debug.Debug)
+}
 pub fn DeepSeekV4TokenHashOperandPlanStatus::equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashOperandPlanStatus::not_equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashOperandPlanStatus::to_repr(Self) -> @debug.Repr

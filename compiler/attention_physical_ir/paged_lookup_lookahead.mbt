@@ -2,11 +2,12 @@
 /// Immutable future page-table epoch. A lookup owner retains one page identity;
 /// every tile in the epoch borrows only its subrange. Alignment and ownership
 /// determine the span, rather than a model-specific refresh interval.
+#derive(Debug, Eq)
 pub struct PagedLookupLookahead {
   priv tile_rows : Int32
   priv page_rows : Int32
   priv tiles : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend PagedLookupLookahead with Eq::{equal, not_equal}

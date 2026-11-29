@@ -13,51 +13,54 @@ import {
 pub fn admit(@glm_hybrid_kernel_requirements.GlmHybridKernelRequirements, @catalog.DeviceTarget, ArrayView[GlmHybridArtifactClaimInput], GlmHybridArtifactAdmissionLimits) -> GlmHybridArtifactAdmission raise GlmHybridArtifactAdmissionError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror GlmHybridArtifactAdmissionError {
   InvalidLimit
   InvalidDeclaredQualificationDigest
-  ClaimCountMismatch(expected~ : Int, actual~ : Int)
-  MissingClaim(ordinal~ : Int)
-  DuplicateClaim(ordinal~ : Int)
-  DuplicateEntryPoint(ordinal~ : Int)
-  SourceDigestMismatch(ordinal~ : Int)
-  SourceIdentityMismatch(ordinal~ : Int)
-  TargetMismatch(ordinal~ : Int)
-  CapabilityMismatch(ordinal~ : Int)
-  GeometryMismatch(ordinal~ : Int)
-  ArtifactDigestMismatch(ordinal~ : Int)
-  EntryPointModuleMismatch(ordinal~ : Int)
-  InvalidLaunch(ordinal~ : Int)
-  InvalidFunctionSymbol(ordinal~ : Int)
-  InvalidLaunchOperands(ordinal~ : Int)
+  ClaimCountMismatch(expected~ : Int32, actual~ : Int32)
+  MissingClaim(ordinal~ : Int32)
+  DuplicateClaim(ordinal~ : Int32)
+  DuplicateEntryPoint(ordinal~ : Int32)
+  SourceDigestMismatch(ordinal~ : Int32)
+  SourceIdentityMismatch(ordinal~ : Int32)
+  TargetMismatch(ordinal~ : Int32)
+  CapabilityMismatch(ordinal~ : Int32)
+  GeometryMismatch(ordinal~ : Int32)
+  ArtifactDigestMismatch(ordinal~ : Int32)
+  EntryPointModuleMismatch(ordinal~ : Int32)
+  InvalidLaunch(ordinal~ : Int32)
+  InvalidFunctionSymbol(ordinal~ : Int32)
+  InvalidLaunchOperands(ordinal~ : Int32)
   AdmissionEncodingTooLarge
   NoExecutionAuthority
-} derive(Eq, @debug.Debug)
+}
 pub fn GlmHybridArtifactAdmissionError::equal(Self, Self) -> Bool
 pub fn GlmHybridArtifactAdmissionError::not_equal(Self, Self) -> Bool
 pub fn GlmHybridArtifactAdmissionError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct GlmHybridAdmittedArtifact {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn GlmHybridAdmittedArtifact::capability(Self) -> @glm_hybrid_kernel_requirements.GlmHybridAotCapability
 pub fn GlmHybridAdmittedArtifact::declared_qualification(Self) -> GlmHybridDeclaredQualificationDigest?
 pub fn GlmHybridAdmittedArtifact::entry_point(Self) -> @catalog.AotKernelEntryPoint
 pub fn GlmHybridAdmittedArtifact::equal(Self, Self) -> Bool
 pub fn GlmHybridAdmittedArtifact::function_symbol(Self) -> String
 pub fn GlmHybridAdmittedArtifact::launch(Self) -> @launch_contract.AotLaunchDimensions
-pub fn GlmHybridAdmittedArtifact::module_byte_length(Self) -> Int
+pub fn GlmHybridAdmittedArtifact::module_byte_length(Self) -> Int32
 pub fn GlmHybridAdmittedArtifact::module_digest(Self) -> @catalog.AotArtifactDigest
 pub fn GlmHybridAdmittedArtifact::not_equal(Self, Self) -> Bool
 pub fn GlmHybridAdmittedArtifact::operands(Self) -> ReadOnlyArray[GlmHybridLaunchOperand]
 pub fn GlmHybridAdmittedArtifact::operation(Self) -> @glm_hybrid_kernel_requirements.GlmHybridSemanticOperation
-pub fn GlmHybridAdmittedArtifact::ordinal(Self) -> Int
+pub fn GlmHybridAdmittedArtifact::ordinal(Self) -> Int32
 pub fn GlmHybridAdmittedArtifact::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct GlmHybridArtifactAdmission {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn GlmHybridArtifactAdmission::artifacts(Self) -> ReadOnlyArray[GlmHybridAdmittedArtifact]
 pub fn GlmHybridArtifactAdmission::digest(Self) -> GlmHybridArtifactAdmissionDigest
 pub fn GlmHybridArtifactAdmission::equal(Self, Self) -> Bool
@@ -69,12 +72,13 @@ pub fn GlmHybridArtifactAdmission::status(Self) -> GlmHybridArtifactAdmissionSta
 pub fn GlmHybridArtifactAdmission::target(Self) -> @catalog.DeviceTarget
 pub fn GlmHybridArtifactAdmission::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, Hash, @debug.Debug)
 pub struct GlmHybridArtifactAdmissionDigest {
   // private fields
-} derive(Eq, Hash, @debug.Debug)
+}
 pub fn GlmHybridArtifactAdmissionDigest::as_hex(Self) -> String
 pub fn GlmHybridArtifactAdmissionDigest::equal(Self, Self) -> Bool
-pub fn GlmHybridArtifactAdmissionDigest::hash(Self) -> Int
+pub fn GlmHybridArtifactAdmissionDigest::hash(Self) -> Int32
 pub fn GlmHybridArtifactAdmissionDigest::hash_combine(Self, Hasher) -> Unit
 pub fn GlmHybridArtifactAdmissionDigest::not_equal(Self, Self) -> Bool
 pub fn GlmHybridArtifactAdmissionDigest::to_repr(Self) -> @debug.Repr
@@ -82,12 +86,13 @@ pub fn GlmHybridArtifactAdmissionDigest::to_repr(Self) -> @debug.Repr
 pub struct GlmHybridArtifactAdmissionLimits {
   // private fields
 }
-pub fn GlmHybridArtifactAdmissionLimits::new(maximum_claims~ : Int, maximum_module_bytes~ : Int, maximum_total_module_bytes~ : Int64, maximum_canonical_bytes~ : Int) -> Self raise GlmHybridArtifactAdmissionError
+pub fn GlmHybridArtifactAdmissionLimits::new(maximum_claims~ : Int32, maximum_module_bytes~ : Int32, maximum_total_module_bytes~ : Int64, maximum_canonical_bytes~ : Int32) -> Self raise GlmHybridArtifactAdmissionError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum GlmHybridArtifactAdmissionStatus {
   NonRunnableUnqualified
   NonRunnableWithDeclaredQualificationDigests
-} derive(Eq, @debug.Debug)
+}
 pub fn GlmHybridArtifactAdmissionStatus::equal(Self, Self) -> Bool
 pub fn GlmHybridArtifactAdmissionStatus::not_equal(Self, Self) -> Bool
 pub fn GlmHybridArtifactAdmissionStatus::to_repr(Self) -> @debug.Repr
@@ -95,22 +100,24 @@ pub fn GlmHybridArtifactAdmissionStatus::to_repr(Self) -> @debug.Repr
 pub struct GlmHybridArtifactClaimInput {
   // private fields
 }
-pub fn GlmHybridArtifactClaimInput::new(ordinal~ : Int, source_digest~ : @glm_hybrid_kernel_requirements.GlmHybridKernelRequirementsDigest, source_identity~ : @spec.ModelIdentity, target~ : @catalog.DeviceTarget, operation~ : @glm_hybrid_kernel_requirements.GlmHybridSemanticOperation, capability~ : @glm_hybrid_kernel_requirements.GlmHybridAotCapability, module_digest~ : @catalog.AotArtifactDigest, module_bytes~ : Bytes, entry_point~ : @catalog.AotKernelEntryPoint, function_symbol~ : String, launch~ : @launch_contract.AotLaunchDimensions, operands~ : ArrayView[GlmHybridLaunchOperand], declared_qualification? : GlmHybridDeclaredQualificationDigest) -> Self
+pub fn GlmHybridArtifactClaimInput::new(ordinal~ : Int32, source_digest~ : @glm_hybrid_kernel_requirements.GlmHybridKernelRequirementsDigest, source_identity~ : @spec.ModelIdentity, target~ : @catalog.DeviceTarget, operation~ : @glm_hybrid_kernel_requirements.GlmHybridSemanticOperation, capability~ : @glm_hybrid_kernel_requirements.GlmHybridAotCapability, module_digest~ : @catalog.AotArtifactDigest, module_bytes~ : Bytes, entry_point~ : @catalog.AotKernelEntryPoint, function_symbol~ : String, launch~ : @launch_contract.AotLaunchDimensions, operands~ : ArrayView[GlmHybridLaunchOperand], declared_qualification? : GlmHybridDeclaredQualificationDigest) -> Self
 
+#derive(Eq, Hash, @debug.Debug)
 pub struct GlmHybridDeclaredQualificationDigest {
   // private fields
-} derive(Eq, Hash, @debug.Debug)
+}
 pub fn GlmHybridDeclaredQualificationDigest::as_hex(Self) -> String
 pub fn GlmHybridDeclaredQualificationDigest::equal(Self, Self) -> Bool
 pub fn GlmHybridDeclaredQualificationDigest::from_sha256(String) -> Self raise GlmHybridArtifactAdmissionError
-pub fn GlmHybridDeclaredQualificationDigest::hash(Self) -> Int
+pub fn GlmHybridDeclaredQualificationDigest::hash(Self) -> Int32
 pub fn GlmHybridDeclaredQualificationDigest::hash_combine(Self, Hasher) -> Unit
 pub fn GlmHybridDeclaredQualificationDigest::not_equal(Self, Self) -> Bool
 pub fn GlmHybridDeclaredQualificationDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct GlmHybridLaunchOperand {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn GlmHybridLaunchOperand::alignment(Self) -> Int64
 pub fn GlmHybridLaunchOperand::byte_count(Self) -> Int64
 pub fn GlmHybridLaunchOperand::equal(Self, Self) -> Bool
@@ -119,6 +126,7 @@ pub fn GlmHybridLaunchOperand::not_equal(Self, Self) -> Bool
 pub fn GlmHybridLaunchOperand::role(Self) -> GlmHybridLaunchOperandRole
 pub fn GlmHybridLaunchOperand::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum GlmHybridLaunchOperandRole {
   StepCountsInput
   TokenIdsInput
@@ -234,7 +242,7 @@ pub(all) enum GlmHybridLaunchOperandRole {
   HyperScaleInput
   HyperInitialCombinationOutput
   HyperCollapsedOutput
-} derive(Eq, @debug.Debug)
+}
 pub fn GlmHybridLaunchOperandRole::equal(Self, Self) -> Bool
 pub fn GlmHybridLaunchOperandRole::not_equal(Self, Self) -> Bool
 pub fn GlmHybridLaunchOperandRole::to_repr(Self) -> @debug.Repr

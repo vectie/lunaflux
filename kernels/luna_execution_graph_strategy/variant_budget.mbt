@@ -2,10 +2,11 @@
 /// Structural budget for optional graph variants. Counts executable graphs and
 /// kernel nodes, not backend-private bytes. It does not replace a deployment's
 /// device-memory ceiling. Reservation is a pure startup transition.
+#derive(Debug, Eq)
 pub struct ExecutionGraphVariantBudget {
   priv remaining_graphs : Int32
   priv remaining_nodes : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ExecutionGraphVariantBudget with @moonbitlang/core/debug.Debug::{

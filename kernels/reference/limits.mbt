@@ -4,11 +4,12 @@
 /// Every matrix created by this package is checked against all three limits
 /// before allocation. These limits are deliberately caller-owned; this package
 /// has no global execution policy.
+#derive(Debug, Eq)
 pub struct ReferenceLimits {
   max_rows : Int32
   max_columns : Int32
   max_elements : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ReferenceLimits::new(
@@ -58,13 +59,13 @@ fn checked_element_count(
   if columns > limits.max_columns {
     raise LimitExceeded(MaxColumns)
   }
-  let rows64 = Int64::from_int(rows)
-  let columns64 = Int64::from_int(columns)
+  let rows64 = rows.to_int64()
+  let columns64 = columns.to_int64()
   if rows64 > 9223372036854775807L / columns64 {
     raise ArithmeticOverflow
   }
   let elements = rows64 * columns64
-  if elements > Int64::from_int(limits.max_elements) {
+  if elements > limits.max_elements.to_int64() {
     raise LimitExceeded(MaxElements)
   }
   if elements > 2147483647L {

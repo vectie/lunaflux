@@ -1,10 +1,12 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8ProjectionV2NumericalContract {
   ExternalDynamicPerTensorFiniteE4M3F32AccumulateBf16V2
   GatedExternalAndPostSiluBoundExpfFiniteE4M3F32AccumulateBf16V2
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct Fp8ProjectionCudaLoweringV2 {
   priv model_identity : @spec.ModelIdentity
   priv family : Fp8ProjectionFamily
@@ -24,14 +26,15 @@ pub struct Fp8ProjectionCudaLoweringV2 {
   priv recipe : Bytes
   priv recipe_digest : Fp8ProjectionCudaRecipeDigest
   priv workspace_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct Fp8ProjectionManifestCudaLoweringV2 {
   priv candidate : Fp8ProjectionCudaLoweringV2
   priv entry_point : @catalog.AotKernelEntryPoint
   priv binding_digest : Fp8ProjectionManifestBindingDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Fp8ProjectionCudaLoweringV2::model_identity(

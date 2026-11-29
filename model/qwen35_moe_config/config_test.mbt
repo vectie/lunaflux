@@ -260,7 +260,7 @@ test "nested duplicates, unknown text fields, and missing scale exclusions fail"
       area=Quantization,
       field=ModulesNotConverted,
       issue=MissingRequiredEntry,
-      index=0
+      index=0,
     ) => ()
     _ => fail("unexpected module-exclusion rejection")
   } noraise {

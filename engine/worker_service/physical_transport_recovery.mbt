@@ -9,7 +9,7 @@ priv enum WorkerPhysicalTransport {
   Uninstalled
   RootedSingle(@worker_process.RootBoundWorkerProcessSupervisor)
   TensorParallelGroup(
-    @tensor_parallel_group_transport.TensorParallelGroupTransport
+    @tensor_parallel_group_transport.TensorParallelGroupTransport,
   )
 }
 

@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridKvAssemblyAotFamily {
   FullSharedRopeSuffixBroadcast
   FlashNoRopeSplit
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct GlmHybridKvAssemblyCudaCandidate {

@@ -3,10 +3,11 @@
 /// token domain, then borrowed by every compatible layer. Preparation and all
 /// consumers belong to the same ordered execution graph; retirement occurs
 /// only after its final consumer, before the next step may overwrite cells.
+#derive(Eq, Debug)
 pub struct StepRotaryCachePlan {
   priv maximum_tokens : Int32
   priv pairs : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn StepRotaryCachePlan::new(

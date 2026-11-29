@@ -33,7 +33,7 @@ pub struct CompletionFrameWriter(
   UInt64,
   PlanFrameBuffer,
   UInt64,
-  Int32
+  Int32,
 )
 
 ///|

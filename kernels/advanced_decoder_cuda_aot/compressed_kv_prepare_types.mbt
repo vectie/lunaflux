@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderCompressedKvPrepareAotFamily {
   NonOverlappingSharedKeyValuePrepareBf16V1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderCompressedKvPrepareNumericalContract {
   BitExactBf16SegmentCopyV1
-} derive(Debug, Eq)
+}
 
 ///|
 /// Offline-only source candidate that materializes borrowed ordinary and

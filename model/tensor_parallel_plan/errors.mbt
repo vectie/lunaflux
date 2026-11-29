@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum TensorParallelPlanRule {
   Topology
   Alignment
@@ -15,12 +16,13 @@ pub(all) enum TensorParallelPlanRule {
   ArenaBytes
   MaterializedBytes
   ArithmeticOverflow
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror TensorParallelPlanError {
   InvalidTensorParallelPlan(rule~ : TensorParallelPlanRule, index~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 fn invalid(

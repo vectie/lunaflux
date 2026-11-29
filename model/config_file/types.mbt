@@ -7,9 +7,10 @@ const ABSOLUTE_MAX_JSON_DEPTH : Int32 = 64
 ///|
 /// Supplied lowercase SHA-256-format configuration label. File loading does
 /// not verify this value against configuration bytes.
+#derive(Debug, Eq)
 pub struct ModelConfigDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact startup allocation and parser ceilings for one model configuration.

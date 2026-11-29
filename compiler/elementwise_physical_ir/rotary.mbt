@@ -1,13 +1,14 @@
 ///|
 /// Split-half rotary work owns a frequency pair across all Q/K heads; the
 /// remaining packed value suffix is a disjoint bit-exact copy domain.
+#derive(Eq, Debug)
 pub struct RotaryProgram {
   priv pairs : Int32
   priv rotary_heads : Int32
   priv rotary_width : Int32
   priv copy_groups : Int32
   priv owners : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend RotaryProgram with Eq::{equal, not_equal}

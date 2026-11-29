@@ -1,10 +1,11 @@
 ///|
+#derive(Debug)
 suberror BridgeRuntimeError {
   InvalidArgument(String)
   StartupIdentity(String)
   HttpRequest(String)
   NativeProtocol(String)
-} derive(Debug)
+}
 
 ///|
 struct BridgeConfig {

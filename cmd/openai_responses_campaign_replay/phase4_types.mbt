@@ -32,12 +32,13 @@ const PHASE4_MAX_CORRECTNESS_BYTES : Int32 = 4096
 const PHASE4_MAX_CORRECTNESS_INVENTORY_BYTES : Int32 = 16384
 
 ///|
+#derive(Debug, Eq)
 suberror Phase4PrefixGateError {
   Phase4InvalidPolicy
   Phase4InvalidCorrectness
   Phase4InvalidMeasurement
   Phase4IntegerOverflow
-} derive(Debug, Eq)
+}
 
 ///|
 priv struct Phase4ProfileAggregate {

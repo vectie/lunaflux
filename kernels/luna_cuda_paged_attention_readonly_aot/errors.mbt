@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum PagedAttentionReadOnlyRule {
   Limits
   Reference
@@ -16,7 +17,7 @@ pub(all) enum PagedAttentionReadOnlyRule {
   CompileReceipt
   Determinism
   Evidence
-} derive(Debug, Eq)
+}
 
 ///|
 pub(all) suberror PagedAttentionReadOnlyAotError {

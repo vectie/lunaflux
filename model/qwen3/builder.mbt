@@ -1,8 +1,9 @@
 ///|
 /// Startup-only batch envelope for the paged dense Qwen3 plan.
+#derive(Debug, Eq)
 pub struct Qwen3PagedBatchEnvelope {
   priv max_batch_rows : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Qwen3PagedBatchEnvelope::new(
@@ -144,12 +145,12 @@ fn build_with_execution(
     dtype=BFloat16,
     layout=LayerMajorSplitKeyValueV1,
   )
-  let scratch_width = Int64::from_int(qkv_width).max(
-    checked_product(Int64::from_int(intermediate), 2L),
-  )
+  let scratch_width = qkv_width
+    .to_int64()
+    .max(checked_product(intermediate.to_int64(), 2L))
   let scratch_rows = checked_product(
-    Int64::from_int(max_batch_rows),
-    Int64::from_int(spec.context_length()),
+    max_batch_rows.to_int64(),
+    spec.context_length().to_int64(),
   )
   let workspace = @plan.WorkspaceBounds::new(
     max_temporary_bytes=checked_product(

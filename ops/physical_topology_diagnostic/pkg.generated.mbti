@@ -8,52 +8,56 @@ import {
 }
 
 // Values
-pub fn evaluate_observations(driver_version~ : Int, ArrayView[PhysicalTopologyDeviceObservation], ArrayView[PhysicalPeerObservation], collective~ : PhysicalCollectiveObservation) -> PhysicalTopologyDiagnosticEvidence raise PhysicalTopologyDiagnosticError
+pub fn evaluate_observations(driver_version~ : Int32, ArrayView[PhysicalTopologyDeviceObservation], ArrayView[PhysicalPeerObservation], collective~ : PhysicalCollectiveObservation) -> PhysicalTopologyDiagnosticEvidence raise PhysicalTopologyDiagnosticError
 
 pub fn render(PhysicalTopologyDiagnosticEvidence) -> String
 
 pub fn run_local() -> PhysicalTopologyDiagnosticEvidence
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror PhysicalTopologyDiagnosticError {
   InvalidObservation
-} derive(Eq, @debug.Debug)
+}
 pub fn PhysicalTopologyDiagnosticError::equal(Self, Self) -> Bool
 pub fn PhysicalTopologyDiagnosticError::not_equal(Self, Self) -> Bool
 pub fn PhysicalTopologyDiagnosticError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct PhysicalCollectiveObservation {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn PhysicalCollectiveObservation::admitted_version_code(Self) -> Int
+}
+pub fn PhysicalCollectiveObservation::admitted_version_code(Self) -> Int32
 pub fn PhysicalCollectiveObservation::availability(Self) -> @device.TensorCollectiveRuntimeAvailability
 pub fn PhysicalCollectiveObservation::equal(Self, Self) -> Bool
-pub fn PhysicalCollectiveObservation::new(availability~ : @device.TensorCollectiveRuntimeAvailability, version_code~ : Int, admitted_version_code~ : Int) -> Self raise PhysicalTopologyDiagnosticError
+pub fn PhysicalCollectiveObservation::new(availability~ : @device.TensorCollectiveRuntimeAvailability, version_code~ : Int32, admitted_version_code~ : Int32) -> Self raise PhysicalTopologyDiagnosticError
 pub fn PhysicalCollectiveObservation::not_equal(Self, Self) -> Bool
 pub fn PhysicalCollectiveObservation::to_repr(Self) -> @debug.Repr
-pub fn PhysicalCollectiveObservation::version_code(Self) -> Int
+pub fn PhysicalCollectiveObservation::version_code(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct PhysicalPeerObservation {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn PhysicalPeerObservation::accessible(Self) -> Bool
-pub fn PhysicalPeerObservation::destination_ordinal(Self) -> Int
+pub fn PhysicalPeerObservation::destination_ordinal(Self) -> Int32
 pub fn PhysicalPeerObservation::equal(Self, Self) -> Bool
-pub fn PhysicalPeerObservation::new(source_ordinal~ : Int, destination_ordinal~ : Int, accessible~ : Bool) -> Self raise PhysicalTopologyDiagnosticError
+pub fn PhysicalPeerObservation::new(source_ordinal~ : Int32, destination_ordinal~ : Int32, accessible~ : Bool) -> Self raise PhysicalTopologyDiagnosticError
 pub fn PhysicalPeerObservation::not_equal(Self, Self) -> Bool
-pub fn PhysicalPeerObservation::source_ordinal(Self) -> Int
+pub fn PhysicalPeerObservation::source_ordinal(Self) -> Int32
 pub fn PhysicalPeerObservation::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct PhysicalTopologyDeviceObservation {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn PhysicalTopologyDeviceObservation::capability(Self) -> @device.DeviceCapability
 pub fn PhysicalTopologyDeviceObservation::equal(Self, Self) -> Bool
 pub fn PhysicalTopologyDeviceObservation::name(Self) -> String
-pub fn PhysicalTopologyDeviceObservation::new(ordinal~ : Int, name~ : StringView, capability~ : @device.DeviceCapability) -> Self raise PhysicalTopologyDiagnosticError
+pub fn PhysicalTopologyDeviceObservation::new(ordinal~ : Int32, name~ : StringView, capability~ : @device.DeviceCapability) -> Self raise PhysicalTopologyDiagnosticError
 pub fn PhysicalTopologyDeviceObservation::not_equal(Self, Self) -> Bool
-pub fn PhysicalTopologyDeviceObservation::ordinal(Self) -> Int
+pub fn PhysicalTopologyDeviceObservation::ordinal(Self) -> Int32
 pub fn PhysicalTopologyDeviceObservation::to_repr(Self) -> @debug.Repr
 
 pub struct PhysicalTopologyDiagnosticEvidence {
@@ -61,27 +65,29 @@ pub struct PhysicalTopologyDiagnosticEvidence {
 }
 pub fn PhysicalTopologyDiagnosticEvidence::admitted_topology(Self) -> @device_topology.AdmittedLocalTopology?
 pub fn PhysicalTopologyDiagnosticEvidence::collective(Self) -> PhysicalCollectiveObservation
-pub fn PhysicalTopologyDiagnosticEvidence::device(Self, Int) -> PhysicalTopologyDeviceObservation?
-pub fn PhysicalTopologyDiagnosticEvidence::device_count(Self) -> Int
-pub fn PhysicalTopologyDiagnosticEvidence::driver_version(Self) -> Int
-pub fn PhysicalTopologyDiagnosticEvidence::peer(Self, Int) -> PhysicalPeerObservation?
-pub fn PhysicalTopologyDiagnosticEvidence::peer_count(Self) -> Int
+pub fn PhysicalTopologyDiagnosticEvidence::device(Self, Int32) -> PhysicalTopologyDeviceObservation?
+pub fn PhysicalTopologyDiagnosticEvidence::device_count(Self) -> Int32
+pub fn PhysicalTopologyDiagnosticEvidence::driver_version(Self) -> Int32
+pub fn PhysicalTopologyDiagnosticEvidence::peer(Self, Int32) -> PhysicalPeerObservation?
+pub fn PhysicalTopologyDiagnosticEvidence::peer_count(Self) -> Int32
 pub fn PhysicalTopologyDiagnosticEvidence::peer_query_complete(Self) -> Bool
 pub fn PhysicalTopologyDiagnosticEvidence::rejection(Self) -> PhysicalTopologyDiagnosticRejection?
-pub fn PhysicalTopologyDiagnosticEvidence::schema_version(Self) -> Int
+pub fn PhysicalTopologyDiagnosticEvidence::schema_version(Self) -> Int32
 pub fn PhysicalTopologyDiagnosticEvidence::status(Self) -> PhysicalTopologyDiagnosticStatus
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PhysicalTopologyDiagnosticRejection {
   DeviceUnavailable(@device.UnavailableReason)
-  PeerQueryFailed(source_rank~ : Int, destination_rank~ : Int)
-  TopologyRejected(stage~ : PhysicalTopologyDiagnosticStage, area~ : @device_topology.LocalTopologyArea, rule~ : @device_topology.LocalTopologyRule, first~ : Int, second~ : Int)
+  PeerQueryFailed(source_rank~ : Int32, destination_rank~ : Int32)
+  TopologyRejected(stage~ : PhysicalTopologyDiagnosticStage, area~ : @device_topology.LocalTopologyArea, rule~ : @device_topology.LocalTopologyRule, first~ : Int32, second~ : Int32)
   CollectiveUnavailable(@device.TensorCollectiveRuntimeAvailability)
   CollectiveVersionRejected
-} derive(Eq, @debug.Debug)
+}
 pub fn PhysicalTopologyDiagnosticRejection::equal(Self, Self) -> Bool
 pub fn PhysicalTopologyDiagnosticRejection::not_equal(Self, Self) -> Bool
 pub fn PhysicalTopologyDiagnosticRejection::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PhysicalTopologyDiagnosticStage {
   DeviceProbe
   PeerProbe
@@ -89,15 +95,16 @@ pub(all) enum PhysicalTopologyDiagnosticStage {
   TopologyDeclaration
   TopologyAdmission
   CollectiveRuntime
-} derive(Eq, @debug.Debug)
+}
 pub fn PhysicalTopologyDiagnosticStage::equal(Self, Self) -> Bool
 pub fn PhysicalTopologyDiagnosticStage::not_equal(Self, Self) -> Bool
 pub fn PhysicalTopologyDiagnosticStage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PhysicalTopologyDiagnosticStatus {
   PhysicalTopologySupported
   PhysicalTopologyRejected
-} derive(Eq, @debug.Debug)
+}
 pub fn PhysicalTopologyDiagnosticStatus::equal(Self, Self) -> Bool
 pub fn PhysicalTopologyDiagnosticStatus::not_equal(Self, Self) -> Bool
 pub fn PhysicalTopologyDiagnosticStatus::to_repr(Self) -> @debug.Repr

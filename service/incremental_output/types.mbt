@@ -8,6 +8,7 @@ pub(all) enum OutputTextBoundary {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum IncrementalOutputRule {
   DecodeEnvelope
   Token
@@ -16,9 +17,10 @@ pub(all) enum IncrementalOutputRule {
   Lifecycle
   LunaIncrementalOutputWorkspace
   LunaIncrementalOutputEpoch
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum IncrementalOutputIssue {
   Unsupported
   Invalid
@@ -28,12 +30,13 @@ pub(all) enum IncrementalOutputIssue {
   NotReady
   Stale
   Exhausted
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror IncrementalOutputError {
   Invalid(rule~ : IncrementalOutputRule, issue~ : IncrementalOutputIssue)
-} derive(Debug, Eq)
+}
 
 ///|
 #valtype
@@ -121,11 +124,12 @@ const LUNA_INCREMENTAL_OUTPUT_FAILED : Int32 = 6
 const LUNA_INCREMENTAL_OUTPUT_MAX_STEP_WORK_UNITS : Int32 = 65536
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaIncrementalOutputProgress {
   LunaIncrementalOutputPending
   LunaIncrementalOutputReady
-} derive(Debug, Eq)
+}
 
 ///|
 #valtype

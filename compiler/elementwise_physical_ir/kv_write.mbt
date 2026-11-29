@@ -1,8 +1,9 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum KvWriteEffect {
   StoreKey
   StoreValue
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend KvWriteEffect with Eq::{equal, not_equal}
@@ -13,12 +14,13 @@ pub extend KvWriteEffect with @debug.Debug::{to_repr}
 ///|
 /// Ordered writes into disjoint split-K/V arenas from packed Q/K/V rows.
 /// Page lookup remains an explicit runtime input, never a compiler-owned cache.
+#derive(Eq, Debug)
 pub struct KvWriteProgram {
   priv query_width : Int32
   priv kv_width : Int32
   priv page_stride_elements : Int64
   priv ownership : @physical_tile_ir.VectorOwnership
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend KvWriteProgram with Eq::{equal, not_equal}

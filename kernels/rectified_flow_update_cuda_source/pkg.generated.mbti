@@ -2,7 +2,7 @@
 package "vectie/lunaflux/kernels/rectified_flow_update_cuda_source"
 
 // Values
-pub fn render(elements~ : Int64, block_size~ : Int) -> Bytes raise SourceError
+pub fn render(elements~ : Int64, block_size~ : Int32) -> Bytes raise SourceError
 
 // Errors
 pub(all) suberror SourceError {

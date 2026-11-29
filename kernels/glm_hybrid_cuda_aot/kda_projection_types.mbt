@@ -1,7 +1,8 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridKdaProjectionAotFamily {
   SerialQkvForgetAndInputGateBf16
-} derive(Debug, Eq)
+}
 
 ///|
 /// Non-bindable serial correctness candidate for the BF16-side KDA input and

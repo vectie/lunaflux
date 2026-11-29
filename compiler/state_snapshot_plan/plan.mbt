@@ -1,17 +1,19 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror StateSnapshotPlanError {
   InvalidStateSize
   SnapshotBudgetExceeded
-} derive(Debug, Eq)
+}
 
 ///|
 /// Pure placement of mutable state into one reusable backup arena. No weights,
 /// scratch, device names, pointer identities or authentication enter this plan.
+#derive(Debug, Eq)
 pub struct StateSnapshotPlan {
   priv sizes : ReadOnlyArray[Int64]
   priv offsets : ReadOnlyArray[Int64]
   priv bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn plan_state_snapshot(

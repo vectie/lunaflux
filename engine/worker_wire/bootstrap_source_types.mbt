@@ -1,5 +1,6 @@
 ///|
 /// Versioned recipe understood by the isolated device-worker bootstrap builder.
+#derive(Debug, Eq)
 pub(all) enum WorkerBootstrapRecipe {
   DenseLlamaPagedAotV2
   DenseLlamaPagedAotV3
@@ -13,13 +14,14 @@ pub(all) enum WorkerBootstrapRecipe {
   DenseQwen3Bf16PagedAotV12
   DenseQwen3Bf16PagedAotExtensionsV13
   PackedGlmBatchedTensorV14
-} derive(Debug, Eq)
+}
 
 ///|
 /// Supplied association label on construction and decode. New senders reuse
 /// the manifest label; this is neither a control-plan fingerprint nor a checksum
 /// of transport bytes. Receivers retain legacy supplied footer labels as-is.
-pub struct WorkerBootstrapSourceDigest(String) derive(Debug, Eq)
+#derive(Debug, Eq)
+pub struct WorkerBootstrapSourceDigest(String)
 
 ///|
 /// Two lexically validated absolute filesystem-root locators.
@@ -27,59 +29,66 @@ pub struct WorkerBootstrapSourceDigest(String) derive(Debug, Eq)
 /// Construction proves only canonical path syntax. Before filesystem use, a
 /// deployment boundary must independently admit these locators as stable,
 /// read-only roots. Receiving or decoding this value grants no such authority.
+#derive(Eq)
 pub struct WorkerBootstrapRoots {
   priv model_root : String
   priv kernel_root : String
-} derive(Eq)
+}
 
 ///|
 /// Model metadata and weight locators with supplied association labels.
+#derive(Eq)
 pub struct WorkerBootstrapModelSource {
   priv config_locator : String
   priv weights_locator : String
   priv config_digest : String
-} derive(Eq)
+}
 
 ///|
 /// Execution-manifest locator and supplied association label below the kernel root.
+#derive(Eq)
 pub struct WorkerBootstrapKernelSource {
   priv manifest_locator : String
   priv manifest_digest : String
   priv luna_approval : WorkerBootstrapLunaApproval?
   priv fused_runtime : WorkerBootstrapFusedRuntimeSource?
   priv sampling_runtime : WorkerBootstrapSamplingRuntime
-} derive(Eq)
+}
 
 ///|
 /// Startup-selected sampling placement. The host mode preserves full
 /// stochastic support; embedded CUDA greedy is valid only for greedy requests.
+#derive(Debug, Eq)
 pub(all) enum WorkerBootstrapSamplingRuntime {
   HostSamplingRuntime
   EmbeddedCudaGreedyV1
   DeviceFullF32SamplingV1
-} derive(Debug, Eq)
+}
 
 ///|
 /// Label-associated optional fused-runtime descriptor below the inherited kernel
 /// root. This is inert wire evidence: it grants neither filesystem nor module
 /// loading authority.
+#derive(Debug, Eq)
 pub struct WorkerBootstrapFusedRuntimeSource {
   priv locator : String
   priv digest : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Inert scalar copy of an independently verified deployment approval.
 /// Construction validates canonical identities but performs no signature check.
+#derive(Debug, Eq)
 pub struct WorkerBootstrapLunaApproval {
   priv manifest_digest : String
   priv key_identity : String
   priv signature_digest : String
   priv approved_source : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Capacity-independent device target and physical KV-page geometry.
+#derive(Debug, Eq)
 pub struct WorkerBootstrapExecution {
   priv compute_major : Int32
   priv compute_minor : Int32
@@ -87,12 +96,13 @@ pub struct WorkerBootstrapExecution {
   priv supports_cublas_lt : Bool
   priv tokens_per_page : Int32
   priv total_page_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact startup ceilings consumed by focused model, artifact, and device-plan
 /// readers. Parser depths, transfer chunks, alignments, and profile identity are
 /// fixed by `DenseLlamaPagedAotV2` rather than repeated here.
+#derive(Debug, Eq)
 pub struct WorkerBootstrapCeilings {
   priv max_model_config_bytes : Int32
   priv max_weight_file_bytes : Int64
@@ -102,7 +112,7 @@ pub struct WorkerBootstrapCeilings {
   priv max_execution_manifest_bytes : Int64
   priv max_module_bytes : Int64
   priv max_total_module_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable exact canonical source snapshot retained across worker restarts.

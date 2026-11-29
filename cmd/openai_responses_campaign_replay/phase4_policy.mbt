@@ -63,7 +63,7 @@ fn phase4_parse_policy(
   let budget_text = phase4_require_field(
     lines, 35, "cold_regression_budget_bps",
   )
-  let budget = @string.parse_int(budget_text, base=10) catch {
+  let budget = @string.parse_int(budget_text, radix=10) catch {
     _ => raise Phase4InvalidPolicy
   }
   if budget < 0 ||

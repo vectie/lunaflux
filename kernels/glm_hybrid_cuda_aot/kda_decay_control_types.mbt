@@ -1,7 +1,8 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridKdaDecayControlAotFamily {
   PointwiseSafeLowerBoundSigmoidF32
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct GlmHybridKdaDecayControlCudaCandidate {

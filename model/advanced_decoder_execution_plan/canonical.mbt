@@ -47,7 +47,7 @@ fn AdvancedPlanCanonicalWriter::int(
   self : Self,
   value : Int32,
 ) -> Unit raise AdvancedDecoderPlanError {
-  self.u64(Int64::from_int(value).reinterpret_as_uint64())
+  self.u64(value.to_int64().reinterpret_as_uint64())
 }
 
 ///|
@@ -103,7 +103,7 @@ fn encode_attention(
       compression_ratio~,
       index_head_count~,
       index_head_dimension~,
-      index_top_k~
+      index_top_k~,
     ) => {
       writer.byte(0x02)
       writer.int(compression_ratio)

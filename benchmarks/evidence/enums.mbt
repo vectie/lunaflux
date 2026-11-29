@@ -1,14 +1,16 @@
 ///|
 /// The three engines required by the public comparison protocol.
+#derive(Debug, Eq)
 pub(all) enum BenchmarkEngine {
   LunaFlux
   Vllm
   Sglang
-} derive(Debug, Eq)
+}
 
 ///|
 /// The complete workload envelope. A comparison cannot omit a profile where
 /// an engine loses or fails.
+#derive(Debug, Eq)
 pub(all) enum BenchmarkProfile {
   Latency
   Chat
@@ -19,21 +21,23 @@ pub(all) enum BenchmarkProfile {
   Saturation
   Churn
   Mixed
-} derive(Debug, Eq)
+}
 
 ///|
 /// The terminal outcome of one submitted request. Every raw request event has
 /// exactly one outcome, so summaries cannot omit rejected or failed traffic.
+#derive(Debug, Eq)
 pub(all) enum BenchmarkRequestOutcome {
   Completed
   Rejected
   TimedOut
   Cancelled
   Failed
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable, payload-free comparison admission failures.
+#derive(Debug, Eq)
 pub(all) suberror BenchmarkEvidenceError {
   InvalidDigest
   InvalidEngineIdentity
@@ -50,7 +54,7 @@ pub(all) suberror BenchmarkEvidenceError {
   NonCanonicalEventOrder
   BenchmarkEventLimitExceeded
   SummaryIntegerOverflow
-} derive(Debug, Eq)
+}
 
 ///|
 fn engine_tag(engine : BenchmarkEngine) -> Int32 {

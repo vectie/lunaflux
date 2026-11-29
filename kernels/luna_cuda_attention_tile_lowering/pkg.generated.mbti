@@ -16,14 +16,16 @@ import {
 pub fn lower_attention_tile_schedule_to_cuda(@luna_attention_tile_ir.AttentionTileProgram, @luna_attention_tile_optimizer.AttentionTileOptimization, @luna_attention_tile_schedule.AttentionTileSchedule, @catalog.DeviceTarget, Int64) -> CudaAttentionTileLowering raise CudaAttentionTileLoweringError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror CudaAttentionTileLoweringError {
   InvalidCudaAttentionTileLowering(CudaAttentionTileLoweringRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn CudaAttentionTileLoweringError::equal(Self, Self) -> Bool
 pub fn CudaAttentionTileLoweringError::not_equal(Self, Self) -> Bool
 pub fn CudaAttentionTileLoweringError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum CudaAttentionComputePrimitive {
   CudaScalarFma
   CudaSubgroupShuffleDot
@@ -32,45 +34,47 @@ pub(all) enum CudaAttentionComputePrimitive {
   CudaGroupedQueryBlockwiseShuffleDot
   CudaMatrixMultiplyAccumulate
   CudaMatrixQkPvMultiplyAccumulate
-} derive(Eq, @debug.Debug)
+}
 pub fn CudaAttentionComputePrimitive::equal(Self, Self) -> Bool
 pub fn CudaAttentionComputePrimitive::not_equal(Self, Self) -> Bool
 pub fn CudaAttentionComputePrimitive::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CudaAttentionCopyPrimitive {
   CudaDirectGlobalLoad
   CudaCooperativeSharedLoad
   CudaAsynchronousSharedLoad
-} derive(Eq, @debug.Debug)
+}
 pub fn CudaAttentionCopyPrimitive::equal(Self, Self) -> Bool
 pub fn CudaAttentionCopyPrimitive::not_equal(Self, Self) -> Bool
 pub fn CudaAttentionCopyPrimitive::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct CudaAttentionTileLowering {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn CudaAttentionTileLowering::affine_current_positions(Self) -> Bool
 pub fn CudaAttentionTileLowering::canonical_bytes(Self) -> Bytes
-pub fn CudaAttentionTileLowering::compiler_register_ceiling(Self, Int) -> Int
+pub fn CudaAttentionTileLowering::compiler_register_ceiling(Self, Int32) -> Int32
 pub fn CudaAttentionTileLowering::compute(Self) -> CudaAttentionComputePrimitive
 pub fn CudaAttentionTileLowering::copy(Self) -> CudaAttentionCopyPrimitive
-pub fn CudaAttentionTileLowering::decode_copy_elements(Self) -> Int
+pub fn CudaAttentionTileLowering::decode_copy_elements(Self) -> Int32
 pub fn CudaAttentionTileLowering::decode_copy_retention(Self) -> @attention_physical_ir.RetainedCopyOwnership?
 pub fn CudaAttentionTileLowering::decode_partition_merge(Self) -> @attention_physical_ir.PartitionMerge?
-pub fn CudaAttentionTileLowering::decode_score_group_phase(Self) -> Int
+pub fn CudaAttentionTileLowering::decode_score_group_phase(Self) -> Int32
 pub fn CudaAttentionTileLowering::digest(Self) -> CudaAttentionTileLoweringDigest
 pub fn CudaAttentionTileLowering::equal(Self, Self) -> Bool
 pub fn CudaAttentionTileLowering::factors_shared_key_query_map(Self) -> Bool
 pub fn CudaAttentionTileLowering::hoists_paged_key_value_page_lookup(Self) -> Bool
-pub fn CudaAttentionTileLowering::key_value_partition_grain(Self) -> Int
-pub fn CudaAttentionTileLowering::key_value_partitions(Self) -> Int
-pub fn CudaAttentionTileLowering::launch(Self) -> (Int, Int, Int, Int64)
+pub fn CudaAttentionTileLowering::key_value_partition_grain(Self) -> Int32
+pub fn CudaAttentionTileLowering::key_value_partitions(Self) -> Int32
+pub fn CudaAttentionTileLowering::launch(Self) -> (Int32, Int32, Int32, Int64)
 pub fn CudaAttentionTileLowering::matrix_storage_layout(Self) -> @luna_attention_tile_schedule.AttentionTileStorageLayout?
 pub fn CudaAttentionTileLowering::not_equal(Self, Self) -> Bool
 pub fn CudaAttentionTileLowering::optimization_digest(Self) -> @luna_attention_tile_optimizer.AttentionTileOptimizationDigest
 pub fn CudaAttentionTileLowering::phase(Self) -> @luna_attention_strategy.AttentionExecutionPhase
 pub fn CudaAttentionTileLowering::physical_program(Self) -> @luna_attention_tile_schedule.AttentionPhysicalProgram raise CudaAttentionTileLoweringError
-pub fn CudaAttentionTileLowering::pipeline(Self) -> (Int, Int)
+pub fn CudaAttentionTileLowering::pipeline(Self) -> (Int32, Int32)
 pub fn CudaAttentionTileLowering::prefill_fragments(Self) -> CudaPrefillFragmentBinding?
 pub fn CudaAttentionTileLowering::program_digest(Self) -> @luna_attention_tile_ir.AttentionTileProgramDigest
 pub fn CudaAttentionTileLowering::query_owned_fragments(Self) -> Bool
@@ -79,18 +83,20 @@ pub fn CudaAttentionTileLowering::retains_output_fold(Self) -> Bool
 pub fn CudaAttentionTileLowering::reuses_online_softmax_tile_storage(Self) -> Bool
 pub fn CudaAttentionTileLowering::schedule_digest(Self) -> @luna_attention_tile_schedule.AttentionTileScheduleDigest
 pub fn CudaAttentionTileLowering::target(Self) -> @catalog.DeviceTarget
-pub fn CudaAttentionTileLowering::tile(Self) -> (Int, Int, Int)
+pub fn CudaAttentionTileLowering::tile(Self) -> (Int32, Int32, Int32)
 pub fn CudaAttentionTileLowering::to_repr(Self) -> @debug.Repr
 pub fn CudaAttentionTileLowering::transfer_readiness(Self) -> @luna_attention_tile_schedule.AttentionTransferReadiness
 
-pub struct CudaAttentionTileLoweringDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct CudaAttentionTileLoweringDigest(String)
 pub fn CudaAttentionTileLoweringDigest::as_hex(Self) -> String
 pub fn CudaAttentionTileLoweringDigest::equal(Self, Self) -> Bool
-pub fn CudaAttentionTileLoweringDigest::hash(Self) -> Int
+pub fn CudaAttentionTileLoweringDigest::hash(Self) -> Int32
 pub fn CudaAttentionTileLoweringDigest::hash_combine(Self, Hasher) -> Unit
 pub fn CudaAttentionTileLoweringDigest::not_equal(Self, Self) -> Bool
 pub fn CudaAttentionTileLoweringDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CudaAttentionTileLoweringRule {
   UnsupportedTarget
   UnsupportedCompute
@@ -98,18 +104,19 @@ pub(all) enum CudaAttentionTileLoweringRule {
   InvalidOptimization
   InvalidLaunch
   SharedMemory
-} derive(Eq, @debug.Debug)
+}
 pub fn CudaAttentionTileLoweringRule::equal(Self, Self) -> Bool
 pub fn CudaAttentionTileLoweringRule::not_equal(Self, Self) -> Bool
 pub fn CudaAttentionTileLoweringRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct CudaPrefillFragmentBinding {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn CudaPrefillFragmentBinding::equal(Self, Self) -> Bool
 pub fn CudaPrefillFragmentBinding::key_operand_reads(Self) -> @physical_tile_ir.OrderedOperandReads?
 pub fn CudaPrefillFragmentBinding::key_read_ownership(Self) -> @physical_tile_ir.FragmentReadOwnership?
-pub fn CudaPrefillFragmentBinding::new(@attention_physical_ir.OnlineFragmentProgram, subgroup_lanes~ : Int, operand_vector_elements~ : Int, retained_query_dimensions? : Int, joint_query_consumers? : Bool, right_operand_read_slots? : Int) -> Self?
+pub fn CudaPrefillFragmentBinding::new(@attention_physical_ir.OnlineFragmentProgram, subgroup_lanes~ : Int32, operand_vector_elements~ : Int32, retained_query_dimensions? : Int32, joint_query_consumers? : Bool, right_operand_read_slots? : Int32) -> Self?
 pub fn CudaPrefillFragmentBinding::not_equal(Self, Self) -> Bool
 pub fn CudaPrefillFragmentBinding::probabilities(Self) -> @attention_physical_ir.OrderedProbabilityPacking
 pub fn CudaPrefillFragmentBinding::program(Self) -> @attention_physical_ir.OnlineFragmentProgram

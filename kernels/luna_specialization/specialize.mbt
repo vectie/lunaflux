@@ -58,7 +58,7 @@ fn validate_luna_residual_binding(
     profile.outputs() is [output] else {
     raise Mismatch(OperationBinding)
   }
-  if shape_width <= 0 || semantic.width() != Int64::from_int(shape_width) {
+  if shape_width <= 0 || semantic.width() != shape_width.to_int64() {
     raise Mismatch(OperationShape)
   }
   let token_rows = profile.kernel_shape().token_rows()

@@ -2,19 +2,19 @@
 package "vectie/lunaflux/internal/inherited_drain"
 
 // Values
-pub fn close(InheritedDrainHandle) -> Int
+pub fn close(InheritedDrainHandle) -> Int32
 
 pub fn is_closed(InheritedDrainHandle) -> Bool
 
 pub fn open_fixed() -> InheritedDrainHandle
 
-pub fn open_status(InheritedDrainHandle) -> Int
+pub fn open_status(InheritedDrainHandle) -> Int32
 
-pub fn peek(InheritedDrainHandle) -> Int
+pub fn peek(InheritedDrainHandle) -> Int32
 
-pub fn try_read(InheritedDrainHandle, FixedArray[Byte], Int, Int) -> Int
+pub fn try_read(InheritedDrainHandle, FixedArray[Byte], Int32, Int32) -> Int32
 
-pub fn try_write(InheritedDrainHandle, FixedArray[Byte], Int, Int) -> Int
+pub fn try_write(InheritedDrainHandle, FixedArray[Byte], Int32, Int32) -> Int32
 
 // Errors
 

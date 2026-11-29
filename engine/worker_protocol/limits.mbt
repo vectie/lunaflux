@@ -19,6 +19,7 @@ const HARD_MAX_TOKEN_ID : Int32 = 16777215
 ///|
 /// Startup-owned bounds for every collection and scalar accepted by this
 /// protocol package.
+#derive(Debug, Eq)
 pub struct WorkerProtocolLimits {
   max_prefill_rows : Int32
   max_decode_rows : Int32
@@ -29,7 +30,7 @@ pub struct WorkerProtocolLimits {
   max_completion_slots : Int32
   max_sequence_tokens : Int32
   max_token_id : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 fn positive_at_most(value : Int32, maximum : Int32) -> Bool {

@@ -17,13 +17,14 @@ pub fn bind_promoted_paged_attention_parallel_release_candidate(PagedAttentionPa
 pub fn lower_paged_attention_parallel_cuda_aot_candidate(@luna_cuda_paged_attention_aot.PagedAttentionCudaLowering, PagedAttentionParallelAotLimits) -> PagedAttentionParallelCudaCandidate raise PagedAttentionParallelAotError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror PagedAttentionParallelAotError {
   PagedAttentionParallelInvalid(PagedAttentionParallelAotRule)
   PagedAttentionParallelUnsupported(PagedAttentionParallelAotRule)
   PagedAttentionParallelMismatch(PagedAttentionParallelAotRule)
   PagedAttentionParallelLimitExceeded(PagedAttentionParallelAotRule)
   PagedAttentionParallelOverflow(PagedAttentionParallelAotRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn PagedAttentionParallelAotError::equal(Self, Self) -> Bool
 pub fn PagedAttentionParallelAotError::not_equal(Self, Self) -> Bool
 pub fn PagedAttentionParallelAotError::to_repr(Self) -> @debug.Repr
@@ -32,8 +33,9 @@ pub fn PagedAttentionParallelAotError::to_repr(Self) -> @debug.Repr
 pub struct PagedAttentionParallelAotLimits {
   // private fields
 }
-pub fn PagedAttentionParallelAotLimits::new(max_source_bytes~ : Int, max_recipe_bytes~ : Int, max_canonical_bytes~ : Int) -> Self raise PagedAttentionParallelAotError
+pub fn PagedAttentionParallelAotLimits::new(max_source_bytes~ : Int32, max_recipe_bytes~ : Int32, max_canonical_bytes~ : Int32) -> Self raise PagedAttentionParallelAotError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PagedAttentionParallelAotRule {
   Limits
   ReferenceCandidate
@@ -53,7 +55,7 @@ pub(all) enum PagedAttentionParallelAotRule {
   MicrobenchmarkWin
   EndToEndRegression
   CompiledEntryPoint
-} derive(Eq, @debug.Debug)
+}
 pub fn PagedAttentionParallelAotRule::equal(Self, Self) -> Bool
 pub fn PagedAttentionParallelAotRule::not_equal(Self, Self) -> Bool
 pub fn PagedAttentionParallelAotRule::to_repr(Self) -> @debug.Repr
@@ -64,30 +66,31 @@ pub struct PagedAttentionParallelCudaCandidate {
 pub fn PagedAttentionParallelCudaCandidate::candidate_digest(Self) -> PagedAttentionParallelDigest
 pub fn PagedAttentionParallelCudaCandidate::entry_point_id(Self) -> @catalog.AotKernelEntryPointId
 pub fn PagedAttentionParallelCudaCandidate::function_symbol(Self) -> String
-pub fn PagedAttentionParallelCudaCandidate::head_dimension(Self) -> Int
-pub fn PagedAttentionParallelCudaCandidate::kv_heads(Self) -> Int
+pub fn PagedAttentionParallelCudaCandidate::head_dimension(Self) -> Int32
+pub fn PagedAttentionParallelCudaCandidate::kv_heads(Self) -> Int32
 pub fn PagedAttentionParallelCudaCandidate::launch_dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn PagedAttentionParallelCudaCandidate::manifest_bindable(Self) -> Bool
-pub fn PagedAttentionParallelCudaCandidate::maximum_context_tokens(Self) -> Int
+pub fn PagedAttentionParallelCudaCandidate::maximum_context_tokens(Self) -> Int32
 pub fn PagedAttentionParallelCudaCandidate::numerical_policy(Self) -> PagedAttentionParallelNumericalPolicy
 pub fn PagedAttentionParallelCudaCandidate::profile(Self) -> @launch_contract.PagedKernelProfile
-pub fn PagedAttentionParallelCudaCandidate::query_heads(Self) -> Int
+pub fn PagedAttentionParallelCudaCandidate::query_heads(Self) -> Int32
 pub fn PagedAttentionParallelCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn PagedAttentionParallelCudaCandidate::recipe_digest(Self) -> PagedAttentionParallelDigest
 pub fn PagedAttentionParallelCudaCandidate::reference_fallback(Self) -> @luna_cuda_paged_attention_aot.PagedAttentionCudaLowering
-pub fn PagedAttentionParallelCudaCandidate::shared_memory_bytes(Self) -> Int
+pub fn PagedAttentionParallelCudaCandidate::shared_memory_bytes(Self) -> Int32
 pub fn PagedAttentionParallelCudaCandidate::source_bytes(Self) -> Bytes
 pub fn PagedAttentionParallelCudaCandidate::source_digest(Self) -> PagedAttentionParallelDigest
 pub fn PagedAttentionParallelCudaCandidate::target(Self) -> @catalog.DeviceTarget
 pub fn PagedAttentionParallelCudaCandidate::tile_aot_digest(Self) -> @luna_tile_ir.LunaTileCudaAotDigest
 pub fn PagedAttentionParallelCudaCandidate::tile_program_digest(Self) -> @luna_tile_ir.LunaTileProgramDigest
-pub fn PagedAttentionParallelCudaCandidate::tokens_per_page(Self) -> Int
+pub fn PagedAttentionParallelCudaCandidate::tokens_per_page(Self) -> Int32
 
-pub struct PagedAttentionParallelDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct PagedAttentionParallelDigest(String)
 pub fn PagedAttentionParallelDigest::as_hex(Self) -> String
 pub fn PagedAttentionParallelDigest::equal(Self, Self) -> Bool
 pub fn PagedAttentionParallelDigest::from_sha256(String) -> Self raise PagedAttentionParallelAotError
-pub fn PagedAttentionParallelDigest::hash(Self) -> Int
+pub fn PagedAttentionParallelDigest::hash(Self) -> Int32
 pub fn PagedAttentionParallelDigest::hash_combine(Self, Hasher) -> Unit
 pub fn PagedAttentionParallelDigest::not_equal(Self, Self) -> Bool
 pub fn PagedAttentionParallelDigest::to_repr(Self) -> @debug.Repr
@@ -95,7 +98,7 @@ pub fn PagedAttentionParallelDigest::to_repr(Self) -> @debug.Repr
 pub struct PagedAttentionParallelEndToEndTrial {
   // private fields
 }
-pub fn PagedAttentionParallelEndToEndTrial::new(trial_ordinal~ : Int, baseline_duration_ns~ : Int64, candidate_duration_ns~ : Int64, token_agreement~ : Bool, correctness~ : PagedAttentionParallelDigest) -> Self raise PagedAttentionParallelAotError
+pub fn PagedAttentionParallelEndToEndTrial::new(trial_ordinal~ : Int32, baseline_duration_ns~ : Int64, candidate_duration_ns~ : Int64, token_agreement~ : Bool, correctness~ : PagedAttentionParallelDigest) -> Self raise PagedAttentionParallelAotError
 
 pub struct PagedAttentionParallelNumericalPolicy {
   // private fields
@@ -110,18 +113,18 @@ pub struct PagedAttentionParallelPromotionEvidence {
 }
 pub fn PagedAttentionParallelPromotionEvidence::canonical_bytes(Self) -> Bytes
 pub fn PagedAttentionParallelPromotionEvidence::digest(Self) -> PagedAttentionParallelDigest
-pub fn PagedAttentionParallelPromotionEvidence::end_to_end_count(Self) -> Int
-pub fn PagedAttentionParallelPromotionEvidence::trial_count(Self) -> Int
+pub fn PagedAttentionParallelPromotionEvidence::end_to_end_count(Self) -> Int32
+pub fn PagedAttentionParallelPromotionEvidence::trial_count(Self) -> Int32
 
 pub struct PagedAttentionParallelPromotionLimits {
   // private fields
 }
-pub fn PagedAttentionParallelPromotionLimits::new(maximum_shapes~ : Int, trials_per_shape~ : Int, end_to_end_trials~ : Int, maximum_end_to_end_regression_ppm~ : Int, maximum_canonical_bytes~ : Int) -> Self raise PagedAttentionParallelAotError
+pub fn PagedAttentionParallelPromotionLimits::new(maximum_shapes~ : Int32, trials_per_shape~ : Int32, end_to_end_trials~ : Int32, maximum_end_to_end_regression_ppm~ : Int32, maximum_canonical_bytes~ : Int32) -> Self raise PagedAttentionParallelAotError
 
 pub struct PagedAttentionParallelPromotionTrial {
   // private fields
 }
-pub fn PagedAttentionParallelPromotionTrial::new(shape_ordinal~ : Int, trial_ordinal~ : Int, baseline_duration_ns~ : Int64, candidate_duration_ns~ : Int64, maximum_absolute_error_ppb~ : Int64, maximum_relative_error_ppb~ : Int64, token_agreement~ : Bool, correctness~ : PagedAttentionParallelDigest, dispatch_canary~ : PagedAttentionParallelDigest) -> Self raise PagedAttentionParallelAotError
+pub fn PagedAttentionParallelPromotionTrial::new(shape_ordinal~ : Int32, trial_ordinal~ : Int32, baseline_duration_ns~ : Int64, candidate_duration_ns~ : Int64, maximum_absolute_error_ppb~ : Int64, maximum_relative_error_ppb~ : Int64, token_agreement~ : Bool, correctness~ : PagedAttentionParallelDigest, dispatch_canary~ : PagedAttentionParallelDigest) -> Self raise PagedAttentionParallelAotError
 
 pub struct PagedAttentionParallelReleaseCandidate {
   // private fields

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum TensorParallelDevicePlanRule {
   DeviceOrdinal
   Rank
@@ -18,15 +19,16 @@ pub(all) enum TensorParallelDevicePlanRule {
   CollectiveOperation
   CollectiveKind
   CollectiveWidth
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror TensorParallelDevicePlanError {
   InvalidTensorParallelDevicePlan(
     rule~ : TensorParallelDevicePlanRule,
-    index~ : Int32
+    index~ : Int32,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 fn invalid(

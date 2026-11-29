@@ -8,6 +8,7 @@ const LUNA_INSTANCE_LOG_MAX_COUNT : Int32 = 1000000
 const LUNA_INSTANCE_LOG_MAX_DURATION_MILLIS : Int32 = 86400000
 
 ///|
+#derive(Eq)
 #valtype
 pub(all) enum LunaInstanceLogEvent {
   LunaInstanceStarting
@@ -26,9 +27,10 @@ pub(all) enum LunaInstanceLogEvent {
   LunaBackpressureObserved
   LunaDrainStarted
   LunaInstanceClosed
-} derive(Eq)
+}
 
 ///|
+#derive(Eq)
 #valtype
 pub(all) enum LunaInstanceLogReason {
   LunaLogNoReason
@@ -44,9 +46,10 @@ pub(all) enum LunaInstanceLogReason {
   LunaLogPeerClosed
   LunaLogServiceDraining
   LunaLogInternal
-} derive(Eq)
+}
 
 ///|
+#derive(Eq)
 pub(all) enum LunaInstanceLogRule {
   LunaInstanceLogCapacityRule
   LunaInstanceLogIndexRule
@@ -54,14 +57,15 @@ pub(all) enum LunaInstanceLogRule {
   LunaInstanceLogCountRule
   LunaInstanceLogDurationRule
   LunaInstanceLogSnapshotRule
-} derive(Eq)
+}
 
 ///|
+#derive(Eq)
 pub(all) suberror LunaInstanceLogError {
   LunaInstanceLogInvalid(LunaInstanceLogRule)
   LunaInstanceLogStaleSnapshot
   LunaInstanceLogSnapshotGenerationExhausted
-} derive(Eq)
+}
 
 ///|
 /// Startup-owned fixed-capacity structured event ring for one instance.

@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridHyperControlAotFamily {
   FlashFunctionAndCollapse4x4096
   FlashPositiveSinkhorn4x20
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct GlmHybridHyperControlCudaCandidate {

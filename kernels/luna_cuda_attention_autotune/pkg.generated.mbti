@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub fn cuda_architecture_target(Int, Int) -> @luna_attention_strategy.AttentionTargetId raise
+pub fn cuda_architecture_target(Int32, Int32) -> @luna_attention_strategy.AttentionTargetId raise
 
 pub fn cuda_attention_backend() -> @luna_attention_strategy.AttentionBackendId raise
 

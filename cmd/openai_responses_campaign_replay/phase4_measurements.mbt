@@ -52,10 +52,7 @@ fn phase4_profile_aggregate(
     phase4_require_successful_summary(reference)
     phase4_require_successful_summary(summary)
     phase4_require_equivalent_work(reference, summary)
-    completed = phase4_checked_add(
-      completed,
-      Int64::from_int(summary.completed()),
-    )
+    completed = phase4_checked_add(completed, summary.completed().to_int64())
     input_tokens = phase4_checked_add(input_tokens, summary.input_tokens())
     generated_tokens = phase4_checked_add(
       generated_tokens,

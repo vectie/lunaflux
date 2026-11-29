@@ -1,14 +1,17 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum CausalShortConvolutionOperation {
   DepthwiseCausalSiluBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum CausalShortConvolutionNumericalContract {
   OrderedFloat32AccumulationSiluBf16RoundV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror CausalShortConvolutionCudaSourceError {
   InvalidChannelCount
   InvalidKernelSize
@@ -16,7 +19,7 @@ pub(all) suberror CausalShortConvolutionCudaSourceError {
   InvalidSequenceCount
   DimensionOverflow
   InvalidFunctionSymbol
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral, counts-bounded depthwise causal convolution source. It

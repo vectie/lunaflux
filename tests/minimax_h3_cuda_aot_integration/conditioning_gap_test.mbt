@@ -174,7 +174,7 @@ test "FL2VA exposes exact keyframe geometry but no AOT authority" {
   catch {
     ConditioningSemanticUnavailable(
       OrderedKeyframeConditioning(2, 24),
-      DecodedMediaPayloadBuffers
+      DecodedMediaPayloadBuffers,
     ) => ()
     _ => fail("unexpected keyframe conditioning gap")
   } noraise {

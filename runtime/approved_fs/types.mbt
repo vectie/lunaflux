@@ -36,10 +36,11 @@ pub struct PreparedWorkerApprovedRoots {
 
 ///|
 /// Fixed child descriptor roles for approved worker roots.
+#derive(Debug, Eq)
 pub(all) enum ApprovedRootRole {
   Model
   Kernel
-} derive(Debug, Eq)
+}
 
 ///|
 /// Opaque validated strict relative descendant locator. Construction performs
@@ -65,13 +66,14 @@ pub struct ApprovedFile {
 
 ///|
 /// Bounded same-handle file metadata used to detect changes across reads.
+#derive(Eq)
 pub struct ApprovedFileStamp {
   priv byte_count : Int64
   priv modified_seconds : Int64
   priv modified_nanoseconds : Int32
   priv changed_seconds : Int64
   priv changed_nanoseconds : Int32
-} derive(Eq)
+}
 
 ///|
 pub fn ApprovedFileStamp::byte_count(self : ApprovedFileStamp) -> Int64 {

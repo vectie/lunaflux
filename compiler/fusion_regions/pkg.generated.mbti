@@ -8,11 +8,12 @@ import {
 // Values
 pub fn select_connected_plan(ArrayView[ConnectedPlan], ArrayView[Cost], maximum_workspace_bytes~ : Int64, maximum_local_bytes~ : Int64?) -> ConnectedPlan raise FusionRegionError
 
-pub fn select_partition(ArrayView[PartitionAlternative], maximum_workspace_bytes~ : Int64, maximum_local_bytes~ : Int64, continuation_class? : ContinuationClass) -> Int raise FusionRegionError
+pub fn select_partition(ArrayView[PartitionAlternative], maximum_workspace_bytes~ : Int64, maximum_local_bytes~ : Int64, continuation_class? : ContinuationClass) -> Int32 raise FusionRegionError
 
 pub fn select_regions(Graph, ArrayView[Candidate], maximum_workspace_bytes~ : Int64, maximum_local_bytes~ : Int64) -> Selection raise FusionRegionError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror FusionRegionError {
   InvalidGraph
   InvalidRegion
@@ -22,7 +23,7 @@ pub(all) suberror FusionRegionError {
   InvalidCost
   InvalidComparison
   NoFeasiblePartition
-} derive(Eq, @debug.Debug)
+}
 pub fn FusionRegionError::equal(Self, Self) -> Bool
 pub fn FusionRegionError::not_equal(Self, Self) -> Bool
 pub fn FusionRegionError::to_repr(Self) -> @debug.Repr
@@ -31,62 +32,68 @@ pub fn FusionRegionError::to_repr(Self) -> @debug.Repr
 pub struct Candidate {
   // private fields
 }
-pub fn Candidate::new(id~ : Int, Region, Cost, workspace_bytes~ : Int64, local_bytes~ : Int64) -> Self raise FusionRegionError
+pub fn Candidate::new(id~ : Int32, Region, Cost, workspace_bytes~ : Int64, local_bytes~ : Int64) -> Self raise FusionRegionError
 
 pub struct ConnectedPlan {
   // private fields
 }
-pub fn ConnectedPlan::implementation_ids(Self) -> ReadOnlyArray[Int]
-pub fn ConnectedPlan::new(id~ : Int, Graph, ArrayView[RegionImplementation]) -> Self raise FusionRegionError
+pub fn ConnectedPlan::implementation_ids(Self) -> ReadOnlyArray[Int32]
+pub fn ConnectedPlan::new(id~ : Int32, Graph, ArrayView[RegionImplementation]) -> Self raise FusionRegionError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ContinuationClass {
   Materialized
-  Scoped(Int)
-} derive(Eq, @debug.Debug)
+  Scoped(Int32)
+}
 pub fn ContinuationClass::equal(Self, Self) -> Bool
 pub fn ContinuationClass::not_equal(Self, Self) -> Bool
 pub fn ContinuationClass::to_repr(Self) -> @debug.Repr
 
+#derive(Eq)
 pub struct Cost {
   // private fields
-} derive(Eq)
+}
 pub fn Cost::basis(Self) -> CostBasis
 pub fn Cost::equal(Self, Self) -> Bool
 pub fn Cost::estimated(nanoseconds~ : Int64) -> Self raise FusionRegionError
-pub fn Cost::measured(nanoseconds~ : Int64, samples~ : Int) -> Self raise FusionRegionError
+pub fn Cost::measured(nanoseconds~ : Int64, samples~ : Int32) -> Self raise FusionRegionError
 pub fn Cost::nanoseconds(Self) -> Int64
 pub fn Cost::not_equal(Self, Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CostBasis {
   Measured
   Estimated
-} derive(Eq, @debug.Debug)
+}
 pub fn CostBasis::equal(Self, Self) -> Bool
 pub fn CostBasis::not_equal(Self, Self) -> Bool
 pub fn CostBasis::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Effect {
   Pure
   Ordered
   Boundary
-} derive(Eq, @debug.Debug)
+}
 pub fn Effect::equal(Self, Self) -> Bool
 pub fn Effect::not_equal(Self, Self) -> Bool
 pub fn Effect::to_repr(Self) -> @debug.Repr
 
+#derive(Eq)
 pub struct Graph {
   // private fields
-} derive(Eq)
+}
 pub fn Graph::equal(Self, Self) -> Bool
 pub fn Graph::new(ArrayView[Node]) -> Self raise FusionRegionError
-pub fn Graph::node_count(Self) -> Int
+pub fn Graph::node_count(Self) -> Int32
 pub fn Graph::not_equal(Self, Self) -> Bool
 
+#derive(Eq)
 pub struct Node {
   // private fields
-} derive(Eq)
+}
 pub fn Node::equal(Self, Self) -> Bool
-pub fn Node::new(ArrayView[Int], observable~ : Bool, effect~ : Effect) -> Self
+pub fn Node::new(ArrayView[Int32], observable~ : Bool, effect~ : Effect) -> Self
 pub fn Node::not_equal(Self, Self) -> Bool
 
 pub struct Partition {
@@ -100,8 +107,8 @@ pub struct PartitionAlternative {
 }
 pub fn PartitionAlternative::continuation_class(Self) -> ContinuationClass
 pub fn PartitionAlternative::cost(Self) -> Cost
-pub fn PartitionAlternative::implementation_id(Self) -> Int
-pub fn PartitionAlternative::new(id~ : Int, Partition, Cost, workspace_bytes~ : Int64, local_bytes~ : Int64, continuation_class? : ContinuationClass) -> Self raise FusionRegionError
+pub fn PartitionAlternative::implementation_id(Self) -> Int32
+pub fn PartitionAlternative::new(id~ : Int32, Partition, Cost, workspace_bytes~ : Int64, local_bytes~ : Int64, continuation_class? : ContinuationClass) -> Self raise FusionRegionError
 pub fn PartitionAlternative::partition(Self) -> Partition
 pub fn PartitionAlternative::resources(Self) -> (Int64, Int64)
 
@@ -115,21 +122,21 @@ pub fn PartitionFrontier::select(Self, continuation_class~ : ContinuationClass, 
 pub struct Region {
   // private fields
 }
-pub fn Region::effect_order(Self) -> ReadOnlyArray[Int]
-pub fn Region::exports(Self) -> ReadOnlyArray[Int]
-pub fn Region::new(Graph, start~ : Int, count~ : Int, ArrayView[Int]) -> Self raise FusionRegionError
-pub fn Region::span(Self) -> (Int, Int)
+pub fn Region::effect_order(Self) -> ReadOnlyArray[Int32]
+pub fn Region::exports(Self) -> ReadOnlyArray[Int32]
+pub fn Region::new(Graph, start~ : Int32, count~ : Int32, ArrayView[Int32]) -> Self raise FusionRegionError
+pub fn Region::span(Self) -> (Int32, Int32)
 
 pub struct RegionImplementation {
   // private fields
 }
-pub fn RegionImplementation::new(id~ : Int, Region, input~ : ContinuationClass, output~ : ContinuationClass, workspace_bytes~ : Int64, local_bytes~ : Int64?) -> Self raise FusionRegionError
+pub fn RegionImplementation::new(id~ : Int32, Region, input~ : ContinuationClass, output~ : ContinuationClass, workspace_bytes~ : Int64, local_bytes~ : Int64?) -> Self raise FusionRegionError
 
 pub struct Selection {
   // private fields
 }
 pub fn Selection::cost(Self) -> Cost
-pub fn Selection::implementation_ids(Self) -> ReadOnlyArray[Int]
+pub fn Selection::implementation_ids(Self) -> ReadOnlyArray[Int32]
 pub fn Selection::partition(Self) -> Partition
 
 // Type aliases

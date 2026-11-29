@@ -2,12 +2,13 @@
 const PARENT_APPROVAL_ATTESTATION_BYTES : Int32 = 252
 
 ///|
+#derive(Debug, Eq)
 pub struct WorkerParentApprovalSubjects {
   priv manifest_digest_sha256 : String
   priv key_identity_sha256 : String
   priv signature_digest_sha256 : String
   priv approved_source_sha256 : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn WorkerParentApprovalSubjects::from_luna_authorization(

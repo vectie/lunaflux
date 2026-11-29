@@ -1,16 +1,18 @@
 ///|
+#derive(Eq)
 pub(all) suberror VisionError {
   InvalidGeometry
   BudgetExceeded
-} derive(Eq)
+}
 
 ///|
 /// Processor grid dimensions count temporal/spatial patches, not pixels.
+#derive(Eq)
 pub(all) struct Grid {
   time : Int32
   height : Int32
   width : Int32
-} derive(Eq)
+}
 
 ///|
 pub struct VisionPlan {

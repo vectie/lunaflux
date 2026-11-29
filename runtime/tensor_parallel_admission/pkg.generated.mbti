@@ -11,14 +11,16 @@ import {
 pub fn admit(@device_topology.AdmittedLocalTopology, TensorParallelRuntimeDeclaration) -> TensorParallelRuntimeAdmission raise TensorParallelAdmissionError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror TensorParallelAdmissionError {
-  Rejected(area~ : TensorParallelAdmissionArea, reason~ : TensorParallelAdmissionReason, rank~ : Int)
-} derive(Eq, @debug.Debug)
+  Rejected(area~ : TensorParallelAdmissionArea, reason~ : TensorParallelAdmissionReason, rank~ : Int32)
+}
 pub fn TensorParallelAdmissionError::equal(Self, Self) -> Bool
 pub fn TensorParallelAdmissionError::not_equal(Self, Self) -> Bool
 pub fn TensorParallelAdmissionError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum TensorParallelAdmissionArea {
   Declaration
   Support
@@ -26,11 +28,12 @@ pub(all) enum TensorParallelAdmissionArea {
   RankBinding
   RankMemory
   Aggregate
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelAdmissionArea::equal(Self, Self) -> Bool
 pub fn TensorParallelAdmissionArea::not_equal(Self, Self) -> Bool
 pub fn TensorParallelAdmissionArea::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TensorParallelAdmissionReason {
   InvalidCount
   InvalidRank
@@ -51,14 +54,15 @@ pub(all) enum TensorParallelAdmissionReason {
   CeilingExceedsPhysical
   ReservationExceedsCeiling
   Overflow
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelAdmissionReason::equal(Self, Self) -> Bool
 pub fn TensorParallelAdmissionReason::not_equal(Self, Self) -> Bool
 pub fn TensorParallelAdmissionReason::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct TensorParallelAggregateCapacity {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelAggregateCapacity::activation_workspace_reserved_bytes(Self) -> Int64
 pub fn TensorParallelAggregateCapacity::available_bytes(Self) -> Int64
 pub fn TensorParallelAggregateCapacity::collective_reserved_bytes(Self) -> Int64
@@ -72,9 +76,10 @@ pub fn TensorParallelAggregateCapacity::reserved_total_bytes(Self) -> Int64
 pub fn TensorParallelAggregateCapacity::to_repr(Self) -> @debug.Repr
 pub fn TensorParallelAggregateCapacity::weight_reserved_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub struct TensorParallelRankCapacity {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelRankCapacity::activation_workspace_reserved_bytes(Self) -> Int64
 pub fn TensorParallelRankCapacity::available_bytes(Self) -> Int64
 pub fn TensorParallelRankCapacity::collective_reserved_bytes(Self) -> Int64
@@ -83,43 +88,46 @@ pub fn TensorParallelRankCapacity::equal(Self, Self) -> Bool
 pub fn TensorParallelRankCapacity::kv_reserved_bytes(Self) -> Int64
 pub fn TensorParallelRankCapacity::memory_ceiling_bytes(Self) -> Int64
 pub fn TensorParallelRankCapacity::not_equal(Self, Self) -> Bool
-pub fn TensorParallelRankCapacity::peer_rank_count(Self) -> Int
+pub fn TensorParallelRankCapacity::peer_rank_count(Self) -> Int32
 pub fn TensorParallelRankCapacity::physical_bytes(Self) -> Int64
-pub fn TensorParallelRankCapacity::process_ordinal(Self) -> Int
-pub fn TensorParallelRankCapacity::rank(Self) -> Int
+pub fn TensorParallelRankCapacity::process_ordinal(Self) -> Int32
+pub fn TensorParallelRankCapacity::rank(Self) -> Int32
 pub fn TensorParallelRankCapacity::reserved_total_bytes(Self) -> Int64
 pub fn TensorParallelRankCapacity::target(Self) -> @catalog.DeviceTarget
 pub fn TensorParallelRankCapacity::to_repr(Self) -> @debug.Repr
 pub fn TensorParallelRankCapacity::weight_reserved_bytes(Self) -> Int64
-pub fn TensorParallelRankCapacity::world_size(Self) -> Int
+pub fn TensorParallelRankCapacity::world_size(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct TensorParallelRankDeclaration {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelRankDeclaration::equal(Self, Self) -> Bool
-pub fn TensorParallelRankDeclaration::new(rank~ : Int, world_size~ : Int, process_ordinal~ : Int, device_name~ : StringView, target~ : @catalog.DeviceTarget, peer_rank_count~ : Int, memory_ceiling_bytes~ : Int64, weight_reserved_bytes~ : Int64, activation_workspace_reserved_bytes~ : Int64, kv_reserved_bytes~ : Int64, collective_reserved_bytes~ : Int64) -> Self raise TensorParallelAdmissionError
+pub fn TensorParallelRankDeclaration::new(rank~ : Int32, world_size~ : Int32, process_ordinal~ : Int32, device_name~ : StringView, target~ : @catalog.DeviceTarget, peer_rank_count~ : Int32, memory_ceiling_bytes~ : Int64, weight_reserved_bytes~ : Int64, activation_workspace_reserved_bytes~ : Int64, kv_reserved_bytes~ : Int64, collective_reserved_bytes~ : Int64) -> Self raise TensorParallelAdmissionError
 pub fn TensorParallelRankDeclaration::not_equal(Self, Self) -> Bool
 pub fn TensorParallelRankDeclaration::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct TensorParallelRuntimeAdmission {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelRuntimeAdmission::aggregate_capacity(Self) -> TensorParallelAggregateCapacity
-pub fn TensorParallelRuntimeAdmission::driver_version(Self) -> Int
+pub fn TensorParallelRuntimeAdmission::driver_version(Self) -> Int32
 pub fn TensorParallelRuntimeAdmission::equal(Self, Self) -> Bool
 pub fn TensorParallelRuntimeAdmission::not_equal(Self, Self) -> Bool
-pub fn TensorParallelRuntimeAdmission::peer_link_count(Self) -> Int
+pub fn TensorParallelRuntimeAdmission::peer_link_count(Self) -> Int32
 pub fn TensorParallelRuntimeAdmission::rank_capacities(Self) -> ReadOnlyArray[TensorParallelRankCapacity]
-pub fn TensorParallelRuntimeAdmission::rank_capacity(Self, Int) -> TensorParallelRankCapacity?
+pub fn TensorParallelRuntimeAdmission::rank_capacity(Self, Int32) -> TensorParallelRankCapacity?
 pub fn TensorParallelRuntimeAdmission::target(Self) -> @catalog.DeviceTarget
 pub fn TensorParallelRuntimeAdmission::to_repr(Self) -> @debug.Repr
-pub fn TensorParallelRuntimeAdmission::world_size(Self) -> Int
+pub fn TensorParallelRuntimeAdmission::world_size(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct TensorParallelRuntimeDeclaration {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelRuntimeDeclaration::equal(Self, Self) -> Bool
-pub fn TensorParallelRuntimeDeclaration::new(host_count~ : Int, pipeline_stage_count~ : Int, ArrayView[TensorParallelRankDeclaration]) -> Self raise TensorParallelAdmissionError
+pub fn TensorParallelRuntimeDeclaration::new(host_count~ : Int32, pipeline_stage_count~ : Int32, ArrayView[TensorParallelRankDeclaration]) -> Self raise TensorParallelAdmissionError
 pub fn TensorParallelRuntimeDeclaration::not_equal(Self, Self) -> Bool
 pub fn TensorParallelRuntimeDeclaration::to_repr(Self) -> @debug.Repr
 

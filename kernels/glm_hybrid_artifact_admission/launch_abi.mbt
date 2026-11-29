@@ -377,7 +377,7 @@ fn exact_supported_launch_abi(
       compressed_width,
       head_count,
       key_nope_width,
-      value_width
+      value_width,
     ) =>
       exact_dsa_a_projection_abi(
         geometry,
@@ -426,7 +426,7 @@ fn exact_supported_launch_abi(
       selected_group_count,
       experts_per_token,
       normalize,
-      scaling
+      scaling,
     ) =>
       exact_moe_grouped_routing_abi(
         requirements, routed_expert_count, group_count, group_score_topk, selected_group_count,
@@ -452,7 +452,7 @@ fn exact_supported_launch_abi(
       stream_count,
       hidden_width,
       control_epsilon,
-      normalization_epsilon
+      normalization_epsilon,
     ) =>
       exact_hyper_connection_function_abi(
         geometry, stream_count, hidden_width, control_epsilon, normalization_epsilon,

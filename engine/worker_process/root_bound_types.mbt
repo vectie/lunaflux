@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum RootBoundWorkerProcessLifecycle {
   RootBoundReady
   RootBoundRecoveryRequired
@@ -7,9 +8,10 @@ pub(all) enum RootBoundWorkerProcessLifecycle {
   RootBoundReplacementCleanup
   RootBoundClosingFailed
   RootBoundClosed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RootBoundWorkerProcessFailure {
   Process(WorkerProcessError)
   ModelRootBinding(@approved_fs.ApprovedFsError)
@@ -18,23 +20,24 @@ pub(all) enum RootBoundWorkerProcessFailure {
   RootsCloseFailed
   ExecutableBusy
   ExecutableCloseFailed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror RootBoundWorkerProcessError {
   RootBoundInvalidLifecycle
   RootBoundOwnerMismatch
   RootBoundFailure(RootBoundWorkerProcessFailure)
   RootBoundCompoundFailure(
     RootBoundWorkerProcessFailure,
-    RootBoundWorkerProcessFailure
+    RootBoundWorkerProcessFailure,
   )
   RootBoundTripleFailure(
     RootBoundWorkerProcessFailure,
     RootBoundWorkerProcessFailure,
-    RootBoundWorkerProcessFailure
+    RootBoundWorkerProcessFailure,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 /// Instance-lifetime owner of one exact executable, limits, canonical source,
@@ -91,7 +94,7 @@ pub(all) enum RootBoundWorkerProcessRestart {
 pub struct RootBoundWorkerSubmission(
   RootBoundWorkerProcessSupervisor,
   Int32,
-  UInt64
+  UInt64,
 )
 
 ///|
@@ -99,7 +102,7 @@ pub struct RootBoundWorkerSubmission(
 pub struct RootBoundReceivedWorkerCompletion(
   RootBoundWorkerProcessSupervisor,
   Int32,
-  UInt64
+  UInt64,
 )
 
 ///|

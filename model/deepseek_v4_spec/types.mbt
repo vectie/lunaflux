@@ -1,27 +1,30 @@
 ///|
 /// Exact official DeepSeek-V4 checkpoint profile admitted by LunaFlux schema
 /// v1. There is intentionally no arbitrary V4-like configuration variant.
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4Profile {
   Flash
   FlashBase
   Pro
   ProBase
   Flash0731
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stored expert representation declared by an exact official checkpoint.
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4ExpertStorage {
   Fp4E2M1
   Fp8E4M3
-} derive(Debug, Eq)
+}
 
 ///|
 /// Fail-closed profile selection errors. Model identifiers are payload-safe
 /// and are never included in the error.
+#derive(Debug, Eq)
 pub(all) suberror DeepSeekV4SpecError {
   UnsupportedProfile
-} derive(Debug, Eq)
+}
 
 ///|
 /// Validated, closed DeepSeek-V4 architecture semantics.
@@ -29,16 +32,18 @@ pub(all) suberror DeepSeekV4SpecError {
 /// All dimensions are projected from `profile`; callers cannot construct a
 /// configuration that merely resembles DeepSeek-V4. Adding another checkpoint
 /// therefore requires an explicit schema change and official source evidence.
+#derive(Debug, Eq)
 pub struct DeepSeekV4ModelSpec {
   priv profile : DeepSeekV4Profile
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable DeepSeek-V4 metadata bound to independently verified content.
+#derive(Debug, Eq)
 pub struct DeepSeekV4ModelMetadata {
   priv spec : DeepSeekV4ModelSpec
   priv content_digest : @spec.ContentDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Admits only exact official Hugging Face repository identifiers covered by

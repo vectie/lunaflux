@@ -9,18 +9,20 @@ import {
 pub fn plan_state_snapshot(ArrayView[Int64], maximum_backup_bytes~ : Int64) -> StateSnapshotPlan raise StateSnapshotPlanError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror StateSnapshotPlanError {
   InvalidStateSize
   SnapshotBudgetExceeded
-} derive(Eq, @debug.Debug)
+}
 pub fn StateSnapshotPlanError::equal(Self, Self) -> Bool
 pub fn StateSnapshotPlanError::not_equal(Self, Self) -> Bool
 pub fn StateSnapshotPlanError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct StateSnapshotPlan {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn StateSnapshotPlan::backup_bytes(Self) -> Int64
 pub fn StateSnapshotPlan::equal(Self, Self) -> Bool
 pub fn StateSnapshotPlan::not_equal(Self, Self) -> Bool

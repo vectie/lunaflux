@@ -4,6 +4,7 @@ const ABSOLUTE_MAX_OPERANDS_PER_CONTRACT : Int32 = 32
 ///|
 /// Semantic address passed at one position in an AOT kernel parameter array.
 /// There is deliberately no scalar or untyped payload variant.
+#derive(Debug, Eq)
 pub(all) enum AotOperandRole {
   ExternalInput(@plan.ModelInputRef)
   WeightInput(@plan.TensorRef)
@@ -13,14 +14,15 @@ pub(all) enum AotOperandRole {
   PersistentKvComponent(@plan.KvLayerId, @device_layout.DeviceKvComponent)
   ActivationOutput(@plan.ActivationRef)
   Workspace
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct AotOperand {
   priv role : AotOperandRole
   priv byte_count : Int64
   priv alignment : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AotOperand::new(

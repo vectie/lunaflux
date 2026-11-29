@@ -56,7 +56,7 @@ pub fn PreparedProgram::concatenate(
     raise InvalidProgram
   }
   let result : Array[Bytes] = []
-  let buf = @buffer.Buffer(size_hint=131072)
+  let buf = @buffer.Buffer(capacity=131072)
   let halt = Bytes::make(64, b'\x00')
   for program in programs {
     for chunk in program.chunks {
@@ -64,10 +64,10 @@ pub fn PreparedProgram::concatenate(
       let mut offset = 0
       while offset < end {
         let n = (end - offset).min(2047 * 64 - buf.length())
-        buf.write_bytes(chunk[offset:offset + n])
+        buf.write_bytesview(chunk[offset:offset + n])
         offset += n
         if buf.length() == 2047 * 64 {
-          buf.write_bytes(halt[:])
+          buf.write_bytesview(halt[:])
           result.push(buf.to_bytes())
           buf.reset()
         }
@@ -75,7 +75,7 @@ pub fn PreparedProgram::concatenate(
     }
   }
   if !buf.is_empty() {
-    buf.write_bytes(halt[:])
+    buf.write_bytesview(halt[:])
     result.push(buf.to_bytes())
   }
   { chunks: ReadOnlyArray::from_array(result), }

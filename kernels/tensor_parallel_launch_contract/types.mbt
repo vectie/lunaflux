@@ -4,6 +4,7 @@
 /// Construction grants no launch, module, or device authority. Admission
 /// independently derives and compares every repeated shard scalar before the
 /// input can appear in an opaque admitted contract.
+#derive(Debug, Eq)
 pub struct TensorParallelAotLaunchContractInput {
   priv profile_id : @launch_contract.KernelProfileId
   priv operation_id : @plan.OperationId
@@ -23,9 +24,10 @@ pub struct TensorParallelAotLaunchContractInput {
   priv head_dimension : Int32
   priv kv_layout_version : Int32
   priv tokens_per_page : Int32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TensorParallelOperandRole {
   RuntimeInput(@plan.OperationRuntimeInput)
   RankConstants(version~ : Int32)
@@ -35,17 +37,19 @@ pub(all) enum TensorParallelOperandRole {
   ActivationOutput(@plan.ActivationRef)
   PersistentKvComponent(@plan.KvLayerId, @device_layout.DeviceKvComponent)
   Workspace
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct TensorParallelOperand {
   priv role : TensorParallelOperandRole
   priv byte_count : Int64
   priv alignment : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact scalar ABI uploaded once and shared by every admitted rank launch.
+#derive(Debug, Eq)
 pub struct TensorParallelRankConstants {
   priv version : Int32
   priv byte_count : Int64
@@ -56,20 +60,22 @@ pub struct TensorParallelRankConstants {
   priv compute_minor : Int32
   priv kv_layout_version : Int32
   priv tokens_per_page : Int32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TensorParallelCollectiveAfter {
   NoCollective
   CollectiveSumAllReduce(sequence~ : Int32, width~ : Int32)
   CollectiveLastAxisAllGather(
     sequence~ : Int32,
     full_width~ : Int32,
-    local_width~ : Int32
+    local_width~ : Int32,
   )
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct TensorParallelAotLaunchContract {
   priv profile : @launch_contract.PagedKernelProfile
   priv operation_id : @plan.OperationId
@@ -85,9 +91,10 @@ pub struct TensorParallelAotLaunchContract {
   priv head_dimension : Int32
   priv operands : ReadOnlyArray[TensorParallelOperand]
   priv collective_after : TensorParallelCollectiveAfter
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct TensorParallelAotLaunchContractSet {
   priv model_identity : @spec.ModelIdentity
   priv rank : Int32
@@ -98,7 +105,7 @@ pub struct TensorParallelAotLaunchContractSet {
   priv rank_constants : TensorParallelRankConstants
   priv profiles : ReadOnlyArray[@launch_contract.PagedKernelProfile]
   priv contracts : ReadOnlyArray[TensorParallelAotLaunchContract]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn TensorParallelAotLaunchContractInput::new(

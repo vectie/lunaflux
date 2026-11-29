@@ -1,12 +1,14 @@
 ///|
 /// Independent ordered folds in the semantic projection graph.
+#derive(Debug, Eq)
 pub(all) enum ProjectionFoldRole {
   MatrixFold
   SiblingFold
   IntermediateFold
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct ProjectionFoldChoice {
   priv role : ProjectionFoldRole
   priv stages : Int32
@@ -17,7 +19,7 @@ pub struct ProjectionFoldChoice {
   priv hoist_addresses : Bool
   priv consumer_groups : Int32?
   priv maximum_token_rows : Int32?
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ProjectionFoldChoice::new(

@@ -1,10 +1,11 @@
 ///|
 /// Startup-only translation failures. Successful upload yields raw device
 /// weights, never kernel qualification or execution authority.
+#derive(Debug, Eq)
 pub(all) suberror DeepSeekV4DeviceUploadError {
   Host(@deepseek_v4_host_materialization.DeepSeekV4HostMaterializationError)
   TokenHash(
-    @deepseek_v4_host_materialization.DeepSeekV4TokenHashMaterializationError
+    @deepseek_v4_host_materialization.DeepSeekV4TokenHashMaterializationError,
   )
   Borrow(@segmented_host_borrow.SegmentedHostBorrowError)
   Device(@segmented_device_materialize.SegmentedDeviceMaterializationError)
@@ -16,7 +17,7 @@ pub(all) suberror DeepSeekV4DeviceUploadError {
   TokenHashIdentityMismatch
   TokenHashSourceDigestMismatch
   TokenHashLayoutMismatch
-} derive(Debug, Eq)
+}
 
 ///|
 fn[T] from_host(

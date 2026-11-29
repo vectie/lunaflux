@@ -1,12 +1,14 @@
 ///|
 /// Exact closed result of family-owned GLM-5.3 config admission.
+#derive(Debug, Eq)
 pub(all) enum Glm53ConfigAdmission {
   Full(@glm53_spec.Glm53FullMetadata)
   Flash(@glm53_spec.Glm53FlashMetadata)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable semantic field groups used by payload-safe errors.
+#derive(Debug, Eq)
 pub(all) enum Glm53ConfigField {
   Profile
   Architecture
@@ -22,11 +24,12 @@ pub(all) enum Glm53ConfigField {
   ControlTokens
   NumericFormat
   InertMetadata
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe bounded parser failures. No attacker-controlled key, value,
 /// source fragment, or filesystem label is retained.
+#derive(Debug, Eq)
 pub(all) suberror Glm53ConfigError {
   InvalidByteLimit
   InvalidDepthLimit
@@ -40,4 +43,4 @@ pub(all) suberror Glm53ConfigError {
   ExecutableMetadata
   MissingField(Glm53ConfigField)
   InvalidValue(Glm53ConfigField)
-} derive(Debug, Eq)
+}

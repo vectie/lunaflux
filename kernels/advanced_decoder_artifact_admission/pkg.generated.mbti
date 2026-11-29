@@ -14,20 +14,21 @@ import {
 pub fn admit(@advanced_decoder_kernel_requirements.AdvancedDecoderKernelRequirements, target~ : @catalog.DeviceTarget, module_inputs~ : ArrayView[AdvancedDecoderModuleInput], entry_point_inputs~ : ArrayView[@artifact.KernelEntryPointInput], launch_inputs~ : ArrayView[AdvancedDecoderLaunchEvidenceInput], limits~ : AdvancedDecoderArtifactAdmissionLimits) -> AdvancedDecoderArtifactAdmission raise AdvancedDecoderArtifactAdmissionError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror AdvancedDecoderArtifactAdmissionError {
   InvalidLimit
   InvalidDeclaredQualificationDigest
   RequirementCountExceeded
-  RequirementDigestMismatch(Int)
-  SourceIdentityMismatch(Int)
-  TargetMismatch(Int)
-  MissingLaunch(Int)
-  DuplicateLaunch(Int)
-  WrongOperation(Int)
-  WrongCapability(Int)
-  UnsupportedOperation(Int)
-  EntryPointModuleMismatch(Int)
-  InvalidLaunchOperands(Int)
+  RequirementDigestMismatch(Int32)
+  SourceIdentityMismatch(Int32)
+  TargetMismatch(Int32)
+  MissingLaunch(Int32)
+  DuplicateLaunch(Int32)
+  WrongOperation(Int32)
+  WrongCapability(Int32)
+  UnsupportedOperation(Int32)
+  EntryPointModuleMismatch(Int32)
+  InvalidLaunchOperands(Int32)
   MissingEntryPoint(@catalog.AotKernelEntryPoint)
   DuplicateEntryPoint(@catalog.AotKernelEntryPoint)
   UnreferencedEntryPoint(@catalog.AotKernelEntryPoint)
@@ -41,25 +42,27 @@ pub(all) suberror AdvancedDecoderArtifactAdmissionError {
   ModuleDigestMismatch(@catalog.AotArtifactDigest)
   AdmissionEncodingTooLarge
   NoExecutionAuthority
-} derive(Eq, @debug.Debug)
+}
 pub fn AdvancedDecoderArtifactAdmissionError::equal(Self, Self) -> Bool
 pub fn AdvancedDecoderArtifactAdmissionError::not_equal(Self, Self) -> Bool
 pub fn AdvancedDecoderArtifactAdmissionError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct AdvancedDecoderAdmittedEntryPoint {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn AdvancedDecoderAdmittedEntryPoint::equal(Self, Self) -> Bool
 pub fn AdvancedDecoderAdmittedEntryPoint::function_symbol(Self) -> String
 pub fn AdvancedDecoderAdmittedEntryPoint::identity(Self) -> @catalog.AotKernelEntryPoint
-pub fn AdvancedDecoderAdmittedEntryPoint::module_index(Self) -> Int
+pub fn AdvancedDecoderAdmittedEntryPoint::module_index(Self) -> Int32
 pub fn AdvancedDecoderAdmittedEntryPoint::not_equal(Self, Self) -> Bool
 pub fn AdvancedDecoderAdmittedEntryPoint::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct AdvancedDecoderAdmittedLaunch {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn AdvancedDecoderAdmittedLaunch::capability(Self) -> @advanced_decoder_kernel_requirements.AdvancedDecoderAotCapability
 pub fn AdvancedDecoderAdmittedLaunch::declared_qualification(Self) -> AdvancedDecoderDeclaredQualificationDigest?
 pub fn AdvancedDecoderAdmittedLaunch::dimensions(Self) -> @launch_contract.AotLaunchDimensions
@@ -69,7 +72,7 @@ pub fn AdvancedDecoderAdmittedLaunch::module_digest(Self) -> @catalog.AotArtifac
 pub fn AdvancedDecoderAdmittedLaunch::not_equal(Self, Self) -> Bool
 pub fn AdvancedDecoderAdmittedLaunch::operands(Self) -> ReadOnlyArray[AdvancedDecoderLaunchOperand]
 pub fn AdvancedDecoderAdmittedLaunch::operation(Self) -> @advanced_decoder_kernel_requirements.AdvancedDecoderSemanticOperation
-pub fn AdvancedDecoderAdmittedLaunch::requirement_ordinal(Self) -> Int
+pub fn AdvancedDecoderAdmittedLaunch::requirement_ordinal(Self) -> Int32
 pub fn AdvancedDecoderAdmittedLaunch::to_repr(Self) -> @debug.Repr
 
 pub struct AdvancedDecoderAdmittedModule {
@@ -87,59 +90,65 @@ pub fn AdvancedDecoderArtifactAdmission::launches(Self) -> ReadOnlyArray[Advance
 pub fn AdvancedDecoderArtifactAdmission::modules(Self) -> ReadOnlyArray[AdvancedDecoderAdmittedModule]
 pub fn AdvancedDecoderArtifactAdmission::require_execution_authority(Self) -> Unit raise AdvancedDecoderArtifactAdmissionError
 pub fn AdvancedDecoderArtifactAdmission::requirements_digest(Self) -> @advanced_decoder_kernel_requirements.AdvancedDecoderKernelRequirementsDigest
-pub fn AdvancedDecoderArtifactAdmission::schema_version(Self) -> Int
+pub fn AdvancedDecoderArtifactAdmission::schema_version(Self) -> Int32
 pub fn AdvancedDecoderArtifactAdmission::source_identity(Self) -> @spec.ModelIdentity
 pub fn AdvancedDecoderArtifactAdmission::status(Self) -> AdvancedDecoderArtifactAdmissionStatus
 pub fn AdvancedDecoderArtifactAdmission::target(Self) -> @catalog.DeviceTarget
 pub fn AdvancedDecoderArtifactAdmission::total_module_bytes(Self) -> Int64
 
+#derive(Eq, Hash, @debug.Debug)
 pub struct AdvancedDecoderArtifactAdmissionDigest {
   // private fields
-} derive(Eq, Hash, @debug.Debug)
+}
 pub fn AdvancedDecoderArtifactAdmissionDigest::as_hex(Self) -> String
 pub fn AdvancedDecoderArtifactAdmissionDigest::equal(Self, Self) -> Bool
-pub fn AdvancedDecoderArtifactAdmissionDigest::hash(Self) -> Int
+pub fn AdvancedDecoderArtifactAdmissionDigest::hash(Self) -> Int32
 pub fn AdvancedDecoderArtifactAdmissionDigest::hash_combine(Self, Hasher) -> Unit
 pub fn AdvancedDecoderArtifactAdmissionDigest::not_equal(Self, Self) -> Bool
 pub fn AdvancedDecoderArtifactAdmissionDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct AdvancedDecoderArtifactAdmissionLimits {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn AdvancedDecoderArtifactAdmissionLimits::equal(Self, Self) -> Bool
-pub fn AdvancedDecoderArtifactAdmissionLimits::new(maximum_requirements~ : Int, maximum_modules~ : Int, maximum_entry_points~ : Int, maximum_module_bytes~ : Int64, maximum_total_module_bytes~ : Int64, maximum_symbol_bytes~ : Int, maximum_operands_per_launch~ : Int, maximum_canonical_bytes~ : Int) -> Self raise AdvancedDecoderArtifactAdmissionError
+pub fn AdvancedDecoderArtifactAdmissionLimits::new(maximum_requirements~ : Int32, maximum_modules~ : Int32, maximum_entry_points~ : Int32, maximum_module_bytes~ : Int64, maximum_total_module_bytes~ : Int64, maximum_symbol_bytes~ : Int32, maximum_operands_per_launch~ : Int32, maximum_canonical_bytes~ : Int32) -> Self raise AdvancedDecoderArtifactAdmissionError
 pub fn AdvancedDecoderArtifactAdmissionLimits::not_equal(Self, Self) -> Bool
 pub fn AdvancedDecoderArtifactAdmissionLimits::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AdvancedDecoderArtifactAdmissionStatus {
   InertUnqualified
-} derive(Eq, @debug.Debug)
+}
 pub fn AdvancedDecoderArtifactAdmissionStatus::equal(Self, Self) -> Bool
 pub fn AdvancedDecoderArtifactAdmissionStatus::not_equal(Self, Self) -> Bool
 pub fn AdvancedDecoderArtifactAdmissionStatus::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, Hash, @debug.Debug)
 pub struct AdvancedDecoderDeclaredQualificationDigest {
   // private fields
-} derive(Eq, Hash, @debug.Debug)
+}
 pub fn AdvancedDecoderDeclaredQualificationDigest::as_hex(Self) -> String
 pub fn AdvancedDecoderDeclaredQualificationDigest::equal(Self, Self) -> Bool
 pub fn AdvancedDecoderDeclaredQualificationDigest::from_sha256(String) -> Self raise AdvancedDecoderArtifactAdmissionError
-pub fn AdvancedDecoderDeclaredQualificationDigest::hash(Self) -> Int
+pub fn AdvancedDecoderDeclaredQualificationDigest::hash(Self) -> Int32
 pub fn AdvancedDecoderDeclaredQualificationDigest::hash_combine(Self, Hasher) -> Unit
 pub fn AdvancedDecoderDeclaredQualificationDigest::not_equal(Self, Self) -> Bool
 pub fn AdvancedDecoderDeclaredQualificationDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct AdvancedDecoderLaunchEvidenceInput {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn AdvancedDecoderLaunchEvidenceInput::equal(Self, Self) -> Bool
-pub fn AdvancedDecoderLaunchEvidenceInput::new(requirements_digest~ : @advanced_decoder_kernel_requirements.AdvancedDecoderKernelRequirementsDigest, source_identity~ : @spec.ModelIdentity, requirement_ordinal~ : Int, operation~ : @advanced_decoder_kernel_requirements.AdvancedDecoderSemanticOperation, capability~ : @advanced_decoder_kernel_requirements.AdvancedDecoderAotCapability, target~ : @catalog.DeviceTarget, entry_point~ : @catalog.AotKernelEntryPoint, module_digest~ : @catalog.AotArtifactDigest, dimensions~ : @launch_contract.AotLaunchDimensions, operands~ : ArrayView[AdvancedDecoderLaunchOperand], declared_qualification? : AdvancedDecoderDeclaredQualificationDigest) -> Self raise AdvancedDecoderArtifactAdmissionError
+pub fn AdvancedDecoderLaunchEvidenceInput::new(requirements_digest~ : @advanced_decoder_kernel_requirements.AdvancedDecoderKernelRequirementsDigest, source_identity~ : @spec.ModelIdentity, requirement_ordinal~ : Int32, operation~ : @advanced_decoder_kernel_requirements.AdvancedDecoderSemanticOperation, capability~ : @advanced_decoder_kernel_requirements.AdvancedDecoderAotCapability, target~ : @catalog.DeviceTarget, entry_point~ : @catalog.AotKernelEntryPoint, module_digest~ : @catalog.AotArtifactDigest, dimensions~ : @launch_contract.AotLaunchDimensions, operands~ : ArrayView[AdvancedDecoderLaunchOperand], declared_qualification? : AdvancedDecoderDeclaredQualificationDigest) -> Self raise AdvancedDecoderArtifactAdmissionError
 pub fn AdvancedDecoderLaunchEvidenceInput::not_equal(Self, Self) -> Bool
 pub fn AdvancedDecoderLaunchEvidenceInput::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct AdvancedDecoderLaunchOperand {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn AdvancedDecoderLaunchOperand::alignment(Self) -> Int64
 pub fn AdvancedDecoderLaunchOperand::byte_count(Self) -> Int64
 pub fn AdvancedDecoderLaunchOperand::equal(Self, Self) -> Bool
@@ -148,6 +157,7 @@ pub fn AdvancedDecoderLaunchOperand::not_equal(Self, Self) -> Bool
 pub fn AdvancedDecoderLaunchOperand::role(Self) -> AdvancedDecoderLaunchOperandRole
 pub fn AdvancedDecoderLaunchOperand::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AdvancedDecoderLaunchOperandRole {
   StepCountsInput
   TokenIdsInput
@@ -225,7 +235,7 @@ pub(all) enum AdvancedDecoderLaunchOperandRole {
   AuxiliaryOutput
   LogitsOutput
   Workspace
-} derive(Eq, @debug.Debug)
+}
 pub fn AdvancedDecoderLaunchOperandRole::equal(Self, Self) -> Bool
 pub fn AdvancedDecoderLaunchOperandRole::not_equal(Self, Self) -> Bool
 pub fn AdvancedDecoderLaunchOperandRole::to_repr(Self) -> @debug.Repr

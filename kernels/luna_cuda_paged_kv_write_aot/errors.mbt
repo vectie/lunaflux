@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum PagedKvWriteAotRule {
   Limits
   Identity
@@ -20,13 +21,14 @@ pub(all) enum PagedKvWriteAotRule {
   CompileReceipt
   Determinism
   Digest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror PagedKvWriteAotError {
   Invalid(PagedKvWriteAotRule)
   Mismatch(PagedKvWriteAotRule)
   Unsupported(PagedKvWriteAotRule)
   LimitExceeded(PagedKvWriteAotRule)
   SizeOverflow(PagedKvWriteAotRule)
-} derive(Debug, Eq)
+}

@@ -12,10 +12,10 @@ pub suberror PrefillPlanError {
 pub struct ContiguousPrefillPlan {
   // private fields
 }
-pub fn ContiguousPrefillPlan::chunk_count(Self) -> Int
-pub fn ContiguousPrefillPlan::new(input_tokens~ : Int, row_capacity~ : Int, context_capacity~ : Int) -> Self raise PrefillPlanError
-pub fn ContiguousPrefillPlan::produces_token(Self, Int) -> Bool raise PrefillPlanError
-pub fn ContiguousPrefillPlan::range(Self, Int) -> (Int, Int) raise PrefillPlanError
+pub fn ContiguousPrefillPlan::chunk_count(Self) -> Int32
+pub fn ContiguousPrefillPlan::new(input_tokens~ : Int32, row_capacity~ : Int32, context_capacity~ : Int32) -> Self raise PrefillPlanError
+pub fn ContiguousPrefillPlan::produces_token(Self, Int32) -> Bool raise PrefillPlanError
+pub fn ContiguousPrefillPlan::range(Self, Int32) -> (Int32, Int32) raise PrefillPlanError
 
 // Type aliases
 

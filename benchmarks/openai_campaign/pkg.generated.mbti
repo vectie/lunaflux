@@ -11,6 +11,7 @@ import {
 pub fn replay_openai_responses_campaign(OpenAIResponsesCampaignDeclaration, ArrayView[Bytes]) -> OpenAIResponsesCampaignReplayEvidence raise OpenAIResponsesCampaignError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror OpenAIResponsesCampaignError {
   CampaignInvalidDigest
   CampaignInvalidJson
@@ -23,7 +24,7 @@ pub(all) suberror OpenAIResponsesCampaignError {
   CampaignInvalidTimestamp
   CampaignInvalidHex
   CampaignAdapterRejected
-} derive(Eq, @debug.Debug)
+}
 pub fn OpenAIResponsesCampaignError::equal(Self, Self) -> Bool
 pub fn OpenAIResponsesCampaignError::not_equal(Self, Self) -> Bool
 pub fn OpenAIResponsesCampaignError::to_repr(Self) -> @debug.Repr
@@ -33,11 +34,11 @@ pub struct OpenAIResponsesCampaignDeclaration {
   // private fields
 }
 pub fn OpenAIResponsesCampaignDeclaration::digest(Self) -> @evidence.BenchmarkDigest
-pub fn OpenAIResponsesCampaignDeclaration::endpoint(Self, Int) -> String raise OpenAIResponsesCampaignError
-pub fn OpenAIResponsesCampaignDeclaration::engine_configuration(Self, Int) -> @evidence.BenchmarkDigest raise OpenAIResponsesCampaignError
-pub fn OpenAIResponsesCampaignDeclaration::engine_executable(Self, Int) -> @evidence.BenchmarkDigest raise OpenAIResponsesCampaignError
-pub fn OpenAIResponsesCampaignDeclaration::engine_image(Self, Int) -> @evidence.BenchmarkDigest raise OpenAIResponsesCampaignError
-pub fn OpenAIResponsesCampaignDeclaration::engine_revision(Self, Int) -> @evidence.BenchmarkDigest raise OpenAIResponsesCampaignError
+pub fn OpenAIResponsesCampaignDeclaration::endpoint(Self, Int32) -> String raise OpenAIResponsesCampaignError
+pub fn OpenAIResponsesCampaignDeclaration::engine_configuration(Self, Int32) -> @evidence.BenchmarkDigest raise OpenAIResponsesCampaignError
+pub fn OpenAIResponsesCampaignDeclaration::engine_executable(Self, Int32) -> @evidence.BenchmarkDigest raise OpenAIResponsesCampaignError
+pub fn OpenAIResponsesCampaignDeclaration::engine_image(Self, Int32) -> @evidence.BenchmarkDigest raise OpenAIResponsesCampaignError
+pub fn OpenAIResponsesCampaignDeclaration::engine_revision(Self, Int32) -> @evidence.BenchmarkDigest raise OpenAIResponsesCampaignError
 pub fn OpenAIResponsesCampaignDeclaration::parse(BytesView, String) -> Self raise OpenAIResponsesCampaignError
 
 pub struct OpenAIResponsesCampaignReplayEvidence {

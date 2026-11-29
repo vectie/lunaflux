@@ -49,19 +49,21 @@ pub fn LunaFramedEventStepBudget::work_units(
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaFramedEventWorkState {
   LunaFramedEventPending
   LunaFramedEventReady
   LunaFramedEventFailed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaFramedEventProgress {
   LunaFramedEventIdle
   LunaFramedEventAdvanced
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct LunaFramedEventWorkspace {

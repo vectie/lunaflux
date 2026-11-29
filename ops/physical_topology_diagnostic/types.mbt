@@ -8,6 +8,7 @@ const MINIMUM_COLLECTIVE_RUNTIME_VERSION : Int32 = 21403
 const MAXIMUM_COLLECTIVE_RUNTIME_VERSION : Int32 = 29999
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum PhysicalTopologyDiagnosticStage {
   DeviceProbe
   PeerProbe
@@ -15,15 +16,17 @@ pub(all) enum PhysicalTopologyDiagnosticStage {
   TopologyDeclaration
   TopologyAdmission
   CollectiveRuntime
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum PhysicalTopologyDiagnosticStatus {
   PhysicalTopologySupported
   PhysicalTopologyRejected
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum PhysicalTopologyDiagnosticRejection {
   DeviceUnavailable(@device.UnavailableReason)
   PeerQueryFailed(source_rank~ : Int32, destination_rank~ : Int32)
@@ -32,37 +35,41 @@ pub(all) enum PhysicalTopologyDiagnosticRejection {
     area~ : @device_topology.LocalTopologyArea,
     rule~ : @device_topology.LocalTopologyRule,
     first~ : Int32,
-    second~ : Int32
+    second~ : Int32,
   )
   CollectiveUnavailable(@device.TensorCollectiveRuntimeAvailability)
   CollectiveVersionRejected
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror PhysicalTopologyDiagnosticError {
   InvalidObservation
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct PhysicalTopologyDeviceObservation {
   priv ordinal : Int32
   priv name : String
   priv capability : @device.DeviceCapability
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct PhysicalPeerObservation {
   priv source_ordinal : Int32
   priv destination_ordinal : Int32
   priv accessible : Bool
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct PhysicalCollectiveObservation {
   priv availability : @device.TensorCollectiveRuntimeAvailability
   priv version_code : Int32
   priv admitted_version_code : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable, authority-free Phase-7 diagnostic evidence. The exact topology

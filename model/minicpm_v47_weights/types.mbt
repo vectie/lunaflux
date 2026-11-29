@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum Component {
   Embedding
   Decoder(Int32)
@@ -9,7 +10,7 @@ pub(all) enum Component {
   VisionFinalNorm
   EarlyVisionMerger
   OutputVisionMerger
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend Component with @debug.Debug::{to_repr}
@@ -25,9 +26,10 @@ pub struct Requirement {
 }
 
 ///|
+#derive(Debug)
 pub suberror WeightError {
   InvalidWeights(String)
-} derive(Debug)
+}
 
 ///|
 pub extend WeightError with @debug.Debug::{to_repr}

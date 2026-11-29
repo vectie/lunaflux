@@ -14,10 +14,10 @@ pub fn compressed_index_selection_source(@precision_ir.CompressedIndexSelectionP
 pub struct CompressedIndexSelectionCudaSource {
   // private fields
 }
-pub fn CompressedIndexSelectionCudaSource::launch(Self, Int) -> (Int, Int, Int)
+pub fn CompressedIndexSelectionCudaSource::launch(Self, Int32) -> (Int32, Int32, Int32)
 pub fn CompressedIndexSelectionCudaSource::plan(Self) -> @precision_ir.CompressedIndexSelectionPrecision
 pub fn CompressedIndexSelectionCudaSource::source_bytes(Self) -> Bytes
-pub fn CompressedIndexSelectionCudaSource::symbol(Self, Int) -> String
+pub fn CompressedIndexSelectionCudaSource::symbol(Self, Int32) -> String
 
 // Type aliases
 

@@ -1,6 +1,7 @@
 ///|
 /// Stable device operations used in payload-safe execution failures. These
 /// values deliberately contain no CUDA result codes or vendor strings.
+#derive(Debug, Eq)
 pub(all) enum DeviceOperation {
   DeviceInventory
   DevicePeerAccess
@@ -55,11 +56,12 @@ pub(all) enum DeviceOperation {
   TensorCollectiveInvalidate
   TensorCollectiveClose
   TensorCollectiveAbort
-} derive(Debug, Eq)
+}
 
 ///|
 /// Public, bounded execution failure. Native pointers, library paths, numeric
 /// CUDA results, vendor diagnostics, and user payloads never enter this type.
+#derive(Debug, Eq)
 pub(all) suberror DeviceError {
   Unavailable(DeviceOperation)
   InvalidArgument(DeviceOperation)
@@ -70,19 +72,20 @@ pub(all) suberror DeviceError {
   SizeOverflow(DeviceOperation)
   Unsupported(DeviceOperation)
   InvalidOutput(DeviceOperation)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable, root-free identity captured from the exact CUDA ordinal opened
 /// by a live context. This value owns no native resource and grants no launch,
 /// memory, or context authority.
+#derive(Debug, Eq)
 pub struct ContextDeviceIdentity {
   priv ordinal : Int32
   priv name : String
   priv uuid : String
   priv pci : String
   priv capability : DeviceCapability
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ContextDeviceIdentity::ordinal(self : ContextDeviceIdentity) -> Int32 {
@@ -204,18 +207,20 @@ pub struct OrderedKernelExecutor {
 ///|
 /// Startup admission for one immutable, already authenticated launch list.
 /// Eager fallback is possible only in the explicitly named policy.
+#derive(Debug, Eq)
 pub(all) enum OrderedKernelExecutionPolicy {
   OrderedKernelEagerOnly
   OrderedKernelCaptureRequired
   OrderedKernelCaptureWithEagerFallback
-} derive(Debug, Eq)
+}
 
 ///|
 /// Actual reusable execution mechanism fixed for the executor lifetime.
+#derive(Debug, Eq)
 pub(all) enum OrderedKernelExecutionMode {
   OrderedKernelEager
   OrderedKernelCaptured
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct CublasLt {

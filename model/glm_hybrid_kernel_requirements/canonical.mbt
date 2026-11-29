@@ -35,9 +35,7 @@ fn Writer::int(
   value : Int32,
 ) -> Unit raise GlmHybridKernelRequirementsError {
   self.reserve(8)
-  ignore(
-    self.hash.update_u64_le(Int64::from_int(value).reinterpret_as_uint64()),
-  )
+  ignore(self.hash.update_u64_le(value.to_int64().reinterpret_as_uint64()))
 }
 
 ///|

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum RankChildControlRule {
   Limit
   Lifecycle
@@ -10,13 +11,14 @@ pub(all) enum RankChildControlRule {
   Transport
   Wire
   LocalAdmission
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror RankChildControlError {
   Invalid(RankChildControlRule)
   Failed(RankChildControlRule)
-} derive(Debug, Eq)
+}
 
 ///|
 #valtype

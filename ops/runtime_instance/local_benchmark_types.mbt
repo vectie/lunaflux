@@ -1,16 +1,18 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum RuntimeLocalBenchmarkRule {
   LocalBenchmarkRelease
   LocalBenchmarkContract
   LocalBenchmarkRuntime
   LocalBenchmarkEvidence
   LocalBenchmarkCleanup
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror RuntimeLocalBenchmarkError {
   RuntimeLocalBenchmarkFailed(RuntimeLocalBenchmarkRule)
-} derive(Debug, Eq)
+}
 
 ///|
 fn local_benchmark_error(

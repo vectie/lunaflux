@@ -129,7 +129,7 @@ fn luna_tile_parallel_cuda_source(
   )
   output.write_string("  for (long long luna_pipe = 0; luna_pipe < ")
   output.write_string(
-    (mapping.rounds_per_worker + Int64::from_int(policy.pipeline_stages - 1)).to_string(),
+    (mapping.rounds_per_worker + (policy.pipeline_stages - 1).to_int64()).to_string(),
   )
   output.write_string("LL; ++luna_pipe) {\n")
   output.write_string("    if (luna_pipe < ")

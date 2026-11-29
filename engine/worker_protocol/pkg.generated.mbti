@@ -12,6 +12,7 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror WorkerProtocolError {
   InvalidLimit(ProtocolLimit)
   InvalidIdentity(ProtocolIdentity)
@@ -19,20 +20,20 @@ pub(all) suberror WorkerProtocolError {
   EmptyPlan
   BoundExceeded(ProtocolLimit)
   TokenBudgetMismatch
-  InvalidToken(index~ : Int)
+  InvalidToken(index~ : Int32)
   InvalidCapabilityRecipe(CapabilityRecipeRule)
   InvalidCompletionSlot
-  InvalidCompletionToken(slot~ : Int)
+  InvalidCompletionToken(slot~ : Int32)
   InvalidView(table~ : ProtocolTable, rule~ : RowRule)
   InvalidRowDescriptor(kind~ : WorkerRowKind, rule~ : RowRule)
-  InvalidRow(kind~ : WorkerRowKind, index~ : Int, rule~ : RowRule)
+  InvalidRow(kind~ : WorkerRowKind, index~ : Int32, rule~ : RowRule)
   IncompleteTable(ProtocolTable)
   CompletionCountMismatch
-  DuplicateCompletionSlot(index~ : Int)
-  UnknownCompletionSlot(index~ : Int)
-  CompletionIdentityMismatch(index~ : Int)
-  CompletionKindMismatch(index~ : Int)
-  CompletionTokenCountMismatch(index~ : Int)
+  DuplicateCompletionSlot(index~ : Int32)
+  UnknownCompletionSlot(index~ : Int32)
+  CompletionIdentityMismatch(index~ : Int32)
+  CompletionKindMismatch(index~ : Int32)
+  CompletionTokenCountMismatch(index~ : Int32)
   StalePlanSequence
   StaleModelPlanGeneration
   InvalidPlanBufferState(expected~ : PlanBufferState, actual~ : PlanBufferState)
@@ -50,35 +51,37 @@ pub(all) suberror WorkerProtocolError {
   CompletionWriterNotOpen
   CompletionBufferMismatch
   StaleCompletionBufferEpoch
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkerProtocolError::equal(Self, Self) -> Bool
 pub fn WorkerProtocolError::not_equal(Self, Self) -> Bool
 pub fn WorkerProtocolError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum CapabilityRecipeRule {
   EmptyCapabilityRecipe
-} derive(Eq, @debug.Debug)
+}
 pub fn CapabilityRecipeRule::equal(Self, Self) -> Bool
 pub fn CapabilityRecipeRule::not_equal(Self, Self) -> Bool
 pub fn CapabilityRecipeRule::to_repr(Self) -> @debug.Repr
 
-pub struct CapabilityView(Int, Int) derive(Eq, @debug.Debug)
-pub fn CapabilityView::end(Self) -> Int
+#derive(Eq, @debug.Debug)
+pub struct CapabilityView(Int32, Int32)
+pub fn CapabilityView::end(Self) -> Int32
 pub fn CapabilityView::equal(Self, Self) -> Bool
-pub fn CapabilityView::length(Self) -> Int
-pub fn CapabilityView::new(start~ : Int, length~ : Int, WorkerProtocolLimits) -> Self raise WorkerProtocolError
+pub fn CapabilityView::length(Self) -> Int32
+pub fn CapabilityView::new(start~ : Int32, length~ : Int32, WorkerProtocolLimits) -> Self raise WorkerProtocolError
 pub fn CapabilityView::not_equal(Self, Self) -> Bool
-pub fn CapabilityView::start(Self) -> Int
+pub fn CapabilityView::start(Self) -> Int32
 pub fn CapabilityView::to_repr(Self) -> @debug.Repr
 
 pub struct CompletionBuffer {
   // private fields
 }
-pub fn CompletionBuffer::append_decode_completed(Self, slot~ : CompletionSlot, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, token_id~ : Int) -> Unit raise WorkerProtocolError
+pub fn CompletionBuffer::append_decode_completed(Self, slot~ : CompletionSlot, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, token_id~ : Int32) -> Unit raise WorkerProtocolError
 pub fn CompletionBuffer::append_failed(Self, slot~ : CompletionSlot, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, failure~ : WorkerFailure) -> Unit raise WorkerProtocolError
-pub fn CompletionBuffer::append_final_prefill_completed(Self, slot~ : CompletionSlot, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, processed_tokens~ : Int, token_id~ : Int) -> Unit raise WorkerProtocolError
-pub fn CompletionBuffer::append_prefill_completed(Self, slot~ : CompletionSlot, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, processed_tokens~ : Int) -> Unit raise WorkerProtocolError
+pub fn CompletionBuffer::append_final_prefill_completed(Self, slot~ : CompletionSlot, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, processed_tokens~ : Int32, token_id~ : Int32) -> Unit raise WorkerProtocolError
+pub fn CompletionBuffer::append_prefill_completed(Self, slot~ : CompletionSlot, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, processed_tokens~ : Int32) -> Unit raise WorkerProtocolError
 pub fn CompletionBuffer::consume(Self, SubmittedCompletion, SubmittedSchedulePlan) -> ConsumedCompletion raise WorkerProtocolError
 pub fn CompletionBuffer::current_submitted(Self, SubmittedSchedulePlan) -> SubmittedCompletion raise WorkerProtocolError
 pub fn CompletionBuffer::epoch(Self) -> UInt64
@@ -89,54 +92,58 @@ pub fn CompletionBuffer::submit_for(Self, SubmittedSchedulePlan) -> SubmittedCom
 pub fn CompletionBuffer::validate_submitted(Self, SubmittedCompletion, SubmittedSchedulePlan) -> Unit raise WorkerProtocolError
 pub fn CompletionBuffer::writer_for(Self, SubmittedSchedulePlan) -> CompletionWriter raise WorkerProtocolError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CompletionBufferState {
   CompletionWritable
   CompletionSubmitted
   Consumed
-} derive(Eq, @debug.Debug)
+}
 pub fn CompletionBufferState::equal(Self, Self) -> Bool
 pub fn CompletionBufferState::not_equal(Self, Self) -> Bool
 pub fn CompletionBufferState::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CompletionEntryKind {
   PrefillCompletion
   FinalPrefillCompletion
   DecodeCompletion
   FailedCompletion
-} derive(Eq, @debug.Debug)
+}
 pub fn CompletionEntryKind::equal(Self, Self) -> Bool
 pub fn CompletionEntryKind::not_equal(Self, Self) -> Bool
 pub fn CompletionEntryKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, Hash, @debug.Debug)
 pub struct CompletionSlot {
-  value : Int
-} derive(Eq, Hash, @debug.Debug)
+  value : Int32
+}
 pub fn CompletionSlot::equal(Self, Self) -> Bool
-pub fn CompletionSlot::hash(Self) -> Int
+pub fn CompletionSlot::hash(Self) -> Int32
 pub fn CompletionSlot::hash_combine(Self, Hasher) -> Unit
-pub fn CompletionSlot::new(Int, WorkerProtocolLimits) -> Self raise WorkerProtocolError
+pub fn CompletionSlot::new(Int32, WorkerProtocolLimits) -> Self raise WorkerProtocolError
 pub fn CompletionSlot::not_equal(Self, Self) -> Bool
 pub fn CompletionSlot::to_repr(Self) -> @debug.Repr
-pub fn CompletionSlot::value(Self) -> Int
+pub fn CompletionSlot::value(Self) -> Int32
 
 pub struct CompletionWriter(CompletionBuffer, UInt64, SchedulePlanBuffer, UInt64)
 pub fn CompletionWriter::abort(Self) -> Unit raise WorkerProtocolError
-pub fn CompletionWriter::append_decode_completed(Self, slot~ : CompletionSlot, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, token_id~ : Int) -> Unit raise WorkerProtocolError
+pub fn CompletionWriter::append_decode_completed(Self, slot~ : CompletionSlot, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, token_id~ : Int32) -> Unit raise WorkerProtocolError
 pub fn CompletionWriter::append_failed(Self, slot~ : CompletionSlot, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, failure~ : WorkerFailure) -> Unit raise WorkerProtocolError
-pub fn CompletionWriter::append_final_prefill_completed(Self, slot~ : CompletionSlot, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, processed_tokens~ : Int, token_id~ : Int) -> Unit raise WorkerProtocolError
-pub fn CompletionWriter::append_prefill_completed(Self, slot~ : CompletionSlot, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, processed_tokens~ : Int) -> Unit raise WorkerProtocolError
+pub fn CompletionWriter::append_final_prefill_completed(Self, slot~ : CompletionSlot, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, processed_tokens~ : Int32, token_id~ : Int32) -> Unit raise WorkerProtocolError
+pub fn CompletionWriter::append_prefill_completed(Self, slot~ : CompletionSlot, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, processed_tokens~ : Int32) -> Unit raise WorkerProtocolError
 pub fn CompletionWriter::submit(Self) -> SubmittedCompletion raise WorkerProtocolError
 pub fn CompletionWriter::validate_plan(Self, SubmittedSchedulePlan) -> Unit raise WorkerProtocolError
 
 pub struct ConsumedCompletion(CompletionBuffer, UInt64)
 
+#derive(Eq, Hash, @debug.Debug)
 pub struct ModelPlanGeneration {
   value : UInt64
-} derive(Eq, Hash, @debug.Debug)
+}
 pub fn ModelPlanGeneration::equal(Self, Self) -> Bool
 pub fn ModelPlanGeneration::first() -> Self
 pub fn ModelPlanGeneration::from_wire(UInt64) -> Self raise WorkerProtocolError
-pub fn ModelPlanGeneration::hash(Self) -> Int
+pub fn ModelPlanGeneration::hash(Self) -> Int32
 pub fn ModelPlanGeneration::hash_combine(Self, Hasher) -> Unit
 pub fn ModelPlanGeneration::immediately_follows(Self, Self) -> Bool
 pub fn ModelPlanGeneration::next(Self) -> Self raise WorkerProtocolError
@@ -144,13 +151,14 @@ pub fn ModelPlanGeneration::not_equal(Self, Self) -> Bool
 pub fn ModelPlanGeneration::to_repr(Self) -> @debug.Repr
 pub fn ModelPlanGeneration::value(Self) -> UInt64
 
-pub struct PageTableView(Int, Int) derive(Eq, @debug.Debug)
-pub fn PageTableView::end(Self) -> Int
+#derive(Eq, @debug.Debug)
+pub struct PageTableView(Int32, Int32)
+pub fn PageTableView::end(Self) -> Int32
 pub fn PageTableView::equal(Self, Self) -> Bool
-pub fn PageTableView::length(Self) -> Int
-pub fn PageTableView::new(start~ : Int, length~ : Int, WorkerProtocolLimits) -> Self raise WorkerProtocolError
+pub fn PageTableView::length(Self) -> Int32
+pub fn PageTableView::new(start~ : Int32, length~ : Int32, WorkerProtocolLimits) -> Self raise WorkerProtocolError
 pub fn PageTableView::not_equal(Self, Self) -> Bool
-pub fn PageTableView::start(Self) -> Int
+pub fn PageTableView::start(Self) -> Int32
 pub fn PageTableView::to_repr(Self) -> @debug.Repr
 
 pub struct PlanBufferIdentity {
@@ -158,11 +166,12 @@ pub struct PlanBufferIdentity {
 }
 pub fn PlanBufferIdentity::same_owner(Self, Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PlanBufferState {
   Writable
   Submitted
   Retired
-} derive(Eq, @debug.Debug)
+}
 pub fn PlanBufferState::equal(Self, Self) -> Bool
 pub fn PlanBufferState::not_equal(Self, Self) -> Bool
 pub fn PlanBufferState::to_repr(Self) -> @debug.Repr
@@ -174,16 +183,17 @@ pub fn PlanRowDraft::commit(Self) -> Unit raise WorkerProtocolError
 pub fn PlanRowDraft::push_capability(Self, @plan.KernelCapabilityId) -> Unit raise WorkerProtocolError
 pub fn PlanRowDraft::push_page(Self, @page_allocator.PageId) -> Unit raise WorkerProtocolError
 pub fn PlanRowDraft::push_recipe(Self, RowCapabilityRecipe) -> Unit raise WorkerProtocolError
-pub fn PlanRowDraft::push_token(Self, Int) -> Unit raise WorkerProtocolError
+pub fn PlanRowDraft::push_token(Self, Int32) -> Unit raise WorkerProtocolError
 pub fn PlanRowDraft::rollback(Self) -> Unit raise WorkerProtocolError
 
+#derive(Eq, Hash, @debug.Debug)
 pub struct PlanSequence {
   value : UInt64
-} derive(Eq, Hash, @debug.Debug)
+}
 pub fn PlanSequence::equal(Self, Self) -> Bool
 pub fn PlanSequence::first() -> Self
 pub fn PlanSequence::from_wire(UInt64) -> Self raise WorkerProtocolError
-pub fn PlanSequence::hash(Self) -> Int
+pub fn PlanSequence::hash(Self) -> Int32
 pub fn PlanSequence::hash_combine(Self, Hasher) -> Unit
 pub fn PlanSequence::immediately_follows(Self, Self) -> Bool
 pub fn PlanSequence::next(Self) -> Self raise WorkerProtocolError
@@ -191,6 +201,7 @@ pub fn PlanSequence::not_equal(Self, Self) -> Bool
 pub fn PlanSequence::to_repr(Self) -> @debug.Repr
 pub fn PlanSequence::value(Self) -> UInt64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ProtocolIdentity {
   PlanSequenceIdentity
   ModelPlanGenerationIdentity
@@ -198,11 +209,12 @@ pub(all) enum ProtocolIdentity {
   PlanRowDraftEpochIdentity
   PlanBuildCheckpointEpochIdentity
   CompletionBufferEpochIdentity
-} derive(Eq, @debug.Debug)
+}
 pub fn ProtocolIdentity::equal(Self, Self) -> Bool
 pub fn ProtocolIdentity::not_equal(Self, Self) -> Bool
 pub fn ProtocolIdentity::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ProtocolLimit {
   PrefillRows
   DecodeRows
@@ -213,33 +225,36 @@ pub(all) enum ProtocolLimit {
   CompletionSlots
   SequenceTokens
   TokenId
-} derive(Eq, @debug.Debug)
+}
 pub fn ProtocolLimit::equal(Self, Self) -> Bool
 pub fn ProtocolLimit::not_equal(Self, Self) -> Bool
 pub fn ProtocolLimit::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ProtocolTable {
   Tokens
   Pages
   Capabilities
-} derive(Eq, @debug.Debug)
+}
 pub fn ProtocolTable::equal(Self, Self) -> Bool
 pub fn ProtocolTable::not_equal(Self, Self) -> Bool
 pub fn ProtocolTable::to_repr(Self) -> @debug.Repr
 
 pub struct RetiredSchedulePlan(SchedulePlanBuffer, UInt64)
 
+#derive(Eq)
 pub struct RowCapabilityRecipe {
   // private fields
-} derive(Eq)
+}
 pub fn RowCapabilityRecipe::equal(Self, Self) -> Bool
 pub fn RowCapabilityRecipe::identity(Self) -> @spec.ModelIdentity
-pub fn RowCapabilityRecipe::length(Self) -> Int
+pub fn RowCapabilityRecipe::length(Self) -> Int32
 pub fn RowCapabilityRecipe::model_plan_generation(Self) -> ModelPlanGeneration
 pub fn RowCapabilityRecipe::new(identity~ : @spec.ModelIdentity, model_plan_generation~ : ModelPlanGeneration, ArrayView[@plan.KernelCapabilityId], WorkerProtocolLimits) -> Self raise WorkerProtocolError
 pub fn RowCapabilityRecipe::not_equal(Self, Self) -> Bool
-pub fn RowCapabilityRecipe::required_cells(Self, Int, WorkerProtocolLimits) -> Int raise WorkerProtocolError
+pub fn RowCapabilityRecipe::required_cells(Self, Int32, WorkerProtocolLimits) -> Int32 raise WorkerProtocolError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RowRule {
   EmptyRange
   NegativeRangeStart
@@ -251,7 +266,7 @@ pub(all) enum RowRule {
   DuplicateRequest
   DuplicateCompletionSlot
   InvalidRowOrder
-} derive(Eq, @debug.Debug)
+}
 pub fn RowRule::equal(Self, Self) -> Bool
 pub fn RowRule::not_equal(Self, Self) -> Bool
 pub fn RowRule::to_repr(Self) -> @debug.Repr
@@ -259,12 +274,12 @@ pub fn RowRule::to_repr(Self) -> @debug.Repr
 pub struct SchedulePlanBuffer {
   // private fields
 }
-pub fn SchedulePlanBuffer::append_decode(Self, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, sequence_token_position~ : Int, input_token~ : Int, pages~ : ArrayView[@page_allocator.PageId], capabilities~ : ArrayView[@plan.KernelCapabilityId], sampling~ : @inference.SamplingParameters, sampling_seed~ : @inference.SamplingSeed, sample_index~ : Int, completion_slot~ : CompletionSlot) -> Unit raise WorkerProtocolError
-pub fn SchedulePlanBuffer::append_final_prefill(Self, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, sequence_token_start~ : Int, tokens~ : ArrayView[Int], pages~ : ArrayView[@page_allocator.PageId], capabilities~ : ArrayView[@plan.KernelCapabilityId], sampling~ : @inference.SamplingParameters, sampling_seed~ : @inference.SamplingSeed, sample_index~ : Int, completion_slot~ : CompletionSlot) -> Unit raise WorkerProtocolError
-pub fn SchedulePlanBuffer::append_prefill(Self, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, sequence_token_start~ : Int, tokens~ : ArrayView[Int], pages~ : ArrayView[@page_allocator.PageId], capabilities~ : ArrayView[@plan.KernelCapabilityId], completion_slot~ : CompletionSlot) -> Unit raise WorkerProtocolError
-pub fn SchedulePlanBuffer::begin_decode(Self, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, sequence_token_position~ : Int, sampling~ : @inference.SamplingParameters, sampling_seed~ : @inference.SamplingSeed, sample_index~ : Int, completion_slot~ : CompletionSlot) -> PlanRowDraft raise WorkerProtocolError
-pub fn SchedulePlanBuffer::begin_final_prefill(Self, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, sequence_token_start~ : Int, sampling~ : @inference.SamplingParameters, sampling_seed~ : @inference.SamplingSeed, sample_index~ : Int, completion_slot~ : CompletionSlot) -> PlanRowDraft raise WorkerProtocolError
-pub fn SchedulePlanBuffer::begin_prefill(Self, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, sequence_token_start~ : Int, completion_slot~ : CompletionSlot) -> PlanRowDraft raise WorkerProtocolError
+pub fn SchedulePlanBuffer::append_decode(Self, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, sequence_token_position~ : Int32, input_token~ : Int32, pages~ : ArrayView[@page_allocator.PageId], capabilities~ : ArrayView[@plan.KernelCapabilityId], sampling~ : @inference.SamplingParameters, sampling_seed~ : @inference.SamplingSeed, sample_index~ : Int32, completion_slot~ : CompletionSlot) -> Unit raise WorkerProtocolError
+pub fn SchedulePlanBuffer::append_final_prefill(Self, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, sequence_token_start~ : Int32, tokens~ : ArrayView[Int32], pages~ : ArrayView[@page_allocator.PageId], capabilities~ : ArrayView[@plan.KernelCapabilityId], sampling~ : @inference.SamplingParameters, sampling_seed~ : @inference.SamplingSeed, sample_index~ : Int32, completion_slot~ : CompletionSlot) -> Unit raise WorkerProtocolError
+pub fn SchedulePlanBuffer::append_prefill(Self, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, sequence_token_start~ : Int32, tokens~ : ArrayView[Int32], pages~ : ArrayView[@page_allocator.PageId], capabilities~ : ArrayView[@plan.KernelCapabilityId], completion_slot~ : CompletionSlot) -> Unit raise WorkerProtocolError
+pub fn SchedulePlanBuffer::begin_decode(Self, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, sequence_token_position~ : Int32, sampling~ : @inference.SamplingParameters, sampling_seed~ : @inference.SamplingSeed, sample_index~ : Int32, completion_slot~ : CompletionSlot) -> PlanRowDraft raise WorkerProtocolError
+pub fn SchedulePlanBuffer::begin_final_prefill(Self, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, sequence_token_start~ : Int32, sampling~ : @inference.SamplingParameters, sampling_seed~ : @inference.SamplingSeed, sample_index~ : Int32, completion_slot~ : CompletionSlot) -> PlanRowDraft raise WorkerProtocolError
+pub fn SchedulePlanBuffer::begin_prefill(Self, request_id~ : @inference.RequestId, request_generation~ : @inference.RequestGeneration, sequence_token_start~ : Int32, completion_slot~ : CompletionSlot) -> PlanRowDraft raise WorkerProtocolError
 pub fn SchedulePlanBuffer::checkpoint(Self) -> PlanBuildCheckpoint raise WorkerProtocolError
 pub fn SchedulePlanBuffer::commit_draft(Self, PlanRowDraft) -> Unit raise WorkerProtocolError
 pub fn SchedulePlanBuffer::current_submitted(Self) -> SubmittedSchedulePlan raise WorkerProtocolError
@@ -276,13 +291,13 @@ pub fn SchedulePlanBuffer::retire(Self, SubmittedSchedulePlan) -> RetiredSchedul
 pub fn SchedulePlanBuffer::rollback_draft(Self, PlanRowDraft) -> Unit raise WorkerProtocolError
 pub fn SchedulePlanBuffer::rollback_to(Self, PlanBuildCheckpoint) -> Unit raise WorkerProtocolError
 pub fn SchedulePlanBuffer::state(Self) -> PlanBufferState
-pub fn SchedulePlanBuffer::submit(Self, sequence~ : PlanSequence, model_plan_generation~ : ModelPlanGeneration, token_budget~ : Int, PlanSequence?, ModelPlanGeneration) -> SubmittedSchedulePlan raise WorkerProtocolError
-pub fn SchedulePlanBuffer::submit_wire(Self, sequence_value~ : UInt64, model_plan_generation_value~ : UInt64, token_budget~ : Int, has_previous~ : Bool, previous_sequence_value~ : UInt64, loaded_generation_value~ : UInt64) -> SubmittedSchedulePlan raise WorkerProtocolError
+pub fn SchedulePlanBuffer::submit(Self, sequence~ : PlanSequence, model_plan_generation~ : ModelPlanGeneration, token_budget~ : Int32, PlanSequence?, ModelPlanGeneration) -> SubmittedSchedulePlan raise WorkerProtocolError
+pub fn SchedulePlanBuffer::submit_wire(Self, sequence_value~ : UInt64, model_plan_generation_value~ : UInt64, token_budget~ : Int32, has_previous~ : Bool, previous_sequence_value~ : UInt64, loaded_generation_value~ : UInt64) -> SubmittedSchedulePlan raise WorkerProtocolError
 pub fn SchedulePlanBuffer::validate_submitted(Self, SubmittedSchedulePlan) -> Unit raise WorkerProtocolError
 
 pub struct SubmittedCompletion(CompletionBuffer, UInt64)
-pub fn SubmittedCompletion::entry(Self, Int) -> SubmittedCompletionEntry raise WorkerProtocolError
-pub fn SubmittedCompletion::entry_count(Self) -> Int raise WorkerProtocolError
+pub fn SubmittedCompletion::entry(Self, Int32) -> SubmittedCompletionEntry raise WorkerProtocolError
+pub fn SubmittedCompletion::entry_count(Self) -> Int32 raise WorkerProtocolError
 pub fn SubmittedCompletion::entry_for_slot(Self, CompletionSlot) -> SubmittedCompletionEntry raise WorkerProtocolError
 pub fn SubmittedCompletion::model_plan_generation(Self) -> ModelPlanGeneration raise WorkerProtocolError
 pub fn SubmittedCompletion::model_plan_generation_wire(Self) -> UInt64 raise WorkerProtocolError
@@ -290,59 +305,59 @@ pub fn SubmittedCompletion::sequence(Self) -> PlanSequence raise WorkerProtocolE
 pub fn SubmittedCompletion::sequence_wire(Self) -> UInt64 raise WorkerProtocolError
 pub fn SubmittedCompletion::validate_for(Self, SubmittedSchedulePlan) -> Unit raise WorkerProtocolError
 
-pub struct SubmittedCompletionEntry(CompletionBuffer, UInt64, Int)
+pub struct SubmittedCompletionEntry(CompletionBuffer, UInt64, Int32)
 pub fn SubmittedCompletionEntry::failure(Self) -> WorkerFailure raise WorkerProtocolError
 pub fn SubmittedCompletionEntry::is_current(Self, @inference.RequestId, @inference.RequestGeneration) -> Bool raise WorkerProtocolError
 pub fn SubmittedCompletionEntry::kind(Self) -> CompletionEntryKind raise WorkerProtocolError
-pub fn SubmittedCompletionEntry::processed_tokens(Self) -> Int raise WorkerProtocolError
+pub fn SubmittedCompletionEntry::processed_tokens(Self) -> Int32 raise WorkerProtocolError
 pub fn SubmittedCompletionEntry::request_generation(Self) -> @inference.RequestGeneration raise WorkerProtocolError
 pub fn SubmittedCompletionEntry::request_id(Self) -> @inference.RequestId raise WorkerProtocolError
 pub fn SubmittedCompletionEntry::slot(Self) -> CompletionSlot raise WorkerProtocolError
-pub fn SubmittedCompletionEntry::token_id(Self) -> Int raise WorkerProtocolError
+pub fn SubmittedCompletionEntry::token_id(Self) -> Int32 raise WorkerProtocolError
 
-pub struct SubmittedDecodeRow(SchedulePlanBuffer, UInt64, Int)
+pub struct SubmittedDecodeRow(SchedulePlanBuffer, UInt64, Int32)
 pub fn SubmittedDecodeRow::capabilities(Self) -> CapabilityView raise WorkerProtocolError
 pub fn SubmittedDecodeRow::completion_slot(Self) -> CompletionSlot raise WorkerProtocolError
 pub fn SubmittedDecodeRow::input_token(Self) -> TokenRange raise WorkerProtocolError
 pub fn SubmittedDecodeRow::page_table(Self) -> PageTableView raise WorkerProtocolError
 pub fn SubmittedDecodeRow::request_generation(Self) -> @inference.RequestGeneration raise WorkerProtocolError
 pub fn SubmittedDecodeRow::request_id(Self) -> @inference.RequestId raise WorkerProtocolError
-pub fn SubmittedDecodeRow::sample_index(Self) -> Int raise WorkerProtocolError
+pub fn SubmittedDecodeRow::sample_index(Self) -> Int32 raise WorkerProtocolError
 pub fn SubmittedDecodeRow::sampling(Self) -> @inference.SamplingParameters raise WorkerProtocolError
 pub fn SubmittedDecodeRow::sampling_seed_value(Self) -> UInt64 raise WorkerProtocolError
-pub fn SubmittedDecodeRow::sequence_token_position(Self) -> Int raise WorkerProtocolError
+pub fn SubmittedDecodeRow::sequence_token_position(Self) -> Int32 raise WorkerProtocolError
 
-pub struct SubmittedPrefillRow(SchedulePlanBuffer, UInt64, Int)
+pub struct SubmittedPrefillRow(SchedulePlanBuffer, UInt64, Int32)
 pub fn SubmittedPrefillRow::capabilities(Self) -> CapabilityView raise WorkerProtocolError
 pub fn SubmittedPrefillRow::completion_slot(Self) -> CompletionSlot raise WorkerProtocolError
 pub fn SubmittedPrefillRow::page_table(Self) -> PageTableView raise WorkerProtocolError
 pub fn SubmittedPrefillRow::produces_token(Self) -> Bool raise WorkerProtocolError
 pub fn SubmittedPrefillRow::request_generation(Self) -> @inference.RequestGeneration raise WorkerProtocolError
 pub fn SubmittedPrefillRow::request_id(Self) -> @inference.RequestId raise WorkerProtocolError
-pub fn SubmittedPrefillRow::sample_index(Self) -> Int raise WorkerProtocolError
+pub fn SubmittedPrefillRow::sample_index(Self) -> Int32 raise WorkerProtocolError
 pub fn SubmittedPrefillRow::sampling(Self) -> @inference.SamplingParameters raise WorkerProtocolError
 pub fn SubmittedPrefillRow::sampling_seed_value(Self) -> UInt64 raise WorkerProtocolError
-pub fn SubmittedPrefillRow::sequence_token_start(Self) -> Int raise WorkerProtocolError
+pub fn SubmittedPrefillRow::sequence_token_start(Self) -> Int32 raise WorkerProtocolError
 pub fn SubmittedPrefillRow::tokens(Self) -> TokenRange raise WorkerProtocolError
 
 pub struct SubmittedSchedulePlan(SchedulePlanBuffer, UInt64)
 pub fn SubmittedSchedulePlan::buffer_identity(Self) -> PlanBufferIdentity raise WorkerProtocolError
-pub fn SubmittedSchedulePlan::capability_at(Self, Int) -> @plan.KernelCapabilityId raise WorkerProtocolError
-pub fn SubmittedSchedulePlan::capability_count(Self) -> Int raise WorkerProtocolError
-pub fn SubmittedSchedulePlan::decode_count(Self) -> Int raise WorkerProtocolError
-pub fn SubmittedSchedulePlan::decode_row(Self, Int) -> SubmittedDecodeRow raise WorkerProtocolError
+pub fn SubmittedSchedulePlan::capability_at(Self, Int32) -> @plan.KernelCapabilityId raise WorkerProtocolError
+pub fn SubmittedSchedulePlan::capability_count(Self) -> Int32 raise WorkerProtocolError
+pub fn SubmittedSchedulePlan::decode_count(Self) -> Int32 raise WorkerProtocolError
+pub fn SubmittedSchedulePlan::decode_row(Self, Int32) -> SubmittedDecodeRow raise WorkerProtocolError
 pub fn SubmittedSchedulePlan::model_plan_generation(Self) -> ModelPlanGeneration raise WorkerProtocolError
 pub fn SubmittedSchedulePlan::model_plan_generation_wire(Self) -> UInt64 raise WorkerProtocolError
-pub fn SubmittedSchedulePlan::page_at(Self, Int) -> @page_allocator.PageId raise WorkerProtocolError
-pub fn SubmittedSchedulePlan::page_count(Self) -> Int raise WorkerProtocolError
-pub fn SubmittedSchedulePlan::prefill_count(Self) -> Int raise WorkerProtocolError
-pub fn SubmittedSchedulePlan::prefill_row(Self, Int) -> SubmittedPrefillRow raise WorkerProtocolError
-pub fn SubmittedSchedulePlan::row_count(Self) -> Int raise WorkerProtocolError
+pub fn SubmittedSchedulePlan::page_at(Self, Int32) -> @page_allocator.PageId raise WorkerProtocolError
+pub fn SubmittedSchedulePlan::page_count(Self) -> Int32 raise WorkerProtocolError
+pub fn SubmittedSchedulePlan::prefill_count(Self) -> Int32 raise WorkerProtocolError
+pub fn SubmittedSchedulePlan::prefill_row(Self, Int32) -> SubmittedPrefillRow raise WorkerProtocolError
+pub fn SubmittedSchedulePlan::row_count(Self) -> Int32 raise WorkerProtocolError
 pub fn SubmittedSchedulePlan::sequence(Self) -> PlanSequence raise WorkerProtocolError
 pub fn SubmittedSchedulePlan::sequence_wire(Self) -> UInt64 raise WorkerProtocolError
-pub fn SubmittedSchedulePlan::token_at(Self, Int) -> Int raise WorkerProtocolError
-pub fn SubmittedSchedulePlan::token_budget(Self) -> Int raise WorkerProtocolError
-pub fn SubmittedSchedulePlan::token_count(Self) -> Int raise WorkerProtocolError
+pub fn SubmittedSchedulePlan::token_at(Self, Int32) -> Int32 raise WorkerProtocolError
+pub fn SubmittedSchedulePlan::token_budget(Self) -> Int32 raise WorkerProtocolError
+pub fn SubmittedSchedulePlan::token_count(Self) -> Int32 raise WorkerProtocolError
 
 pub struct SubmittedSchedulePlanSlot {
   // private fields
@@ -352,53 +367,57 @@ pub fn SubmittedSchedulePlanSlot::current(Self) -> SubmittedSchedulePlan raise W
 pub fn SubmittedSchedulePlanSlot::new() -> Self
 pub fn SubmittedSchedulePlanSlot::retain(Self, SubmittedSchedulePlan) -> Unit raise WorkerProtocolError
 
-pub struct TokenRange(Int, Int) derive(Eq, @debug.Debug)
-pub fn TokenRange::end(Self) -> Int
+#derive(Eq, @debug.Debug)
+pub struct TokenRange(Int32, Int32)
+pub fn TokenRange::end(Self) -> Int32
 pub fn TokenRange::equal(Self, Self) -> Bool
-pub fn TokenRange::length(Self) -> Int
-pub fn TokenRange::new(start~ : Int, length~ : Int, WorkerProtocolLimits) -> Self raise WorkerProtocolError
+pub fn TokenRange::length(Self) -> Int32
+pub fn TokenRange::new(start~ : Int32, length~ : Int32, WorkerProtocolLimits) -> Self raise WorkerProtocolError
 pub fn TokenRange::not_equal(Self, Self) -> Bool
-pub fn TokenRange::start(Self) -> Int
+pub fn TokenRange::start(Self) -> Int32
 pub fn TokenRange::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum WorkerFailure {
   ExecutionFailed
   ResourceUnavailable
   CancelledBeforeExecution
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkerFailure::equal(Self, Self) -> Bool
 pub fn WorkerFailure::not_equal(Self, Self) -> Bool
 pub fn WorkerFailure::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct WorkerProtocolLimits {
-  max_prefill_rows : Int
-  max_decode_rows : Int
-  max_plan_rows : Int
-  max_plan_tokens : Int
-  max_plan_pages : Int
-  max_capabilities : Int
-  max_completion_slots : Int
-  max_sequence_tokens : Int
-  max_token_id : Int
-} derive(Eq, @debug.Debug)
+  max_prefill_rows : Int32
+  max_decode_rows : Int32
+  max_plan_rows : Int32
+  max_plan_tokens : Int32
+  max_plan_pages : Int32
+  max_capabilities : Int32
+  max_completion_slots : Int32
+  max_sequence_tokens : Int32
+  max_token_id : Int32
+}
 pub fn WorkerProtocolLimits::equal(Self, Self) -> Bool
-pub fn WorkerProtocolLimits::max_capabilities(Self) -> Int
-pub fn WorkerProtocolLimits::max_completion_slots(Self) -> Int
-pub fn WorkerProtocolLimits::max_decode_rows(Self) -> Int
-pub fn WorkerProtocolLimits::max_plan_pages(Self) -> Int
-pub fn WorkerProtocolLimits::max_plan_rows(Self) -> Int
-pub fn WorkerProtocolLimits::max_plan_tokens(Self) -> Int
-pub fn WorkerProtocolLimits::max_prefill_rows(Self) -> Int
-pub fn WorkerProtocolLimits::max_sequence_tokens(Self) -> Int
-pub fn WorkerProtocolLimits::max_token_id(Self) -> Int
-pub fn WorkerProtocolLimits::new(max_prefill_rows~ : Int, max_decode_rows~ : Int, max_plan_rows~ : Int, max_plan_tokens~ : Int, max_plan_pages~ : Int, max_capabilities~ : Int, max_completion_slots~ : Int, max_sequence_tokens~ : Int, max_token_id~ : Int) -> Self raise WorkerProtocolError
+pub fn WorkerProtocolLimits::max_capabilities(Self) -> Int32
+pub fn WorkerProtocolLimits::max_completion_slots(Self) -> Int32
+pub fn WorkerProtocolLimits::max_decode_rows(Self) -> Int32
+pub fn WorkerProtocolLimits::max_plan_pages(Self) -> Int32
+pub fn WorkerProtocolLimits::max_plan_rows(Self) -> Int32
+pub fn WorkerProtocolLimits::max_plan_tokens(Self) -> Int32
+pub fn WorkerProtocolLimits::max_prefill_rows(Self) -> Int32
+pub fn WorkerProtocolLimits::max_sequence_tokens(Self) -> Int32
+pub fn WorkerProtocolLimits::max_token_id(Self) -> Int32
+pub fn WorkerProtocolLimits::new(max_prefill_rows~ : Int32, max_decode_rows~ : Int32, max_plan_rows~ : Int32, max_plan_tokens~ : Int32, max_plan_pages~ : Int32, max_capabilities~ : Int32, max_completion_slots~ : Int32, max_sequence_tokens~ : Int32, max_token_id~ : Int32) -> Self raise WorkerProtocolError
 pub fn WorkerProtocolLimits::not_equal(Self, Self) -> Bool
 pub fn WorkerProtocolLimits::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum WorkerRowKind {
   Prefill
   Decode
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkerRowKind::equal(Self, Self) -> Bool
 pub fn WorkerRowKind::not_equal(Self, Self) -> Bool
 pub fn WorkerRowKind::to_repr(Self) -> @debug.Repr

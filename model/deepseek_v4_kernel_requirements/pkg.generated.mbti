@@ -11,10 +11,11 @@ import {
 pub fn project(@deepseek_v4.DeepSeekV4SemanticPlan) -> @advanced_decoder_kernel_requirements.AdvancedDecoderKernelRequirements raise DeepSeekV4KernelRequirementsError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DeepSeekV4KernelRequirementsError {
   IdentityMismatch
   RequirementsFailure(@advanced_decoder_kernel_requirements.AdvancedDecoderKernelRequirementsError)
-} derive(Eq, @debug.Debug)
+}
 pub fn DeepSeekV4KernelRequirementsError::equal(Self, Self) -> Bool
 pub fn DeepSeekV4KernelRequirementsError::not_equal(Self, Self) -> Bool
 pub fn DeepSeekV4KernelRequirementsError::to_repr(Self) -> @debug.Repr

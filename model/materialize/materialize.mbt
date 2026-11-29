@@ -6,6 +6,9 @@
 /// malformed envelope or range set. Validation failures are returned as a
 /// typed `Err`; visitor errors propagate unchanged, so a final-destination
 /// implementation retains its own typed failure vocabulary.
+// Validation failure is ordinary data; visitor exceptions use the independent
+// polymorphic error channel. Preserve both caller contracts.
+#warnings("-result_error_return")
 pub fn visit(
   bindings : @llama_weights.LlamaWeightBindings,
   file : BytesView,

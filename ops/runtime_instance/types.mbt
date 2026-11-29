@@ -1,5 +1,6 @@
 ///|
 /// Exact operator-owner lifecycle; Failed retains cleanup authority.
+#derive(Debug, Eq)
 pub(all) enum RuntimeInstancePhase {
   Starting
   HealthyNotReady
@@ -8,23 +9,25 @@ pub(all) enum RuntimeInstancePhase {
   Draining
   Closed
   Failed
-} derive(Debug, Eq)
+}
 
 ///|
 /// Health is intentionally independent from traffic readiness.
+#derive(Debug, Eq)
 pub(all) enum RuntimeInstanceHealth {
   RuntimeStarting
   RuntimeHealthy
   RuntimeUnhealthy
   RuntimeClosed
-} derive(Debug, Eq)
+}
 
 ///|
 /// Traffic readiness is a separate scalar projection.
+#derive(Debug, Eq)
 pub(all) enum RuntimeInstanceReadiness {
   RuntimeNotReady
   RuntimeReady
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact, payload-free startup projection retained by the runtime owner. It
@@ -37,13 +40,15 @@ pub struct RuntimeStartupMeasurement {
 
 ///|
 /// Qualification readiness never grants production routing authority.
+#derive(Debug, Eq)
 pub(all) enum RuntimeOpenAiQualificationReadiness {
   OpenAiQualificationNotReady
   OpenAiQualificationListenerReady
-} derive(Debug, Eq)
+}
 
 ///|
 /// One bounded cooperative owner transition.
+#derive(Debug, Eq)
 pub enum RuntimeInstanceProgress {
   RuntimeStartingProgress
   RuntimeReadyProgress
@@ -51,10 +56,11 @@ pub enum RuntimeInstanceProgress {
   RuntimeDrainingProgress
   RuntimeClosedProgress
   RuntimeFailedProgress
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe startup and ownership failure stages.
+#derive(Debug, Eq)
 pub(all) enum RuntimeInstanceStage {
   DeploymentBundleAdmission
   MaterializationBinding
@@ -80,7 +86,7 @@ pub(all) enum RuntimeInstanceStage {
   Cleanup
   Lifecycle
   Clock
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RuntimeInstanceStage::code(self : RuntimeInstanceStage) -> String {
@@ -115,19 +121,21 @@ pub fn RuntimeInstanceStage::code(self : RuntimeInstanceStage) -> String {
 ///|
 /// Root-free protocol identity selected by authenticated startup policy. It
 /// carries no credential, endpoint, transport, or routing authority.
+#derive(Debug, Eq)
 pub enum RuntimeServiceProtocol {
   RuntimeNativeFramedV1
   RuntimeOpenAiResponsesV1
-} derive(Debug, Eq)
+}
 
 ///|
 /// Root-free, non-owning publication of the singular production ingress.
 /// Construction is private and never carries a listener, descriptor, root,
 /// credential, or control-plane address.
+#derive(Debug, Eq)
 pub struct RuntimeBoundEndpoint {
   priv protocol : RuntimeServiceProtocol
   priv origin : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RuntimeBoundEndpoint::protocol(
@@ -142,10 +150,11 @@ pub fn RuntimeBoundEndpoint::origin(self : RuntimeBoundEndpoint) -> String {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror RuntimeInstanceError {
   RuntimeInstanceFailed(RuntimeInstanceStage)
   RuntimeInstanceFailedAndCleanup(RuntimeInstanceStage, RuntimeInstanceStage)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Explicit immutable startup file bounds; no hidden process-global defaults.

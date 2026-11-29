@@ -27,7 +27,7 @@ pub fn bind_luna_cuda_aot_specialization(
     raise Mismatch(Specialization)
   }
   if specialization.operation_kind() != ResidualAdd ||
-    Int64::from_int(width) != lowering.width ||
+    width.to_int64() != lowering.width ||
     specialization.quantization_policy() != LunaUnquantizedBf16V1 {
     raise Mismatch(Specialization)
   }

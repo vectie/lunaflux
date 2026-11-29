@@ -2,12 +2,13 @@
 /// Disjoint partial publication for an exact finite nonnegative maximum.
 /// Producers write only the appended partial plane. Consumers read that plane
 /// until their ordered launch retires, never a concurrently published result.
+#derive(Eq, Debug)
 pub struct PartitionedMaximum {
   priv partitions : Int32
   priv group_elements : Int32
   priv partial_offset : Int64
   priv allocation_bytes : Int64
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend PartitionedMaximum with Eq::{equal, not_equal}

@@ -18,34 +18,37 @@ pub fn admit_luna_external_approved_fp8_release_v2(LunaFp8ReleaseManifestV2, Lun
 
 pub fn admit_luna_external_approved_fp8_reusable_paged_release_v3(LunaFp8ReusablePagedReleaseManifestV3, LunaDetachedSignatureEnvelope, LunaAuthenticatedExternalApproval) -> LunaAdmittedFp8ReusablePagedReleaseManifestV3 raise LunaCapabilityManifestError
 
-pub fn admit_luna_external_approved_record(Bytes, LunaDetachedSignatureEnvelope, LunaAuthenticatedExternalApproval, maximum_canonical_bytes~ : Int) -> LunaAdmittedExternalRecord raise LunaCapabilityManifestError
+pub fn admit_luna_external_approved_record(Bytes, LunaDetachedSignatureEnvelope, LunaAuthenticatedExternalApproval, maximum_canonical_bytes~ : Int32) -> LunaAdmittedExternalRecord raise LunaCapabilityManifestError
 
-pub fn admit_persisted_luna_capability_manifest(Bytes, LunaCapabilityManifestDigest, @luna_specialization.LunaSpecializationRecord, Int) -> LunaCapabilityManifestEntry raise LunaCapabilityManifestError
+pub fn admit_persisted_luna_capability_manifest(Bytes, LunaCapabilityManifestDigest, @luna_specialization.LunaSpecializationRecord, Int32) -> LunaCapabilityManifestEntry raise LunaCapabilityManifestError
 
 pub fn prepare_optional_inherited_luna_startup_verifier_key_v1() -> LunaStartupVerifierKeyOwner? raise LunaCapabilityManifestError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror LunaCapabilityManifestError {
   Invalid(LunaCapabilityManifestRule)
   Mismatch(LunaCapabilityManifestRule)
   Unsupported(LunaCapabilityManifestRule)
   SizeOverflow(LunaCapabilityManifestRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaCapabilityManifestError::equal(Self, Self) -> Bool
 pub fn LunaCapabilityManifestError::not_equal(Self, Self) -> Bool
 pub fn LunaCapabilityManifestError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaAccumulatorDType {
   LunaAccumulatorFloat32
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaAccumulatorDType::equal(Self, Self) -> Bool
 pub fn LunaAccumulatorDType::not_equal(Self, Self) -> Bool
 pub fn LunaAccumulatorDType::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LunaAdmittedCapabilityManifestEntry {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaAdmittedCapabilityManifestEntry::approved_key_identity(Self) -> LunaSignatureKeyIdentityDigest
 pub fn LunaAdmittedCapabilityManifestEntry::approved_source_identity(Self) -> LunaApprovedImmutableSourceIdentity
 pub fn LunaAdmittedCapabilityManifestEntry::capability(Self) -> @plan.KernelCapabilityId
@@ -69,9 +72,10 @@ pub fn LunaAdmittedCapabilityManifestEntry::to_repr(Self) -> @debug.Repr
 pub fn LunaAdmittedCapabilityManifestEntry::workspace_alignment(Self) -> Int64
 pub fn LunaAdmittedCapabilityManifestEntry::workspace_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub struct LunaAdmittedExternalRecord {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaAdmittedExternalRecord::approved_key_identity(Self) -> LunaSignatureKeyIdentityDigest
 pub fn LunaAdmittedExternalRecord::approved_source_identity(Self) -> LunaApprovedImmutableSourceIdentity
 pub fn LunaAdmittedExternalRecord::detached_signature_digest(Self) -> LunaDetachedSignatureDigest
@@ -80,18 +84,20 @@ pub fn LunaAdmittedExternalRecord::not_equal(Self, Self) -> Bool
 pub fn LunaAdmittedExternalRecord::record_digest(Self) -> LunaCapabilityManifestDigest
 pub fn LunaAdmittedExternalRecord::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LunaAdmittedFp8ReleaseManifestV2 {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaAdmittedFp8ReleaseManifestV2::approved_source_identity(Self) -> LunaApprovedImmutableSourceIdentity
 pub fn LunaAdmittedFp8ReleaseManifestV2::equal(Self, Self) -> Bool
 pub fn LunaAdmittedFp8ReleaseManifestV2::manifest(Self) -> LunaFp8ReleaseManifestV2
 pub fn LunaAdmittedFp8ReleaseManifestV2::not_equal(Self, Self) -> Bool
 pub fn LunaAdmittedFp8ReleaseManifestV2::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LunaAdmittedFp8ReusablePagedReleaseManifestV3 {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaAdmittedFp8ReusablePagedReleaseManifestV3::approved_key_identity(Self) -> LunaSignatureKeyIdentityDigest
 pub fn LunaAdmittedFp8ReusablePagedReleaseManifestV3::approved_source_identity(Self) -> LunaApprovedImmutableSourceIdentity
 pub fn LunaAdmittedFp8ReusablePagedReleaseManifestV3::detached_signature_digest(Self) -> LunaDetachedSignatureDigest
@@ -100,52 +106,58 @@ pub fn LunaAdmittedFp8ReusablePagedReleaseManifestV3::manifest(Self) -> LunaFp8R
 pub fn LunaAdmittedFp8ReusablePagedReleaseManifestV3::not_equal(Self, Self) -> Bool
 pub fn LunaAdmittedFp8ReusablePagedReleaseManifestV3::to_repr(Self) -> @debug.Repr
 
-pub struct LunaApprovedImmutableSourceIdentity(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct LunaApprovedImmutableSourceIdentity(String)
 pub fn LunaApprovedImmutableSourceIdentity::as_hex(Self) -> String
 pub fn LunaApprovedImmutableSourceIdentity::equal(Self, Self) -> Bool
 pub fn LunaApprovedImmutableSourceIdentity::from_sha256(String) -> Self raise LunaCapabilityManifestError
-pub fn LunaApprovedImmutableSourceIdentity::hash(Self) -> Int
+pub fn LunaApprovedImmutableSourceIdentity::hash(Self) -> Int32
 pub fn LunaApprovedImmutableSourceIdentity::hash_combine(Self, Hasher) -> Unit
 pub fn LunaApprovedImmutableSourceIdentity::not_equal(Self, Self) -> Bool
 pub fn LunaApprovedImmutableSourceIdentity::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LunaAuthenticatedExternalApproval {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaAuthenticatedExternalApproval::equal(Self, Self) -> Bool
 pub fn LunaAuthenticatedExternalApproval::not_equal(Self, Self) -> Bool
 pub fn LunaAuthenticatedExternalApproval::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaCapabilityDType {
   LunaBFloat16
   LunaFloat16
   LunaFloat32
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaCapabilityDType::equal(Self, Self) -> Bool
 pub fn LunaCapabilityDType::not_equal(Self, Self) -> Bool
 pub fn LunaCapabilityDType::to_repr(Self) -> @debug.Repr
 
-pub struct LunaCapabilityManifestDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct LunaCapabilityManifestDigest(String)
 pub fn LunaCapabilityManifestDigest::as_hex(Self) -> String
 pub fn LunaCapabilityManifestDigest::equal(Self, Self) -> Bool
 pub fn LunaCapabilityManifestDigest::from_sha256(String) -> Self raise LunaCapabilityManifestError
-pub fn LunaCapabilityManifestDigest::hash(Self) -> Int
+pub fn LunaCapabilityManifestDigest::hash(Self) -> Int32
 pub fn LunaCapabilityManifestDigest::hash_combine(Self, Hasher) -> Unit
 pub fn LunaCapabilityManifestDigest::not_equal(Self, Self) -> Bool
 pub fn LunaCapabilityManifestDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LunaCapabilityManifestEntry {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaCapabilityManifestEntry::digest(Self) -> LunaCapabilityManifestDigest
 pub fn LunaCapabilityManifestEntry::equal(Self, Self) -> Bool
-pub fn LunaCapabilityManifestEntry::from_specialization(specialization~ : @luna_specialization.LunaSpecializationRecord, architecture~ : LunaGpuArchitectureRange, input_dtype~ : LunaCapabilityDType, accumulator_dtype~ : LunaAccumulatorDType, tensor_layout~ : LunaTensorLayoutContract, kv_layout~ : LunaKvLayoutContract, minimum_alignment_bytes~ : Int64, graph~ : LunaGraphCapabilityMetadata, maximum_canonical_bytes~ : Int) -> Self raise LunaCapabilityManifestError
+pub fn LunaCapabilityManifestEntry::from_specialization(specialization~ : @luna_specialization.LunaSpecializationRecord, architecture~ : LunaGpuArchitectureRange, input_dtype~ : LunaCapabilityDType, accumulator_dtype~ : LunaAccumulatorDType, tensor_layout~ : LunaTensorLayoutContract, kv_layout~ : LunaKvLayoutContract, minimum_alignment_bytes~ : Int64, graph~ : LunaGraphCapabilityMetadata, maximum_canonical_bytes~ : Int32) -> Self raise LunaCapabilityManifestError
 pub fn LunaCapabilityManifestEntry::not_equal(Self, Self) -> Bool
 pub fn LunaCapabilityManifestEntry::signing_bytes(Self) -> Bytes
 pub fn LunaCapabilityManifestEntry::specialization_digest(Self) -> @luna_specialization.LunaSpecializationDigest
 pub fn LunaCapabilityManifestEntry::to_repr(Self) -> @debug.Repr
 pub fn LunaCapabilityManifestEntry::version(Self) -> LunaCapabilityManifestVersion
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaCapabilityManifestRule {
   Version
   Digest
@@ -167,37 +179,41 @@ pub(all) enum LunaCapabilityManifestRule {
   ExternalApproval
   ApprovedSource
   CanonicalBytes
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaCapabilityManifestRule::equal(Self, Self) -> Bool
 pub fn LunaCapabilityManifestRule::not_equal(Self, Self) -> Bool
 pub fn LunaCapabilityManifestRule::to_repr(Self) -> @debug.Repr
 
-pub struct LunaCapabilityManifestVersion(Int) derive(Eq, @debug.Debug)
-pub fn LunaCapabilityManifestVersion::as_int(Self) -> Int
+#derive(Eq, @debug.Debug)
+pub struct LunaCapabilityManifestVersion(Int32)
+pub fn LunaCapabilityManifestVersion::as_int(Self) -> Int32
 pub fn LunaCapabilityManifestVersion::equal(Self, Self) -> Bool
 pub fn LunaCapabilityManifestVersion::not_equal(Self, Self) -> Bool
 pub fn LunaCapabilityManifestVersion::to_repr(Self) -> @debug.Repr
 pub fn LunaCapabilityManifestVersion::v1() -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaDetachedSignatureAlgorithm {
   LunaExternalEd25519V1
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaDetachedSignatureAlgorithm::equal(Self, Self) -> Bool
 pub fn LunaDetachedSignatureAlgorithm::not_equal(Self, Self) -> Bool
 pub fn LunaDetachedSignatureAlgorithm::to_repr(Self) -> @debug.Repr
 
-pub struct LunaDetachedSignatureDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct LunaDetachedSignatureDigest(String)
 pub fn LunaDetachedSignatureDigest::as_hex(Self) -> String
 pub fn LunaDetachedSignatureDigest::equal(Self, Self) -> Bool
 pub fn LunaDetachedSignatureDigest::from_sha256(String) -> Self raise LunaCapabilityManifestError
-pub fn LunaDetachedSignatureDigest::hash(Self) -> Int
+pub fn LunaDetachedSignatureDigest::hash(Self) -> Int32
 pub fn LunaDetachedSignatureDigest::hash_combine(Self, Hasher) -> Unit
 pub fn LunaDetachedSignatureDigest::not_equal(Self, Self) -> Bool
 pub fn LunaDetachedSignatureDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LunaDetachedSignatureEnvelope {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaDetachedSignatureEnvelope::equal(Self, Self) -> Bool
 pub fn LunaDetachedSignatureEnvelope::new(algorithm~ : LunaDetachedSignatureAlgorithm, key_identity~ : LunaSignatureKeyIdentityDigest, signature_digest~ : LunaDetachedSignatureDigest) -> Self
 pub fn LunaDetachedSignatureEnvelope::not_equal(Self, Self) -> Bool
@@ -219,13 +235,14 @@ pub struct LunaExternalSignedApproval {
 }
 pub fn LunaExternalSignedApproval::new(schema~ : String, rollout_digest~ : LunaCapabilityManifestDigest, verifier_key_id~ : String, authority_id~ : String, manifest_digest~ : LunaCapabilityManifestDigest, algorithm~ : LunaDetachedSignatureAlgorithm, key_identity~ : LunaSignatureKeyIdentityDigest, signature_digest~ : LunaDetachedSignatureDigest, approved_source~ : LunaApprovedImmutableSourceIdentity, authentication_tag~ : LunaDetachedSignatureDigest) -> Self raise LunaCapabilityManifestError
 
+#derive(Eq, @debug.Debug)
 pub struct LunaFp8ReleaseManifestV2 {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaFp8ReleaseManifestV2::digest(Self) -> LunaCapabilityManifestDigest
 pub fn LunaFp8ReleaseManifestV2::equal(Self, Self) -> Bool
 pub fn LunaFp8ReleaseManifestV2::model_identity(Self) -> @spec.ModelIdentity
-pub fn LunaFp8ReleaseManifestV2::new(identity~ : @spec.ModelIdentity, target~ : @catalog.DeviceTarget, runtime_recipe_digest_sha256~ : String, operations~ : ArrayView[LunaFp8ReleaseOperationV2], maximum_canonical_bytes~ : Int) -> Self raise LunaCapabilityManifestError
+pub fn LunaFp8ReleaseManifestV2::new(identity~ : @spec.ModelIdentity, target~ : @catalog.DeviceTarget, runtime_recipe_digest_sha256~ : String, operations~ : ArrayView[LunaFp8ReleaseOperationV2], maximum_canonical_bytes~ : Int32) -> Self raise LunaCapabilityManifestError
 pub fn LunaFp8ReleaseManifestV2::not_equal(Self, Self) -> Bool
 pub fn LunaFp8ReleaseManifestV2::operations(Self) -> ReadOnlyArray[LunaFp8ReleaseOperationV2]
 pub fn LunaFp8ReleaseManifestV2::runtime_recipe_digest_sha256(Self) -> String
@@ -233,9 +250,10 @@ pub fn LunaFp8ReleaseManifestV2::signing_bytes(Self) -> Bytes
 pub fn LunaFp8ReleaseManifestV2::target(Self) -> @catalog.DeviceTarget
 pub fn LunaFp8ReleaseManifestV2::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LunaFp8ReleaseOperationV2 {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaFp8ReleaseOperationV2::dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn LunaFp8ReleaseOperationV2::entry_point(Self) -> @catalog.AotKernelEntryPoint
 pub fn LunaFp8ReleaseOperationV2::equal(Self, Self) -> Bool
@@ -251,14 +269,15 @@ pub fn LunaFp8ReleaseOperationV2::to_repr(Self) -> @debug.Repr
 pub fn LunaFp8ReleaseOperationV2::workspace_alignment(Self) -> Int64
 pub fn LunaFp8ReleaseOperationV2::workspace_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub struct LunaFp8ReusablePagedReleaseManifestV3 {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaFp8ReusablePagedReleaseManifestV3::digest(Self) -> LunaCapabilityManifestDigest
 pub fn LunaFp8ReusablePagedReleaseManifestV3::equal(Self, Self) -> Bool
-pub fn LunaFp8ReusablePagedReleaseManifestV3::kv_layout_version(Self) -> Int
+pub fn LunaFp8ReusablePagedReleaseManifestV3::kv_layout_version(Self) -> Int32
 pub fn LunaFp8ReusablePagedReleaseManifestV3::model_identity(Self) -> @spec.ModelIdentity
-pub fn LunaFp8ReusablePagedReleaseManifestV3::new(identity~ : @spec.ModelIdentity, target~ : @catalog.DeviceTarget, reusable_recipe_digest_sha256~ : String, profile~ : @launch_contract.PagedKernelProfile, kv_layout_version~ : Int, tokens_per_page~ : Int, operations~ : ArrayView[LunaFp8ReleaseOperationV2], maximum_canonical_bytes~ : Int) -> Self raise LunaCapabilityManifestError
+pub fn LunaFp8ReusablePagedReleaseManifestV3::new(identity~ : @spec.ModelIdentity, target~ : @catalog.DeviceTarget, reusable_recipe_digest_sha256~ : String, profile~ : @launch_contract.PagedKernelProfile, kv_layout_version~ : Int32, tokens_per_page~ : Int32, operations~ : ArrayView[LunaFp8ReleaseOperationV2], maximum_canonical_bytes~ : Int32) -> Self raise LunaCapabilityManifestError
 pub fn LunaFp8ReusablePagedReleaseManifestV3::not_equal(Self, Self) -> Bool
 pub fn LunaFp8ReusablePagedReleaseManifestV3::operations(Self) -> ReadOnlyArray[LunaFp8ReleaseOperationV2]
 pub fn LunaFp8ReusablePagedReleaseManifestV3::profile(Self) -> @launch_contract.PagedKernelProfile
@@ -266,20 +285,22 @@ pub fn LunaFp8ReusablePagedReleaseManifestV3::reusable_recipe_digest_sha256(Self
 pub fn LunaFp8ReusablePagedReleaseManifestV3::signing_bytes(Self) -> Bytes
 pub fn LunaFp8ReusablePagedReleaseManifestV3::target(Self) -> @catalog.DeviceTarget
 pub fn LunaFp8ReusablePagedReleaseManifestV3::to_repr(Self) -> @debug.Repr
-pub fn LunaFp8ReusablePagedReleaseManifestV3::tokens_per_page(Self) -> Int
+pub fn LunaFp8ReusablePagedReleaseManifestV3::tokens_per_page(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct LunaGpuArchitectureRange {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaGpuArchitectureRange::contains(Self, @catalog.DeviceTarget) -> Bool
 pub fn LunaGpuArchitectureRange::equal(Self, Self) -> Bool
-pub fn LunaGpuArchitectureRange::new(minimum_major~ : Int, minimum_minor~ : Int, maximum_major~ : Int, maximum_minor~ : Int) -> Self raise LunaCapabilityManifestError
+pub fn LunaGpuArchitectureRange::new(minimum_major~ : Int32, minimum_minor~ : Int32, maximum_major~ : Int32, maximum_minor~ : Int32) -> Self raise LunaCapabilityManifestError
 pub fn LunaGpuArchitectureRange::not_equal(Self, Self) -> Bool
 pub fn LunaGpuArchitectureRange::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LunaGraphCapabilityMetadata {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaGraphCapabilityMetadata::capture_safe(Self) -> Bool
 pub fn LunaGraphCapabilityMetadata::eager_fallback_digest(Self) -> LunaValidatedEagerFallbackDigest
 pub fn LunaGraphCapabilityMetadata::equal(Self, Self) -> Bool
@@ -290,48 +311,52 @@ pub fn LunaGraphCapabilityMetadata::not_equal(Self, Self) -> Bool
 pub fn LunaGraphCapabilityMetadata::shape_class(Self) -> LunaGraphShapeClass
 pub fn LunaGraphCapabilityMetadata::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaGraphExecutionDisposition {
   LunaValidatedEagerFallback
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaGraphExecutionDisposition::equal(Self, Self) -> Bool
 pub fn LunaGraphExecutionDisposition::not_equal(Self, Self) -> Bool
 pub fn LunaGraphExecutionDisposition::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LunaGraphShapeClass {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn LunaGraphShapeClass::batch_rows(Self) -> Int
-pub fn LunaGraphShapeClass::context_tokens(Self) -> Int
+}
+pub fn LunaGraphShapeClass::batch_rows(Self) -> Int32
+pub fn LunaGraphShapeClass::context_tokens(Self) -> Int32
 pub fn LunaGraphShapeClass::equal(Self, Self) -> Bool
 pub fn LunaGraphShapeClass::from_execution_shape(@device_profile.ExactExecutionShape) -> Self
 pub fn LunaGraphShapeClass::not_equal(Self, Self) -> Bool
 pub fn LunaGraphShapeClass::phase(Self) -> @device_profile.ExecutionPhase
-pub fn LunaGraphShapeClass::query_tokens_per_row(Self) -> Int
+pub fn LunaGraphShapeClass::query_tokens_per_row(Self) -> Int32
 pub fn LunaGraphShapeClass::to_repr(Self) -> @debug.Repr
 pub fn LunaGraphShapeClass::token_rows(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub struct LunaKvLayoutContract {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaKvLayoutContract::equal(Self, Self) -> Bool
-pub fn LunaKvLayoutContract::new(stable_version~ : Int, tokens_per_page~ : Int) -> Self raise LunaCapabilityManifestError
+pub fn LunaKvLayoutContract::new(stable_version~ : Int32, tokens_per_page~ : Int32) -> Self raise LunaCapabilityManifestError
 pub fn LunaKvLayoutContract::not_equal(Self, Self) -> Bool
-pub fn LunaKvLayoutContract::stable_version(Self) -> Int
+pub fn LunaKvLayoutContract::stable_version(Self) -> Int32
 pub fn LunaKvLayoutContract::to_repr(Self) -> @debug.Repr
-pub fn LunaKvLayoutContract::tokens_per_page(Self) -> Int
+pub fn LunaKvLayoutContract::tokens_per_page(Self) -> Int32
 
 pub struct LunaParentStartupApprovalWitness {
   // private fields
 }
 pub fn LunaParentStartupApprovalWitness::authenticate_manifest_claim(Self, Bytes, manifest_digest_sha256~ : String, key_identity_sha256~ : String, signature_digest_sha256~ : String, approved_source_sha256~ : String) -> LunaAuthenticatedExternalApproval raise LunaCapabilityManifestError
-pub fn LunaParentStartupApprovalWitness::from_private_parent_channel_v1(manifest_digest_sha256~ : String, key_identity_sha256~ : String, signature_digest_sha256~ : String, approved_source_sha256~ : String, bootstrap_digest_sha256~ : String, source_digest_sha256~ : String, model_generation~ : UInt64, device_ordinal~ : Int) -> Self raise LunaCapabilityManifestError
-pub fn LunaParentStartupApprovalWitness::require_launch_identity(Self, bootstrap_digest_sha256~ : String, source_digest_sha256~ : String, model_generation~ : UInt64, device_ordinal~ : Int) -> Unit raise LunaCapabilityManifestError
+pub fn LunaParentStartupApprovalWitness::from_private_parent_channel_v1(manifest_digest_sha256~ : String, key_identity_sha256~ : String, signature_digest_sha256~ : String, approved_source_sha256~ : String, bootstrap_digest_sha256~ : String, source_digest_sha256~ : String, model_generation~ : UInt64, device_ordinal~ : Int32) -> Self raise LunaCapabilityManifestError
+pub fn LunaParentStartupApprovalWitness::require_launch_identity(Self, bootstrap_digest_sha256~ : String, source_digest_sha256~ : String, model_generation~ : UInt64, device_ordinal~ : Int32) -> Unit raise LunaCapabilityManifestError
 
-pub struct LunaSignatureKeyIdentityDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct LunaSignatureKeyIdentityDigest(String)
 pub fn LunaSignatureKeyIdentityDigest::as_hex(Self) -> String
 pub fn LunaSignatureKeyIdentityDigest::equal(Self, Self) -> Bool
 pub fn LunaSignatureKeyIdentityDigest::from_sha256(String) -> Self raise LunaCapabilityManifestError
-pub fn LunaSignatureKeyIdentityDigest::hash(Self) -> Int
+pub fn LunaSignatureKeyIdentityDigest::hash(Self) -> Int32
 pub fn LunaSignatureKeyIdentityDigest::hash_combine(Self, Hasher) -> Unit
 pub fn LunaSignatureKeyIdentityDigest::not_equal(Self, Self) -> Bool
 pub fn LunaSignatureKeyIdentityDigest::to_repr(Self) -> @debug.Repr
@@ -349,27 +374,30 @@ pub fn LunaStartupVerifierKeyOwner::close(Self) -> Unit raise LunaCapabilityMani
 pub fn LunaStartupVerifierKeyOwner::progress(Self) -> LunaStartupVerifierKeyProgress
 pub fn LunaStartupVerifierKeyOwner::take_handoff(Self) -> LunaStartupExternalApprovalHandoff raise LunaCapabilityManifestError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaStartupVerifierKeyProgress {
   LunaStartupVerifierKeyPending
   LunaStartupVerifierKeyReady
   LunaStartupVerifierKeyFailedProgress
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaStartupVerifierKeyProgress::equal(Self, Self) -> Bool
 pub fn LunaStartupVerifierKeyProgress::not_equal(Self, Self) -> Bool
 pub fn LunaStartupVerifierKeyProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaTensorLayoutContract {
   LunaRowMajorStridedV1
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaTensorLayoutContract::equal(Self, Self) -> Bool
 pub fn LunaTensorLayoutContract::not_equal(Self, Self) -> Bool
 pub fn LunaTensorLayoutContract::to_repr(Self) -> @debug.Repr
 
-pub struct LunaValidatedEagerFallbackDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct LunaValidatedEagerFallbackDigest(String)
 pub fn LunaValidatedEagerFallbackDigest::as_hex(Self) -> String
 pub fn LunaValidatedEagerFallbackDigest::equal(Self, Self) -> Bool
 pub fn LunaValidatedEagerFallbackDigest::from_sha256(String) -> Self raise LunaCapabilityManifestError
-pub fn LunaValidatedEagerFallbackDigest::hash(Self) -> Int
+pub fn LunaValidatedEagerFallbackDigest::hash(Self) -> Int32
 pub fn LunaValidatedEagerFallbackDigest::hash_combine(Self, Hasher) -> Unit
 pub fn LunaValidatedEagerFallbackDigest::not_equal(Self, Self) -> Bool
 pub fn LunaValidatedEagerFallbackDigest::to_repr(Self) -> @debug.Repr

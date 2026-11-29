@@ -14,10 +14,10 @@ pub fn grouped_attention_output_source(@precision_ir.GroupedAttentionOutputPreci
 pub struct GroupedAttentionOutputCudaSource {
   // private fields
 }
-pub fn GroupedAttentionOutputCudaSource::launch(Self, Int) -> (Int, Int, Int)
+pub fn GroupedAttentionOutputCudaSource::launch(Self, Int32) -> (Int32, Int32, Int32)
 pub fn GroupedAttentionOutputCudaSource::plan(Self) -> @precision_ir.GroupedAttentionOutputPrecision
 pub fn GroupedAttentionOutputCudaSource::source_bytes(Self) -> Bytes
-pub fn GroupedAttentionOutputCudaSource::symbol(Self, Int) -> String
+pub fn GroupedAttentionOutputCudaSource::symbol(Self, Int32) -> String
 
 // Type aliases
 

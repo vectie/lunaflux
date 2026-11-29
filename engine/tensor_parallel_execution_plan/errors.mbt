@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum TensorParallelExecutionPlanRule {
   InvalidLimit
   ModelIdentity
@@ -27,16 +28,17 @@ pub(all) enum TensorParallelExecutionPlanRule {
   CollectiveGeometry
   Alignment
   CapacityOverflow
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror TensorParallelExecutionPlanError {
   InvalidTensorParallelExecutionPlan(
     rule~ : TensorParallelExecutionPlanRule,
     operation~ : Int32,
-    operand~ : Int32
+    operand~ : Int32,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 fn rejected(

@@ -7,23 +7,24 @@ import {
 }
 
 // Values
-pub fn device_can_access_peer(Int, Int) -> Bool raise CudaError
+pub fn device_can_access_peer(Int32, Int32) -> Bool raise CudaError
 
-pub fn device_info(Int) -> RawDeviceInfo raise CudaError
+pub fn device_info(Int32) -> RawDeviceInfo raise CudaError
 
 pub fn link_collective_interop() -> Unit
 
-pub fn open_context(Int) -> Context raise CudaError
+pub fn open_context(Int32) -> Context raise CudaError
 
-pub fn open_runtime_context(Int) -> Context raise CudaError
+pub fn open_runtime_context(Int32) -> Context raise CudaError
 
 pub fn prepare_device_copy_batch(Context, Stream, FixedArray[Allocation], FixedArray[Allocation], FixedArray[Int64], FixedArray[Int64], FixedArray[Int64]) -> DeviceCopyBatch raise CudaError
 
-pub fn prepare_ordered_kernel_executor(Context, Stream, FixedArray[Function], FixedArray[Int], FixedArray[Int], FixedArray[Allocation], FixedArray[Int64], FixedArray[Int64], FixedArray[Int64], policy? : OrderedExecutorPolicy, projections? : FixedArray[Int]?) -> OrderedKernelExecutor raise CudaError
+pub fn prepare_ordered_kernel_executor(Context, Stream, FixedArray[Function], FixedArray[Int32], FixedArray[Int32], FixedArray[Allocation], FixedArray[Int64], FixedArray[Int64], FixedArray[Int64], policy? : OrderedExecutorPolicy, projections? : FixedArray[Int32]?) -> OrderedKernelExecutor raise CudaError
 
 pub fn probe() -> DriverInventory
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror CudaError {
   Unavailable(CudaOperation)
   InvalidArgument(CudaOperation)
@@ -34,7 +35,7 @@ pub(all) suberror CudaError {
   SizeOverflow(CudaOperation)
   Unsupported(CudaOperation)
   InvalidOutput(CudaOperation)
-} derive(Eq, @debug.Debug)
+}
 pub fn CudaError::equal(Self, Self) -> Bool
 pub fn CudaError::not_equal(Self, Self) -> Bool
 pub fn CudaError::to_repr(Self) -> @debug.Repr
@@ -67,14 +68,15 @@ pub fn Context::create_event(Self) -> Event raise CudaError
 pub fn Context::create_stream(Self) -> Stream raise CudaError
 pub fn Context::lease_allocation(Self, Allocation) -> AllocationLease raise CudaError
 pub fn Context::load_module(Self, Bytes) -> Module raise CudaError
-pub fn Context::prepare_streaming(Self, Allocation, Int64, Int, Int) -> StreamingPreparation
-pub fn Context::separate_host_memory(Self, Int) -> Bool raise CudaError
+pub fn Context::prepare_streaming(Self, Allocation, Int64, Int32, Int32) -> StreamingPreparation
+pub fn Context::separate_host_memory(Self, Int32) -> Bool raise CudaError
 pub fn Context::validate_allocation_region(Self, Allocation, offset~ : Int64, byte_count~ : Int64, alignment~ : Int64) -> Unit raise CudaError
 
 type CublasLt
 pub fn CublasLt::close(Self) -> Unit raise CudaError
 pub fn CublasLt::create_bf16_gemm_plan(Self, Int64, Int64, Int64, Int64) -> Bf16GemmPlan raise CudaError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CudaOperation {
   DeviceInventory
   DevicePeerAccess
@@ -121,7 +123,7 @@ pub(all) enum CudaOperation {
   Bf16GemmPlanCreate
   Bf16GemmPlanClose
   Bf16GemmRun
-} derive(Eq, @debug.Debug)
+}
 pub fn CudaOperation::equal(Self, Self) -> Bool
 pub fn CudaOperation::not_equal(Self, Self) -> Bool
 pub fn CudaOperation::to_repr(Self) -> @debug.Repr
@@ -132,6 +134,7 @@ pub fn DeviceCopyBatch::poll(Self) -> Bool raise CudaError
 pub fn DeviceCopyBatch::submit(Self, reverse~ : Bool) -> Unit raise CudaError
 pub fn DeviceCopyBatch::wait(Self) -> Unit raise CudaError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DriverAvailability {
   Available
   UnsupportedPlatform
@@ -140,21 +143,22 @@ pub(all) enum DriverAvailability {
   DriverInitializationFailed
   NoDevices
   InventoryFailed
-} derive(Eq, @debug.Debug)
+}
 pub fn DriverAvailability::equal(Self, Self) -> Bool
 pub fn DriverAvailability::not_equal(Self, Self) -> Bool
 pub fn DriverAvailability::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct DriverInventory {
   availability : DriverAvailability
-  driver_version : Int
-  device_count : Int
+  driver_version : Int32
+  device_count : Int32
   cublas_lt_available : Bool
-} derive(Eq, @debug.Debug)
+}
 pub fn DriverInventory::availability(Self) -> DriverAvailability
 pub fn DriverInventory::cublas_lt_available(Self) -> Bool
-pub fn DriverInventory::device_count(Self) -> Int
-pub fn DriverInventory::driver_version(Self) -> Int
+pub fn DriverInventory::device_count(Self) -> Int32
+pub fn DriverInventory::driver_version(Self) -> Int32
 pub fn DriverInventory::equal(Self, Self) -> Bool
 pub fn DriverInventory::not_equal(Self, Self) -> Bool
 pub fn DriverInventory::to_repr(Self) -> @debug.Repr
@@ -167,25 +171,27 @@ pub fn Event::synchronize(Self) -> Unit raise CudaError
 
 type Function
 pub fn Function::close(Self) -> Unit raise CudaError
-pub fn Function::launch_synchronous(Self, Stream, Int, Int, Int, Int, Int, Int, Int, FixedArray[Allocation], FixedArray[Int64], FixedArray[Int64], FixedArray[Int64]) -> Unit raise CudaError
+pub fn Function::launch_synchronous(Self, Stream, Int32, Int32, Int32, Int32, Int32, Int32, Int32, FixedArray[Allocation], FixedArray[Int64], FixedArray[Int64], FixedArray[Int64]) -> Unit raise CudaError
 
 type Module
 pub fn Module::close(Self) -> Unit raise CudaError
 pub fn Module::load_function(Self, Bytes) -> Function raise CudaError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OrderedExecutorMode {
   OrderedExecutorEager
   OrderedExecutorCaptured
-} derive(Eq, @debug.Debug)
+}
 pub fn OrderedExecutorMode::equal(Self, Self) -> Bool
 pub fn OrderedExecutorMode::not_equal(Self, Self) -> Bool
 pub fn OrderedExecutorMode::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OrderedExecutorPolicy {
   OrderedExecutorEagerOnly
   OrderedExecutorCaptureRequired
   OrderedExecutorCaptureWithEagerFallback
-} derive(Eq, @debug.Debug)
+}
 pub fn OrderedExecutorPolicy::equal(Self, Self) -> Bool
 pub fn OrderedExecutorPolicy::not_equal(Self, Self) -> Bool
 pub fn OrderedExecutorPolicy::to_repr(Self) -> @debug.Repr
@@ -196,7 +202,7 @@ pub fn OrderedKernelExecutor::begin_effect_capture(Self) -> Unit raise CudaError
 pub fn OrderedKernelExecutor::close(Self) -> Unit raise CudaError
 pub fn OrderedKernelExecutor::discard_effect_graph(Self) -> Unit raise CudaError
 pub fn OrderedKernelExecutor::end_effect_capture(Self) -> Unit raise CudaError
-pub fn OrderedKernelExecutor::enqueue(Self, Int) -> Unit raise CudaError
+pub fn OrderedKernelExecutor::enqueue(Self, Int32) -> Unit raise CudaError
 pub fn OrderedKernelExecutor::execution_mode(Self) -> OrderedExecutorMode raise CudaError
 pub fn OrderedKernelExecutor::launch_captured(Self) -> Unit raise CudaError
 pub fn OrderedKernelExecutor::poll_completion(Self) -> Bool raise CudaError
@@ -204,18 +210,19 @@ pub fn OrderedKernelExecutor::record_completion(Self) -> Unit raise CudaError
 pub fn OrderedKernelExecutor::reset(Self) -> Unit raise CudaError
 pub fn OrderedKernelExecutor::wait_completion(Self) -> Unit raise CudaError
 
+#derive(Eq, @debug.Debug)
 pub struct RawDeviceInfo {
   total_memory_bytes : Int64
-  compute_major : Int
-  compute_minor : Int
+  compute_major : Int32
+  compute_minor : Int32
   supports_bf16 : Bool
   cublas_lt_available : Bool
   name : String
   uuid : String
   pci : String
-} derive(Eq, @debug.Debug)
-pub fn RawDeviceInfo::compute_major(Self) -> Int
-pub fn RawDeviceInfo::compute_minor(Self) -> Int
+}
+pub fn RawDeviceInfo::compute_major(Self) -> Int32
+pub fn RawDeviceInfo::compute_minor(Self) -> Int32
 pub fn RawDeviceInfo::cublas_lt_available(Self) -> Bool
 pub fn RawDeviceInfo::equal(Self, Self) -> Bool
 pub fn RawDeviceInfo::name(Self) -> String
@@ -239,13 +246,13 @@ pub struct StreamingPreparation {
 }
 pub fn StreamingPreparation::check_prepared(Self) -> Unit raise CudaError
 pub fn StreamingPreparation::close(Self) -> Unit raise CudaError
-pub fn StreamingPreparation::drain(Self, Int) -> Unit raise CudaError
-pub fn StreamingPreparation::enqueue(Self, Int, Int64, Int64, Int64, Bool) -> Unit raise CudaError
-pub fn StreamingPreparation::host_copy(Self, FixedArray[Byte], Int64, Int, Int, Bool) -> Unit raise CudaError
+pub fn StreamingPreparation::drain(Self, Int32) -> Unit raise CudaError
+pub fn StreamingPreparation::enqueue(Self, Int32, Int64, Int64, Int64, Bool) -> Unit raise CudaError
+pub fn StreamingPreparation::host_copy(Self, FixedArray[Byte], Int64, Int32, Int32, Bool) -> Unit raise CudaError
 pub fn StreamingPreparation::is_ready(Self) -> Bool
-pub fn StreamingPreparation::poll(Self, Int) -> Bool raise CudaError
-pub fn StreamingPreparation::record(Self, Int) -> Unit raise CudaError
-pub fn StreamingPreparation::reset(Self, Int) -> Unit raise CudaError
+pub fn StreamingPreparation::poll(Self, Int32) -> Bool raise CudaError
+pub fn StreamingPreparation::record(Self, Int32) -> Unit raise CudaError
+pub fn StreamingPreparation::reset(Self, Int32) -> Unit raise CudaError
 
 // Type aliases
 

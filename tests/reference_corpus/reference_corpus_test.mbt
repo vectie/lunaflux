@@ -128,7 +128,7 @@ fn tokenizer_probe_fails_closed(
   try parse_tokenizer_probe(document, digest, limits) catch {
     UnsupportedSemantics(
       component=PostProcessor,
-      feature=PostProcessingBehavior
+      feature=PostProcessingBehavior,
     ) => true
     _ => false
   } noraise {
@@ -219,15 +219,15 @@ async test "prefix campaign referee is digest pinned and independently replayabl
     root["revision"] is String("3579d71fd57e04f5a364d824d3a2ec3e913dbb67") &&
     root["model_content_sha256"]
     is String(
-      "852db1b39acb2336abc997440c6f6d6e4ab640f91e5e2aa9e2488d5794159d30"
+      "852db1b39acb2336abc997440c6f6d6e4ab640f91e5e2aa9e2488d5794159d30",
     ) &&
     root["tokenizer_sha256"]
     is String(
-      "fbcdbe15960e43ef351662e7b77a319ceb294b3c5dc2569c23b729fb87e13d7b"
+      "fbcdbe15960e43ef351662e7b77a319ceb294b3c5dc2569c23b729fb87e13d7b",
     ) &&
     root["reference_corpus_sha256"]
     is String(
-      "f4ade303b1b7b3264e86caa15b77cdb2805244e1142b9b74225ed3f36438f1d0"
+      "f4ade303b1b7b3264e86caa15b77cdb2805244e1142b9b74225ed3f36438f1d0",
     ) &&
     root["referee"] is String("approved_scalar_bf16_reference_executor") &&
     root["cases"] is Array([first, second]) else {

@@ -1,10 +1,11 @@
 ///|
 /// Offline and startup bounds for one deterministic greedy-sampling artifact.
+#derive(Debug, Eq)
 pub struct GreedySamplingAotLimits {
   priv max_source_bytes : Int32
   priv max_recipe_bytes : Int32
   priv max_module_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn GreedySamplingAotLimits::new(
@@ -20,6 +21,7 @@ pub fn GreedySamplingAotLimits::new(
 
 ///|
 /// Exact deterministic CUDA source and recipe selected before compilation.
+#derive(Debug, Eq)
 pub struct GreedySamplingCudaLowering {
   priv physical_program : @elementwise_physical_ir.SelectionProgram
   priv target : @catalog.DeviceTarget
@@ -31,7 +33,7 @@ pub struct GreedySamplingCudaLowering {
   priv recipe : Bytes
   priv recipe_sha256 : String
   priv compiler : @luna_specialization.LunaCompilerPolicy
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn GreedySamplingCudaLowering::source_bytes(
@@ -69,6 +71,7 @@ pub fn GreedySamplingCudaLowering::function_symbol(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct GreedySamplingCompileReceipt {
   priv source_sha256 : String
   priv recipe_sha256 : String
@@ -76,7 +79,7 @@ pub struct GreedySamplingCompileReceipt {
   priv driver_sha256 : String
   priv first_module_sha256 : String
   priv second_module_sha256 : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn GreedySamplingCompileReceipt::from_offline_builder(
@@ -107,6 +110,7 @@ pub fn GreedySamplingCompileReceipt::from_offline_builder(
 
 ///|
 /// Authenticated, deterministic CUBIN for the startup-selected greedy mode.
+#derive(Debug, Eq)
 pub struct GreedySamplingCudaArtifact {
   priv target : @catalog.DeviceTarget
   priv vocabulary_size : Int32
@@ -118,7 +122,7 @@ pub struct GreedySamplingCudaArtifact {
   priv source_sha256 : String
   priv recipe_sha256 : String
   priv driver_sha256 : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn GreedySamplingCudaArtifact::target(

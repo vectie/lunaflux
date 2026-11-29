@@ -76,6 +76,7 @@ pub fn LunaFramedRequestStepBudget::work_units(
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaFramedRequestWorkState {
   LunaFramedRequestReceivingPrefix
@@ -83,21 +84,23 @@ pub(all) enum LunaFramedRequestWorkState {
   LunaFramedRequestValidating
   LunaFramedRequestReady
   LunaFramedRequestFailed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaFramedRequestProgress {
   LunaFramedRequestIdle
   LunaFramedRequestAdvanced
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaFramedRequestInputKind {
   LunaFramedRequestText
   LunaFramedRequestTokenIds
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct LunaFramedRequestWorkspace {

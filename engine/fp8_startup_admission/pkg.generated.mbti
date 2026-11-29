@@ -14,9 +14,10 @@ pub fn admit(@plan.ModelPlan, @device.DeviceNumericCapability, @numeric_capabili
 pub fn admit_v2(@plan.ModelPlan, @device.DeviceNumericCapability, @numeric_capability_manifest.AdmittedFp8KernelArtifacts, Fp8StartupAdmissionLimits) -> Fp8StartupAdmissionV2 raise Fp8StartupAdmissionError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror Fp8StartupAdmissionError {
   Fp8StartupRejected(Fp8StartupAdmissionRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8StartupAdmissionError::equal(Self, Self) -> Bool
 pub fn Fp8StartupAdmissionError::not_equal(Self, Self) -> Bool
 pub fn Fp8StartupAdmissionError::to_repr(Self) -> @debug.Repr
@@ -32,22 +33,25 @@ pub fn Fp8StartupAdmission::kernel_artifacts(Self) -> @numeric_capability_manife
 pub fn Fp8StartupAdmission::model_plan(Self) -> @plan.ModelPlan
 pub fn Fp8StartupAdmission::version(Self) -> Fp8StartupAdmissionVersion
 
-pub struct Fp8StartupAdmissionDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct Fp8StartupAdmissionDigest(String)
 pub fn Fp8StartupAdmissionDigest::as_hex(Self) -> String
 pub fn Fp8StartupAdmissionDigest::equal(Self, Self) -> Bool
-pub fn Fp8StartupAdmissionDigest::hash(Self) -> Int
+pub fn Fp8StartupAdmissionDigest::hash(Self) -> Int32
 pub fn Fp8StartupAdmissionDigest::hash_combine(Self, Hasher) -> Unit
 pub fn Fp8StartupAdmissionDigest::not_equal(Self, Self) -> Bool
 pub fn Fp8StartupAdmissionDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Fp8StartupAdmissionLimits {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8StartupAdmissionLimits::equal(Self, Self) -> Bool
-pub fn Fp8StartupAdmissionLimits::new(max_canonical_bytes~ : Int) -> Self raise Fp8StartupAdmissionError
+pub fn Fp8StartupAdmissionLimits::new(max_canonical_bytes~ : Int32) -> Self raise Fp8StartupAdmissionError
 pub fn Fp8StartupAdmissionLimits::not_equal(Self, Self) -> Bool
 pub fn Fp8StartupAdmissionLimits::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Fp8StartupAdmissionRule {
   Limit
   ModelPlan
@@ -55,7 +59,7 @@ pub(all) enum Fp8StartupAdmissionRule {
   KernelEvidence
   EntryBinding
   CanonicalBytes
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8StartupAdmissionRule::equal(Self, Self) -> Bool
 pub fn Fp8StartupAdmissionRule::not_equal(Self, Self) -> Bool
 pub fn Fp8StartupAdmissionRule::to_repr(Self) -> @debug.Repr
@@ -70,23 +74,26 @@ pub fn Fp8StartupAdmissionV2::kernel_artifacts(Self) -> @numeric_capability_mani
 pub fn Fp8StartupAdmissionV2::model_plan(Self) -> @plan.ModelPlan
 pub fn Fp8StartupAdmissionV2::version(Self) -> Fp8StartupAdmissionV2Version
 
-pub struct Fp8StartupAdmissionV2Digest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct Fp8StartupAdmissionV2Digest(String)
 pub fn Fp8StartupAdmissionV2Digest::as_hex(Self) -> String
 pub fn Fp8StartupAdmissionV2Digest::equal(Self, Self) -> Bool
-pub fn Fp8StartupAdmissionV2Digest::hash(Self) -> Int
+pub fn Fp8StartupAdmissionV2Digest::hash(Self) -> Int32
 pub fn Fp8StartupAdmissionV2Digest::hash_combine(Self, Hasher) -> Unit
 pub fn Fp8StartupAdmissionV2Digest::not_equal(Self, Self) -> Bool
 pub fn Fp8StartupAdmissionV2Digest::to_repr(Self) -> @debug.Repr
 
-pub struct Fp8StartupAdmissionV2Version(Int) derive(Eq, @debug.Debug)
-pub fn Fp8StartupAdmissionV2Version::as_int(Self) -> Int
+#derive(Eq, @debug.Debug)
+pub struct Fp8StartupAdmissionV2Version(Int32)
+pub fn Fp8StartupAdmissionV2Version::as_int(Self) -> Int32
 pub fn Fp8StartupAdmissionV2Version::equal(Self, Self) -> Bool
 pub fn Fp8StartupAdmissionV2Version::not_equal(Self, Self) -> Bool
 pub fn Fp8StartupAdmissionV2Version::to_repr(Self) -> @debug.Repr
 pub fn Fp8StartupAdmissionV2Version::v2() -> Self
 
-pub struct Fp8StartupAdmissionVersion(Int) derive(Eq, @debug.Debug)
-pub fn Fp8StartupAdmissionVersion::as_int(Self) -> Int
+#derive(Eq, @debug.Debug)
+pub struct Fp8StartupAdmissionVersion(Int32)
+pub fn Fp8StartupAdmissionVersion::as_int(Self) -> Int32
 pub fn Fp8StartupAdmissionVersion::equal(Self, Self) -> Bool
 pub fn Fp8StartupAdmissionVersion::not_equal(Self, Self) -> Bool
 pub fn Fp8StartupAdmissionVersion::to_repr(Self) -> @debug.Repr

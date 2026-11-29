@@ -1,6 +1,7 @@
 ///|
 /// Untrusted, authority-free deployment claim carried by a v5 source frame.
 /// Admission against independently probed topology is required before use.
+#derive(Debug, Eq)
 pub struct TensorParallelRankRuntimeClaim {
   priv rank : Int32
   priv device_ordinal : Int32
@@ -9,17 +10,18 @@ pub struct TensorParallelRankRuntimeClaim {
   priv activation_workspace_reserved_bytes : Int64
   priv kv_reserved_bytes : Int64
   priv collective_reserved_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Canonical rank-ordered deployment policy. It contains only untrusted scalar
 /// claims and grants no device, memory, collective, or filesystem authority.
+#derive(Debug, Eq)
 pub struct TensorParallelBootstrapPolicy {
   priv ranks : ReadOnlyArray[TensorParallelRankRuntimeClaim]
   priv minimum_collective_runtime_version_code : Int32
   priv maximum_collective_runtime_version_code : Int32
   priv collective_exchange_timeout_millis : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn EncodedBootstrapSource::tensor_parallel_policy(

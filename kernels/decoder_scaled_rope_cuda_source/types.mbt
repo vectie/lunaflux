@@ -1,10 +1,12 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderScaledRopeNumericalContract {
   AdjacentPairF32YarnBf16RoundV1
   AdjacentPairInverseF32YarnBf16RoundV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DecoderScaledRopeCudaSourceError {
   InvalidHeadCount
   InvalidHeadDimension
@@ -16,7 +18,7 @@ pub(all) suberror DecoderScaledRopeCudaSourceError {
   InvalidScaling
   InvalidBeta
   InvalidFunctionSymbol
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral CUDA source for scaled YaRN rotation of RoPE-only slices.

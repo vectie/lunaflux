@@ -134,7 +134,7 @@ async test "DSpark attention shares compact main/draft KV weights in both prepar
       )
     catch {
       @materialize.PackedCheckpointError::MissingTensor(
-        "mtp.1.attn.wq_a.weight"
+        "mtp.1.attn.wq_a.weight",
       ) => ()
       e => raise e
     } noraise {
@@ -177,7 +177,7 @@ async test "DSpark attention shares compact main/draft KV weights in both prepar
     defer (block.close() catch { _ => () })
     try block.required_device_bytes(checkpoint) catch {
       @materialize.PackedCheckpointError::MissingTensor(
-        "mtp.0.ffn.experts.0.w1.weight"
+        "mtp.0.ffn.experts.0.w1.weight",
       ) => ()
       e => raise e
     } noraise {

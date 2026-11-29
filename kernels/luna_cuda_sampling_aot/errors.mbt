@@ -1,5 +1,6 @@
 ///|
 /// Exact invariant audited at the Phase-5 sampling ownership boundary.
+#derive(Debug, Eq)
 pub(all) enum SamplingBoundaryRule {
   FinalOutputProducer
   FinalOutputKind
@@ -17,14 +18,15 @@ pub(all) enum SamplingBoundaryRule {
   ArtifactDeterminism
   DeviceSamplingPlan
   DeviceSamplingParameters
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-free failure from sampling-boundary admission.
+#derive(Debug, Eq)
 pub(all) suberror SamplingBoundaryError {
   Invalid(SamplingBoundaryRule)
   Unsupported(SamplingBoundaryRule)
   SizeOverflow(SamplingBoundaryRule)
   Mismatch(SamplingBoundaryRule)
   LimitExceeded(SamplingBoundaryRule)
-} derive(Debug, Eq)
+}

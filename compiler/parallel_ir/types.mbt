@@ -10,30 +10,33 @@ pub(all) suberror ParallelError {
 }
 
 ///|
+#derive(Eq)
 pub(all) enum AccessMode {
   Read
   Write
   ReadWrite
-} derive(Eq)
+}
 
 ///|
 pub extend AccessMode with Eq::{equal, not_equal}
 
 ///|
+#derive(Eq)
 pub(all) enum CollectiveKind {
   SumAllReduce
   LastAxisAllGather
-} derive(Eq)
+}
 
 ///|
 pub extend CollectiveKind with Eq::{equal, not_equal}
 
 ///|
+#derive(Eq)
 pub(all) enum ElementType {
   BFloat16
   Float16
   Float32
-} derive(Eq)
+}
 
 ///|
 pub extend ElementType with Eq::{equal, not_equal}
@@ -97,29 +100,32 @@ pub struct Program {
 }
 
 ///|
+#derive(Eq)
 pub(all) enum Policy {
   Ordered
   ComputeCommunicationOverlap
-} derive(Eq)
+}
 
 ///|
 pub extend Policy with Eq::{equal, not_equal}
 
 ///|
+#derive(Eq)
 pub(all) enum Lane {
   ComputeLane
   CommunicationLane
-} derive(Eq)
+}
 
 ///|
 pub extend Lane with Eq::{equal, not_equal}
 
 ///|
+#derive(Eq)
 pub(all) enum Command {
   Execute(step~ : Int32)
   Record(event~ : Int32)
   Wait(event~ : Int32)
-} derive(Eq)
+}
 
 ///|
 pub extend Command with Eq::{equal, not_equal}

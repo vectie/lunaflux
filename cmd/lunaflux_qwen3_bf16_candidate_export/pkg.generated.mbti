@@ -8,7 +8,8 @@ import {
 // Values
 
 // Errors
-type Qwen3Bf16CandidateExportCliError derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type Qwen3Bf16CandidateExportCliError
 
 // Types and methods
 type DecodeChainSearch

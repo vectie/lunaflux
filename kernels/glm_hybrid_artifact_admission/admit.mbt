@@ -60,7 +60,7 @@ pub fn admit(
       claim.module_bytes.length() > limits.maximum_module_bytes {
       raise ArtifactDigestMismatch(ordinal~)
     }
-    total_bytes += Int64::from_int(claim.module_bytes.length())
+    total_bytes += claim.module_bytes.length().to_int64()
     if total_bytes > limits.maximum_total_module_bytes {
       raise ArtifactDigestMismatch(ordinal~)
     }

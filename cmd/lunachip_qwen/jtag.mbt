@@ -13,14 +13,14 @@ fn decode_hex(hex : StringView) -> Bytes raise {
   }
   let output = Array::make(hex.length() / 2, b'\x00')
   for i in 0..<output.length() {
-    output[i] = @string.parse_uint(hex[i * 2:i * 2 + 2], base=16).to_byte()
+    output[i] = @string.parse_uint(hex[i * 2:i * 2 + 2], radix=16).to_byte()
   }
   Bytes::from_array(output[:])
 }
 
 ///|
 fn encode_hex(bytes : BytesView) -> String {
-  let text = StringBuilder(size_hint=bytes.length() * 2)
+  let text = StringBuilder(capacity=bytes.length() * 2)
   let digits = [
     '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f',
   ]

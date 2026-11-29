@@ -6,9 +6,10 @@ import {
 }
 
 // Values
-pub fn bias_free_bf16_low_rank_projection_source(input_width~ : Int, intermediate_width~ : Int, output_width~ : Int, maximum_rows~ : Int, function_symbol~ : String) -> TwoStageProjectionCudaSource raise TwoStageProjectionCudaSourceError
+pub fn bias_free_bf16_low_rank_projection_source(input_width~ : Int32, intermediate_width~ : Int32, output_width~ : Int32, maximum_rows~ : Int32, function_symbol~ : String) -> TwoStageProjectionCudaSource raise TwoStageProjectionCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror TwoStageProjectionCudaSourceError {
   InvalidInputWidth
   InvalidIntermediateWidth
@@ -16,7 +17,7 @@ pub(all) suberror TwoStageProjectionCudaSourceError {
   InvalidRowCount
   DimensionOverflow
   InvalidFunctionSymbol
-} derive(Eq, @debug.Debug)
+}
 pub fn TwoStageProjectionCudaSourceError::equal(Self, Self) -> Bool
 pub fn TwoStageProjectionCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn TwoStageProjectionCudaSourceError::to_repr(Self) -> @debug.Repr
@@ -26,24 +27,26 @@ pub struct TwoStageProjectionCudaSource {
   // private fields
 }
 pub fn TwoStageProjectionCudaSource::function_symbol(Self) -> String
-pub fn TwoStageProjectionCudaSource::input_width(Self) -> Int
-pub fn TwoStageProjectionCudaSource::intermediate_width(Self) -> Int
-pub fn TwoStageProjectionCudaSource::maximum_rows(Self) -> Int
+pub fn TwoStageProjectionCudaSource::input_width(Self) -> Int32
+pub fn TwoStageProjectionCudaSource::intermediate_width(Self) -> Int32
+pub fn TwoStageProjectionCudaSource::maximum_rows(Self) -> Int32
 pub fn TwoStageProjectionCudaSource::numerical_contract(Self) -> TwoStageProjectionNumericalContract
 pub fn TwoStageProjectionCudaSource::operation(Self) -> TwoStageProjectionOperation
-pub fn TwoStageProjectionCudaSource::output_width(Self) -> Int
+pub fn TwoStageProjectionCudaSource::output_width(Self) -> Int32
 pub fn TwoStageProjectionCudaSource::source_bytes(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TwoStageProjectionNumericalContract {
   OrderedFloat32AccumulationBf16IntermediateAndOutputV1
-} derive(Eq, @debug.Debug)
+}
 pub fn TwoStageProjectionNumericalContract::equal(Self, Self) -> Bool
 pub fn TwoStageProjectionNumericalContract::not_equal(Self, Self) -> Bool
 pub fn TwoStageProjectionNumericalContract::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TwoStageProjectionOperation {
   BiasFreeBf16LowRankProjection
-} derive(Eq, @debug.Debug)
+}
 pub fn TwoStageProjectionOperation::equal(Self, Self) -> Bool
 pub fn TwoStageProjectionOperation::not_equal(Self, Self) -> Bool
 pub fn TwoStageProjectionOperation::to_repr(Self) -> @debug.Repr

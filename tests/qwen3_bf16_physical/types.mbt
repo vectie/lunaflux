@@ -1,4 +1,5 @@
 ///|
+#derive(Debug)
 suberror Qwen3PhysicalError {
   InvalidInput(String)
   IdentityMismatch(String)
@@ -6,7 +7,7 @@ suberror Qwen3PhysicalError {
   CandidateMismatch(String)
   NumericMaterialization(String)
   DeviceMismatch(String)
-} derive(Debug)
+}
 
 ///|
 fn qwen3_require(

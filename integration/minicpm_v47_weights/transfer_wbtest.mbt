@@ -10,8 +10,8 @@ async test "startup plan streams tensor and sliced bank bytes through one odd-si
     let header = @utf8.encode(header_text)
     let file = @buffer.Buffer()
     file.write_uint64_le(header.length().to_uint64())
-    file.write_bytes(header)
-    file.write_bytes(b"\x00\x80\xc1\x7f\x00\x00\x81\xff\x80\x3f\x80\xbf")
+    file.write_bytesview(header)
+    file.write_bytesview(b"\x00\x80\xc1\x7f\x00\x00\x81\xff\x80\x3f\x80\xbf")
     @fs.write_file(
       directory + "/weights",
       file.to_bytes(),

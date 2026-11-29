@@ -2,12 +2,13 @@
 /// A selected-row matrix value with one consumer group can be gathered into
 /// that group's operand fragments. No local-memory materialization is shared
 /// with another consumer. This changes value placement, not the ordered fold.
+#derive(Debug, Eq)
 pub struct ProjectionSelectedRowGather {
   rows : Int32
   columns : Int32
   reduction : Int32
   prefetch_fragments : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionSelectedRowGather with @debug.Debug::{to_repr}

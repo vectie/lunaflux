@@ -5,10 +5,11 @@
 /// Products accumulate in F32 before query/key rescaling, ReLU, dimension
 /// scaling and the ordered head-weight fold. It is NOT an exact rewrite of
 /// OrderedBFloat16 and requires external model-quality evaluation.
+#derive(Eq)
 pub(all) enum IndexScoringLaw {
   OrderedBFloat16
   RowScaledE4M3Matrix
-} derive(Eq)
+}
 
 ///|
 pub extend IndexScoringLaw with Eq::{equal, not_equal}

@@ -36,9 +36,9 @@ options(
     "fake_kernel.c",
     "fake_ordered_device.c",
   ],
-  "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror",
   link: {
     "native": {
+      "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror",
       "cc-flags": "-O2 -include tests/device_worker_alloc/allocation_redirect.h",
     },
   },

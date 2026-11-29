@@ -1,5 +1,6 @@
 ///|
 /// Frequency policy is semantic; neither branch describes a device schedule.
+#derive(Debug, Eq)
 pub(all) enum RotaryFrequency {
   Base(theta~ : Double)
   Yarn(
@@ -7,9 +8,9 @@ pub(all) enum RotaryFrequency {
     original_positions~ : Int32,
     factor~ : Double,
     beta_fast~ : Double,
-    beta_slow~ : Double
+    beta_slow~ : Double,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend RotaryFrequency with Eq::{equal, not_equal}
@@ -19,10 +20,11 @@ pub extend RotaryFrequency with @debug.Debug::{to_repr}
 
 ///|
 /// Quantize/dequantize into BF16, not a change to persistent cache storage.
+#derive(Debug, Eq)
 pub(all) enum SimulatedCacheScale {
   LinearF32
   PowerOfTwo
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend SimulatedCacheScale with Eq::{equal, not_equal}

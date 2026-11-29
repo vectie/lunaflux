@@ -30,33 +30,33 @@ pub fn DeviceContract::check_range(Self, UInt64, UInt64) -> Unit raise AdapterEr
 pub struct Instruction {
   // private fields
 }
-pub fn Instruction::bf16_gemv(DeviceContract, Int, Int, UInt64, Int, Int) -> Self raise AdapterError
-pub fn Instruction::binary(BinaryOperation, Int, Int, Int, Int) -> Self raise AdapterError
-pub fn Instruction::copy(Int, Int, Int) -> Self raise AdapterError
+pub fn Instruction::bf16_gemv(DeviceContract, Int32, Int32, UInt64, Int32, Int32) -> Self raise AdapterError
+pub fn Instruction::binary(BinaryOperation, Int32, Int32, Int32, Int32) -> Self raise AdapterError
+pub fn Instruction::copy(Int32, Int32, Int32) -> Self raise AdapterError
 pub fn Instruction::halt() -> Self
-pub fn Instruction::load(DeviceContract, Int, UInt64, Int) -> Self raise AdapterError
-pub fn Instruction::load_indirect_bf16(DeviceContract, Int, UInt64, Int) -> Self raise AdapterError
-pub fn Instruction::reduce(ReductionOperation, Int, Int, Int) -> Self raise AdapterError
-pub fn Instruction::scalar(BinaryOperation, Int, Int, ScalarOperand, Int) -> Self raise AdapterError
-pub fn Instruction::scratch_gemv(Int, Int, Int, Int, Int, Int, Int) -> Self raise AdapterError
-pub fn Instruction::silu_numerator(Int, Int, Int, Int) -> Self raise AdapterError
-pub fn Instruction::store(DeviceContract, Int, UInt64, Int) -> Self raise AdapterError
-pub fn Instruction::unary(UnaryOperation, Int, Int, Int) -> Self raise AdapterError
-pub fn Instruction::words(Self) -> ReadOnlyArray[UInt]
+pub fn Instruction::load(DeviceContract, Int32, UInt64, Int32) -> Self raise AdapterError
+pub fn Instruction::load_indirect_bf16(DeviceContract, Int32, UInt64, Int32) -> Self raise AdapterError
+pub fn Instruction::reduce(ReductionOperation, Int32, Int32, Int32) -> Self raise AdapterError
+pub fn Instruction::scalar(BinaryOperation, Int32, Int32, ScalarOperand, Int32) -> Self raise AdapterError
+pub fn Instruction::scratch_gemv(Int32, Int32, Int32, Int32, Int32, Int32, Int32) -> Self raise AdapterError
+pub fn Instruction::silu_numerator(Int32, Int32, Int32, Int32) -> Self raise AdapterError
+pub fn Instruction::store(DeviceContract, Int32, UInt64, Int32) -> Self raise AdapterError
+pub fn Instruction::unary(UnaryOperation, Int32, Int32, Int32) -> Self raise AdapterError
+pub fn Instruction::words(Self) -> ReadOnlyArray[UInt32]
 
 pub struct LaunchOwner {
   // private fields
 }
-pub fn LaunchOwner::begin(Self, UInt, Int, chain? : Bool) -> UInt raise AdapterError
+pub fn LaunchOwner::begin(Self, UInt32, Int32, chain? : Bool) -> UInt32 raise AdapterError
 pub fn LaunchOwner::invalidate(Self) -> Unit
 pub fn LaunchOwner::new() -> Self
-pub fn LaunchOwner::observe(Self, UInt, UInt, UInt, UInt, UInt) -> Bool raise AdapterError
+pub fn LaunchOwner::observe(Self, UInt32, UInt32, UInt32, UInt32, UInt32) -> Bool raise AdapterError
 
 pub struct PreparedProgram {
   // private fields
 }
-pub fn PreparedProgram::chunk(Self, Int) -> Bytes?
-pub fn PreparedProgram::chunk_count(Self) -> Int
+pub fn PreparedProgram::chunk(Self, Int32) -> Bytes?
+pub fn PreparedProgram::chunk_count(Self) -> Int32
 pub fn PreparedProgram::concatenate(ArrayView[Self]) -> Self raise AdapterError
 pub fn PreparedProgram::new(ArrayView[Instruction]) -> Self raise AdapterError
 
@@ -67,7 +67,7 @@ pub(all) enum ReductionOperation {
 }
 
 pub(all) enum ScalarOperand {
-  Broadcast(Int)
+  Broadcast(Int32)
   Immediate(Float)
 }
 

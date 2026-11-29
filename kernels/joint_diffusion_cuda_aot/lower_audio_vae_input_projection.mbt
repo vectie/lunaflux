@@ -24,7 +24,7 @@ pub fn lower_audio_vae_decoder_input_projection_cuda_aot_candidate(
         output,
         kernel,
         storage,
-        layout
+        layout,
       ),
       AudioVaeDecoderInputProjectionAot,
     ) else {

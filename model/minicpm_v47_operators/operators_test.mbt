@@ -48,7 +48,7 @@ async test "flagship binds centered gated norms, full routing and grouped recurr
     operators.convolution().activation_expression().root()
     is Convert(
       BFloat16,
-      Binary(DivideRN, Convert(Float32, Convert(BFloat16, Input(0))), _)
+      Binary(DivideRN, Convert(Float32, Convert(BFloat16, Input(0))), _),
     ),
   )
   assert_eq(operators.recurrent().query_key_head_count(), 16)

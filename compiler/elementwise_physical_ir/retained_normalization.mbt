@@ -3,11 +3,12 @@
 /// changing its leaves or addition edges. Original producers retain their
 /// strided inputs and publish partials once; each consumer subgroup replicates
 /// this pure tree suffix, with upper levels as lane-local register additions.
+#derive(Eq, Debug)
 pub struct RetainedNormalizationTree {
   priv logical_owners : Int32
   priv lanes : Int32
   priv values : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend RetainedNormalizationTree with Eq::{equal, not_equal}

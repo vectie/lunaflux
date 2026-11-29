@@ -33,7 +33,7 @@ fn ReleaseCampaignDecoder::read_int(
 ) -> Int32 raise ReleaseEvidenceError {
   let value = self.read_i64()
   let decoded = value.to_int()
-  if Int64::from_int(decoded) != value {
+  if decoded.to_int64() != value {
     raise InvalidCanonicalRecord
   }
   decoded

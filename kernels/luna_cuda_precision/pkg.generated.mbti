@@ -17,9 +17,9 @@ pub fn e4m3_block_matrix_helper(symbol~ : String, publication~ : @precision_ir.F
 
 pub fn moe_combine_source(@precision_ir.MoeCombinePrecision, symbol~ : String) -> MoeCombineSource raise LoweringError
 
-pub fn quantize_bf16_rows_source(@precision_ir.QuantizationPlan, row_multiplier~ : Int, symbol~ : String) -> RowQuantizationSource raise LoweringError
+pub fn quantize_bf16_rows_source(@precision_ir.QuantizationPlan, row_multiplier~ : Int32, symbol~ : String) -> RowQuantizationSource raise LoweringError
 
-pub fn quantize_fp4_bf16_rows_source(@precision_ir.QuantizationPlan, row_multiplier~ : Int, symbol~ : String, maximum? : @physical_tile_ir.PartitionedMaximum) -> String raise LoweringError
+pub fn quantize_fp4_bf16_rows_source(@precision_ir.QuantizationPlan, row_multiplier~ : Int32, symbol~ : String, maximum? : @physical_tile_ir.PartitionedMaximum) -> String raise LoweringError
 
 pub fn quantize_source(@precision_ir.OperandPlan, symbol~ : String) -> QuantizationSource raise LoweringError
 
@@ -30,20 +30,22 @@ pub fn tile_load_source(@precision_ir.PhysicalOperand, symbol~ : String) -> Stri
 pub fn tile_load_vector_source(@precision_ir.PhysicalOperand, symbol~ : String) -> String? raise LoweringError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror LoweringError {
   InvalidSymbol
   UnsupportedPlacement
   UnsupportedGeometry
-} derive(Eq, @debug.Debug)
+}
 pub fn LoweringError::equal(Self, Self) -> Bool
 pub fn LoweringError::not_equal(Self, Self) -> Bool
 pub fn LoweringError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct ConversionLaunch {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn ConversionLaunch::dimensions(Self) -> (Int, Int)
+}
+pub fn ConversionLaunch::dimensions(Self) -> (Int32, Int32)
 pub fn ConversionLaunch::equal(Self, Self) -> Bool
 pub fn ConversionLaunch::not_equal(Self, Self) -> Bool
 pub fn ConversionLaunch::to_repr(Self) -> @debug.Repr
@@ -75,11 +77,12 @@ pub fn QuantizationSource::source(Self) -> String
 pub fn QuantizationSource::stages(Self) -> ReadOnlyArray[QuantizationStage]
 pub fn QuantizationSource::symbol(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) enum QuantizationStage {
   GlobalScale
   BlockScales
   Pack
-} derive(Eq, @debug.Debug)
+}
 pub fn QuantizationStage::equal(Self, Self) -> Bool
 pub fn QuantizationStage::not_equal(Self, Self) -> Bool
 pub fn QuantizationStage::to_repr(Self) -> @debug.Repr

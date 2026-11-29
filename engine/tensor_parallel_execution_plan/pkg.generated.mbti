@@ -19,29 +19,32 @@ pub fn admit(@plan.ModelPlan, @tensor_parallel_launch_contract.TensorParallelAot
 pub fn parallel_group(ArrayView[TensorParallelExecutionPlan]) -> @parallel_ir.Group raise @parallel_ir.ParallelError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror TensorParallelExecutionPlanError {
-  InvalidTensorParallelExecutionPlan(rule~ : TensorParallelExecutionPlanRule, operation~ : Int, operand~ : Int)
-} derive(Eq, @debug.Debug)
+  InvalidTensorParallelExecutionPlan(rule~ : TensorParallelExecutionPlanRule, operation~ : Int32, operand~ : Int32)
+}
 pub fn TensorParallelExecutionPlanError::equal(Self, Self) -> Bool
 pub fn TensorParallelExecutionPlanError::not_equal(Self, Self) -> Bool
 pub fn TensorParallelExecutionPlanError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct TensorParallelActivationBinding {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelActivationBinding::equal(Self, Self) -> Bool
-pub fn TensorParallelActivationBinding::live_through_step(Self) -> Int
+pub fn TensorParallelActivationBinding::live_through_step(Self) -> Int32
 pub fn TensorParallelActivationBinding::not_equal(Self, Self) -> Bool
 pub fn TensorParallelActivationBinding::produced_by(Self) -> @plan.OperationId
 pub fn TensorParallelActivationBinding::reference(Self) -> @plan.ActivationRef
 pub fn TensorParallelActivationBinding::region(Self) -> TensorParallelScalarRegion
-pub fn TensorParallelActivationBinding::slot(Self) -> Int
+pub fn TensorParallelActivationBinding::slot(Self) -> Int32
 pub fn TensorParallelActivationBinding::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct TensorParallelCollectiveBinding {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelCollectiveBinding::equal(Self, Self) -> Bool
 pub fn TensorParallelCollectiveBinding::kind(Self) -> TensorParallelPhysicalCollectiveKind
 pub fn TensorParallelCollectiveBinding::local_send_bytes(Self) -> Int64
@@ -50,60 +53,64 @@ pub fn TensorParallelCollectiveBinding::not_equal(Self, Self) -> Bool
 pub fn TensorParallelCollectiveBinding::operation_id(Self) -> @plan.OperationId
 pub fn TensorParallelCollectiveBinding::receive_bytes(Self) -> Int64
 pub fn TensorParallelCollectiveBinding::region(Self) -> TensorParallelScalarRegion
-pub fn TensorParallelCollectiveBinding::sequence(Self) -> Int
+pub fn TensorParallelCollectiveBinding::sequence(Self) -> Int32
 pub fn TensorParallelCollectiveBinding::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct TensorParallelDescriptorBinding {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelDescriptorBinding::equal(Self, Self) -> Bool
 pub fn TensorParallelDescriptorBinding::not_equal(Self, Self) -> Bool
 pub fn TensorParallelDescriptorBinding::region(Self) -> TensorParallelScalarRegion
 pub fn TensorParallelDescriptorBinding::role(Self) -> TensorParallelDescriptorRole
 pub fn TensorParallelDescriptorBinding::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TensorParallelDescriptorRole {
   RuntimeDescriptor(@plan.OperationRuntimeInput)
   ExternalDescriptor(@plan.ModelInputRef)
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelDescriptorRole::equal(Self, Self) -> Bool
 pub fn TensorParallelDescriptorRole::not_equal(Self, Self) -> Bool
 pub fn TensorParallelDescriptorRole::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct TensorParallelExecutionPlan {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelExecutionPlan::activation(Self, @plan.ActivationRef) -> TensorParallelActivationBinding?
-pub fn TensorParallelExecutionPlan::activation_count(Self) -> Int
+pub fn TensorParallelExecutionPlan::activation_count(Self) -> Int32
 pub fn TensorParallelExecutionPlan::activation_workspace_bytes(Self) -> Int64
 pub fn TensorParallelExecutionPlan::catalog_version(Self) -> @catalog.CatalogVersion
-pub fn TensorParallelExecutionPlan::collective(Self, Int) -> TensorParallelCollectiveBinding?
-pub fn TensorParallelExecutionPlan::collective_count(Self) -> Int
-pub fn TensorParallelExecutionPlan::collective_exact(Self, Int) -> TensorParallelCollectiveBinding raise TensorParallelExecutionPlanError
+pub fn TensorParallelExecutionPlan::collective(Self, Int32) -> TensorParallelCollectiveBinding?
+pub fn TensorParallelExecutionPlan::collective_count(Self) -> Int32
+pub fn TensorParallelExecutionPlan::collective_exact(Self, Int32) -> TensorParallelCollectiveBinding raise TensorParallelExecutionPlanError
 pub fn TensorParallelExecutionPlan::descriptor_bytes(Self) -> Int64
 pub fn TensorParallelExecutionPlan::descriptors(Self) -> ReadOnlyArray[TensorParallelDescriptorBinding]
-pub fn TensorParallelExecutionPlan::device_ordinal(Self) -> Int
+pub fn TensorParallelExecutionPlan::device_ordinal(Self) -> Int32
 pub fn TensorParallelExecutionPlan::digest(Self) -> TensorParallelExecutionPlanDigest
 pub fn TensorParallelExecutionPlan::equal(Self, Self) -> Bool
 pub fn TensorParallelExecutionPlan::identity(Self) -> @spec.ModelIdentity
 pub fn TensorParallelExecutionPlan::kv_arena_bytes(Self) -> Int64
 pub fn TensorParallelExecutionPlan::not_equal(Self, Self) -> Bool
 pub fn TensorParallelExecutionPlan::operation(Self, @plan.OperationId) -> TensorParallelOperationBinding?
-pub fn TensorParallelExecutionPlan::operation_count(Self) -> Int
+pub fn TensorParallelExecutionPlan::operation_count(Self) -> Int32
 pub fn TensorParallelExecutionPlan::operation_exact(Self, @plan.OperationId) -> TensorParallelOperationBinding raise TensorParallelExecutionPlanError
 pub fn TensorParallelExecutionPlan::parallel_program(Self) -> @parallel_ir.Program raise @parallel_ir.ParallelError
 pub fn TensorParallelExecutionPlan::profile(Self) -> @launch_contract.PagedKernelProfile
-pub fn TensorParallelExecutionPlan::rank(Self) -> Int
+pub fn TensorParallelExecutionPlan::rank(Self) -> Int32
 pub fn TensorParallelExecutionPlan::rank_constants(Self) -> TensorParallelScalarRegion
 pub fn TensorParallelExecutionPlan::target(Self) -> @catalog.DeviceTarget
 pub fn TensorParallelExecutionPlan::to_repr(Self) -> @debug.Repr
 pub fn TensorParallelExecutionPlan::weight_arena_bytes(Self) -> Int64
 pub fn TensorParallelExecutionPlan::workspace(Self) -> TensorParallelScalarRegion
-pub fn TensorParallelExecutionPlan::world_size(Self) -> Int
+pub fn TensorParallelExecutionPlan::world_size(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct TensorParallelExecutionPlanDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelExecutionPlanDigest::as_sha256(Self) -> String
 pub fn TensorParallelExecutionPlanDigest::equal(Self, Self) -> Bool
 pub fn TensorParallelExecutionPlanDigest::not_equal(Self, Self) -> Bool
@@ -114,13 +121,14 @@ pub struct TensorParallelExecutionPlanLimits {
 }
 pub fn TensorParallelExecutionPlanLimits::artifact_limits(Self) -> @artifact.KernelArtifactLimits
 pub fn TensorParallelExecutionPlanLimits::max_activation_workspace_bytes(Self) -> Int64
-pub fn TensorParallelExecutionPlanLimits::max_collectives(Self) -> Int
+pub fn TensorParallelExecutionPlanLimits::max_collectives(Self) -> Int32
 pub fn TensorParallelExecutionPlanLimits::max_descriptor_bytes(Self) -> Int64
-pub fn TensorParallelExecutionPlanLimits::max_descriptors(Self) -> Int
-pub fn TensorParallelExecutionPlanLimits::max_operands(Self) -> Int
-pub fn TensorParallelExecutionPlanLimits::max_operations(Self) -> Int
-pub fn TensorParallelExecutionPlanLimits::new(max_operations~ : Int, max_operands~ : Int, max_descriptors~ : Int, max_collectives~ : Int, max_descriptor_bytes~ : Int64, max_activation_workspace_bytes~ : Int64, artifact_limits~ : @artifact.KernelArtifactLimits) -> Self raise TensorParallelExecutionPlanError
+pub fn TensorParallelExecutionPlanLimits::max_descriptors(Self) -> Int32
+pub fn TensorParallelExecutionPlanLimits::max_operands(Self) -> Int32
+pub fn TensorParallelExecutionPlanLimits::max_operations(Self) -> Int32
+pub fn TensorParallelExecutionPlanLimits::new(max_operations~ : Int32, max_operands~ : Int32, max_descriptors~ : Int32, max_collectives~ : Int32, max_descriptor_bytes~ : Int64, max_activation_workspace_bytes~ : Int64, artifact_limits~ : @artifact.KernelArtifactLimits) -> Self raise TensorParallelExecutionPlanError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TensorParallelExecutionPlanRule {
   InvalidLimit
   ModelIdentity
@@ -149,25 +157,27 @@ pub(all) enum TensorParallelExecutionPlanRule {
   CollectiveGeometry
   Alignment
   CapacityOverflow
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelExecutionPlanRule::equal(Self, Self) -> Bool
 pub fn TensorParallelExecutionPlanRule::not_equal(Self, Self) -> Bool
 pub fn TensorParallelExecutionPlanRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TensorParallelMemorySpace {
   DescriptorSpace
   RankConstantsSpace
   WeightSpace
   PersistentKvSpace
   ActivationWorkspaceSpace
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelMemorySpace::equal(Self, Self) -> Bool
 pub fn TensorParallelMemorySpace::not_equal(Self, Self) -> Bool
 pub fn TensorParallelMemorySpace::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct TensorParallelOperationBinding {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelOperationBinding::capability(Self) -> @plan.KernelCapabilityId
 pub fn TensorParallelOperationBinding::dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn TensorParallelOperationBinding::entry_point(Self) -> @catalog.AotKernelEntryPoint
@@ -180,26 +190,29 @@ pub fn TensorParallelOperationBinding::operation_id(Self) -> @plan.OperationId
 pub fn TensorParallelOperationBinding::operation_kind(Self) -> @plan.OperationKind
 pub fn TensorParallelOperationBinding::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TensorParallelPhysicalCollectiveKind {
   InPlaceSumAllReduce
   InPlaceLastAxisAllGather
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelPhysicalCollectiveKind::equal(Self, Self) -> Bool
 pub fn TensorParallelPhysicalCollectiveKind::not_equal(Self, Self) -> Bool
 pub fn TensorParallelPhysicalCollectiveKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct TensorParallelPhysicalOperand {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelPhysicalOperand::equal(Self, Self) -> Bool
 pub fn TensorParallelPhysicalOperand::not_equal(Self, Self) -> Bool
 pub fn TensorParallelPhysicalOperand::region(Self) -> TensorParallelScalarRegion
 pub fn TensorParallelPhysicalOperand::role(Self) -> @tensor_parallel_launch_contract.TensorParallelOperandRole
 pub fn TensorParallelPhysicalOperand::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct TensorParallelScalarRegion {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelScalarRegion::alignment(Self) -> Int64
 pub fn TensorParallelScalarRegion::byte_count(Self) -> Int64
 pub fn TensorParallelScalarRegion::end_offset_bytes(Self) -> Int64

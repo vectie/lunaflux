@@ -9,6 +9,7 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror ModelSpecError {
   InvalidDimension(ModelDimension)
   InvalidHeadRelationship(HeadRelationship)
@@ -18,34 +19,37 @@ pub(all) suberror ModelSpecError {
   UnsupportedKvDType
   UnknownDType
   InvalidDigest
-} derive(Eq, @debug.Debug)
+}
 pub fn ModelSpecError::equal(Self, Self) -> Bool
 pub fn ModelSpecError::not_equal(Self, Self) -> Bool
 pub fn ModelSpecError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct ContentDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn ContentDigest::as_hex(Self) -> String
 pub fn ContentDigest::equal(Self, Self) -> Bool
 pub fn ContentDigest::from_sha256(String) -> Self raise ModelSpecError
 pub fn ContentDigest::not_equal(Self, Self) -> Bool
 pub fn ContentDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum HeadRelationship {
   HiddenNotDivisibleByAttentionHeads
   AttentionHeadsNotDivisibleByKvHeads
   KvHeadsExceedAttentionHeads
   HeadDimensionMismatch
-} derive(Eq, @debug.Debug)
+}
 pub fn HeadRelationship::equal(Self, Self) -> Bool
 pub fn HeadRelationship::not_equal(Self, Self) -> Bool
 pub fn HeadRelationship::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LlamaModelMetadata {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LlamaModelMetadata::content_digest(Self) -> ContentDigest
 pub fn LlamaModelMetadata::equal(Self, Self) -> Bool
 pub fn LlamaModelMetadata::from_verified_content(LlamaModelSpec, ContentDigest) -> Self raise ModelSpecError
@@ -53,37 +57,40 @@ pub fn LlamaModelMetadata::not_equal(Self, Self) -> Bool
 pub fn LlamaModelMetadata::spec(Self) -> LlamaModelSpec
 pub fn LlamaModelMetadata::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LlamaModelSpec {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn LlamaModelSpec::attention_head_count(Self) -> Int
-pub fn LlamaModelSpec::context_length(Self) -> Int
+}
+pub fn LlamaModelSpec::attention_head_count(Self) -> Int32
+pub fn LlamaModelSpec::context_length(Self) -> Int32
 pub fn LlamaModelSpec::equal(Self, Self) -> Bool
-pub fn LlamaModelSpec::head_dimension(Self) -> Int
-pub fn LlamaModelSpec::hidden_size(Self) -> Int
-pub fn LlamaModelSpec::intermediate_size(Self) -> Int
+pub fn LlamaModelSpec::head_dimension(Self) -> Int32
+pub fn LlamaModelSpec::hidden_size(Self) -> Int32
+pub fn LlamaModelSpec::intermediate_size(Self) -> Int32
 pub fn LlamaModelSpec::kv_dtype(Self) -> ModelDType
-pub fn LlamaModelSpec::kv_head_count(Self) -> Int
-pub fn LlamaModelSpec::layer_count(Self) -> Int
-pub fn LlamaModelSpec::new(vocabulary_size~ : Int, hidden_size~ : Int, intermediate_size~ : Int, layer_count~ : Int, attention_head_count~ : Int, kv_head_count~ : Int, context_length~ : Int, rope_theta~ : Double, rms_norm_epsilon? : Double, weight_dtype~ : ModelDType, kv_dtype~ : ModelDType) -> Self raise ModelSpecError
+pub fn LlamaModelSpec::kv_head_count(Self) -> Int32
+pub fn LlamaModelSpec::layer_count(Self) -> Int32
+pub fn LlamaModelSpec::new(vocabulary_size~ : Int32, hidden_size~ : Int32, intermediate_size~ : Int32, layer_count~ : Int32, attention_head_count~ : Int32, kv_head_count~ : Int32, context_length~ : Int32, rope_theta~ : Double, rms_norm_epsilon? : Double, weight_dtype~ : ModelDType, kv_dtype~ : ModelDType) -> Self raise ModelSpecError
 pub fn LlamaModelSpec::not_equal(Self, Self) -> Bool
 pub fn LlamaModelSpec::numeric_schema(Self) -> @numeric_contract.ModelNumericSchema
 pub fn LlamaModelSpec::rms_norm_epsilon(Self) -> Double
 pub fn LlamaModelSpec::rope_theta(Self) -> Double
 pub fn LlamaModelSpec::to_repr(Self) -> @debug.Repr
-pub fn LlamaModelSpec::vocabulary_size(Self) -> Int
+pub fn LlamaModelSpec::vocabulary_size(Self) -> Int32
 pub fn LlamaModelSpec::weight_dtype(Self) -> ModelDType
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ModelDType {
   BFloat16
   Float16
   Float32
-} derive(Eq, @debug.Debug)
+}
 pub fn ModelDType::equal(Self, Self) -> Bool
 pub fn ModelDType::not_equal(Self, Self) -> Bool
 pub fn ModelDType::parse(StringView) -> Self raise ModelSpecError
 pub fn ModelDType::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ModelDimension {
   BatchRows
   Vocabulary
@@ -93,14 +100,15 @@ pub(all) enum ModelDimension {
   AttentionHeadCount
   KvHeadCount
   ContextLength
-} derive(Eq, @debug.Debug)
+}
 pub fn ModelDimension::equal(Self, Self) -> Bool
 pub fn ModelDimension::not_equal(Self, Self) -> Bool
 pub fn ModelDimension::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct ModelIdentity {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn ModelIdentity::content(Self) -> ContentDigest
 pub fn ModelIdentity::equal(Self, Self) -> Bool
 pub fn ModelIdentity::new(ContentDigest, PlanDigest) -> Self raise ModelSpecError
@@ -108,9 +116,10 @@ pub fn ModelIdentity::not_equal(Self, Self) -> Bool
 pub fn ModelIdentity::plan(Self) -> PlanDigest
 pub fn ModelIdentity::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct PlanDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn PlanDigest::as_hex(Self) -> String
 pub fn PlanDigest::equal(Self, Self) -> Bool
 pub fn PlanDigest::from_sha256(String) -> Self raise ModelSpecError

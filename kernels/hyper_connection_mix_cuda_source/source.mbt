@@ -1,16 +1,18 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror HyperConnectionMixCudaSourceError {
   InvalidHiddenWidth
   InvalidStreamCount
   InvalidMaximumRows
   InvalidFunctionSymbol
   DimensionOverflow
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum HyperConnectionMixNumericalContract {
   F32ControlsRoundedBf16OrderedMixV1
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct HyperConnectionMixCudaSource {

@@ -7,11 +7,12 @@ import {
 }
 
 // Values
-pub fn grouped_choice_and_selected_weight_f32_source(routed_expert_count~ : Int, group_count~ : Int, group_score_topk~ : Int, selected_group_count~ : Int, experts_per_token~ : Int, normalize~ : Bool, scaling~ : Double, maximum_rows~ : Int, function_symbol~ : String, selected_sum_law? : @precision_ir.SumReductionLaw) -> GroupedRoutingCudaSource raise GroupedRoutingCudaSourceError
+pub fn grouped_choice_and_selected_weight_f32_source(routed_expert_count~ : Int32, group_count~ : Int32, group_score_topk~ : Int32, selected_group_count~ : Int32, experts_per_token~ : Int32, normalize~ : Bool, scaling~ : Double, maximum_rows~ : Int32, function_symbol~ : String, selected_sum_law? : @precision_ir.SumReductionLaw) -> GroupedRoutingCudaSource raise GroupedRoutingCudaSourceError
 
-pub fn selected_weight_butterfly_source(width~ : Int, value_expression~ : String, output_symbol~ : String) -> String raise GroupedRoutingCudaSourceError
+pub fn selected_weight_butterfly_source(width~ : Int32, value_expression~ : String, output_symbol~ : String) -> String raise GroupedRoutingCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror GroupedRoutingCudaSourceError {
   InvalidExpertGeometry
   InvalidGroupGeometry
@@ -19,15 +20,16 @@ pub(all) suberror GroupedRoutingCudaSourceError {
   InvalidScaling
   InvalidFunctionSymbol
   DimensionOverflow
-} derive(Eq, @debug.Debug)
+}
 pub fn GroupedRoutingCudaSourceError::equal(Self, Self) -> Bool
 pub fn GroupedRoutingCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn GroupedRoutingCudaSourceError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum GroupedRoutingCudaOperation {
   GroupedChoiceAndSelectedWeightF32
-} derive(Eq, @debug.Debug)
+}
 pub fn GroupedRoutingCudaOperation::equal(Self, Self) -> Bool
 pub fn GroupedRoutingCudaOperation::not_equal(Self, Self) -> Bool
 pub fn GroupedRoutingCudaOperation::to_repr(Self) -> @debug.Repr
@@ -35,24 +37,25 @@ pub fn GroupedRoutingCudaOperation::to_repr(Self) -> @debug.Repr
 pub struct GroupedRoutingCudaSource {
   // private fields
 }
-pub fn GroupedRoutingCudaSource::experts_per_token(Self) -> Int
+pub fn GroupedRoutingCudaSource::experts_per_token(Self) -> Int32
 pub fn GroupedRoutingCudaSource::function_symbol(Self) -> String
-pub fn GroupedRoutingCudaSource::group_count(Self) -> Int
-pub fn GroupedRoutingCudaSource::group_score_topk(Self) -> Int
-pub fn GroupedRoutingCudaSource::maximum_rows(Self) -> Int
+pub fn GroupedRoutingCudaSource::group_count(Self) -> Int32
+pub fn GroupedRoutingCudaSource::group_score_topk(Self) -> Int32
+pub fn GroupedRoutingCudaSource::maximum_rows(Self) -> Int32
 pub fn GroupedRoutingCudaSource::normalize(Self) -> Bool
 pub fn GroupedRoutingCudaSource::numerical_contract(Self) -> GroupedRoutingNumericalContract
 pub fn GroupedRoutingCudaSource::operation(Self) -> GroupedRoutingCudaOperation
 pub fn GroupedRoutingCudaSource::parallel_source_bytes(Self) -> Bytes
-pub fn GroupedRoutingCudaSource::routed_expert_count(Self) -> Int
+pub fn GroupedRoutingCudaSource::routed_expert_count(Self) -> Int32
 pub fn GroupedRoutingCudaSource::scaling(Self) -> Double
-pub fn GroupedRoutingCudaSource::selected_group_count(Self) -> Int
+pub fn GroupedRoutingCudaSource::selected_group_count(Self) -> Int32
 pub fn GroupedRoutingCudaSource::source_bytes(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) enum GroupedRoutingNumericalContract {
   SerialF32TopGroupChoiceGatherNormalizeScaleV1
   SerialF32TopGroupChoiceButterflyGatherNormalizeScaleV1
-} derive(Eq, @debug.Debug)
+}
 pub fn GroupedRoutingNumericalContract::equal(Self, Self) -> Bool
 pub fn GroupedRoutingNumericalContract::not_equal(Self, Self) -> Bool
 pub fn GroupedRoutingNumericalContract::to_repr(Self) -> @debug.Repr

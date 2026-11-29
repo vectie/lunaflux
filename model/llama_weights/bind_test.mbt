@@ -162,7 +162,7 @@ test "tensor count mismatch fails before name lookup" {
   catch {
     @llama_weights.LlamaWeightsError::TensorCountMismatch(
       expected=12,
-      actual=11
+      actual=11,
     ) => ()
     _ => fail("unexpected binding error")
   } noraise {
@@ -205,7 +205,7 @@ test "missing and shape-mismatched tensors fail with bounded references" {
   catch {
     @llama_weights.LlamaWeightsError::ShapeDimensionMismatch(
       reference=2,
-      axis=0
+      axis=0,
     ) => ()
     _ => fail("unexpected shape error")
   } noraise {

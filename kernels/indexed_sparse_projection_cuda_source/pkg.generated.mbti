@@ -21,9 +21,9 @@ pub struct IndexedSparseDecoderCudaSource {
 }
 pub fn IndexedSparseDecoderCudaSource::attention(Self) -> @indexed_sparse_attention_execution_cuda_source.IndexedSparseAttentionCudaSource
 pub fn IndexedSparseDecoderCudaSource::envelope(Self) -> @hyper_connection_execution_cuda_source.HyperConnectionCudaSource
-pub fn IndexedSparseDecoderCudaSource::expansion(Self) -> (String, (Int, Int))?
+pub fn IndexedSparseDecoderCudaSource::expansion(Self) -> (String, (Int32, Int32))?
 pub fn IndexedSparseDecoderCudaSource::history(Self) -> @indexed_sparse_attention_execution_cuda_source.IndexedSparseHistoryCudaSource
-pub fn IndexedSparseDecoderCudaSource::output_launch(Self) -> (Int, Int)
+pub fn IndexedSparseDecoderCudaSource::output_launch(Self) -> (Int32, Int32)
 pub fn IndexedSparseDecoderCudaSource::output_operand_alignment(Self) -> Int64
 pub fn IndexedSparseDecoderCudaSource::output_symbol(Self) -> String
 pub fn IndexedSparseDecoderCudaSource::plan(Self) -> @precision_ir.IndexedSparseDecoderPrecision
@@ -33,11 +33,11 @@ pub fn IndexedSparseDecoderCudaSource::source_bytes(Self) -> Bytes
 pub struct IndexedSparseProjectionCudaSource {
   // private fields
 }
-pub fn IndexedSparseProjectionCudaSource::launch(Self, Int) -> (Int, Int)
-pub fn IndexedSparseProjectionCudaSource::operand_alignment(Self, Int) -> Int64
+pub fn IndexedSparseProjectionCudaSource::launch(Self, Int32) -> (Int32, Int32)
+pub fn IndexedSparseProjectionCudaSource::operand_alignment(Self, Int32) -> Int64
 pub fn IndexedSparseProjectionCudaSource::plan(Self) -> @precision_ir.IndexedSparseProjectionPrecision
 pub fn IndexedSparseProjectionCudaSource::source_bytes(Self) -> Bytes
-pub fn IndexedSparseProjectionCudaSource::symbol(Self, Int) -> String
+pub fn IndexedSparseProjectionCudaSource::symbol(Self, Int32) -> String
 
 // Type aliases
 

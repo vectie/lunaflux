@@ -1,11 +1,12 @@
 ///|
+#derive(Debug, Eq)
 suberror OpenAIResponsesReplayCliError {
   InvalidArguments
   InvalidRoot
   ReadFailure
   ReplayRejected
   Phase4Rejected
-} derive(Debug, Eq)
+}
 
 ///|
 fn capture_name(index : Int32) -> String {
@@ -215,7 +216,7 @@ async fn run_phase4_prefix_gate(
     if capture.length() <= 0 || capture.length() > PHASE4_MAX_CAPTURE_BYTES {
       raise Phase4Rejected
     }
-    capture_set_bytes = capture_set_bytes + Int64::from_int(capture.length())
+    capture_set_bytes = capture_set_bytes + capture.length().to_int64()
     if capture_set_bytes > PHASE4_MAX_CAPTURE_SET_BYTES {
       raise Phase4Rejected
     }

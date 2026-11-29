@@ -4,10 +4,11 @@
 /// LocalCombinedBFloat16 publishes each rank's expert results with the existing
 /// expert laws, combines routed/shared locally, then sums BF16 hidden vectors.
 /// It requires both branches to be partitioned (never replicated shared work).
+#derive(Debug, Eq)
 pub(all) enum MoeReductionPlacement {
   ExpertPartialsFloat32
   LocalCombinedBFloat16
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend MoeReductionPlacement with Eq::{equal, not_equal}

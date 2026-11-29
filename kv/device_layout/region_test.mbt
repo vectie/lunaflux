@@ -74,21 +74,21 @@ test "randomized layouts are aligned contiguous and nonoverlapping" {
       geometry,
       layout_limits(tokens, pages, 1073741824L),
     )
-    let expected_logical = Int64::from_int(tokens) *
-      Int64::from_int(heads) *
-      Int64::from_int(width) *
+    let expected_logical = tokens.to_int64() *
+      heads.to_int64() *
+      width.to_int64() *
       2L
     let expected_stride = (expected_logical + 255L) / 256L * 256L
     assert_eq(layout.page_logical_bytes(), expected_logical)
     assert_eq(layout.page_stride_bytes(), expected_stride)
     assert_eq(
       layout.component_stride_bytes(),
-      expected_stride * Int64::from_int(pages),
+      expected_stride * pages.to_int64(),
     )
     assert_eq(layout.layer_stride_bytes(), layout.component_stride_bytes() * 2L)
     assert_eq(
       layout.arena_bytes(),
-      layout.layer_stride_bytes() * Int64::from_int(layers),
+      layout.layer_stride_bytes() * layers.to_int64(),
     )
     let mut expected_offset = 0L
     for layer in 0..<layers {

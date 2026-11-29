@@ -5,6 +5,7 @@
 /// None change the enclosing operator's publication boundary.
 /// Compensation is an explicit numerical policy, not ordered-sum equivalence.
 /// Finite cancellation must not discard contributions already accumulated.
+#derive(Debug, Eq)
 pub(all) enum DotReductionLaw {
   OrderedFloat32
   CompensatedFloat32
@@ -20,9 +21,9 @@ pub(all) enum DotReductionLaw {
     partitions~ : Int32,
     vector_width~ : Int32,
     publication_partitions~ : Int32,
-    multiply_add~ : Float32AffineLaw
+    multiply_add~ : Float32AffineLaw,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend DotReductionLaw with @debug.Debug::{to_repr}

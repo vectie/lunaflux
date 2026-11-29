@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionAudioVaeConvPreStageKind {
   NormalizeWeight
   Convolve
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct JointDiffusionAudioVaeConvPreCudaStage {

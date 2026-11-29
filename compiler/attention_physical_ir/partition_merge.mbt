@@ -3,10 +3,11 @@
 /// Statistics are invariant across output components: one owner computes
 /// them, publishes them once, then disjoint component owners apply the same
 /// ascending-partition numerator fold. Sharing does not reassociate sums.
+#derive(Debug, Eq)
 pub struct PartitionMerge {
   priv partitions : Int32
   priv dimensions : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend PartitionMerge with Eq::{equal, not_equal}
@@ -32,13 +33,14 @@ pub fn PartitionMerge::dimensions(self : PartitionMerge) -> (Int32, Int32) {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum PartitionMergeStep {
   ReducePartitionMaximum
   FormPartitionScalesAndDenominator
   PublishPartitionStatistics
   AccumulatePartitionNumerators
   NormalizePartitionNumerators
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend PartitionMergeStep with Eq::{equal, not_equal}

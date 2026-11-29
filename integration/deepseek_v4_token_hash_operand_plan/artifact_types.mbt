@@ -1,14 +1,12 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4TokenHashArtifactBindingStatus {
   InertUnqualified
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct DeepSeekV4TokenHashArtifactBindingDigest(String) derive (
-  Debug,
-  Eq,
-  Hash,
-)
+#derive(Debug, Eq, Hash)
+pub struct DeepSeekV4TokenHashArtifactBindingDigest(String)
 
 ///|
 pub struct DeepSeekV4TokenHashArtifactBinding {
@@ -33,6 +31,7 @@ pub struct DeepSeekV4TokenHashArtifactBinding {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DeepSeekV4TokenHashArtifactBindingError {
   CandidateIdentityMismatch
   CandidateRequirementsDigestMismatch
@@ -59,4 +58,4 @@ pub(all) suberror DeepSeekV4TokenHashArtifactBindingError {
   LoaderAuthorityUnavailable
   LaunchAuthorityUnavailable
   PhysicalQualificationUnavailable
-} derive(Debug, Eq)
+}

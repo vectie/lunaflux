@@ -1,29 +1,34 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum KernelConfigField {
   ManifestLocator
   ExpectedManifestDigest
   AdmissionPolicy
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum KernelConfigIssue {
   InvalidFormat
   Unsupported
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror KernelConfigError {
   Invalid(field~ : KernelConfigField, issue~ : KernelConfigIssue)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum KernelAdmissionPolicy {
   DeploymentApprovedAotOnly
   OfflineInspectionOnly
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct KernelManifestDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct KernelManifestDigest(String)
 
 ///|
 pub fn KernelManifestDigest::from_sha256(

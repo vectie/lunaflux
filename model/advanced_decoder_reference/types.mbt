@@ -1,6 +1,7 @@
 ///|
 /// Bounded, payload-safe failures from the correctness-only decoder reference.
 /// No error retains caller-provided floating-point values.
+#derive(Debug, Eq)
 pub(all) suberror AdvancedDecoderReferenceError {
   InvalidLimit
   InvalidDimension
@@ -18,16 +19,17 @@ pub(all) suberror AdvancedDecoderReferenceError {
   InvalidIndexLayout
   InvalidAuxiliaryOrder
   InvalidBlock
-} derive(Debug, Eq)
+}
 
 ///|
 /// Explicit per-call ceilings for the allocation-using correctness oracle.
 /// This package is never a production request-path fallback.
+#derive(Debug, Eq)
 pub struct ReferenceLimits {
   priv max_values : Int32
   priv max_width : Int32
   priv max_iterations : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ReferenceLimits::new(
@@ -57,10 +59,11 @@ pub fn ReferenceLimits::max_iterations(self : Self) -> Int32 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct ExpertRouting {
   priv expert_indices : ReadOnlyArray[Int32]
   priv weights : ReadOnlyArray[Float]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ExpertRouting::expert_indices(self : Self) -> ReadOnlyArray[Int32] {
@@ -78,10 +81,11 @@ pub fn ExpertRouting::selected_count(self : Self) -> Int32 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct ReferenceTopK {
   priv indices : ReadOnlyArray[Int32]
   priv scores : ReadOnlyArray[Float]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ReferenceTopK::indices(self : Self) -> ReadOnlyArray[Int32] {
@@ -91,11 +95,12 @@ pub fn ReferenceTopK::indices(self : Self) -> ReadOnlyArray[Int32] {
 ///|
 /// F32 controls emitted by the versioned block-control reference. Arrays are
 /// row-major `[row,stream]`, `[row,stream]`, and `[row,destination,source]`.
+#derive(Debug, Eq)
 pub struct HyperConnectionBlockControls {
   priv pre : ReadOnlyArray[Float]
   priv post : ReadOnlyArray[Float]
   priv combination : ReadOnlyArray[Float]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn HyperConnectionBlockControls::pre(self : Self) -> ReadOnlyArray[Float] {
@@ -120,6 +125,7 @@ pub fn ReferenceTopK::scores(self : Self) -> ReadOnlyArray[Float] {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AuxiliaryReferenceStage {
   MtpInputProjection
   DsparkMainProjection
@@ -128,7 +134,7 @@ pub(all) enum AuxiliaryReferenceStage {
   AuxiliaryOutputHead
   DsparkMarkovAdjustment
   DsparkConfidence
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable inputs for the bounded end-to-end advanced decoder-block oracle.
@@ -156,13 +162,14 @@ pub struct TinyAdvancedDecoderBlockInput {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct TinyAdvancedDecoderBlockOutput {
   priv selected_key_indices : ReadOnlyArray[Int32]
   priv attention_weights : ReadOnlyArray[Float]
   priv routing : ExpertRouting
   priv mixed_streams : ReadOnlyArray[Float]
   priv hidden : ReadOnlyArray[Float]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn TinyAdvancedDecoderBlockOutput::selected_key_indices(
@@ -238,6 +245,6 @@ fn combined_values_within_limit(
   third : Int32,
   limits : ReferenceLimits,
 ) -> Bool {
-  Int64::from_int(first) + Int64::from_int(second) + Int64::from_int(third) <=
-  Int64::from_int(limits.max_values)
+  first.to_int64() + second.to_int64() + third.to_int64() <=
+  limits.max_values.to_int64()
 }

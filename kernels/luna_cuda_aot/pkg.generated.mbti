@@ -20,21 +20,23 @@ pub fn bind_luna_cuda_aot_specialization(LunaCudaAotLowering, LunaCudaAotArtifac
 pub fn lower_luna_residual_add_cuda_aot(@luna_tile_ir.LunaTileProgram, @luna_tile_ir.LunaTileCudaAotInput, @catalog.DeviceTarget, @device_profile.ExactExecutionShape, @catalog.AotKernelEntryPointId, @luna_specialization.LunaCompilerPolicy, LunaCudaAotLimits) -> LunaCudaAotLowering raise LunaCudaAotError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror LunaCudaAotError {
   Invalid(LunaCudaAotRule)
   Unsupported(LunaCudaAotRule)
   Mismatch(LunaCudaAotRule)
   LimitExceeded(LunaCudaAotRule)
   SizeOverflow(LunaCudaAotRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaCudaAotError::equal(Self, Self) -> Bool
 pub fn LunaCudaAotError::not_equal(Self, Self) -> Bool
 pub fn LunaCudaAotError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct LunaCudaAotArtifact {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaCudaAotArtifact::driver_identity_sha256(Self) -> String
 pub fn LunaCudaAotArtifact::equal(Self, Self) -> Bool
 pub fn LunaCudaAotArtifact::evidence_bytes(Self) -> Bytes
@@ -49,17 +51,19 @@ pub fn LunaCudaAotArtifact::source_digest(Self) -> LunaCudaSourceDigest
 pub fn LunaCudaAotArtifact::target(Self) -> @catalog.DeviceTarget
 pub fn LunaCudaAotArtifact::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LunaCudaAotLimits {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaCudaAotLimits::equal(Self, Self) -> Bool
-pub fn LunaCudaAotLimits::new(max_source_bytes~ : Int, max_recipe_bytes~ : Int, max_module_bytes~ : Int64, max_evidence_bytes~ : Int) -> Self raise LunaCudaAotError
+pub fn LunaCudaAotLimits::new(max_source_bytes~ : Int32, max_recipe_bytes~ : Int32, max_module_bytes~ : Int64, max_evidence_bytes~ : Int32) -> Self raise LunaCudaAotError
 pub fn LunaCudaAotLimits::not_equal(Self, Self) -> Bool
 pub fn LunaCudaAotLimits::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LunaCudaAotLowering {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaCudaAotLowering::compiler_policy(Self) -> @luna_specialization.LunaCompilerPolicy
 pub fn LunaCudaAotLowering::element_count(Self) -> Int64
 pub fn LunaCudaAotLowering::entry_point_id(Self) -> @catalog.AotKernelEntryPointId
@@ -79,6 +83,7 @@ pub fn LunaCudaAotLowering::target(Self) -> @catalog.DeviceTarget
 pub fn LunaCudaAotLowering::to_repr(Self) -> @debug.Repr
 pub fn LunaCudaAotLowering::width(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaCudaAotRule {
   Limits
   Program
@@ -95,14 +100,15 @@ pub(all) enum LunaCudaAotRule {
   Artifact
   Evidence
   Specialization
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaCudaAotRule::equal(Self, Self) -> Bool
 pub fn LunaCudaAotRule::not_equal(Self, Self) -> Bool
 pub fn LunaCudaAotRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LunaCudaAotSpecializedArtifact {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaCudaAotSpecializedArtifact::entry_point_input(Self, @catalog.AotKernelFamilyId) -> @artifact.KernelEntryPointInput
 pub fn LunaCudaAotSpecializedArtifact::equal(Self, Self) -> Bool
 pub fn LunaCudaAotSpecializedArtifact::launch_dimensions(Self) -> @launch_contract.AotLaunchDimensions
@@ -115,46 +121,51 @@ pub fn LunaCudaAotSpecializedArtifact::operation_id(Self) -> @plan.OperationId
 pub fn LunaCudaAotSpecializedArtifact::specialization_digest(Self) -> @luna_specialization.LunaSpecializationDigest
 pub fn LunaCudaAotSpecializedArtifact::to_repr(Self) -> @debug.Repr
 
-pub struct LunaCudaArtifactDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct LunaCudaArtifactDigest(String)
 pub fn LunaCudaArtifactDigest::as_hex(Self) -> String
 pub fn LunaCudaArtifactDigest::equal(Self, Self) -> Bool
 pub fn LunaCudaArtifactDigest::from_sha256(String) -> Self raise LunaCudaAotError
-pub fn LunaCudaArtifactDigest::hash(Self) -> Int
+pub fn LunaCudaArtifactDigest::hash(Self) -> Int32
 pub fn LunaCudaArtifactDigest::hash_combine(Self, Hasher) -> Unit
 pub fn LunaCudaArtifactDigest::not_equal(Self, Self) -> Bool
 pub fn LunaCudaArtifactDigest::to_repr(Self) -> @debug.Repr
 
-pub struct LunaCudaEvidenceDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct LunaCudaEvidenceDigest(String)
 pub fn LunaCudaEvidenceDigest::as_hex(Self) -> String
 pub fn LunaCudaEvidenceDigest::equal(Self, Self) -> Bool
 pub fn LunaCudaEvidenceDigest::from_sha256(String) -> Self raise LunaCudaAotError
-pub fn LunaCudaEvidenceDigest::hash(Self) -> Int
+pub fn LunaCudaEvidenceDigest::hash(Self) -> Int32
 pub fn LunaCudaEvidenceDigest::hash_combine(Self, Hasher) -> Unit
 pub fn LunaCudaEvidenceDigest::not_equal(Self, Self) -> Bool
 pub fn LunaCudaEvidenceDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LunaCudaOfflineCompileReceipt {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaCudaOfflineCompileReceipt::equal(Self, Self) -> Bool
 pub fn LunaCudaOfflineCompileReceipt::from_offline_builder(source_digest~ : LunaCudaSourceDigest, recipe_digest~ : LunaCudaRecipeDigest, toolchain_digest_sha256~ : String, driver_identity_sha256~ : String, first_artifact_digest~ : LunaCudaArtifactDigest, second_artifact_digest~ : LunaCudaArtifactDigest) -> Self raise LunaCudaAotError
 pub fn LunaCudaOfflineCompileReceipt::not_equal(Self, Self) -> Bool
 pub fn LunaCudaOfflineCompileReceipt::to_repr(Self) -> @debug.Repr
 
-pub struct LunaCudaRecipeDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct LunaCudaRecipeDigest(String)
 pub fn LunaCudaRecipeDigest::as_hex(Self) -> String
 pub fn LunaCudaRecipeDigest::equal(Self, Self) -> Bool
 pub fn LunaCudaRecipeDigest::from_sha256(String) -> Self raise LunaCudaAotError
-pub fn LunaCudaRecipeDigest::hash(Self) -> Int
+pub fn LunaCudaRecipeDigest::hash(Self) -> Int32
 pub fn LunaCudaRecipeDigest::hash_combine(Self, Hasher) -> Unit
 pub fn LunaCudaRecipeDigest::not_equal(Self, Self) -> Bool
 pub fn LunaCudaRecipeDigest::to_repr(Self) -> @debug.Repr
 
-pub struct LunaCudaSourceDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct LunaCudaSourceDigest(String)
 pub fn LunaCudaSourceDigest::as_hex(Self) -> String
 pub fn LunaCudaSourceDigest::equal(Self, Self) -> Bool
 pub fn LunaCudaSourceDigest::from_sha256(String) -> Self raise LunaCudaAotError
-pub fn LunaCudaSourceDigest::hash(Self) -> Int
+pub fn LunaCudaSourceDigest::hash(Self) -> Int32
 pub fn LunaCudaSourceDigest::hash_combine(Self, Hasher) -> Unit
 pub fn LunaCudaSourceDigest::not_equal(Self, Self) -> Bool
 pub fn LunaCudaSourceDigest::to_repr(Self) -> @debug.Repr

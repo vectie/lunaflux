@@ -193,6 +193,7 @@ priv enum PagedSamplingCompletionMode {
 ///|
 /// Startup-only greedy sampling placement. Stochastic modes are rejected while
 /// this policy is active.
+#derive(Debug, Eq)
 pub struct PagedCudaGreedySamplingAdmission {
   priv model_identity : @spec.ModelIdentity
   priv target : @catalog.DeviceTarget
@@ -204,11 +205,12 @@ pub struct PagedCudaGreedySamplingAdmission {
   priv vocabulary_size : Int32
   priv maximum_rows : Int32
   priv result_row_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Startup-only admission for the restrictive top-k v2 reducer co-compiled
 /// into the exact manifest-owned language-model-head module.
+#derive(Debug, Eq)
 pub struct PagedCudaDeviceSamplingAdmission {
   priv model_identity : @spec.ModelIdentity
   priv target : @catalog.DeviceTarget
@@ -218,14 +220,15 @@ pub struct PagedCudaDeviceSamplingAdmission {
   priv module_bytes : Bytes
   priv function_symbol : String
   priv plan : @luna_sampling_strategy.SamplingDevicePlan
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum PagedSamplingExecutionPolicy {
   PagedHostSampling
   PagedCudaGreedySampling(PagedCudaGreedySamplingAdmission)
   PagedCudaRestrictiveTopKV2(PagedCudaDeviceSamplingAdmission)
-} derive(Debug, Eq)
+}
 
 ///|
 priv struct Fp8PagedFrameEnvelopeV3 {

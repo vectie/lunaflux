@@ -231,7 +231,7 @@ test "decode multi-launch rejects foreign module and reordered stages" {
     )
   catch {
     @luna_attention_multilaunch_contract.MismatchedAttentionMultiLaunchContract(
-      Module
+      Module,
     ) => ()
     _ => fail("unexpected foreign-module rejection")
   } noraise {
@@ -261,7 +261,7 @@ test "decode multi-launch rejects foreign module and reordered stages" {
     )
   catch {
     @luna_attention_multilaunch_contract.MismatchedAttentionMultiLaunchContract(
-      Launch
+      Launch,
     ) => ()
     _ => fail("unexpected launch-order rejection")
   } noraise {
@@ -274,7 +274,7 @@ test "decode workspace fails closed above its startup bound" {
   let limits = ml_limits(workspace=64L)
   try ml_workspace(limits~) catch {
     @luna_attention_multilaunch_contract.InvalidAttentionMultiLaunchContract(
-      Workspace
+      Workspace,
     ) => ()
     _ => fail("unexpected workspace-limit rejection")
   } noraise {

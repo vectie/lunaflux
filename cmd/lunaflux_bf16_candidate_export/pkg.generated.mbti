@@ -8,7 +8,8 @@ import {
 // Values
 
 // Errors
-type LunaBf16CandidateExportCliError derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type LunaBf16CandidateExportCliError
 
 // Types and methods
 

@@ -3,20 +3,22 @@
 ///
 /// This is execution ownership, not a CUDA kernel family or manifest
 /// capability. Selection happens after bounded terminal-logit readback.
+#derive(Debug, Eq)
 pub(all) enum SamplingExecutionOwner {
   HostCompletionOwner
-} derive(Debug, Eq)
+}
 
 ///|
 /// Typed proof that one model plan terminates in BF16 vocabulary logits and
 /// therefore requires no sampling-reduction CUDA artifact.
+#derive(Debug, Eq)
 pub struct HostSamplingBoundary {
   priv owner : SamplingExecutionOwner
   priv producer : @plan.OperationId
   priv final_output : @plan.ActivationRef
   priv vocabulary_size : Int32
   priv logits_row_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn HostSamplingBoundary::owner(

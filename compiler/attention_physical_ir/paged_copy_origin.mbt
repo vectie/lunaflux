@@ -2,12 +2,13 @@
 /// Checked immutable page origins. The cache extent proves whether an origin
 /// may use a narrow representation; representation selection never relaxes
 /// the page-capacity bound. Row/component offsets remain affine consumers.
+#derive(Debug, Eq)
 pub struct PagedCopyOrigin {
   priv stride : Int64
   priv capacity : Int64
   priv offset : Int64
   priv narrow : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend PagedCopyOrigin with Eq::{equal, not_equal}

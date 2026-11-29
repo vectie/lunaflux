@@ -231,7 +231,7 @@ async fn run_tensor_core_probe(args : Array[String]) -> Unit {
     args.length() == 5,
     "usage: luna_tensor_core_cuda_probe run SERIAL_CUBIN TENSOR_CUBIN CYCLES",
   )
-  let cycles = @string.parse_int(args[4], base=10) catch {
+  let cycles = @string.parse_int(args[4], radix=10) catch {
     _ => raise LunaTensorCoreProbeRejected("CYCLES must be an integer")
   }
   require_tensor_core_probe(cycles > 0 && cycles <= 32, "CYCLES outside 1..32")

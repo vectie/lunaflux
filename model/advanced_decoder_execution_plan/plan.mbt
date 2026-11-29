@@ -68,7 +68,7 @@ pub fn AdvancedDecoderExecutionPlan::new(
         compression_ratio=_,
         index_head_count~,
         index_head_dimension~,
-        index_top_k~
+        index_top_k~,
       ) =>
         if index_head_count > shape.attention_head_count() ||
           shape.attention_head_count() % index_head_count != 0 ||

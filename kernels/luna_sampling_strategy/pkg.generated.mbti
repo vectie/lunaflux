@@ -6,46 +6,50 @@ import {
 }
 
 // Values
-pub fn plan_device_sampling(maximum_rows~ : Int, vocabulary_size~ : Int, maximum_top_k~ : Int, maximum_workspace_bytes~ : Int64) -> SamplingDevicePlan raise SamplingStrategyError
+pub fn plan_device_sampling(maximum_rows~ : Int32, vocabulary_size~ : Int32, maximum_top_k~ : Int32, maximum_workspace_bytes~ : Int64) -> SamplingDevicePlan raise SamplingStrategyError
 
-pub fn plan_greedy_segments(vocabulary_size~ : Int, maximum_rows~ : Int, segment_width~ : Int) -> GreedySegmentPlan raise SamplingStrategyError
+pub fn plan_greedy_segments(vocabulary_size~ : Int32, maximum_rows~ : Int32, segment_width~ : Int32) -> GreedySegmentPlan raise SamplingStrategyError
 
-pub fn select_sampling_route(SamplingDevicePlan, mode~ : Int, temperature~ : Double, has_top_k~ : Bool, top_k~ : Int, has_top_p~ : Bool, top_p~ : Double) -> SamplingRoute raise SamplingStrategyError
+pub fn select_sampling_route(SamplingDevicePlan, mode~ : Int32, temperature~ : Double, has_top_k~ : Bool, top_k~ : Int32, has_top_p~ : Bool, top_p~ : Double) -> SamplingRoute raise SamplingStrategyError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror SamplingStrategyError {
   InvalidSamplingStrategy(SamplingStrategyRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn SamplingStrategyError::equal(Self, Self) -> Bool
 pub fn SamplingStrategyError::not_equal(Self, Self) -> Bool
 pub fn SamplingStrategyError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct GreedySegmentPlan {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn GreedySegmentPlan::equal(Self, Self) -> Bool
 pub fn GreedySegmentPlan::not_equal(Self, Self) -> Bool
-pub fn GreedySegmentPlan::partition(Self) -> (Int, Int)
-pub fn GreedySegmentPlan::shape(Self) -> (Int, Int)
+pub fn GreedySegmentPlan::partition(Self) -> (Int32, Int32)
+pub fn GreedySegmentPlan::shape(Self) -> (Int32, Int32)
 pub fn GreedySegmentPlan::to_repr(Self) -> @debug.Repr
 pub fn GreedySegmentPlan::workspace_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub struct SamplingDevicePlan {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn SamplingDevicePlan::candidate_token_offset_bytes(Self) -> Int64
 pub fn SamplingDevicePlan::candidate_weight_offset_bytes(Self) -> Int64
 pub fn SamplingDevicePlan::equal(Self, Self) -> Bool
-pub fn SamplingDevicePlan::maximum_rows(Self) -> Int
-pub fn SamplingDevicePlan::maximum_top_k(Self) -> Int
+pub fn SamplingDevicePlan::maximum_rows(Self) -> Int32
+pub fn SamplingDevicePlan::maximum_top_k(Self) -> Int32
 pub fn SamplingDevicePlan::not_equal(Self, Self) -> Bool
 pub fn SamplingDevicePlan::parameter_row_bytes(Self) -> Int64
 pub fn SamplingDevicePlan::result_row_bytes(Self) -> Int64
 pub fn SamplingDevicePlan::to_repr(Self) -> @debug.Repr
-pub fn SamplingDevicePlan::vocabulary_size(Self) -> Int
+pub fn SamplingDevicePlan::vocabulary_size(Self) -> Int32
 pub fn SamplingDevicePlan::workspace_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SamplingParameterField {
   Mode
   TopK
@@ -54,26 +58,28 @@ pub(all) enum SamplingParameterField {
   Seed
   SampleIndex
   Flags
-} derive(Eq, @debug.Debug)
+}
 pub fn SamplingParameterField::equal(Self, Self) -> Bool
 pub fn SamplingParameterField::not_equal(Self, Self) -> Bool
 pub fn SamplingParameterField::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SamplingRoute {
   DeviceGreedy
   DeviceRestrictiveTopK
   HostCanonical
-} derive(Eq, @debug.Debug)
+}
 pub fn SamplingRoute::equal(Self, Self) -> Bool
 pub fn SamplingRoute::not_equal(Self, Self) -> Bool
 pub fn SamplingRoute::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SamplingStrategyRule {
   Shape
   CandidateBound
   Workspace
   Parameters
-} derive(Eq, @debug.Debug)
+}
 pub fn SamplingStrategyRule::equal(Self, Self) -> Bool
 pub fn SamplingStrategyRule::not_equal(Self, Self) -> Bool
 pub fn SamplingStrategyRule::to_repr(Self) -> @debug.Repr

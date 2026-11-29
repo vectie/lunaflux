@@ -18,23 +18,26 @@ pub struct TokenizerFileAdmission {
 
 ///|
 /// Bounded approved tokenizer-file limit categories.
+#derive(Debug, Eq)
 pub(all) enum TokenizerFileLimit {
   FileBytes
   JsonDepth
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe approved-file operation categories.
+#derive(Debug, Eq)
 pub(all) enum TokenizerFileOperation {
   BindRoot
   ValidateLocator
   Open
   Snapshot
   Close
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe approved-tokenizer file failures.
+#derive(Debug, Eq)
 pub(all) suberror TokenizerFileError {
   InvalidLimit(TokenizerFileLimit)
   FileUnavailable
@@ -46,7 +49,7 @@ pub(all) suberror TokenizerFileError {
   FileOperationFailed(TokenizerFileOperation)
   DigestMismatch
   InvalidTokenizer
-} derive(Debug, Eq)
+}
 
 ///|
 /// Return or validate one exact admitted policy field.

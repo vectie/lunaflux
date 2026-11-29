@@ -1,12 +1,13 @@
 ///|
 /// A closed, deliberately small rule set. No measurement, implementation name,
 /// claimed proof flag, or caller-supplied error bound can enter this analysis.
+#derive(Eq)
 pub(all) enum NumericRelation {
   IdenticalProgram
   ExactFiniteBf16Roundtrip
   BoundedBf16Rounding(absolute_error~ : Double)
   DifferentProgram
-} derive(Eq)
+}
 
 ///|
 pub extend NumericRelation with Eq::{equal, not_equal}

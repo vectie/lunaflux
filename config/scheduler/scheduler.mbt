@@ -27,6 +27,7 @@ const REQUIRED_PLAN_BUFFER_COUNT : Int32 = 2
 
 ///|
 /// Fields accepted by the scheduler configuration constructor.
+#derive(Debug, Eq)
 pub(all) enum SchedulerField {
   StepTokenBudget
   MaxActiveRequests
@@ -35,26 +36,29 @@ pub(all) enum SchedulerField {
   EmergencyDecodePageReserve
   WaitingAgeThresholdSteps
   OutputEventCapacity
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded validation categories for scheduler settings.
+#derive(Debug, Eq)
 pub(all) enum SchedulerIssue {
   BelowMinimum
   AboveMaximum
   ExceedsStepTokenBudget
   CombinedRequestCapacityExceeded
   BelowMaximumRowsPerStep
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe scheduler configuration validation failure.
+#derive(Debug, Eq)
 pub(all) suberror SchedulerConfigError {
   Invalid(field~ : SchedulerField, issue~ : SchedulerIssue)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable capacity and fairness policy for one scheduler owner.
+#derive(Debug, Eq)
 pub struct SchedulerConfig {
   step_token_budget : Int32
   max_active_requests : Int32
@@ -63,7 +67,7 @@ pub struct SchedulerConfig {
   emergency_decode_page_reserve : Int32
   waiting_age_threshold_steps : Int32
   output_event_capacity : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Constructs bounded scheduler settings.

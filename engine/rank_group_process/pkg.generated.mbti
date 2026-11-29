@@ -17,11 +17,12 @@ import {
 pub fn prepare_rank_group_process_approved(@worker_executable_file.WorkerExecutableAdmission, ArrayView[RankGroupProcessRankStartup], ArrayView[@worker_protocol.PlanBufferIdentity], previous_plan_sequence_value~ : UInt64, RankGroupProcessLimits) -> PreparedRankGroupProcess raise RankGroupProcessError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror RankGroupProcessError {
   Invalid(RankGroupProcessRule)
   Backpressured
   Failed(RankGroupProcessFailure)
-} derive(Eq, @debug.Debug)
+}
 pub fn RankGroupProcessError::equal(Self, Self) -> Bool
 pub fn RankGroupProcessError::not_equal(Self, Self) -> Bool
 pub fn RankGroupProcessError::to_repr(Self) -> @debug.Repr
@@ -32,43 +33,47 @@ pub struct AcceptedRankGroupCompletion(RankGroupProcessSupervisor, UInt64)
 pub struct PreparedRankGroupProcess(RankGroupProcessSupervisor)
 pub fn PreparedRankGroupProcess::spawn_with_approved_root_spawn_authority(Self, @approved_fs_inheritance.WorkerApprovedRootSpawnAuthority) -> RankGroupProcessPreparation raise RankGroupProcessError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RankGroupProcessCleanupFailure {
-  RankChildCleanupFailed(rank~ : Int)
-} derive(Eq, @debug.Debug)
+  RankChildCleanupFailed(rank~ : Int32)
+}
 pub fn RankGroupProcessCleanupFailure::equal(Self, Self) -> Bool
 pub fn RankGroupProcessCleanupFailure::not_equal(Self, Self) -> Bool
 pub fn RankGroupProcessCleanupFailure::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RankGroupProcessCleanupProgress {
   CleanupAdvanced
   CleanupPending
-  CleanupStuck(rank~ : Int)
+  CleanupStuck(rank~ : Int32)
   CleanupComplete
-} derive(Eq, @debug.Debug)
+}
 pub fn RankGroupProcessCleanupProgress::equal(Self, Self) -> Bool
 pub fn RankGroupProcessCleanupProgress::not_equal(Self, Self) -> Bool
 pub fn RankGroupProcessCleanupProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RankGroupProcessFailure {
-  Spawn(rank~ : Int)
-  StartupTransport(rank~ : Int)
-  TransportLost(rank~ : Int)
-  CollectiveFailed(rank~ : Int)
-  RankExecutionFailed(rank~ : Int)
-  IdleRankExit(rank~ : Int, kind~ : Int, code~ : Int)
+  Spawn(rank~ : Int32)
+  StartupTransport(rank~ : Int32)
+  TransportLost(rank~ : Int32)
+  CollectiveFailed(rank~ : Int32)
+  RankExecutionFailed(rank~ : Int32)
+  IdleRankExit(rank~ : Int32, kind~ : Int32, code~ : Int32)
   Wire(@rank_group_wire.RankGroupWireError)
   Protocol(@rank_group_protocol.RankGroupError)
   WorkerWire(@worker_wire.WorkerWireError)
-  GraphTelemetry(rank~ : Int)
-  Streaming(rank~ : Int)
+  GraphTelemetry(rank~ : Int32)
+  Streaming(rank~ : Int32)
   RankConfigure(@tensor_parallel_rank_configure.TensorParallelRankConfigureError)
   Clock
   DeadlineExpired
-} derive(Eq, @debug.Debug)
+}
 pub fn RankGroupProcessFailure::equal(Self, Self) -> Bool
 pub fn RankGroupProcessFailure::not_equal(Self, Self) -> Bool
 pub fn RankGroupProcessFailure::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RankGroupProcessLifecycle {
   Prepared
   Ready
@@ -82,7 +87,7 @@ pub(all) enum RankGroupProcessLifecycle {
   Faulted
   Cleaning
   Closed
-} derive(Eq, @debug.Debug)
+}
 pub fn RankGroupProcessLifecycle::equal(Self, Self) -> Bool
 pub fn RankGroupProcessLifecycle::not_equal(Self, Self) -> Bool
 pub fn RankGroupProcessLifecycle::to_repr(Self) -> @debug.Repr
@@ -90,20 +95,21 @@ pub fn RankGroupProcessLifecycle::to_repr(Self) -> @debug.Repr
 pub struct RankGroupProcessLimits {
   // private fields
 }
-pub fn RankGroupProcessLimits::collective_exchange_timeout_millis(Self) -> Int
-pub fn RankGroupProcessLimits::max_payload_bytes(Self) -> Int
-pub fn RankGroupProcessLimits::new(max_payload_bytes~ : Int, startup_io_timeout_millis~ : Int, io_timeout_millis~ : Int, shutdown_timeout_millis~ : Int, collective_exchange_timeout_millis~ : Int) -> Self raise RankGroupProcessError
+pub fn RankGroupProcessLimits::collective_exchange_timeout_millis(Self) -> Int32
+pub fn RankGroupProcessLimits::max_payload_bytes(Self) -> Int32
+pub fn RankGroupProcessLimits::new(max_payload_bytes~ : Int32, startup_io_timeout_millis~ : Int32, io_timeout_millis~ : Int32, shutdown_timeout_millis~ : Int32, collective_exchange_timeout_millis~ : Int32) -> Self raise RankGroupProcessError
 
 pub(all) enum RankGroupProcessPreparation {
   ReadyRankGroupProcess(RankGroupProcessSupervisor)
   RankGroupProcessCleanupRequired(RankGroupProcessSupervisor)
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RankGroupProcessProgress {
   ProcessAdvanced
   ProcessPending
   ProcessCompletionReady
-} derive(Eq, @debug.Debug)
+}
 pub fn RankGroupProcessProgress::equal(Self, Self) -> Bool
 pub fn RankGroupProcessProgress::not_equal(Self, Self) -> Bool
 pub fn RankGroupProcessProgress::to_repr(Self) -> @debug.Repr
@@ -115,6 +121,7 @@ pub fn RankGroupProcessRankStartup::binding(Self) -> @rank_group_wire.RankGroupW
 pub fn RankGroupProcessRankStartup::configure(Self) -> @tensor_parallel_rank_configure.TensorParallelRankConfigureContract
 pub fn RankGroupProcessRankStartup::new(@tensor_parallel_rank_configure.TensorParallelRankConfigureContract) -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RankGroupProcessRule {
   Limit
   Binding
@@ -126,7 +133,7 @@ pub(all) enum RankGroupProcessRule {
   Completion
   SchedulerCommit
   Cleanup
-} derive(Eq, @debug.Debug)
+}
 pub fn RankGroupProcessRule::equal(Self, Self) -> Bool
 pub fn RankGroupProcessRule::not_equal(Self, Self) -> Bool
 pub fn RankGroupProcessRule::to_repr(Self) -> @debug.Repr
@@ -157,7 +164,7 @@ pub fn RankGroupProcessSupervisor::streaming_busy(Self) -> Bool
 pub fn RankGroupProcessSupervisor::streaming_exchange_pending(Self) -> Bool
 pub fn RankGroupProcessSupervisor::streaming_now_millis(Self) -> UInt64 raise RankGroupProcessError
 pub fn RankGroupProcessSupervisor::take_group_failure(Self) -> @rank_group_protocol.RankGroupFailureReport raise RankGroupProcessError
-pub fn RankGroupProcessSupervisor::world_size(Self) -> Int
+pub fn RankGroupProcessSupervisor::world_size(Self) -> Int32
 
 pub struct ReceivedRankGroupCompletion(RankGroupProcessSupervisor, UInt64)
 pub fn ReceivedRankGroupCompletion::frame(Self, RankGroupProcessSupervisor) -> @worker_wire.ValidatedCompletionFrame raise RankGroupProcessError

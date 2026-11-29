@@ -47,8 +47,8 @@ pub fn Glm53WeightSchema::global_shape(
   self : Self,
   role : Glm53GlobalTensorRole,
 ) -> ReadOnlyArray[Int64] {
-  let hidden = Int64::from_int(self.hidden_size())
-  let vocabulary = Int64::from_int(self.vocabulary_size())
+  let hidden = self.hidden_size().to_int64()
+  let vocabulary = self.vocabulary_size().to_int64()
   ReadOnlyArray::from_array(
     match role {
       TokenEmbedding | LanguageModelHead => [vocabulary, hidden]
@@ -195,7 +195,7 @@ pub fn Glm53WeightSchema::text_layer_shape(
   role : Glm53TextTensorRole,
 ) -> ReadOnlyArray[Int64] raise Glm53WeightsError {
   self.validate_role(layer, role)
-  let hidden = Int64::from_int(self.hidden_size())
+  let hidden = self.hidden_size().to_int64()
   let (
     dense,
     moe,
@@ -242,17 +242,17 @@ pub fn Glm53WeightSchema::text_layer_shape(
       )
     }
   }
-  let dense64 = Int64::from_int(dense)
-  let moe64 = Int64::from_int(moe)
-  let experts64 = Int64::from_int(experts)
-  let heads64 = Int64::from_int(heads)
-  let q_rank64 = Int64::from_int(q_rank)
-  let kv_rank64 = Int64::from_int(kv_rank)
-  let qk64 = Int64::from_int(nope + rope)
-  let rope64 = Int64::from_int(rope)
-  let value64 = Int64::from_int(value)
-  let index_heads64 = Int64::from_int(index_heads)
-  let index64 = Int64::from_int(index_dim)
+  let dense64 = dense.to_int64()
+  let moe64 = moe.to_int64()
+  let experts64 = experts.to_int64()
+  let heads64 = heads.to_int64()
+  let q_rank64 = q_rank.to_int64()
+  let kv_rank64 = kv_rank.to_int64()
+  let qk64 = (nope + rope).to_int64()
+  let rope64 = rope.to_int64()
+  let value64 = value.to_int64()
+  let index_heads64 = index_heads.to_int64()
+  let index64 = index_dim.to_int64()
   let linear_heads = 64L
   let linear_dim = 128L
   let linear_width = linear_heads * linear_dim
@@ -273,7 +273,7 @@ pub fn Glm53WeightSchema::text_layer_shape(
     QueryB => [heads64 * qk64, q_rank64]
     KeyValueA => [kv_rank64 + rope64, hidden]
     KeyValueANorm => [kv_rank64]
-    KeyValueB => [heads64 * (Int64::from_int(nope) + value64), kv_rank64]
+    KeyValueB => [heads64 * (nope.to_int64() + value64), kv_rank64]
     AttentionOutput => [hidden, heads64 * value64]
     IndexQuery => [index_heads64 * index64, q_rank64]
     IndexKey => [index64, hidden]

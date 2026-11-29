@@ -8,7 +8,8 @@ import {
 // Values
 
 // Errors
-type LunaBf16ReleaseBindError derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type LunaBf16ReleaseBindError
 
 // Types and methods
 type ReleaseBindArguments

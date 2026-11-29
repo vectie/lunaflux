@@ -3,6 +3,7 @@
 ///
 /// Construction validates digest syntax only. This is inert assembly input,
 /// never external approval, executable authority, promotion, or readiness.
+#derive(Debug, Eq)
 pub struct LunaDeterministicCompileReceipt {
   priv source_digest_sha256 : String
   priv recipe_digest_sha256 : String
@@ -10,7 +11,7 @@ pub struct LunaDeterministicCompileReceipt {
   priv driver_identity_sha256 : String
   priv first_artifact_digest_sha256 : String
   priv second_artifact_digest_sha256 : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaDeterministicCompileReceipt::from_offline_builder(

@@ -1,13 +1,15 @@
 ///|
 /// Caller-supplied allocation bound rejected by the reference executor.
+#derive(Debug, Eq)
 pub(all) enum ReferenceLimitField {
   MaxRows
   MaxColumns
   MaxElements
-} derive(Debug, Eq)
+}
 
 ///|
 /// Semantic shape relationship rejected before numerical work begins.
+#derive(Debug, Eq)
 pub(all) enum ReferenceShapeRule {
   PositiveDimensions
   ElementCount
@@ -25,10 +27,11 @@ pub(all) enum ReferenceShapeRule {
   MlpUpWeight
   MlpDownWeight
   Bfloat16ByteCount
-} derive(Debug, Eq)
+}
 
 ///|
 /// Numerical role whose non-finite value was rejected.
+#derive(Debug, Eq)
 pub(all) enum ReferenceValueRole {
   ActivationValue
   TensorValue
@@ -36,10 +39,11 @@ pub(all) enum ReferenceValueRole {
   Epsilon
   RopeTheta
   ComputedValue
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded, payload-safe failures from deterministic correctness kernels.
+#derive(Debug, Eq)
 pub(all) suberror ReferenceKernelError {
   InvalidLimit(ReferenceLimitField)
   LimitExceeded(ReferenceLimitField)
@@ -49,7 +53,7 @@ pub(all) suberror ReferenceKernelError {
   InvalidPosition
   ArithmeticOverflow
   NonFinite(ReferenceValueRole)
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ReferenceLimitField with @moonbitlang/core/debug.Debug::{to_repr}

@@ -3,49 +3,41 @@ fn operation_output_width(
   operation : @device_plan.StaticOperation,
 ) -> Int64 raise DeviceProfileError {
   let width = match (operation.kind(), operation.shape()) {
-    (Embedding, EmbeddingShape(width~, ..)) => Int64::from_int(width)
-    (RmsNorm, NormalizationShape(width~, ..)) => Int64::from_int(width)
+    (Embedding, EmbeddingShape(width~, ..)) => width.to_int64()
+    (RmsNorm, NormalizationShape(width~, ..)) => width.to_int64()
     (QkvProjection, ProjectionShape(output_width~, ..)) =>
-      Int64::from_int(output_width)
+      output_width.to_int64()
     (
       QkRmsNorm,
       QkNormalizationShape(query_heads~, kv_heads~, head_dimension~, ..),
     ) => {
       let operation_id = operation.id()
       let total_heads = checked_add(
-        Int64::from_int(query_heads),
-        checked_multiply(Int64::from_int(kv_heads), 2L, operation_id),
+        query_heads.to_int64(),
+        checked_multiply(kv_heads.to_int64(), 2L, operation_id),
         operation_id,
       )
-      checked_multiply(
-        total_heads,
-        Int64::from_int(head_dimension),
-        operation_id,
-      )
+      checked_multiply(total_heads, head_dimension.to_int64(), operation_id)
     }
     (RotaryEmbedding, RotaryShape(query_heads~, kv_heads~, head_dimension~, ..)) => {
       let operation_id = operation.id()
-      let kv_twice = checked_multiply(
-        Int64::from_int(kv_heads),
-        2L,
-        operation_id,
-      )
+      let kv_twice = checked_multiply(kv_heads.to_int64(), 2L, operation_id)
       checked_multiply(
-        checked_add(Int64::from_int(query_heads), kv_twice, operation_id),
-        Int64::from_int(head_dimension),
+        checked_add(query_heads.to_int64(), kv_twice, operation_id),
+        head_dimension.to_int64(),
         operation_id,
       )
     }
     (CausalAttention, AttentionShape(query_heads~, head_dimension~, ..)) =>
       checked_multiply(
-        Int64::from_int(query_heads),
-        Int64::from_int(head_dimension),
+        query_heads.to_int64(),
+        head_dimension.to_int64(),
         operation.id(),
       )
     (OutputProjection | LanguageModelHead, ProjectionShape(output_width~, ..)) =>
-      Int64::from_int(output_width)
-    (ResidualAdd, ElementwiseShape(width~)) => Int64::from_int(width)
-    (GatedMlp, GatedMlpShape(hidden_size~, ..)) => Int64::from_int(hidden_size)
+      output_width.to_int64()
+    (ResidualAdd, ElementwiseShape(width~)) => width.to_int64()
+    (GatedMlp, GatedMlpShape(hidden_size~, ..)) => hidden_size.to_int64()
     _ => raise InvalidOperation(operation.id(), Shape)
   }
   if width <= 0L {
@@ -60,65 +52,46 @@ fn expected_activation_widths(
 ) -> ReadOnlyArray[Int64] raise DeviceProfileError {
   let widths : Array[Int64] = match (operation.kind(), operation.shape()) {
     (Embedding, EmbeddingShape(..)) => []
-    (RmsNorm, NormalizationShape(width~, ..)) => [Int64::from_int(width)]
+    (RmsNorm, NormalizationShape(width~, ..)) => [width.to_int64()]
     (QkvProjection, ProjectionShape(input_width~, ..)) =>
-      [Int64::from_int(input_width)]
+      [input_width.to_int64()]
     (
       QkRmsNorm,
       QkNormalizationShape(query_heads~, kv_heads~, head_dimension~, ..),
     ) => {
       let operation_id = operation.id()
       let total_heads = checked_add(
-        Int64::from_int(query_heads),
-        checked_multiply(Int64::from_int(kv_heads), 2L, operation_id),
+        query_heads.to_int64(),
+        checked_multiply(kv_heads.to_int64(), 2L, operation_id),
         operation_id,
       )
-      [
-        checked_multiply(
-          total_heads,
-          Int64::from_int(head_dimension),
-          operation_id,
-        ),
-      ]
+      [checked_multiply(total_heads, head_dimension.to_int64(), operation_id)]
     }
     (RotaryEmbedding, RotaryShape(query_heads~, kv_heads~, head_dimension~, ..)) => {
       let operation_id = operation.id()
       let total_heads = checked_add(
-        Int64::from_int(query_heads),
-        checked_multiply(Int64::from_int(kv_heads), 2L, operation_id),
+        query_heads.to_int64(),
+        checked_multiply(kv_heads.to_int64(), 2L, operation_id),
         operation_id,
       )
-      [
-        checked_multiply(
-          total_heads,
-          Int64::from_int(head_dimension),
-          operation_id,
-        ),
-      ]
+      [checked_multiply(total_heads, head_dimension.to_int64(), operation_id)]
     }
     (CausalAttention, AttentionShape(query_heads~, kv_heads~, head_dimension~)) => {
       let operation_id = operation.id()
       let total_heads = checked_add(
-        Int64::from_int(query_heads),
-        checked_multiply(Int64::from_int(kv_heads), 2L, operation_id),
+        query_heads.to_int64(),
+        checked_multiply(kv_heads.to_int64(), 2L, operation_id),
         operation_id,
       )
-      [
-        checked_multiply(
-          total_heads,
-          Int64::from_int(head_dimension),
-          operation_id,
-        ),
-      ]
+      [checked_multiply(total_heads, head_dimension.to_int64(), operation_id)]
     }
     (OutputProjection | LanguageModelHead, ProjectionShape(input_width~, ..)) =>
-      [Int64::from_int(input_width)]
+      [input_width.to_int64()]
     (ResidualAdd, ElementwiseShape(width~)) => {
-      let width = Int64::from_int(width)
+      let width = width.to_int64()
       [width, width]
     }
-    (GatedMlp, GatedMlpShape(hidden_size~, ..)) =>
-      [Int64::from_int(hidden_size)]
+    (GatedMlp, GatedMlpShape(hidden_size~, ..)) => [hidden_size.to_int64()]
     _ => raise InvalidOperation(operation.id(), Shape)
   }
   for width in widths {

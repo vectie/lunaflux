@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaCapabilityManifestRule {
   Version
   Digest
@@ -20,12 +21,13 @@ pub(all) enum LunaCapabilityManifestRule {
   ExternalApproval
   ApprovedSource
   CanonicalBytes
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaCapabilityManifestError {
   Invalid(LunaCapabilityManifestRule)
   Mismatch(LunaCapabilityManifestRule)
   Unsupported(LunaCapabilityManifestRule)
   SizeOverflow(LunaCapabilityManifestRule)
-} derive(Debug, Eq)
+}

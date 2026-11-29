@@ -35,7 +35,7 @@ test "protocol rejects mismatched candidate widened shape set and count drift" {
     )
   catch {
     @luna_fused_candidate_qualification.MismatchedFusedCandidateBenchmark(
-      CandidateIdentity
+      CandidateIdentity,
     ) => ()
     _ => fail("unexpected candidate-identity rejection")
   } noraise {
@@ -55,7 +55,7 @@ test "protocol rejects mismatched candidate widened shape set and count drift" {
     )
   catch {
     @luna_fused_candidate_qualification.MismatchedFusedCandidateBenchmark(
-      ShapeCoverage
+      ShapeCoverage,
     ) => ()
     _ => fail("unexpected widened-shape rejection")
   } noraise {
@@ -76,7 +76,7 @@ test "protocol rejects mismatched candidate widened shape set and count drift" {
     )
   catch {
     @luna_fused_candidate_qualification.MismatchedFusedCandidateBenchmark(
-      Protocol
+      Protocol,
     ) => ()
     _ => fail("unexpected warmup-count rejection")
   } noraise {
@@ -97,7 +97,7 @@ test "protocol rejects mismatched candidate widened shape set and count drift" {
     )
   catch {
     @luna_fused_candidate_qualification.MismatchedFusedCandidateBenchmark(
-      Protocol
+      Protocol,
     ) => ()
     _ => fail("unexpected trial-count rejection")
   } noraise {
@@ -118,7 +118,7 @@ test "protocol rejects mismatched candidate widened shape set and count drift" {
     )
   catch {
     @luna_fused_candidate_qualification.MismatchedFusedCandidateBenchmark(
-      Protocol
+      Protocol,
     ) => ()
     _ => fail("unexpected repetition-count rejection")
   } noraise {
@@ -175,7 +175,7 @@ test "complete canonical trial order rejects reordering duplication and omission
     )
   catch {
     @luna_fused_candidate_qualification.MismatchedFusedCandidateBenchmark(
-      ObservationOrder
+      ObservationOrder,
     ) => ()
     _ => fail("unexpected pair-order rejection")
   } noraise {
@@ -224,7 +224,7 @@ test "zero work overflow canary imbalance and regressions fail closed" {
     )
   catch {
     @luna_fused_candidate_qualification.MismatchedFusedCandidateBenchmark(
-      DispatchCanary
+      DispatchCanary,
     ) => ()
     _ => fail("unexpected canary rejection")
   } noraise {
@@ -241,7 +241,7 @@ test "zero work overflow canary imbalance and regressions fail closed" {
     )
   catch {
     @luna_fused_candidate_qualification.MismatchedFusedCandidateBenchmark(
-      ResourceBalance
+      ResourceBalance,
     ) => ()
     _ => fail("unexpected resource rejection")
   } noraise {
@@ -259,7 +259,7 @@ test "zero work overflow canary imbalance and regressions fail closed" {
     )
   catch {
     @luna_fused_candidate_qualification.MismatchedFusedCandidateBenchmark(
-      WinPolicy
+      WinPolicy,
     ) => ()
     _ => fail("unexpected per-pair regression rejection")
   } noraise {
@@ -277,7 +277,7 @@ test "zero work overflow canary imbalance and regressions fail closed" {
     )
   catch {
     @luna_fused_candidate_qualification.MismatchedFusedCandidateBenchmark(
-      WinPolicy
+      WinPolicy,
     ) => ()
     _ => fail("unexpected aggregate-win rejection")
   } noraise {
@@ -295,7 +295,7 @@ test "zero work overflow canary imbalance and regressions fail closed" {
     )
   catch {
     @luna_fused_candidate_qualification.OverflowedFusedCandidateBenchmark(
-      DurationSummary
+      DurationSummary,
     ) => ()
     _ => fail("unexpected duration-overflow rejection")
   } noraise {

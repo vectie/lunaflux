@@ -10,9 +10,10 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror IncrementalOutputError {
   Invalid(rule~ : IncrementalOutputRule, issue~ : IncrementalOutputIssue)
-} derive(Eq, @debug.Debug)
+}
 pub fn IncrementalOutputError::equal(Self, Self) -> Bool
 pub fn IncrementalOutputError::not_equal(Self, Self) -> Bool
 pub fn IncrementalOutputError::to_repr(Self) -> @debug.Repr
@@ -21,15 +22,16 @@ pub fn IncrementalOutputError::to_repr(Self) -> @debug.Repr
 pub struct IncrementalOutput {
   // private fields
 }
-pub fn IncrementalOutput::finish_into(Self, FixedArray[Byte], destination_offset~ : Int) -> Int raise IncrementalOutputError
-pub fn IncrementalOutput::finish_into_status(Self, FixedArray[Byte], destination_offset~ : Int) -> IncrementalOutputStatus
+pub fn IncrementalOutput::finish_into(Self, FixedArray[Byte], destination_offset~ : Int32) -> Int32 raise IncrementalOutputError
+pub fn IncrementalOutput::finish_into_status(Self, FixedArray[Byte], destination_offset~ : Int32) -> IncrementalOutputStatus
 pub fn IncrementalOutput::is_finished(Self) -> Bool
 pub fn IncrementalOutput::is_stopped(Self) -> Bool
 pub fn IncrementalOutput::new(@tokenizer.TokenizerSpec, @inference.StopConditions, @inference.InferenceLimits, special_policy~ : @tokenizer.DecodeSpecialPolicy) -> Self raise IncrementalOutputError
-pub fn IncrementalOutput::push_token_into(Self, Int, FixedArray[Byte], destination_offset~ : Int) -> IncrementalOutputStep raise IncrementalOutputError
-pub fn IncrementalOutput::push_token_status(Self, Int, FixedArray[Byte], destination_offset~ : Int) -> IncrementalOutputStatus
-pub fn IncrementalOutput::push_token_without_stops_status(Self, Int, FixedArray[Byte], destination_offset~ : Int) -> IncrementalOutputStatus
+pub fn IncrementalOutput::push_token_into(Self, Int32, FixedArray[Byte], destination_offset~ : Int32) -> IncrementalOutputStep raise IncrementalOutputError
+pub fn IncrementalOutput::push_token_status(Self, Int32, FixedArray[Byte], destination_offset~ : Int32) -> IncrementalOutputStatus
+pub fn IncrementalOutput::push_token_without_stops_status(Self, Int32, FixedArray[Byte], destination_offset~ : Int32) -> IncrementalOutputStatus
 
+#derive(Eq, @debug.Debug)
 pub(all) enum IncrementalOutputIssue {
   Unsupported
   Invalid
@@ -39,11 +41,12 @@ pub(all) enum IncrementalOutputIssue {
   NotReady
   Stale
   Exhausted
-} derive(Eq, @debug.Debug)
+}
 pub fn IncrementalOutputIssue::equal(Self, Self) -> Bool
 pub fn IncrementalOutputIssue::not_equal(Self, Self) -> Bool
 pub fn IncrementalOutputIssue::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum IncrementalOutputRule {
   DecodeEnvelope
   Token
@@ -52,35 +55,36 @@ pub(all) enum IncrementalOutputRule {
   Lifecycle
   LunaIncrementalOutputWorkspace
   LunaIncrementalOutputEpoch
-} derive(Eq, @debug.Debug)
+}
 pub fn IncrementalOutputRule::equal(Self, Self) -> Bool
 pub fn IncrementalOutputRule::not_equal(Self, Self) -> Bool
 pub fn IncrementalOutputRule::to_repr(Self) -> @debug.Repr
 
-pub struct IncrementalOutputStatus(Int, Int, Bool)
-pub fn IncrementalOutputStatus::copied_bytes(Self) -> Int
+pub struct IncrementalOutputStatus(Int32, Int32, Bool)
+pub fn IncrementalOutputStatus::copied_bytes(Self) -> Int32
 pub fn IncrementalOutputStatus::is_ready(Self) -> Bool
 pub fn IncrementalOutputStatus::rejected() -> Self
 pub fn IncrementalOutputStatus::stop_matched(Self) -> Bool
 
-pub struct IncrementalOutputStep(Int, Bool)
-pub fn IncrementalOutputStep::copied_bytes(Self) -> Int
+pub struct IncrementalOutputStep(Int32, Bool)
+pub fn IncrementalOutputStep::copied_bytes(Self) -> Int32
 pub fn IncrementalOutputStep::stop_matched(Self) -> Bool
 
 pub struct LunaIncrementalOutputLease {
   // private fields
 }
-pub fn LunaIncrementalOutputLease::finish_into_status(Self, FixedArray[Byte], destination_offset~ : Int, boundary? : OutputTextBoundary) -> IncrementalOutputStatus
+pub fn LunaIncrementalOutputLease::finish_into_status(Self, FixedArray[Byte], destination_offset~ : Int32, boundary? : OutputTextBoundary) -> IncrementalOutputStatus
 pub fn LunaIncrementalOutputLease::is_finished(Self) -> Bool raise IncrementalOutputError
 pub fn LunaIncrementalOutputLease::is_stopped(Self) -> Bool raise IncrementalOutputError
-pub fn LunaIncrementalOutputLease::push_token_status(Self, Int, FixedArray[Byte], destination_offset~ : Int) -> IncrementalOutputStatus
-pub fn LunaIncrementalOutputLease::push_token_without_stops_status(Self, Int, FixedArray[Byte], destination_offset~ : Int) -> IncrementalOutputStatus
+pub fn LunaIncrementalOutputLease::push_token_status(Self, Int32, FixedArray[Byte], destination_offset~ : Int32) -> IncrementalOutputStatus
+pub fn LunaIncrementalOutputLease::push_token_without_stops_status(Self, Int32, FixedArray[Byte], destination_offset~ : Int32) -> IncrementalOutputStatus
 pub fn LunaIncrementalOutputLease::release(Self) -> Unit raise IncrementalOutputError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaIncrementalOutputProgress {
   LunaIncrementalOutputPending
   LunaIncrementalOutputReady
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaIncrementalOutputProgress::equal(Self, Self) -> Bool
 pub fn LunaIncrementalOutputProgress::not_equal(Self, Self) -> Bool
 pub fn LunaIncrementalOutputProgress::to_repr(Self) -> @debug.Repr
@@ -88,14 +92,14 @@ pub fn LunaIncrementalOutputProgress::to_repr(Self) -> @debug.Repr
 pub struct LunaIncrementalOutputStepBudget {
   // private fields
 }
-pub fn LunaIncrementalOutputStepBudget::new(Int) -> Self raise IncrementalOutputError
-pub fn LunaIncrementalOutputStepBudget::work_units(Self) -> Int
+pub fn LunaIncrementalOutputStepBudget::new(Int32) -> Self raise IncrementalOutputError
+pub fn LunaIncrementalOutputStepBudget::work_units(Self) -> Int32
 
 pub struct LunaIncrementalOutputWork {
   // private fields
 }
 pub fn LunaIncrementalOutputWork::abort(Self) -> Unit raise IncrementalOutputError
-pub fn LunaIncrementalOutputWork::last_work_units(Self) -> Int raise IncrementalOutputError
+pub fn LunaIncrementalOutputWork::last_work_units(Self) -> Int32 raise IncrementalOutputError
 pub fn LunaIncrementalOutputWork::progress(Self) -> LunaIncrementalOutputProgress raise IncrementalOutputError
 pub fn LunaIncrementalOutputWork::take_lease(Self) -> LunaIncrementalOutputLease raise IncrementalOutputError
 
@@ -106,9 +110,9 @@ pub fn LunaIncrementalOutputWorkspace::begin(Self, @inference.StopConditions, sp
 pub fn LunaIncrementalOutputWorkspace::begin_luna_request_semantics(Self, @inference.LunaRequestSemanticView, special_policy~ : @tokenizer.DecodeSpecialPolicy) -> LunaIncrementalOutputWork raise IncrementalOutputError
 pub fn LunaIncrementalOutputWorkspace::new(@tokenizer.TokenizerSpec, @inference.InferenceLimits, LunaIncrementalOutputStepBudget) -> Self raise IncrementalOutputError
 pub fn LunaIncrementalOutputWorkspace::new_for_luna_request_semantics(@tokenizer.TokenizerSpec, @inference.InferenceLimits, LunaIncrementalOutputStepBudget, @inference.LunaRequestSemanticView) -> Self raise IncrementalOutputError
-pub fn LunaIncrementalOutputWorkspace::required_byte_cells(@inference.InferenceLimits) -> Int raise IncrementalOutputError
-pub fn LunaIncrementalOutputWorkspace::required_int_cells(@inference.InferenceLimits) -> Int raise IncrementalOutputError
-pub fn LunaIncrementalOutputWorkspace::required_reference_cells(@inference.InferenceLimits) -> Int raise IncrementalOutputError
+pub fn LunaIncrementalOutputWorkspace::required_byte_cells(@inference.InferenceLimits) -> Int32 raise IncrementalOutputError
+pub fn LunaIncrementalOutputWorkspace::required_int_cells(@inference.InferenceLimits) -> Int32 raise IncrementalOutputError
+pub fn LunaIncrementalOutputWorkspace::required_reference_cells(@inference.InferenceLimits) -> Int32 raise IncrementalOutputError
 
 pub(all) enum OutputTextBoundary {
   CompleteText

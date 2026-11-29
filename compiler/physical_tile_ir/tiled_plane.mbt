@@ -2,12 +2,13 @@
 /// A bijective physical permutation of a complete logical plane. The inner
 /// layout defines shared producer/consumer addresses; outer tiles are stored
 /// row-major. No values, scales or numerical operations change.
+#derive(Eq, Debug)
 pub struct TiledPlane {
   priv rows : Int32
   priv columns : Int32
   priv tile_rows : Int32
   priv layout : OperandLayout
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn TiledPlane::new(

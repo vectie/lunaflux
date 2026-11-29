@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaBf16KernelProducerRule {
   Limits
   CompleteGraph
@@ -18,11 +19,12 @@ pub(all) enum LunaBf16KernelProducerRule {
   CandidateSource
   CandidateRecipe
   CandidateInventory
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaBf16KernelProducerError {
   Invalid(LunaBf16KernelProducerRule)
   Mismatch(LunaBf16KernelProducerRule)
   LimitExceeded(LunaBf16KernelProducerRule, maximum~ : Int32)
-} derive(Debug, Eq)
+}

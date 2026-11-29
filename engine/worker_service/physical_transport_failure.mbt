@@ -7,7 +7,7 @@ fn physical_transport_failure(
       PhysicalLifecycleViolation
     RootBoundFailure(Process(Backpressured)) => PhysicalBackpressured
     RootBoundFailure(
-      Process(Wire(_) | Protocol(_) | Invalid(Completion | Sequence))
+      Process(Wire(_) | Protocol(_) | Invalid(Completion | Sequence)),
     ) => PhysicalInvalidOutput
     RootBoundCompoundFailure(_, _) | RootBoundTripleFailure(_, _, _) =>
       PhysicalCleanupFailed

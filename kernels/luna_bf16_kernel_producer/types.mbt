@@ -2,11 +2,12 @@
 /// Opaque lowering candidates emitted only by the three owning BF16 family
 /// packages. No source text, symbol, flags, or module identity is accepted
 /// independently at this boundary.
+#derive(Debug, Eq)
 pub(all) enum LunaBf16KernelCandidate {
   Pointwise(@luna_cuda_pointwise_aot.PointwiseCudaLowering)
   Projection(@luna_cuda_projection_aot.ProjectionCudaLowering)
   PagedAttention(@luna_cuda_paged_attention_aot.PagedAttentionCudaLowering)
-} derive(Debug, Eq)
+}
 
 ///|
 /// One candidate paired with the two immutable outputs and receipt from an

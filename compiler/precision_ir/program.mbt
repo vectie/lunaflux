@@ -1,24 +1,27 @@
 ///|
 /// Compute precision is independent of persistent storage precision.
+#derive(Debug, Eq)
 pub(all) enum Accumulator {
   F32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ComputeRoute {
   Native
   DecodeToBf16
   StartupBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct LinearPrecision {
   priv activation : OperandPlan
   priv weight : OperandPlan
   priv output : OperandPlan
   priv route : ComputeRoute
   priv accumulator : Accumulator
-} derive(Debug, Eq)
+}
 
 ///|
 /// Generic matrix semantic pass. Native low-bit compute requires a separate

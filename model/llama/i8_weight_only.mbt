@@ -1,9 +1,10 @@
 ///|
 /// Bounded policy-admission failures for dense-Llama symmetric-I8 weight-only
 /// plan construction.
+#derive(Debug, Eq)
 pub(all) suberror LlamaI8WeightOnlyPolicyError {
   TiedEmbeddingsUnsupported
-} derive(Debug, Eq)
+}
 
 ///|
 /// Opaque all-or-nothing policy for the first production dense-Llama
@@ -11,10 +12,11 @@ pub(all) suberror LlamaI8WeightOnlyPolicyError {
 ///
 /// This policy has no tensor or operation selection surface. Every eligible
 /// projection is quantized, while every ineligible parameter remains BF16.
+#derive(Debug, Eq)
 #valtype
 pub struct LlamaI8WeightOnlyPolicy {
   priv version : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Admits the exact untied-embedding symmetric-I8 weight-only v1 policy.
@@ -158,10 +160,10 @@ fn build_i8_llama_numeric_schema(
   let parameter_count = 3 + 9 * layer_count
   let scale_count = 1 + 7 * layer_count
   let tensors : Array[@numeric_contract.NumericTensorSchema] = []
-  let hidden = Int64::from_int(spec.hidden_size())
-  let intermediate = Int64::from_int(spec.intermediate_size())
-  let vocabulary = Int64::from_int(spec.vocabulary_size())
-  let kv_width = Int64::from_int(spec.kv_head_count() * spec.head_dimension())
+  let hidden = spec.hidden_size().to_int64()
+  let intermediate = spec.intermediate_size().to_int64()
+  let vocabulary = spec.vocabulary_size().to_int64()
+  let kv_width = (spec.kv_head_count() * spec.head_dimension()).to_int64()
   let mut next_scale = 0
   append_i8_llama_bf16_parameter(tensors, [vocabulary, hidden])
   for _ in 0..<layer_count {

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DeepSeekV4QueryAParameterPlanError {
   InvalidEvidence
   ModelIdentityMismatch
@@ -13,12 +14,13 @@ pub(all) suberror DeepSeekV4QueryAParameterPlanError {
   NoMaterializationAuthority
   NoUploadAuthority
   NoLaunchAuthority
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4QueryAParameterPlanStatus {
   InertUnqualified
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct DeepSeekV4QueryAParameterEvidenceInput {

@@ -162,7 +162,7 @@ test "fixed plan duplicate rejection leaves canonical suffix reusable" {
   catch {
     @worker_protocol.InvalidRowDescriptor(
       kind=Decode,
-      rule=DuplicateCompletionSlot
+      rule=DuplicateCompletionSlot,
     ) => ()
     _ => fail("expected duplicate-slot rejection")
   } noraise {

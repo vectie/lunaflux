@@ -1,9 +1,10 @@
 ///|
 /// Dense Query-A storage used by every admitted V4 profile. Unlike Query-B,
 /// `inference/convert.py` does not shard this weight for tensor parallelism.
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4QueryAQuantizationContract {
   Fp8E4M3Ue8M0Block128ReplicatedRowMajorV1
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct DeepSeekV4QueryAQuantizedLayout {

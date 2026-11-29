@@ -48,7 +48,7 @@ async fn fixture_model(directory : String, assets : String) -> Json {
     }
     let prefix = @buffer.Buffer()
     prefix.write_uint64_le(header.length().to_uint64())
-    prefix.write_bytes(header)
+    prefix.write_bytesview(header)
     let path = directory + "/" + name
     @fs.write_file(path, prefix.to_bytes(), create_mode=CreateNew)
     let file = @fs.open(path, mode=WriteOnly)

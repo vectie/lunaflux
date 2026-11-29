@@ -20,9 +20,9 @@ pub fn bind_combine(@luna_cuda_precision.MoeCombineSource, @device.Function, cou
 
 pub fn initialize_shared_route(@device.Context, @precision_ir.ExpertMlpPrecision, indices~ : @device.Allocation, weights~ : @device.Allocation, expert_map~ : @device.Allocation) -> Unit raise @device.DeviceError
 
-pub fn prepare_moe(@device.Context, @device.Stream, ArrayView[@device.OrderedKernelLaunch], ArrayView[@device.OrderedKernelLaunch], @device.OrderedKernelLaunch, routed_output~ : @device.Allocation, maximum_rows~ : Int, reduction? : MoeReduction, post_reduction_routed_kernels? : Int) -> MoeExecutor raise @device.DeviceError
+pub fn prepare_moe(@device.Context, @device.Stream, ArrayView[@device.OrderedKernelLaunch], ArrayView[@device.OrderedKernelLaunch], @device.OrderedKernelLaunch, routed_output~ : @device.Allocation, maximum_rows~ : Int32, reduction? : MoeReduction, post_reduction_routed_kernels? : Int32) -> MoeExecutor raise @device.DeviceError
 
-pub fn upload_bank(@device.Context, @precision_materialize.PackedCheckpoint, @approved_fs.ApprovedRoot, @precision_ir.ExpertMlpPrecision, @device.Allocation, weights~ : ArrayView[@precision_materialize.PackedCheckpointWeight], chunk_bytes~ : Int, limits~ : @streaming_safetensors.StreamingSafetensorsLimits) -> Unit raise
+pub fn upload_bank(@device.Context, @precision_materialize.PackedCheckpoint, @approved_fs.ApprovedRoot, @precision_ir.ExpertMlpPrecision, @device.Allocation, weights~ : ArrayView[@precision_materialize.PackedCheckpointWeight], chunk_bytes~ : Int32, limits~ : @streaming_safetensors.StreamingSafetensorsLimits) -> Unit raise
 
 // Errors
 
@@ -30,10 +30,10 @@ pub fn upload_bank(@device.Context, @precision_materialize.PackedCheckpoint, @ap
 pub struct ExpertTensorBoundary {
   // private fields
 }
-pub fn ExpertTensorBoundary::before_kernel(Self) -> Int
+pub fn ExpertTensorBoundary::before_kernel(Self) -> Int32
 pub fn ExpertTensorBoundary::kind(Self) -> @device.TensorCollectiveKind
 pub fn ExpertTensorBoundary::partials(Self) -> @device.Allocation
-pub fn ExpertTensorBoundary::width(Self) -> Int
+pub fn ExpertTensorBoundary::width(Self) -> Int32
 
 pub struct MoeExecutor {
   // private fields
@@ -41,7 +41,7 @@ pub struct MoeExecutor {
 pub fn MoeExecutor::abort(Self) -> Unit raise @device.DeviceError
 pub fn MoeExecutor::close(Self) -> Unit raise @device.DeviceError
 pub fn MoeExecutor::poll(Self) -> Bool raise @device.DeviceError
-pub fn MoeExecutor::submit(Self, live_rows~ : Int, plan_sequence~ : UInt64, global_sequence~ : UInt64) -> Unit raise @device.DeviceError
+pub fn MoeExecutor::submit(Self, live_rows~ : Int32, plan_sequence~ : UInt64, global_sequence~ : UInt64) -> Unit raise @device.DeviceError
 
 pub struct MoeProgram {
   // private fields
@@ -49,8 +49,8 @@ pub struct MoeProgram {
 pub fn MoeProgram::abort(Self) -> Unit raise @device.DeviceError
 pub fn MoeProgram::borrow_retired_frontiers(Self) -> ArrayView[(String, @device.Allocation)] raise @device.DeviceError
 pub fn MoeProgram::close(Self) -> Unit raise @device.DeviceError
-pub fn MoeProgram::coalesced_tensor_width(Self) -> Int?
-pub fn MoeProgram::combined_tensor_width(Self) -> Int?
+pub fn MoeProgram::coalesced_tensor_width(Self) -> Int32?
+pub fn MoeProgram::combined_tensor_width(Self) -> Int32?
 pub fn MoeProgram::launches(Self) -> ArrayView[@device.OrderedKernelLaunch] raise @device.DeviceError
 pub fn MoeProgram::new(@selected_expert_mlp_cuda_source.PackedExpertMlpCudaSource, @selected_expert_mlp_cuda_source.PackedExpertMlpCudaSource, @luna_cuda_precision.MoeCombineSource, routing? : @moe_routing_cuda_source.MoeRoutingCudaSource, coalesce_reductions? : Bool, reduction_placement? : @precision_ir.MoeReductionPlacement) -> Self raise @device.DeviceError
 pub fn MoeProgram::poll(Self) -> Bool raise @device.DeviceError
@@ -61,7 +61,7 @@ pub fn MoeProgram::prepare_routed_tensor_frame(Self, @device.Context, @device.Mo
 pub fn MoeProgram::producer_fork(Self) -> @parallel_ir.ForkJoinSpan?
 pub fn MoeProgram::shared_tensor_boundary(Self) -> ExpertTensorBoundary? raise @device.DeviceError
 pub fn MoeProgram::source_bytes(Self) -> Bytes raise
-pub fn MoeProgram::submit(Self, live_rows~ : Int, plan_sequence~ : UInt64, global_sequence~ : UInt64) -> Unit raise @device.DeviceError
+pub fn MoeProgram::submit(Self, live_rows~ : Int32, plan_sequence~ : UInt64, global_sequence~ : UInt64) -> Unit raise @device.DeviceError
 pub fn MoeProgram::tensor_kind(Self) -> @device.TensorCollectiveKind
 pub fn MoeProgram::transient_scratch_bytes(Self) -> Int64
 pub fn MoeProgram::workspace_bytes(Self) -> Int64
@@ -69,7 +69,7 @@ pub fn MoeProgram::workspace_bytes(Self) -> Int64
 pub struct MoeReduction {
   // private fields
 }
-pub fn MoeReduction::new(@device.TensorCollectiveOwner, generation~ : UInt64, site_sequence~ : Int, operation_id~ : Int) -> Self
+pub fn MoeReduction::new(@device.TensorCollectiveOwner, generation~ : UInt64, site_sequence~ : Int32, operation_id~ : Int32) -> Self
 
 // Type aliases
 

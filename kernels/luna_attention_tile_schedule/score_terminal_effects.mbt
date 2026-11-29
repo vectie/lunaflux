@@ -1,25 +1,28 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttentionScoreTerminalPoint {
   MaterializeScoreOutput
   MaterializeScoreStatistics
   ReleaseScoreArena
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttentionScoreTerminalEffect {
   StoreResidentOutput
   StoreResidentStatistics
   PublishTerminalWrites
   ReleaseTerminalReaders
-} derive(Debug, Eq)
+}
 
 ///|
 /// Cross-owner terminal reads require resident state to be materialized and
 /// published. Arena reuse must wait for the terminal output readers.
+#derive(Debug, Eq)
 pub struct AttentionScoreTerminalPlan {
   priv resident_output : Bool
   priv resident_statistics : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AttentionScoreTerminalPlan::new(

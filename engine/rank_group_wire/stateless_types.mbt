@@ -2,6 +2,7 @@
 /// Source-independent scalar facts copied from one authenticated wire frame.
 ///
 /// This value retains no reference to the caller-owned source storage.
+#derive(Debug, Eq)
 #valtype
 pub struct RankGroupWireDecodedHeader {
   priv kind : RankGroupWireKind
@@ -10,7 +11,7 @@ pub struct RankGroupWireDecodedHeader {
   priv sequence_value : UInt64
   priv payload_length : Int32
   priv length : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// The authenticated first `Configure` header and its copied exact binding.

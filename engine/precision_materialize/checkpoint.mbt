@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror PackedCheckpointError {
   MissingTensor(String)
   TensorStorageMismatch(String)
@@ -6,7 +7,7 @@ pub(all) suberror PackedCheckpointError {
   InvalidDestinationMapping
   BufferSizeOverflow
   Streaming(@streaming.StreamingSafetensorsError)
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend PackedCheckpointError with Eq::{equal, not_equal}

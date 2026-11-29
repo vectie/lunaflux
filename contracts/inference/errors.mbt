@@ -4,6 +4,7 @@
 /// The vocabulary is intentionally payload-free: errors identify a location
 /// and category without retaining request text, stop strings, identifiers, or
 /// externally supplied numeric values.
+#derive(Debug, Eq)
 pub(all) enum ContractField {
   ProtocolVersion
   RequestId
@@ -30,10 +31,11 @@ pub(all) enum ContractField {
   UsageCachedInput
   UsageOutput
   PublicErrorCode
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe category of an inference-contract validation failure.
+#derive(Debug, Eq)
 pub(all) enum ContractIssue {
   Empty
   TooLong
@@ -48,16 +50,17 @@ pub(all) enum ContractIssue {
   LunaStorageBusy
   LunaStorageStale
   LunaStorageLifecycle
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded public inference-contract failure.
 ///
 /// `index` is a collection position, or zero for a scalar field. No variant
 /// carries an offending value or raw request payload.
+#derive(Debug, Eq)
 pub(all) suberror InferenceContractError {
   Invalid(field~ : ContractField, issue~ : ContractIssue, index~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 fn invalid(

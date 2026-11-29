@@ -3,6 +3,7 @@
 ///
 /// The candidate alone is not manifest bindable. Production binding is a
 /// separate startup join against an exact ordered multi-launch contract.
+#derive(Debug, Eq)
 pub struct PagedAttentionDecodeSplitCudaBundle {
   priv compiler_readonly : Bool
   priv dispatch_plan : @luna_attention_strategy.AttentionDispatchPlan
@@ -29,24 +30,26 @@ pub struct PagedAttentionDecodeSplitCudaBundle {
   priv source_digest : PagedAttentionCudaSourceDigest
   priv recipe : Bytes
   priv recipe_digest : PagedAttentionCudaRecipeDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact post-compile startup join for the two-stage decode path. The legacy
 /// single-launch manifest binding remains an independent ABI.
+#derive(Debug, Eq)
 pub struct PagedAttentionDecodeSplitManifestCudaBinding {
   priv candidate : PagedAttentionDecodeSplitCudaBundle
   priv contract : @luna_attention_multilaunch_contract.AttentionDecodeMultiLaunchContract
   priv module_bytes : Bytes
   priv binding_record : Bytes
   priv binding_digest : PagedAttentionManifestBindingDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Startup-only runtime binding for one reusable decode split-K module.
 /// Unlike the offline candidate binding, this record carries no compiler or
 /// source recipe: those identities were consumed by the digest-pinned runtime
 /// bundle before this exact model operation and launch contract are joined.
+#derive(Debug, Eq)
 pub struct PagedAttentionDecodeSplitRuntimeCudaBinding {
   priv compiler_readonly : Bool
   priv blockwise_readonly : Bool
@@ -56,7 +59,7 @@ pub struct PagedAttentionDecodeSplitRuntimeCudaBinding {
   priv target : @catalog.DeviceTarget
   priv contract : @luna_attention_multilaunch_contract.AttentionDecodeMultiLaunchContract
   priv module_bytes : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PagedAttentionDecodeSplitCudaBundle::dispatch_plan(

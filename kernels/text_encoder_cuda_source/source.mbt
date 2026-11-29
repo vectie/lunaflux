@@ -1,11 +1,12 @@
 ///|
+#derive(Eq)
 pub(all) suberror TextEncoderSourceError {
   InvalidShape
   InvalidSymbol
   InvalidEpsilon
   InvalidProbabilityLaw
   UnsupportedSquareReductionLaw
-} derive(Eq)
+}
 
 ///|
 fn symbol_ok(s : String) -> Bool {

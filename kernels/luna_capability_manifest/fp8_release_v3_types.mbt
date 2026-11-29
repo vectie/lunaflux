@@ -1,6 +1,7 @@
 ///|
 /// Externally reviewed reusable paged FP8 release. Unlike v2, its recipe
 /// digest names a profile envelope and never a concrete row shape.
+#derive(Debug, Eq)
 pub struct LunaFp8ReusablePagedReleaseManifestV3 {
   priv identity : @spec.ModelIdentity
   priv target : @catalog.DeviceTarget
@@ -11,15 +12,16 @@ pub struct LunaFp8ReusablePagedReleaseManifestV3 {
   priv operations : ReadOnlyArray[LunaFp8ReleaseOperationV2]
   priv canonical : Bytes
   priv digest : LunaCapabilityManifestDigest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaAdmittedFp8ReusablePagedReleaseManifestV3 {
   priv manifest : LunaFp8ReusablePagedReleaseManifestV3
   priv approved_source : LunaApprovedImmutableSourceIdentity
   priv key_identity : LunaSignatureKeyIdentityDigest
   priv signature_digest : LunaDetachedSignatureDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaFp8ReusablePagedReleaseManifestV3::model_identity(

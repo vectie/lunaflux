@@ -19,6 +19,7 @@ pub fn admit_plan_v3(@worker_wire.WorkerStartupContract, @worker_wire.EncodedBoo
 pub fn prepare_v3(@worker_wire.WorkerStartupContract, @approved_fs.ApprovedRoot, Fp8DeviceWorkerPlanV3) -> Fp8DeviceWorkerPreparationV3 raise Fp8DeviceWorkerV3Error
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub suberror Fp8DeviceWorkerV3Error {
   Invalid(Fp8DeviceWorkerV3Rule)
   Protocol(@worker_protocol.WorkerProtocolError)
@@ -31,7 +32,7 @@ pub suberror Fp8DeviceWorkerV3Error {
   CleanupExecutor(@device_step.DeviceStepError)
   CompletionAbortFailed(primary~ : Fp8DeviceWorkerV3Error, abort~ : @worker_wire.WorkerWireError)
   InvalidLifecycle(Fp8DeviceWorkerV3Lifecycle)
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8DeviceWorkerV3Error::equal(Self, Self) -> Bool
 pub fn Fp8DeviceWorkerV3Error::not_equal(Self, Self) -> Bool
 pub fn Fp8DeviceWorkerV3Error::to_repr(Self) -> @debug.Repr
@@ -63,16 +64,18 @@ pub enum Fp8DeviceWorkerPreparationV3 {
   Fp8DeviceWorkerCleanupRequiredV3(FailedFp8DeviceWorkerPreparationV3)
 }
 
+#derive(Eq, @debug.Debug)
 pub enum Fp8DeviceWorkerV3Lifecycle {
   WorkerReady
   WorkerFaulted
   WorkerClosingFailed
   WorkerClosed
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8DeviceWorkerV3Lifecycle::equal(Self, Self) -> Bool
 pub fn Fp8DeviceWorkerV3Lifecycle::not_equal(Self, Self) -> Bool
 pub fn Fp8DeviceWorkerV3Lifecycle::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub enum Fp8DeviceWorkerV3Rule {
   StartupContract
   SourceRecipe
@@ -82,7 +85,7 @@ pub enum Fp8DeviceWorkerV3Rule {
   DeviceTarget
   DeviceNumericCapability
   ResourceState
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8DeviceWorkerV3Rule::equal(Self, Self) -> Bool
 pub fn Fp8DeviceWorkerV3Rule::not_equal(Self, Self) -> Bool
 pub fn Fp8DeviceWorkerV3Rule::to_repr(Self) -> @debug.Repr

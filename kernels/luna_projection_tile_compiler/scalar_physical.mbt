@@ -2,11 +2,12 @@
 /// Physical product-of-folds without target instruction names. Every product
 /// consumes operand 0 and its own right operand, and owns one accumulator.
 /// Partitioning never changes the ordered multiply-then-add within a worker.
+#derive(Debug, Eq)
 pub struct ProjectionScalarFoldPlan {
   priv extent : Int32
   priv products : Int32
   priv workers : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionScalarFoldPlan with Eq::{equal, not_equal}

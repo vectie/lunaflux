@@ -1,7 +1,8 @@
 ///|
+#derive(Debug, Eq)
 suberror KvWriteProbeRejected {
   KvWriteProbeRejected(String)
-} derive(Debug, Eq)
+}
 
 ///|
 fn require_kv_probe(

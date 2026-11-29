@@ -1,14 +1,17 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderInterleavedRopeCudaOperation {
   InterleavedPairRopeWithQueryPrefixCopyBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderInterleavedRopeNumericalContract {
   Float32DefaultFrequencyTrigRoundedBf16PairArithmeticV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DecoderInterleavedRopeCudaSourceError {
   InvalidHeadCount
   InvalidHeadDimension
@@ -17,7 +20,7 @@ pub(all) suberror DecoderInterleavedRopeCudaSourceError {
   InvalidMaximumPositions
   InvalidTheta
   InvalidFunctionSymbol
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral default RoPE source for adjacent-pair inputs whose rotated

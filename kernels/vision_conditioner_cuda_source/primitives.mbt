@@ -1,8 +1,9 @@
 ///|
+#derive(Eq)
 pub(all) suberror SourceError {
   InvalidShape
   InvalidSymbol
-} derive(Eq)
+}
 
 ///|
 fn validate(

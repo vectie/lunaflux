@@ -1,15 +1,17 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8LaunchScope {
   StatelessFullPrefillV1
   PagedFullGraphV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct Fp8PagedRowShape {
   priv query_tokens : Int32
   priv context_tokens : Int32
   priv page_table_entries : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Fp8PagedRowShape::new(
@@ -41,23 +43,25 @@ pub fn Fp8PagedRowShape::page_table_entries(self : Fp8PagedRowShape) -> Int32 {
 }
 
 ///|
+#derive(Debug, Eq)
 priv enum Fp8ExactExecutionShapeData {
   Stateless(
     @launch_contract.KernelProfileId,
-    @device_profile.ExactExecutionShape
+    @device_profile.ExactExecutionShape,
   )
   Paged(
     @launch_contract.KernelProfileId,
     ReadOnlyArray[Fp8PagedRowShape],
     Int32,
-    Int32
+    Int32,
   )
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct Fp8ExactExecutionShape {
   priv data : Fp8ExactExecutionShapeData
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Fp8ExactExecutionShape::stateless_full_prefill(

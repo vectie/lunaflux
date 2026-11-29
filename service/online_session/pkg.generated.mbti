@@ -22,38 +22,41 @@ import {
 }
 
 // Values
-pub fn admitted_maximum_transport_wait_millis(@inference.InferenceLimits) -> Int raise LunaOnlineInstancePreparationError
+pub fn admitted_maximum_transport_wait_millis(@inference.InferenceLimits) -> Int32 raise LunaOnlineInstancePreparationError
 
-pub fn prepare_owned_luna_online_framed_coordinator_approved(@tokenizer.TokenizerSpec, @tokenizer.TokenizerDigest, @spec.ModelIdentity, @inference.InferenceLimits, @framed_wire.FramedWireLimits, Int, @request_admission.LunaRequestPreparationStepBudget, @request_admission.LunaRequestPreparationWorkLimit, @request_admission.LunaRequestPreparationStorageBudget, @framed_wire.LunaFramedEventStepBudget, @core.SchedulerBlueprint, @worker_service.WorkerServiceBinding, @worker_executable_file.WorkerExecutableAdmission, @worker_wire.WorkerStartupContract, @worker_wire.EncodedBootstrapSource, @worker_process.WorkerProcessLimits, @approved_fs.ApprovedRoot, @approved_fs.ApprovedRoot, @worker_service.WorkerRestartBackoffPolicy) -> LunaOnlineFramedCoordinatorPreparation raise LunaOnlineInstancePreparationError
+pub fn prepare_owned_luna_online_framed_coordinator_approved(@tokenizer.TokenizerSpec, @tokenizer.TokenizerDigest, @spec.ModelIdentity, @inference.InferenceLimits, @framed_wire.FramedWireLimits, Int32, @request_admission.LunaRequestPreparationStepBudget, @request_admission.LunaRequestPreparationWorkLimit, @request_admission.LunaRequestPreparationStorageBudget, @framed_wire.LunaFramedEventStepBudget, @core.SchedulerBlueprint, @worker_service.WorkerServiceBinding, @worker_executable_file.WorkerExecutableAdmission, @worker_wire.WorkerStartupContract, @worker_wire.EncodedBootstrapSource, @worker_process.WorkerProcessLimits, @approved_fs.ApprovedRoot, @approved_fs.ApprovedRoot, @worker_service.WorkerRestartBackoffPolicy) -> LunaOnlineFramedCoordinatorPreparation raise LunaOnlineInstancePreparationError
 
-pub fn prepare_owned_luna_online_framed_service_approved(@tokenizer.TokenizerSpec, @tokenizer.TokenizerDigest, @spec.ModelIdentity, @inference.InferenceLimits, @framed_wire.FramedWireLimits, Int, @request_admission.LunaRequestPreparationStepBudget, @request_admission.LunaRequestPreparationWorkLimit, @request_admission.LunaRequestPreparationStorageBudget, @framed_wire.LunaFramedEventStepBudget, @core.SchedulerBlueprint, @worker_service.WorkerServiceBinding, @worker_executable_file.WorkerExecutableAdmission, @worker_wire.WorkerStartupContract, @worker_wire.EncodedBootstrapSource, @worker_process.WorkerProcessLimits, @approved_fs.ApprovedRoot, @approved_fs.ApprovedRoot, @worker_service.WorkerRestartBackoffPolicy, input_special_policy? : @tokenizer.SpecialTokenPolicy) -> LunaOnlineFramedServicePreparation raise LunaOnlineInstancePreparationError
+pub fn prepare_owned_luna_online_framed_service_approved(@tokenizer.TokenizerSpec, @tokenizer.TokenizerDigest, @spec.ModelIdentity, @inference.InferenceLimits, @framed_wire.FramedWireLimits, Int32, @request_admission.LunaRequestPreparationStepBudget, @request_admission.LunaRequestPreparationWorkLimit, @request_admission.LunaRequestPreparationStorageBudget, @framed_wire.LunaFramedEventStepBudget, @core.SchedulerBlueprint, @worker_service.WorkerServiceBinding, @worker_executable_file.WorkerExecutableAdmission, @worker_wire.WorkerStartupContract, @worker_wire.EncodedBootstrapSource, @worker_process.WorkerProcessLimits, @approved_fs.ApprovedRoot, @approved_fs.ApprovedRoot, @worker_service.WorkerRestartBackoffPolicy, input_special_policy? : @tokenizer.SpecialTokenPolicy) -> LunaOnlineFramedServicePreparation raise LunaOnlineInstancePreparationError
 
 pub fn prepare_owned_luna_online_instance_approved(@tokenizer.TokenizerDigest, @spec.ModelIdentity, @inference.InferenceLimits, @core.SchedulerBlueprint, @worker_service.WorkerServiceBinding, @worker_executable_file.WorkerExecutableAdmission, @worker_wire.WorkerStartupContract, @worker_wire.EncodedBootstrapSource, @worker_process.WorkerProcessLimits, @approved_fs.ApprovedRoot, @approved_fs.ApprovedRoot, @worker_service.WorkerRestartBackoffPolicy) -> LunaOnlineInstancePreparation raise LunaOnlineInstancePreparationError
 
-pub fn prepare_owned_tensor_parallel_luna_online_framed_service(@tokenizer.TokenizerSpec, @tokenizer.TokenizerDigest, @spec.ModelIdentity, @inference.InferenceLimits, @framed_wire.FramedWireLimits, Int, @request_admission.LunaRequestPreparationStepBudget, @request_admission.LunaRequestPreparationWorkLimit, @request_admission.LunaRequestPreparationStorageBudget, @framed_wire.LunaFramedEventStepBudget, @core.SchedulerBlueprint, @tensor_parallel_group_transport.TensorParallelGroupPlanningInputs, @worker_executable_file.WorkerExecutableAdmission, @approved_fs.ApprovedRoot, @approved_fs.ApprovedRoot, @worker_service.WorkerRestartBackoffPolicy) -> LunaOnlineFramedServicePreparation raise LunaOnlineInstancePreparationError
+pub fn prepare_owned_tensor_parallel_luna_online_framed_service(@tokenizer.TokenizerSpec, @tokenizer.TokenizerDigest, @spec.ModelIdentity, @inference.InferenceLimits, @framed_wire.FramedWireLimits, Int32, @request_admission.LunaRequestPreparationStepBudget, @request_admission.LunaRequestPreparationWorkLimit, @request_admission.LunaRequestPreparationStorageBudget, @framed_wire.LunaFramedEventStepBudget, @core.SchedulerBlueprint, @tensor_parallel_group_transport.TensorParallelGroupPlanningInputs, @worker_executable_file.WorkerExecutableAdmission, @approved_fs.ApprovedRoot, @approved_fs.ApprovedRoot, @worker_service.WorkerRestartBackoffPolicy) -> LunaOnlineFramedServicePreparation raise LunaOnlineInstancePreparationError
 
 pub fn prepare_owned_tensor_parallel_luna_online_instance_approved(@tokenizer.TokenizerDigest, @spec.ModelIdentity, @inference.InferenceLimits, @core.SchedulerBlueprint, @tensor_parallel_group_transport.TensorParallelGroupPlanningInputs, @worker_executable_file.WorkerExecutableAdmission, @approved_fs.ApprovedRoot, @approved_fs.ApprovedRoot, @worker_service.WorkerRestartBackoffPolicy) -> LunaOnlineInstancePreparation raise LunaOnlineInstancePreparationError
 
 pub fn prepare_remote_luna_online_instance(@tokenizer.TokenizerDigest, @spec.ModelIdentity, @inference.InferenceLimits, @core.SchedulerBlueprint, @remote_startup.RemoteGroupStartup, @tensor_parallel_worker_bootstrap.TensorParallelGroupBootstrap, @rank_group_wire.RankGroupWireLimits, timeout_millis~ : UInt64, @worker_service.WorkerRestartBackoffPolicy) -> RemoteLunaOnlinePreparation raise
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror LunaOnlineFramedCoordinatorError {
   LunaOnlineFramedCoordinatorFailed(LunaOnlineFramedCoordinatorRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineFramedCoordinatorError::equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedCoordinatorError::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedCoordinatorError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror LunaOnlineInstanceError {
   LunaOnlineInstanceFailed(LunaOnlineInstanceFailure)
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineInstanceError::equal(Self, Self) -> Bool
 pub fn LunaOnlineInstanceError::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineInstanceError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror LunaOnlineInstancePreparationError {
   LunaOnlineInstancePreparationFailed(LunaOnlineInstanceFailure)
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineInstancePreparationError::equal(Self, Self) -> Bool
 pub fn LunaOnlineInstancePreparationError::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineInstancePreparationError::to_repr(Self) -> @debug.Repr
@@ -76,26 +79,27 @@ pub struct LunaOnlineFramedCoordinator {
   // private fields
 }
 pub fn LunaOnlineFramedCoordinator::begin_drain(Self) -> Unit
-pub fn LunaOnlineFramedCoordinator::copy_framed_event_chunk_to(Self, FixedArray[Byte], destination_offset~ : Int, maximum_length~ : Int) -> LunaOnlineFramedEventOffer raise LunaOnlineFramedCoordinatorError
+pub fn LunaOnlineFramedCoordinator::copy_framed_event_chunk_to(Self, FixedArray[Byte], destination_offset~ : Int32, maximum_length~ : Int32) -> LunaOnlineFramedEventOffer raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedCoordinator::disconnect(Self) -> Unit raise LunaOnlineFramedCoordinatorError
-pub fn LunaOnlineFramedCoordinator::framed_event_remaining(Self) -> Int raise LunaOnlineFramedCoordinatorError
+pub fn LunaOnlineFramedCoordinator::framed_event_remaining(Self) -> Int32 raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedCoordinator::is_closed(Self) -> Bool
-pub fn LunaOnlineFramedCoordinator::maintenance_wait_remaining_millis(Self) -> Int raise LunaOnlineFramedCoordinatorError
-pub fn LunaOnlineFramedCoordinator::offer_luna_framed(Self, FixedArray[Byte], source_offset~ : Int, length~ : Int) -> LunaOnlineFramedIngress raise LunaOnlineFramedCoordinatorError
+pub fn LunaOnlineFramedCoordinator::maintenance_wait_remaining_millis(Self) -> Int32 raise LunaOnlineFramedCoordinatorError
+pub fn LunaOnlineFramedCoordinator::offer_luna_framed(Self, FixedArray[Byte], source_offset~ : Int32, length~ : Int32) -> LunaOnlineFramedIngress raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedCoordinator::progress(Self) -> LunaOnlineFramedCoordinatorProgress raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedCoordinator::progress_off_reactor_maintenance(Self) -> LunaOnlineFramedCoordinatorProgress raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedCoordinator::request_cancel(Self) -> Unit raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedCoordinator::take_rejection(Self) -> LunaOnlineFramedRejectionCredit raise LunaOnlineFramedCoordinatorError
-pub fn LunaOnlineFramedCoordinator::transport_wait_remaining_millis(Self) -> Int raise LunaOnlineFramedCoordinatorError
+pub fn LunaOnlineFramedCoordinator::transport_wait_remaining_millis(Self) -> Int32 raise LunaOnlineFramedCoordinatorError
 
 pub struct LunaOnlineFramedCoordinatorPreparation {
   // private fields
 }
-pub fn LunaOnlineFramedCoordinatorPreparation::maximum_transport_wait_millis(Self) -> Int raise LunaOnlineInstancePreparationError
+pub fn LunaOnlineFramedCoordinatorPreparation::maximum_transport_wait_millis(Self) -> Int32 raise LunaOnlineInstancePreparationError
 pub fn LunaOnlineFramedCoordinatorPreparation::state(Self) -> LunaOnlineInstancePreparationState
 pub fn LunaOnlineFramedCoordinatorPreparation::take_cleanup(Self) -> FailedLunaOnlineInstancePreparation raise LunaOnlineInstancePreparationError
 pub fn LunaOnlineFramedCoordinatorPreparation::take_ready(Self) -> LunaOnlineFramedCoordinator raise LunaOnlineInstancePreparationError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineFramedCoordinatorProgress {
   LunaOnlineFramedCoordinatorIdle
   LunaOnlineFramedCoordinatorWaiting
@@ -109,11 +113,12 @@ pub(all) enum LunaOnlineFramedCoordinatorProgress {
   LunaOnlineFramedCoordinatorMaintenanceRequired
   LunaOnlineFramedCoordinatorDraining
   LunaOnlineFramedCoordinatorClosed
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineFramedCoordinatorProgress::equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedCoordinatorProgress::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedCoordinatorProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineFramedCoordinatorRule {
   LunaOnlineFramedLifecycle
   LunaOnlineFramedIngress
@@ -123,7 +128,7 @@ pub(all) enum LunaOnlineFramedCoordinatorRule {
   LunaOnlineFramedClock
   LunaOnlineFramedMaintenance
   LunaOnlineFramedOwnership
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineFramedCoordinatorRule::equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedCoordinatorRule::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedCoordinatorRule::to_repr(Self) -> @debug.Repr
@@ -131,32 +136,34 @@ pub fn LunaOnlineFramedCoordinatorRule::to_repr(Self) -> @debug.Repr
 pub struct LunaOnlineFramedEventOffer {
   // private fields
 }
-pub fn LunaOnlineFramedEventOffer::confirm(Self, length~ : Int) -> LunaOnlineFramedCoordinatorProgress raise LunaOnlineFramedCoordinatorError
-pub fn LunaOnlineFramedEventOffer::length(Self) -> Int raise LunaOnlineFramedCoordinatorError
+pub fn LunaOnlineFramedEventOffer::confirm(Self, length~ : Int32) -> LunaOnlineFramedCoordinatorProgress raise LunaOnlineFramedCoordinatorError
+pub fn LunaOnlineFramedEventOffer::length(Self) -> Int32 raise LunaOnlineFramedCoordinatorError
 
 pub struct LunaOnlineFramedIngress {
   // private fields
 }
-pub fn LunaOnlineFramedIngress::consumed_bytes(Self) -> Int
+pub fn LunaOnlineFramedIngress::consumed_bytes(Self) -> Int32
 pub fn LunaOnlineFramedIngress::has_request_route(Self) -> Bool
 pub fn LunaOnlineFramedIngress::kind(Self) -> LunaOnlineFramedIngressKind
 pub fn LunaOnlineFramedIngress::request_route(Self) -> LunaOnlineFramedRequestRoute raise LunaOnlineFramedCoordinatorError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineFramedIngressKind {
   LunaOnlineFramedIngressAccepted
   LunaOnlineFramedIngressBackpressured
   LunaOnlineFramedIngressDraining
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineFramedIngressKind::equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedIngressKind::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedIngressKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineFramedLatencyKind {
   LunaOnlineFramedNoLatency
   LunaOnlineFramedRequestLatency
   LunaOnlineFramedFirstTokenLatency
   LunaOnlineFramedInterTokenLatency
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineFramedLatencyKind::equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedLatencyKind::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedLatencyKind::to_repr(Self) -> @debug.Repr
@@ -165,14 +172,15 @@ pub struct LunaOnlineFramedObservation {
   // private fields
 }
 pub fn LunaOnlineFramedObservation::ack(Self) -> Unit raise LunaOnlineFramedCoordinatorError
-pub fn LunaOnlineFramedObservation::cached_input_tokens(Self) -> Int raise LunaOnlineFramedCoordinatorError
-pub fn LunaOnlineFramedObservation::input_tokens(Self) -> Int raise LunaOnlineFramedCoordinatorError
+pub fn LunaOnlineFramedObservation::cached_input_tokens(Self) -> Int32 raise LunaOnlineFramedCoordinatorError
+pub fn LunaOnlineFramedObservation::input_tokens(Self) -> Int32 raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedObservation::kind(Self) -> LunaOnlineFramedObservationKind raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedObservation::latency_kind(Self) -> LunaOnlineFramedLatencyKind raise LunaOnlineFramedCoordinatorError
-pub fn LunaOnlineFramedObservation::latency_millis(Self) -> Int raise LunaOnlineFramedCoordinatorError
-pub fn LunaOnlineFramedObservation::output_tokens(Self) -> Int raise LunaOnlineFramedCoordinatorError
-pub fn LunaOnlineFramedObservation::total_tokens(Self) -> Int raise LunaOnlineFramedCoordinatorError
+pub fn LunaOnlineFramedObservation::latency_millis(Self) -> Int32 raise LunaOnlineFramedCoordinatorError
+pub fn LunaOnlineFramedObservation::output_tokens(Self) -> Int32 raise LunaOnlineFramedCoordinatorError
+pub fn LunaOnlineFramedObservation::total_tokens(Self) -> Int32 raise LunaOnlineFramedCoordinatorError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineFramedObservationKind {
   LunaOnlineFramedAdmissionObservation
   LunaOnlineFramedTokenObservation
@@ -184,7 +192,7 @@ pub(all) enum LunaOnlineFramedObservationKind {
   LunaOnlineFramedWorkerFailureObservation
   LunaOnlineFramedWorkerRestartObservation
   LunaOnlineFramedWorkerRequestTerminalObservation
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineFramedObservationKind::equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedObservationKind::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedObservationKind::to_repr(Self) -> @debug.Repr
@@ -194,12 +202,13 @@ pub struct LunaOnlineFramedOpen {
 }
 pub fn LunaOnlineFramedOpen::kind(Self) -> LunaOnlineFramedOpenKind
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineFramedOpenKind {
   LunaOnlineFramedOpened
   LunaOnlineFramedOpenBusy
   LunaOnlineFramedOpenDraining
   LunaOnlineFramedOpenClosed
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineFramedOpenKind::equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedOpenKind::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedOpenKind::to_repr(Self) -> @debug.Repr
@@ -207,9 +216,9 @@ pub fn LunaOnlineFramedOpenKind::to_repr(Self) -> @debug.Repr
 pub struct LunaOnlineFramedPlanTelemetry {
   // private fields
 }
-pub fn LunaOnlineFramedPlanTelemetry::last_plan_rows(Self) -> Int
+pub fn LunaOnlineFramedPlanTelemetry::last_plan_rows(Self) -> Int32
 pub fn LunaOnlineFramedPlanTelemetry::last_plan_sequence(Self) -> UInt64
-pub fn LunaOnlineFramedPlanTelemetry::last_plan_tokens(Self) -> Int
+pub fn LunaOnlineFramedPlanTelemetry::last_plan_tokens(Self) -> Int32
 
 pub struct LunaOnlineFramedRejectionCredit {
   // private fields
@@ -219,6 +228,7 @@ pub fn LunaOnlineFramedRejectionCredit::request_route(Self) -> LunaOnlineFramedR
 pub fn LunaOnlineFramedRejectionCredit::rule(Self) -> LunaOnlineFramedRejectionRule raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedRejectionCredit::sequence(Self) -> UInt64 raise LunaOnlineFramedCoordinatorError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineFramedRejectionRule {
   LunaOnlineFramedRejectedFrame
   LunaOnlineFramedRejectedIdentity
@@ -227,7 +237,7 @@ pub(all) enum LunaOnlineFramedRejectionRule {
   LunaOnlineFramedRejectedTokenization
   LunaOnlineFramedRejectedCapacity
   LunaOnlineFramedRejectedService
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineFramedRejectionRule::equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedRejectionRule::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedRejectionRule::to_repr(Self) -> @debug.Repr
@@ -256,7 +266,7 @@ pub fn LunaOnlineFramedService::is_closed(Self) -> Bool
 pub fn LunaOnlineFramedService::luna_graph_runtime_telemetry(Self) -> @worker_wire.WorkerGraphTelemetry raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedService::luna_plan_telemetry(Self) -> LunaOnlineFramedPlanTelemetry raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedService::luna_telemetry(Self) -> LunaOnlineFramedTelemetry raise LunaOnlineFramedCoordinatorError
-pub fn LunaOnlineFramedService::maintenance_wait_remaining_millis(Self) -> Int raise LunaOnlineFramedCoordinatorError
+pub fn LunaOnlineFramedService::maintenance_wait_remaining_millis(Self) -> Int32 raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedService::open_semantic_stream(Self) -> LunaOnlineFramedOpen
 pub fn LunaOnlineFramedService::open_stream(Self) -> LunaOnlineFramedOpen
 pub fn LunaOnlineFramedService::progress(Self) -> LunaOnlineFramedServiceReadiness raise LunaOnlineFramedCoordinatorError
@@ -272,19 +282,20 @@ pub fn LunaOnlineFramedServicePreparation::inference_limits(Self) -> @inference.
 pub fn LunaOnlineFramedServicePreparation::luna_graph_runtime_telemetry(Self) -> @worker_wire.WorkerGraphTelemetry raise LunaOnlineInstancePreparationError
 pub fn LunaOnlineFramedServicePreparation::luna_plan_telemetry(Self) -> LunaOnlineFramedPlanTelemetry raise LunaOnlineInstancePreparationError
 pub fn LunaOnlineFramedServicePreparation::luna_telemetry(Self) -> LunaOnlineFramedTelemetry raise LunaOnlineInstancePreparationError
-pub fn LunaOnlineFramedServicePreparation::maximum_transport_wait_millis(Self) -> Int raise LunaOnlineInstancePreparationError
+pub fn LunaOnlineFramedServicePreparation::maximum_transport_wait_millis(Self) -> Int32 raise LunaOnlineInstancePreparationError
 pub fn LunaOnlineFramedServicePreparation::model_identity(Self) -> @spec.ModelIdentity raise LunaOnlineInstancePreparationError
 pub fn LunaOnlineFramedServicePreparation::state(Self) -> LunaOnlineInstancePreparationState
 pub fn LunaOnlineFramedServicePreparation::take_cleanup(Self) -> FailedLunaOnlineInstancePreparation raise LunaOnlineInstancePreparationError
 pub fn LunaOnlineFramedServicePreparation::take_ready(Self) -> LunaOnlineFramedService raise LunaOnlineInstancePreparationError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineFramedServiceReadiness {
   LunaOnlineFramedServiceReady
   LunaOnlineFramedServiceStreamActive
   LunaOnlineFramedServiceMaintenanceRequired
   LunaOnlineFramedServiceDraining
   LunaOnlineFramedServiceClosed
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineFramedServiceReadiness::equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedServiceReadiness::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedServiceReadiness::to_repr(Self) -> @debug.Repr
@@ -292,16 +303,16 @@ pub fn LunaOnlineFramedServiceReadiness::to_repr(Self) -> @debug.Repr
 pub struct LunaOnlineFramedStream {
   // private fields
 }
-pub fn LunaOnlineFramedStream::copy_framed_event_chunk_to(Self, FixedArray[Byte], destination_offset~ : Int, maximum_length~ : Int) -> LunaOnlineFramedEventOffer raise LunaOnlineFramedCoordinatorError
+pub fn LunaOnlineFramedStream::copy_framed_event_chunk_to(Self, FixedArray[Byte], destination_offset~ : Int32, maximum_length~ : Int32) -> LunaOnlineFramedEventOffer raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedStream::disconnect(Self) -> Unit raise LunaOnlineFramedCoordinatorError
-pub fn LunaOnlineFramedStream::framed_event_remaining(Self) -> Int raise LunaOnlineFramedCoordinatorError
+pub fn LunaOnlineFramedStream::framed_event_remaining(Self) -> Int32 raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedStream::is_live(Self) -> Bool
 pub fn LunaOnlineFramedStream::luna_framed_boundary_clear(Self) -> Bool raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedStream::luna_framed_input_clear(Self) -> Bool raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedStream::luna_framed_receipt_complete(Self) -> Bool raise LunaOnlineFramedCoordinatorError
-pub fn LunaOnlineFramedStream::maintenance_wait_remaining_millis(Self) -> Int raise LunaOnlineFramedCoordinatorError
-pub fn LunaOnlineFramedStream::offer_luna_framed(Self, FixedArray[Byte], source_offset~ : Int, length~ : Int) -> LunaOnlineFramedIngress raise LunaOnlineFramedCoordinatorError
-pub fn LunaOnlineFramedStream::offer_luna_framed_with_receipt(Self, @request_admission.LunaRequestReceipt, FixedArray[Byte], source_offset~ : Int, length~ : Int) -> LunaOnlineFramedIngress raise LunaOnlineFramedCoordinatorError
+pub fn LunaOnlineFramedStream::maintenance_wait_remaining_millis(Self) -> Int32 raise LunaOnlineFramedCoordinatorError
+pub fn LunaOnlineFramedStream::offer_luna_framed(Self, FixedArray[Byte], source_offset~ : Int32, length~ : Int32) -> LunaOnlineFramedIngress raise LunaOnlineFramedCoordinatorError
+pub fn LunaOnlineFramedStream::offer_luna_framed_with_receipt(Self, @request_admission.LunaRequestReceipt, FixedArray[Byte], source_offset~ : Int32, length~ : Int32) -> LunaOnlineFramedIngress raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedStream::offer_luna_text_handoff_with_receipt(Self, @request_admission.LunaRequestReceipt, @inference.LunaTextRequestHandoffLease) -> LunaOnlineFramedIngress raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedStream::progress(Self) -> LunaOnlineFramedCoordinatorProgress raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedStream::request_cancel(Self) -> Unit raise LunaOnlineFramedCoordinatorError
@@ -310,24 +321,24 @@ pub fn LunaOnlineFramedStream::request_route_live(Self, LunaOnlineFramedRequestR
 pub fn LunaOnlineFramedStream::take_observation(Self) -> LunaOnlineFramedObservation raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedStream::take_rejection(Self) -> LunaOnlineFramedRejectionCredit raise LunaOnlineFramedCoordinatorError
 pub fn LunaOnlineFramedStream::take_semantic_event(Self) -> LunaOnlineFramedSemanticEvent raise LunaOnlineFramedCoordinatorError
-pub fn LunaOnlineFramedStream::transport_wait_remaining_millis(Self) -> Int raise LunaOnlineFramedCoordinatorError
+pub fn LunaOnlineFramedStream::transport_wait_remaining_millis(Self) -> Int32 raise LunaOnlineFramedCoordinatorError
 
 pub struct LunaOnlineFramedTelemetry {
   // private fields
 }
-pub fn LunaOnlineFramedTelemetry::active_requests(Self) -> Int
-pub fn LunaOnlineFramedTelemetry::kv_pages_free(Self) -> Int
-pub fn LunaOnlineFramedTelemetry::kv_pages_used(Self) -> Int
-pub fn LunaOnlineFramedTelemetry::prefix_entries(Self) -> Int
+pub fn LunaOnlineFramedTelemetry::active_requests(Self) -> Int32
+pub fn LunaOnlineFramedTelemetry::kv_pages_free(Self) -> Int32
+pub fn LunaOnlineFramedTelemetry::kv_pages_used(Self) -> Int32
+pub fn LunaOnlineFramedTelemetry::prefix_entries(Self) -> Int32
 pub fn LunaOnlineFramedTelemetry::prefix_evictions(Self) -> UInt64
 pub fn LunaOnlineFramedTelemetry::prefix_hits(Self) -> UInt64
 pub fn LunaOnlineFramedTelemetry::prefix_lookups(Self) -> UInt64
 pub fn LunaOnlineFramedTelemetry::prefix_misses(Self) -> UInt64
-pub fn LunaOnlineFramedTelemetry::prefix_pages(Self) -> Int
+pub fn LunaOnlineFramedTelemetry::prefix_pages(Self) -> Int32
 pub fn LunaOnlineFramedTelemetry::prefix_publications(Self) -> UInt64
 pub fn LunaOnlineFramedTelemetry::prefix_tokens_computed(Self) -> UInt64
 pub fn LunaOnlineFramedTelemetry::prefix_tokens_reused(Self) -> UInt64
-pub fn LunaOnlineFramedTelemetry::queue_depth(Self) -> Int
+pub fn LunaOnlineFramedTelemetry::queue_depth(Self) -> Int32
 
 pub struct LunaOnlineInstance {
   // private fields
@@ -336,7 +347,7 @@ pub fn LunaOnlineInstance::begin(Self, @request_admission.LunaPreparedRequest) -
 pub fn LunaOnlineInstance::begin_abort(Self, LunaOnlineRequestTicket) -> Unit raise LunaOnlineInstanceError
 pub fn LunaOnlineInstance::begin_drain(Self) -> Unit
 pub fn LunaOnlineInstance::check_deadline(Self, LunaOnlineRequestTicket) -> Unit raise LunaOnlineInstanceError
-pub fn LunaOnlineInstance::maintenance_wait_remaining_millis(Self) -> Int raise LunaOnlineInstanceError
+pub fn LunaOnlineInstance::maintenance_wait_remaining_millis(Self) -> Int32 raise LunaOnlineInstanceError
 pub fn LunaOnlineInstance::progress(Self, LunaOnlineRequestTicket) -> LunaOnlineInstanceProgress raise LunaOnlineInstanceError
 pub fn LunaOnlineInstance::progress_request_retirement(Self, LunaOnlineRequestTicket) -> LunaOnlineInstanceRetirementProgress raise LunaOnlineInstanceError
 pub fn LunaOnlineInstance::progress_shutdown(Self) -> LunaOnlineInstanceShutdownProgress raise LunaOnlineInstanceError
@@ -350,15 +361,17 @@ pub struct LunaOnlineInstanceAdmission {
 pub fn LunaOnlineInstanceAdmission::kind(Self) -> LunaOnlineInstanceAdmissionKind
 pub fn LunaOnlineInstanceAdmission::ticket(Self) -> LunaOnlineRequestTicket raise LunaOnlineInstanceError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineInstanceAdmissionKind {
   LunaOnlineInstanceAdmitted
   LunaOnlineInstanceBusy
   LunaOnlineInstanceDraining
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineInstanceAdmissionKind::equal(Self, Self) -> Bool
 pub fn LunaOnlineInstanceAdmissionKind::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineInstanceAdmissionKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineInstanceFailure {
   LunaOnlineAdmissionFailure
   LunaOnlineAdmissionCapacity
@@ -368,7 +381,7 @@ pub(all) enum LunaOnlineInstanceFailure {
   LunaOnlineWorkerPreparationFailure(@worker_service.OwnedWorkerServicePreparationError)
   LunaOnlineServiceFailure
   LunaOnlineInvalid(LunaOnlineInstanceRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineInstanceFailure::equal(Self, Self) -> Bool
 pub fn LunaOnlineInstanceFailure::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineInstanceFailure::to_repr(Self) -> @debug.Repr
@@ -380,34 +393,38 @@ pub fn LunaOnlineInstancePreparation::state(Self) -> LunaOnlineInstancePreparati
 pub fn LunaOnlineInstancePreparation::take_cleanup(Self) -> FailedLunaOnlineInstancePreparation raise LunaOnlineInstancePreparationError
 pub fn LunaOnlineInstancePreparation::take_ready(Self) -> LunaOnlineInstance raise LunaOnlineInstancePreparationError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineInstancePreparationState {
   LunaOnlineInstanceReady
   LunaOnlineInstanceCleanupRequired
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineInstancePreparationState::equal(Self, Self) -> Bool
 pub fn LunaOnlineInstancePreparationState::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineInstancePreparationState::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineInstanceProgress {
   LunaOnlineInstancePending
   LunaOnlineInstanceWaiting
   LunaOnlineInstanceEventReady
   LunaOnlineInstanceTerminalizationRequired
   LunaOnlineInstanceRequestRetirementRequired
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineInstanceProgress::equal(Self, Self) -> Bool
 pub fn LunaOnlineInstanceProgress::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineInstanceProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineInstanceRetirementProgress {
   LunaOnlineInstanceRetirementPending
   LunaOnlineInstanceIdle
   LunaOnlineInstanceClosed
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineInstanceRetirementProgress::equal(Self, Self) -> Bool
 pub fn LunaOnlineInstanceRetirementProgress::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineInstanceRetirementProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineInstanceRule {
   LunaOnlineLifecycle
   LunaOnlineOwnership
@@ -416,22 +433,24 @@ pub(all) enum LunaOnlineInstanceRule {
   LunaOnlineModelIdentity
   LunaOnlineEventCredit
   LunaOnlineRequestEpoch
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineInstanceRule::equal(Self, Self) -> Bool
 pub fn LunaOnlineInstanceRule::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineInstanceRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineInstanceShutdownProgress {
   LunaOnlineInstanceShutdownPending
   LunaOnlineInstanceShutdownClosed
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineInstanceShutdownProgress::equal(Self, Self) -> Bool
 pub fn LunaOnlineInstanceShutdownProgress::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineInstanceShutdownProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq)
 pub struct LunaOnlineRequestTicket {
   // private fields
-} derive(Eq)
+}
 pub fn LunaOnlineRequestTicket::equal(Self, Self) -> Bool
 pub fn LunaOnlineRequestTicket::not_equal(Self, Self) -> Bool
 
@@ -445,7 +464,7 @@ pub struct RemoteLunaOnlinePreparation {
   // private fields
 }
 pub fn RemoteLunaOnlinePreparation::control(Self) -> @worker_service.RemoteWorkerServiceControl
-pub fn RemoteLunaOnlinePreparation::framed(Self, @tokenizer.TokenizerSpec, @framed_wire.FramedWireLimits, Int, @request_admission.LunaRequestPreparationStepBudget, @request_admission.LunaRequestPreparationWorkLimit, @request_admission.LunaRequestPreparationStorageBudget, @framed_wire.LunaFramedEventStepBudget) -> RemoteLunaFramedPreparation raise
+pub fn RemoteLunaOnlinePreparation::framed(Self, @tokenizer.TokenizerSpec, @framed_wire.FramedWireLimits, Int32, @request_admission.LunaRequestPreparationStepBudget, @request_admission.LunaRequestPreparationWorkLimit, @request_admission.LunaRequestPreparationStorageBudget, @framed_wire.LunaFramedEventStepBudget) -> RemoteLunaFramedPreparation raise
 pub fn RemoteLunaOnlinePreparation::poll_ready(Self) -> LunaOnlineInstancePreparation? raise
 
 // Type aliases

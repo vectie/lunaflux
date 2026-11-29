@@ -11,6 +11,7 @@ pub fn protocol_version() -> String
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum EngineState {
   Loading
   Warming
@@ -18,11 +19,12 @@ pub(all) enum EngineState {
   Draining
   Stopped
   Failed
-} derive(Eq, @debug.Debug)
+}
 pub fn EngineState::equal(Self, Self) -> Bool
 pub fn EngineState::not_equal(Self, Self) -> Bool
 pub fn EngineState::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RequestState {
   Admitted
   Tokenizing
@@ -33,7 +35,7 @@ pub(all) enum RequestState {
   Cancelled
   Finished
   Failed
-} derive(Eq, @debug.Debug)
+}
 pub fn RequestState::can_transition_to(Self, Self) -> Bool
 pub fn RequestState::equal(Self, Self) -> Bool
 pub fn RequestState::not_equal(Self, Self) -> Bool

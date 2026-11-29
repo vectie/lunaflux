@@ -4,9 +4,10 @@
 /// GLM-5.3 uses the same base model as GLM-5.2. This type deliberately
 /// exposes only official, versioned constants: a neighboring GLM-MoE-DSA
 /// checkpoint cannot enter by supplying merely plausible dimensions.
+#derive(Debug, Eq)
 pub struct Glm53FullSpec {
   priv profile : Glm53ProfileId
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Glm53FullSpec::official() -> Glm53FullSpec {

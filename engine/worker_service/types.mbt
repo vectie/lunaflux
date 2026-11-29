@@ -15,15 +15,17 @@ priv enum WorkerFlightState {
 
 ///|
 /// Permanent ownership family selected for one worker-service owner.
+#derive(Eq)
 #valtype
 priv enum WorkerServiceOwnership {
   FixtureRawOwnership
   OnlineEligibleOwnership
   OnlineRetiredOwnership
   OnlineActiveOwnership
-} derive(Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum WorkerServiceLifecycle {
   ServiceReady
   ServiceRecovering
@@ -34,9 +36,10 @@ pub(all) enum WorkerServiceLifecycle {
   ServiceReplacementCleanup
   ServiceClosingFailed
   ServiceClosed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum WorkerServiceRule {
   Identity
   BootstrapIdentity
@@ -52,42 +55,46 @@ pub(all) enum WorkerServiceRule {
   Clock
   RestartBackoff
   WorkerOutput
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded backend-neutral physical failure. Exact process/group cleanup
 /// authority remains inside the private transport or owned preparation shell.
+#derive(Debug, Eq)
 pub(all) enum WorkerPhysicalTransportFailure {
   PhysicalBackpressured
   PhysicalInvalidOutput
   PhysicalUnavailable
   PhysicalCleanupFailed
   PhysicalLifecycleViolation
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror WorkerServiceError {
   Invalid(WorkerServiceRule)
   PhysicalTransport(WorkerPhysicalTransportFailure)
   Scheduler(@core.SchedulerError)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe owned-instance preparation evidence.
+#derive(Debug, Eq)
 pub(all) enum OwnedWorkerServiceFailure {
   OwnedSchedulerFailure(@core.SchedulerError)
   OwnedPhysicalTransportFailure(WorkerPhysicalTransportFailure)
   OwnedServiceFailure(WorkerServiceError)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror OwnedWorkerServicePreparationError {
   OwnedPreparationFailure(OwnedWorkerServiceFailure)
   OwnedPreparationCompoundFailure(
     OwnedWorkerServiceFailure,
-    OwnedWorkerServiceFailure
+    OwnedWorkerServiceFailure,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 /// Cleanup-only owner returned when rooted startup or the final service join
@@ -133,10 +140,11 @@ const MAINTENANCE_DRAIN : Int32 = 4
 const MAINTENANCE_BEGIN_CLOSE : Int32 = 5
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum OwnedWorkerServicePreparationState {
   OwnedServiceReady
   OwnedServiceCleanupRequired
-} derive(Debug, Eq)
+}
 
 ///|
 /// Preallocated publication shell for owned preparation. The shell itself is
@@ -167,6 +175,7 @@ pub enum WorkerServiceProgress {
 ///|
 /// Allocation-free disposition of one cooperative owner maintenance step.
 /// No process, root, scheduler-plan, request, or exit authority is exposed.
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaWorkerServiceMaintenanceProgress {
   LunaWorkerServiceMaintenancePending
@@ -177,11 +186,12 @@ pub(all) enum LunaWorkerServiceMaintenanceProgress {
   LunaWorkerServiceFailCloseReady
   LunaWorkerServiceRestartReady
   LunaWorkerServiceClosed
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe classification of one online worker step. Lower scheduler,
 /// protocol, process, and transport errors remain owned by the service.
+#derive(Debug, Eq)
 #valtype
 pub(all) enum OnlineWorkerStep {
   OnlineWorkerAdvanced
@@ -189,7 +199,7 @@ pub(all) enum OnlineWorkerStep {
   OnlineWorkerRetryable
   OnlineWorkerOutputInvalid
   OnlineWorkerUnavailable
-} derive(Debug, Eq)
+}
 
 ///|
 pub(all) enum WorkerServiceRestart {
@@ -200,24 +210,26 @@ pub(all) enum WorkerServiceRestart {
 ///|
 /// Immutable host-side crash-loop policy. It owns no clock, process, scheduler,
 /// request, or cleanup authority.
+#derive(Debug, Eq)
 pub struct WorkerRestartBackoffPolicy {
   priv initial_delay_millis : UInt64
   priv maximum_delay_millis : UInt64
   priv stable_success_millis : UInt64
   priv maximum_attempts : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Minimal cooperative replacement disposition consumed by online_session.
 /// Restart generation and attempt authentication remain private to this
 /// package.
+#derive(Debug, Eq)
 #valtype
 pub(all) enum OnlineWorkerRestartProgress {
   OnlineWorkerRestartWaiting(Int32)
   OnlineWorkerRestarted
   OnlineWorkerRestartCleanupRequired
   OnlineWorkerRestartForbidden
-} derive(Debug, Eq)
+}
 
 ///|
 priv enum WorkerPhysicalBinding {
@@ -319,12 +331,13 @@ pub struct LunaOnlineWorkerRequest {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineWorkerAdmissionKind {
   LunaOnlineWorkerAdmitted
   LunaOnlineWorkerSaturated
   LunaOnlineWorkerDraining
-} derive(Debug, Eq)
+}
 
 ///|
 /// Allocation-free admission disposition. The exact request-lane capability
@@ -339,14 +352,16 @@ pub struct LunaOnlineWorkerAdmission {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum OnlineWorkerPublicationKind {
   OnlineGeneratedTokenPublication
   OnlineSuppressedTokenPublication
   OnlineTerminalPublication
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum OnlineWorkerTerminalReason {
   OnlineCancelledByCaller
@@ -354,7 +369,7 @@ pub(all) enum OnlineWorkerTerminalReason {
   OnlineStopTokenReached
   OnlineMaximumOutputReached
   OnlineWorkerFailed
-} derive(Debug, Eq)
+}
 
 ///|
 /// Sanitized scheduler publication. Request identity and scheduler generation
@@ -364,50 +379,56 @@ pub(all) enum OnlineWorkerTerminalReason {
 pub struct OnlineWorkerPublication(Int32, Int32, Int32, UInt64, Int32, UInt64)
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum OnlineCancelReservationStart {
   OnlineCancelReserved
   OnlineCancelNaturalTerminal
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum OnlineCancelReservationCommit {
   OnlineCancelCommitted
   OnlineCancelReservationAbsent
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum OnlineExpiry {
   OnlineDeadlinePending
   OnlineDeadlineNaturalTerminal
   OnlineDeadlineCommitted
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum OnlineTerminalRecoveryProgress {
   OnlineTerminalRecoveryPending
   OnlineTerminalRecoveryPublicationReady
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum OnlineTerminalRecoveryStatus {
   OnlineTerminalRecoveryRetryable
   OnlineTerminalRecoveryStillPending
   OnlineTerminalRecoveryReady
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum OnlinePreparedAdmissionCommit {
   OnlineAdmissionCommitted
   OnlineAdmissionClockFailed
   OnlineAdmissionExpired
   OnlineAdmissionInvalidated
-} derive(Debug, Eq)
+}
 
 ///|
 #valtype

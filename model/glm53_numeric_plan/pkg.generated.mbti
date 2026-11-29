@@ -18,20 +18,22 @@ pub fn build_flash_numeric_plan(@glm53_spec.Glm53FlashMetadata, @glm53_weights.G
 pub fn build_full_numeric_plan(@glm53_spec.Glm53FullMetadata, @glm53_weights.Glm53WeightEncoding) -> Glm53NumericPlan raise Glm53NumericPlanError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror Glm53NumericPlanError {
-  UnsupportedFp8BlockScaleLayout(block_rows~ : Int, block_columns~ : Int)
+  UnsupportedFp8BlockScaleLayout(block_rows~ : Int32, block_columns~ : Int32)
   MixedDTypeMaterializationUnsupported
   ProfilePlanMismatch
   ManifestIdentityMismatch
-  ManifestOrdinalMismatch(ordinal~ : Int)
-  UnexpectedFloat32Tensor(ordinal~ : Int)
+  ManifestOrdinalMismatch(ordinal~ : Int32)
+  UnexpectedFloat32Tensor(ordinal~ : Int32)
   NumericSchemaConstructionFailed
-} derive(Eq, @debug.Debug)
+}
 pub fn Glm53NumericPlanError::equal(Self, Self) -> Bool
 pub fn Glm53NumericPlanError::not_equal(Self, Self) -> Bool
 pub fn Glm53NumericPlanError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum Glm53LogicalTensorRole {
   BFloat16Parameter
   Float32RoutingCorrection
@@ -39,7 +41,7 @@ pub(all) enum Glm53LogicalTensorRole {
   Float32HyperConnectionParameter
   Fp8Parameter
   Fp8BlockScaleMetadata
-} derive(Eq, @debug.Debug)
+}
 pub fn Glm53LogicalTensorRole::equal(Self, Self) -> Bool
 pub fn Glm53LogicalTensorRole::not_equal(Self, Self) -> Bool
 pub fn Glm53LogicalTensorRole::to_repr(Self) -> @debug.Repr
@@ -49,9 +51,10 @@ pub struct Glm53NumericOperationBinding {
 }
 pub fn Glm53NumericOperationBinding::execution(Self) -> @numeric_contract.OperationExecutionContract
 pub fn Glm53NumericOperationBinding::kind(Self) -> Glm53NumericOperationKind
-pub fn Glm53NumericOperationBinding::ordinal(Self) -> Int
+pub fn Glm53NumericOperationBinding::ordinal(Self) -> Int32
 pub fn Glm53NumericOperationBinding::scope(Self) -> Glm53NumericOperationScope
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Glm53NumericOperationKind {
   TokenEmbedding
   LayerNorm
@@ -89,19 +92,20 @@ pub(all) enum Glm53NumericOperationKind {
   KdaOutputGateProjection
   KdaGatedRmsNorm
   KdaOutputProjection
-} derive(Eq, @debug.Debug)
+}
 pub fn Glm53NumericOperationKind::equal(Self, Self) -> Bool
 pub fn Glm53NumericOperationKind::not_equal(Self, Self) -> Bool
 pub fn Glm53NumericOperationKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Glm53NumericOperationScope {
   Global
-  DecoderLayer(layer_index~ : Int)
-  AuxiliaryLayer(stage_index~ : Int)
+  DecoderLayer(layer_index~ : Int32)
+  AuxiliaryLayer(stage_index~ : Int32)
   VisionFrontend
-  VisionLayer(layer_index~ : Int)
+  VisionLayer(layer_index~ : Int32)
   VisionProjector
-} derive(Eq, @debug.Debug)
+}
 pub fn Glm53NumericOperationScope::equal(Self, Self) -> Bool
 pub fn Glm53NumericOperationScope::not_equal(Self, Self) -> Bool
 pub fn Glm53NumericOperationScope::to_repr(Self) -> @debug.Repr
@@ -109,25 +113,25 @@ pub fn Glm53NumericOperationScope::to_repr(Self) -> @debug.Repr
 pub struct Glm53NumericPlan {
   // private fields
 }
-pub fn Glm53NumericPlan::bfloat16_tensor_count(Self) -> Int
+pub fn Glm53NumericPlan::bfloat16_tensor_count(Self) -> Int32
 pub fn Glm53NumericPlan::binding_digest(Self) -> @spec.PlanDigest
 pub fn Glm53NumericPlan::encoding(Self) -> @glm53_weights.Glm53WeightEncoding
 pub fn Glm53NumericPlan::execution_identity(Self) -> @spec.ModelIdentity
-pub fn Glm53NumericPlan::float32_tensor_count(Self) -> Int
+pub fn Glm53NumericPlan::float32_tensor_count(Self) -> Int32
 pub fn Glm53NumericPlan::manifest_layout_digest(Self) -> @spec.PlanDigest
 pub fn Glm53NumericPlan::numeric_schema(Self) -> @numeric_contract.ModelNumericSchema
 pub fn Glm53NumericPlan::numeric_schema_digest(Self) -> @numeric_contract.ModelNumericSchemaDigest
-pub fn Glm53NumericPlan::operation(Self, Int) -> Glm53NumericOperationBinding?
-pub fn Glm53NumericPlan::operation_count(Self) -> Int
+pub fn Glm53NumericPlan::operation(Self, Int32) -> Glm53NumericOperationBinding?
+pub fn Glm53NumericPlan::operation_count(Self) -> Int32
 pub fn Glm53NumericPlan::profile(Self) -> @glm53_spec.Glm53ProfileId
 pub fn Glm53NumericPlan::require_physical_materialization(Self) -> Unit raise Glm53NumericPlanError
-pub fn Glm53NumericPlan::tensor(Self, Int) -> Glm53NumericTensorBinding?
-pub fn Glm53NumericPlan::tensor_count(Self) -> Int
+pub fn Glm53NumericPlan::tensor(Self, Int32) -> Glm53NumericTensorBinding?
+pub fn Glm53NumericPlan::tensor_count(Self) -> Int32
 
 pub struct Glm53NumericTensorBinding {
   // private fields
 }
-pub fn Glm53NumericTensorBinding::ordinal(Self) -> Int
+pub fn Glm53NumericTensorBinding::ordinal(Self) -> Int32
 pub fn Glm53NumericTensorBinding::role(Self) -> Glm53LogicalTensorRole
 
 // Type aliases

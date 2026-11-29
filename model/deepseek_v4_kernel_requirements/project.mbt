@@ -1,11 +1,12 @@
 ///|
 /// Family adapter errors preserve only typed startup failures.
+#derive(Debug, Eq)
 pub(all) suberror DeepSeekV4KernelRequirementsError {
   IdentityMismatch
   RequirementsFailure(
-    @advanced_decoder_kernel_requirements.AdvancedDecoderKernelRequirementsError
+    @advanced_decoder_kernel_requirements.AdvancedDecoderKernelRequirementsError,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 /// Projects one exact DeepSeek-V4 semantic plan into family-neutral capability

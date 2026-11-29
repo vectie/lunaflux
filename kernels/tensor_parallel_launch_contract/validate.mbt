@@ -62,13 +62,13 @@ fn validate_profiles(
     raise invalid(ProfileCount)
   }
   let shape = model.shape_constraints()
-  let rows = Int64::from_int(shape.max_batch_rows())
-  let sequence = Int64::from_int(shape.max_sequence_tokens())
+  let rows = shape.max_batch_rows().to_int64()
+  let sequence = shape.max_sequence_tokens().to_int64()
   if rows > TP_MAX_INT64 / sequence {
     raise invalid(CapacityOverflow)
   }
   let token_limit = rows * sequence
-  let tokens_per_page = Int64::from_int(layout.tokens_per_page())
+  let tokens_per_page = layout.tokens_per_page().to_int64()
   if sequence > TP_MAX_INT64 - (tokens_per_page - 1L) {
     raise invalid(CapacityOverflow)
   }
@@ -79,8 +79,8 @@ fn validate_profiles(
   let page_limit = rows * pages_per_row
   for index, profile in profiles {
     if profile.max_query_rows() > shape.max_batch_rows() ||
-      Int64::from_int(profile.max_query_tokens()) > token_limit ||
-      Int64::from_int(profile.max_page_table_entries()) > page_limit {
+      profile.max_query_tokens().to_int64() > token_limit ||
+      profile.max_page_table_entries().to_int64() > page_limit {
       raise invalid(ProfileEnvelope, profile=index)
     }
     for earlier in 0..<index {

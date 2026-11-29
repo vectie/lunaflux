@@ -1,7 +1,8 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderOperandRegionPlanStatus {
   InertUnqualified
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct AdvancedDecoderOperandRegionInput {
@@ -32,7 +33,8 @@ pub struct AdvancedDecoderOperandRegion {
 }
 
 ///|
-pub struct AdvancedDecoderOperandRegionPlanDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct AdvancedDecoderOperandRegionPlanDigest(String)
 
 ///|
 pub struct AdvancedDecoderOperandRegionPlan {
@@ -41,6 +43,7 @@ pub struct AdvancedDecoderOperandRegionPlan {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror AdvancedDecoderOperandRegionPlanError {
   InvalidLimits
   InvalidAllocationIdentity
@@ -54,4 +57,4 @@ pub(all) suberror AdvancedDecoderOperandRegionPlanError {
   RegionOverlap(Int32, Int32)
   CanonicalEncodingTooLarge
   LaunchAuthorityUnavailable
-} derive(Debug, Eq)
+}

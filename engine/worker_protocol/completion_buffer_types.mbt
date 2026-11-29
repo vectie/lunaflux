@@ -22,12 +22,13 @@ pub struct CompletionBuffer {
 
 ///|
 /// Payload-safe scalar outcome category for reusable completion ingress.
+#derive(Debug, Eq)
 pub(all) enum CompletionEntryKind {
   PrefillCompletion
   FinalPrefillCompletion
   DecodeCompletion
   FailedCompletion
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable scheduler handle for one submitted completion-buffer epoch.
@@ -53,5 +54,5 @@ pub struct CompletionWriter(
   CompletionBuffer,
   UInt64,
   SchedulePlanBuffer,
-  UInt64
+  UInt64,
 )

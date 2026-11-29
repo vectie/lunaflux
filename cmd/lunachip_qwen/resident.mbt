@@ -1,10 +1,12 @@
 ///|
+#derive(ToJson)
 priv struct ResidentProgram {
   address : UInt64
   count : Int32
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct CycleSnapshot {
   sequence : UInt32
   status : UInt32
@@ -19,7 +21,7 @@ priv struct CycleSnapshot {
   chain_cycles : UInt32?
   after : UInt32
   selected_token : UInt32?
-} derive(ToJson)
+}
 
 ///|
 fn cycle_snapshot(

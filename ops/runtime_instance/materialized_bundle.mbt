@@ -60,7 +60,7 @@ fn load_materialized_bundle(
   }
   let read : Result[Bytes, RuntimeInstanceError] = Ok(
     file.read_immutable_snapshot(
-      maximum_bytes=Int64::from_int(limits.maximum_bytes()),
+      maximum_bytes=limits.maximum_bytes().to_int64(),
     ),
   ) catch {
     _ => Err(fail(DeploymentBundleAdmission))

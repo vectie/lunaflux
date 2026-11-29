@@ -23,6 +23,7 @@ const LUNA_ONLINE_TCP_MAX_TIMEOUT_MILLIS : Int32 = 86400000
 const LUNA_ONLINE_TCP_MAX_TRANSITIONS : Int32 = 65536
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaOnlineTcpRule {
   LunaOnlineTcpLimits
   LunaOnlineTcpPreparation
@@ -36,14 +37,16 @@ pub(all) enum LunaOnlineTcpRule {
   LunaOnlineTcpTelemetry
   LunaOnlineTcpLifecycle
   LunaOnlineTcpOwnership
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaOnlineTcpError {
   LunaOnlineTcpFailed(LunaOnlineTcpRule)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineTcpEndpointState {
   LunaOnlineTcpListening
@@ -52,9 +55,10 @@ pub(all) enum LunaOnlineTcpEndpointState {
   LunaOnlineTcpDraining
   LunaOnlineTcpCloseRequired
   LunaOnlineTcpClosed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineTcpProgress {
   LunaOnlineTcpConnectedProgress
@@ -64,9 +68,10 @@ pub(all) enum LunaOnlineTcpProgress {
   LunaOnlineTcpRejected
   LunaOnlineTcpCleanupRequired
   LunaOnlineTcpClosedProgress
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineTcpRejectionRule {
   LunaOnlineTcpRejectedFrame
@@ -76,7 +81,7 @@ pub(all) enum LunaOnlineTcpRejectionRule {
   LunaOnlineTcpRejectedTokenization
   LunaOnlineTcpRejectedCapacity
   LunaOnlineTcpRejectedService
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct LunaOnlineTcpLimits {

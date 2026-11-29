@@ -3,13 +3,14 @@
 ///
 /// The shape is defensively copied. This type represents decoded metadata, not
 /// tensor bytes, and intentionally performs no JSON parsing or materialization.
+#derive(Debug, Eq)
 pub struct RawTensorMetadata {
   name : String
   dtype : String
   shape : ReadOnlyArray[Int64]
   data_start : Int64
   data_end : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend RawTensorMetadata with @moonbitlang/core/debug.Debug::{to_repr}
@@ -19,10 +20,11 @@ pub extend RawTensorMetadata with Eq::{not_equal, equal}
 
 ///|
 /// Fixed-width dtypes safe to expose to typed model materializers.
+#derive(Debug, Eq)
 pub(all) enum TensorDType {
   BFloat16
   Float32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend TensorDType with @moonbitlang/core/debug.Debug::{to_repr}
@@ -32,10 +34,11 @@ pub extend TensorDType with Eq::{not_equal, equal}
 
 ///|
 /// Validated tensor metadata with a payload-relative half-open byte range.
+#derive(Debug, Eq)
 pub struct TensorByteRange {
   start : Int64
   end : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend TensorByteRange with @moonbitlang/core/debug.Debug::{to_repr}
@@ -45,12 +48,13 @@ pub extend TensorByteRange with Eq::{not_equal, equal}
 
 ///|
 /// Validated tensor metadata with a payload-relative half-open byte range.
+#derive(Debug, Eq)
 pub struct TensorMetadata {
   name : String
   dtype : TensorDType
   shape : ReadOnlyArray[Int64]
   byte_range : TensorByteRange
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend TensorMetadata with @moonbitlang/core/debug.Debug::{to_repr}
@@ -60,12 +64,13 @@ pub extend TensorMetadata with Eq::{not_equal, equal}
 
 ///|
 /// Validated immutable safetensors header metadata.
+#derive(Debug, Eq)
 pub struct SafetensorsMetadata {
   tensors : ReadOnlyArray[TensorMetadata]
   encoded_header_bytes : Int32
   payload_bytes : Int64
   materialized_tensor_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend SafetensorsMetadata with @moonbitlang/core/debug.Debug::{to_repr}

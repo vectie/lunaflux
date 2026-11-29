@@ -2,13 +2,14 @@
 /// An immutable map/reduce partition of the vocabulary. Each segment emits
 /// (greatest finite value, lowest tied token, lowest non-finite token). Combining
 /// these summaries is associative: no floating-point sum is reassociated.
+#derive(Debug, Eq)
 pub struct GreedySegmentPlan {
   priv vocabulary_size : Int32
   priv maximum_rows : Int32
   priv segment_width : Int32
   priv segment_count : Int32
   priv workspace_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend GreedySegmentPlan with @moonbitlang/core/debug.Debug::{to_repr}

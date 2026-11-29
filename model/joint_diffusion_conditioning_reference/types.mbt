@@ -2,6 +2,7 @@
 /// Exact missing prerequisites which prevent an ordered conditioning
 /// requirement from becoming an AOT kernel candidate. These are semantic
 /// gaps, not qualification failures of an otherwise executable artifact.
+#derive(Debug, Eq)
 pub(all) enum JointConditioningAotGap {
   DecodedMediaPayloadBuffers
   VideoVaeEncodeExecution
@@ -14,9 +15,10 @@ pub(all) enum JointConditioningAotGap {
   PackedConditioningRowSpans
   PerReferenceEncodedLatentGeometry
   ReferenceVideoSoundtrackAssociation
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror JointConditioningReferenceError {
   InvalidLimit
   InvalidRequirements
@@ -26,9 +28,9 @@ pub(all) suberror JointConditioningReferenceError {
   GeometryBudgetExceeded
   ConditioningSemanticUnavailable(
     @joint_diffusion_kernel_requirements.JointDiffusionSemanticOperation,
-    JointConditioningAotGap
+    JointConditioningAotGap,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct JointConditioningReferenceLimits {
@@ -59,9 +61,10 @@ pub struct JointConditioningGeometry {
 }
 
 ///|
+#derive(Debug, Eq, Hash)
 pub struct JointConditioningAotGapDigest {
   priv hex : String
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 /// A semantic assessment only. It contains no CUDA source, compiled module,

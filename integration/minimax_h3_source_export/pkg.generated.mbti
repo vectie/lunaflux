@@ -11,11 +11,11 @@ import {
 }
 
 // Values
-pub fn build(@minimax_h3_spec.MiniMaxH3ModelMetadata, @joint_diffusion_loop.PreparedPlan, @minimax_h3_sequence.Sequence, @minimax_h3_config.MiniMaxH3AudioVaeConfig, @minimax_h3_text_encoder.TextEncoderPlan, text_config~ : @minimax_h3_text_encoder.EncoderConfig, visual_noise~ : Double, audio_noise~ : Double, vision_text_rows~ : ArrayView[Int], max_metadata_bytes~ : Int64, max_workspace_bytes~ : Int64, tile_size~ : Int, minimum_overlap~ : Int, max_tiles~ : Int, vision? : @minimax_h3_vision_conditioner.VisionPlan) -> SourceExport raise
+pub fn build(@minimax_h3_spec.MiniMaxH3ModelMetadata, @joint_diffusion_loop.PreparedPlan, @minimax_h3_sequence.Sequence, @minimax_h3_config.MiniMaxH3AudioVaeConfig, @minimax_h3_text_encoder.TextEncoderPlan, text_config~ : @minimax_h3_text_encoder.EncoderConfig, visual_noise~ : Double, audio_noise~ : Double, vision_text_rows~ : ArrayView[Int32], max_metadata_bytes~ : Int64, max_workspace_bytes~ : Int64, tile_size~ : Int32, minimum_overlap~ : Int32, max_tiles~ : Int32, vision? : @minimax_h3_vision_conditioner.VisionPlan) -> SourceExport raise
 
 pub fn build_audio(@minimax_h3_spec.MiniMaxH3ModelMetadata, @joint_diffusion_loop.PreparedPlan, @minimax_h3_config.MiniMaxH3AudioVaeConfig) -> SourceExport raise
 
-pub fn build_video(@minimax_h3_spec.MiniMaxH3ModelMetadata, @joint_diffusion_loop.PreparedPlan, tile_size~ : Int, minimum_overlap~ : Int, max_tiles~ : Int, max_workspace_bytes~ : Int64) -> SourceExport raise
+pub fn build_video(@minimax_h3_spec.MiniMaxH3ModelMetadata, @joint_diffusion_loop.PreparedPlan, tile_size~ : Int32, minimum_overlap~ : Int32, max_tiles~ : Int32, max_workspace_bytes~ : Int64) -> SourceExport raise
 
 // Errors
 pub(all) suberror ExportError {
@@ -28,11 +28,11 @@ pub(all) suberror ExportError {
 pub struct SourceExport {
   model_digest : String
   units : ReadOnlyArray[SourceUnit]
-  timestep_counts : ReadOnlyArray[Int]
+  timestep_counts : ReadOnlyArray[Int32]
 }
 pub fn SourceExport::manifest(Self) -> Bytes
-pub fn SourceExport::with_reference_audio(Self, ordinal~ : Int, samples~ : Int, max_scratch_bytes~ : Int64) -> Self raise
-pub fn SourceExport::with_reference_video(Self, ordinal~ : Int, frames~ : Int, height~ : Int, width~ : Int, image~ : Bool, max_tiles~ : Int, max_scratch_bytes~ : Int64) -> Self raise
+pub fn SourceExport::with_reference_audio(Self, ordinal~ : Int32, samples~ : Int32, max_scratch_bytes~ : Int64) -> Self raise
+pub fn SourceExport::with_reference_video(Self, ordinal~ : Int32, frames~ : Int32, height~ : Int32, width~ : Int32, image~ : Bool, max_tiles~ : Int32, max_scratch_bytes~ : Int64) -> Self raise
 pub async fn SourceExport::write(Self, String) -> Unit
 
 pub struct SourceUnit {

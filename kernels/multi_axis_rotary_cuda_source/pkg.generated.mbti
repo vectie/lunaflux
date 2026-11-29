@@ -16,8 +16,8 @@ pub fn rotary_source(@precision_ir.MultiAxisRotaryPrecision, symbol~ : String) -
 pub struct MultiAxisRotaryCudaSource {
   // private fields
 }
-pub fn MultiAxisRotaryCudaSource::launch(Self) -> (Int, Int, Int)
-pub fn MultiAxisRotaryCudaSource::parameter_count(Self) -> Int
+pub fn MultiAxisRotaryCudaSource::launch(Self) -> (Int32, Int32, Int32)
+pub fn MultiAxisRotaryCudaSource::parameter_count(Self) -> Int32
 pub fn MultiAxisRotaryCudaSource::plan(Self) -> @precision_ir.MultiAxisRotaryPrecision
 pub fn MultiAxisRotaryCudaSource::source_bytes(Self) -> Bytes
 pub fn MultiAxisRotaryCudaSource::symbol(Self) -> String

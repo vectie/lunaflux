@@ -17,13 +17,13 @@ pub fn matrix_tile_body(@grouped_matrix_ir.MatrixTilePlan, input~ : String, weig
 
 pub fn paired_matrix_tile_body(@grouped_matrix_ir.MatrixTilePlan, input~ : String, weights~ : (String, String), results~ : (String, String), input_vector? : String, weight_vectors? : (String, String), vector_guard? : String) -> String raise @precision_ir.PrecisionPlanError
 
-pub fn publication_source(rows~ : Int, width~ : Int, symbol~ : String) -> Bytes
+pub fn publication_source(rows~ : Int32, width~ : Int32, symbol~ : String) -> Bytes
 
-pub fn scalar_partial_source(rows~ : Int, columns~ : Int, inner~ : Int, symbol~ : String) -> Bytes
+pub fn scalar_partial_source(rows~ : Int32, columns~ : Int32, inner~ : Int32, symbol~ : String) -> Bytes
 
 pub fn segmented_source(@grouped_matrix_ir.SegmentedMatrixPlan, symbol~ : String) -> Bytes raise @precision_ir.PrecisionPlanError
 
-pub fn shape_decode_body(inner~ : Int, columns~ : Int, maximum_rows~ : Int, left~ : String, right~ : String, publish~ : String, prepare? : String, tile_id? : String, tile_count? : String) -> String
+pub fn shape_decode_body(inner~ : Int32, columns~ : Int32, maximum_rows~ : Int32, left~ : String, right~ : String, publish~ : String, prepare? : String, tile_id? : String, tile_count? : String) -> String
 
 // Errors
 

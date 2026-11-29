@@ -17,6 +17,7 @@ pub fn require_identical_openai_baseline_inputs(OpenAIBaselineInputs, OpenAIBase
 pub fn require_identical_openai_comparison_inputs(OpenAIBaselineInputs, OpenAIBaselineInputs, OpenAIBaselineInputs) -> Unit raise OpenAIBaselineAdapterError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror OpenAIBaselineAdapterError {
   OpenAIBaselineInvalidIdentity
   OpenAIBaselineInvalidInputs
@@ -31,7 +32,7 @@ pub(all) suberror OpenAIBaselineAdapterError {
   OpenAIBaselineInvalidUsage
   OpenAIBaselineCollectorRejected
   OpenAIBaselineIncompleteTrial
-} derive(Eq, @debug.Debug)
+}
 pub fn OpenAIBaselineAdapterError::equal(Self, Self) -> Bool
 pub fn OpenAIBaselineAdapterError::not_equal(Self, Self) -> Bool
 pub fn OpenAIBaselineAdapterError::to_repr(Self) -> @debug.Repr
@@ -47,10 +48,11 @@ pub struct OpenAIBaselineInputs {
 }
 pub fn OpenAIBaselineInputs::new(@evidence.BenchmarkProfile, @evidence.BenchmarkDigest, @evidence.BenchmarkDigest, @evidence.BenchmarkDigest, @evidence.BenchmarkDigest, FixedArray[Int64]) -> Self raise OpenAIBaselineAdapterError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OpenAIBaselineObservedProtocol {
   ChatCompletionsSseV1
   ResponsesSseV1
-} derive(Eq, @debug.Debug)
+}
 pub fn OpenAIBaselineObservedProtocol::equal(Self, Self) -> Bool
 pub fn OpenAIBaselineObservedProtocol::not_equal(Self, Self) -> Bool
 pub fn OpenAIBaselineObservedProtocol::to_repr(Self) -> @debug.Repr
@@ -59,15 +61,15 @@ pub struct OpenAIBaselineTrialAdapter {
   // private fields
 }
 pub fn OpenAIBaselineTrialAdapter::finish(Self) -> OpenAIBaselineTrialEvidence raise OpenAIBaselineAdapterError
-pub fn OpenAIBaselineTrialAdapter::observe_response_head(Self, Int, Int, StringView) -> Unit raise OpenAIBaselineAdapterError
-pub fn OpenAIBaselineTrialAdapter::offer_sse_bytes(Self, Int, BytesView) -> Unit raise OpenAIBaselineAdapterError
-pub fn OpenAIBaselineTrialAdapter::submit(Self, Int) -> Unit raise OpenAIBaselineAdapterError
-pub fn OpenAIBaselineTrialAdapter::terminate_transport(Self, Int, @evidence.BenchmarkRequestOutcome) -> Unit raise OpenAIBaselineAdapterError
+pub fn OpenAIBaselineTrialAdapter::observe_response_head(Self, Int32, Int32, StringView) -> Unit raise OpenAIBaselineAdapterError
+pub fn OpenAIBaselineTrialAdapter::offer_sse_bytes(Self, Int32, BytesView) -> Unit raise OpenAIBaselineAdapterError
+pub fn OpenAIBaselineTrialAdapter::submit(Self, Int32) -> Unit raise OpenAIBaselineAdapterError
+pub fn OpenAIBaselineTrialAdapter::terminate_transport(Self, Int32, @evidence.BenchmarkRequestOutcome) -> Unit raise OpenAIBaselineAdapterError
 
 pub struct OpenAIBaselineTrialContract {
   // private fields
 }
-pub fn OpenAIBaselineTrialContract::new(OpenAIBaselineIdentity, OpenAIBaselineInputs, Int, Int, Int, Int) -> Self raise OpenAIBaselineAdapterError
+pub fn OpenAIBaselineTrialContract::new(OpenAIBaselineIdentity, OpenAIBaselineInputs, Int32, Int32, Int32, Int32) -> Self raise OpenAIBaselineAdapterError
 pub fn OpenAIBaselineTrialContract::start(Self) -> OpenAIBaselineTrialAdapter raise OpenAIBaselineAdapterError
 
 pub struct OpenAIBaselineTrialEvidence {
@@ -96,27 +98,27 @@ pub fn OpenAIComparisonEnvironmentPins::new(@evidence.BenchmarkDigest, @evidence
 pub struct OpenAIComparisonMeasurementSet {
   // private fields
 }
-pub fn OpenAIComparisonMeasurementSet::engine_identity(Self, Int) -> @evidence.BenchmarkEngineIdentity raise OpenAIBaselineAdapterError
+pub fn OpenAIComparisonMeasurementSet::engine_identity(Self, Int32) -> @evidence.BenchmarkEngineIdentity raise OpenAIBaselineAdapterError
 pub fn OpenAIComparisonMeasurementSet::environment(Self) -> @evidence.BenchmarkEnvironment
-pub fn OpenAIComparisonMeasurementSet::measurements(Self, Int) -> @evidence.BenchmarkSummaryEvidence raise OpenAIBaselineAdapterError
+pub fn OpenAIComparisonMeasurementSet::measurements(Self, Int32) -> @evidence.BenchmarkSummaryEvidence raise OpenAIBaselineAdapterError
 pub fn OpenAIComparisonMeasurementSet::require_responses_v1_observation(Self) -> Unit raise OpenAIBaselineAdapterError
-pub fn OpenAIComparisonMeasurementSet::trial_count(Self) -> Int
-pub fn OpenAIComparisonMeasurementSet::workload(Self, Int) -> @evidence.BenchmarkWorkload raise OpenAIBaselineAdapterError
+pub fn OpenAIComparisonMeasurementSet::trial_count(Self) -> Int32
+pub fn OpenAIComparisonMeasurementSet::workload(Self, Int32) -> @evidence.BenchmarkWorkload raise OpenAIBaselineAdapterError
 
 pub struct OpenAIResponsesComparisonMeasurementSet {
   // private fields
 }
-pub fn OpenAIResponsesComparisonMeasurementSet::engine_identity(Self, Int) -> @evidence.BenchmarkEngineIdentity raise OpenAIBaselineAdapterError
+pub fn OpenAIResponsesComparisonMeasurementSet::engine_identity(Self, Int32) -> @evidence.BenchmarkEngineIdentity raise OpenAIBaselineAdapterError
 pub fn OpenAIResponsesComparisonMeasurementSet::environment(Self) -> @evidence.BenchmarkEnvironment
-pub fn OpenAIResponsesComparisonMeasurementSet::measurements(Self, Int) -> @evidence.BenchmarkSummaryEvidence raise OpenAIBaselineAdapterError
+pub fn OpenAIResponsesComparisonMeasurementSet::measurements(Self, Int32) -> @evidence.BenchmarkSummaryEvidence raise OpenAIBaselineAdapterError
 pub fn OpenAIResponsesComparisonMeasurementSet::require_responses_v1_observation(Self) -> Unit
-pub fn OpenAIResponsesComparisonMeasurementSet::trial_count(Self) -> Int
-pub fn OpenAIResponsesComparisonMeasurementSet::workload(Self, Int) -> @evidence.BenchmarkWorkload raise OpenAIBaselineAdapterError
+pub fn OpenAIResponsesComparisonMeasurementSet::trial_count(Self) -> Int32
+pub fn OpenAIResponsesComparisonMeasurementSet::workload(Self, Int32) -> @evidence.BenchmarkWorkload raise OpenAIBaselineAdapterError
 
 pub struct OpenAIResponsesTrialContract {
   // private fields
 }
-pub fn OpenAIResponsesTrialContract::new(OpenAIBaselineIdentity, OpenAIBaselineInputs, Int, Int, Int, Int) -> Self raise OpenAIBaselineAdapterError
+pub fn OpenAIResponsesTrialContract::new(OpenAIBaselineIdentity, OpenAIBaselineInputs, Int32, Int32, Int32, Int32) -> Self raise OpenAIBaselineAdapterError
 pub fn OpenAIResponsesTrialContract::start(Self) -> OpenAIResponsesTrialObserver raise OpenAIBaselineAdapterError
 pub fn OpenAIResponsesTrialContract::start_captured(Self) -> OpenAIResponsesTrialObserver raise OpenAIBaselineAdapterError
 
@@ -142,14 +144,14 @@ pub struct OpenAIResponsesTrialObserver {
   // private fields
 }
 pub fn OpenAIResponsesTrialObserver::finish(Self) -> OpenAIResponsesTrialEvidence raise OpenAIBaselineAdapterError
-pub fn OpenAIResponsesTrialObserver::observe_response_head(Self, Int, Int, StringView) -> Unit raise OpenAIBaselineAdapterError
-pub fn OpenAIResponsesTrialObserver::observe_response_head_captured(Self, Int, Int, StringView, @runner.CapturedMonotonicTimestamp) -> Unit raise OpenAIBaselineAdapterError
-pub fn OpenAIResponsesTrialObserver::offer_sse_bytes(Self, Int, BytesView) -> Unit raise OpenAIBaselineAdapterError
-pub fn OpenAIResponsesTrialObserver::offer_sse_bytes_captured(Self, Int, BytesView, @runner.CapturedMonotonicTimestamp) -> Unit raise OpenAIBaselineAdapterError
-pub fn OpenAIResponsesTrialObserver::submit(Self, Int) -> Unit raise OpenAIBaselineAdapterError
-pub fn OpenAIResponsesTrialObserver::submit_captured(Self, Int, @runner.CapturedMonotonicTimestamp) -> Unit raise OpenAIBaselineAdapterError
-pub fn OpenAIResponsesTrialObserver::terminate_transport(Self, Int, @evidence.BenchmarkRequestOutcome) -> Unit raise OpenAIBaselineAdapterError
-pub fn OpenAIResponsesTrialObserver::terminate_transport_captured(Self, Int, @evidence.BenchmarkRequestOutcome, @runner.CapturedMonotonicTimestamp) -> Unit raise OpenAIBaselineAdapterError
+pub fn OpenAIResponsesTrialObserver::observe_response_head(Self, Int32, Int32, StringView) -> Unit raise OpenAIBaselineAdapterError
+pub fn OpenAIResponsesTrialObserver::observe_response_head_captured(Self, Int32, Int32, StringView, @runner.CapturedMonotonicTimestamp) -> Unit raise OpenAIBaselineAdapterError
+pub fn OpenAIResponsesTrialObserver::offer_sse_bytes(Self, Int32, BytesView) -> Unit raise OpenAIBaselineAdapterError
+pub fn OpenAIResponsesTrialObserver::offer_sse_bytes_captured(Self, Int32, BytesView, @runner.CapturedMonotonicTimestamp) -> Unit raise OpenAIBaselineAdapterError
+pub fn OpenAIResponsesTrialObserver::submit(Self, Int32) -> Unit raise OpenAIBaselineAdapterError
+pub fn OpenAIResponsesTrialObserver::submit_captured(Self, Int32, @runner.CapturedMonotonicTimestamp) -> Unit raise OpenAIBaselineAdapterError
+pub fn OpenAIResponsesTrialObserver::terminate_transport(Self, Int32, @evidence.BenchmarkRequestOutcome) -> Unit raise OpenAIBaselineAdapterError
+pub fn OpenAIResponsesTrialObserver::terminate_transport_captured(Self, Int32, @evidence.BenchmarkRequestOutcome, @runner.CapturedMonotonicTimestamp) -> Unit raise OpenAIBaselineAdapterError
 
 // Type aliases
 

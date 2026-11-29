@@ -14,7 +14,7 @@ pub fn causal_convolution_source(@precision_ir.CausalConvolutionPrecision, symbo
 pub struct CausalConvolutionCudaSource {
   // private fields
 }
-pub fn CausalConvolutionCudaSource::launch(Self) -> (Int, Int, Int)
+pub fn CausalConvolutionCudaSource::launch(Self) -> (Int32, Int32, Int32)
 pub fn CausalConvolutionCudaSource::plan(Self) -> @precision_ir.CausalConvolutionPrecision
 pub fn CausalConvolutionCudaSource::source_bytes(Self) -> Bytes
 pub fn CausalConvolutionCudaSource::symbol(Self) -> String

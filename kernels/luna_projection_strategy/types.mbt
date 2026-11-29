@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProjectionSemanticFamily {
   Qkv
   Dense
   GatedMlp
   LanguageModelHead
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionSemanticFamily with @moonbitlang/core/debug.Debug::{
@@ -15,10 +16,11 @@ pub extend ProjectionSemanticFamily with @moonbitlang/core/debug.Debug::{
 pub extend ProjectionSemanticFamily with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProjectionPhase {
   Decode
   Prefill
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionPhase with @moonbitlang/core/debug.Debug::{to_repr}
@@ -28,11 +30,12 @@ pub extend ProjectionPhase with Eq::{not_equal, equal}
 
 ///|
 /// Backend-neutral execution classes. Device instruction names belong in lowering.
+#derive(Debug, Eq)
 pub(all) enum ProjectionKernelClass {
   ScalarTile
   SubgroupGemv
   MatrixTile
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionKernelClass with @moonbitlang/core/debug.Debug::{to_repr}
@@ -43,11 +46,12 @@ pub extend ProjectionKernelClass with Eq::{not_equal, equal}
 ///|
 /// Backend-neutral workload class. Backends lower the selected class to their
 /// own SIMD, subgroup, matrix, or library implementation.
+#derive(Debug, Eq)
 pub(all) enum ProjectionStrategyClass {
   DecodeGemv
   SmallRowTiledGemm
   LargeRowTiledGemm
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionStrategyClass with @moonbitlang/core/debug.Debug::{to_repr}
@@ -56,13 +60,14 @@ pub extend ProjectionStrategyClass with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend ProjectionStrategyClass with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProjectionNumericType {
   ProjectionBFloat16
   ProjectionFloat16
   ProjectionFloat32
   ProjectionSignedInt8
   ProjectionFloat8
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionNumericType with @moonbitlang/core/debug.Debug::{to_repr}
@@ -71,10 +76,11 @@ pub extend ProjectionNumericType with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend ProjectionNumericType with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProjectionSelectionSource {
   OfflineAutotune
   StaticFallback
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionSelectionSource with @moonbitlang/core/debug.Debug::{
@@ -85,6 +91,7 @@ pub extend ProjectionSelectionSource with @moonbitlang/core/debug.Debug::{
 pub extend ProjectionSelectionSource with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProjectionStrategyRule {
   Shape
   Capability
@@ -95,7 +102,7 @@ pub(all) enum ProjectionStrategyRule {
   Target
   Duplicate
   Conflict
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionStrategyRule with @moonbitlang/core/debug.Debug::{to_repr}
@@ -104,9 +111,10 @@ pub extend ProjectionStrategyRule with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend ProjectionStrategyRule with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror ProjectionStrategyError {
   InvalidProjectionStrategy(ProjectionStrategyRule)
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionStrategyError with @moonbitlang/core/debug.Debug::{to_repr}
@@ -115,12 +123,13 @@ pub extend ProjectionStrategyError with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend ProjectionStrategyError with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub struct ProjectionShape {
   priv family : ProjectionSemanticFamily
   priv input_width : Int32
   priv output_width : Int32
   priv intermediate_width : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionShape with @moonbitlang/core/debug.Debug::{to_repr}
@@ -129,11 +138,12 @@ pub extend ProjectionShape with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend ProjectionShape with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub struct ProjectionTile {
   priv rows : Int32
   priv columns : Int32
   priv reduction : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionTile with @moonbitlang/core/debug.Debug::{to_repr}
@@ -142,10 +152,11 @@ pub extend ProjectionTile with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend ProjectionTile with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub struct ProjectionCapabilities {
   priv subgroup_width : Int32
   priv matrix_tile : ProjectionTile?
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionCapabilities with @moonbitlang/core/debug.Debug::{to_repr}
@@ -154,9 +165,10 @@ pub extend ProjectionCapabilities with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend ProjectionCapabilities with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub struct ProjectionBackendId {
   priv stable_name : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionBackendId with @moonbitlang/core/debug.Debug::{to_repr}
@@ -165,9 +177,10 @@ pub extend ProjectionBackendId with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend ProjectionBackendId with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub struct ProjectionTargetId {
   priv stable_name : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionTargetId with @moonbitlang/core/debug.Debug::{to_repr}
@@ -176,6 +189,7 @@ pub extend ProjectionTargetId with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend ProjectionTargetId with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub struct ProjectionStrategy {
   priv stable_id : Int32
   priv phase : ProjectionPhase
@@ -185,7 +199,7 @@ pub struct ProjectionStrategy {
   priv tile : ProjectionTile
   priv output_tiles_per_workgroup : Int32
   priv input_residency : ProjectionInputResidency
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionStrategy with @moonbitlang/core/debug.Debug::{to_repr}
@@ -194,11 +208,12 @@ pub extend ProjectionStrategy with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend ProjectionStrategy with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub struct ProjectionDispatchPlan {
   priv shape : ProjectionShape
   priv decode : ProjectionStrategy
   priv prefill : ProjectionStrategy
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionDispatchPlan with @moonbitlang/core/debug.Debug::{to_repr}
@@ -207,13 +222,14 @@ pub extend ProjectionDispatchPlan with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend ProjectionDispatchPlan with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub struct ProjectionAutotuneKey {
   priv backend : ProjectionBackendId
   priv target : ProjectionTargetId
   priv numeric_type : ProjectionNumericType
   priv shape : ProjectionShape
   priv strategy : ProjectionStrategy
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionAutotuneKey with @moonbitlang/core/debug.Debug::{to_repr}
@@ -223,11 +239,12 @@ pub extend ProjectionAutotuneKey with Eq::{not_equal, equal}
 
 ///|
 /// One offline measurement. Runtime request handling never benchmarks.
+#derive(Debug, Eq)
 pub struct ProjectionAutotuneRecord {
   priv key : ProjectionAutotuneKey
   priv median_latency_ns : Int64
   priv sample_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionAutotuneRecord with @moonbitlang/core/debug.Debug::{

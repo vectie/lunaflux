@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum PagedCompositeArtifactRule {
   Approval
   Digest
@@ -6,13 +7,14 @@ pub(all) enum PagedCompositeArtifactRule {
   KernelAbi
   RuntimeDevice
   Fallback
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror PagedCompositeArtifactError {
   InvalidPagedCompositeArtifact(PagedCompositeArtifactRule)
   MismatchedPagedCompositeArtifact(PagedCompositeArtifactRule)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Startup-authenticated readonly module identity retained by runtime code.

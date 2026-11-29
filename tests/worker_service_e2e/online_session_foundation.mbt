@@ -211,7 +211,7 @@ fn run_online_session_foundation(executable : Bytes) -> Unit raise {
   }
   try session.progress() catch {
     @online_session.LunaOnlineInstanceFailed(
-      LunaOnlineInvalid(LunaOnlineEventCredit)
+      LunaOnlineInvalid(LunaOnlineEventCredit),
     ) => ()
     _ => raise Failure("unexpected pinned online progress error")
   } noraise {

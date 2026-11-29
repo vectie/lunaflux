@@ -41,25 +41,22 @@ fn plan_test_tensor_shape(
   let dimensions : Array[Int64] = match
     (operation.kind(), operation.shape(), input_index) {
     (Embedding, EmbeddingShape(vocabulary_size~, width~), 1) =>
-      [Int64::from_int(vocabulary_size), Int64::from_int(width)]
-    (RmsNorm, NormalizationShape(width~, ..), 1) => [Int64::from_int(width)]
+      [vocabulary_size.to_int64(), width.to_int64()]
+    (RmsNorm, NormalizationShape(width~, ..), 1) => [width.to_int64()]
     (QkvProjection, ProjectionShape(input_width~, ..), 1) =>
-      [Int64::from_int(input_width), Int64::from_int(input_width)]
+      [input_width.to_int64(), input_width.to_int64()]
     (QkvProjection, ProjectionShape(input_width~, output_width~), 2 | 3) =>
-      [
-        Int64::from_int((output_width - input_width) / 2),
-        Int64::from_int(input_width),
-      ]
+      [((output_width - input_width) / 2).to_int64(), input_width.to_int64()]
     (
       OutputProjection
       | LanguageModelHead,
       ProjectionShape(input_width~, output_width~),
       1,
-    ) => [Int64::from_int(output_width), Int64::from_int(input_width)]
+    ) => [output_width.to_int64(), input_width.to_int64()]
     (GatedMlp, GatedMlpShape(hidden_size~, intermediate_size~), 1 | 2) =>
-      [Int64::from_int(intermediate_size), Int64::from_int(hidden_size)]
+      [intermediate_size.to_int64(), hidden_size.to_int64()]
     (GatedMlp, GatedMlpShape(hidden_size~, intermediate_size~), 3) =>
-      [Int64::from_int(hidden_size), Int64::from_int(intermediate_size)]
+      [hidden_size.to_int64(), intermediate_size.to_int64()]
     // Hostile role tests must reach structural validation before numeric
     // shape validation; valid tensor positions always match above.
     _ => []

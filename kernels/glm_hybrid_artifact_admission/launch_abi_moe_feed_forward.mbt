@@ -12,7 +12,7 @@ fn moe_selected_width(
         _,
         experts_per_token,
         _,
-        _
+        _,
       ) &&
       expert_count == routed_expert_count {
       return Some(experts_per_token)

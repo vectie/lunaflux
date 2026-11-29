@@ -1,6 +1,7 @@
 ///|
 /// Offline device facts. A unit is an independently resident execution unit;
 /// backend discovery translates its native limits into this portable value.
+#derive(Debug, Eq)
 pub struct AttentionResourceBudget {
   priv units : Int32
   priv threads_per_unit : Int32
@@ -9,7 +10,7 @@ pub struct AttentionResourceBudget {
   priv register_allocation_threads : Int32
   priv shared_bytes_per_unit : Int64
   priv blocks_per_unit : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AttentionResourceBudget::new(
@@ -52,10 +53,11 @@ pub fn AttentionResourceBudget::new(
 /// Exact compiled-schedule observation. Absence is unknown register pressure,
 /// never a fabricated zero-register kernel. Latency records still outrank this
 /// model. No profiling is performed in this package or in request execution.
+#derive(Debug, Eq)
 pub struct AttentionRegisterObservation {
   priv schedule : @luna_attention_tile_schedule.AttentionTileScheduleDigest
   priv registers_per_thread : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AttentionRegisterObservation::new(

@@ -1,6 +1,7 @@
 ///|
 /// Bounded CUDA loader state. Numeric driver codes and vendor messages never
 /// enter this representation.
+#derive(Debug, Eq)
 pub(all) enum DriverAvailability {
   Available
   UnsupportedPlatform
@@ -9,15 +10,16 @@ pub(all) enum DriverAvailability {
   DriverInitializationFailed
   NoDevices
   InventoryFailed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct DriverInventory {
   availability : DriverAvailability
   driver_version : Int32
   device_count : Int32
   cublas_lt_available : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DriverInventory::availability(
@@ -42,6 +44,7 @@ pub fn DriverInventory::cublas_lt_available(self : DriverInventory) -> Bool {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct RawDeviceInfo {
   total_memory_bytes : Int64
   compute_major : Int32
@@ -51,7 +54,7 @@ pub struct RawDeviceInfo {
   name : String
   uuid : String
   pci : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RawDeviceInfo::total_memory_bytes(self : RawDeviceInfo) -> Int64 {
@@ -94,6 +97,7 @@ pub fn RawDeviceInfo::pci(self : RawDeviceInfo) -> String {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum CudaOperation {
   DeviceInventory
   DevicePeerAccess
@@ -140,28 +144,31 @@ pub(all) enum CudaOperation {
   Bf16GemmPlanCreate
   Bf16GemmPlanClose
   Bf16GemmRun
-} derive(Debug, Eq)
+}
 
 ///|
 /// Startup-only policy for one already authenticated immutable launch list.
 /// The native executor never changes nodes, pointers, or dimensions after
 /// construction.
+#derive(Debug, Eq)
 pub(all) enum OrderedExecutorPolicy {
   OrderedExecutorEagerOnly
   OrderedExecutorCaptureRequired
   OrderedExecutorCaptureWithEagerFallback
-} derive(Debug, Eq)
+}
 
 ///|
 /// Actual immutable execution mode selected during native construction.
+#derive(Debug, Eq)
 pub(all) enum OrderedExecutorMode {
   OrderedExecutorEager
   OrderedExecutorCaptured
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe internal failure. It deliberately omits CUDA result numbers,
 /// native pointers, library paths, and vendor-provided strings.
+#derive(Debug, Eq)
 pub(all) suberror CudaError {
   Unavailable(CudaOperation)
   InvalidArgument(CudaOperation)
@@ -172,4 +179,4 @@ pub(all) suberror CudaError {
   SizeOverflow(CudaOperation)
   Unsupported(CudaOperation)
   InvalidOutput(CudaOperation)
-} derive(Debug, Eq)
+}

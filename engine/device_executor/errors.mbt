@@ -1,6 +1,7 @@
 ///|
 /// Stable preparation and lifecycle stages. No native pointer, artifact
 /// symbol, filesystem path, or vendor diagnostic enters this vocabulary.
+#derive(Debug, Eq)
 pub(all) enum DeviceExecutorStage {
   Stream
   ActivationWorkspaceArena
@@ -15,9 +16,10 @@ pub(all) enum DeviceExecutorStage {
   OutputTransfer
   AotLaunch
   VendorGemmRun
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeviceExecutorValidationRule {
   Identity
   Target
@@ -33,9 +35,10 @@ pub(all) enum DeviceExecutorValidationRule {
   ArtifactEntryPoint
   UnsupportedVendorOperation
   LaunchDimensions
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeviceExecutorOperationRule {
   ProfileMissing
   ProfileOrder
@@ -50,15 +53,17 @@ pub(all) enum DeviceExecutorOperationRule {
   VendorShape
   VendorInputs
   SizeOverflow
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeviceExecutorCleanupCause {
   Device(@device.DeviceError)
   Memory(@device_memory.DeviceMemoryError)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DeviceExecutorError {
   InvalidPlan(DeviceExecutorValidationRule)
   InvalidOperation(@plan.OperationId, DeviceExecutorOperationRule)
@@ -70,4 +75,4 @@ pub(all) suberror DeviceExecutorError {
   InvalidOutputRow(index~ : Int32)
   OutputUnavailable
   Closed
-} derive(Debug, Eq)
+}

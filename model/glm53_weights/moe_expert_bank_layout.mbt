@@ -1,11 +1,12 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror Glm53ExpertBankLayoutError {
   UnsupportedExpertBankEncoding
   MissingExpertTensor(String)
   ExpertTensorMismatch(String)
   ExpertBankSizeOverflow
   IndexedLayout(@indexed_parameter_bank_layout.IndexedParameterBankLayoutError)
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct Glm53MoeExpertBankLayout {
@@ -25,7 +26,8 @@ pub struct Glm53MoeExpertBankLayout {
 }
 
 ///|
-pub struct Glm53MoeExpertBankLayoutDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct Glm53MoeExpertBankLayoutDigest(String)
 
 ///|
 fn find_expert_tensor(

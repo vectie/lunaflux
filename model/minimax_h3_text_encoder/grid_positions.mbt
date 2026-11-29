@@ -1,8 +1,9 @@
 ///|
+#derive(Eq)
 pub(all) enum VisualKind {
   Image
   Video
-} derive(Eq)
+}
 
 ///|
 pub struct VisualGrid {

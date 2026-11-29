@@ -14,40 +14,41 @@ import {
 pub struct CandidateScorePlan {
   // private fields
 }
-pub fn CandidateScorePlan::geometry(Self) -> (Int, Int, Int)
-pub fn CandidateScorePlan::owner(Self, Int, Int) -> (Int, Int)?
+pub fn CandidateScorePlan::geometry(Self) -> (Int32, Int32, Int32)
+pub fn CandidateScorePlan::owner(Self, Int32, Int32) -> (Int32, Int32)?
 pub fn CandidateScorePlan::program(Self) -> @parallel_ir.Program raise
-pub fn CandidateScorePlan::tiles_per_query(Self) -> Int
-pub fn CandidateScorePlan::workgroups(Self) -> Int
+pub fn CandidateScorePlan::tiles_per_query(Self) -> Int32
+pub fn CandidateScorePlan::workgroups(Self) -> Int32
 
 pub struct MatrixScorePlan {
   // private fields
 }
-pub fn MatrixScorePlan::new(@precision_ir.IndexedSparseAttentionPrecision, candidate_width~ : Int) -> Self?
+pub fn MatrixScorePlan::new(@precision_ir.IndexedSparseAttentionPrecision, candidate_width~ : Int32) -> Self?
 pub fn MatrixScorePlan::operand_bytes(Self) -> (Int64, Int64)
 pub fn MatrixScorePlan::tiles(Self) -> CandidateScorePlan
 
 pub struct PoolUpdatePlan {
   // private fields
 }
-pub fn PoolUpdatePlan::new(rows~ : Int, pool~ : Int) -> Self?
-pub fn PoolUpdatePlan::owns_update(Self, ArrayView[Int], Int) -> Bool
-pub fn PoolUpdatePlan::workgroups(Self) -> Int
+pub fn PoolUpdatePlan::new(rows~ : Int32, pool~ : Int32) -> Self?
+pub fn PoolUpdatePlan::owns_update(Self, ArrayView[Int32], Int32) -> Bool
+pub fn PoolUpdatePlan::workgroups(Self) -> Int32
 
 pub struct RetainedIndexPlan {
   // private fields
 }
-pub fn RetainedIndexPlan::geometry(Self) -> (Int, Int)
+pub fn RetainedIndexPlan::geometry(Self) -> (Int32, Int32)
 pub fn RetainedIndexPlan::new(@precision_ir.IndexedSparseAttentionPrecision) -> Self
-pub fn RetainedIndexPlan::published_slots(Self) -> Int
-pub fn RetainedIndexPlan::score_tiles(Self, Int) -> CandidateScorePlan?
+pub fn RetainedIndexPlan::published_slots(Self) -> Int32
+pub fn RetainedIndexPlan::score_tiles(Self, Int32) -> CandidateScorePlan?
 pub fn RetainedIndexPlan::scratch_bytes(Self) -> Int64
-pub fn RetainedIndexPlan::selection(Self, Int) -> StableSelectionSchedule?
+pub fn RetainedIndexPlan::selection(Self, Int32) -> StableSelectionSchedule?
 
+#derive(Eq)
 pub enum StableSelectionSchedule {
   IndependentRanks
   CooperativeMaxima
-} derive(Eq)
+}
 pub fn StableSelectionSchedule::equal(Self, Self) -> Bool
 pub fn StableSelectionSchedule::not_equal(Self, Self) -> Bool
 

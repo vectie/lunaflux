@@ -3,6 +3,7 @@
 /// primitive. It preserves input/output rounds, but is not the ordered scalar
 /// reduction: reassociation must be selected explicitly and validated outside
 /// the compiler. No reference implementation or device name is part of this law.
+#derive(Debug, Eq)
 pub(all) enum DenseDotLaw {
   ScalarFloat32
   MatrixFloat32
@@ -10,7 +11,7 @@ pub(all) enum DenseDotLaw {
   // shapes and matrix accumulation for multiple rows. Publication is unchanged.
   // This is a different numerical program, not a rewrite of ScalarFloat32.
   ShapeAwareFloat32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend DenseDotLaw with Eq::{equal, not_equal}

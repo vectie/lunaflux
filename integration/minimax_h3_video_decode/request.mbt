@@ -1,4 +1,5 @@
 ///|
+#derive(Eq)
 priv enum VideoRequestPhase {
   Empty
   Prepared
@@ -7,7 +8,7 @@ priv enum VideoRequestPhase {
   Cancelled
   Failed
   Closed
-} derive(Eq)
+}
 
 ///|
 fn VideoRequestPhase::permits_join(self : Self) -> Bool {

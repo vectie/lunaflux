@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProjectionAotRule {
   Limits
   Operation
@@ -15,13 +16,14 @@ pub(all) enum ProjectionAotRule {
   Source
   Recipe
   Digest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror ProjectionAotError {
   Invalid(ProjectionAotRule)
   Unsupported(ProjectionAotRule)
   Mismatch(ProjectionAotRule)
   LimitExceeded(ProjectionAotRule)
   SizeOverflow(ProjectionAotRule)
-} derive(Debug, Eq)
+}

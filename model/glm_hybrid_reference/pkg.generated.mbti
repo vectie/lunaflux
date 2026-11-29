@@ -11,65 +11,66 @@ import {
 // Values
 pub fn build_reference_schedule(@glm_hybrid_execution_plan.GlmHybridExecutionPlan) -> GlmHybridReferenceSchedule raise GlmHybridReferenceError
 
-pub fn dsa_kv_attention_assembly(ArrayView[Double], ArrayView[Double], row_count~ : Int, head_count~ : Int, key_nope_width~ : Int, shared_key_suffix_width~ : Int, value_width~ : Int, limits~ : GlmHybridReferenceLimits) -> GlmDsaKvAssemblyResult raise GlmHybridReferenceError
+pub fn dsa_kv_attention_assembly(ArrayView[Double], ArrayView[Double], row_count~ : Int32, head_count~ : Int32, key_nope_width~ : Int32, shared_key_suffix_width~ : Int32, value_width~ : Int32, limits~ : GlmHybridReferenceLimits) -> GlmDsaKvAssemblyResult raise GlmHybridReferenceError
 
-pub fn execute_tiny_hybrid_block(ArrayView[Double], ArrayView[Int], GlmTinyHybridBlockPlan, GlmTinyHybridBlockWeights, limits~ : GlmTinyOracleLimits) -> GlmTinyHybridBlockResult raise GlmHybridReferenceError
+pub fn execute_tiny_hybrid_block(ArrayView[Double], ArrayView[Int32], GlmTinyHybridBlockPlan, GlmTinyHybridBlockWeights, limits~ : GlmTinyOracleLimits) -> GlmTinyHybridBlockResult raise GlmHybridReferenceError
 
 pub fn execute_tiny_vision_block(ArrayView[Double], GlmTinyVisionBlockPlan, GlmTinyVisionBlockWeights, limits~ : GlmTinyOracleLimits) -> GlmVisionReferenceResult raise GlmHybridReferenceError
 
 pub fn exercise_shared_advanced_primitives(@glm_hybrid_execution_plan.GlmHybridExecutionPlan, limits~ : @advanced_decoder_reference.ReferenceLimits) -> GlmSharedAdvancedFixture raise @advanced_decoder_reference.AdvancedDecoderReferenceError
 
-pub fn hyper_connection_function_and_collapse(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], row_count~ : Int, stream_count~ : Int, hidden_width~ : Int, control_epsilon~ : Double, normalization_epsilon~ : Double, limits~ : GlmHybridReferenceLimits) -> GlmHyperConnectionFunctionResult raise GlmHybridReferenceError
+pub fn hyper_connection_function_and_collapse(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], row_count~ : Int32, stream_count~ : Int32, hidden_width~ : Int32, control_epsilon~ : Double, normalization_epsilon~ : Double, limits~ : GlmHybridReferenceLimits) -> GlmHyperConnectionFunctionResult raise GlmHybridReferenceError
 
-pub fn hyper_connection_positive_sinkhorn(ArrayView[Double], row_count~ : Int, stream_count~ : Int, iterations~ : Int, epsilon~ : Double, limits~ : GlmHybridReferenceLimits) -> GlmHyperConnectionSinkhornResult raise GlmHybridReferenceError
+pub fn hyper_connection_positive_sinkhorn(ArrayView[Double], row_count~ : Int32, stream_count~ : Int32, iterations~ : Int32, epsilon~ : Double, limits~ : GlmHybridReferenceLimits) -> GlmHyperConnectionSinkhornResult raise GlmHybridReferenceError
 
-pub fn hyper_connection_residual_mix(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], row_count~ : Int, stream_count~ : Int, hidden_width~ : Int, limits~ : GlmHybridReferenceLimits) -> GlmResidualCompositionResult raise GlmHybridReferenceError
+pub fn hyper_connection_residual_mix(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], row_count~ : Int32, stream_count~ : Int32, hidden_width~ : Int32, limits~ : GlmHybridReferenceLimits) -> GlmResidualCompositionResult raise GlmHybridReferenceError
 
-pub fn kda_causal_short_convolution(ArrayView[Double], ArrayView[Double], ArrayView[Double], sequence_length~ : Int, channel_count~ : Int, kernel_size~ : Int, limits~ : GlmHybridReferenceLimits) -> GlmKdaConvolutionResult raise GlmHybridReferenceError
+pub fn kda_causal_short_convolution(ArrayView[Double], ArrayView[Double], ArrayView[Double], sequence_length~ : Int32, channel_count~ : Int32, kernel_size~ : Int32, limits~ : GlmHybridReferenceLimits) -> GlmKdaConvolutionResult raise GlmHybridReferenceError
 
-pub fn kda_output_gate_projection(ArrayView[Double], ArrayView[Double], ArrayView[Double], row_count~ : Int, hidden_width~ : Int, head_count~ : Int, head_dimension~ : Int, limits~ : GlmHybridReferenceLimits) -> GlmKdaOutputGateResult raise GlmHybridReferenceError
+pub fn kda_output_gate_projection(ArrayView[Double], ArrayView[Double], ArrayView[Double], row_count~ : Int32, hidden_width~ : Int32, head_count~ : Int32, head_dimension~ : Int32, limits~ : GlmHybridReferenceLimits) -> GlmKdaOutputGateResult raise GlmHybridReferenceError
 
-pub fn kda_output_projection(ArrayView[Double], ArrayView[Double], row_count~ : Int, input_width~ : Int, output_width~ : Int, limits~ : GlmHybridReferenceLimits) -> GlmKdaOutputProjectionResult raise GlmHybridReferenceError
+pub fn kda_output_projection(ArrayView[Double], ArrayView[Double], row_count~ : Int32, input_width~ : Int32, output_width~ : Int32, limits~ : GlmHybridReferenceLimits) -> GlmKdaOutputProjectionResult raise GlmHybridReferenceError
 
-pub fn kda_projection_control(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], row_count~ : Int, hidden_width~ : Int, head_count~ : Int, head_dimension~ : Int, control_rank~ : Int, limits~ : GlmHybridReferenceLimits) -> GlmKdaProjectionResult raise GlmHybridReferenceError
+pub fn kda_projection_control(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], row_count~ : Int32, hidden_width~ : Int32, head_count~ : Int32, head_dimension~ : Int32, control_rank~ : Int32, limits~ : GlmHybridReferenceLimits) -> GlmKdaProjectionResult raise GlmHybridReferenceError
 
-pub fn kda_recurrent_delta_update(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], sequence_length~ : Int, head_count~ : Int, head_dimension~ : Int, limits~ : GlmHybridReferenceLimits) -> GlmKdaRecurrentResult raise GlmHybridReferenceError
+pub fn kda_recurrent_delta_update(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], sequence_length~ : Int32, head_count~ : Int32, head_dimension~ : Int32, limits~ : GlmHybridReferenceLimits) -> GlmKdaRecurrentResult raise GlmHybridReferenceError
 
-pub fn kda_safe_decay_control(ArrayView[Double], ArrayView[Double], ArrayView[Double], row_count~ : Int, head_count~ : Int, head_dimension~ : Int, lower_bound~ : Double, limits~ : GlmHybridReferenceLimits) -> GlmKdaDecayControlResult raise GlmHybridReferenceError
+pub fn kda_safe_decay_control(ArrayView[Double], ArrayView[Double], ArrayView[Double], row_count~ : Int32, head_count~ : Int32, head_dimension~ : Int32, lower_bound~ : Double, limits~ : GlmHybridReferenceLimits) -> GlmKdaDecayControlResult raise GlmHybridReferenceError
 
-pub fn kda_sigmoid_gated_rms_norm(ArrayView[Double], ArrayView[Double], ArrayView[Double], row_count~ : Int, head_count~ : Int, head_dimension~ : Int, epsilon~ : Double, limits~ : GlmHybridReferenceLimits) -> GlmKdaGatedNormResult raise GlmHybridReferenceError
+pub fn kda_sigmoid_gated_rms_norm(ArrayView[Double], ArrayView[Double], ArrayView[Double], row_count~ : Int32, head_count~ : Int32, head_dimension~ : Int32, epsilon~ : Double, limits~ : GlmHybridReferenceLimits) -> GlmKdaGatedNormResult raise GlmHybridReferenceError
 
-pub fn moe_decoder_residual_add(ArrayView[Double], ArrayView[Double], row_count~ : Int, hidden_width~ : Int, limits~ : GlmHybridReferenceLimits) -> GlmResidualCompositionResult raise GlmHybridReferenceError
+pub fn moe_decoder_residual_add(ArrayView[Double], ArrayView[Double], row_count~ : Int32, hidden_width~ : Int32, limits~ : GlmHybridReferenceLimits) -> GlmResidualCompositionResult raise GlmHybridReferenceError
 
-pub fn moe_grouped_route(ArrayView[Float], ArrayView[Float], row_count~ : Int, routed_expert_count~ : Int, group_count~ : Int, group_score_topk~ : Int, selected_group_count~ : Int, experts_per_token~ : Int, normalize~ : Bool, scaling~ : Float, limits~ : GlmHybridReferenceLimits) -> GlmMoeGroupedRoutingResult raise GlmHybridReferenceError
+pub fn moe_grouped_route(ArrayView[Float], ArrayView[Float], row_count~ : Int32, routed_expert_count~ : Int32, group_count~ : Int32, group_score_topk~ : Int32, selected_group_count~ : Int32, experts_per_token~ : Int32, normalize~ : Bool, scaling~ : Float, limits~ : GlmHybridReferenceLimits) -> GlmMoeGroupedRoutingResult raise GlmHybridReferenceError
 
-pub fn moe_routed_expert_feed_forward(ArrayView[Double], ArrayView[Int], ArrayView[Float], ArrayView[Double], ArrayView[Double], ArrayView[Double], row_count~ : Int, hidden_width~ : Int, intermediate_width~ : Int, expert_count~ : Int, experts_per_token~ : Int, activation~ : @advanced_decoder_execution_plan.ExpertActivation, limits~ : GlmHybridReferenceLimits) -> GlmMoeFeedForwardResult raise GlmHybridReferenceError
+pub fn moe_routed_expert_feed_forward(ArrayView[Double], ArrayView[Int32], ArrayView[Float], ArrayView[Double], ArrayView[Double], ArrayView[Double], row_count~ : Int32, hidden_width~ : Int32, intermediate_width~ : Int32, expert_count~ : Int32, experts_per_token~ : Int32, activation~ : @advanced_decoder_execution_plan.ExpertActivation, limits~ : GlmHybridReferenceLimits) -> GlmMoeFeedForwardResult raise GlmHybridReferenceError
 
-pub fn moe_routed_shared_combine(ArrayView[Double], ArrayView[Double], row_count~ : Int, hidden_width~ : Int, limits~ : GlmHybridReferenceLimits) -> GlmMoeFeedForwardResult raise GlmHybridReferenceError
+pub fn moe_routed_shared_combine(ArrayView[Double], ArrayView[Double], row_count~ : Int32, hidden_width~ : Int32, limits~ : GlmHybridReferenceLimits) -> GlmMoeFeedForwardResult raise GlmHybridReferenceError
 
-pub fn moe_router_projection(ArrayView[Double], ArrayView[Double], row_count~ : Int, hidden_width~ : Int, expert_count~ : Int, limits~ : GlmHybridReferenceLimits) -> GlmMoeRouterProjectionResult raise GlmHybridReferenceError
+pub fn moe_router_projection(ArrayView[Double], ArrayView[Double], row_count~ : Int32, hidden_width~ : Int32, expert_count~ : Int32, limits~ : GlmHybridReferenceLimits) -> GlmMoeRouterProjectionResult raise GlmHybridReferenceError
 
-pub fn moe_shared_expert_feed_forward(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], row_count~ : Int, hidden_width~ : Int, intermediate_width~ : Int, activation~ : @advanced_decoder_execution_plan.ExpertActivation, limits~ : GlmHybridReferenceLimits) -> GlmMoeFeedForwardResult raise GlmHybridReferenceError
+pub fn moe_shared_expert_feed_forward(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], row_count~ : Int32, hidden_width~ : Int32, intermediate_width~ : Int32, activation~ : @advanced_decoder_execution_plan.ExpertActivation, limits~ : GlmHybridReferenceLimits) -> GlmMoeFeedForwardResult raise GlmHybridReferenceError
 
-pub fn moe_sigmoid_and_correction(ArrayView[Float], ArrayView[Float], row_count~ : Int, expert_count~ : Int, limits~ : GlmHybridReferenceLimits) -> GlmMoeSigmoidCorrectionResult raise GlmHybridReferenceError
+pub fn moe_sigmoid_and_correction(ArrayView[Float], ArrayView[Float], row_count~ : Int32, expert_count~ : Int32, limits~ : GlmHybridReferenceLimits) -> GlmMoeSigmoidCorrectionResult raise GlmHybridReferenceError
 
-pub fn pool_dsa_index_keys(ArrayView[Double], ArrayView[Double], ArrayView[Bool], sequence_length~ : Int, head_dimension~ : Int, pool_size~ : Int, absolute_pool_encoding~ : ArrayView[Double], limits~ : GlmHybridReferenceLimits) -> GlmDsaPooledKeys raise GlmHybridReferenceError
+pub fn pool_dsa_index_keys(ArrayView[Double], ArrayView[Double], ArrayView[Bool], sequence_length~ : Int32, head_dimension~ : Int32, pool_size~ : Int32, absolute_pool_encoding~ : ArrayView[Double], limits~ : GlmHybridReferenceLimits) -> GlmDsaPooledKeys raise GlmHybridReferenceError
 
-pub fn record_dsa_topk(source_layer~ : Int, key_count~ : Int, indices~ : ArrayView[Int], limits~ : GlmHybridReferenceLimits) -> GlmDsaTopKState raise GlmHybridReferenceError
+pub fn record_dsa_topk(source_layer~ : Int32, key_count~ : Int32, indices~ : ArrayView[Int32], limits~ : GlmHybridReferenceLimits) -> GlmDsaTopKState raise GlmHybridReferenceError
 
-pub fn reuse_dsa_topk(GlmDsaTopKState, consumer_layer~ : Int, key_count~ : Int) -> GlmDsaTopKState raise GlmHybridReferenceError
+pub fn reuse_dsa_topk(GlmDsaTopKState, consumer_layer~ : Int32, key_count~ : Int32) -> GlmDsaTopKState raise GlmHybridReferenceError
 
-pub fn score_dsa_pools(ArrayView[Double], ArrayView[Double], GlmDsaPooledKeys, ArrayView[Bool], query_count~ : Int, head_count~ : Int, limits~ : GlmHybridReferenceLimits) -> ReadOnlyArray[Double] raise GlmHybridReferenceError
+pub fn score_dsa_pools(ArrayView[Double], ArrayView[Double], GlmDsaPooledKeys, ArrayView[Bool], query_count~ : Int32, head_count~ : Int32, limits~ : GlmHybridReferenceLimits) -> ReadOnlyArray[Double] raise GlmHybridReferenceError
 
-pub fn select_dsa_pools(ArrayView[Double], ArrayView[Double], GlmDsaPooledKeys, ArrayView[Int], head_count~ : Int, top_k_pools~ : Int, source_layer~ : Int, key_count~ : Int, limits~ : GlmHybridReferenceLimits, advanced_limits~ : @advanced_decoder_reference.ReferenceLimits) -> GlmDsaTopKState raise GlmHybridReferenceError
+pub fn select_dsa_pools(ArrayView[Double], ArrayView[Double], GlmDsaPooledKeys, ArrayView[Int32], head_count~ : Int32, top_k_pools~ : Int32, source_layer~ : Int32, key_count~ : Int32, limits~ : GlmHybridReferenceLimits, advanced_limits~ : @advanced_decoder_reference.ReferenceLimits) -> GlmDsaTopKState raise GlmHybridReferenceError
 
-pub fn vision_patch_projection(ArrayView[Double], ArrayView[Double], ArrayView[Double], patch_count~ : Int, patch_volume~ : Int, output_width~ : Int, limits~ : GlmHybridReferenceLimits) -> GlmVisionReferenceResult raise GlmHybridReferenceError
+pub fn vision_patch_projection(ArrayView[Double], ArrayView[Double], ArrayView[Double], patch_count~ : Int32, patch_volume~ : Int32, output_width~ : Int32, limits~ : GlmHybridReferenceLimits) -> GlmVisionReferenceResult raise GlmHybridReferenceError
 
-pub fn vision_project_rows(GlmVisionReferenceResult, ArrayView[Double], ArrayView[Double], output_width~ : Int, limits~ : GlmHybridReferenceLimits) -> GlmVisionReferenceResult raise GlmHybridReferenceError
+pub fn vision_project_rows(GlmVisionReferenceResult, ArrayView[Double], ArrayView[Double], output_width~ : Int32, limits~ : GlmHybridReferenceLimits) -> GlmVisionReferenceResult raise GlmHybridReferenceError
 
-pub fn vision_spatial_merge(ArrayView[Double], ArrayView[Double], ArrayView[Double], patch_count~ : Int, input_width~ : Int, output_width~ : Int, merge_size~ : Int, limits~ : GlmHybridReferenceLimits) -> GlmVisionReferenceResult raise GlmHybridReferenceError
+pub fn vision_spatial_merge(ArrayView[Double], ArrayView[Double], ArrayView[Double], patch_count~ : Int32, input_width~ : Int32, output_width~ : Int32, merge_size~ : Int32, limits~ : GlmHybridReferenceLimits) -> GlmVisionReferenceResult raise GlmHybridReferenceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror GlmHybridReferenceError {
   InvalidLimits
   BoundsExceeded
@@ -83,7 +84,7 @@ pub(all) suberror GlmHybridReferenceError {
   IndexOutOfBounds
   InvalidVisionGeometry
   SharedPrimitiveFailure
-} derive(Eq, @debug.Debug)
+}
 pub fn GlmHybridReferenceError::equal(Self, Self) -> Bool
 pub fn GlmHybridReferenceError::not_equal(Self, Self) -> Bool
 pub fn GlmHybridReferenceError::to_repr(Self) -> @debug.Repr
@@ -92,87 +93,87 @@ pub fn GlmHybridReferenceError::to_repr(Self) -> @debug.Repr
 pub struct GlmDsaKvAssemblyResult {
   // private fields
 }
-pub fn GlmDsaKvAssemblyResult::head_count(Self) -> Int
-pub fn GlmDsaKvAssemblyResult::key_width(Self) -> Int
+pub fn GlmDsaKvAssemblyResult::head_count(Self) -> Int32
+pub fn GlmDsaKvAssemblyResult::key_width(Self) -> Int32
 pub fn GlmDsaKvAssemblyResult::keys(Self) -> ReadOnlyArray[Double]
-pub fn GlmDsaKvAssemblyResult::row_count(Self) -> Int
-pub fn GlmDsaKvAssemblyResult::value_width(Self) -> Int
+pub fn GlmDsaKvAssemblyResult::row_count(Self) -> Int32
+pub fn GlmDsaKvAssemblyResult::value_width(Self) -> Int32
 pub fn GlmDsaKvAssemblyResult::values(Self) -> ReadOnlyArray[Double]
 
 pub struct GlmDsaPooledKeys {
   // private fields
 }
-pub fn GlmDsaPooledKeys::head_dimension(Self) -> Int
+pub fn GlmDsaPooledKeys::head_dimension(Self) -> Int32
 pub fn GlmDsaPooledKeys::keys(Self) -> ReadOnlyArray[Double]
-pub fn GlmDsaPooledKeys::pool_count(Self) -> Int
-pub fn GlmDsaPooledKeys::pool_size(Self) -> Int
-pub fn GlmDsaPooledKeys::raw_indices(Self) -> ReadOnlyArray[Int]
+pub fn GlmDsaPooledKeys::pool_count(Self) -> Int32
+pub fn GlmDsaPooledKeys::pool_size(Self) -> Int32
+pub fn GlmDsaPooledKeys::raw_indices(Self) -> ReadOnlyArray[Int32]
 pub fn GlmDsaPooledKeys::valid(Self) -> ReadOnlyArray[Bool]
 
 pub struct GlmDsaTopKState {
   // private fields
 }
-pub fn GlmDsaTopKState::indices(Self) -> ReadOnlyArray[Int]
-pub fn GlmDsaTopKState::key_count(Self) -> Int
-pub fn GlmDsaTopKState::last_consumer_layer(Self) -> Int
-pub fn GlmDsaTopKState::source_layer(Self) -> Int
+pub fn GlmDsaTopKState::indices(Self) -> ReadOnlyArray[Int32]
+pub fn GlmDsaTopKState::key_count(Self) -> Int32
+pub fn GlmDsaTopKState::last_consumer_layer(Self) -> Int32
+pub fn GlmDsaTopKState::source_layer(Self) -> Int32
 
 pub struct GlmHybridReferenceLimits {
   // private fields
 }
-pub fn GlmHybridReferenceLimits::new(maximum_sequence_length~ : Int, maximum_head_count~ : Int, maximum_head_dimension~ : Int, maximum_channel_count~ : Int, maximum_vision_patch_count~ : Int) -> Self raise GlmHybridReferenceError
+pub fn GlmHybridReferenceLimits::new(maximum_sequence_length~ : Int32, maximum_head_count~ : Int32, maximum_head_dimension~ : Int32, maximum_channel_count~ : Int32, maximum_vision_patch_count~ : Int32) -> Self raise GlmHybridReferenceError
 
 pub struct GlmHybridReferenceSchedule {
   // private fields
 }
-pub fn GlmHybridReferenceSchedule::dense_count(Self) -> Int
-pub fn GlmHybridReferenceSchedule::dsa_compute_count(Self) -> Int
-pub fn GlmHybridReferenceSchedule::dsa_reuse_count(Self) -> Int
-pub fn GlmHybridReferenceSchedule::hyper_connection_site_count(Self) -> Int
-pub fn GlmHybridReferenceSchedule::kda_count(Self) -> Int
-pub fn GlmHybridReferenceSchedule::moe_count(Self) -> Int
+pub fn GlmHybridReferenceSchedule::dense_count(Self) -> Int32
+pub fn GlmHybridReferenceSchedule::dsa_compute_count(Self) -> Int32
+pub fn GlmHybridReferenceSchedule::dsa_reuse_count(Self) -> Int32
+pub fn GlmHybridReferenceSchedule::hyper_connection_site_count(Self) -> Int32
+pub fn GlmHybridReferenceSchedule::kda_count(Self) -> Int32
+pub fn GlmHybridReferenceSchedule::moe_count(Self) -> Int32
 pub fn GlmHybridReferenceSchedule::steps(Self) -> ReadOnlyArray[GlmReferenceLayerStep]
-pub fn GlmHybridReferenceSchedule::vision_layer_count(Self) -> Int
+pub fn GlmHybridReferenceSchedule::vision_layer_count(Self) -> Int32
 
 pub struct GlmHyperConnectionFunctionResult {
   // private fields
 }
 pub fn GlmHyperConnectionFunctionResult::collapsed(Self) -> ReadOnlyArray[Double]
-pub fn GlmHyperConnectionFunctionResult::hidden_width(Self) -> Int
+pub fn GlmHyperConnectionFunctionResult::hidden_width(Self) -> Int32
 pub fn GlmHyperConnectionFunctionResult::initial_combination(Self) -> ReadOnlyArray[Double]
 pub fn GlmHyperConnectionFunctionResult::post(Self) -> ReadOnlyArray[Double]
-pub fn GlmHyperConnectionFunctionResult::row_count(Self) -> Int
-pub fn GlmHyperConnectionFunctionResult::stream_count(Self) -> Int
+pub fn GlmHyperConnectionFunctionResult::row_count(Self) -> Int32
+pub fn GlmHyperConnectionFunctionResult::stream_count(Self) -> Int32
 
 pub struct GlmHyperConnectionSinkhornResult {
   // private fields
 }
 pub fn GlmHyperConnectionSinkhornResult::combination(Self) -> ReadOnlyArray[Double]
-pub fn GlmHyperConnectionSinkhornResult::row_count(Self) -> Int
-pub fn GlmHyperConnectionSinkhornResult::stream_count(Self) -> Int
+pub fn GlmHyperConnectionSinkhornResult::row_count(Self) -> Int32
+pub fn GlmHyperConnectionSinkhornResult::stream_count(Self) -> Int32
 
 pub struct GlmKdaConvolutionResult {
   // private fields
 }
-pub fn GlmKdaConvolutionResult::channel_count(Self) -> Int
+pub fn GlmKdaConvolutionResult::channel_count(Self) -> Int32
 pub fn GlmKdaConvolutionResult::final_state(Self) -> ReadOnlyArray[Double]
 pub fn GlmKdaConvolutionResult::output(Self) -> ReadOnlyArray[Double]
-pub fn GlmKdaConvolutionResult::sequence_length(Self) -> Int
+pub fn GlmKdaConvolutionResult::sequence_length(Self) -> Int32
 
 pub struct GlmKdaDecayControlResult {
   // private fields
 }
-pub fn GlmKdaDecayControlResult::head_count(Self) -> Int
-pub fn GlmKdaDecayControlResult::head_dimension(Self) -> Int
+pub fn GlmKdaDecayControlResult::head_count(Self) -> Int32
+pub fn GlmKdaDecayControlResult::head_dimension(Self) -> Int32
 pub fn GlmKdaDecayControlResult::log_decay(Self) -> ReadOnlyArray[Double]
-pub fn GlmKdaDecayControlResult::row_count(Self) -> Int
+pub fn GlmKdaDecayControlResult::row_count(Self) -> Int32
 
 pub struct GlmKdaGatedNormResult {
   // private fields
 }
-pub fn GlmKdaGatedNormResult::head_count(Self) -> Int
-pub fn GlmKdaGatedNormResult::head_dimension(Self) -> Int
-pub fn GlmKdaGatedNormResult::row_count(Self) -> Int
+pub fn GlmKdaGatedNormResult::head_count(Self) -> Int32
+pub fn GlmKdaGatedNormResult::head_dimension(Self) -> Int32
+pub fn GlmKdaGatedNormResult::row_count(Self) -> Int32
 pub fn GlmKdaGatedNormResult::values(Self) -> ReadOnlyArray[Double]
 
 pub struct GlmKdaOutputGateResult {
@@ -184,78 +185,80 @@ pub fn GlmKdaOutputGateResult::low_rank(Self) -> ReadOnlyArray[Double]
 pub struct GlmKdaOutputProjectionResult {
   // private fields
 }
-pub fn GlmKdaOutputProjectionResult::input_width(Self) -> Int
-pub fn GlmKdaOutputProjectionResult::output_width(Self) -> Int
-pub fn GlmKdaOutputProjectionResult::row_count(Self) -> Int
+pub fn GlmKdaOutputProjectionResult::input_width(Self) -> Int32
+pub fn GlmKdaOutputProjectionResult::output_width(Self) -> Int32
+pub fn GlmKdaOutputProjectionResult::row_count(Self) -> Int32
 pub fn GlmKdaOutputProjectionResult::values(Self) -> ReadOnlyArray[Double]
 
 pub struct GlmKdaProjectionResult {
   // private fields
 }
 pub fn GlmKdaProjectionResult::beta(Self) -> ReadOnlyArray[Double]
-pub fn GlmKdaProjectionResult::control_rank(Self) -> Int
+pub fn GlmKdaProjectionResult::control_rank(Self) -> Int32
 pub fn GlmKdaProjectionResult::forget_low_rank(Self) -> ReadOnlyArray[Double]
-pub fn GlmKdaProjectionResult::head_count(Self) -> Int
+pub fn GlmKdaProjectionResult::head_count(Self) -> Int32
 pub fn GlmKdaProjectionResult::key(Self) -> ReadOnlyArray[Double]
-pub fn GlmKdaProjectionResult::projected_width(Self) -> Int
+pub fn GlmKdaProjectionResult::projected_width(Self) -> Int32
 pub fn GlmKdaProjectionResult::query(Self) -> ReadOnlyArray[Double]
 pub fn GlmKdaProjectionResult::raw_forget(Self) -> ReadOnlyArray[Double]
-pub fn GlmKdaProjectionResult::row_count(Self) -> Int
+pub fn GlmKdaProjectionResult::row_count(Self) -> Int32
 pub fn GlmKdaProjectionResult::value(Self) -> ReadOnlyArray[Double]
 
 pub struct GlmKdaRecurrentResult {
   // private fields
 }
 pub fn GlmKdaRecurrentResult::final_state(Self) -> ReadOnlyArray[Double]
-pub fn GlmKdaRecurrentResult::head_count(Self) -> Int
-pub fn GlmKdaRecurrentResult::head_dimension(Self) -> Int
+pub fn GlmKdaRecurrentResult::head_count(Self) -> Int32
+pub fn GlmKdaRecurrentResult::head_dimension(Self) -> Int32
 pub fn GlmKdaRecurrentResult::output(Self) -> ReadOnlyArray[Double]
-pub fn GlmKdaRecurrentResult::sequence_length(Self) -> Int
+pub fn GlmKdaRecurrentResult::sequence_length(Self) -> Int32
 
 pub struct GlmMoeFeedForwardResult {
   // private fields
 }
-pub fn GlmMoeFeedForwardResult::hidden_width(Self) -> Int
-pub fn GlmMoeFeedForwardResult::row_count(Self) -> Int
+pub fn GlmMoeFeedForwardResult::hidden_width(Self) -> Int32
+pub fn GlmMoeFeedForwardResult::row_count(Self) -> Int32
 pub fn GlmMoeFeedForwardResult::values(Self) -> ReadOnlyArray[Double]
 
 pub struct GlmMoeGroupedRoutingResult {
   // private fields
 }
-pub fn GlmMoeGroupedRoutingResult::experts_per_token(Self) -> Int
-pub fn GlmMoeGroupedRoutingResult::row_count(Self) -> Int
-pub fn GlmMoeGroupedRoutingResult::selected_indices(Self) -> ReadOnlyArray[Int]
+pub fn GlmMoeGroupedRoutingResult::experts_per_token(Self) -> Int32
+pub fn GlmMoeGroupedRoutingResult::row_count(Self) -> Int32
+pub fn GlmMoeGroupedRoutingResult::selected_indices(Self) -> ReadOnlyArray[Int32]
 pub fn GlmMoeGroupedRoutingResult::selected_weights(Self) -> ReadOnlyArray[Float]
 
 pub struct GlmMoeRouterProjectionResult {
   // private fields
 }
-pub fn GlmMoeRouterProjectionResult::expert_count(Self) -> Int
-pub fn GlmMoeRouterProjectionResult::hidden_width(Self) -> Int
+pub fn GlmMoeRouterProjectionResult::expert_count(Self) -> Int32
+pub fn GlmMoeRouterProjectionResult::hidden_width(Self) -> Int32
 pub fn GlmMoeRouterProjectionResult::logits(Self) -> ReadOnlyArray[Double]
-pub fn GlmMoeRouterProjectionResult::row_count(Self) -> Int
+pub fn GlmMoeRouterProjectionResult::row_count(Self) -> Int32
 
 pub struct GlmMoeSigmoidCorrectionResult {
   // private fields
 }
-pub fn GlmMoeSigmoidCorrectionResult::expert_count(Self) -> Int
-pub fn GlmMoeSigmoidCorrectionResult::row_count(Self) -> Int
+pub fn GlmMoeSigmoidCorrectionResult::expert_count(Self) -> Int32
+pub fn GlmMoeSigmoidCorrectionResult::row_count(Self) -> Int32
 pub fn GlmMoeSigmoidCorrectionResult::scores(Self) -> ReadOnlyArray[Float]
 pub fn GlmMoeSigmoidCorrectionResult::scores_for_choice(Self) -> ReadOnlyArray[Float]
 
+#derive(Eq, @debug.Debug)
 pub(all) enum GlmReferenceAttentionStep {
   DsaCompute
-  DsaReuse(source_layer~ : Int)
+  DsaReuse(source_layer~ : Int32)
   Kda
-} derive(Eq, @debug.Debug)
+}
 pub fn GlmReferenceAttentionStep::equal(Self, Self) -> Bool
 pub fn GlmReferenceAttentionStep::not_equal(Self, Self) -> Bool
 pub fn GlmReferenceAttentionStep::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum GlmReferenceFeedForwardStep {
   Dense
   Moe
-} derive(Eq, @debug.Debug)
+}
 pub fn GlmReferenceFeedForwardStep::equal(Self, Self) -> Bool
 pub fn GlmReferenceFeedForwardStep::not_equal(Self, Self) -> Bool
 pub fn GlmReferenceFeedForwardStep::to_repr(Self) -> @debug.Repr
@@ -266,14 +269,14 @@ pub struct GlmReferenceLayerStep {
 pub fn GlmReferenceLayerStep::attention(Self) -> GlmReferenceAttentionStep
 pub fn GlmReferenceLayerStep::feed_forward(Self) -> GlmReferenceFeedForwardStep
 pub fn GlmReferenceLayerStep::has_hyper_connection(Self) -> Bool
-pub fn GlmReferenceLayerStep::layer_index(Self) -> Int
+pub fn GlmReferenceLayerStep::layer_index(Self) -> Int32
 
 pub struct GlmResidualCompositionResult {
   // private fields
 }
-pub fn GlmResidualCompositionResult::hidden_width(Self) -> Int
-pub fn GlmResidualCompositionResult::row_count(Self) -> Int
-pub fn GlmResidualCompositionResult::stream_count(Self) -> Int
+pub fn GlmResidualCompositionResult::hidden_width(Self) -> Int32
+pub fn GlmResidualCompositionResult::row_count(Self) -> Int32
+pub fn GlmResidualCompositionResult::stream_count(Self) -> Int32
 pub fn GlmResidualCompositionResult::values(Self) -> ReadOnlyArray[Double]
 
 pub struct GlmSharedAdvancedFixture {
@@ -282,18 +285,20 @@ pub struct GlmSharedAdvancedFixture {
 pub fn GlmSharedAdvancedFixture::mixed_hyper_streams(Self) -> ReadOnlyArray[Float]
 pub fn GlmSharedAdvancedFixture::moe_output(Self) -> Float
 
+#derive(Eq, @debug.Debug)
 pub(all) enum GlmTinyCompositionPlan {
   Residual
-  MultiStreamHyperConnection(stream_count~ : Int, branch_stream~ : Int, output_stream~ : Int)
-} derive(Eq, @debug.Debug)
+  MultiStreamHyperConnection(stream_count~ : Int32, branch_stream~ : Int32, output_stream~ : Int32)
+}
 pub fn GlmTinyCompositionPlan::equal(Self, Self) -> Bool
 pub fn GlmTinyCompositionPlan::not_equal(Self, Self) -> Bool
 pub fn GlmTinyCompositionPlan::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum GlmTinyFeedForwardPlan {
   Dense
-  Moe(expert_count~ : Int, experts_per_token~ : Int, score_function~ : @advanced_decoder_execution_plan.ExpertScoreFunction, normalize_selected~ : Bool, route_scale~ : Float)
-} derive(Eq, @debug.Debug)
+  Moe(expert_count~ : Int32, experts_per_token~ : Int32, score_function~ : @advanced_decoder_execution_plan.ExpertScoreFunction, normalize_selected~ : Bool, route_scale~ : Float)
+}
 pub fn GlmTinyFeedForwardPlan::equal(Self, Self) -> Bool
 pub fn GlmTinyFeedForwardPlan::not_equal(Self, Self) -> Bool
 pub fn GlmTinyFeedForwardPlan::to_repr(Self) -> @debug.Repr
@@ -307,7 +312,7 @@ pub fn GlmTinyFeedForwardWeights::moe(router~ : ArrayView[Float], correction~ : 
 pub struct GlmTinyHybridBlockPlan {
   // private fields
 }
-pub fn GlmTinyHybridBlockPlan::new(token_count~ : Int, head_count~ : Int, head_dimension~ : Int, low_rank~ : Int, sparse_top_k~ : Int, intermediate_size~ : Int, rms_epsilon~ : Double, feed_forward~ : GlmTinyFeedForwardPlan, composition~ : GlmTinyCompositionPlan, limits~ : GlmTinyOracleLimits) -> Self raise GlmHybridReferenceError
+pub fn GlmTinyHybridBlockPlan::new(token_count~ : Int32, head_count~ : Int32, head_dimension~ : Int32, low_rank~ : Int32, sparse_top_k~ : Int32, intermediate_size~ : Int32, rms_epsilon~ : Double, feed_forward~ : GlmTinyFeedForwardPlan, composition~ : GlmTinyCompositionPlan, limits~ : GlmTinyOracleLimits) -> Self raise GlmHybridReferenceError
 
 pub struct GlmTinyHybridBlockResult {
   // private fields
@@ -315,7 +320,7 @@ pub struct GlmTinyHybridBlockResult {
 pub fn GlmTinyHybridBlockResult::attention_branch(Self) -> ReadOnlyArray[Double]
 pub fn GlmTinyHybridBlockResult::feed_forward_branch(Self) -> ReadOnlyArray[Double]
 pub fn GlmTinyHybridBlockResult::output(Self) -> ReadOnlyArray[Double]
-pub fn GlmTinyHybridBlockResult::selected_experts(Self) -> ReadOnlyArray[Int]
+pub fn GlmTinyHybridBlockResult::selected_experts(Self) -> ReadOnlyArray[Int32]
 
 pub struct GlmTinyHybridBlockWeights {
   // private fields
@@ -325,12 +330,12 @@ pub fn GlmTinyHybridBlockWeights::new(attention_norm~ : ArrayView[Double], query
 pub struct GlmTinyOracleLimits {
   // private fields
 }
-pub fn GlmTinyOracleLimits::new(maximum_tokens~ : Int, maximum_width~ : Int, maximum_low_rank~ : Int, maximum_intermediate~ : Int, maximum_experts~ : Int, maximum_selected~ : Int, maximum_values~ : Int) -> Self raise GlmHybridReferenceError
+pub fn GlmTinyOracleLimits::new(maximum_tokens~ : Int32, maximum_width~ : Int32, maximum_low_rank~ : Int32, maximum_intermediate~ : Int32, maximum_experts~ : Int32, maximum_selected~ : Int32, maximum_values~ : Int32) -> Self raise GlmHybridReferenceError
 
 pub struct GlmTinyVisionBlockPlan {
   // private fields
 }
-pub fn GlmTinyVisionBlockPlan::new(patch_count~ : Int, head_count~ : Int, head_dimension~ : Int, intermediate_size~ : Int, merge_size~ : Int, project_width~ : Int, rms_epsilon~ : Double, limits~ : GlmTinyOracleLimits) -> Self raise GlmHybridReferenceError
+pub fn GlmTinyVisionBlockPlan::new(patch_count~ : Int32, head_count~ : Int32, head_dimension~ : Int32, intermediate_size~ : Int32, merge_size~ : Int32, project_width~ : Int32, rms_epsilon~ : Double, limits~ : GlmTinyOracleLimits) -> Self raise GlmHybridReferenceError
 
 pub struct GlmTinyVisionBlockWeights {
   // private fields
@@ -340,9 +345,9 @@ pub fn GlmTinyVisionBlockWeights::new(attention_norm~ : ArrayView[Double], query
 pub struct GlmVisionReferenceResult {
   // private fields
 }
-pub fn GlmVisionReferenceResult::row_count(Self) -> Int
+pub fn GlmVisionReferenceResult::row_count(Self) -> Int32
 pub fn GlmVisionReferenceResult::values(Self) -> ReadOnlyArray[Double]
-pub fn GlmVisionReferenceResult::width(Self) -> Int
+pub fn GlmVisionReferenceResult::width(Self) -> Int32
 
 // Type aliases
 

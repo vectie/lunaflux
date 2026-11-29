@@ -121,7 +121,7 @@ async fn run_fused_probe(args : Array[String]) -> Unit {
     args.length() == 13,
     "usage: fused_parallel_cuda_probe run TOOLCHAIN_SHA256 QKV_FIRST QKV_SECOND QKV_RECEIPT RESIDUAL_FIRST RESIDUAL_SECOND RESIDUAL_RECEIPT ORACLE_QKV ORACLE_ROPE ORACLE_KV_WRITE CYCLES",
   )
-  let cycles = @string.parse_int(args[12], base=10) catch {
+  let cycles = @string.parse_int(args[12], radix=10) catch {
     _ => raise FusedCudaProbeRejected("CYCLES must be an integer")
   }
   require_fused_probe(cycles > 0 && cycles <= 32, "CYCLES must be in 1..32")
@@ -156,7 +156,7 @@ async fn run_fused_production_probe(args : Array[String]) -> Unit {
     args.length() == 15,
     "usage: fused_parallel_cuda_probe run-production TOOLCHAIN_SHA256 QKV_FIRST QKV_SECOND QKV_RECEIPT READONLY_FIRST READONLY_SECOND RESIDUAL_FIRST RESIDUAL_SECOND RESIDUAL_RECEIPT ORACLE_QKV ORACLE_ROPE ORACLE_ATTENTION CYCLES",
   )
-  let cycles = @string.parse_int(args[14], base=10) catch {
+  let cycles = @string.parse_int(args[14], radix=10) catch {
     _ => raise FusedCudaProbeRejected("CYCLES must be an integer")
   }
   require_fused_probe(cycles > 0 && cycles <= 32, "CYCLES must be in 1..32")

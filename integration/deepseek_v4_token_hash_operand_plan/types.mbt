@@ -1,10 +1,12 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4TokenHashOperandPlanStatus {
   InertUnqualified
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct DeepSeekV4TokenHashOperandPlanDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct DeepSeekV4TokenHashOperandPlanDigest(String)
 
 ///|
 pub struct DeepSeekV4TokenHashOperandPlan {
@@ -30,10 +32,11 @@ pub struct DeepSeekV4TokenHashOperandPlan {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DeepSeekV4TokenHashOperandPlanError {
   Sidecar(@deepseek_v4_device_upload.DeepSeekV4DeviceUploadError)
   TokenHash(
-    @deepseek_v4_host_materialization.DeepSeekV4TokenHashMaterializationError
+    @deepseek_v4_host_materialization.DeepSeekV4TokenHashMaterializationError,
   )
   SourceReleased
   InvalidSourceMetadata
@@ -52,7 +55,7 @@ pub(all) suberror DeepSeekV4TokenHashOperandPlanError {
   OperandAlignmentMismatch
   LayoutRegionMismatch(Int32)
   NoLaunchAuthority
-} derive(Debug, Eq)
+}
 
 ///|
 priv struct TokenHashTableEvidence {

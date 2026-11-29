@@ -26,6 +26,7 @@ const LUNA_API_AUTH_FAILED : Int32 = 5
 const LUNA_API_AUTH_CLOSED : Int32 = 6
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaApiAuthRule {
   LunaApiAuthPolicy
   LunaApiAuthCredential
@@ -33,9 +34,10 @@ pub(all) enum LunaApiAuthRule {
   LunaApiAuthWorkUnits
   LunaApiAuthLifecycle
   LunaApiAuthEpoch
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaApiAuthIssue {
   LunaApiAuthInvalid
   LunaApiAuthEmpty
@@ -45,12 +47,13 @@ pub(all) enum LunaApiAuthIssue {
   LunaApiAuthNotReady
   LunaApiAuthStale
   LunaApiAuthExhausted
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaApiAuthError {
   LunaApiAuthFailed(rule~ : LunaApiAuthRule, issue~ : LunaApiAuthIssue)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Scalar authentication outcome. It carries no credential evidence.
@@ -138,20 +141,22 @@ pub fn LunaApiAuthWriteProgress::work_units(
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaApiAuthVerificationState {
   LunaApiAuthVerificationPending
   LunaApiAuthVerificationAccepted
   LunaApiAuthVerificationRejected
   LunaApiAuthVerificationFailed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaApiAuthVerificationProgress {
   LunaApiAuthVerificationIdle
   LunaApiAuthVerificationAdvanced
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct LunaApiAuthVerifierWorkspace {

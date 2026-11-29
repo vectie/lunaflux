@@ -2,6 +2,7 @@
 /// Closed logical storage semantics. Block shapes and canonical codebook
 /// identity remain explicit because the generic numeric storage vocabulary
 /// cannot faithfully express them.
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4LogicalStorage {
   PlainBFloat16
   PlainFloat32
@@ -10,11 +11,12 @@ pub(all) enum DeepSeekV4LogicalStorage {
   Ue8M0Block128ScaleMetadata
   PackedFp4E2M1Block32Parameter
   Ue8M0Block32ScaleMetadata
-} derive(Debug, Eq)
+}
 
 ///|
 /// Coalesced logical tensor roles. Counts expand to the exact official tensor
 /// cardinality while avoiding an unbounded 145,118-entry startup allocation.
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4NumericTensorRole {
   GlobalBFloat16Parameter
   GlobalHyperConnectionFloat32
@@ -47,14 +49,15 @@ pub(all) enum DeepSeekV4NumericTensorRole {
   DsparkHyperConnectionFloat32
   DsparkFp8Parameter
   DsparkScaleMetadata
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct DeepSeekV4NumericTensorRun {
   priv role : DeepSeekV4NumericTensorRole
   priv storage : DeepSeekV4LogicalStorage
   priv tensor_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DeepSeekV4NumericTensorRun::role(
@@ -76,19 +79,22 @@ pub fn DeepSeekV4NumericTensorRun::tensor_count(self : Self) -> Int32 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4NumericOperationScope {
   Global
   DecoderLayer(Int32)
   PredictionStage(Int32)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4HyperConnectionBlockSite {
   AttentionSite
   FeedForwardSite
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4NumericOperationKind {
   TokenEmbedding
   BlockRmsNorm
@@ -125,25 +131,27 @@ pub(all) enum DeepSeekV4NumericOperationKind {
   DsparkConfidence
   FinalRmsNorm
   LanguageModelHead
-} derive(Debug, Eq)
+}
 
 ///|
 /// A faithful generic execution contract or an explicit storage-semantics
 /// rejection where generic compute vocabulary would imply nonexistent FP4
 /// decoding authority.
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4OperationExecution {
   NumericContract(@numeric_contract.OperationExecutionContract)
   RequiresCheckedInt64ToInt32TokenHash
   UnsupportedPackedFp4E2M1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct DeepSeekV4NumericOperationBinding {
   priv ordinal : Int32
   priv scope : DeepSeekV4NumericOperationScope
   priv kind : DeepSeekV4NumericOperationKind
   priv execution : DeepSeekV4OperationExecution
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DeepSeekV4NumericOperationBinding::ordinal(self : Self) -> Int32 {
@@ -172,31 +180,35 @@ pub fn DeepSeekV4NumericOperationBinding::execution(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4Fp4CodebookBinding {
   CanonicalE2M1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4PhysicalReadiness {
   UnsupportedPhysicalMaterialization(
-    ReadOnlyArray[@deepseek_v4_weights.DeepSeekV4WeightEncoding]
+    ReadOnlyArray[@deepseek_v4_weights.DeepSeekV4WeightEncoding],
   )
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DeepSeekV4NumericPlanError {
   ProfilePlanMismatch
   WeightManifestIdentityMismatch
   ManifestCardinalityMismatch(expected~ : Int32, actual~ : Int32)
   LogicalSchemaLimitExceeded
   PhysicalMaterializationUnsupported(
-    ReadOnlyArray[@deepseek_v4_weights.DeepSeekV4WeightEncoding]
+    ReadOnlyArray[@deepseek_v4_weights.DeepSeekV4WeightEncoding],
   )
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded immutable logical numeric plan. It grants no byte-layout,
 /// dequantization, device, or kernel authority.
+#derive(Debug, Eq)
 pub struct DeepSeekV4NumericPlan {
   priv profile : @deepseek_v4_spec.DeepSeekV4Profile
   priv identity : @spec.ModelIdentity
@@ -208,4 +220,4 @@ pub struct DeepSeekV4NumericPlan {
   priv operations : ReadOnlyArray[DeepSeekV4NumericOperationBinding]
   priv fp4_codebook : DeepSeekV4Fp4CodebookBinding?
   priv physical_readiness : DeepSeekV4PhysicalReadiness
-} derive(Debug, Eq)
+}

@@ -21,23 +21,26 @@ pub fn admit_reusable_paged_v3(Fp8RuntimeRecipeV2, @launch_contract.PagedKernelP
 pub fn admit_v2(@fp8_startup_admission.Fp8StartupAdmissionV2, @numeric_weight_file.NumericWeightFileInspection, ArrayView[@fp8_launch_abi.Fp8StagedDynamicLaunchAbi], ArrayView[Fp8LaunchWeightRegionClaimV2], Fp8RuntimeRecipeV2Limits) -> Fp8RuntimeRecipeV2 raise Fp8RuntimeRecipeV2Error
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror Fp8ReusablePagedRecipeV3Error {
   InvalidFp8ReusablePagedRecipeV3(Fp8ReusablePagedRecipeV3Rule)
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8ReusablePagedRecipeV3Error::equal(Self, Self) -> Bool
 pub fn Fp8ReusablePagedRecipeV3Error::not_equal(Self, Self) -> Bool
 pub fn Fp8ReusablePagedRecipeV3Error::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror Fp8RuntimeRecipeError {
   InvalidFp8RuntimeRecipe(Fp8RuntimeRecipeRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8RuntimeRecipeError::equal(Self, Self) -> Bool
 pub fn Fp8RuntimeRecipeError::not_equal(Self, Self) -> Bool
 pub fn Fp8RuntimeRecipeError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror Fp8RuntimeRecipeV2Error {
   InvalidFp8RuntimeRecipeV2(Fp8RuntimeRecipeV2Rule)
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8RuntimeRecipeV2Error::equal(Self, Self) -> Bool
 pub fn Fp8RuntimeRecipeV2Error::not_equal(Self, Self) -> Bool
 pub fn Fp8RuntimeRecipeV2Error::to_repr(Self) -> @debug.Repr
@@ -79,8 +82,8 @@ pub fn Fp8ReusablePagedLaunchV3::operands(Self) -> ReadOnlyArray[@launch_contrac
 pub fn Fp8ReusablePagedLaunchV3::operation(Self) -> @plan.OperationId
 pub fn Fp8ReusablePagedLaunchV3::operation_kind(Self) -> @plan.OperationKind
 pub fn Fp8ReusablePagedLaunchV3::scale_tensor_regions(Self) -> ReadOnlyArray[@fp8_launch_abi.Fp8ScaleTensorStorageRegion]
-pub fn Fp8ReusablePagedLaunchV3::stage_at(Self, Int) -> @numeric_contract.ActivationScaleStage?
-pub fn Fp8ReusablePagedLaunchV3::stage_count(Self) -> Int
+pub fn Fp8ReusablePagedLaunchV3::stage_at(Self, Int32) -> @numeric_contract.ActivationScaleStage?
+pub fn Fp8ReusablePagedLaunchV3::stage_count(Self) -> Int32
 pub fn Fp8ReusablePagedLaunchV3::workspace_alignment(Self) -> Int64
 pub fn Fp8ReusablePagedLaunchV3::workspace_bytes(Self) -> Int64
 pub fn Fp8ReusablePagedLaunchV3::workspace_offset(Self) -> Int64
@@ -98,10 +101,11 @@ pub fn Fp8ReusablePagedRecipeV3::weight_bindings(Self) -> ReadOnlyArray[Fp8Launc
 pub fn Fp8ReusablePagedRecipeV3::weight_inspection(Self) -> @numeric_weight_file.NumericWeightFileInspection
 pub fn Fp8ReusablePagedRecipeV3::workspace_capacity_bytes(Self) -> Int64
 
-pub struct Fp8ReusablePagedRecipeV3Digest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct Fp8ReusablePagedRecipeV3Digest(String)
 pub fn Fp8ReusablePagedRecipeV3Digest::as_hex(Self) -> String
 pub fn Fp8ReusablePagedRecipeV3Digest::equal(Self, Self) -> Bool
-pub fn Fp8ReusablePagedRecipeV3Digest::hash(Self) -> Int
+pub fn Fp8ReusablePagedRecipeV3Digest::hash(Self) -> Int32
 pub fn Fp8ReusablePagedRecipeV3Digest::hash_combine(Self, Hasher) -> Unit
 pub fn Fp8ReusablePagedRecipeV3Digest::not_equal(Self, Self) -> Bool
 pub fn Fp8ReusablePagedRecipeV3Digest::to_repr(Self) -> @debug.Repr
@@ -109,8 +113,9 @@ pub fn Fp8ReusablePagedRecipeV3Digest::to_repr(Self) -> @debug.Repr
 pub struct Fp8ReusablePagedRecipeV3Limits {
   // private fields
 }
-pub fn Fp8ReusablePagedRecipeV3Limits::new(max_launches~ : Int, max_workspace_arena_bytes~ : Int64, max_canonical_bytes~ : Int) -> Self raise Fp8ReusablePagedRecipeV3Error
+pub fn Fp8ReusablePagedRecipeV3Limits::new(max_launches~ : Int32, max_workspace_arena_bytes~ : Int64, max_canonical_bytes~ : Int32) -> Self raise Fp8ReusablePagedRecipeV3Error
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Fp8ReusablePagedRecipeV3Rule {
   Limit
   Profile
@@ -120,7 +125,7 @@ pub(all) enum Fp8ReusablePagedRecipeV3Rule {
   LaunchAuthority
   Workspace
   CanonicalBytes
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8ReusablePagedRecipeV3Rule::equal(Self, Self) -> Bool
 pub fn Fp8ReusablePagedRecipeV3Rule::not_equal(Self, Self) -> Bool
 pub fn Fp8ReusablePagedRecipeV3Rule::to_repr(Self) -> @debug.Repr
@@ -138,22 +143,25 @@ pub fn Fp8RuntimeRecipe::weight_storage(Self) -> @fp8_launch_abi.Fp8LaunchStorag
 pub fn Fp8RuntimeRecipe::workspace_bytes(Self) -> Int64
 pub fn Fp8RuntimeRecipe::workspace_storage(Self) -> @fp8_launch_abi.Fp8LaunchStorageIdentity
 
-pub struct Fp8RuntimeRecipeDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct Fp8RuntimeRecipeDigest(String)
 pub fn Fp8RuntimeRecipeDigest::as_hex(Self) -> String
 pub fn Fp8RuntimeRecipeDigest::equal(Self, Self) -> Bool
-pub fn Fp8RuntimeRecipeDigest::hash(Self) -> Int
+pub fn Fp8RuntimeRecipeDigest::hash(Self) -> Int32
 pub fn Fp8RuntimeRecipeDigest::hash_combine(Self, Hasher) -> Unit
 pub fn Fp8RuntimeRecipeDigest::not_equal(Self, Self) -> Bool
 pub fn Fp8RuntimeRecipeDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Fp8RuntimeRecipeLimits {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8RuntimeRecipeLimits::equal(Self, Self) -> Bool
-pub fn Fp8RuntimeRecipeLimits::new(max_launches~ : Int, max_workspace_bytes~ : Int64, max_canonical_bytes~ : Int) -> Self raise Fp8RuntimeRecipeError
+pub fn Fp8RuntimeRecipeLimits::new(max_launches~ : Int32, max_workspace_bytes~ : Int64, max_canonical_bytes~ : Int32) -> Self raise Fp8RuntimeRecipeError
 pub fn Fp8RuntimeRecipeLimits::not_equal(Self, Self) -> Bool
 pub fn Fp8RuntimeRecipeLimits::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Fp8RuntimeRecipeRule {
   Limit
   WeightIdentity
@@ -167,7 +175,7 @@ pub(all) enum Fp8RuntimeRecipeRule {
   WorkspaceStorage
   WorkspaceCapacity
   CanonicalBytes
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8RuntimeRecipeRule::equal(Self, Self) -> Bool
 pub fn Fp8RuntimeRecipeRule::not_equal(Self, Self) -> Bool
 pub fn Fp8RuntimeRecipeRule::to_repr(Self) -> @debug.Repr
@@ -186,22 +194,25 @@ pub fn Fp8RuntimeRecipeV2::workspace_capacity_bytes(Self) -> Int64
 pub fn Fp8RuntimeRecipeV2::workspace_storage(Self) -> @fp8_launch_abi.Fp8LaunchStorageIdentity
 pub fn Fp8RuntimeRecipeV2::workspaces(Self) -> ReadOnlyArray[Fp8WorkspaceBindingV2]
 
-pub struct Fp8RuntimeRecipeV2Digest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct Fp8RuntimeRecipeV2Digest(String)
 pub fn Fp8RuntimeRecipeV2Digest::as_hex(Self) -> String
 pub fn Fp8RuntimeRecipeV2Digest::equal(Self, Self) -> Bool
-pub fn Fp8RuntimeRecipeV2Digest::hash(Self) -> Int
+pub fn Fp8RuntimeRecipeV2Digest::hash(Self) -> Int32
 pub fn Fp8RuntimeRecipeV2Digest::hash_combine(Self, Hasher) -> Unit
 pub fn Fp8RuntimeRecipeV2Digest::not_equal(Self, Self) -> Bool
 pub fn Fp8RuntimeRecipeV2Digest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Fp8RuntimeRecipeV2Limits {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8RuntimeRecipeV2Limits::equal(Self, Self) -> Bool
-pub fn Fp8RuntimeRecipeV2Limits::new(max_launches~ : Int, max_workspace_arena_bytes~ : Int64, max_canonical_bytes~ : Int) -> Self raise Fp8RuntimeRecipeV2Error
+pub fn Fp8RuntimeRecipeV2Limits::new(max_launches~ : Int32, max_workspace_arena_bytes~ : Int64, max_canonical_bytes~ : Int32) -> Self raise Fp8RuntimeRecipeV2Error
 pub fn Fp8RuntimeRecipeV2Limits::not_equal(Self, Self) -> Bool
 pub fn Fp8RuntimeRecipeV2Limits::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Fp8RuntimeRecipeV2Rule {
   Limit
   StartupVersion
@@ -219,14 +230,15 @@ pub(all) enum Fp8RuntimeRecipeV2Rule {
   WorkspaceCapacity
   StageBinding
   CanonicalBytes
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8RuntimeRecipeV2Rule::equal(Self, Self) -> Bool
 pub fn Fp8RuntimeRecipeV2Rule::not_equal(Self, Self) -> Bool
 pub fn Fp8RuntimeRecipeV2Rule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Fp8WeightOperandStorageRegion {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Fp8WeightOperandStorageRegion::equal(Self, Self) -> Bool
 pub fn Fp8WeightOperandStorageRegion::not_equal(Self, Self) -> Bool
 pub fn Fp8WeightOperandStorageRegion::region(Self) -> @fp8_launch_abi.Fp8LaunchStorageRegion

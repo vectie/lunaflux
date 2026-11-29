@@ -17,6 +17,7 @@ const LUNA_ONLINE_TCP_SERVER_DRAINING : Int32 = 4
 const LUNA_ONLINE_TCP_SERVER_CLOSED : Int32 = 5
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineTcpServerState {
   LunaOnlineTcpServerListening
@@ -25,9 +26,10 @@ pub(all) enum LunaOnlineTcpServerState {
   LunaOnlineTcpServerRetiring
   LunaOnlineTcpServerDraining
   LunaOnlineTcpServerClosed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineTcpServerProgress {
   LunaOnlineTcpServerListeningProgress
@@ -39,7 +41,7 @@ pub(all) enum LunaOnlineTcpServerProgress {
   LunaOnlineTcpServerConnectionRetired
   LunaOnlineTcpServerDrainingProgress
   LunaOnlineTcpServerClosedProgress
-} derive(Debug, Eq)
+}
 
 ///|
 /// Persistent one-listener, one-active-stream native framed server owner.

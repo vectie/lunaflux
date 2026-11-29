@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub fn select_exact_program(ArrayView[@precision_ir.NumericExpression], ArrayView[@precision_ir.OrderedNumericFold], ArrayView[MeasuredNumericalPlan], memory_ceiling~ : Int64) -> Int?
+pub fn select_exact_program(ArrayView[@precision_ir.NumericExpression], ArrayView[@precision_ir.OrderedNumericFold], ArrayView[MeasuredNumericalPlan], memory_ceiling~ : Int64) -> Int32?
 
 // Errors
 

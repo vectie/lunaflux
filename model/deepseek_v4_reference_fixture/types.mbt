@@ -1,15 +1,17 @@
 ///|
 /// Fail-closed errors from the exact Flash-0731 correctness fixture.
+#derive(Debug, Eq)
 pub(all) suberror DeepSeekV4ReferenceFixtureError {
   UnsupportedFixtureProfile
   InvalidFixturePlan
   ReferenceFailure(@advanced_decoder_reference.AdvancedDecoderReferenceError)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable observations from one bounded DeepSeek-V4 reference fixture.
 /// The values are deliberately tiny; they prove plan interpretation rather
 /// than checkpoint-scale numerical execution.
+#derive(Debug, Eq)
 pub struct DeepSeekV4ReferenceFixtureResult {
   priv plan_digest : @spec.PlanDigest
   priv top_k_routing : @advanced_decoder_reference.ExpertRouting
@@ -21,7 +23,7 @@ pub struct DeepSeekV4ReferenceFixtureResult {
   priv auxiliary_stages : ReadOnlyArray[
     @advanced_decoder_reference.AuxiliaryReferenceStage,
   ]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DeepSeekV4ReferenceFixtureResult::plan_digest(

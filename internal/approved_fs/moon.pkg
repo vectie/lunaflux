@@ -1,3 +1,5 @@
+pkgtype(kind: "foreign_library")
+
 import {
   "vectie/lunaflux/internal/approved_fs_capability" @cap,
   "vectie/lunaflux/runtime/approved_fs_inheritance" @inheritance,
@@ -12,13 +14,13 @@ import {
 } for "wbtest"
 
 options(
+  link: { "native": { "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror" } },
   "native-stub": [
     "approved_fs.c",
     "traversal.c",
     "identity.c",
     "inheritance.c",
   ],
-  "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror",
   targets: {
     "api.mbt": [ "native" ],
     "ffi.mbt": [ "native" ],

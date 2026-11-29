@@ -1,10 +1,11 @@
 ///|
 /// Semantic pass ordering; backend decides launch and reduction geometry.
+#derive(Debug, Eq)
 pub(all) enum QuantizationPass {
   GlobalAmax
   ScaleAmax
   EncodePayload
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend QuantizationPass with Eq::{equal, not_equal}
@@ -13,11 +14,12 @@ pub extend QuantizationPass with Eq::{equal, not_equal}
 pub extend QuantizationPass with @debug.Debug::{to_repr}
 
 ///|
+#derive(Debug, Eq)
 pub struct QuantizationPlan {
   priv operand : OperandPlan
   priv passes : ReadOnlyArray[QuantizationPass]
   priv amax_floor : Double
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend QuantizationPlan with Eq::{equal, not_equal}

@@ -178,7 +178,7 @@ async fn run_broad_serving_post_malformed_recovery(
       ) catch {
         RuntimeSpawnedBroadServingValidationFailed(
           BroadServingHealth
-          | BroadServingReadiness
+          | BroadServingReadiness,
         ) =>
           raise broad_serving_error(BroadServingMalformedUnexpectedOwnerFailure)
         _ => raise broad_serving_error(BroadServingMalformedReuseNetworkMetrics)

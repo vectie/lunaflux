@@ -1,11 +1,12 @@
 ///|
 /// MiniMax adapter failures preserve only typed startup errors.
+#derive(Debug, Eq)
 pub(all) suberror MiniMaxH3KernelRequirementsError {
   PlanFailure(@joint_diffusion_plan.JointDiffusionPlanError)
   RequirementsFailure(
-    @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsError
+    @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsError,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 /// Projects verified MiniMax H3 metadata through its exact joint diffusion plan

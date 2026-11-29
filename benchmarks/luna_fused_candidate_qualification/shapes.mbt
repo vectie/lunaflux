@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum FusedCandidateBenchmarkShape {
   SingleOrigin
   SinglePageTail
   CrossPagePair
   EightTokenPageBoundaries
-} derive(Debug, Eq)
+}
 
 ///|
 fn fused_benchmark_shape_ordinal(shape : FusedCandidateBenchmarkShape) -> Int32 {

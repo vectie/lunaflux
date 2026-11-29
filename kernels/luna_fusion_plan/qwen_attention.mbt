@@ -34,20 +34,20 @@ pub fn match_qkv_qknorm_positioned_rope_paged_kv_write(
       query_heads~,
       kv_heads~,
       head_dimension~,
-      epsilon=norm_epsilon
+      epsilon=norm_epsilon,
     ) &&
     rope.shape()
     is RotaryShape(
       query_heads=rope_query_heads,
       kv_heads=rope_kv_heads,
       head_dimension=rope_head_dimension,
-      rope_theta~
+      rope_theta~,
     ) &&
     attention.shape()
     is AttentionShape(
       query_heads=attention_query_heads,
       kv_heads=attention_kv_heads,
-      head_dimension=attention_head_dimension
+      head_dimension=attention_head_dimension,
     ) else {
     raise InvalidFusionPlan(Shape)
   }

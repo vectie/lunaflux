@@ -1,23 +1,26 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderRoutingCudaOperation {
   StableBiasedTopKI32
   SelectedExpertWeightFinalizeF32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderRoutingNumericalContract {
   StableLowerExpertIdTopKV1
   OrderedF32NormalizeScaleV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DecoderRoutingCudaSourceError {
   InvalidRoutedExpertCount
   InvalidExpertsPerToken
   InvalidMaximumRows
   InvalidScaling
   InvalidFunctionSymbol
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral deterministic routing CUDA source. This grants no compiler,

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridMoeFeedForwardAotFamily {
   FullRoutedExperts256
   FlashRoutedExperts288
@@ -8,16 +9,17 @@ pub(all) enum GlmHybridMoeFeedForwardAotFamily {
   FlashRoutedSharedAdd
   FullDecoderResidualAdd
   FlashHyperConnectionMix4
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridMoeFeedForwardNumericalContract {
   SelectedExpertBf16WeightedAccumulate
   SharedExpertBf16SwiGlu
   RoutedSharedF32AddBf16Round
   DecoderResidualF32AddBf16Round
   HyperControlBf16OrderedResidualMix
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct GlmHybridMoeFeedForwardCudaCandidate {

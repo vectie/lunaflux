@@ -2,10 +2,11 @@
 /// Prefix validity of instruction row groups. Padded lanes of the final live
 /// group remain part of the instruction; wholly inactive groups have no reads,
 /// products or publications. This is independent of lane and device geometry.
+#derive(Eq, Debug)
 pub struct FragmentRowDomain {
   priv groups : Int32
   priv quantum : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend FragmentRowDomain with Eq::{equal, not_equal}

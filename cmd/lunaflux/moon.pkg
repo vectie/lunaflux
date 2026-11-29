@@ -34,8 +34,12 @@ pkgtype(kind: "executable")
 
 options(
   "native-stub": [ "native_stdout.c" ],
-  "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror",
-  link: { "native": { "cc-link-flags": "-pthread" } },
+  link: {
+    "native": {
+      "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror",
+      "cc-link-flags": "-pthread",
+    },
+  },
 )
 
 import {

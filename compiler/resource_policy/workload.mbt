@@ -1,6 +1,7 @@
 ///|
 /// Offline timing objective. Actual work and captured launch bucket are both
 /// part of identity: a maximum-envelope probe is not a small-bucket sample.
+#derive(Eq, Debug)
 pub struct Workload {
   priv phase : String
   priv queries : Int32
@@ -8,7 +9,7 @@ pub struct Workload {
   priv history : Int32
   priv bucket_queries : Int32
   priv bucket_rows : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend Workload with Eq::{equal, not_equal}

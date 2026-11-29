@@ -1,15 +1,17 @@
 ///|
 /// Which immutable request-shape invariant failed.
+#derive(Debug, Eq)
 pub(all) enum ProfileShapeRule {
   NonPositiveBatchRows
   NonPositiveQueryTokens
   BatchExceedsEnvelope
   QueryExceedsEnvelope
   TokenRowOverflow
-} derive(Debug, Eq)
+}
 
 ///|
 /// Which fact differs between the static execution and memory plans.
+#derive(Debug, Eq)
 pub(all) enum ProfilePlanRule {
   Identity
   Target
@@ -21,10 +23,11 @@ pub(all) enum ProfilePlanRule {
   MaximumTokenRows
   FinalOutput
   Workspace
-} derive(Debug, Eq)
+}
 
 ///|
 /// Which operation or graph invariant cannot be represented by this profile.
+#derive(Debug, Eq)
 pub(all) enum ProfileOperationRule {
   OutputArity
   OutputOrder
@@ -35,10 +38,11 @@ pub(all) enum ProfileOperationRule {
   Shape
   MemoryBinding
   Workspace
-} derive(Debug, Eq)
+}
 
 ///|
 /// Which arena-range invariant failed while deriving an exact view.
+#derive(Debug, Eq)
 pub(all) enum ProfileRegionRule {
   Missing
   NegativeOffset
@@ -49,10 +53,11 @@ pub(all) enum ProfileRegionRule {
   LogicalExceedsReserved
   OutsideArena
   IdentifierOverflow
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe startup failures for exact device execution profiles.
+#derive(Debug, Eq)
 pub(all) suberror DeviceProfileError {
   InvalidShape(ProfileShapeRule)
   InvalidPlan(ProfilePlanRule)
@@ -60,4 +65,4 @@ pub(all) suberror DeviceProfileError {
   InvalidRegion(ProfileRegionId, ProfileRegionRule)
   SizeOverflow(@plan.OperationId)
   TokenSizeOverflow
-} derive(Debug, Eq)
+}

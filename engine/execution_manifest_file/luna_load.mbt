@@ -74,7 +74,7 @@ fn luna_canonical_limit(
   limits : ExecutionManifestFileLimits,
 ) -> Int32 raise ExecutionManifestFileError {
   let value = limits.max_manifest_bytes().to_int()
-  if value <= 0 || Int64::from_int(value) != limits.max_manifest_bytes() {
+  if value <= 0 || value.to_int64() != limits.max_manifest_bytes() {
     raise InvalidLimit(ManifestBytes)
   }
   value

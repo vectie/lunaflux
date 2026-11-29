@@ -2,12 +2,12 @@
 fn region_id_for_weight(
   reference : @plan.TensorRef,
 ) -> ProfileRegionId raise DeviceProfileError {
-  checked_region_id_add(1L, Int64::from_int(reference.as_int()))
+  checked_region_id_add(1L, reference.as_int().to_int64())
 }
 
 ///|
 fn activation_region_base(static_plan : @device_plan.StaticDevicePlan) -> Int64 {
-  1L + Int64::from_int(static_plan.weight_tensor_count())
+  1L + static_plan.weight_tensor_count().to_int64()
 }
 
 ///|
@@ -17,7 +17,7 @@ fn region_id_for_activation(
 ) -> ProfileRegionId raise DeviceProfileError {
   checked_region_id_add(
     activation_region_base(static_plan),
-    Int64::from_int(reference.as_int()),
+    reference.as_int().to_int64(),
   )
 }
 
@@ -28,7 +28,7 @@ fn region_id_for_workspace(
 ) -> ProfileRegionId raise DeviceProfileError {
   checked_region_id_add(
     activation_region_base(static_plan),
-    Int64::from_int(activation_count),
+    activation_count.to_int64(),
   )
 }
 
@@ -66,8 +66,8 @@ fn maximum_token_rows(
   let operations = static_plan.operations()
   let operation = operations[0].id()
   checked_multiply(
-    Int64::from_int(static_plan.shape_constraints().max_batch_rows()),
-    Int64::from_int(static_plan.shape_constraints().max_sequence_tokens()),
+    static_plan.shape_constraints().max_batch_rows().to_int64(),
+    static_plan.shape_constraints().max_sequence_tokens().to_int64(),
     operation,
   )
 }
@@ -312,11 +312,11 @@ fn build_final_output(
   for batch in 0..<shape.batch_rows() {
     let flat_row = checked_add(
       checked_multiply(
-        Int64::from_int(batch),
-        Int64::from_int(shape.query_tokens_per_row()),
+        batch.to_int64(),
+        shape.query_tokens_per_row().to_int64(),
         producer.id(),
       ),
-      Int64::from_int(shape.query_tokens_per_row() - 1),
+      (shape.query_tokens_per_row() - 1).to_int64(),
       producer.id(),
     )
     let row_offset = checked_add(

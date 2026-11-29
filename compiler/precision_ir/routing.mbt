@@ -1,9 +1,10 @@
 ///|
 /// Score arithmetic is a numeric contract, not a CUDA or model-family choice.
+#derive(Eq, @debug.Debug)
 pub(all) enum MoeRoutingScore {
   Sigmoid
   SqrtSoftplus
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend MoeRoutingScore with Eq::{equal, not_equal}
@@ -14,10 +15,11 @@ pub extend MoeRoutingScore with @debug.Debug::{to_repr}
 ///|
 /// Exact softplus evaluation, independent of device or routing selection.
 /// ThresholdedFloat32 evaluates log1p(exp(x)) unless x exceeds the threshold.
+#derive(Eq, Debug)
 pub(all) enum SoftplusEvaluationLaw {
   StableFloat32
   ThresholdedFloat32(threshold~ : Double)
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend SoftplusEvaluationLaw with Eq::{equal, not_equal}
@@ -27,10 +29,11 @@ pub extend SoftplusEvaluationLaw with @debug.Debug::{to_repr}
 
 ///|
 /// Selection is independent of score arithmetic and device scheduling.
+#derive(Eq, @debug.Debug)
 pub(all) enum MoeRoutingSelection {
   GroupedTopK
   TokenHash(vocabulary_size~ : Int32)
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend MoeRoutingSelection with Eq::{equal, not_equal}

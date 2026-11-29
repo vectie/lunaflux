@@ -1,8 +1,9 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum CostBasis {
   Measured
   Estimated
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend CostBasis with Eq::{equal, not_equal}
@@ -13,10 +14,11 @@ pub extend CostBasis with @debug.Debug::{to_repr}
 ///|
 /// Every observation covers the complete region, including launches, boundary
 /// materializations and synchronization. Estimates cannot compete with timings.
+#derive(Eq)
 pub struct Cost {
   priv nanoseconds : Int64
   priv basis : CostBasis
-} derive(Eq)
+}
 
 ///|
 pub extend Cost with Eq::{equal, not_equal}

@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum PagedAttentionReadOnlyKernelAbi {
   RotatedQueryPagedKvReadOnlyRawPointerV1
   RotatedQueryPagedKvReadOnlyProductionRawPointerV2
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PagedAttentionReadOnlyKernelAbi::canonical_name(

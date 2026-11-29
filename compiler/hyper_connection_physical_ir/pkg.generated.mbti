@@ -15,67 +15,67 @@ pub(all) enum ControlSchedule {
   Tree(ParallelControlPlan)
 }
 pub fn ControlSchedule::fuses_normalization(Self) -> Bool
-pub fn ControlSchedule::workers(Self) -> Int
-pub fn ControlSchedule::workgroups(Self, Int) -> Int raise @precision_ir.PrecisionPlanError
+pub fn ControlSchedule::workers(Self) -> Int32
+pub fn ControlSchedule::workgroups(Self, Int32) -> Int32 raise @precision_ir.PrecisionPlanError
 pub fn ControlSchedule::workspace_bytes(Self) -> Int64
 
 pub struct ControlTailFusion {
   // private fields
 }
-pub fn ControlTailFusion::geometry(Self) -> (Int, Int, Int)
-pub fn ControlTailFusion::initial_control_subgroup(Self) -> Int
-pub fn ControlTailFusion::matrix_subgroup(Self) -> Int
-pub fn ControlTailFusion::new(@precision_ir.HyperConnectionPrecision, subgroup_width? : Int) -> Self raise @precision_ir.PrecisionPlanError
+pub fn ControlTailFusion::geometry(Self) -> (Int32, Int32, Int32)
+pub fn ControlTailFusion::initial_control_subgroup(Self) -> Int32
+pub fn ControlTailFusion::matrix_subgroup(Self) -> Int32
+pub fn ControlTailFusion::new(@precision_ir.HyperConnectionPrecision, subgroup_width? : Int32) -> Self raise @precision_ir.PrecisionPlanError
 
 pub struct DeferredPostPreDispatch {
   // private fields
 }
-pub fn DeferredPostPreDispatch::buckets(Self) -> ReadOnlyArray[(Int, Int)]
-pub fn DeferredPostPreDispatch::new(@precision_ir.HyperConnectionPrecision, @precision_ir.HyperConnectionPrecision, ArrayView[(Int, Int)], workgroup_budget~ : Int) -> Self raise @precision_ir.PrecisionPlanError
-pub fn DeferredPostPreDispatch::workgroups(Self) -> Int
+pub fn DeferredPostPreDispatch::buckets(Self) -> ReadOnlyArray[(Int32, Int32)]
+pub fn DeferredPostPreDispatch::new(@precision_ir.HyperConnectionPrecision, @precision_ir.HyperConnectionPrecision, ArrayView[(Int32, Int32)], workgroup_budget~ : Int32) -> Self raise @precision_ir.PrecisionPlanError
+pub fn DeferredPostPreDispatch::workgroups(Self) -> Int32
 
 pub struct DeferredPostPrePlan {
   // private fields
 }
-pub fn DeferredPostPrePlan::geometry(Self) -> (Int, Int, Int, Int, Int)
-pub fn DeferredPostPrePlan::new(@precision_ir.HyperConnectionPrecision, @precision_ir.HyperConnectionPrecision, controls_per_group~ : Int, workgroup_budget? : Int) -> Self raise @precision_ir.PrecisionPlanError
-pub fn DeferredPostPrePlan::retained_values_per_worker(Self) -> Int
+pub fn DeferredPostPrePlan::geometry(Self) -> (Int32, Int32, Int32, Int32, Int32)
+pub fn DeferredPostPrePlan::new(@precision_ir.HyperConnectionPrecision, @precision_ir.HyperConnectionPrecision, controls_per_group~ : Int32, workgroup_budget? : Int32) -> Self raise @precision_ir.PrecisionPlanError
+pub fn DeferredPostPrePlan::retained_values_per_worker(Self) -> Int32
 pub fn DeferredPostPrePlan::reuses_component_operands(Self) -> Bool
-pub fn DeferredPostPrePlan::workgroups(Self) -> Int
+pub fn DeferredPostPrePlan::workgroups(Self) -> Int32
 
 pub struct OrderedControlPlan {
   // private fields
 }
-pub fn OrderedControlPlan::geometry(Self) -> (Int, Int)
+pub fn OrderedControlPlan::geometry(Self) -> (Int32, Int32)
 pub fn OrderedControlPlan::local_bytes(Self) -> Int64
-pub fn OrderedControlPlan::new(@precision_ir.HyperConnectionPrecision, workers~ : Int, product_tile~ : Int) -> Self raise @precision_ir.PrecisionPlanError
-pub fn OrderedControlPlan::product_tile(Self) -> Int
-pub fn OrderedControlPlan::workers(Self) -> Int
-pub fn OrderedControlPlan::workgroups(Self, Int) -> Int raise @precision_ir.PrecisionPlanError
+pub fn OrderedControlPlan::new(@precision_ir.HyperConnectionPrecision, workers~ : Int32, product_tile~ : Int32) -> Self raise @precision_ir.PrecisionPlanError
+pub fn OrderedControlPlan::product_tile(Self) -> Int32
+pub fn OrderedControlPlan::workers(Self) -> Int32
+pub fn OrderedControlPlan::workgroups(Self, Int32) -> Int32 raise @precision_ir.PrecisionPlanError
 pub fn OrderedControlPlan::workspace_bytes(Self) -> Int64
 
 pub struct ParallelControlPlan {
   // private fields
 }
 pub fn ParallelControlPlan::fuses_normalization(Self) -> Bool
-pub fn ParallelControlPlan::geometry(Self) -> (Int, Int)
+pub fn ParallelControlPlan::geometry(Self) -> (Int32, Int32)
 pub fn ParallelControlPlan::local_bytes(Self) -> Int64
 pub fn ParallelControlPlan::new(@precision_ir.HyperConnectionPrecision) -> Self raise @precision_ir.PrecisionPlanError
-pub fn ParallelControlPlan::workers(Self) -> Int
-pub fn ParallelControlPlan::workgroups(Self, Int) -> Int raise @precision_ir.PrecisionPlanError
+pub fn ParallelControlPlan::workers(Self) -> Int32
+pub fn ParallelControlPlan::workgroups(Self, Int32) -> Int32 raise @precision_ir.PrecisionPlanError
 pub fn ParallelControlPlan::workspace_bytes(Self) -> Int64
 
 pub struct PostSquareFusion {
   // private fields
 }
-pub fn PostSquareFusion::geometry(Self) -> (Int, Int, Int, Int)
+pub fn PostSquareFusion::geometry(Self) -> (Int32, Int32, Int32, Int32)
 pub fn PostSquareFusion::new(@precision_ir.HyperConnectionPrecision, @precision_ir.HyperConnectionPrecision) -> Self raise @precision_ir.PrecisionPlanError
 
 pub struct ReductionTreePartition {
   // private fields
 }
-pub fn ReductionTreePartition::levels(Self) -> (ReadOnlyArray[Int], ReadOnlyArray[Int])
-pub fn ReductionTreePartition::new(Int, Int) -> Self raise @precision_ir.PrecisionPlanError
+pub fn ReductionTreePartition::levels(Self) -> (ReadOnlyArray[Int32], ReadOnlyArray[Int32])
+pub fn ReductionTreePartition::new(Int32, Int32) -> Self raise @precision_ir.PrecisionPlanError
 
 // Type aliases
 

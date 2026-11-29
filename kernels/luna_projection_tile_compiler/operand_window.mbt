@@ -1,11 +1,12 @@
 ///|
 /// Bounded ahead-of-use operand values. Consuming a window remains ordered in
 /// K; loading the next value into a temporary does not advance the accumulator.
+#derive(Debug, Eq)
 pub struct ProjectionOperandWindow {
   priv extent : Int32
   priv quantum : Int32
   priv slots : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionOperandWindow with Eq::{equal, not_equal}

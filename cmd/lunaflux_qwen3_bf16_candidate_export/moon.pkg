@@ -1,7 +1,6 @@
 import {
   "vectie/lunaflux/kernels/luna_cuda_attention_tile_lowering",
   "vectie/lunaflux/compiler/resource_policy",
-  "moonbitlang/async",
   "moonbitlang/async/fs",
   "moonbitlang/async/stdio",
   "moonbitlang/core/env",

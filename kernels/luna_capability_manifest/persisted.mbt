@@ -32,7 +32,7 @@ fn LunaCapabilityDecoder::read_int(
 ) -> Int32 raise LunaCapabilityManifestError {
   let value = self.read_i64()
   let decoded = value.to_int()
-  if Int64::from_int(decoded) != value {
+  if decoded.to_int64() != value {
     raise Invalid(CanonicalBytes)
   }
   decoded
@@ -87,7 +87,7 @@ fn decode_luna_capability_shape(
   let context_tokens = decoder.read_int()
   let token_rows = decoder.read_i64()
   if query_tokens != context_tokens ||
-    token_rows != Int64::from_int(batch_rows) * Int64::from_int(query_tokens) {
+    token_rows != batch_rows.to_int64() * query_tokens.to_int64() {
     raise Invalid(ShapeClass)
   }
   let exact = match phase {

@@ -1,14 +1,16 @@
 ///|
 /// A request workflow admitted by a joint audio/video diffusion plan.
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionWorkflow {
   TextToAudioVideo
   FirstLastFrameToAudioVideo
   ReferenceToAudioVideo
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable startup stage vocabulary. These stages describe component and data
 /// dependencies; they are not decoder token-step operations.
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionStageKind {
   ResolveRequest
   EncodeTextConditioning
@@ -18,67 +20,76 @@ pub(all) enum JointDiffusionStageKind {
   JointAudioVideoDenoise
   DecodeVideo
   DecodeAudio
-} derive(Debug, Eq)
+}
 
 ///|
 /// Whether a stage runs for every admitted request or only for a workflow
 /// that supplies the corresponding conditioning input.
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionStagePresence {
   Required
   Optional
-} derive(Debug, Eq)
+}
 
 ///|
 /// Weight-bearing component required by the plan.
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionComponent {
   TextConditioner
   Denoiser
   VideoVae
   AudioVae
-} derive(Debug, Eq)
+}
 
 ///|
 /// Scheduler algorithm used for one latent modality.
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionSchedulerKind {
   RectifiedFlowEuler
-} derive(Debug, Eq)
+}
 
 ///|
 /// Latent modality advanced by a scheduler inside the joint denoising call.
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionLatentKind {
   VideoLatent
   AudioLatent
-} derive(Debug, Eq)
+}
 
 ///|
 /// Storage and conversion contract for dense latent-input projections.
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionProjectionStorage {
   Float32InputWeightBiasBFloat16Output
-} derive(Debug, Eq)
+}
 
 ///|
 /// Storage and arithmetic boundary for final modality output heads.
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionOutputProjectionStorage {
   Float32InputWeightBiasFloat32Output
   BFloat16InputWeightBiasBFloat16Output
-} derive(Debug, Eq)
+}
 
 ///|
 /// Packed video row order: rows are batch, frame, patch-row, patch-column;
 /// vector lanes are channel, temporal offset, height offset, width offset.
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionVideoPatchLayout {
   BatchFrameHeightWidthChannelTemporalHeightWidth
-} derive(Debug, Eq)
+}
 
 ///|
 /// Packed audio rows group every time row of one channel before the next.
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionAudioRowLayout {
   ChannelMajorTime
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe failure from generic plan construction or request-shape
 /// resolution.
+#derive(Debug, Eq)
 pub(all) suberror JointDiffusionPlanError {
   InvalidSchemaVersion
   InvalidStageSequence
@@ -89,28 +100,31 @@ pub(all) suberror JointDiffusionPlanError {
   InvalidCanvas
   InvalidFrameCount
   InvalidInferenceStepCount
-} derive(Debug, Eq)
+}
 
 ///|
 /// One immutable pipeline stage.
+#derive(Debug, Eq)
 pub struct JointDiffusionStage {
   priv kind : JointDiffusionStageKind
   priv presence : JointDiffusionStagePresence
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact rational scheduler shift, avoiding a platform-dependent floating
 /// encoding in plan identity.
+#derive(Debug, Eq)
 pub struct JointDiffusionScheduler {
   priv latent : JointDiffusionLatentKind
   priv kind : JointDiffusionSchedulerKind
   priv shift_numerator : Int32
   priv shift_denominator : Int32
   priv training_timestep_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded request conditioning envelope.
+#derive(Debug, Eq)
 pub struct JointDiffusionConditioningLimits {
   priv max_keyframes : Int32
   priv max_image_references : Int32
@@ -118,11 +132,12 @@ pub struct JointDiffusionConditioningLimits {
   priv max_audio_references : Int32
   priv max_total_references : Int32
   priv allow_audio_only_references : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 /// Architecture-neutral geometry of the transformer that advances the packed
 /// joint latent sequence.
+#derive(Debug, Eq)
 pub struct JointDiffusionDenoiserShape {
   priv hidden_size : Int32
   priv layer_count : Int32
@@ -139,35 +154,39 @@ pub struct JointDiffusionDenoiserShape {
   priv final_adaln_conditioning_dimension : Int32
   priv final_norm_epsilon_numerator : Int32
   priv final_norm_epsilon_denominator : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral dense projection ABI owned by the canonical plan.
+#derive(Debug, Eq)
 pub struct JointDiffusionProjectionContract {
   priv storage : JointDiffusionProjectionStorage
   priv output_storage : JointDiffusionOutputProjectionStorage
   priv video_layout : JointDiffusionVideoPatchLayout
   priv audio_layout : JointDiffusionAudioRowLayout
-} derive(Debug, Eq)
+}
 
 ///|
 /// Decoder output length is independent of the nominal frame duration.
 /// LatentStride retains the decoder's complete rounded latent duration.
+#derive(Debug, Eq)
 pub(all) enum JointAudioOutputLength {
   FrameDuration
   LatentStride(Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Requested step cardinality and scalar arithmetic are model semantics, not
 /// device scheduling. InclusiveZeroFloat32 counts sigma points (N-1 updates).
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionSigmaGrid {
   TrainingFloorFloat64
   InclusiveZeroFloat32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Model and runtime geometry needed to resolve one joint audio/video request.
+#derive(Debug, Eq)
 pub struct JointDiffusionShapeContract {
   priv frames_per_second : Int32
   priv min_duration_seconds : Int32
@@ -196,10 +215,11 @@ pub struct JointDiffusionShapeContract {
   priv video_patch_temporal : Int32
   priv video_patch_height : Int32
   priv video_patch_width : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Fully resolved, allocation-independent shape of one admitted request.
+#derive(Debug, Eq)
 pub struct JointDiffusionRequestShape {
   priv height : Int32
   priv width : Int32
@@ -214,12 +234,13 @@ pub struct JointDiffusionRequestShape {
   priv audio_token_rows : Int32
   priv audio_samples : Int64
   priv audio_output_samples : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable architecture-neutral plan for a joint audio/video diffusion
 /// pipeline. Family-specific specifications build this type but do not leak
 /// through it.
+#derive(Debug, Eq)
 pub struct JointDiffusionPlan {
   priv schema_version : Int32
   priv content_digest : @spec.ContentDigest
@@ -236,7 +257,7 @@ pub struct JointDiffusionPlan {
   priv packed_joint_sequence : Bool
   priv guidance_distilled : Bool
   priv conditioning_draws_precede_output_draws : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend JointDiffusionWorkflow with @debug.Debug::{to_repr}

@@ -35,7 +35,7 @@ test "BF16 each-add expert combination preserves its round and rejects partial o
     plan.expression(CombineUpdate).root()
     is Convert(
       Float32,
-      Convert(BFloat16, Binary(AddRN, Input(0), Convert(Float32, Input(1))))
+      Convert(BFloat16, Binary(AddRN, Input(0), Convert(Float32, Input(1)))),
     ),
   )
   assert_true(

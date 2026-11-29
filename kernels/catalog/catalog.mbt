@@ -1,12 +1,14 @@
 ///|
 /// Immutable startup catalog. Entry order has no selection priority.
+#derive(Debug, Eq)
 pub struct KernelCatalog {
   priv version : CatalogVersion
   priv entries : ReadOnlyArray[CatalogEntry]
-} derive(Debug, Eq)
+}
 
 ///|
 /// One exact implementation binding aligned with a semantic model operation.
+#derive(Debug, Eq)
 pub struct KernelBinding {
   priv operation_id : @plan.OperationId
   priv capability : @plan.KernelCapabilityId
@@ -17,9 +19,10 @@ pub struct KernelBinding {
   priv implementation : KernelImplementationId
   priv workspace_bytes : Int64
   priv workspace_alignment : Int64
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 struct AotFamilySemantics {
   semantic_version : KernelSemanticVersion
   operation_kind : @plan.OperationKind
@@ -27,7 +30,7 @@ struct AotFamilySemantics {
   capability : @plan.KernelCapabilityId
   execution_semantics : KernelExecutionSemantics?
   operation_execution_digest : @numeric_contract.OperationExecutionDigest?
-} derive(Debug, Eq)
+}
 
 ///|
 fn same_persistent_effect(
@@ -75,6 +78,7 @@ fn same_family_semantics(
 
 ///|
 /// Immutable result of resolving every operation in one model plan.
+#derive(Debug, Eq)
 pub struct ResolvedKernelCatalog {
   priv catalog_version : CatalogVersion
   priv model_identity : @spec.ModelIdentity
@@ -82,7 +86,7 @@ pub struct ResolvedKernelCatalog {
   priv bindings : ReadOnlyArray[KernelBinding]
   priv max_workspace_bytes : Int64
   priv max_workspace_alignment : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn KernelCatalog::new(

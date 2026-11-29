@@ -6,9 +6,10 @@ import {
 }
 
 // Values
-pub fn shared_key_value_selected_attention_bf16_source(query_head_count~ : Int, head_dimension~ : Int, selected_width~ : Int, maximum_key_slots~ : Int, maximum_rows~ : Int, maximum_batches~ : Int, function_symbol~ : String) -> DecoderSelectedSparseAttentionCudaSource raise DecoderSelectedSparseAttentionCudaSourceError
+pub fn shared_key_value_selected_attention_bf16_source(query_head_count~ : Int32, head_dimension~ : Int32, selected_width~ : Int32, maximum_key_slots~ : Int32, maximum_rows~ : Int32, maximum_batches~ : Int32, function_symbol~ : String) -> DecoderSelectedSparseAttentionCudaSource raise DecoderSelectedSparseAttentionCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DecoderSelectedSparseAttentionCudaSourceError {
   InvalidQueryHeadCount
   InvalidHeadDimension
@@ -18,15 +19,16 @@ pub(all) suberror DecoderSelectedSparseAttentionCudaSourceError {
   InvalidMaximumBatches
   InvalidFunctionSymbol
   SizeOverflow
-} derive(Eq, @debug.Debug)
+}
 pub fn DecoderSelectedSparseAttentionCudaSourceError::equal(Self, Self) -> Bool
 pub fn DecoderSelectedSparseAttentionCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn DecoderSelectedSparseAttentionCudaSourceError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum DecoderSelectedSparseAttentionCudaOperation {
   SharedKeyValueSelectedAttentionBf16
-} derive(Eq, @debug.Debug)
+}
 pub fn DecoderSelectedSparseAttentionCudaOperation::equal(Self, Self) -> Bool
 pub fn DecoderSelectedSparseAttentionCudaOperation::not_equal(Self, Self) -> Bool
 pub fn DecoderSelectedSparseAttentionCudaOperation::to_repr(Self) -> @debug.Repr
@@ -35,19 +37,20 @@ pub struct DecoderSelectedSparseAttentionCudaSource {
   // private fields
 }
 pub fn DecoderSelectedSparseAttentionCudaSource::function_symbol(Self) -> String
-pub fn DecoderSelectedSparseAttentionCudaSource::head_dimension(Self) -> Int
-pub fn DecoderSelectedSparseAttentionCudaSource::maximum_batches(Self) -> Int
-pub fn DecoderSelectedSparseAttentionCudaSource::maximum_key_slots(Self) -> Int
-pub fn DecoderSelectedSparseAttentionCudaSource::maximum_rows(Self) -> Int
+pub fn DecoderSelectedSparseAttentionCudaSource::head_dimension(Self) -> Int32
+pub fn DecoderSelectedSparseAttentionCudaSource::maximum_batches(Self) -> Int32
+pub fn DecoderSelectedSparseAttentionCudaSource::maximum_key_slots(Self) -> Int32
+pub fn DecoderSelectedSparseAttentionCudaSource::maximum_rows(Self) -> Int32
 pub fn DecoderSelectedSparseAttentionCudaSource::numerical_contract(Self) -> DecoderSelectedSparseAttentionNumericalContract
 pub fn DecoderSelectedSparseAttentionCudaSource::operation(Self) -> DecoderSelectedSparseAttentionCudaOperation
-pub fn DecoderSelectedSparseAttentionCudaSource::query_head_count(Self) -> Int
-pub fn DecoderSelectedSparseAttentionCudaSource::selected_width(Self) -> Int
+pub fn DecoderSelectedSparseAttentionCudaSource::query_head_count(Self) -> Int32
+pub fn DecoderSelectedSparseAttentionCudaSource::selected_width(Self) -> Int32
 pub fn DecoderSelectedSparseAttentionCudaSource::source_bytes(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DecoderSelectedSparseAttentionNumericalContract {
   SerialOrderedF32SinkDenominatorBf16OutputV1
-} derive(Eq, @debug.Debug)
+}
 pub fn DecoderSelectedSparseAttentionNumericalContract::equal(Self, Self) -> Bool
 pub fn DecoderSelectedSparseAttentionNumericalContract::not_equal(Self, Self) -> Bool
 pub fn DecoderSelectedSparseAttentionNumericalContract::to_repr(Self) -> @debug.Repr

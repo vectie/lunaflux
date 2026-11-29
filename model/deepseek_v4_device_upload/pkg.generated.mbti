@@ -23,20 +23,21 @@ pub fn validate_host_source(@deepseek_v4_host_materialization.DeepSeekV4HostWeig
 pub fn validate_token_hash_sidecar_source(@deepseek_v4_host_materialization.DeepSeekV4TokenHashTables, @segmented_device_materialize.SegmentedDeviceLayout) -> Unit raise DeepSeekV4DeviceUploadError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DeepSeekV4DeviceUploadError {
   Host(@deepseek_v4_host_materialization.DeepSeekV4HostMaterializationError)
   TokenHash(@deepseek_v4_host_materialization.DeepSeekV4TokenHashMaterializationError)
   Borrow(@segmented_host_borrow.SegmentedHostBorrowError)
   Device(@segmented_device_materialize.SegmentedDeviceMaterializationError)
   TokenHashSourceReleased
-  TokenHashLayerCountMismatch(Int)
-  TokenHashLayerOrderMismatch(ordinal~ : Int, layer~ : Int)
-  TokenHashTableByteCountMismatch(ordinal~ : Int, actual~ : Int)
-  TokenHashMetadataDigestInvalid(Int)
+  TokenHashLayerCountMismatch(Int32)
+  TokenHashLayerOrderMismatch(ordinal~ : Int32, layer~ : Int32)
+  TokenHashTableByteCountMismatch(ordinal~ : Int32, actual~ : Int32)
+  TokenHashMetadataDigestInvalid(Int32)
   TokenHashIdentityMismatch
   TokenHashSourceDigestMismatch
   TokenHashLayoutMismatch
-} derive(Eq, @debug.Debug)
+}
 pub fn DeepSeekV4DeviceUploadError::equal(Self, Self) -> Bool
 pub fn DeepSeekV4DeviceUploadError::not_equal(Self, Self) -> Bool
 pub fn DeepSeekV4DeviceUploadError::to_repr(Self) -> @debug.Repr

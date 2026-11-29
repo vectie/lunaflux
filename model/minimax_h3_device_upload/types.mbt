@@ -1,11 +1,12 @@
 ///|
 /// Startup-only translation failures. Successful upload remains component
 /// scoped and cannot represent a complete MiniMax H3 model without both VAEs.
+#derive(Debug, Eq)
 pub(all) suberror MiniMaxH3DeviceUploadError {
   Host(@minimax_h3_host_materialization.MiniMaxH3HostMaterializationError)
   Borrow(@segmented_host_borrow.SegmentedHostBorrowError)
   Device(@segmented_device_materialize.SegmentedDeviceMaterializationError)
-} derive(Debug, Eq)
+}
 
 ///|
 fn[T] from_host(

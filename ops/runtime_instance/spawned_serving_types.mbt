@@ -1,5 +1,6 @@
 ///|
 /// Fail-closed stages for the bounded listener-level spawned validation.
+#derive(Debug, Eq)
 pub enum RuntimeSpawnedServingValidationRule {
   SpawnedServingContract
   SpawnedServingOwner
@@ -15,7 +16,7 @@ pub enum RuntimeSpawnedServingValidationRule {
   SpawnedServingCompleted
   SpawnedServingMetrics
   SpawnedServingCleanup
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RuntimeSpawnedServingValidationRule::code(
@@ -40,9 +41,10 @@ pub fn RuntimeSpawnedServingValidationRule::code(
 }
 
 ///|
+#derive(Debug, Eq)
 pub suberror RuntimeSpawnedServingValidationError {
   RuntimeSpawnedServingValidationFailed(RuntimeSpawnedServingValidationRule)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact native-framed serving request copied and authenticated at

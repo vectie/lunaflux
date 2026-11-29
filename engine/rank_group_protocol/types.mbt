@@ -2,15 +2,17 @@
 const MAX_RANK_GROUP_WORLD_SIZE : Int32 = 16
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RankGroupLifecycle {
   Ready
   Executing
   Completed
   Faulted
   Closed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RankGroupRule {
   WorldSize
   Rank
@@ -31,9 +33,10 @@ pub(all) enum RankGroupRule {
   LostRankDrain
   DuplicateDrainAck
   DrainPending
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RankGroupFailureReason {
   ProtocolViolation(RankGroupRule)
   DeadlineExpired
@@ -41,21 +44,23 @@ pub(all) enum RankGroupFailureReason {
   CollectiveFailure
   RankExecutionFailure
   HostFailure
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror RankGroupError {
   Invalid(RankGroupRule)
   InvalidLifecycle(expected~ : RankGroupLifecycle, actual~ : RankGroupLifecycle)
   ProtocolFault(RankGroupRule)
   GroupFaulted(RankGroupFailureReason)
   NotReady(RankGroupRule)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq, Hash)
 pub struct RankGroupGeneration {
   priv value : UInt64
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub struct RankGroupOwner {
@@ -112,7 +117,7 @@ pub struct RankGroupFailureReport(
   UInt64,
   RankGroupFailureReason,
   Int32,
-  Int32
+  Int32,
 )
 
 ///|

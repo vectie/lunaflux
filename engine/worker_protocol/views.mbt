@@ -18,8 +18,9 @@ fn validate_range(
 
 ///|
 /// Exact nonempty view into the flattened token table owned by a schedule.
+#derive(Debug, Eq)
 #valtype
-pub struct TokenRange(Int32, Int32) derive(Debug, Eq)
+pub struct TokenRange(Int32, Int32)
 
 ///|
 pub fn TokenRange::new(
@@ -49,8 +50,9 @@ pub fn TokenRange::end(self : TokenRange) -> Int32 {
 ///|
 /// Exact nonempty view into the flattened generational page table owned by a
 /// schedule.
+#derive(Debug, Eq)
 #valtype
-pub struct PageTableView(Int32, Int32) derive(Debug, Eq)
+pub struct PageTableView(Int32, Int32)
 
 ///|
 pub fn PageTableView::new(
@@ -79,8 +81,9 @@ pub fn PageTableView::end(self : PageTableView) -> Int32 {
 
 ///|
 /// Exact nonempty view into the ordered capability table owned by a schedule.
+#derive(Debug, Eq)
 #valtype
-pub struct CapabilityView(Int32, Int32) derive(Debug, Eq)
+pub struct CapabilityView(Int32, Int32)
 
 ///|
 pub fn CapabilityView::new(
@@ -109,9 +112,10 @@ pub fn CapabilityView::end(self : CapabilityView) -> Int32 {
 
 ///|
 /// Bounded worker completion-table identity.
+#derive(Debug, Eq, Hash)
 pub struct CompletionSlot {
   value : Int32
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub fn CompletionSlot::new(

@@ -22,16 +22,17 @@ pub fn lower_qknorm_rope_paged_kv_write_cuda_aot_candidate(@plan.ModelPlan, @lun
 
 pub fn qknorm_rope_paged_kv_write_compile_receipt(QkNormRopePagedKvWriteCudaCandidate, String, Bytes) -> Bytes raise QkNormRopePagedKvWriteAotError
 
-pub fn supports_production_head_group_count(Int, Int) -> Bool
+pub fn supports_production_head_group_count(Int32, Int32) -> Bool
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror QkNormRopePagedKvWriteAotError {
   Invalid(QkNormRopePagedKvWriteAotRule)
   Mismatch(QkNormRopePagedKvWriteAotRule)
   Unsupported(QkNormRopePagedKvWriteAotRule)
   LimitExceeded(QkNormRopePagedKvWriteAotRule)
   SizeOverflow(QkNormRopePagedKvWriteAotRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn QkNormRopePagedKvWriteAotError::equal(Self, Self) -> Bool
 pub fn QkNormRopePagedKvWriteAotError::not_equal(Self, Self) -> Bool
 pub fn QkNormRopePagedKvWriteAotError::to_repr(Self) -> @debug.Repr
@@ -41,13 +42,14 @@ pub struct QkNormRopePagedKvWriteAliasContract {
   // private fields
 }
 pub fn QkNormRopePagedKvWriteAliasContract::canonical_name(Self) -> String
-pub fn QkNormRopePagedKvWriteAliasContract::requires_nonoverlap(Self, Int, Int) -> Bool
+pub fn QkNormRopePagedKvWriteAliasContract::requires_nonoverlap(Self, Int32, Int32) -> Bool
 
 pub struct QkNormRopePagedKvWriteAotLimits {
   // private fields
 }
-pub fn QkNormRopePagedKvWriteAotLimits::new(max_source_bytes~ : Int, max_recipe_bytes~ : Int, max_module_bytes~ : Int64, max_receipt_bytes~ : Int, max_binding_bytes~ : Int, maximum_grid_x? : Int) -> Self raise QkNormRopePagedKvWriteAotError
+pub fn QkNormRopePagedKvWriteAotLimits::new(max_source_bytes~ : Int32, max_recipe_bytes~ : Int32, max_module_bytes~ : Int64, max_receipt_bytes~ : Int32, max_binding_bytes~ : Int32, maximum_grid_x? : Int32) -> Self raise QkNormRopePagedKvWriteAotError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum QkNormRopePagedKvWriteAotRule {
   Limits
   SemanticPlan
@@ -68,7 +70,7 @@ pub(all) enum QkNormRopePagedKvWriteAotRule {
   Binding
   Determinism
   Reference
-} derive(Eq, @debug.Debug)
+}
 pub fn QkNormRopePagedKvWriteAotRule::equal(Self, Self) -> Bool
 pub fn QkNormRopePagedKvWriteAotRule::not_equal(Self, Self) -> Bool
 pub fn QkNormRopePagedKvWriteAotRule::to_repr(Self) -> @debug.Repr
@@ -118,18 +120,20 @@ pub fn QkNormRopePagedKvWriteCudaCandidate::source_bytes(Self) -> Bytes
 pub fn QkNormRopePagedKvWriteCudaCandidate::source_digest(Self) -> QkNormRopePagedKvWriteDigest
 pub fn QkNormRopePagedKvWriteCudaCandidate::target(Self) -> @catalog.DeviceTarget
 
-pub struct QkNormRopePagedKvWriteDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct QkNormRopePagedKvWriteDigest(String)
 pub fn QkNormRopePagedKvWriteDigest::as_hex(Self) -> String
 pub fn QkNormRopePagedKvWriteDigest::equal(Self, Self) -> Bool
 pub fn QkNormRopePagedKvWriteDigest::from_sha256(String) -> Self raise QkNormRopePagedKvWriteAotError
-pub fn QkNormRopePagedKvWriteDigest::hash(Self) -> Int
+pub fn QkNormRopePagedKvWriteDigest::hash(Self) -> Int32
 pub fn QkNormRopePagedKvWriteDigest::hash_combine(Self, Hasher) -> Unit
 pub fn QkNormRopePagedKvWriteDigest::not_equal(Self, Self) -> Bool
 pub fn QkNormRopePagedKvWriteDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum QkNormRopePagedKvWriteKernelAbi {
   QwenQkNormPositionedRopePagedKvWriteProductionV2
-} derive(Eq, @debug.Debug)
+}
 pub fn QkNormRopePagedKvWriteKernelAbi::canonical_name(Self) -> String
 pub fn QkNormRopePagedKvWriteKernelAbi::equal(Self, Self) -> Bool
 pub fn QkNormRopePagedKvWriteKernelAbi::not_equal(Self, Self) -> Bool

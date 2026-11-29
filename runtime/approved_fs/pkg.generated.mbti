@@ -9,7 +9,7 @@ import {
 // Values
 pub fn acquire_prepared_worker_approved_roots(PreparedWorkerApprovedRoots, ApprovedRoot, ApprovedRoot) -> Unit raise ApprovedFsError
 
-pub fn acquire_prepared_worker_approved_roots_status(PreparedWorkerApprovedRoots, ApprovedRoot, ApprovedRoot) -> Int
+pub fn acquire_prepared_worker_approved_roots_status(PreparedWorkerApprovedRoots, ApprovedRoot, ApprovedRoot) -> Int32
 
 pub fn acquire_worker_approved_roots(model_root~ : ApprovedRoot, kernel_root~ : ApprovedRoot) -> @approved_fs_inheritance.WorkerApprovedRoots raise ApprovedFsError
 
@@ -21,11 +21,12 @@ pub fn prepare_worker_approved_roots() -> PreparedWorkerApprovedRoots
 
 pub fn worker_approved_root_spawn_authority(@approved_fs_inheritance.WorkerApprovedRoots) -> @approved_fs_inheritance.WorkerApprovedRootSpawnAuthority
 
-pub fn worker_approved_roots_close_status(@approved_fs_inheritance.WorkerApprovedRoots) -> Int
+pub fn worker_approved_roots_close_status(@approved_fs_inheritance.WorkerApprovedRoots) -> Int32
 
 pub fn worker_approved_roots_is_closed(@approved_fs_inheritance.WorkerApprovedRoots) -> Bool
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror ApprovedFsError {
   Invalid(ApprovedFsRule)
   Unavailable(ApprovedFsObject)
@@ -35,7 +36,7 @@ pub(all) suberror ApprovedFsError {
   Truncated
   Busy(ApprovedFsOperation)
   OperationFailed(ApprovedFsOperation)
-} derive(Eq, @debug.Debug)
+}
 pub fn ApprovedFsError::equal(Self, Self) -> Bool
 pub fn ApprovedFsError::not_equal(Self, Self) -> Bool
 pub fn ApprovedFsError::to_repr(Self) -> @debug.Repr
@@ -46,42 +47,46 @@ pub struct ApprovedFile {
 }
 pub fn ApprovedFile::close(Self) -> Unit raise ApprovedFsError
 pub fn ApprovedFile::is_closed(Self) -> Bool
-pub fn ApprovedFile::read_exactly_at(Self, FixedArray[Byte], destination_offset~ : Int, byte_count~ : Int, position~ : Int64) -> Unit raise ApprovedFsError
+pub fn ApprovedFile::read_exactly_at(Self, FixedArray[Byte], destination_offset~ : Int32, byte_count~ : Int32, position~ : Int64) -> Unit raise ApprovedFsError
 pub fn ApprovedFile::read_immutable_snapshot(Self, maximum_bytes~ : Int64) -> Bytes raise ApprovedFsError
 pub fn ApprovedFile::stamp(Self) -> ApprovedFileStamp raise ApprovedFsError
 
+#derive(Eq)
 pub struct ApprovedFileStamp {
   // private fields
-} derive(Eq)
+}
 pub fn ApprovedFileStamp::byte_count(Self) -> Int64
 pub fn ApprovedFileStamp::equal(Self, Self) -> Bool
 pub fn ApprovedFileStamp::not_equal(Self, Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ApprovedFsObject {
   Root
   File
-} derive(Eq, @debug.Debug)
+}
 pub fn ApprovedFsObject::equal(Self, Self) -> Bool
 pub fn ApprovedFsObject::not_equal(Self, Self) -> Bool
 pub fn ApprovedFsObject::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ApprovedFsOperation {
   Open
   Read
   Stat
   Close
-} derive(Eq, @debug.Debug)
+}
 pub fn ApprovedFsOperation::equal(Self, Self) -> Bool
 pub fn ApprovedFsOperation::not_equal(Self, Self) -> Bool
 pub fn ApprovedFsOperation::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ApprovedFsRule {
   RootPath
   RootIdentity
   RelativeLocator
   ReadRange
   Lifecycle
-} derive(Eq, @debug.Debug)
+}
 pub fn ApprovedFsRule::equal(Self, Self) -> Bool
 pub fn ApprovedFsRule::not_equal(Self, Self) -> Bool
 pub fn ApprovedFsRule::to_repr(Self) -> @debug.Repr
@@ -108,10 +113,11 @@ pub struct ApprovedRootMaterializationView {
 pub fn ApprovedRootMaterializationView::source_root(Self) -> ApprovedRoot
 pub fn ApprovedRootMaterializationView::target_label(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ApprovedRootRole {
   Model
   Kernel
-} derive(Eq, @debug.Debug)
+}
 pub fn ApprovedRootRole::equal(Self, Self) -> Bool
 pub fn ApprovedRootRole::not_equal(Self, Self) -> Bool
 pub fn ApprovedRootRole::to_repr(Self) -> @debug.Repr

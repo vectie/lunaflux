@@ -132,11 +132,12 @@ priv enum PreparedStep {
 }
 
 ///|
+#derive(Eq)
 priv enum ExecutorLifecycle {
   Ready
   ClosingFailed
   Closed
-} derive(Eq)
+}
 
 ///|
 fn lifecycle_is_ready(lifecycle : ExecutorLifecycle) -> Bool {

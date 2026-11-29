@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaCudaAotRule {
   Limits
   Program
@@ -15,13 +16,14 @@ pub(all) enum LunaCudaAotRule {
   Artifact
   Evidence
   Specialization
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaCudaAotError {
   Invalid(LunaCudaAotRule)
   Unsupported(LunaCudaAotRule)
   Mismatch(LunaCudaAotRule)
   LimitExceeded(LunaCudaAotRule)
   SizeOverflow(LunaCudaAotRule)
-} derive(Debug, Eq)
+}

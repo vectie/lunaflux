@@ -2,6 +2,7 @@
 /// Immutable dense BF16 projection with F32 accumulation. Operands are
 /// argument indices in an already leased ordered record. Rows are exact,
 /// never a padded capacity. Backend implementation is private to device.
+#derive(Debug, Eq)
 pub struct OrderedBf16Projection {
   priv launch_index : Int32
   priv rows : Int32
@@ -10,7 +11,7 @@ pub struct OrderedBf16Projection {
   priv input_argument : Int32
   priv weight_argument : Int32
   priv output_argument : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn OrderedBf16Projection::new(

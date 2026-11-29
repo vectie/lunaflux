@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror FusedQualificationError {
   InvalidDeclaredShape
   InvalidRefereeInput
   RefereeMismatch(index~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact integer-PPB summary produced directly from BF16 referee cells.

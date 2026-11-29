@@ -48,7 +48,7 @@ pub fn AudioDecodeRequest::poll(Self) -> Bool raise @device.DeviceError
 pub fn AudioDecodeRequest::prepare(Self, @device.Context, @device.Stream, AudioDecoder, ArrayView[(@joint_audio_amp_parameter_layout.JointAudioAmpParameterLayout, @device.Allocation, @device.Allocation)], input~ : @device.Allocation, input_offset~ : Int64, frontend_weights~ : @device.Allocation, tail_weights~ : @device.Allocation, max_output_bytes~ : Int64, input_program? : AudioInputProgram, prepared_plan? : @joint_diffusion_loop.PreparedPlan) -> Unit raise @device.DeviceError
 pub fn AudioDecodeRequest::release(Self) -> Unit raise
 pub fn AudioDecodeRequest::submit(Self) -> Unit raise @device.DeviceError
-pub fn AudioDecodeRequest::waveform_samples(Self) -> Int raise @device.DeviceError
+pub fn AudioDecodeRequest::waveform_samples(Self) -> Int32 raise @device.DeviceError
 pub fn[T] AudioDecodeRequest::with_output(Self, (@device.Allocation) -> T raise @device.DeviceError) -> T raise @device.DeviceError
 pub impl @joint_diffusion_execution.PreparedFrame for AudioDecodeRequest
 
@@ -96,7 +96,7 @@ pub fn AudioFrontendProgram::prepare_weights(Self, @device.Context, @device.Stre
 pub struct AudioInputProgram {
   // private fields
 }
-pub fn AudioInputProgram::allocate(@device.Context, @device.Function, @device.Function, time~ : Int, standard_deviations~ : @device.Allocation, means~ : @device.Allocation, max_bytes~ : Int64) -> Self raise
+pub fn AudioInputProgram::allocate(@device.Context, @device.Function, @device.Function, time~ : Int32, standard_deviations~ : @device.Allocation, means~ : @device.Allocation, max_bytes~ : Int64) -> Self raise
 pub fn AudioInputProgram::close(Self) -> Unit raise @device.DeviceError
 
 type AudioRequestState
@@ -150,13 +150,13 @@ pub struct PredictionMetadata {
 }
 pub fn PredictionMetadata::bind_conditioned(Self, ArrayView[PredictionVariant], InputProgram, @joint_diffusion_device.LatentStorage, @joint_diffusion_device.RotaryBindings, PredictionWeights, ConditioningProgram, timestep_embeddings~ : @device.Allocation, timestep_embeddings_offset~ : Int64, parameters~ : @device.Allocation, parameter_offset~ : Int64) -> ReadOnlyArray[ReadOnlyArray[@device.OrderedKernelLaunch]] raise
 pub fn PredictionMetadata::bind_first_block(Self, ArrayView[PredictionVariant], InputProgram, @joint_diffusion_device.RotaryBindings, PredictionWeights, timestep_embeddings~ : @device.Allocation, parameters~ : @device.Allocation) -> Array[@device.OrderedKernelLaunch] raise
-pub fn PredictionMetadata::bind_initial_block(Self, ArrayView[PredictionVariant], InputProgram, @joint_diffusion_device.RotaryBindings, PredictionWeights, block~ : Int, timestep_embeddings~ : @device.Allocation, parameters~ : @device.Allocation) -> Array[@device.OrderedKernelLaunch] raise
+pub fn PredictionMetadata::bind_initial_block(Self, ArrayView[PredictionVariant], InputProgram, @joint_diffusion_device.RotaryBindings, PredictionWeights, block~ : Int32, timestep_embeddings~ : @device.Allocation, parameters~ : @device.Allocation) -> Array[@device.OrderedKernelLaunch] raise
 pub fn PredictionMetadata::bind_predictions(Self, ArrayView[PredictionVariant], InputProgram, @joint_diffusion_device.LatentStorage, @joint_diffusion_device.RotaryBindings, PredictionWeights, context_rows~ : @device.Allocation, context_offset~ : Int64, timestep_embeddings~ : @device.Allocation, timestep_embeddings_offset~ : Int64, parameters~ : @device.Allocation, parameter_offset~ : Int64) -> ReadOnlyArray[ReadOnlyArray[@device.OrderedKernelLaunch]] raise
 pub fn PredictionMetadata::byte_count(Self) -> Int64
 pub fn PredictionMetadata::close(Self) -> Unit raise @device.DeviceError
-pub fn PredictionMetadata::distinct_timestep_counts(Self) -> ReadOnlyArray[Int]
+pub fn PredictionMetadata::distinct_timestep_counts(Self) -> ReadOnlyArray[Int32]
 pub fn PredictionMetadata::matches_plan(Self, @joint_diffusion_loop.PreparedPlan) -> Bool
-pub fn PredictionMetadata::new(@joint_diffusion_loop.PreparedPlan, @minimax_h3_sequence.Sequence, visual_noise~ : Double, audio_noise~ : Double, vision_text_rows~ : ArrayView[Int], max_metadata_bytes~ : Int64) -> Self raise
+pub fn PredictionMetadata::new(@joint_diffusion_loop.PreparedPlan, @minimax_h3_sequence.Sequence, visual_noise~ : Double, audio_noise~ : Double, vision_text_rows~ : ArrayView[Int32], max_metadata_bytes~ : Int64) -> Self raise
 pub fn PredictionMetadata::prepare(Self, @device.Context) -> Unit raise
 
 type PredictionMetadataLayout
@@ -174,9 +174,9 @@ pub struct PredictionVariant {
   // private fields
 }
 pub fn PredictionVariant::capture_block_stage(Self, @joint_diffusion_device.RefinerStage) -> Bytes raise @device.DeviceError
-pub fn PredictionVariant::input_launch_count(Self, InputProgram) -> Int
+pub fn PredictionVariant::input_launch_count(Self, InputProgram) -> Int32
 pub fn PredictionVariant::new(Program, TimestepProgram, OutputProgram) -> Self
-pub fn PredictionVariant::output_launch_count(Self) -> Int
+pub fn PredictionVariant::output_launch_count(Self) -> Int32
 pub fn[T] PredictionVariant::with_timestep_embedding(Self, (@device.Allocation, Int64, Int64) -> T raise) -> T raise
 
 pub struct PredictionWeights {
@@ -218,7 +218,7 @@ pub fn TextConditioningProgram::execute(Self) -> Unit raise @device.DeviceError
 pub fn TextConditioningProgram::new(@minimax_h3_block_source.RefinerSource) -> Self
 pub fn TextConditioningProgram::prepare(Self, @device.Context, @device.Stream, @device.Module, ArrayView[(@minimax_h3_weights.RefinerWeightPacking, @device.Allocation)], encoded~ : @device.Allocation, encoded_offset~ : Int64, weights~ : @device.Allocation, max_workspace_bytes~ : Int64, max_output_bytes~ : Int64) -> Unit raise @device.DeviceError
 pub fn TextConditioningProgram::release(Self) -> Unit raise
-pub fn TextConditioningProgram::rows(Self) -> Int
+pub fn TextConditioningProgram::rows(Self) -> Int32
 pub fn[T] TextConditioningProgram::with_destination(Self, (@device.Allocation, Int64) -> T raise @device.DeviceError) -> T raise @device.DeviceError
 pub impl @joint_diffusion_execution.PreparedFrame for TextConditioningProgram
 

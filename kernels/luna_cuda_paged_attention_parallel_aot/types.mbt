@@ -32,7 +32,8 @@ pub fn PagedAttentionParallelAotLimits::new(
 }
 
 ///|
-pub struct PagedAttentionParallelDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct PagedAttentionParallelDigest(String)
 
 ///|
 pub fn PagedAttentionParallelDigest::from_sha256(

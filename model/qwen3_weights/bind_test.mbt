@@ -63,12 +63,12 @@ fn qwen3_entries(
   redundant_head~ : Bool = false,
 ) -> (Array[@safetensors.RawTensorMetadata], Int64) {
   let spec = model.spec()
-  let hidden = Int64::from_int(spec.hidden_size())
-  let intermediate = Int64::from_int(spec.intermediate_size())
-  let vocabulary = Int64::from_int(spec.vocabulary_size())
-  let query_width = Int64::from_int(spec.query_projection_width())
-  let kv_width = Int64::from_int(spec.kv_projection_width())
-  let head_dimension = Int64::from_int(spec.head_dimension())
+  let hidden = spec.hidden_size().to_int64()
+  let intermediate = spec.intermediate_size().to_int64()
+  let vocabulary = spec.vocabulary_size().to_int64()
+  let query_width = spec.query_projection_width().to_int64()
+  let kv_width = spec.kv_projection_width().to_int64()
+  let head_dimension = spec.head_dimension().to_int64()
   let entries : Array[@safetensors.RawTensorMetadata] = []
   let offset = Ref(0L)
   if redundant_head {
@@ -300,7 +300,7 @@ test "Qwen3 binding rejects wrong per-head norm and output shapes" {
   catch {
     @qwen3_weights.Qwen3WeightsError::InvalidTensor(
       reference=7,
-      TensorDimension
+      TensorDimension,
     ) => ()
     _ => fail("unexpected output shape error")
   } noraise {

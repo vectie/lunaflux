@@ -18,6 +18,7 @@ pub fn inspect_file(@approved_fs.ApprovedRoot, @plan.ModelPlan, @approved_fs.App
 pub fn load_inspected_file(@device.Context, @approved_fs.ApprovedRoot, NumericWeightFileInspection) -> NumericDeviceWeightPreparation raise NumericWeightFileError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror NumericWeightFileError {
   InvalidLimit(NumericWeightFileLimit)
   InvalidArtifactDigest
@@ -40,25 +41,25 @@ pub(all) suberror NumericWeightFileError {
   ModelContentMismatch
   ModelPlanMismatch
   NumericSchemaMismatch
-  TensorCountMismatch(expected~ : Int, actual~ : Int)
-  MissingTensor(ordinal~ : Int)
-  InvalidTensor(ordinal~ : Int)
-  UnexpectedTensorField(ordinal~ : Int)
-  InvalidTensorDType(ordinal~ : Int)
-  InvalidTensorShape(ordinal~ : Int, axis~ : Int)
-  InvalidTensorRange(ordinal~ : Int)
-  TensorSizeOverflow(ordinal~ : Int)
-  PayloadNotContiguous(ordinal~ : Int)
+  TensorCountMismatch(expected~ : Int32, actual~ : Int32)
+  MissingTensor(ordinal~ : Int32)
+  InvalidTensor(ordinal~ : Int32)
+  UnexpectedTensorField(ordinal~ : Int32)
+  InvalidTensorDType(ordinal~ : Int32)
+  InvalidTensorShape(ordinal~ : Int32, axis~ : Int32)
+  InvalidTensorRange(ordinal~ : Int32)
+  TensorSizeOverflow(ordinal~ : Int32)
+  PayloadNotContiguous(ordinal~ : Int32)
   TrailingPayload
-  NonFiniteFp8Code(ordinal~ : Int, element~ : Int)
-  ReservedI8Code(ordinal~ : Int, row~ : Int)
-  InvalidScale(ordinal~ : Int, row~ : Int)
-  ZeroRowScaleMismatch(ordinal~ : Int, row~ : Int)
+  NonFiniteFp8Code(ordinal~ : Int32, element~ : Int32)
+  ReservedI8Code(ordinal~ : Int32, row~ : Int32)
+  InvalidScale(ordinal~ : Int32, row~ : Int32)
+  ZeroRowScaleMismatch(ordinal~ : Int32, row~ : Int32)
   InvalidLayout(@device_materialize.DeviceWeightError)
   AuthorityMismatch(NumericWeightAuthorityRule)
   DeviceFailed(@device.DeviceError)
   CleanupFailed(stage~ : NumericWeightFailureStage, @device.DeviceError)
-} derive(Eq, @debug.Debug)
+}
 pub fn NumericWeightFileError::equal(Self, Self) -> Bool
 pub fn NumericWeightFileError::not_equal(Self, Self) -> Bool
 pub fn NumericWeightFileError::to_repr(Self) -> @debug.Repr
@@ -99,32 +100,35 @@ pub fn NumericDeviceWeights::is_closed(Self) -> Bool
 pub fn NumericDeviceWeights::layout(Self) -> @device_materialize.DeviceWeightLayout
 pub fn NumericDeviceWeights::numeric_schema_digest(Self) -> @numeric_contract.ModelNumericSchemaDigest
 
+#derive(Eq, Hash, @debug.Debug)
 pub struct NumericWeightArtifactDigest {
   // private fields
-} derive(Eq, Hash, @debug.Debug)
+}
 pub fn NumericWeightArtifactDigest::as_hex(Self) -> String
 pub fn NumericWeightArtifactDigest::equal(Self, Self) -> Bool
 pub fn NumericWeightArtifactDigest::from_sha256(StringView) -> Self raise NumericWeightFileError
-pub fn NumericWeightArtifactDigest::hash(Self) -> Int
+pub fn NumericWeightArtifactDigest::hash(Self) -> Int32
 pub fn NumericWeightArtifactDigest::hash_combine(Self, Hasher) -> Unit
 pub fn NumericWeightArtifactDigest::not_equal(Self, Self) -> Bool
 pub fn NumericWeightArtifactDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum NumericWeightAuthorityRule {
   Identity
   NumericSchema
   Layout
   Artifact
-} derive(Eq, @debug.Debug)
+}
 pub fn NumericWeightAuthorityRule::equal(Self, Self) -> Bool
 pub fn NumericWeightAuthorityRule::not_equal(Self, Self) -> Bool
 pub fn NumericWeightAuthorityRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum NumericWeightFailureStage {
   Transfer
   SourceRevalidation
   SourceClose
-} derive(Eq, @debug.Debug)
+}
 pub fn NumericWeightFailureStage::equal(Self, Self) -> Bool
 pub fn NumericWeightFailureStage::not_equal(Self, Self) -> Bool
 pub fn NumericWeightFailureStage::to_repr(Self) -> @debug.Repr
@@ -138,12 +142,13 @@ pub fn NumericWeightFileInspection::layout(Self) -> @device_materialize.DeviceWe
 pub fn NumericWeightFileInspection::numeric_schema_digest(Self) -> @numeric_contract.ModelNumericSchemaDigest
 pub fn NumericWeightFileInspection::reauthenticate(Self, @approved_fs.ApprovedRoot) -> Self raise NumericWeightFileError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum NumericWeightFileLimit {
   FileBytes
   HeaderBytes
   TransferChunkBytes
   TensorCount
-} derive(Eq, @debug.Debug)
+}
 pub fn NumericWeightFileLimit::equal(Self, Self) -> Bool
 pub fn NumericWeightFileLimit::not_equal(Self, Self) -> Bool
 pub fn NumericWeightFileLimit::to_repr(Self) -> @debug.Repr
@@ -152,10 +157,10 @@ pub struct NumericWeightFileLimits {
   // private fields
 }
 pub fn NumericWeightFileLimits::max_file_bytes(Self) -> Int64
-pub fn NumericWeightFileLimits::max_header_bytes(Self) -> Int
-pub fn NumericWeightFileLimits::max_tensor_count(Self) -> Int
-pub fn NumericWeightFileLimits::new(max_file_bytes~ : Int64, max_header_bytes~ : Int, transfer_chunk_bytes~ : Int, max_tensor_count~ : Int) -> Self raise NumericWeightFileError
-pub fn NumericWeightFileLimits::transfer_chunk_bytes(Self) -> Int
+pub fn NumericWeightFileLimits::max_header_bytes(Self) -> Int32
+pub fn NumericWeightFileLimits::max_tensor_count(Self) -> Int32
+pub fn NumericWeightFileLimits::new(max_file_bytes~ : Int64, max_header_bytes~ : Int32, transfer_chunk_bytes~ : Int32, max_tensor_count~ : Int32) -> Self raise NumericWeightFileError
+pub fn NumericWeightFileLimits::transfer_chunk_bytes(Self) -> Int32
 
 // Type aliases
 

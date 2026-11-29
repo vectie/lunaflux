@@ -1,5 +1,6 @@
 ///|
 /// Exact startup or lookup rule rejected by rank-local KV admission.
+#derive(Debug, Eq)
 pub(all) enum TensorParallelKvPlanRule {
   BindingCount
   Rank
@@ -18,13 +19,14 @@ pub(all) enum TensorParallelKvPlanRule {
   TokenIndex
   LocalKvHeadIndex
   HeadDimensionIndex
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe failure from startup admission or scalar address projection.
+#derive(Debug, Eq)
 pub(all) suberror TensorParallelKvPlanError {
   RejectedTensorParallelKvPlan(rule~ : TensorParallelKvPlanRule, rank~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 fn rejected(

@@ -14,10 +14,10 @@ pub fn rotary_hadamard_fp4_source(@precision_ir.RotaryHadamardFp4Precision, symb
 pub struct RotaryHadamardFp4CudaSource {
   // private fields
 }
-pub fn RotaryHadamardFp4CudaSource::launch(Self, Int) -> (Int, Int, Int)
+pub fn RotaryHadamardFp4CudaSource::launch(Self, Int32) -> (Int32, Int32, Int32)
 pub fn RotaryHadamardFp4CudaSource::plan(Self) -> @precision_ir.RotaryHadamardFp4Precision
 pub fn RotaryHadamardFp4CudaSource::source_bytes(Self) -> Bytes
-pub fn RotaryHadamardFp4CudaSource::symbol(Self, Int) -> String
+pub fn RotaryHadamardFp4CudaSource::symbol(Self, Int32) -> String
 
 // Type aliases
 

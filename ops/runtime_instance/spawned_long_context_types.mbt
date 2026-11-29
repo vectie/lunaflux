@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub enum RuntimeSpawnedLongContextRule {
   SpawnedLongContextContract
   SpawnedLongContextOwner
@@ -8,7 +9,7 @@ pub enum RuntimeSpawnedLongContextRule {
   SpawnedLongContextKv
   SpawnedLongContextTelemetry
   SpawnedLongContextCleanup
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RuntimeSpawnedLongContextRule::code(
@@ -27,9 +28,10 @@ pub fn RuntimeSpawnedLongContextRule::code(
 }
 
 ///|
+#derive(Debug, Eq)
 pub suberror RuntimeSpawnedLongContextError {
   RuntimeSpawnedLongContextFailed(RuntimeSpawnedLongContextRule)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Caller-pinned 8-token and 9-token requests for one direct authenticated

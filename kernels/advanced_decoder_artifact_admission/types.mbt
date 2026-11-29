@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror AdvancedDecoderArtifactAdmissionError {
   InvalidLimit
   InvalidDeclaredQualificationDigest
@@ -26,9 +27,10 @@ pub(all) suberror AdvancedDecoderArtifactAdmissionError {
   ModuleDigestMismatch(@catalog.AotArtifactDigest)
   AdmissionEncodingTooLarge
   NoExecutionAuthority
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct AdvancedDecoderArtifactAdmissionLimits {
   priv maximum_requirements : Int32
   priv maximum_modules : Int32
@@ -38,13 +40,14 @@ pub struct AdvancedDecoderArtifactAdmissionLimits {
   priv maximum_symbol_bytes : Int32
   priv maximum_operands_per_launch : Int32
   priv maximum_canonical_bytes : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Caller-declared qualification metadata is inert evidence, not authority.
+#derive(Debug, Eq, Hash)
 pub struct AdvancedDecoderDeclaredQualificationDigest {
   priv hex : String
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub struct AdvancedDecoderModuleInput {
@@ -54,6 +57,7 @@ pub struct AdvancedDecoderModuleInput {
 
 ///|
 /// Ordered semantic ABI roles for advanced-decoder launch evidence.
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderLaunchOperandRole {
   StepCountsInput
   TokenIdsInput
@@ -131,17 +135,19 @@ pub(all) enum AdvancedDecoderLaunchOperandRole {
   AuxiliaryOutput
   LogitsOutput
   Workspace
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct AdvancedDecoderLaunchOperand {
   priv role : AdvancedDecoderLaunchOperandRole
   priv byte_count : Int64
   priv alignment : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Untrusted evidence for one required semantic operation.
+#derive(Debug, Eq)
 pub struct AdvancedDecoderLaunchEvidenceInput {
   priv requirements_digest : @advanced_decoder_kernel_requirements.AdvancedDecoderKernelRequirementsDigest
   priv source_identity : @spec.ModelIdentity
@@ -154,7 +160,7 @@ pub struct AdvancedDecoderLaunchEvidenceInput {
   priv dimensions : @launch_contract.AotLaunchDimensions
   priv operands : ReadOnlyArray[AdvancedDecoderLaunchOperand]
   priv declared_qualification : AdvancedDecoderDeclaredQualificationDigest?
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct AdvancedDecoderAdmittedModule {
@@ -163,13 +169,15 @@ pub struct AdvancedDecoderAdmittedModule {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct AdvancedDecoderAdmittedEntryPoint {
   priv identity : @catalog.AotKernelEntryPoint
   priv module_index : Int32
   priv function_symbol : String
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct AdvancedDecoderAdmittedLaunch {
   priv requirement_ordinal : Int32
   priv operation : @advanced_decoder_kernel_requirements.AdvancedDecoderSemanticOperation
@@ -179,18 +187,20 @@ pub struct AdvancedDecoderAdmittedLaunch {
   priv dimensions : @launch_contract.AotLaunchDimensions
   priv operands : ReadOnlyArray[AdvancedDecoderLaunchOperand]
   priv declared_qualification : AdvancedDecoderDeclaredQualificationDigest?
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq, Hash)
 pub struct AdvancedDecoderArtifactAdmissionDigest {
   priv hex : String
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 /// Artifact evidence is never execution authority.
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderArtifactAdmissionStatus {
   InertUnqualified
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable, content-addressed, non-runnable artifact evidence.

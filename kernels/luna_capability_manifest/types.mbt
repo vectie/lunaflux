@@ -12,7 +12,8 @@ fn luna_capability_is_sha256(value : StringView) -> Bool {
 }
 
 ///|
-pub struct LunaCapabilityManifestVersion(Int32) derive(Debug, Eq)
+#derive(Debug, Eq)
+pub struct LunaCapabilityManifestVersion(Int32)
 
 ///|
 pub fn LunaCapabilityManifestVersion::v1() -> LunaCapabilityManifestVersion {
@@ -27,12 +28,13 @@ pub fn LunaCapabilityManifestVersion::as_int(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaGpuArchitectureRange {
   priv minimum_major : Int32
   priv minimum_minor : Int32
   priv maximum_major : Int32
   priv maximum_minor : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaGpuArchitectureRange::new(
@@ -66,27 +68,31 @@ pub fn LunaGpuArchitectureRange::contains(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaCapabilityDType {
   LunaBFloat16
   LunaFloat16
   LunaFloat32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaAccumulatorDType {
   LunaAccumulatorFloat32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTensorLayoutContract {
   LunaRowMajorStridedV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaKvLayoutContract {
   priv stable_version : Int32
   priv tokens_per_page : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaKvLayoutContract::new(
@@ -114,7 +120,8 @@ pub fn LunaKvLayoutContract::tokens_per_page(
 }
 
 ///|
-pub struct LunaCapabilityManifestDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaCapabilityManifestDigest(String)
 
 ///|
 pub fn LunaCapabilityManifestDigest::from_sha256(
@@ -134,6 +141,7 @@ pub fn LunaCapabilityManifestDigest::as_hex(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaCapabilityManifestEntry {
   priv version : LunaCapabilityManifestVersion
   priv specialization : @luna_specialization.LunaSpecializationRecord
@@ -146,7 +154,7 @@ pub struct LunaCapabilityManifestEntry {
   priv graph : LunaGraphCapabilityMetadata
   priv canonical : Bytes
   priv digest : LunaCapabilityManifestDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaCapabilityManifestEntry::version(
@@ -177,12 +185,13 @@ pub fn LunaCapabilityManifestEntry::specialization_digest(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaAdmittedCapabilityManifestEntry {
   priv entry : LunaCapabilityManifestEntry
   priv approved_source : LunaApprovedImmutableSourceIdentity
   priv key_identity : LunaSignatureKeyIdentityDigest
   priv signature_digest : LunaDetachedSignatureDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaAdmittedCapabilityManifestEntry::manifest_digest(

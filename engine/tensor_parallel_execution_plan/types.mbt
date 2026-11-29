@@ -1,54 +1,62 @@
 ///|
+#derive(Debug, Eq)
 pub struct TensorParallelExecutionPlanDigest {
   priv sha256 : String
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TensorParallelMemorySpace {
   DescriptorSpace
   RankConstantsSpace
   WeightSpace
   PersistentKvSpace
   ActivationWorkspaceSpace
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct TensorParallelScalarRegion {
   priv space : TensorParallelMemorySpace
   priv offset_bytes : Int64
   priv byte_count : Int64
   priv reserved_bytes : Int64
   priv alignment : Int64
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TensorParallelDescriptorRole {
   RuntimeDescriptor(@plan.OperationRuntimeInput)
   ExternalDescriptor(@plan.ModelInputRef)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct TensorParallelDescriptorBinding {
   priv role : TensorParallelDescriptorRole
   priv region : TensorParallelScalarRegion
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct TensorParallelActivationBinding {
   priv reference : @plan.ActivationRef
   priv slot : Int32
   priv produced_by : @plan.OperationId
   priv live_through_step : Int32
   priv region : TensorParallelScalarRegion
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct TensorParallelPhysicalOperand {
   priv role : @tensor_parallel_launch_contract.TensorParallelOperandRole
   priv region : TensorParallelScalarRegion
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct TensorParallelOperationBinding {
   priv operation_id : @plan.OperationId
   priv operation_kind : @plan.OperationKind
@@ -58,15 +66,17 @@ pub struct TensorParallelOperationBinding {
   priv function_symbol : String
   priv dimensions : @launch_contract.AotLaunchDimensions
   priv operands : ReadOnlyArray[TensorParallelPhysicalOperand]
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TensorParallelPhysicalCollectiveKind {
   InPlaceSumAllReduce
   InPlaceLastAxisAllGather
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct TensorParallelCollectiveBinding {
   priv sequence : Int32
   priv operation_id : @plan.OperationId
@@ -75,9 +85,10 @@ pub struct TensorParallelCollectiveBinding {
   priv local_send_offset_bytes : Int64
   priv local_send_bytes : Int64
   priv receive_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct TensorParallelExecutionPlan {
   priv identity : @spec.ModelIdentity
   priv rank : Int32
@@ -97,7 +108,7 @@ pub struct TensorParallelExecutionPlan {
   priv activations : ReadOnlyArray[TensorParallelActivationBinding]
   priv operations : ReadOnlyArray[TensorParallelOperationBinding]
   priv collectives : ReadOnlyArray[TensorParallelCollectiveBinding]
-} derive(Debug, Eq)
+}
 
 ///|
 priv struct MutableActivationFact {

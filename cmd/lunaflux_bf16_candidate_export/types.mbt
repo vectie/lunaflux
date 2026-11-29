@@ -1,11 +1,12 @@
 ///|
+#derive(Debug, Eq)
 suberror LunaBf16CandidateExportCliError {
   InvalidArguments
   ModelAdmission
   ModelRootCleanup
   CandidatePreparation
   Publication
-} derive(Debug, Eq)
+}
 
 ///|
 priv struct CandidateExportArguments {

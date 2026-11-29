@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror GreedyVerificationError {
   InvalidEnvelope
   InvalidToken
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend GreedyVerificationError with @debug.Debug::{to_repr}
@@ -11,11 +12,12 @@ pub extend GreedyVerificationError with @debug.Debug::{to_repr}
 pub extend GreedyVerificationError with Eq::{equal, not_equal}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GreedyVerificationFinish {
   Continue
   Length
   StopToken
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend GreedyVerificationFinish with @debug.Debug::{to_repr}
@@ -30,6 +32,7 @@ pub extend GreedyVerificationFinish with Eq::{equal, not_equal}
 /// and is not yet part of KV. The caller must restore and replay precisely the
 /// accepted input rows when rollback_required() is true, and publish only after
 /// both ranks retire that state transaction.
+#derive(Debug, Eq)
 #valtype
 pub struct VerifiedGreedyPrefix {
   priv accepted_rows : Int32
@@ -37,7 +40,7 @@ pub struct VerifiedGreedyPrefix {
   priv seed : Int32
   priv rollback : Bool
   priv finish : GreedyVerificationFinish
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend VerifiedGreedyPrefix with @debug.Debug::{to_repr}

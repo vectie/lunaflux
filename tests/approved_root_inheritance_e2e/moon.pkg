@@ -13,6 +13,6 @@ supported_targets = "native"
 pkgtype(kind: "executable")
 
 options(
+  link: { "native": { "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror" } },
   "native-stub": [ "probe.c" ],
-  "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror",
 )

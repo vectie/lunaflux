@@ -54,5 +54,5 @@ fn row_offset_cells(limits : DeviceStepLimits) -> Int32 {
 
 ///|
 fn byte_capacity(cells : Int32) -> Int64 {
-  Int64::from_int(cells * INT32_BYTES)
+  (cells * INT32_BYTES).to_int64()
 }

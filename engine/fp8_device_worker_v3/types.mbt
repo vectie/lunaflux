@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub enum Fp8DeviceWorkerV3Rule {
   StartupContract
   SourceRecipe
@@ -8,17 +9,19 @@ pub enum Fp8DeviceWorkerV3Rule {
   DeviceTarget
   DeviceNumericCapability
   ResourceState
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub enum Fp8DeviceWorkerV3Lifecycle {
   WorkerReady
   WorkerFaulted
   WorkerClosingFailed
   WorkerClosed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub suberror Fp8DeviceWorkerV3Error {
   Invalid(Fp8DeviceWorkerV3Rule)
   Protocol(@worker_protocol.WorkerProtocolError)
@@ -31,10 +34,10 @@ pub suberror Fp8DeviceWorkerV3Error {
   CleanupExecutor(@device_step.DeviceStepError)
   CompletionAbortFailed(
     primary~ : Fp8DeviceWorkerV3Error,
-    abort~ : @worker_wire.WorkerWireError
+    abort~ : @worker_wire.WorkerWireError,
   )
   InvalidLifecycle(Fp8DeviceWorkerV3Lifecycle)
-} derive(Debug, Eq)
+}
 
 ///|
 priv enum Fp8ExecutorOwnerV3 {

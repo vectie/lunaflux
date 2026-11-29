@@ -2,11 +2,12 @@
 /// Stable reasons an admitted runtime cannot be represented by the bounded
 /// operator report. Errors contain no paths, descriptor data, or device
 /// diagnostics.
+#derive(Debug, Eq)
 pub(all) suberror RuntimeReportError {
   InvalidAdmission
   InconsistentAdmission
   DeviceBytesOverflow
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable scalar projection of one admitted runtime descriptor.

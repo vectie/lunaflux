@@ -22,21 +22,23 @@ pub fn inspect_full_context_file(@approved_fs.ApprovedRoot, @mistral_spec.Mistra
 pub fn inspect_paged_file(@approved_fs.ApprovedRoot, @mistral_spec.MistralModelMetadata, @approved_fs.ApprovedRelativeLocator, expected_artifact_digest~ : @numeric_weight_file.NumericWeightArtifactDigest, limits~ : @numeric_weight_file.NumericWeightFileLimits, alignment_bytes~ : Int64, max_arena_bytes~ : Int64, batch? : @mistral.MistralPagedBatchEnvelope) -> MistralWeightFileInspection raise MistralWeightsError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror MistralWeightsError {
   Mismatch(MistralWeightRule)
-  MissingTensor(reference~ : Int)
-  InvalidTensor(reference~ : Int, MistralWeightRule)
+  MissingTensor(reference~ : Int32)
+  InvalidTensor(reference~ : Int32, MistralWeightRule)
   InvalidModelPlan(@plan.PlanValidationError)
   InvalidNumericWeightFile(@numeric_weight_file.NumericWeightFileError)
-} derive(Eq, @debug.Debug)
+}
 pub fn MistralWeightsError::equal(Self, Self) -> Bool
 pub fn MistralWeightsError::not_equal(Self, Self) -> Bool
 pub fn MistralWeightsError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct MistralWeightBinding {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn MistralWeightBinding::equal(Self, Self) -> Bool
 pub fn MistralWeightBinding::not_equal(Self, Self) -> Bool
 pub fn MistralWeightBinding::reference(Self) -> @plan.TensorRef
@@ -53,18 +55,20 @@ pub fn MistralWeightFileInspection::layout(Self) -> @device_materialize.DeviceWe
 pub fn MistralWeightFileInspection::numeric_schema_digest(Self) -> @numeric_contract.ModelNumericSchemaDigest
 pub fn MistralWeightFileInspection::route_manifest_sha256(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub struct MistralWeightManifest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn MistralWeightManifest::binding(Self, @plan.TensorRef) -> MistralWeightBinding?
 pub fn MistralWeightManifest::equal(Self, Self) -> Bool
 pub fn MistralWeightManifest::identity(Self) -> @spec.ModelIdentity
-pub fn MistralWeightManifest::length(Self) -> Int
+pub fn MistralWeightManifest::length(Self) -> Int32
 pub fn MistralWeightManifest::manifest_sha256(Self) -> String
 pub fn MistralWeightManifest::materialized_bytes(Self) -> Int64
 pub fn MistralWeightManifest::not_equal(Self, Self) -> Bool
 pub fn MistralWeightManifest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub enum MistralWeightRule {
   ModelContent
   ModelPlan
@@ -73,7 +77,7 @@ pub enum MistralWeightRule {
   TensorDType
   TensorRank
   TensorDimension
-} derive(Eq, @debug.Debug)
+}
 pub fn MistralWeightRule::equal(Self, Self) -> Bool
 pub fn MistralWeightRule::not_equal(Self, Self) -> Bool
 pub fn MistralWeightRule::to_repr(Self) -> @debug.Repr

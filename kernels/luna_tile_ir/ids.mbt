@@ -1,16 +1,20 @@
 ///|
-pub struct LunaTileTensorId(Int32) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaTileTensorId(Int32)
 
 ///|
-pub struct LunaTileStageId(Int32) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaTileStageId(Int32)
 
 ///|
-pub struct LunaTileConstraintId(Int32) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaTileConstraintId(Int32)
 
 ///|
 /// Stable, source-safe identity used to derive a CUDA entry-point symbol.
 /// Caller text is never accepted as source or as a symbol fragment.
-pub struct LunaTileEntryPointId(Int32) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaTileEntryPointId(Int32)
 
 ///|
 pub fn LunaTileTensorId::from_stable_int(

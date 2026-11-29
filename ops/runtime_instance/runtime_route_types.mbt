@@ -6,7 +6,7 @@ priv enum AdmittedRuntimeDescriptor {
   I8RuntimeDescriptor(@descriptor_file.I8RuntimeDescriptorAdmission)
   Fp8RuntimeDescriptor(@descriptor_file.Fp8RuntimeDescriptorAdmission)
   TensorParallelRuntimeDescriptor(
-    @descriptor_file.TensorParallelRuntimeDescriptorAdmission
+    @descriptor_file.TensorParallelRuntimeDescriptorAdmission,
   )
 }
 
@@ -17,7 +17,7 @@ priv enum AdmittedRuntimeInstance {
   I8RuntimeInstance(@instance_admission.I8RuntimeInstanceAdmission)
   Fp8RuntimeInstance(@instance_admission.Fp8RuntimeInstanceAdmission)
   TensorParallelRuntimeInstance(
-    @instance_admission.TensorParallelRuntimeInstanceAdmission
+    @instance_admission.TensorParallelRuntimeInstanceAdmission,
   )
 }
 

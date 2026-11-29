@@ -1,6 +1,5 @@
 import {
   "vectie/lunaflux/compiler/parallel_ir",
-  "moonbitlang/async",
   "moonbitlang/async/stdio",
   "moonbitlang/core/env",
   "vectie/lunaflux/ops/two_spark_worker" @entry,

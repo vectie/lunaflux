@@ -1,14 +1,16 @@
 ///|
 /// Host submission fences do not change the ordered device effect program.
+#derive(Eq)
 pub(all) enum RetirementPolicy {
   EachCollective
   WholeFrame
-} derive(Eq)
+}
 
 ///|
 pub extend RetirementPolicy with Eq::{equal, not_equal}
 
 ///|
+#derive(Eq)
 pub(all) enum ReplayPolicy {
   Eager
   CaptureIntervals
@@ -25,7 +27,7 @@ pub(all) enum ReplayPolicy {
   // Exact-row replay with a finite collective horizon per ordered graph.
   // Decode retains one graph; unmatched row counts retain interval replay.
   CaptureWindowedCollectives(Int32, Int32)
-} derive(Eq)
+}
 
 ///|
 pub extend ReplayPolicy with Eq::{equal, not_equal}

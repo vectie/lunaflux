@@ -16,16 +16,16 @@ pub struct CollectiveKernelProgram {
 }
 pub fn CollectiveKernelProgram::abort(Self) -> Unit raise @device.DeviceError
 pub fn CollectiveKernelProgram::close(Self) -> Unit raise @device.DeviceError
-pub fn CollectiveKernelProgram::new(@device.Context, @device.Stream, ArrayView[@device.OrderedKernelLaunch], ArrayView[ReductionBoundary], owner~ : @device.TensorCollectiveOwner, generation~ : UInt64, maximum_rows~ : Int, retirement? : @parallel_ir.RetirementPolicy, replay? : @parallel_ir.ReplayPolicy, replay_budget_bytes? : Int64, capture_timeout_millis? : UInt64, forks? : ArrayView[@parallel_ir.ForkJoinSpan]) -> Self raise @device.DeviceError
+pub fn CollectiveKernelProgram::new(@device.Context, @device.Stream, ArrayView[@device.OrderedKernelLaunch], ArrayView[ReductionBoundary], owner~ : @device.TensorCollectiveOwner, generation~ : UInt64, maximum_rows~ : Int32, retirement? : @parallel_ir.RetirementPolicy, replay? : @parallel_ir.ReplayPolicy, replay_budget_bytes? : Int64, capture_timeout_millis? : UInt64, forks? : ArrayView[@parallel_ir.ForkJoinSpan]) -> Self raise @device.DeviceError
 pub fn CollectiveKernelProgram::poll(Self) -> Bool raise @device.DeviceError
-pub fn CollectiveKernelProgram::replay_graph_count(Self) -> Int
-pub fn CollectiveKernelProgram::submit(Self, live_rows~ : Int, plan_sequence~ : UInt64, global_sequence~ : UInt64) -> Unit raise @device.DeviceError
+pub fn CollectiveKernelProgram::replay_graph_count(Self) -> Int32
+pub fn CollectiveKernelProgram::submit(Self, live_rows~ : Int32, plan_sequence~ : UInt64, global_sequence~ : UInt64) -> Unit raise @device.DeviceError
 
 pub struct ReductionBoundary {
   // private fields
 }
-pub fn ReductionBoundary::fixed_gather(before_kernel~ : Int, local_width~ : Int, world~ : Int, operation_id~ : Int, send~ : @device.Allocation, receive~ : @device.Allocation) -> Self raise @device.DeviceError
-pub fn ReductionBoundary::new(before_kernel~ : Int, width~ : Int, operation_id~ : Int, buffer~ : @device.Allocation, bfloat16? : Bool) -> Self
+pub fn ReductionBoundary::fixed_gather(before_kernel~ : Int32, local_width~ : Int32, world~ : Int32, operation_id~ : Int32, send~ : @device.Allocation, receive~ : @device.Allocation) -> Self raise @device.DeviceError
+pub fn ReductionBoundary::new(before_kernel~ : Int32, width~ : Int32, operation_id~ : Int32, buffer~ : @device.Allocation, bfloat16? : Bool) -> Self
 pub fn ReductionBoundary::remap(Self, @parallel_ir.AdjacentFusion) -> Self raise @parallel_ir.ParallelError
 
 // Type aliases

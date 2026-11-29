@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum JointVaeDecodeGap {
   VideoOutputChannels
   VideoDecoderDTypeCast
@@ -25,9 +26,10 @@ pub(all) enum JointVaeDecodeGap {
   AudioTemporalUpsample
   AudioResidualPath
   AudioFinalProjection
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror JointVaeDecodeReferenceError {
   InvalidLimit
   InvalidPlan
@@ -43,9 +45,9 @@ pub(all) suberror JointVaeDecodeReferenceError {
   InvalidProjectionInput
   DecodeSemanticUnavailable(
     @joint_diffusion_plan.JointDiffusionComponent,
-    JointVaeDecodeGap
+    JointVaeDecodeGap,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct JointVaeDecodeReferenceLimits {
@@ -77,9 +79,10 @@ pub struct JointVaeDecodeGeometry {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct JointVaeDecodeGapDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct JointVaeDecodeAssessment {
@@ -90,16 +93,18 @@ pub struct JointVaeDecodeAssessment {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct JointVaeLatentBuffer {
   priv component : @joint_diffusion_plan.JointDiffusionComponent
   priv plan_digest : @spec.PlanDigest
   priv values : ReadOnlyArray[Double]
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct JointVaeLatentDestandardizationDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Request-bound F32 inverse-normalization contract. Coefficients are ordered
@@ -136,9 +141,10 @@ pub struct JointVaeAudioLatentDestandardization {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct JointVaeAudioDecoderInputProjectionDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Request-bound F32 pointwise decoder-input projection contract. Tensor
@@ -163,9 +169,10 @@ pub struct JointVaeAudioDecoderInputProjection {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct JointVaeAudioDecoderConvPreDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct JointVaeAudioDecoderConvPre {
@@ -192,9 +199,10 @@ pub struct JointVaeAudioDecoderConvPre {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct JointVaeAudioDecoderFirstUpsampleDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct JointVaeAudioDecoderFirstUpsample {
@@ -223,9 +231,10 @@ pub struct JointVaeAudioDecoderFirstUpsample {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct JointVaeAudioDecoderUpsampleTransitionDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct JointVaeAudioDecoderUpsampleTransition {
@@ -255,9 +264,10 @@ pub struct JointVaeAudioDecoderUpsampleTransition {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct JointVaeAudioDecoderFirstAmpActivationDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct JointVaeAudioDecoderFirstAmpActivation {
@@ -281,9 +291,10 @@ pub struct JointVaeAudioDecoderFirstAmpActivation {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct JointVaeAudioDecoderAmpActivationDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct JointVaeAudioDecoderAmpActivation {

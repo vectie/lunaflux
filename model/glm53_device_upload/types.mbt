@@ -1,11 +1,12 @@
 ///|
 /// Startup-only translation failures. Successful upload yields raw device
 /// weights, never kernel qualification or execution authority.
+#derive(Debug, Eq)
 pub(all) suberror Glm53DeviceUploadError {
   Host(@glm53_host_materialize.Glm53HostMaterializeError)
   Borrow(@segmented_host_borrow.SegmentedHostBorrowError)
   Device(@segmented_device_materialize.SegmentedDeviceMaterializationError)
-} derive(Debug, Eq)
+}
 
 ///|
 fn[T] from_host(

@@ -16,7 +16,7 @@ fn qwen3_supervisor_usage() -> Unit {
   println(
     "usage: qwen3_bf16_serving_supervisor ABSOLUTE_LUNAFLUX_EXECUTABLE ABSOLUTE_DEPLOYMENT_ROOT#sha256=HEX ABSOLUTE_NEW_STDOUT ABSOLUTE_NEW_STDERR ABSOLUTE_NEW_DRAIN_TRIGGER",
   )
-  @sys.exit(2)
+  @env.exit(2)
 }
 
 ///|
@@ -45,7 +45,7 @@ fn main {
   println("drain_acknowledged=" + drain_acknowledged.val.to_string())
   println("child_exit_code=" + child_exit_code.val.to_string())
   if status != 0 || drain_acknowledged.val != 1 || child_exit_code.val != 0 {
-    @sys.exit(1)
+    @env.exit(1)
   }
   println("child_closed=1")
 }

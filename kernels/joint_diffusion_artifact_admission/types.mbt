@@ -1,6 +1,7 @@
 ///|
 /// Bounded inert-admission failures. No module bytes or CUDA symbols are
 /// copied into error payloads.
+#derive(Debug, Eq)
 pub(all) suberror JointDiffusionArtifactAdmissionError {
   InvalidLimit
   RequirementCountExceeded
@@ -24,10 +25,11 @@ pub(all) suberror JointDiffusionArtifactAdmissionError {
   ModuleDigestMismatch(@catalog.AotArtifactDigest)
   AdmissionEncodingTooLarge
   NoExecutionAuthority
-} derive(Debug, Eq)
+}
 
 ///|
 /// Absolute startup ceilings for the separate diffusion evidence vocabulary.
+#derive(Debug, Eq)
 pub struct JointDiffusionArtifactAdmissionLimits {
   priv maximum_requirements : Int32
   priv maximum_modules : Int32
@@ -36,7 +38,7 @@ pub struct JointDiffusionArtifactAdmissionLimits {
   priv maximum_total_module_bytes : Int64
   priv maximum_symbol_bytes : Int32
   priv maximum_operands_per_launch : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable module snapshot. Existing artifact inputs keep their bytes
@@ -49,6 +51,7 @@ pub struct JointDiffusionModuleInput {
 
 ///|
 /// Semantic launch operand vocabulary for joint diffusion AOT entry points.
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionLaunchOperandRole {
   TokenIdsInput
   TextConditioningOutput
@@ -167,18 +170,20 @@ pub(all) enum JointDiffusionLaunchOperandRole {
   AudioDecoderUpsampleTransition2NormalizedWeightWorkspace
   AudioDecoderUpsampleTransition2Output
   AudioDecoderAmpActivation2Output
-} derive(Debug, Eq)
+}
 
 ///|
 /// One exact ordered semantic operand with inert byte/alignment evidence.
+#derive(Debug, Eq)
 pub struct JointDiffusionLaunchOperand {
   priv role : JointDiffusionLaunchOperandRole
   priv byte_count : Int64
   priv alignment : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Untrusted evidence for one required semantic launch.
+#derive(Debug, Eq)
 pub struct JointDiffusionLaunchEvidenceInput {
   priv requirements_digest : @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
   priv requirement_ordinal : Int32
@@ -188,7 +193,7 @@ pub struct JointDiffusionLaunchEvidenceInput {
   priv entry_point : @catalog.AotKernelEntryPoint
   priv dimensions : @launch_contract.AotLaunchDimensions
   priv operands : ReadOnlyArray[JointDiffusionLaunchOperand]
-} derive(Debug, Eq)
+}
 
 ///|
 /// One admitted immutable module, retained once by content digest.
@@ -199,14 +204,16 @@ pub struct JointDiffusionAdmittedModule {
 
 ///|
 /// One admitted stable entry-point identity and bounded CUDA symbol mapping.
+#derive(Debug, Eq)
 pub struct JointDiffusionAdmittedEntryPoint {
   priv identity : @catalog.AotKernelEntryPoint
   priv module_index : Int32
   priv function_symbol : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact admitted launch evidence in requirement order.
+#derive(Debug, Eq)
 pub struct JointDiffusionAdmittedLaunch {
   priv requirement_ordinal : Int32
   priv operation : @joint_diffusion_kernel_requirements.JointDiffusionSemanticOperation
@@ -214,19 +221,21 @@ pub struct JointDiffusionAdmittedLaunch {
   priv entry_point : @catalog.AotKernelEntryPoint
   priv dimensions : @launch_contract.AotLaunchDimensions
   priv operands : ReadOnlyArray[JointDiffusionLaunchOperand]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Digest of requirements plus target, module, symbol, and launch evidence.
+#derive(Debug, Eq)
 pub struct JointDiffusionArtifactAdmissionDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// This admission layer authenticates inert metadata only.
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionArtifactAdmissionStatus {
   InertUnqualified
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable inert admission result. It grants no loading or execution

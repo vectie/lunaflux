@@ -1,5 +1,6 @@
 ///|
 /// Startup bounds accepted by the fixed-page metadata allocator.
+#derive(Debug, Eq)
 pub(all) enum PageAllocatorLimitRule {
   PageCapacity
   StorageCapacity
@@ -7,24 +8,27 @@ pub(all) enum PageAllocatorLimitRule {
   ActiveReferences
   CachedReferences
   Generation
-} derive(Debug, Eq)
+}
 
 ///|
 /// The independently accounted owner whose reference operation failed.
+#derive(Debug, Eq)
 pub(all) enum PageReferenceKind {
   Active
   Cached
-} derive(Debug, Eq)
+}
 
 ///|
 /// Monotonic identities used by allocator-owned transactions.
+#derive(Debug, Eq)
 pub(all) enum PageAllocatorIdentity {
   AllocationCheckpointEpochIdentity
   PageGenerationIdentity
-} derive(Debug, Eq)
+}
 
 ///|
 /// Internal property checked only by the explicit diagnostic API.
+#derive(Debug, Eq)
 pub(all) enum PageAllocatorInvariantRule {
   CountPartition
   QueueEndpoint
@@ -35,13 +39,14 @@ pub(all) enum PageAllocatorInvariantRule {
   AllocatedReferences
   RetiredReferences
   GenerationRange
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded, payload-safe allocator failures.
 ///
 /// Payloads contain only fixed rules or opaque page identities. They never
 /// contain request data, device addresses, paths, or mutable metadata.
+#derive(Debug, Eq)
 pub(all) suberror PageAllocatorError {
   InvalidLimit(PageAllocatorLimitRule)
   IdentityOverflow(PageAllocatorIdentity)
@@ -61,7 +66,7 @@ pub(all) suberror PageAllocatorError {
   ReferenceOverflow(PageId, PageReferenceKind)
   ReferenceUnderflow(PageId, PageReferenceKind)
   InvariantViolation(PageAllocatorInvariantRule)
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend PageAllocatorLimitRule with @moonbitlang/core/debug.Debug::{to_repr}

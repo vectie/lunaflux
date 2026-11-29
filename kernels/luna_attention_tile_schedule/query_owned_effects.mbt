@@ -2,6 +2,7 @@
 /// Effect boundaries around the ordered QK and softmax/PV computations.
 /// All participating workers traverse these boundaries, including inactive
 /// query owners. The arithmetic inside either computation is unchanged.
+#derive(Debug, Eq)
 pub(all) enum AttentionQueryEffectPoint {
   PublishQueryOperands
   PrimeQueryFold
@@ -14,12 +15,13 @@ pub(all) enum AttentionQueryEffectPoint {
   ReleaseValueReaders
   AfterValueRelease
   ReleaseQueryReaders
-} derive(Debug, Eq)
+}
 
 ///|
 /// Logical transfer and ownership effects. Future transfers are conditional
 /// on another KV tile existing; waits and publications are workgroup-uniform.
 /// No action names a vendor instruction, lane width or physical address.
+#derive(Debug, Eq)
 pub(all) enum AttentionQueryEffect {
   StageFirstKey
   StageFirstValue
@@ -31,19 +33,21 @@ pub(all) enum AttentionQueryEffect {
   StageNextKey
   StageNextValue
   AdvanceTransferSlot
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 priv enum QueryTransferLifetime {
   CooperativeSingleSlot
   SplitSingleSlot
   JoinedDoubleSlot
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct AttentionQueryEffectPlan {
   priv lifetime : QueryTransferLifetime
-} derive(Debug, Eq)
+}
 
 ///|
 /// Derive effects from the immutable schedule, rather than deciding issue,

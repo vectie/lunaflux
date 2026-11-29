@@ -20,7 +20,7 @@ pub(all) suberror RemoteGroupError {
   State
   Binding
   Deadline
-  RankLost(Int)
+  RankLost(Int32)
   Protocol
 }
 
@@ -32,13 +32,13 @@ pub fn RemoteGroup::accept_completion(Self, @worker_protocol.SubmittedSchedulePl
 pub fn RemoteGroup::begin(Self, @worker_protocol.SubmittedSchedulePlan) -> Unit raise
 pub fn RemoteGroup::begin_close(Self) -> Unit raise
 pub fn RemoteGroup::completion_frame(Self, UInt64) -> @worker_wire.ValidatedCompletionFrame raise
-pub fn RemoteGroup::confirm_release(Self, Int, @remote_release.RemoteReleaseReceipt) -> Unit raise
+pub fn RemoteGroup::confirm_release(Self, Int32, @remote_release.RemoteReleaseReceipt) -> Unit raise
 pub fn RemoteGroup::generation(Self) -> UInt64
 pub fn RemoteGroup::graph_telemetry(Self, UInt64) -> @worker_wire.WorkerGraphTelemetry raise
 pub fn RemoteGroup::has_received(Self, UInt64) -> Bool
 pub fn RemoteGroup::has_submission(Self, UInt64) -> Bool
 pub fn RemoteGroup::lifecycle(Self) -> RemoteGroupLifecycle
-pub fn RemoteGroup::mailbox(Self, Int) -> @remote_mailbox.RemoteMailbox raise RemoteGroupError
+pub fn RemoteGroup::mailbox(Self, Int32) -> @remote_mailbox.RemoteMailbox raise RemoteGroupError
 pub fn RemoteGroup::new(@remote_startup.RemoteGroupStartup, @tensor_parallel_worker_bootstrap.TensorParallelGroupBootstrap, ArrayView[@worker_protocol.PlanBufferIdentity], @rank_group_wire.RankGroupWireLimits, timeout_millis~ : UInt64) -> Self raise
 pub fn RemoteGroup::poll_startup(Self) -> Bool raise
 pub fn RemoteGroup::previous_plan_sequence_value(Self) -> UInt64
@@ -52,6 +52,7 @@ pub fn RemoteGroup::take_failure(Self) -> @rank_group_protocol.RankGroupFailureR
 pub fn RemoteGroup::taken_failure(Self) -> @rank_group_protocol.RankGroupFailureReport raise RemoteGroupError
 pub fn RemoteGroup::transport_lost(Self) -> Unit
 
+#derive(Eq)
 pub(all) enum RemoteGroupLifecycle {
   Starting
   Ready
@@ -61,7 +62,7 @@ pub(all) enum RemoteGroupLifecycle {
   Faulted
   Closing
   Closed
-} derive(Eq)
+}
 pub fn RemoteGroupLifecycle::equal(Self, Self) -> Bool
 pub fn RemoteGroupLifecycle::not_equal(Self, Self) -> Bool
 

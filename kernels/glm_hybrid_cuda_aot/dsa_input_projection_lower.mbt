@@ -170,7 +170,7 @@ pub fn lower_dsa_key_value_b_projection_cuda_aot_candidate(
         input_width,
         head_count,
         key_nope_width,
-        value_width
+        value_width,
       ),
       Advanced(LowRankAttentionProjectionAot),
     ) else {

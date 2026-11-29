@@ -2,6 +2,7 @@
 /// An offline-selected ownership envelope. It does not select arithmetic or
 /// consult device measurements. An explicit fragment envelope precedes the
 /// legacy row-reuse envelope; absent that selection, wider staging wins.
+#derive(Debug)
 pub struct MatrixRowReuse {
   priv minimum_rows : Int32
   priv minimum_inner : Int32
@@ -9,7 +10,7 @@ pub struct MatrixRowReuse {
   priv wide_tile : Int32
   priv fragment_inner : Int32?
   priv fragment_columns : Int32
-} derive(Debug)
+}
 
 ///|
 pub extend MatrixRowReuse with @debug.Debug::{to_repr}

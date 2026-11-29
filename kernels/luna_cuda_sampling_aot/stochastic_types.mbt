@@ -1,10 +1,11 @@
 ///|
 /// Offline and startup bounds for one deterministic device-sampling artifact.
+#derive(Debug, Eq)
 pub struct DeviceSamplingAotLimits {
   priv max_source_bytes : Int32
   priv max_recipe_bytes : Int32
   priv max_module_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DeviceSamplingAotLimits::new(
@@ -20,6 +21,7 @@ pub fn DeviceSamplingAotLimits::new(
 
 ///|
 /// Exact CUDA lowering for restrictive-top-k stochastic sampling.
+#derive(Debug, Eq)
 pub struct DeviceSamplingCudaLowering {
   priv physical_program : @elementwise_physical_ir.StochasticProgram
   priv target : @catalog.DeviceTarget
@@ -30,7 +32,7 @@ pub struct DeviceSamplingCudaLowering {
   priv recipe : Bytes
   priv recipe_sha256 : String
   priv compiler : @luna_specialization.LunaCompilerPolicy
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DeviceSamplingCudaLowering::target(
@@ -82,6 +84,7 @@ pub fn DeviceSamplingCudaLowering::recipe_sha256(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct DeviceSamplingCompileReceipt {
   priv source_sha256 : String
   priv recipe_sha256 : String
@@ -89,7 +92,7 @@ pub struct DeviceSamplingCompileReceipt {
   priv driver_sha256 : String
   priv first_module_sha256 : String
   priv second_module_sha256 : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DeviceSamplingCompileReceipt::from_offline_builder(
@@ -122,6 +125,7 @@ pub fn DeviceSamplingCompileReceipt::from_offline_builder(
 /// Deterministic standalone module candidate. It is intentionally not
 /// manifest-bindable until the paged graph schema carries parameter and
 /// workspace operands for this versioned ABI.
+#derive(Debug, Eq)
 pub struct DeviceSamplingCudaArtifact {
   priv target : @catalog.DeviceTarget
   priv plan : @luna_sampling_strategy.SamplingDevicePlan
@@ -131,7 +135,7 @@ pub struct DeviceSamplingCudaArtifact {
   priv source_sha256 : String
   priv recipe_sha256 : String
   priv driver_sha256 : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DeviceSamplingCudaArtifact::target(
@@ -177,6 +181,7 @@ pub fn DeviceSamplingCudaArtifact::manifest_bindable(
 
 ///|
 /// Exact ordered operands for the standalone v2 launch ABI.
+#derive(Debug, Eq)
 pub(all) enum DeviceSamplingCudaOperandV2 {
   SamplingCounts
   SamplingRowOffsets
@@ -184,10 +189,11 @@ pub(all) enum DeviceSamplingCudaOperandV2 {
   SamplingParametersV2
   SamplingWorkspace
   SamplingResults
-} derive(Debug, Eq)
+}
 
 ///|
 /// Startup-sized launch seam for the manifest-owned embedded v2 reducer.
+#derive(Debug, Eq)
 pub struct DeviceSamplingCudaAbiV2 {
   priv function_symbol : String
   priv operands : ReadOnlyArray[DeviceSamplingCudaOperandV2]
@@ -196,7 +202,7 @@ pub struct DeviceSamplingCudaAbiV2 {
   priv parameter_bytes : Int64
   priv workspace_bytes : Int64
   priv result_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DeviceSamplingCudaAbiV2::function_symbol(

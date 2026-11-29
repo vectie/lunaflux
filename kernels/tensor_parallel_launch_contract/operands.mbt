@@ -31,28 +31,28 @@ fn runtime_bytes(
     StepCounts => TP_STEP_COUNTS_BYTES
     QueryPositions =>
       checked_product(
-        Int64::from_int(profile.max_query_tokens()),
+        profile.max_query_tokens().to_int64(),
         TP_INT32_BYTES,
         profile_index,
         operation,
       )
     QueryRowOffsets | PageTableOffsets =>
       checked_product(
-        Int64::from_int(profile.max_query_rows()) + 1L,
+        profile.max_query_rows().to_int64() + 1L,
         TP_INT32_BYTES,
         profile_index,
         operation,
       )
     SequenceLengths =>
       checked_product(
-        Int64::from_int(profile.max_query_rows()),
+        profile.max_query_rows().to_int64(),
         TP_INT32_BYTES,
         profile_index,
         operation,
       )
     PageTablePageIndices =>
       checked_product(
-        Int64::from_int(profile.max_page_table_entries()),
+        profile.max_page_table_entries().to_int64(),
         TP_INT32_BYTES,
         profile_index,
         operation,
@@ -68,8 +68,8 @@ fn activation_bytes(
   operation : Int32,
 ) -> Int64 raise TensorParallelLaunchContractError {
   let elements = checked_product(
-    Int64::from_int(profile.max_query_tokens()),
-    Int64::from_int(width),
+    profile.max_query_tokens().to_int64(),
+    width.to_int64(),
     profile_index,
     operation,
   )
@@ -132,7 +132,7 @@ fn build_operands(
           output,
           ExternalInput(reference),
           checked_product(
-            Int64::from_int(profile.max_query_tokens()),
+            profile.max_query_tokens().to_int64(),
             TP_INT32_BYTES,
             profile_index,
             operation_index,

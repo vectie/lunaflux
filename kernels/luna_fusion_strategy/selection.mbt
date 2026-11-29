@@ -1,9 +1,10 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum FusionSchedule {
   Unfused
   ProducerSeparated
   FullyFused
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend FusionSchedule with Eq::{equal, not_equal}
@@ -12,9 +13,10 @@ pub extend FusionSchedule with Eq::{equal, not_equal}
 pub extend FusionSchedule with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, Debug)
 pub(all) suberror FusionSelectionError {
   InvalidCost
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend FusionSelectionError with Eq::{equal, not_equal}
@@ -23,9 +25,10 @@ pub extend FusionSelectionError with Eq::{equal, not_equal}
 pub extend FusionSelectionError with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq)
 pub struct FusionSpanCost {
   priv region_cost : @fusion_regions.Cost
-} derive(Eq)
+}
 
 ///|
 pub extend FusionSpanCost with Eq::{equal, not_equal}

@@ -25,7 +25,7 @@ pub struct Backend {
 pub async fn Backend::generate(Self, @inference.LunaTextRequestHandoffLease, @luna_event.LunaEventOwner, async (@luna_event.LunaEventView) -> Unit) -> Unit
 pub fn Backend::is_ready(Self) -> Bool
 pub fn Backend::new(@minicpm_v47.Spec, @tokenizer.TokenizerSpec, @minicpm_v47_request.Runner) -> Self raise
-pub fn Backend::service(Self, @api_auth.LunaApiAuthPolicy, model_alias? : String, timeout_ms? : Int) -> @session_chat.Service raise
+pub fn Backend::service(Self, @api_auth.LunaApiAuthPolicy, model_alias? : String, timeout_ms? : Int32) -> @session_chat.Service raise
 pub fn Backend::with_images(@minicpm_v47.Spec, @tokenizer.TokenizerSpec, @minicpm_v47_vision.Program, @minicpm_v47_image_runtime.Execution) -> Self raise
 
 // Type aliases

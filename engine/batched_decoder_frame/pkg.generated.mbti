@@ -10,6 +10,7 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror BatchFrameError {
   InvalidCapacity
   Busy
@@ -22,12 +23,13 @@ pub(all) suberror BatchFrameError {
   GenerationMismatch
   ModelGenerationMismatch
   InvalidPages
-} derive(Eq, @debug.Debug)
+}
 pub fn BatchFrameError::equal(Self, Self) -> Bool
 pub fn BatchFrameError::not_equal(Self, Self) -> Bool
 pub fn BatchFrameError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum BatchInputPort {
   Counts
   TokenIds
@@ -44,7 +46,7 @@ pub(all) enum BatchInputPort {
   PageOffsets
   PageIds
   PageGenerations
-} derive(Eq, @debug.Debug)
+}
 pub fn BatchInputPort::equal(Self, Self) -> Bool
 pub fn BatchInputPort::not_equal(Self, Self) -> Bool
 pub fn BatchInputPort::to_repr(Self) -> @debug.Repr
@@ -53,18 +55,18 @@ pub struct BatchedDecoderFrame {
   // private fields
 }
 pub fn BatchedDecoderFrame::close(Self) -> Unit raise
-pub fn BatchedDecoderFrame::complete(Self, ArrayView[Int], execution_failed~ : Bool) -> @worker_wire.ValidatedCompletionFrame raise
+pub fn BatchedDecoderFrame::complete(Self, ArrayView[Int32], execution_failed~ : Bool) -> @worker_wire.ValidatedCompletionFrame raise
 pub fn BatchedDecoderFrame::completion(Self) -> @worker_wire.ValidatedCompletionFrame raise
 pub fn BatchedDecoderFrame::contains_request(Self, UInt64, UInt64) -> Bool raise BatchFrameError
-pub fn BatchedDecoderFrame::copy_input(Self, BatchInputPort, FixedArray[Byte]) -> Int raise BatchFrameError
-pub fn BatchedDecoderFrame::geometry(Self) -> (Int, Int, Int, Int, Int)
-pub fn BatchedDecoderFrame::input_capacity(Self, BatchInputPort) -> Int
+pub fn BatchedDecoderFrame::copy_input(Self, BatchInputPort, FixedArray[Byte]) -> Int32 raise BatchFrameError
+pub fn BatchedDecoderFrame::geometry(Self) -> (Int32, Int32, Int32, Int32, Int32)
+pub fn BatchedDecoderFrame::input_capacity(Self, BatchInputPort) -> Int32
 pub fn BatchedDecoderFrame::is_faulted(Self) -> Bool
-pub fn BatchedDecoderFrame::live_rows(Self) -> Int raise BatchFrameError
-pub fn BatchedDecoderFrame::new(maximum_rows~ : Int, maximum_sequences~ : Int, cache_slots~ : Int, maximum_context~ : Int, vocabulary_size~ : Int, model_generation~ : UInt64, paged_history? : @attention_physical_ir.PagedHistoryDomain) -> Self raise BatchFrameError
-pub fn BatchedDecoderFrame::output_entry(Self, Int) -> Int raise BatchFrameError
-pub fn BatchedDecoderFrame::output_rows(Self) -> Int raise BatchFrameError
-pub fn BatchedDecoderFrame::processed_tokens(Self, UInt64, UInt64) -> Int raise BatchFrameError
+pub fn BatchedDecoderFrame::live_rows(Self) -> Int32 raise BatchFrameError
+pub fn BatchedDecoderFrame::new(maximum_rows~ : Int32, maximum_sequences~ : Int32, cache_slots~ : Int32, maximum_context~ : Int32, vocabulary_size~ : Int32, model_generation~ : UInt64, paged_history? : @attention_physical_ir.PagedHistoryDomain) -> Self raise BatchFrameError
+pub fn BatchedDecoderFrame::output_entry(Self, Int32) -> Int32 raise BatchFrameError
+pub fn BatchedDecoderFrame::output_rows(Self) -> Int32 raise BatchFrameError
+pub fn BatchedDecoderFrame::processed_tokens(Self, UInt64, UInt64) -> Int32 raise BatchFrameError
 pub fn BatchedDecoderFrame::release_request(Self, UInt64, UInt64) -> Unit raise BatchFrameError
 pub fn BatchedDecoderFrame::retire_request(Self, UInt64, UInt64) -> Unit raise BatchFrameError
 pub fn BatchedDecoderFrame::retire_stage(Self, execution_failed~ : Bool) -> Unit raise

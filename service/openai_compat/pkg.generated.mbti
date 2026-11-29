@@ -12,9 +12,10 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror LunaOpenAICompatError {
   LunaOpenAICompatInvalid(LunaOpenAICompatRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOpenAICompatError::equal(Self, Self) -> Bool
 pub fn LunaOpenAICompatError::not_equal(Self, Self) -> Bool
 pub fn LunaOpenAICompatError::to_repr(Self) -> @debug.Repr
@@ -23,26 +24,29 @@ pub fn LunaOpenAICompatError::to_repr(Self) -> @debug.Repr
 pub struct LunaOpenAIChatTemplate {
   // private fields
 }
-pub fn LunaOpenAIChatTemplate::new(@inference.InferenceLimits, FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], max_rendered_prompt_bytes~ : Int, document_prefix? : FixedArray[Byte]) -> Self raise LunaOpenAICompatError
+pub fn LunaOpenAIChatTemplate::new(@inference.InferenceLimits, FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], max_rendered_prompt_bytes~ : Int32, document_prefix? : FixedArray[Byte]) -> Self raise LunaOpenAICompatError
 pub fn LunaOpenAIChatTemplate::required_byte_cells(FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], document_prefix? : FixedArray[Byte]) -> UInt64 raise LunaOpenAICompatError
 pub fn LunaOpenAIChatTemplate::required_int_cells() -> UInt64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOpenAICompatMode {
   LunaOpenAIResponses
   LunaOpenAIChatCompletions
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOpenAICompatMode::equal(Self, Self) -> Bool
 pub fn LunaOpenAICompatMode::not_equal(Self, Self) -> Bool
 pub fn LunaOpenAICompatMode::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOpenAICompatProgress {
   LunaOpenAICompatIdle
   LunaOpenAICompatAdvanced
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOpenAICompatProgress::equal(Self, Self) -> Bool
 pub fn LunaOpenAICompatProgress::not_equal(Self, Self) -> Bool
 pub fn LunaOpenAICompatProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOpenAICompatRule {
   LunaOpenAICompatLimits
   LunaOpenAICompatWorkUnits
@@ -59,7 +63,7 @@ pub(all) enum LunaOpenAICompatRule {
   LunaOpenAICompatTemplate
   LunaOpenAICompatHttp
   LunaOpenAICompatFrame
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOpenAICompatRule::equal(Self, Self) -> Bool
 pub fn LunaOpenAICompatRule::not_equal(Self, Self) -> Bool
 pub fn LunaOpenAICompatRule::to_repr(Self) -> @debug.Repr
@@ -67,16 +71,16 @@ pub fn LunaOpenAICompatRule::to_repr(Self) -> @debug.Repr
 pub struct LunaOpenAICompatStepBudget {
   // private fields
 }
-pub fn LunaOpenAICompatStepBudget::new(Int) -> Self raise LunaOpenAICompatError
-pub fn LunaOpenAICompatStepBudget::work_units(Self) -> Int
+pub fn LunaOpenAICompatStepBudget::new(Int32) -> Self raise LunaOpenAICompatError
+pub fn LunaOpenAICompatStepBudget::work_units(Self) -> Int32
 
 pub struct LunaOpenAICompatView {
   // private fields
 }
-pub fn LunaOpenAICompatView::copy_chunk_to(Self, FixedArray[Byte], destination_offset~ : Int, source_offset~ : Int, length~ : Int) -> Int raise LunaOpenAICompatError
+pub fn LunaOpenAICompatView::copy_chunk_to(Self, FixedArray[Byte], destination_offset~ : Int32, source_offset~ : Int32, length~ : Int32) -> Int32 raise LunaOpenAICompatError
 pub fn LunaOpenAICompatView::failed_response(Self) -> Bool raise LunaOpenAICompatError
-pub fn LunaOpenAICompatView::length(Self) -> Int raise LunaOpenAICompatError
-pub fn LunaOpenAICompatView::maximum_copy_bytes(Self) -> Int raise LunaOpenAICompatError
+pub fn LunaOpenAICompatView::length(Self) -> Int32 raise LunaOpenAICompatError
+pub fn LunaOpenAICompatView::maximum_copy_bytes(Self) -> Int32 raise LunaOpenAICompatError
 pub fn LunaOpenAICompatView::release(Self) -> Unit raise LunaOpenAICompatError
 
 pub struct LunaOpenAICompatWork {
@@ -84,17 +88,18 @@ pub struct LunaOpenAICompatWork {
 }
 pub fn LunaOpenAICompatWork::abort(Self) -> Unit raise LunaOpenAICompatError
 pub fn LunaOpenAICompatWork::failure(Self) -> LunaOpenAICompatError raise LunaOpenAICompatError
-pub fn LunaOpenAICompatWork::last_work_units(Self) -> Int raise LunaOpenAICompatError
+pub fn LunaOpenAICompatWork::last_work_units(Self) -> Int32 raise LunaOpenAICompatError
 pub fn LunaOpenAICompatWork::progress(Self) -> LunaOpenAICompatProgress raise LunaOpenAICompatError
 pub fn LunaOpenAICompatWork::state(Self) -> LunaOpenAICompatWorkState raise LunaOpenAICompatError
 pub fn LunaOpenAICompatWork::take_view(Self) -> LunaOpenAICompatView raise LunaOpenAICompatError
 pub fn LunaOpenAICompatWork::total_work_units(Self) -> UInt64 raise LunaOpenAICompatError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOpenAICompatWorkState {
   LunaOpenAICompatPending
   LunaOpenAICompatReady
   LunaOpenAICompatFailed
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOpenAICompatWorkState::equal(Self, Self) -> Bool
 pub fn LunaOpenAICompatWorkState::not_equal(Self, Self) -> Bool
 pub fn LunaOpenAICompatWorkState::to_repr(Self) -> @debug.Repr
@@ -103,19 +108,20 @@ pub struct LunaOpenAICompatWorkspace {
   // private fields
 }
 pub fn LunaOpenAICompatWorkspace::begin(Self, @luna_event.LunaEventView, LunaOpenAICompatMode, response_sequence~ : UInt64, streaming? : Bool) -> LunaOpenAICompatWork raise LunaOpenAICompatError
-pub fn LunaOpenAICompatWorkspace::new(@inference.InferenceLimits, LunaOpenAICompatStepBudget, FixedArray[Byte], model_alias_offset~ : Int, model_alias_length~ : Int, FixedArray[Byte], response_id_prefix_offset~ : Int, response_id_prefix_length~ : Int, buffered? : Bool, output_framing? : LunaOpenAIOutputFraming) -> Self raise LunaOpenAICompatError
+pub fn LunaOpenAICompatWorkspace::new(@inference.InferenceLimits, LunaOpenAICompatStepBudget, FixedArray[Byte], model_alias_offset~ : Int32, model_alias_length~ : Int32, FixedArray[Byte], response_id_prefix_offset~ : Int32, response_id_prefix_length~ : Int32, buffered? : Bool, output_framing? : LunaOpenAIOutputFraming) -> Self raise LunaOpenAICompatError
 pub fn LunaOpenAICompatWorkspace::required_byte_cells(@inference.InferenceLimits, buffered? : Bool) -> UInt64 raise LunaOpenAICompatError
 pub fn LunaOpenAICompatWorkspace::required_reference_cells(@inference.InferenceLimits) -> UInt64 raise LunaOpenAICompatError
 
 pub struct LunaOpenAIInboundLimits {
   // private fields
 }
-pub fn LunaOpenAIInboundLimits::new(max_messages~ : Int, required_stop_tokens? : ArrayView[Int], template_response_input? : Bool) -> Self raise LunaOpenAICompatError
+pub fn LunaOpenAIInboundLimits::new(max_messages~ : Int32, required_stop_tokens? : ArrayView[Int32], template_response_input? : Bool) -> Self raise LunaOpenAICompatError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOpenAIInboundProgress {
   LunaOpenAIInboundIdle
   LunaOpenAIInboundAdvanced
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOpenAIInboundProgress::equal(Self, Self) -> Bool
 pub fn LunaOpenAIInboundProgress::not_equal(Self, Self) -> Bool
 pub fn LunaOpenAIInboundProgress::to_repr(Self) -> @debug.Repr
@@ -123,9 +129,9 @@ pub fn LunaOpenAIInboundProgress::to_repr(Self) -> @debug.Repr
 pub struct LunaOpenAIInboundView {
   // private fields
 }
-pub fn LunaOpenAIInboundView::copy_chunk_to(Self, FixedArray[Byte], destination_offset~ : Int, source_offset~ : Int, length~ : Int) -> Int raise LunaOpenAICompatError
+pub fn LunaOpenAIInboundView::copy_chunk_to(Self, FixedArray[Byte], destination_offset~ : Int32, source_offset~ : Int32, length~ : Int32) -> Int32 raise LunaOpenAICompatError
 pub fn LunaOpenAIInboundView::handoff(Self) -> @inference.LunaTextRequestHandoffLease raise LunaOpenAICompatError
-pub fn LunaOpenAIInboundView::length(Self) -> Int raise LunaOpenAICompatError
+pub fn LunaOpenAIInboundView::length(Self) -> Int32 raise LunaOpenAICompatError
 pub fn LunaOpenAIInboundView::release(Self) -> Unit raise LunaOpenAICompatError
 pub fn LunaOpenAIInboundView::release_after_transfer(Self) -> Unit raise LunaOpenAICompatError
 pub fn LunaOpenAIInboundView::streaming_response(Self) -> Bool raise LunaOpenAICompatError
@@ -135,17 +141,18 @@ pub struct LunaOpenAIInboundWork {
 }
 pub fn LunaOpenAIInboundWork::abort(Self) -> Unit raise LunaOpenAICompatError
 pub fn LunaOpenAIInboundWork::failure(Self) -> LunaOpenAICompatError raise LunaOpenAICompatError
-pub fn LunaOpenAIInboundWork::last_work_units(Self) -> Int raise LunaOpenAICompatError
+pub fn LunaOpenAIInboundWork::last_work_units(Self) -> Int32 raise LunaOpenAICompatError
 pub fn LunaOpenAIInboundWork::progress(Self) -> LunaOpenAIInboundProgress raise LunaOpenAICompatError
 pub fn LunaOpenAIInboundWork::state(Self) -> LunaOpenAIInboundWorkState raise LunaOpenAICompatError
 pub fn LunaOpenAIInboundWork::take_view(Self) -> LunaOpenAIInboundView raise LunaOpenAICompatError
 pub fn LunaOpenAIInboundWork::total_work_units(Self) -> UInt64 raise LunaOpenAICompatError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOpenAIInboundWorkState {
   LunaOpenAIInboundPending
   LunaOpenAIInboundReady
   LunaOpenAIInboundFailed
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOpenAIInboundWorkState::equal(Self, Self) -> Bool
 pub fn LunaOpenAIInboundWorkState::not_equal(Self, Self) -> Bool
 pub fn LunaOpenAIInboundWorkState::to_repr(Self) -> @debug.Repr
@@ -155,7 +162,7 @@ pub struct LunaOpenAIInboundWorkspace {
 }
 pub fn LunaOpenAIInboundWorkspace::begin(Self, @http1.LunaHttp1View, @inference.RequestId) -> LunaOpenAIInboundWork raise LunaOpenAICompatError
 pub fn LunaOpenAIInboundWorkspace::begin_normalized(Self, @http1.LunaHttp1View, @inference.RequestId, Bytes) -> LunaOpenAIInboundWork raise LunaOpenAICompatError
-pub fn LunaOpenAIInboundWorkspace::new(@inference.InferenceLimits, LunaOpenAICompatStepBudget, LunaOpenAIInboundLimits, LunaOpenAIChatTemplate, FixedArray[Byte], model_alias_offset~ : Int, model_alias_length~ : Int, @spec.ModelIdentity, @inference.CacheScope, max_new_tokens~ : Int, context_ceiling~ : Int, @inference.SamplingParameters, @inference.SamplingSeed, @inference.DeadlineBudget) -> Self raise LunaOpenAICompatError
+pub fn LunaOpenAIInboundWorkspace::new(@inference.InferenceLimits, LunaOpenAICompatStepBudget, LunaOpenAIInboundLimits, LunaOpenAIChatTemplate, FixedArray[Byte], model_alias_offset~ : Int32, model_alias_length~ : Int32, @spec.ModelIdentity, @inference.CacheScope, max_new_tokens~ : Int32, context_ceiling~ : Int32, @inference.SamplingParameters, @inference.SamplingSeed, @inference.DeadlineBudget) -> Self raise LunaOpenAICompatError
 pub fn LunaOpenAIInboundWorkspace::required_byte_cells(@inference.InferenceLimits) -> UInt64 raise LunaOpenAICompatError
 pub fn LunaOpenAIInboundWorkspace::required_int_cells(@inference.InferenceLimits, LunaOpenAIInboundLimits) -> UInt64 raise LunaOpenAICompatError
 pub fn LunaOpenAIInboundWorkspace::required_reference_cells() -> UInt64

@@ -1,22 +1,25 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum SelectedExpertActivation {
   StandardSwiGlu
   BoundedClampedSwiGlu(Double)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum SelectedExpertMlpNumericalContract {
   ExpertAscendingBf16SwiGluWeightedAccumulateV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror SelectedExpertMlpCudaSourceError {
   InvalidGeometry
   InvalidActivation
   InvalidMaximumRows
   InvalidFunctionSymbol
   DimensionOverflow
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct SelectedExpertMlpCudaSource {

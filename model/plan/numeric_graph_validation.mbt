@@ -3,7 +3,7 @@ fn numeric_shape_is_1d(
   shape : @numeric_contract.NumericShape,
   first : Int32,
 ) -> Bool {
-  shape.rank() == 1 && shape.dimension(0) == Some(Int64::from_int(first))
+  shape.rank() == 1 && shape.dimension(0) == Some(first.to_int64())
 }
 
 ///|
@@ -13,8 +13,8 @@ fn numeric_shape_is_2d(
   second : Int32,
 ) -> Bool {
   shape.rank() == 2 &&
-  shape.dimension(0) == Some(Int64::from_int(first)) &&
-  shape.dimension(1) == Some(Int64::from_int(second))
+  shape.dimension(0) == Some(first.to_int64()) &&
+  shape.dimension(1) == Some(second.to_int64())
 }
 
 ///|

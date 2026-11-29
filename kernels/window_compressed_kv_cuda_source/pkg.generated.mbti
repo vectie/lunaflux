@@ -14,10 +14,10 @@ pub fn window_compressed_kv_source(@precision_ir.WindowCompressedKvPrecision, sy
 pub struct WindowCompressedKvCudaSource {
   // private fields
 }
-pub fn WindowCompressedKvCudaSource::launch(Self, Int) -> (Int, Int, Int)
+pub fn WindowCompressedKvCudaSource::launch(Self, Int32) -> (Int32, Int32, Int32)
 pub fn WindowCompressedKvCudaSource::plan(Self) -> @precision_ir.WindowCompressedKvPrecision
 pub fn WindowCompressedKvCudaSource::source_bytes(Self) -> Bytes
-pub fn WindowCompressedKvCudaSource::symbol(Self, Int) -> String
+pub fn WindowCompressedKvCudaSource::symbol(Self, Int32) -> String
 
 // Type aliases
 

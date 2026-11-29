@@ -134,7 +134,7 @@ fn fused_benchmark_test_observations(
   let repetitions = @luna_fused_candidate_qualification.fused_candidate_benchmark_repetitions_per_arm()
   for shape in fused_benchmark_test_shapes() {
     let tokens = fused_benchmark_test_shape_tokens(shape)
-    let work = Int64::from_int(repetitions * tokens)
+    let work = (repetitions * tokens).to_int64()
     let expected_delta = dispatch_canary *
       repetitions.reinterpret_as_uint() *
       tokens.reinterpret_as_uint()
@@ -146,7 +146,7 @@ fn fused_benchmark_test_observations(
         0
       }
       let baseline = @luna_fused_candidate_qualification.FusedCandidateBenchmarkArmObservation::new(
-        duration_ns=baseline_duration_ns + Int64::from_int(trial),
+        duration_ns=baseline_duration_ns + trial.to_int64(),
         work_units=work,
         resources_acquired=2L,
         resources_released=if unbalanced_resources && trial == 0 {
@@ -163,7 +163,7 @@ fn fused_benchmark_test_observations(
         dispatch_canary_after=11,
       )
       let candidate = @luna_fused_candidate_qualification.FusedCandidateBenchmarkArmObservation::new(
-        duration_ns=candidate_duration_ns + Int64::from_int(trial),
+        duration_ns=candidate_duration_ns + trial.to_int64(),
         work_units=work,
         resources_acquired=2L,
         resources_released=2L,

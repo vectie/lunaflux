@@ -7,22 +7,24 @@ import {
 }
 
 // Values
-pub fn emit_cuda_attention_tile_source(@luna_cuda_attention_tile_lowering.CudaAttentionTileLowering, CudaPagedAttentionTileAbi, String, Int) -> CudaAttentionTileSource raise CudaAttentionTileSourceError
+pub fn emit_cuda_attention_tile_source(@luna_cuda_attention_tile_lowering.CudaAttentionTileLowering, CudaPagedAttentionTileAbi, String, Int32) -> CudaAttentionTileSource raise CudaAttentionTileSourceError
 
-pub fn emit_cuda_partitioned_attention_tile_source(@luna_cuda_attention_tile_lowering.CudaAttentionTileLowering, CudaPagedAttentionTileAbi, String, String, Int64, Int) -> CudaPartitionedAttentionTileSource raise CudaAttentionTileSourceError
+pub fn emit_cuda_partitioned_attention_tile_source(@luna_cuda_attention_tile_lowering.CudaAttentionTileLowering, CudaPagedAttentionTileAbi, String, String, Int64, Int32) -> CudaPartitionedAttentionTileSource raise CudaAttentionTileSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror CudaAttentionTileSourceError {
   InvalidCudaAttentionTileSource(CudaAttentionTileSourceRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn CudaAttentionTileSourceError::equal(Self, Self) -> Bool
 pub fn CudaAttentionTileSourceError::not_equal(Self, Self) -> Bool
 pub fn CudaAttentionTileSourceError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct CudaAttentionTileSource {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn CudaAttentionTileSource::abi(Self) -> CudaPagedAttentionTileAbi
 pub fn CudaAttentionTileSource::bytes(Self) -> Bytes
 pub fn CudaAttentionTileSource::digest(Self) -> CudaAttentionTileSourceDigest
@@ -32,40 +34,44 @@ pub fn CudaAttentionTileSource::not_equal(Self, Self) -> Bool
 pub fn CudaAttentionTileSource::symbol(Self) -> StringView
 pub fn CudaAttentionTileSource::to_repr(Self) -> @debug.Repr
 
-pub struct CudaAttentionTileSourceDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct CudaAttentionTileSourceDigest(String)
 pub fn CudaAttentionTileSourceDigest::as_hex(Self) -> String
 pub fn CudaAttentionTileSourceDigest::equal(Self, Self) -> Bool
-pub fn CudaAttentionTileSourceDigest::hash(Self) -> Int
+pub fn CudaAttentionTileSourceDigest::hash(Self) -> Int32
 pub fn CudaAttentionTileSourceDigest::hash_combine(Self, Hasher) -> Unit
 pub fn CudaAttentionTileSourceDigest::not_equal(Self, Self) -> Bool
 pub fn CudaAttentionTileSourceDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CudaAttentionTileSourceRule {
   InvalidAbi
   InvalidSymbol
   UnsupportedLowering
   WorkspaceLimit
   SourceLimit
-} derive(Eq, @debug.Debug)
+}
 pub fn CudaAttentionTileSourceRule::equal(Self, Self) -> Bool
 pub fn CudaAttentionTileSourceRule::not_equal(Self, Self) -> Bool
 pub fn CudaAttentionTileSourceRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct CudaPagedAttentionTileAbi {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn CudaPagedAttentionTileAbi::equal(Self, Self) -> Bool
-pub fn CudaPagedAttentionTileAbi::layout(Self) -> (Int, Int64, Int64)
-pub fn CudaPagedAttentionTileAbi::limits(Self) -> (Int, Int, Int)
-pub fn CudaPagedAttentionTileAbi::new(query_heads~ : Int, key_value_heads~ : Int, head_dimension~ : Int, tokens_per_page~ : Int, input_row_width~ : Int, page_stride_values~ : Int64, physical_page_capacity~ : Int64, maximum_query_rows~ : Int, maximum_query_tokens~ : Int, maximum_page_entries~ : Int, query_metadata? : Bool) -> Self raise CudaAttentionTileSourceError
+pub fn CudaPagedAttentionTileAbi::layout(Self) -> (Int32, Int64, Int64)
+pub fn CudaPagedAttentionTileAbi::limits(Self) -> (Int32, Int32, Int32)
+pub fn CudaPagedAttentionTileAbi::new(query_heads~ : Int32, key_value_heads~ : Int32, head_dimension~ : Int32, tokens_per_page~ : Int32, input_row_width~ : Int32, page_stride_values~ : Int64, physical_page_capacity~ : Int64, maximum_query_rows~ : Int32, maximum_query_tokens~ : Int32, maximum_page_entries~ : Int32, query_metadata? : Bool) -> Self raise CudaAttentionTileSourceError
 pub fn CudaPagedAttentionTileAbi::not_equal(Self, Self) -> Bool
-pub fn CudaPagedAttentionTileAbi::query_metadata_version(Self) -> Int
-pub fn CudaPagedAttentionTileAbi::shape(Self) -> (Int, Int, Int, Int)
+pub fn CudaPagedAttentionTileAbi::query_metadata_version(Self) -> Int32
+pub fn CudaPagedAttentionTileAbi::shape(Self) -> (Int32, Int32, Int32, Int32)
 pub fn CudaPagedAttentionTileAbi::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct CudaPartitionedAttentionTileSource {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn CudaPartitionedAttentionTileSource::abi(Self) -> CudaPagedAttentionTileAbi
 pub fn CudaPartitionedAttentionTileSource::bytes(Self) -> Bytes
 pub fn CudaPartitionedAttentionTileSource::digest(Self) -> CudaAttentionTileSourceDigest
@@ -76,9 +82,10 @@ pub fn CudaPartitionedAttentionTileSource::symbols(Self) -> (StringView, StringV
 pub fn CudaPartitionedAttentionTileSource::to_repr(Self) -> @debug.Repr
 pub fn CudaPartitionedAttentionTileSource::workspace(Self) -> CudaPartitionedAttentionWorkspace
 
+#derive(Eq, @debug.Debug)
 pub struct CudaPartitionedAttentionWorkspace {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn CudaPartitionedAttentionWorkspace::equal(Self, Self) -> Bool
 pub fn CudaPartitionedAttentionWorkspace::not_equal(Self, Self) -> Bool
 pub fn CudaPartitionedAttentionWorkspace::partial_state_count(Self) -> Int64

@@ -1,5 +1,6 @@
 ///|
 /// Logical formats, not device instructions or checkpoint-specific packing.
+#derive(Debug, Eq)
 pub(all) enum Format {
   Bf16
   Fp16
@@ -13,9 +14,10 @@ pub(all) enum Format {
   MxFp4
   MxFp8E4M3
   MxFp8E5M2
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Element {
   Bf16
   Fp16
@@ -25,25 +27,28 @@ pub(all) enum Element {
   Signed8
   Signed4
   E2M1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ScaleElement {
   Absent
   F32
   Ue8M0
   E4M3
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ScaleGrouping {
   Absent
   Tensor
   Row
   Block(rows~ : Int32, columns~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror PrecisionError {
   InvalidShape
   InvalidGrouping
@@ -55,12 +60,13 @@ pub(all) suberror PrecisionError {
   InvalidPadding
   IndexOutOfBounds
   OutputTooSmall
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable representation semantics. Four-bit payloads are row-aligned,
 /// low logical column in the low nibble; unused high tail nibbles are zero.
 /// Scales are logical row-major; hardware swizzles belong to device lowering.
+#derive(Debug, Eq)
 pub struct Representation {
   priv format : Format
   priv element : Element
@@ -74,7 +80,7 @@ pub struct Representation {
   priv scale_rows : Int32
   priv scale_columns : Int32
   priv scale_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Format::element(self : Format) -> Element {

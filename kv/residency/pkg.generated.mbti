@@ -31,25 +31,25 @@ pub(all) enum Effect {
 pub struct Entry {
   // private fields
 }
-pub fn Entry::generation(Self) -> Int
-pub fn Entry::slot(Self) -> Int
+pub fn Entry::generation(Self) -> Int32
+pub fn Entry::slot(Self) -> Int32
 
 pub struct Limits {
-  slots : Int
-  transfers : Int
+  slots : Int32
+  transfers : Int32
   bytes_per_slot : Int64
   host_bytes : Int64
 }
 pub fn Limits::bytes_per_slot(Self) -> Int64
 pub fn Limits::host_bytes(Self) -> Int64
-pub fn Limits::new(slots~ : Int, transfers~ : Int, bytes_per_slot~ : Int64, host_budget~ : Int64, separate_host_memory~ : Bool) -> Self raise ResidencyError
-pub fn Limits::slots(Self) -> Int
-pub fn Limits::transfers(Self) -> Int
+pub fn Limits::new(slots~ : Int32, transfers~ : Int32, bytes_per_slot~ : Int64, host_budget~ : Int64, separate_host_memory~ : Bool) -> Self raise ResidencyError
+pub fn Limits::slots(Self) -> Int32
+pub fn Limits::transfers(Self) -> Int32
 
 pub struct Pool {
   // private fields
 }
-pub fn Pool::available(Self) -> Int
+pub fn Pool::available(Self) -> Int32
 pub fn Pool::begin_restore(Self, Entry) -> Begin
 pub fn Pool::begin_spill(Self) -> Begin
 pub fn Pool::cancel(Self, Transfer) -> Effect
@@ -58,7 +58,7 @@ pub fn Pool::complete(Self, Transfer) -> Effect
 pub fn Pool::drained(Self, Transfer) -> Effect
 pub fn Pool::evict(Self, Entry) -> Effect
 pub fn Pool::fail(Self, Transfer) -> Effect
-pub fn Pool::inflight(Self) -> Int
+pub fn Pool::inflight(Self) -> Int32
 pub fn Pool::is_host_ready(Self, Entry) -> Bool
 pub fn Pool::new(Limits) -> Self
 
@@ -67,7 +67,7 @@ pub struct Transfer {
 }
 pub fn Transfer::entry(Self) -> Entry
 pub fn Transfer::same_attempt(Self, Self) -> Bool
-pub fn Transfer::slot(Self) -> Int
+pub fn Transfer::slot(Self) -> Int32
 
 // Type aliases
 

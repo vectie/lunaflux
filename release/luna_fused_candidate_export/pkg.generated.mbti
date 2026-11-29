@@ -17,10 +17,11 @@ pub async fn export_new(LunaFusedCandidateQualificationSet, String) -> LunaFused
 pub fn prepare_qualification_set(@plan.ModelPlan, @device_layout.DeviceKvLayout, @luna_bf16_kernel_producer.LunaBf16CandidateSet) -> LunaFusedCandidateQualificationSet raise LunaFusedCandidateExportError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror LunaFusedCandidateExportError {
   FusedCandidateExportFailed(LunaFusedCandidateExportStage)
   FusedCandidateExportFailedAndCleanup(LunaFusedCandidateExportStage, LunaFusedCandidateExportStage)
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaFusedCandidateExportError::equal(Self, Self) -> Bool
 pub fn LunaFusedCandidateExportError::not_equal(Self, Self) -> Bool
 pub fn LunaFusedCandidateExportError::to_repr(Self) -> @debug.Repr
@@ -33,6 +34,7 @@ pub fn LunaFusedCandidateExportEvidence::declaration_sha256(Self) -> String
 pub fn LunaFusedCandidateExportEvidence::export_record_sha256(Self) -> String
 pub fn LunaFusedCandidateExportEvidence::inventory_sha256(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaFusedCandidateExportStage {
   Qualification
   OutputPath
@@ -40,7 +42,7 @@ pub(all) enum LunaFusedCandidateExportStage {
   Write
   Publish
   Cleanup
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaFusedCandidateExportStage::equal(Self, Self) -> Bool
 pub fn LunaFusedCandidateExportStage::not_equal(Self, Self) -> Bool
 pub fn LunaFusedCandidateExportStage::to_repr(Self) -> @debug.Repr

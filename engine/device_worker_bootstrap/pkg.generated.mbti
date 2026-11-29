@@ -26,6 +26,7 @@ import {
 pub fn prepare(@worker_wire.WorkerStartupContract, @worker_wire.EncodedBootstrapSource, luna_parent_witness? : @luna_capability_manifest.LunaParentStartupApprovalWitness?) -> DeviceWorkerBootstrapPreparation raise DeviceWorkerBootstrapError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DeviceWorkerBootstrapError {
   Invalid(DeviceWorkerBootstrapRule)
   Root(role~ : BootstrapRootRole, issue~ : BootstrapRootIssue)
@@ -48,27 +49,29 @@ pub(all) suberror DeviceWorkerBootstrapError {
   CleanupWorker(@device_worker.DeviceWorkerError)
   CleanupI8Worker(@i8_device_worker.I8DeviceWorkerError)
   CleanupFp8Worker(@fp8_device_worker_v3.Fp8DeviceWorkerV3Error)
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceWorkerBootstrapError::equal(Self, Self) -> Bool
 pub fn DeviceWorkerBootstrapError::not_equal(Self, Self) -> Bool
 pub fn DeviceWorkerBootstrapError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum BootstrapRootIssue {
   Unavailable
   UnsupportedType
   AuthorityClosed
   Busy
   Failed
-} derive(Eq, @debug.Debug)
+}
 pub fn BootstrapRootIssue::equal(Self, Self) -> Bool
 pub fn BootstrapRootIssue::not_equal(Self, Self) -> Bool
 pub fn BootstrapRootIssue::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum BootstrapRootRole {
   ModelRoot
   KernelRoot
-} derive(Eq, @debug.Debug)
+}
 pub fn BootstrapRootRole::equal(Self, Self) -> Bool
 pub fn BootstrapRootRole::not_equal(Self, Self) -> Bool
 pub fn BootstrapRootRole::to_repr(Self) -> @debug.Repr
@@ -87,6 +90,7 @@ pub(all) enum DeviceWorkerBootstrapPreparation {
   CleanupRequired(FailedDeviceWorkerBootstrapPreparation)
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceWorkerBootstrapRule {
   SourceDigest
   Recipe
@@ -102,7 +106,7 @@ pub(all) enum DeviceWorkerBootstrapRule {
   NumericCapability
   NumericWeightArtifact
   ReleaseIdentity
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceWorkerBootstrapRule::equal(Self, Self) -> Bool
 pub fn DeviceWorkerBootstrapRule::not_equal(Self, Self) -> Bool
 pub fn DeviceWorkerBootstrapRule::to_repr(Self) -> @debug.Repr

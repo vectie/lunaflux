@@ -9,32 +9,34 @@ import {
 }
 
 // Values
-pub fn build_rank_plan(@plan.ModelPlan, @llama_weights.LlamaWeightBindings, rank~ : Int, world_size~ : Int, alignment_bytes~ : Int64, max_arena_bytes~ : Int64) -> @tensor_parallel_plan.TensorParallelRankPlan raise LlamaTensorParallelError
+pub fn build_rank_plan(@plan.ModelPlan, @llama_weights.LlamaWeightBindings, rank~ : Int32, world_size~ : Int32, alignment_bytes~ : Int64, max_arena_bytes~ : Int64) -> @tensor_parallel_plan.TensorParallelRankPlan raise LlamaTensorParallelError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror LlamaTensorParallelError {
   InvalidTopology
   IdentityMismatch
-  UnsupportedPlan(operation~ : Int)
-  UnsupportedBinding(reference~ : Int)
+  UnsupportedPlan(operation~ : Int32)
+  UnsupportedBinding(reference~ : Int32)
   NonDivisible(LlamaTensorParallelDimension)
   InvalidAlignment
-  ArithmeticOverflow(reference~ : Int)
+  ArithmeticOverflow(reference~ : Int32)
   ArenaTooLarge
   InvalidPhysicalPlan(@tensor_parallel_plan.TensorParallelPlanError)
-} derive(Eq, @debug.Debug)
+}
 pub fn LlamaTensorParallelError::equal(Self, Self) -> Bool
 pub fn LlamaTensorParallelError::not_equal(Self, Self) -> Bool
 pub fn LlamaTensorParallelError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum LlamaTensorParallelDimension {
   Vocabulary
   Hidden
   Intermediate
   AttentionHeads
   KeyValueHeads
-} derive(Eq, @debug.Debug)
+}
 pub fn LlamaTensorParallelDimension::equal(Self, Self) -> Bool
 pub fn LlamaTensorParallelDimension::not_equal(Self, Self) -> Bool
 pub fn LlamaTensorParallelDimension::to_repr(Self) -> @debug.Repr

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum PagedAttentionParallelAotRule {
   Limits
   ReferenceCandidate
@@ -18,13 +19,14 @@ pub(all) enum PagedAttentionParallelAotRule {
   MicrobenchmarkWin
   EndToEndRegression
   CompiledEntryPoint
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror PagedAttentionParallelAotError {
   PagedAttentionParallelInvalid(PagedAttentionParallelAotRule)
   PagedAttentionParallelUnsupported(PagedAttentionParallelAotRule)
   PagedAttentionParallelMismatch(PagedAttentionParallelAotRule)
   PagedAttentionParallelLimitExceeded(PagedAttentionParallelAotRule)
   PagedAttentionParallelOverflow(PagedAttentionParallelAotRule)
-} derive(Debug, Eq)
+}

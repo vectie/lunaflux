@@ -1,5 +1,6 @@
 ///|
 /// tokenizer.json component associated with a bounded admission failure.
+#derive(Debug, Eq)
 pub(all) enum JsonComponent {
   Root
   Model
@@ -8,10 +9,11 @@ pub(all) enum JsonComponent {
   PreTokenizer
   PostProcessor
   Decoder
-} derive(Debug, Eq)
+}
 
 ///|
 /// Selected tokenizer.json fields, named without retaining input text.
+#derive(Debug, Eq)
 pub(all) enum JsonField {
   Version
   Truncation
@@ -51,10 +53,11 @@ pub(all) enum JsonField {
   Stop
   Behavior
   Invert
-} derive(Debug, Eq)
+}
 
 ///|
 /// Behavior that the raw-byte TokenizerSpec deliberately does not model.
+#derive(Debug, Eq)
 pub(all) enum UnsupportedFeature {
   SchemaVersion
   TruncationBehavior
@@ -77,20 +80,22 @@ pub(all) enum UnsupportedFeature {
   AddedTokenMatching
   Qwen3PreTokenization
   Qwen3AddedTokens
-} derive(Debug, Eq)
+}
 
 ///|
 /// Which side of a malformed merge row could not be resolved.
+#derive(Debug, Eq)
 pub(all) enum MergePart {
   Left
   Right
   Result
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded, payload-safe tokenizer.json admission failures.
 ///
 /// No variant retains field names, token pieces, JSON text, or artifact paths.
+#derive(Debug, Eq)
 pub(all) suberror TokenizerJsonError {
   InvalidByteLimit
   InvalidDepthLimit
@@ -105,7 +110,7 @@ pub(all) suberror TokenizerJsonError {
   InvalidField(component~ : JsonComponent, field~ : JsonField, index~ : Int32)
   UnsupportedSemantics(
     component~ : JsonComponent,
-    feature~ : UnsupportedFeature
+    feature~ : UnsupportedFeature,
   )
   VocabularyLimitExceeded(limit~ : Int32)
   MergeLimitExceeded(limit~ : Int32)
@@ -116,7 +121,7 @@ pub(all) suberror TokenizerJsonError {
   MalformedMerge(index~ : Int32)
   UnknownMergePiece(index~ : Int32, part~ : MergePart)
   Validation(@tokenizer.TokenizerError)
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend JsonComponent with @debug.Debug::{to_repr}

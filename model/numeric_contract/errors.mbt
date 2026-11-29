@@ -1,5 +1,6 @@
 ///|
 /// Bounded rule vocabulary for backend-free numeric admission failures.
+#derive(Debug, Eq)
 pub(all) enum NumericContractRule {
   Identifier
   ShapeDimension
@@ -10,22 +11,24 @@ pub(all) enum NumericContractRule {
   ExecutionCombination
   CanonicalBytes
   Digest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded schema resource whose checked authority was exceeded.
+#derive(Debug, Eq)
 pub(all) enum NumericSchemaLimit {
   SchemaTensorCount
   SchemaOperationCount
   SchemaRank
   SchemaCanonicalBytes
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe failures emitted by the numeric contract package.
+#derive(Debug, Eq)
 pub(all) suberror NumericContractError {
   InvalidNumericContract(NumericContractRule)
   TensorStorageDigestMismatch
   OperationExecutionDigestMismatch
   NumericSchemaLimitExceeded(NumericSchemaLimit)
-} derive(Debug, Eq)
+}

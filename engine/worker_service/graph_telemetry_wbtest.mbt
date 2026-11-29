@@ -10,7 +10,7 @@ fn wb_graph_report(
     batch_rows~,
     query_tokens_per_row=1,
     context_tokens=1,
-    token_rows=Int64::from_int(batch_rows),
+    token_rows=batch_rows.to_int64(),
   )
   let path = if hits > 0UL {
     @worker_wire.WorkerGraphCaptured

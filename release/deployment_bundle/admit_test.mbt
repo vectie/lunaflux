@@ -59,7 +59,7 @@ test "canonical evidence is digest-pinned and release-artifact compatible" {
     "evidence/deployment-bundle.v1", release_limits,
   )
   assert_eq(artifact.digest().as_hex(), digest)
-  assert_eq(artifact.byte_length(), Int64::from_int(bytes.length()))
+  assert_eq(artifact.byte_length(), bytes.length().to_int64())
 }
 
 ///|

@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttentionIterationKind {
   AttentionParallelMap
   AttentionSequentialFold
   AttentionAssociativeFold
   AttentionVectorMap
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttentionIterationAxis {
   AttentionQueryRowAxis
   AttentionQueryHeadAxis
@@ -14,24 +16,27 @@ pub(all) enum AttentionIterationAxis {
   AttentionKeyValueAxis
   AttentionSoftmaxPartitionAxis
   AttentionHeadColumnAxis
-} derive(Debug, Eq)
+}
 
 ///|
 /// A functional loop combinator. It describes iteration semantics without
 /// assigning CUDA blocks, HIP workgroups, CPU threads, or vendor instructions.
+#derive(Debug, Eq)
 pub struct AttentionLoopCombinator {
   priv kind : AttentionIterationKind
   priv axis : AttentionIterationAxis
   priv extent : Int32
   priv tile : Int32
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct AttentionTileScheduleDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct AttentionTileScheduleDigest(String)
 
 ///|
 /// Immutable schedule IR derived from a semantic tile program. Backends may
 /// refine this schedule but cannot change its pure map/fold meaning.
+#derive(Debug, Eq)
 pub struct AttentionTileSchedule {
   priv program_digest : @luna_attention_tile_ir.AttentionTileProgramDigest
   priv loops : ReadOnlyArray[AttentionLoopCombinator]
@@ -48,17 +53,19 @@ pub struct AttentionTileSchedule {
   priv matrix_storage_layout : AttentionTileStorageLayout?
   priv canonical : Bytes
   priv digest : AttentionTileScheduleDigest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttentionTileScheduleRule {
   InvalidProblem
   InvalidTile
   InvalidVector
   InvalidLoopNest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror AttentionTileScheduleError {
   InvalidAttentionTileSchedule(AttentionTileScheduleRule)
-} derive(Debug, Eq)
+}

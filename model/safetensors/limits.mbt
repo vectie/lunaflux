@@ -1,5 +1,6 @@
 ///|
 /// Explicit allocation and payload envelope for one decoded safetensors header.
+#derive(Debug, Eq)
 pub struct HeaderLimits {
   max_header_bytes : Int32
   max_tensor_count : Int32
@@ -7,7 +8,7 @@ pub struct HeaderLimits {
   max_name_length : Int32
   max_payload_bytes : Int64
   max_materialized_tensor_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend HeaderLimits with @moonbitlang/core/debug.Debug::{to_repr}

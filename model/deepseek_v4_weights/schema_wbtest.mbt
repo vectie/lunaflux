@@ -77,7 +77,7 @@ test "all official profiles bind exact block and head mHC F32 layouts" {
   ]
   for id in ids {
     let spec = official_spec(id)
-    let h = Int64::from_int(spec.hidden_size())
+    let h = spec.hidden_size().to_int64()
     let probes = [
       header_tensor("layers.3.hc_attn_base", "F32", [24L]),
       header_tensor("layers.3.hc_attn_fn", "F32", [24L, 4L * h]),

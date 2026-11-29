@@ -1,6 +1,7 @@
 ///|
 /// One bounded alternative for the same numeric/operand ABI. Selection is
 /// materialized into execution buckets at startup, never interpreted per token.
+#derive(Eq)
 pub struct ReusableFusedRuntimeRowVariant {
   priv maximum_token_rows : Int32
   priv query_tile_rows : Int32
@@ -8,7 +9,7 @@ pub struct ReusableFusedRuntimeRowVariant {
   priv launch : @launch_contract.AotLaunchDimensions
   priv module_bytes : Bytes
   priv module_label : @luna_cuda_fused_parallel_aot.FusedParallelDigest
-} derive(Eq)
+}
 
 ///|
 pub fn ReusableFusedRuntimeRowVariant::new(

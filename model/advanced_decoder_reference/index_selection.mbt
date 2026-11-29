@@ -82,7 +82,7 @@ pub fn deterministic_compressed_indices(
   }
   let indices : Array[Int32] = []
   for index in 0..<count {
-    let absolute = Int64::from_int(cache_offset) + Int64::from_int(index)
+    let absolute = cache_offset.to_int64() + index.to_int64()
     if absolute > 2147483647L {
       raise InvalidCompression
     }

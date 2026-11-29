@@ -1,41 +1,47 @@
 ///|
 /// Stable position of an operation in an ordered model plan.
+#derive(Debug, Eq)
 pub struct OperationId {
   priv value : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable reference to model data materialized by a later loader phase.
 ///
 /// The reference is semantic plan data. It is not a tensor, allocation,
 /// address, file offset, or device handle.
+#derive(Debug, Eq)
 pub struct TensorRef {
   priv value : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Typed reference to a scale entry in the same generic tensor table.
+#derive(Debug, Eq)
 pub struct ScaleTensorRef {
   priv tensor : TensorRef
-} derive(Debug, Eq)
+}
 
 ///|
 /// Typed reference to a zero-point entry in the same generic tensor table.
+#derive(Debug, Eq)
 pub struct ZeroPointTensorRef {
   priv tensor : TensorRef
-} derive(Debug, Eq)
+}
 
 ///|
 /// Typed reference to a codebook entry in the same generic tensor table.
+#derive(Debug, Eq)
 pub struct CodebookTensorRef {
   priv tensor : TensorRef
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable reference to an intermediate value produced by an earlier operation.
+#derive(Debug, Eq)
 pub struct ActivationRef {
   priv value : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable semantic decoder-layer identity for persistent KV ownership.
@@ -43,23 +49,26 @@ pub struct ActivationRef {
 /// This is neither an operation position nor a device byte offset. Model-plan
 /// validation binds the complete ordered attention graph to the cache geometry
 /// so later planners never recover a layer by counting operations.
+#derive(Debug, Eq)
 pub struct KvLayerId {
   priv value : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Architecture-neutral external input vocabulary for model plans.
+#derive(Debug, Eq)
 pub(all) enum ModelInputRef {
   TokenIds
-} derive(Debug, Eq)
+}
 
 ///|
 /// Value consumed by a semantic operation.
+#derive(Debug, Eq)
 pub(all) enum ValueRef {
   ModelInput(ModelInputRef)
   Tensor(TensorRef)
   Activation(ActivationRef)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Architecture-neutral live inputs required by cached attention execution.
@@ -71,6 +80,7 @@ pub(all) enum ValueRef {
 /// Query and page-table offsets use packed row boundaries. Concrete element
 /// widths, device allocations, transfer layouts, and kernel ABI positions are
 /// selected by later execution packages.
+#derive(Debug, Eq)
 pub(all) enum OperationRuntimeInput {
   StepCounts
   QueryPositions
@@ -78,22 +88,24 @@ pub(all) enum OperationRuntimeInput {
   SequenceLengths
   PageTableOffsets
   PageTablePageIndices
-} derive(Debug, Eq)
+}
 
 ///|
 /// Explicit persistent-state effect of one semantic operation.
+#derive(Debug, Eq)
 pub(all) enum PersistentStateAccess {
   NoPersistentState
   KvCacheReadWrite(KvLayerId)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable integer identity for a semantic kernel capability.
 ///
 /// IDs identify behavior, never a vendor API or a concrete kernel artifact.
+#derive(Debug, Eq)
 pub struct KernelCapabilityId {
   priv value : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn OperationId::new(value : Int32) -> OperationId raise PlanValidationError {

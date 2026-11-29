@@ -50,15 +50,17 @@ fn print_usage() -> Unit {
 const REFERENCE_MAX_TOKENS : Int32 = 4096
 
 ///|
+#derive(Debug, Eq)
 enum ReferenceArgument {
   MaximumNewTokens
   TokenIds
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 suberror CliError {
   InvalidReferenceArgument(ReferenceArgument)
-} derive(Debug, Eq)
+}
 
 ///|
 fn parse_positive(text : StringView) -> Int32 raise CliError {

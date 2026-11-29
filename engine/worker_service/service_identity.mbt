@@ -2,25 +2,27 @@
 /// Independent expected deployment binding for one rooted single-worker
 /// service. It remains public for constructor compatibility, but is retained
 /// only inside the private physical binding after service preparation.
+#derive(Debug, Eq)
 pub struct WorkerServiceBinding {
   priv bootstrap_digest : @worker_wire.WorkerBootstrapDigest
   priv bootstrap_source_digest : @worker_wire.WorkerBootstrapSourceDigest
   priv device_ordinal : Int32
   priv inference_limits : @inference.InferenceLimits
   priv parent_approval : @worker_wire.WorkerParentApprovalSubjects?
-} derive(Debug, Eq)
+}
 
 ///|
 /// Backend-neutral identity retained unchanged across physical worker or group
 /// replacement. Device ordinals, rank bootstrap digests, and topology remain
 /// inside the selected private physical binding.
+#derive(Debug, Eq)
 pub struct WorkerServiceIdentity {
   priv model_identity : @spec.ModelIdentity
   priv model_generation_value : UInt64
   priv bootstrap_source_digest : @worker_wire.WorkerBootstrapSourceDigest
   priv worker_limits : @worker_protocol.WorkerProtocolLimits
   priv inference_limits : @inference.InferenceLimits
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn WorkerServiceBinding::new(

@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, Hash)
 pub struct SegmentedHostSourceDigest {
   priv hex : String
-} derive(Debug, Eq, Hash)
+}
 
 ///|
+#derive(Debug, Eq, Hash)
 pub struct SegmentedDeviceLayoutDigest {
   priv hex : String
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub struct SegmentedDeviceMaterializationLimits {
@@ -19,23 +21,26 @@ pub struct SegmentedDeviceMaterializationLimits {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct SegmentedDeviceTensorRegionInput {
   priv tensor_ordinal : Int32
   priv source_arena_ordinal : Int32
   priv source_offset : Int32
   priv byte_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct SegmentedDeviceTensorRegion {
   priv tensor_ordinal : Int32
   priv source_arena_ordinal : Int32
   priv source_offset : Int32
   priv device_offset : Int64
   priv byte_count : Int64
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct SegmentedDeviceLayout {
   priv source_identity : @spec.ModelIdentity
   priv source_digest : SegmentedHostSourceDigest
@@ -45,7 +50,7 @@ pub struct SegmentedDeviceLayout {
   priv materialized_bytes : Int64
   priv source_arena_lengths : ReadOnlyArray[Int32]
   priv regions : ReadOnlyArray[SegmentedDeviceTensorRegion]
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct SegmentedDeviceWeights {
@@ -60,10 +65,11 @@ pub(all) enum SegmentedDevicePreparation {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum SegmentedDeviceFailureStage {
   AllocationRegionValidation
   Transfer
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct FailedSegmentedDevicePreparation {
@@ -75,6 +81,7 @@ pub struct FailedSegmentedDevicePreparation {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror SegmentedDeviceMaterializationError {
   InvalidDigest
   InvalidLimit
@@ -101,7 +108,7 @@ pub(all) suberror SegmentedDeviceMaterializationError {
   HostSourceUnavailable(Int32)
   DeviceFailed(@device.DeviceError)
   CleanupFailed(stage~ : SegmentedDeviceFailureStage, @device.DeviceError)
-} derive(Debug, Eq)
+}
 
 ///|
 priv struct PreparedSegmentedResource[T] {

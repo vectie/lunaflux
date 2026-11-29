@@ -1,5 +1,6 @@
 ///|
 /// One immutable exact-match catalog entry.
+#derive(Debug, Eq)
 pub struct CatalogEntry {
   priv semantic_version : KernelSemanticVersion
   priv operation_kind : @plan.OperationKind
@@ -13,7 +14,7 @@ pub struct CatalogEntry {
   priv execution_semantics : KernelExecutionSemantics?
   priv operation_execution_digest : @numeric_contract.OperationExecutionDigest?
   priv aot_entry_point : AotKernelEntryPoint?
-} derive(Debug, Eq)
+}
 
 ///|
 fn is_power_of_two(value : Int64) -> Bool {

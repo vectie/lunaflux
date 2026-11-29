@@ -14,8 +14,8 @@ pub fn rms_norm_source(@precision_ir.RmsNormPrecision, symbol~ : String) -> RmsN
 pub struct RmsNormCudaSource {
   // private fields
 }
-pub fn RmsNormCudaSource::launch(Self) -> (Int, Int, Int)
-pub fn RmsNormCudaSource::parameter_count(Self) -> Int
+pub fn RmsNormCudaSource::launch(Self) -> (Int32, Int32, Int32)
+pub fn RmsNormCudaSource::parameter_count(Self) -> Int32
 pub fn RmsNormCudaSource::plan(Self) -> @precision_ir.RmsNormPrecision
 pub fn RmsNormCudaSource::source_bytes(Self) -> Bytes
 pub fn RmsNormCudaSource::symbol(Self) -> String

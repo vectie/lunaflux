@@ -3,6 +3,7 @@
 /// A shared m8n8x4 load supplies two ordered m16n8k16 products. Only the RHS
 /// representation is forwarded; reusable Q/probability and F32 accumulators
 /// retain their existing owners and numerical representation.
+#derive(Eq, Debug)
 pub struct CudaPrefillFragmentBinding {
   priv program : @attention_physical_ir.OnlineFragmentProgram
   priv score : @physical_tile_ir.FragmentForwarding
@@ -12,7 +13,7 @@ pub struct CudaPrefillFragmentBinding {
   priv value_addresses : @physical_tile_ir.OperandRowFactoring
   priv key_read_ownership : @physical_tile_ir.FragmentReadOwnership?
   priv key_operand_reads : @physical_tile_ir.OrderedOperandReads?
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend CudaPrefillFragmentBinding with Eq::{equal, not_equal}

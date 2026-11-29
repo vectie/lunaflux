@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderQueryAProjectionFamily {
   ReplicatedBlockFp8E4M3Ue8M0ProjectionV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderQueryAProjectionNumericalContract {
   PerRowBlock128Ue8M0OrderedF32Bf16RoundV1
-} derive(Debug, Eq)
+}
 
 ///|
 /// Inert Query-A source candidate with replicated parameter ownership only.

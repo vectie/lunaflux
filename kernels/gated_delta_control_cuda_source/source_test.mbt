@@ -20,7 +20,7 @@ test "controls keep FP32 unbounded decay and BF16 beta" {
     is Binary(
       MultiplyRN,
       Unary(Negate, Unary(NaturalExp, _)),
-      Select(GreaterThan, _, Float32Bits(0x41a00000U), _, _)
+      Select(GreaterThan, _, Float32Bits(0x41a00000U), _, _),
     ),
   )
 }

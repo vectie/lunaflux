@@ -10,6 +10,7 @@ import {
 pub fn admit_deployment_bundle_evidence(Bytes, expected_digest~ : DeploymentBundleDigest, limits~ : DeploymentBundleLimits) -> DeploymentBundleEvidence raise DeploymentBundleError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DeploymentBundleError {
   InvalidLimit
   InvalidExpectedDigest
@@ -19,20 +20,22 @@ pub(all) suberror DeploymentBundleError {
   InvalidField(DeploymentBundleArea)
   DigestMismatch
   ReleaseEvidenceRejected
-} derive(Eq, @debug.Debug)
+}
 pub fn DeploymentBundleError::equal(Self, Self) -> Bool
 pub fn DeploymentBundleError::not_equal(Self, Self) -> Bool
 pub fn DeploymentBundleError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum DeploymentBundleArchitecture {
   X86_64
   Aarch64
-} derive(Eq, @debug.Debug)
+}
 pub fn DeploymentBundleArchitecture::equal(Self, Self) -> Bool
 pub fn DeploymentBundleArchitecture::not_equal(Self, Self) -> Bool
 pub fn DeploymentBundleArchitecture::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeploymentBundleArea {
   Evidence
   BaseImage
@@ -50,16 +53,17 @@ pub(all) enum DeploymentBundleArea {
   AssemblyInput
   Assembler
   Policy
-} derive(Eq, @debug.Debug)
+}
 pub fn DeploymentBundleArea::equal(Self, Self) -> Bool
 pub fn DeploymentBundleArea::not_equal(Self, Self) -> Bool
 pub fn DeploymentBundleArea::to_repr(Self) -> @debug.Repr
 
-pub struct DeploymentBundleDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct DeploymentBundleDigest(String)
 pub fn DeploymentBundleDigest::as_hex(Self) -> String
 pub fn DeploymentBundleDigest::equal(Self, Self) -> Bool
 pub fn DeploymentBundleDigest::from_sha256(StringView) -> Self raise DeploymentBundleError
-pub fn DeploymentBundleDigest::hash(Self) -> Int
+pub fn DeploymentBundleDigest::hash(Self) -> Int32
 pub fn DeploymentBundleDigest::hash_combine(Self, Hasher) -> Unit
 pub fn DeploymentBundleDigest::not_equal(Self, Self) -> Bool
 pub fn DeploymentBundleDigest::to_repr(Self) -> @debug.Repr
@@ -92,10 +96,10 @@ pub fn DeploymentBundleEvidence::worker_executable_sha256(Self) -> String
 pub struct DeploymentBundleLimits {
   // private fields
 }
-pub fn DeploymentBundleLimits::maximum_base_image_bytes(Self) -> Int
-pub fn DeploymentBundleLimits::maximum_bytes(Self) -> Int
-pub fn DeploymentBundleLimits::maximum_locator_bytes(Self) -> Int
-pub fn DeploymentBundleLimits::new(maximum_bytes~ : Int, maximum_base_image_bytes~ : Int, maximum_locator_bytes~ : Int) -> Self raise DeploymentBundleError
+pub fn DeploymentBundleLimits::maximum_base_image_bytes(Self) -> Int32
+pub fn DeploymentBundleLimits::maximum_bytes(Self) -> Int32
+pub fn DeploymentBundleLimits::maximum_locator_bytes(Self) -> Int32
+pub fn DeploymentBundleLimits::new(maximum_bytes~ : Int32, maximum_base_image_bytes~ : Int32, maximum_locator_bytes~ : Int32) -> Self raise DeploymentBundleError
 
 // Type aliases
 

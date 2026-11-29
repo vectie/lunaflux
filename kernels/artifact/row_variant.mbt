@@ -1,13 +1,14 @@
 ///|
 /// One AOT specialization sharing the parent entry's operands and numerical
 /// contract. The bound describes token rows, not context or output rows.
+#derive(Debug, Eq)
 pub struct KernelRowVariant {
   priv maximum_token_rows : Int32
   priv function_symbol : String
   priv dimensions : @launch_contract.AotLaunchDimensions
   priv companion_dimensions : @launch_contract.AotLaunchDimensions?
   priv bounded_work_grid_x : Int32?
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn KernelRowVariant::new(

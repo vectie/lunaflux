@@ -1,18 +1,21 @@
 ///|
+#derive(ToJson)
 priv struct OperatorDoctorCheck {
   code : String
   status : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct OperatorDoctorCuda {
   available : Bool
   reason : String
   driver_version : Int32
   device_count : Int32
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct OperatorDoctorReport {
   schema_version : String
   protocol_version : String
@@ -22,7 +25,7 @@ priv struct OperatorDoctorReport {
   physical_cuda_authority : Bool
   external_tls_authority : Bool
   external_auth_authority : Bool
-} derive(ToJson)
+}
 
 ///|
 priv struct OperatorDoctorObservation {

@@ -3,6 +3,7 @@
 ///
 /// This vocabulary describes an offline candidate only. It is not a launch
 /// contract, a manifest entry, or executable authority.
+#derive(Debug, Eq)
 pub(all) enum FusedParallelKernelAbi {
   QkvPositionedRopePagedKvWriteAbiV1
   QkvPositionedRopePagedKvWriteProductionAbiV2
@@ -10,13 +11,14 @@ pub(all) enum FusedParallelKernelAbi {
   QwenQkvQkNormPositionedRopePagedKvWriteProductionAbiV4
   ResidualRmsNormAbiV1
   ResidualRmsNormProductionAbiV2
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum FusedParallelArtifactPurpose {
   QualificationDiagnostics
   ProductionFastPath
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn FusedParallelKernelAbi::canonical_name(

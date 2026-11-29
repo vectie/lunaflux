@@ -1,4 +1,5 @@
 ///|
+#derive(Eq)
 pub(all) enum Plane {
   RawCounts
   EncodedCounts
@@ -22,7 +23,7 @@ pub(all) enum Plane {
   Branch
   Intermediate
   Features
-} derive(Eq)
+}
 
 ///|
 pub extend Plane with Eq::{equal, not_equal}

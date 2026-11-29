@@ -1,5 +1,6 @@
 ///|
 /// One joint evaluation followed by separate video/audio Euler updates.
+#derive(Debug, Eq)
 pub(all) struct JointStep {
   video_timestep : Double
   audio_timestep : Double
@@ -7,7 +8,7 @@ pub(all) struct JointStep {
   audio_sigma : Double
   video_next_sigma : Double
   audio_next_sigma : Double
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend JointStep with @debug.Debug::{to_repr}
@@ -16,12 +17,13 @@ pub extend JointStep with @debug.Debug::{to_repr}
 pub extend JointStep with Eq::{equal, not_equal}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Progress {
   Running
   Completed
   Cancelled
   Failed
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend Progress with @debug.Debug::{to_repr}
@@ -30,11 +32,12 @@ pub extend Progress with @debug.Debug::{to_repr}
 pub extend Progress with Eq::{equal, not_equal}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LoopError {
   InvalidSchedule
   NotRunning
   ReentrantProgress
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend LoopError with @debug.Debug::{to_repr}

@@ -15,6 +15,7 @@ pub fn open_inherited(ProcessLimits) -> InheritedChannel
 pub fn prepare_child_from_approved_executable(@approved_fs_capability.NativeApprovedExecutableHandle, ProcessLimits) -> PreparedChildProcess
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror ProcessError {
   InvalidLimit(ProcessLimitRule)
   InvalidRange(ProcessOperation)
@@ -23,7 +24,7 @@ pub(all) suberror ProcessError {
   Timeout(ProcessOperation)
   ChannelClosed(ProcessOperation)
   OperationFailed(ProcessOperation)
-} derive(Eq, @debug.Debug)
+}
 pub fn ProcessError::equal(Self, Self) -> Bool
 pub fn ProcessError::not_equal(Self, Self) -> Bool
 pub fn ProcessError::to_repr(Self) -> @debug.Repr
@@ -32,36 +33,36 @@ pub fn ProcessError::to_repr(Self) -> @debug.Repr
 pub struct ChildExit {
   // private fields
 }
-pub fn ChildExit::code(Self) -> Int
-pub fn ChildExit::kind(Self) -> Int
+pub fn ChildExit::code(Self) -> Int32
+pub fn ChildExit::kind(Self) -> Int32
 
 pub struct ChildProcess {
   // private fields
 }
-pub fn ChildProcess::begin_read_frame(Self, FixedArray[Byte], staging~ : FixedArray[Byte], timeout_millis? : Int) -> Unit raise ProcessError
+pub fn ChildProcess::begin_read_frame(Self, FixedArray[Byte], staging~ : FixedArray[Byte], timeout_millis? : Int32) -> Unit raise ProcessError
 pub fn ChildProcess::begin_read_frame_until(Self, FixedArray[Byte], staging~ : FixedArray[Byte], deadline_millis~ : Int64) -> Unit raise ProcessError
 pub fn ChildProcess::begin_shutdown_maintenance(Self) -> Unit raise ProcessError
-pub fn ChildProcess::begin_write_frame(Self, FixedArray[Byte], offset~ : Int, byte_count~ : Int, timeout_millis? : Int) -> Unit raise ProcessError
-pub fn ChildProcess::begin_write_frame_until(Self, FixedArray[Byte], offset~ : Int, byte_count~ : Int, deadline_millis~ : Int64) -> Unit raise ProcessError
+pub fn ChildProcess::begin_write_frame(Self, FixedArray[Byte], offset~ : Int32, byte_count~ : Int32, timeout_millis? : Int32) -> Unit raise ProcessError
+pub fn ChildProcess::begin_write_frame_until(Self, FixedArray[Byte], offset~ : Int32, byte_count~ : Int32, deadline_millis~ : Int64) -> Unit raise ProcessError
 pub fn ChildProcess::close(Self) -> Unit raise ProcessError
 pub fn ChildProcess::is_closed(Self) -> Bool
 pub fn ChildProcess::is_failed(Self) -> Bool
 pub fn ChildProcess::maintenance_exit(Self) -> ChildExit raise ProcessError
-pub fn ChildProcess::maintenance_remaining_millis(Self) -> Int raise ProcessError
+pub fn ChildProcess::maintenance_remaining_millis(Self) -> Int32 raise ProcessError
 pub fn ChildProcess::observe_idle_exit(Self) -> ChildProcessIdleObservation raise ProcessError
-pub fn ChildProcess::progress_read_frame(Self) -> Int? raise ProcessError
+pub fn ChildProcess::progress_read_frame(Self) -> Int32? raise ProcessError
 pub fn ChildProcess::progress_shutdown_maintenance(Self) -> ChildProcessMaintenanceProgress raise ProcessError
 pub fn ChildProcess::progress_write_frame(Self) -> Bool raise ProcessError
-pub fn ChildProcess::read_frame(Self, FixedArray[Byte]) -> Int raise ProcessError
-pub fn ChildProcess::read_frame_with_timeout(Self, FixedArray[Byte], timeout_millis~ : Int) -> Int raise ProcessError
+pub fn ChildProcess::read_frame(Self, FixedArray[Byte]) -> Int32 raise ProcessError
+pub fn ChildProcess::read_frame_with_timeout(Self, FixedArray[Byte], timeout_millis~ : Int32) -> Int32 raise ProcessError
 pub fn ChildProcess::shutdown_write(Self) -> Unit raise ProcessError
-pub fn ChildProcess::startup_close_status(Self) -> Int
-pub fn ChildProcess::startup_read_frame_status(Self, FixedArray[Byte], Int) -> Int
-pub fn ChildProcess::startup_write_frame_status(Self, FixedArray[Byte], Int, Int) -> Int
+pub fn ChildProcess::startup_close_status(Self) -> Int32
+pub fn ChildProcess::startup_read_frame_status(Self, FixedArray[Byte], Int32) -> Int32
+pub fn ChildProcess::startup_write_frame_status(Self, FixedArray[Byte], Int32, Int32) -> Int32
 pub fn ChildProcess::terminate(Self) -> Unit raise ProcessError
 pub fn ChildProcess::wait(Self) -> ChildExit raise ProcessError
-pub fn ChildProcess::write_frame(Self, FixedArray[Byte], offset~ : Int, byte_count~ : Int) -> Unit raise ProcessError
-pub fn ChildProcess::write_frame_with_timeout(Self, FixedArray[Byte], offset~ : Int, byte_count~ : Int, timeout_millis~ : Int) -> Unit raise ProcessError
+pub fn ChildProcess::write_frame(Self, FixedArray[Byte], offset~ : Int32, byte_count~ : Int32) -> Unit raise ProcessError
+pub fn ChildProcess::write_frame_with_timeout(Self, FixedArray[Byte], offset~ : Int32, byte_count~ : Int32, timeout_millis~ : Int32) -> Unit raise ProcessError
 
 pub struct ChildProcessIdleObservation {
   // private fields
@@ -82,35 +83,36 @@ pub fn ChildProcessMaintenanceProgress::is_pending(Self) -> Bool
 pub struct InheritedChannel {
   // private fields
 }
-pub fn InheritedChannel::begin_read_frame(Self, FixedArray[Byte], staging~ : FixedArray[Byte], timeout_millis? : Int) -> Unit raise ProcessError
-pub fn InheritedChannel::begin_read_frame_or_eof(Self, FixedArray[Byte], staging~ : FixedArray[Byte], timeout_millis? : Int) -> Unit raise ProcessError
+pub fn InheritedChannel::begin_read_frame(Self, FixedArray[Byte], staging~ : FixedArray[Byte], timeout_millis? : Int32) -> Unit raise ProcessError
+pub fn InheritedChannel::begin_read_frame_or_eof(Self, FixedArray[Byte], staging~ : FixedArray[Byte], timeout_millis? : Int32) -> Unit raise ProcessError
 pub fn InheritedChannel::begin_wait_frame_or_eof(Self, FixedArray[Byte], staging~ : FixedArray[Byte]) -> Unit raise ProcessError
-pub fn InheritedChannel::begin_write_frame(Self, FixedArray[Byte], offset~ : Int, byte_count~ : Int, timeout_millis? : Int) -> Unit raise ProcessError
+pub fn InheritedChannel::begin_write_frame(Self, FixedArray[Byte], offset~ : Int32, byte_count~ : Int32, timeout_millis? : Int32) -> Unit raise ProcessError
 pub fn InheritedChannel::expect_clean_eof(Self) -> Unit raise ProcessError
 pub fn InheritedChannel::is_failed(Self) -> Bool
-pub fn InheritedChannel::progress_read_frame(Self) -> Int? raise ProcessError
-pub fn InheritedChannel::progress_read_frame_or_eof(Self) -> Int? raise ProcessError
+pub fn InheritedChannel::progress_read_frame(Self) -> Int32? raise ProcessError
+pub fn InheritedChannel::progress_read_frame_or_eof(Self) -> Int32? raise ProcessError
 pub fn InheritedChannel::progress_write_frame(Self) -> Bool raise ProcessError
-pub fn InheritedChannel::read_frame(Self, FixedArray[Byte]) -> Int raise ProcessError
-pub fn InheritedChannel::read_frame_or_eof(Self, FixedArray[Byte]) -> Int raise ProcessError
-pub fn InheritedChannel::wait_pending_readable(Self, maximum_wait_millis~ : Int) -> Bool raise ProcessError
-pub fn InheritedChannel::wait_pending_writable(Self, maximum_wait_millis~ : Int) -> Bool raise ProcessError
-pub fn InheritedChannel::wait_readable(Self, maximum_wait_millis~ : Int) -> Bool raise ProcessError
-pub fn InheritedChannel::write_frame(Self, FixedArray[Byte], offset~ : Int, byte_count~ : Int) -> Unit raise ProcessError
+pub fn InheritedChannel::read_frame(Self, FixedArray[Byte]) -> Int32 raise ProcessError
+pub fn InheritedChannel::read_frame_or_eof(Self, FixedArray[Byte]) -> Int32 raise ProcessError
+pub fn InheritedChannel::wait_pending_readable(Self, maximum_wait_millis~ : Int32) -> Bool raise ProcessError
+pub fn InheritedChannel::wait_pending_writable(Self, maximum_wait_millis~ : Int32) -> Bool raise ProcessError
+pub fn InheritedChannel::wait_readable(Self, maximum_wait_millis~ : Int32) -> Bool raise ProcessError
+pub fn InheritedChannel::write_frame(Self, FixedArray[Byte], offset~ : Int32, byte_count~ : Int32) -> Unit raise ProcessError
 
 pub struct PreparedChildProcess {
   // private fields
 }
 pub fn PreparedChildProcess::child_owner(Self) -> ChildProcess
-pub fn PreparedChildProcess::cleanup_status(Self) -> Int
+pub fn PreparedChildProcess::cleanup_status(Self) -> Int32
 pub fn PreparedChildProcess::spawn_with_approved_roots(Self, @approved_fs_inheritance.WorkerApprovedRootSpawnAuthority) -> ChildProcess raise ProcessError
-pub fn PreparedChildProcess::spawn_with_approved_roots_status(Self, @approved_fs_inheritance.WorkerApprovedRootSpawnAuthority) -> Int
+pub fn PreparedChildProcess::spawn_with_approved_roots_status(Self, @approved_fs_inheritance.WorkerApprovedRootSpawnAuthority) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ProcessLimitRule {
   FrameBytes
   IoTimeoutMillis
   ShutdownTimeoutMillis
-} derive(Eq, @debug.Debug)
+}
 pub fn ProcessLimitRule::equal(Self, Self) -> Bool
 pub fn ProcessLimitRule::not_equal(Self, Self) -> Bool
 pub fn ProcessLimitRule::to_repr(Self) -> @debug.Repr
@@ -118,11 +120,12 @@ pub fn ProcessLimitRule::to_repr(Self) -> @debug.Repr
 pub struct ProcessLimits {
   // private fields
 }
-pub fn ProcessLimits::io_timeout_millis(Self) -> Int
-pub fn ProcessLimits::max_frame_bytes(Self) -> Int
-pub fn ProcessLimits::new(max_frame_bytes~ : Int, io_timeout_millis~ : Int, shutdown_timeout_millis~ : Int) -> Self raise ProcessError
-pub fn ProcessLimits::shutdown_timeout_millis(Self) -> Int
+pub fn ProcessLimits::io_timeout_millis(Self) -> Int32
+pub fn ProcessLimits::max_frame_bytes(Self) -> Int32
+pub fn ProcessLimits::new(max_frame_bytes~ : Int32, io_timeout_millis~ : Int32, shutdown_timeout_millis~ : Int32) -> Self raise ProcessError
+pub fn ProcessLimits::shutdown_timeout_millis(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ProcessOperation {
   Write
   Read
@@ -130,7 +133,7 @@ pub(all) enum ProcessOperation {
   Wait
   Terminate
   Close
-} derive(Eq, @debug.Debug)
+}
 pub fn ProcessOperation::equal(Self, Self) -> Bool
 pub fn ProcessOperation::not_equal(Self, Self) -> Bool
 pub fn ProcessOperation::to_repr(Self) -> @debug.Repr

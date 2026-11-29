@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaOnlineFramedCoordinatorRule {
   LunaOnlineFramedLifecycle
   LunaOnlineFramedIngress
@@ -8,20 +9,22 @@ pub(all) enum LunaOnlineFramedCoordinatorRule {
   LunaOnlineFramedClock
   LunaOnlineFramedMaintenance
   LunaOnlineFramedOwnership
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaOnlineFramedCoordinatorError {
   LunaOnlineFramedCoordinatorFailed(LunaOnlineFramedCoordinatorRule)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineFramedIngressKind {
   LunaOnlineFramedIngressAccepted
   LunaOnlineFramedIngressBackpressured
   LunaOnlineFramedIngressDraining
-} derive(Debug, Eq)
+}
 
 ///|
 #valtype
@@ -41,6 +44,7 @@ pub struct LunaOnlineFramedRequestRoute {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineFramedCoordinatorProgress {
   LunaOnlineFramedCoordinatorIdle
@@ -55,9 +59,10 @@ pub(all) enum LunaOnlineFramedCoordinatorProgress {
   LunaOnlineFramedCoordinatorMaintenanceRequired
   LunaOnlineFramedCoordinatorDraining
   LunaOnlineFramedCoordinatorClosed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineFramedRejectionRule {
   LunaOnlineFramedRejectedFrame
@@ -67,7 +72,7 @@ pub(all) enum LunaOnlineFramedRejectionRule {
   LunaOnlineFramedRejectedTokenization
   LunaOnlineFramedRejectedCapacity
   LunaOnlineFramedRejectedService
-} derive(Debug, Eq)
+}
 
 ///|
 #valtype
@@ -99,6 +104,7 @@ pub struct LunaOnlineFramedSemanticEvent {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineFramedObservationKind {
   LunaOnlineFramedAdmissionObservation
@@ -111,18 +117,19 @@ pub(all) enum LunaOnlineFramedObservationKind {
   LunaOnlineFramedWorkerFailureObservation
   LunaOnlineFramedWorkerRestartObservation
   LunaOnlineFramedWorkerRequestTerminalObservation
-} derive(Debug, Eq)
+}
 
 ///|
 /// Relative timing carried by one authenticated observation. The value is an
 /// interval only; request identity and the monotonic clock origin stay private.
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineFramedLatencyKind {
   LunaOnlineFramedNoLatency
   LunaOnlineFramedRequestLatency
   LunaOnlineFramedFirstTokenLatency
   LunaOnlineFramedInterTokenLatency
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact one-pulse finite observability authority. No request identity,
@@ -135,6 +142,7 @@ pub struct LunaOnlineFramedObservation {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineFramedServiceReadiness {
   LunaOnlineFramedServiceReady
@@ -142,16 +150,17 @@ pub(all) enum LunaOnlineFramedServiceReadiness {
   LunaOnlineFramedServiceMaintenanceRequired
   LunaOnlineFramedServiceDraining
   LunaOnlineFramedServiceClosed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineFramedOpenKind {
   LunaOnlineFramedOpened
   LunaOnlineFramedOpenBusy
   LunaOnlineFramedOpenDraining
   LunaOnlineFramedOpenClosed
-} derive(Debug, Eq)
+}
 
 ///|
 #valtype

@@ -2,7 +2,7 @@
 package "vectie/lunaflux/scheduler/streaming_policy"
 
 // Values
-pub fn select_prefill(ArrayView[PrefillShape], remaining_tokens~ : Int, token_budget~ : Int, workspace_budget~ : Int64, available_pages~ : Int, decode_reserve~ : Int, tokens_per_page~ : Int, tail_free_tokens~ : Int) -> Int
+pub fn select_prefill(ArrayView[PrefillShape], remaining_tokens~ : Int32, token_budget~ : Int32, workspace_budget~ : Int64, available_pages~ : Int32, decode_reserve~ : Int32, tokens_per_page~ : Int32, tail_free_tokens~ : Int32) -> Int32
 
 // Errors
 pub(all) suberror PolicyError {
@@ -11,10 +11,10 @@ pub(all) suberror PolicyError {
 
 // Types and methods
 pub struct PrefillShape {
-  tokens : Int
+  tokens : Int32
   workspace_bytes : Int64
 }
-pub fn PrefillShape::new(tokens~ : Int, workspace_bytes~ : Int64) -> Self raise PolicyError
+pub fn PrefillShape::new(tokens~ : Int32, workspace_bytes~ : Int64) -> Self raise PolicyError
 
 pub struct RestoreCost {
   restore_ns : Int64

@@ -110,6 +110,7 @@ const LUNA_OPENAI_EVENT_COMPLETED : Int32 = 4
 const LUNA_OPENAI_EVENT_FAILED : Int32 = 5
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaOpenAICompatRule {
   LunaOpenAICompatLimits
   LunaOpenAICompatWorkUnits
@@ -126,19 +127,21 @@ pub(all) enum LunaOpenAICompatRule {
   LunaOpenAICompatTemplate
   LunaOpenAICompatHttp
   LunaOpenAICompatFrame
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaOpenAICompatError {
   LunaOpenAICompatInvalid(LunaOpenAICompatRule)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOpenAICompatMode {
   LunaOpenAIResponses
   LunaOpenAIChatCompletions
-} derive(Debug, Eq)
+}
 
 ///|
 #valtype
@@ -173,19 +176,21 @@ pub fn LunaOpenAICompatStepBudget::work_units(
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOpenAICompatWorkState {
   LunaOpenAICompatPending
   LunaOpenAICompatReady
   LunaOpenAICompatFailed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOpenAICompatProgress {
   LunaOpenAICompatIdle
   LunaOpenAICompatAdvanced
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct LunaOpenAICompatWorkspace {

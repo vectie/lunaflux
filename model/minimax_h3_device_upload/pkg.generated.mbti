@@ -13,7 +13,7 @@ import {
 // Values
 pub fn materialize_device_weights(@device.Context, @minimax_h3_host_materialization.MiniMaxH3HostComponentArena, @segmented_device_materialize.SegmentedDeviceLayout) -> @segmented_device_materialize.SegmentedDevicePreparation raise MiniMaxH3DeviceUploadError
 
-pub fn materialize_streamed_weights(@device.Context, @approved_fs.ApprovedRoot, @minimax_h3_host_materialization.MiniMaxH3StreamingComponent, @segmented_device_materialize.SegmentedDeviceLayout, chunk_bytes~ : Int) -> @segmented_device_materialize.SegmentedDevicePreparation raise MiniMaxH3DeviceUploadError
+pub fn materialize_streamed_weights(@device.Context, @approved_fs.ApprovedRoot, @minimax_h3_host_materialization.MiniMaxH3StreamingComponent, @segmented_device_materialize.SegmentedDeviceLayout, chunk_bytes~ : Int32) -> @segmented_device_materialize.SegmentedDevicePreparation raise MiniMaxH3DeviceUploadError
 
 pub fn plan_device_upload(@minimax_h3_host_materialization.MiniMaxH3HostComponentArena, @segmented_device_materialize.SegmentedDeviceMaterializationLimits) -> @segmented_device_materialize.SegmentedDeviceLayout raise MiniMaxH3DeviceUploadError
 
@@ -22,11 +22,12 @@ pub fn plan_manifest_upload(@minimax_h3_host_materialization.MiniMaxH3HostCompon
 pub fn validate_host_source(@minimax_h3_host_materialization.MiniMaxH3HostComponentArena, @segmented_device_materialize.SegmentedDeviceLayout) -> Unit raise MiniMaxH3DeviceUploadError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror MiniMaxH3DeviceUploadError {
   Host(@minimax_h3_host_materialization.MiniMaxH3HostMaterializationError)
   Borrow(@segmented_host_borrow.SegmentedHostBorrowError)
   Device(@segmented_device_materialize.SegmentedDeviceMaterializationError)
-} derive(Eq, @debug.Debug)
+}
 pub fn MiniMaxH3DeviceUploadError::equal(Self, Self) -> Bool
 pub fn MiniMaxH3DeviceUploadError::not_equal(Self, Self) -> Bool
 pub fn MiniMaxH3DeviceUploadError::to_repr(Self) -> @debug.Repr

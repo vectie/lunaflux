@@ -37,18 +37,18 @@ pub fn Budget::new(@minicpm_v47_multimodal.Program, @minicpm_v47_vision.Program,
 pub struct Execution {
   // private fields
 }
-pub fn Execution::begin_image(Self, @minicpm_v47_multimodal.ImagePrompt, @minicpm_v47_vision.Input, maximum_new_tokens~ : Int, stop_token_ids~ : ReadOnlyArray[Int], context_ceiling? : Int) -> Unit raise
-pub fn Execution::begin_text(Self, @minicpm_v47.PreparedTextPrompt, maximum_new_tokens~ : Int, stop_token_ids~ : ReadOnlyArray[Int], context_ceiling? : Int) -> Unit raise
-pub fn Execution::cached_tokens(Self) -> Int
+pub fn Execution::begin_image(Self, @minicpm_v47_multimodal.ImagePrompt, @minicpm_v47_vision.Input, maximum_new_tokens~ : Int32, stop_token_ids~ : ReadOnlyArray[Int32], context_ceiling? : Int32) -> Unit raise
+pub fn Execution::begin_text(Self, @minicpm_v47.PreparedTextPrompt, maximum_new_tokens~ : Int32, stop_token_ids~ : ReadOnlyArray[Int32], context_ceiling? : Int32) -> Unit raise
+pub fn Execution::cached_tokens(Self) -> Int32
 pub fn Execution::cancel(Self) -> Unit raise
 pub fn Execution::close(Self) -> Unit raise
-pub fn Execution::emitted_tokens(Self) -> ArrayView[Int]
+pub fn Execution::emitted_tokens(Self) -> ArrayView[Int32]
 pub fn Execution::finish_reason(Self) -> @inference.FinishReason?
 pub fn Execution::is_finished(Self) -> Bool
 pub fn Execution::new(@minicpm_v47_multimodal.Program, @minicpm_v47_vision.Program) -> Self raise
 pub fn Execution::poll(Self) -> Bool raise
 pub fn Execution::prepare(Self, @device.Context, ModuleImages, layers~ : ArrayView[@minicpm_v47_decoder.LayerWeights], text_weights~ : @minicpm_v47_text.Weights, vision_weights~ : @minicpm_v47_vision.Weights, maximum_mutable_bytes~ : Int64, policy? : @device.OrderedKernelExecutionPolicy) -> Unit raise
-pub fn Execution::sampled_tokens(Self) -> Int
+pub fn Execution::sampled_tokens(Self) -> Int32
 pub fn Execution::submit_next(Self) -> Bool raise
 pub fn Execution::wait(Self) -> Unit raise
 

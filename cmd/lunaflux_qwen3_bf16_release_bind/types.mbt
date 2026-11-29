@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 suberror Qwen3Bf16ReleaseBindError {
   InvalidArguments
   ModelAdmission
@@ -6,7 +7,7 @@ suberror Qwen3Bf16ReleaseBindError {
   KernelBinding
   BootstrapAdmission(@execution_manifest_file.ExecutionManifestAdmissionStage)
   Publication
-} derive(Debug, Eq)
+}
 
 ///|
 struct Qwen3ReleaseBindArguments {

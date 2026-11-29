@@ -54,7 +54,7 @@ test "consumed cleanup failure is reported once and cause persists" {
   let cause = cleanup.cause()
   try cleanup.retry_close() catch {
     OwnedPreparationFailure(
-      OwnedPhysicalTransportFailure(PhysicalCleanupFailed)
+      OwnedPhysicalTransportFailure(PhysicalCleanupFailed),
     ) => ()
     _ => fail("unexpected consumed cleanup evidence")
   } noraise {

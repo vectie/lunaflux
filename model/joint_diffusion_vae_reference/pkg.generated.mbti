@@ -11,19 +11,19 @@ import {
 // Values
 pub fn assess_joint_vae_decode(@joint_diffusion_plan.JointDiffusionPlan, @joint_diffusion_plan.JointDiffusionRequestShape, limits~ : JointVaeDecodeReferenceLimits) -> JointVaeDecodeAssessment raise JointVaeDecodeReferenceError
 
-pub fn bind_audio_decoder_amp_activation(@joint_diffusion_plan.JointDiffusionPlan, @joint_diffusion_plan.JointDiffusionRequestShape, stage_index~ : Int, decoder_batch_count~ : Int, channel_count~ : Int, time_count~ : Int, alpha_name~ : String, beta_name~ : String, upsample_filter_name~ : String, downsample_filter_name~ : String) -> JointVaeAudioDecoderAmpActivation raise JointVaeDecodeReferenceError
+pub fn bind_audio_decoder_amp_activation(@joint_diffusion_plan.JointDiffusionPlan, @joint_diffusion_plan.JointDiffusionRequestShape, stage_index~ : Int32, decoder_batch_count~ : Int32, channel_count~ : Int32, time_count~ : Int32, alpha_name~ : String, beta_name~ : String, upsample_filter_name~ : String, downsample_filter_name~ : String) -> JointVaeAudioDecoderAmpActivation raise JointVaeDecodeReferenceError
 
-pub fn bind_audio_decoder_conv_pre(@joint_diffusion_plan.JointDiffusionPlan, @joint_diffusion_plan.JointDiffusionRequestShape, decoder_batch_count~ : Int, weight_g_name~ : String, weight_v_name~ : String, bias_name~ : String) -> JointVaeAudioDecoderConvPre raise JointVaeDecodeReferenceError
+pub fn bind_audio_decoder_conv_pre(@joint_diffusion_plan.JointDiffusionPlan, @joint_diffusion_plan.JointDiffusionRequestShape, decoder_batch_count~ : Int32, weight_g_name~ : String, weight_v_name~ : String, bias_name~ : String) -> JointVaeAudioDecoderConvPre raise JointVaeDecodeReferenceError
 
-pub fn bind_audio_decoder_first_amp_activation(@joint_diffusion_plan.JointDiffusionPlan, @joint_diffusion_plan.JointDiffusionRequestShape, decoder_batch_count~ : Int, alpha_name~ : String, beta_name~ : String, upsample_filter_name~ : String, downsample_filter_name~ : String) -> JointVaeAudioDecoderFirstAmpActivation raise JointVaeDecodeReferenceError
+pub fn bind_audio_decoder_first_amp_activation(@joint_diffusion_plan.JointDiffusionPlan, @joint_diffusion_plan.JointDiffusionRequestShape, decoder_batch_count~ : Int32, alpha_name~ : String, beta_name~ : String, upsample_filter_name~ : String, downsample_filter_name~ : String) -> JointVaeAudioDecoderFirstAmpActivation raise JointVaeDecodeReferenceError
 
-pub fn bind_audio_decoder_first_upsample(@joint_diffusion_plan.JointDiffusionPlan, @joint_diffusion_plan.JointDiffusionRequestShape, decoder_batch_count~ : Int, weight_g_name~ : String, weight_v_name~ : String, bias_name~ : String) -> JointVaeAudioDecoderFirstUpsample raise JointVaeDecodeReferenceError
+pub fn bind_audio_decoder_first_upsample(@joint_diffusion_plan.JointDiffusionPlan, @joint_diffusion_plan.JointDiffusionRequestShape, decoder_batch_count~ : Int32, weight_g_name~ : String, weight_v_name~ : String, bias_name~ : String) -> JointVaeAudioDecoderFirstUpsample raise JointVaeDecodeReferenceError
 
-pub fn bind_audio_decoder_input_projection(@joint_diffusion_plan.JointDiffusionPlan, @joint_diffusion_plan.JointDiffusionRequestShape, decoder_batch_count~ : Int, weight_name~ : String, bias_name~ : String) -> JointVaeAudioDecoderInputProjection raise JointVaeDecodeReferenceError
+pub fn bind_audio_decoder_input_projection(@joint_diffusion_plan.JointDiffusionPlan, @joint_diffusion_plan.JointDiffusionRequestShape, decoder_batch_count~ : Int32, weight_name~ : String, bias_name~ : String) -> JointVaeAudioDecoderInputProjection raise JointVaeDecodeReferenceError
 
-pub fn bind_audio_decoder_upsample_transition(@joint_diffusion_plan.JointDiffusionPlan, @joint_diffusion_plan.JointDiffusionRequestShape, stage_index~ : Int, decoder_batch_count~ : Int, input_channels~ : Int, output_channels~ : Int, input_time~ : Int, output_time~ : Int, kernel_size~ : Int, stride~ : Int, padding~ : Int, weight_g_name~ : String, weight_v_name~ : String, bias_name~ : String) -> JointVaeAudioDecoderUpsampleTransition raise JointVaeDecodeReferenceError
+pub fn bind_audio_decoder_upsample_transition(@joint_diffusion_plan.JointDiffusionPlan, @joint_diffusion_plan.JointDiffusionRequestShape, stage_index~ : Int32, decoder_batch_count~ : Int32, input_channels~ : Int32, output_channels~ : Int32, input_time~ : Int32, output_time~ : Int32, kernel_size~ : Int32, stride~ : Int32, padding~ : Int32, weight_g_name~ : String, weight_v_name~ : String, bias_name~ : String) -> JointVaeAudioDecoderUpsampleTransition raise JointVaeDecodeReferenceError
 
-pub fn bind_audio_latent_destandardization(@joint_diffusion_plan.JointDiffusionPlan, @joint_diffusion_plan.JointDiffusionRequestShape, batch_count~ : Int, means~ : ArrayView[Float], standard_deviations~ : ArrayView[Float]) -> JointVaeAudioLatentDestandardization raise JointVaeDecodeReferenceError
+pub fn bind_audio_latent_destandardization(@joint_diffusion_plan.JointDiffusionPlan, @joint_diffusion_plan.JointDiffusionRequestShape, batch_count~ : Int32, means~ : ArrayView[Float], standard_deviations~ : ArrayView[Float]) -> JointVaeAudioLatentDestandardization raise JointVaeDecodeReferenceError
 
 pub fn bind_audio_latents(JointVaeDecodeAssessment, ArrayView[Double]) -> JointVaeLatentBuffer raise JointVaeDecodeReferenceError
 
@@ -52,6 +52,7 @@ pub fn execute_audio_decoder_upsample_transition(JointVaeAudioDecoderUpsampleTra
 pub fn project_audio_decoder_input(JointVaeAudioDecoderInputProjection, ArrayView[Float], ArrayView[Float], ArrayView[Float]) -> ReadOnlyArray[Float] raise JointVaeDecodeReferenceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror JointVaeDecodeReferenceError {
   InvalidLimit
   InvalidPlan
@@ -59,14 +60,14 @@ pub(all) suberror JointVaeDecodeReferenceError {
   GeometryOverflow
   GeometryBudgetExceeded(@joint_diffusion_plan.JointDiffusionComponent)
   InvalidLatentElementCount(@joint_diffusion_plan.JointDiffusionComponent)
-  NonFiniteLatent(@joint_diffusion_plan.JointDiffusionComponent, Int)
+  NonFiniteLatent(@joint_diffusion_plan.JointDiffusionComponent, Int32)
   LatentIdentityMismatch(@joint_diffusion_plan.JointDiffusionComponent)
   InvalidDestandardizationCoefficients
   InvalidDestandardizationInput
   InvalidProjectionTensorIdentity
   InvalidProjectionInput
   DecodeSemanticUnavailable(@joint_diffusion_plan.JointDiffusionComponent, JointVaeDecodeGap)
-} derive(Eq, @debug.Debug)
+}
 pub fn JointVaeDecodeReferenceError::equal(Self, Self) -> Bool
 pub fn JointVaeDecodeReferenceError::not_equal(Self, Self) -> Bool
 pub fn JointVaeDecodeReferenceError::to_repr(Self) -> @debug.Repr
@@ -77,26 +78,27 @@ pub struct JointVaeAudioDecoderAmpActivation {
 }
 pub fn JointVaeAudioDecoderAmpActivation::alpha_name(Self) -> String
 pub fn JointVaeAudioDecoderAmpActivation::beta_name(Self) -> String
-pub fn JointVaeAudioDecoderAmpActivation::channel_count(Self) -> Int
-pub fn JointVaeAudioDecoderAmpActivation::decoder_batch_count(Self) -> Int
+pub fn JointVaeAudioDecoderAmpActivation::channel_count(Self) -> Int32
+pub fn JointVaeAudioDecoderAmpActivation::decoder_batch_count(Self) -> Int32
 pub fn JointVaeAudioDecoderAmpActivation::digest(Self) -> JointVaeAudioDecoderAmpActivationDigest
 pub fn JointVaeAudioDecoderAmpActivation::downsample_filter_name(Self) -> String
 pub fn JointVaeAudioDecoderAmpActivation::element_count(Self) -> Int64
 pub fn JointVaeAudioDecoderAmpActivation::intermediate_element_count(Self) -> Int64
-pub fn JointVaeAudioDecoderAmpActivation::kernel_size(Self) -> Int
+pub fn JointVaeAudioDecoderAmpActivation::kernel_size(Self) -> Int32
 pub fn JointVaeAudioDecoderAmpActivation::layout(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAudioVaeLatentLayout
 pub fn JointVaeAudioDecoderAmpActivation::plan_digest(Self) -> @spec.PlanDigest
-pub fn JointVaeAudioDecoderAmpActivation::ratio(Self) -> Int
+pub fn JointVaeAudioDecoderAmpActivation::ratio(Self) -> Int32
 pub fn JointVaeAudioDecoderAmpActivation::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
-pub fn JointVaeAudioDecoderAmpActivation::stage_index(Self) -> Int
+pub fn JointVaeAudioDecoderAmpActivation::stage_index(Self) -> Int32
 pub fn JointVaeAudioDecoderAmpActivation::storage(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAudioVaeAliasFreeActivationStorage
-pub fn JointVaeAudioDecoderAmpActivation::time_count(Self) -> Int
+pub fn JointVaeAudioDecoderAmpActivation::time_count(Self) -> Int32
 pub fn JointVaeAudioDecoderAmpActivation::upsample_filter_name(Self) -> String
-pub fn JointVaeAudioDecoderAmpActivation::upsample_time(Self) -> Int
+pub fn JointVaeAudioDecoderAmpActivation::upsample_time(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct JointVaeAudioDecoderAmpActivationDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointVaeAudioDecoderAmpActivationDigest::as_hex(Self) -> String
 pub fn JointVaeAudioDecoderAmpActivationDigest::equal(Self, Self) -> Bool
 pub fn JointVaeAudioDecoderAmpActivationDigest::not_equal(Self, Self) -> Bool
@@ -108,27 +110,28 @@ pub struct JointVaeAudioDecoderConvPre {
 pub fn JointVaeAudioDecoderConvPre::axes(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAudioVaeWeightNormAxes
 pub fn JointVaeAudioDecoderConvPre::bias_element_count(Self) -> Int64
 pub fn JointVaeAudioDecoderConvPre::bias_name(Self) -> String
-pub fn JointVaeAudioDecoderConvPre::decoder_batch_count(Self) -> Int
+pub fn JointVaeAudioDecoderConvPre::decoder_batch_count(Self) -> Int32
 pub fn JointVaeAudioDecoderConvPre::digest(Self) -> JointVaeAudioDecoderConvPreDigest
-pub fn JointVaeAudioDecoderConvPre::input_channels(Self) -> Int
+pub fn JointVaeAudioDecoderConvPre::input_channels(Self) -> Int32
 pub fn JointVaeAudioDecoderConvPre::input_element_count(Self) -> Int64
-pub fn JointVaeAudioDecoderConvPre::kernel_size(Self) -> Int
+pub fn JointVaeAudioDecoderConvPre::kernel_size(Self) -> Int32
 pub fn JointVaeAudioDecoderConvPre::layout(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAudioVaeLatentLayout
-pub fn JointVaeAudioDecoderConvPre::output_channels(Self) -> Int
+pub fn JointVaeAudioDecoderConvPre::output_channels(Self) -> Int32
 pub fn JointVaeAudioDecoderConvPre::output_element_count(Self) -> Int64
-pub fn JointVaeAudioDecoderConvPre::padding(Self) -> Int
+pub fn JointVaeAudioDecoderConvPre::padding(Self) -> Int32
 pub fn JointVaeAudioDecoderConvPre::plan_digest(Self) -> @spec.PlanDigest
 pub fn JointVaeAudioDecoderConvPre::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
 pub fn JointVaeAudioDecoderConvPre::storage(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAudioVaeConvPreStorage
-pub fn JointVaeAudioDecoderConvPre::stride(Self) -> Int
+pub fn JointVaeAudioDecoderConvPre::stride(Self) -> Int32
 pub fn JointVaeAudioDecoderConvPre::weight_g_element_count(Self) -> Int64
 pub fn JointVaeAudioDecoderConvPre::weight_g_name(Self) -> String
 pub fn JointVaeAudioDecoderConvPre::weight_v_element_count(Self) -> Int64
 pub fn JointVaeAudioDecoderConvPre::weight_v_name(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub struct JointVaeAudioDecoderConvPreDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointVaeAudioDecoderConvPreDigest::as_hex(Self) -> String
 pub fn JointVaeAudioDecoderConvPreDigest::equal(Self, Self) -> Bool
 pub fn JointVaeAudioDecoderConvPreDigest::not_equal(Self, Self) -> Bool
@@ -139,25 +142,26 @@ pub struct JointVaeAudioDecoderFirstAmpActivation {
 }
 pub fn JointVaeAudioDecoderFirstAmpActivation::alpha_name(Self) -> String
 pub fn JointVaeAudioDecoderFirstAmpActivation::beta_name(Self) -> String
-pub fn JointVaeAudioDecoderFirstAmpActivation::channel_count(Self) -> Int
-pub fn JointVaeAudioDecoderFirstAmpActivation::decoder_batch_count(Self) -> Int
+pub fn JointVaeAudioDecoderFirstAmpActivation::channel_count(Self) -> Int32
+pub fn JointVaeAudioDecoderFirstAmpActivation::decoder_batch_count(Self) -> Int32
 pub fn JointVaeAudioDecoderFirstAmpActivation::digest(Self) -> JointVaeAudioDecoderFirstAmpActivationDigest
 pub fn JointVaeAudioDecoderFirstAmpActivation::downsample_filter_name(Self) -> String
 pub fn JointVaeAudioDecoderFirstAmpActivation::element_count(Self) -> Int64
 pub fn JointVaeAudioDecoderFirstAmpActivation::intermediate_element_count(Self) -> Int64
-pub fn JointVaeAudioDecoderFirstAmpActivation::kernel_size(Self) -> Int
+pub fn JointVaeAudioDecoderFirstAmpActivation::kernel_size(Self) -> Int32
 pub fn JointVaeAudioDecoderFirstAmpActivation::layout(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAudioVaeLatentLayout
 pub fn JointVaeAudioDecoderFirstAmpActivation::plan_digest(Self) -> @spec.PlanDigest
-pub fn JointVaeAudioDecoderFirstAmpActivation::ratio(Self) -> Int
+pub fn JointVaeAudioDecoderFirstAmpActivation::ratio(Self) -> Int32
 pub fn JointVaeAudioDecoderFirstAmpActivation::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
 pub fn JointVaeAudioDecoderFirstAmpActivation::storage(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAudioVaeAliasFreeActivationStorage
-pub fn JointVaeAudioDecoderFirstAmpActivation::time_count(Self) -> Int
+pub fn JointVaeAudioDecoderFirstAmpActivation::time_count(Self) -> Int32
 pub fn JointVaeAudioDecoderFirstAmpActivation::upsample_filter_name(Self) -> String
-pub fn JointVaeAudioDecoderFirstAmpActivation::upsample_time(Self) -> Int
+pub fn JointVaeAudioDecoderFirstAmpActivation::upsample_time(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct JointVaeAudioDecoderFirstAmpActivationDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointVaeAudioDecoderFirstAmpActivationDigest::as_hex(Self) -> String
 pub fn JointVaeAudioDecoderFirstAmpActivationDigest::equal(Self, Self) -> Bool
 pub fn JointVaeAudioDecoderFirstAmpActivationDigest::not_equal(Self, Self) -> Bool
@@ -169,29 +173,30 @@ pub struct JointVaeAudioDecoderFirstUpsample {
 pub fn JointVaeAudioDecoderFirstUpsample::axes(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAudioVaeWeightNormAxes
 pub fn JointVaeAudioDecoderFirstUpsample::bias_element_count(Self) -> Int64
 pub fn JointVaeAudioDecoderFirstUpsample::bias_name(Self) -> String
-pub fn JointVaeAudioDecoderFirstUpsample::decoder_batch_count(Self) -> Int
+pub fn JointVaeAudioDecoderFirstUpsample::decoder_batch_count(Self) -> Int32
 pub fn JointVaeAudioDecoderFirstUpsample::digest(Self) -> JointVaeAudioDecoderFirstUpsampleDigest
-pub fn JointVaeAudioDecoderFirstUpsample::input_channels(Self) -> Int
+pub fn JointVaeAudioDecoderFirstUpsample::input_channels(Self) -> Int32
 pub fn JointVaeAudioDecoderFirstUpsample::input_element_count(Self) -> Int64
-pub fn JointVaeAudioDecoderFirstUpsample::input_time(Self) -> Int
-pub fn JointVaeAudioDecoderFirstUpsample::kernel_size(Self) -> Int
+pub fn JointVaeAudioDecoderFirstUpsample::input_time(Self) -> Int32
+pub fn JointVaeAudioDecoderFirstUpsample::kernel_size(Self) -> Int32
 pub fn JointVaeAudioDecoderFirstUpsample::layout(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAudioVaeLatentLayout
-pub fn JointVaeAudioDecoderFirstUpsample::output_channels(Self) -> Int
+pub fn JointVaeAudioDecoderFirstUpsample::output_channels(Self) -> Int32
 pub fn JointVaeAudioDecoderFirstUpsample::output_element_count(Self) -> Int64
-pub fn JointVaeAudioDecoderFirstUpsample::output_time(Self) -> Int
-pub fn JointVaeAudioDecoderFirstUpsample::padding(Self) -> Int
+pub fn JointVaeAudioDecoderFirstUpsample::output_time(Self) -> Int32
+pub fn JointVaeAudioDecoderFirstUpsample::padding(Self) -> Int32
 pub fn JointVaeAudioDecoderFirstUpsample::plan_digest(Self) -> @spec.PlanDigest
 pub fn JointVaeAudioDecoderFirstUpsample::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
 pub fn JointVaeAudioDecoderFirstUpsample::storage(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAudioVaeConvTransposeStorage
-pub fn JointVaeAudioDecoderFirstUpsample::stride(Self) -> Int
+pub fn JointVaeAudioDecoderFirstUpsample::stride(Self) -> Int32
 pub fn JointVaeAudioDecoderFirstUpsample::weight_g_element_count(Self) -> Int64
 pub fn JointVaeAudioDecoderFirstUpsample::weight_g_name(Self) -> String
 pub fn JointVaeAudioDecoderFirstUpsample::weight_v_element_count(Self) -> Int64
 pub fn JointVaeAudioDecoderFirstUpsample::weight_v_name(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub struct JointVaeAudioDecoderFirstUpsampleDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointVaeAudioDecoderFirstUpsampleDigest::as_hex(Self) -> String
 pub fn JointVaeAudioDecoderFirstUpsampleDigest::equal(Self, Self) -> Bool
 pub fn JointVaeAudioDecoderFirstUpsampleDigest::not_equal(Self, Self) -> Bool
@@ -202,13 +207,13 @@ pub struct JointVaeAudioDecoderInputProjection {
 }
 pub fn JointVaeAudioDecoderInputProjection::bias_element_count(Self) -> Int64
 pub fn JointVaeAudioDecoderInputProjection::bias_name(Self) -> String
-pub fn JointVaeAudioDecoderInputProjection::decoder_batch_count(Self) -> Int
+pub fn JointVaeAudioDecoderInputProjection::decoder_batch_count(Self) -> Int32
 pub fn JointVaeAudioDecoderInputProjection::digest(Self) -> JointVaeAudioDecoderInputProjectionDigest
-pub fn JointVaeAudioDecoderInputProjection::input_channels(Self) -> Int
+pub fn JointVaeAudioDecoderInputProjection::input_channels(Self) -> Int32
 pub fn JointVaeAudioDecoderInputProjection::input_element_count(Self) -> Int64
-pub fn JointVaeAudioDecoderInputProjection::kernel_size(Self) -> Int
+pub fn JointVaeAudioDecoderInputProjection::kernel_size(Self) -> Int32
 pub fn JointVaeAudioDecoderInputProjection::layout(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAudioVaeLatentLayout
-pub fn JointVaeAudioDecoderInputProjection::output_channels(Self) -> Int
+pub fn JointVaeAudioDecoderInputProjection::output_channels(Self) -> Int32
 pub fn JointVaeAudioDecoderInputProjection::output_element_count(Self) -> Int64
 pub fn JointVaeAudioDecoderInputProjection::plan_digest(Self) -> @spec.PlanDigest
 pub fn JointVaeAudioDecoderInputProjection::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
@@ -216,9 +221,10 @@ pub fn JointVaeAudioDecoderInputProjection::storage(Self) -> @joint_diffusion_ke
 pub fn JointVaeAudioDecoderInputProjection::weight_element_count(Self) -> Int64
 pub fn JointVaeAudioDecoderInputProjection::weight_name(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub struct JointVaeAudioDecoderInputProjectionDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointVaeAudioDecoderInputProjectionDigest::as_hex(Self) -> String
 pub fn JointVaeAudioDecoderInputProjectionDigest::equal(Self, Self) -> Bool
 pub fn JointVaeAudioDecoderInputProjectionDigest::not_equal(Self, Self) -> Bool
@@ -230,30 +236,31 @@ pub struct JointVaeAudioDecoderUpsampleTransition {
 pub fn JointVaeAudioDecoderUpsampleTransition::axes(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAudioVaeWeightNormAxes
 pub fn JointVaeAudioDecoderUpsampleTransition::bias_element_count(Self) -> Int64
 pub fn JointVaeAudioDecoderUpsampleTransition::bias_name(Self) -> String
-pub fn JointVaeAudioDecoderUpsampleTransition::decoder_batch_count(Self) -> Int
+pub fn JointVaeAudioDecoderUpsampleTransition::decoder_batch_count(Self) -> Int32
 pub fn JointVaeAudioDecoderUpsampleTransition::digest(Self) -> JointVaeAudioDecoderUpsampleTransitionDigest
-pub fn JointVaeAudioDecoderUpsampleTransition::input_channels(Self) -> Int
+pub fn JointVaeAudioDecoderUpsampleTransition::input_channels(Self) -> Int32
 pub fn JointVaeAudioDecoderUpsampleTransition::input_element_count(Self) -> Int64
-pub fn JointVaeAudioDecoderUpsampleTransition::input_time(Self) -> Int
-pub fn JointVaeAudioDecoderUpsampleTransition::kernel_size(Self) -> Int
+pub fn JointVaeAudioDecoderUpsampleTransition::input_time(Self) -> Int32
+pub fn JointVaeAudioDecoderUpsampleTransition::kernel_size(Self) -> Int32
 pub fn JointVaeAudioDecoderUpsampleTransition::layout(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAudioVaeLatentLayout
-pub fn JointVaeAudioDecoderUpsampleTransition::output_channels(Self) -> Int
+pub fn JointVaeAudioDecoderUpsampleTransition::output_channels(Self) -> Int32
 pub fn JointVaeAudioDecoderUpsampleTransition::output_element_count(Self) -> Int64
-pub fn JointVaeAudioDecoderUpsampleTransition::output_time(Self) -> Int
-pub fn JointVaeAudioDecoderUpsampleTransition::padding(Self) -> Int
+pub fn JointVaeAudioDecoderUpsampleTransition::output_time(Self) -> Int32
+pub fn JointVaeAudioDecoderUpsampleTransition::padding(Self) -> Int32
 pub fn JointVaeAudioDecoderUpsampleTransition::plan_digest(Self) -> @spec.PlanDigest
 pub fn JointVaeAudioDecoderUpsampleTransition::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
-pub fn JointVaeAudioDecoderUpsampleTransition::stage_index(Self) -> Int
+pub fn JointVaeAudioDecoderUpsampleTransition::stage_index(Self) -> Int32
 pub fn JointVaeAudioDecoderUpsampleTransition::storage(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAudioVaeConvTransposeStorage
-pub fn JointVaeAudioDecoderUpsampleTransition::stride(Self) -> Int
+pub fn JointVaeAudioDecoderUpsampleTransition::stride(Self) -> Int32
 pub fn JointVaeAudioDecoderUpsampleTransition::weight_g_element_count(Self) -> Int64
 pub fn JointVaeAudioDecoderUpsampleTransition::weight_g_name(Self) -> String
 pub fn JointVaeAudioDecoderUpsampleTransition::weight_v_element_count(Self) -> Int64
 pub fn JointVaeAudioDecoderUpsampleTransition::weight_v_name(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub struct JointVaeAudioDecoderUpsampleTransitionDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointVaeAudioDecoderUpsampleTransitionDigest::as_hex(Self) -> String
 pub fn JointVaeAudioDecoderUpsampleTransitionDigest::equal(Self, Self) -> Bool
 pub fn JointVaeAudioDecoderUpsampleTransitionDigest::not_equal(Self, Self) -> Bool
@@ -262,28 +269,29 @@ pub fn JointVaeAudioDecoderUpsampleTransitionDigest::to_repr(Self) -> @debug.Rep
 pub struct JointVaeAudioLatentDestandardization {
   // private fields
 }
-pub fn JointVaeAudioLatentDestandardization::batch_count(Self) -> Int
-pub fn JointVaeAudioLatentDestandardization::channel_count(Self) -> Int
+pub fn JointVaeAudioLatentDestandardization::batch_count(Self) -> Int32
+pub fn JointVaeAudioLatentDestandardization::channel_count(Self) -> Int32
 pub fn JointVaeAudioLatentDestandardization::digest(Self) -> JointVaeLatentDestandardizationDigest
 pub fn JointVaeAudioLatentDestandardization::element_count(Self) -> Int64
 pub fn JointVaeAudioLatentDestandardization::elements_per_channel(Self) -> Int64
 pub fn JointVaeAudioLatentDestandardization::layout(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAudioVaeLatentLayout
-pub fn JointVaeAudioLatentDestandardization::mean(Self, Int) -> Float?
+pub fn JointVaeAudioLatentDestandardization::mean(Self, Int32) -> Float?
 pub fn JointVaeAudioLatentDestandardization::plan_digest(Self) -> @spec.PlanDigest
 pub fn JointVaeAudioLatentDestandardization::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
-pub fn JointVaeAudioLatentDestandardization::standard_deviation(Self, Int) -> Float?
+pub fn JointVaeAudioLatentDestandardization::standard_deviation(Self, Int32) -> Float?
 pub fn JointVaeAudioLatentDestandardization::storage(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionVaeLatentDestandardizationStorage
 
 pub struct JointVaeDecodeAssessment {
   // private fields
 }
-pub fn JointVaeDecodeAssessment::audio_gap(Self, Int) -> JointVaeDecodeGap?
-pub fn JointVaeDecodeAssessment::audio_gap_count(Self) -> Int
+pub fn JointVaeDecodeAssessment::audio_gap(Self, Int32) -> JointVaeDecodeGap?
+pub fn JointVaeDecodeAssessment::audio_gap_count(Self) -> Int32
 pub fn JointVaeDecodeAssessment::gap_digest(Self) -> JointVaeDecodeGapDigest
 pub fn JointVaeDecodeAssessment::geometry(Self) -> JointVaeDecodeGeometry
-pub fn JointVaeDecodeAssessment::video_gap(Self, Int) -> JointVaeDecodeGap?
-pub fn JointVaeDecodeAssessment::video_gap_count(Self) -> Int
+pub fn JointVaeDecodeAssessment::video_gap(Self, Int32) -> JointVaeDecodeGap?
+pub fn JointVaeDecodeAssessment::video_gap_count(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointVaeDecodeGap {
   VideoOutputChannels
   VideoDecoderDTypeCast
@@ -310,14 +318,15 @@ pub(all) enum JointVaeDecodeGap {
   AudioTemporalUpsample
   AudioResidualPath
   AudioFinalProjection
-} derive(Eq, @debug.Debug)
+}
 pub fn JointVaeDecodeGap::equal(Self, Self) -> Bool
 pub fn JointVaeDecodeGap::not_equal(Self, Self) -> Bool
 pub fn JointVaeDecodeGap::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct JointVaeDecodeGapDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointVaeDecodeGapDigest::as_hex(Self) -> String
 pub fn JointVaeDecodeGapDigest::equal(Self, Self) -> Bool
 pub fn JointVaeDecodeGapDigest::not_equal(Self, Self) -> Bool
@@ -326,32 +335,33 @@ pub fn JointVaeDecodeGapDigest::to_repr(Self) -> @debug.Repr
 pub struct JointVaeDecodeGeometry {
   // private fields
 }
-pub fn JointVaeDecodeGeometry::audio_latent_channels(Self) -> Int
+pub fn JointVaeDecodeGeometry::audio_latent_channels(Self) -> Int32
 pub fn JointVaeDecodeGeometry::audio_latent_elements(Self) -> Int64
-pub fn JointVaeDecodeGeometry::audio_latent_frames(Self) -> Int
-pub fn JointVaeDecodeGeometry::audio_output_channels(Self) -> Int
+pub fn JointVaeDecodeGeometry::audio_latent_frames(Self) -> Int32
+pub fn JointVaeDecodeGeometry::audio_output_channels(Self) -> Int32
 pub fn JointVaeDecodeGeometry::audio_output_elements(Self) -> Int64
 pub fn JointVaeDecodeGeometry::audio_output_samples(Self) -> Int64
 pub fn JointVaeDecodeGeometry::plan_digest(Self) -> @spec.PlanDigest
-pub fn JointVaeDecodeGeometry::video_latent_channels(Self) -> Int
+pub fn JointVaeDecodeGeometry::video_latent_channels(Self) -> Int32
 pub fn JointVaeDecodeGeometry::video_latent_elements(Self) -> Int64
-pub fn JointVaeDecodeGeometry::video_latent_frames(Self) -> Int
-pub fn JointVaeDecodeGeometry::video_latent_height(Self) -> Int
-pub fn JointVaeDecodeGeometry::video_latent_width(Self) -> Int
-pub fn JointVaeDecodeGeometry::video_output_frames(Self) -> Int
-pub fn JointVaeDecodeGeometry::video_output_height(Self) -> Int
+pub fn JointVaeDecodeGeometry::video_latent_frames(Self) -> Int32
+pub fn JointVaeDecodeGeometry::video_latent_height(Self) -> Int32
+pub fn JointVaeDecodeGeometry::video_latent_width(Self) -> Int32
+pub fn JointVaeDecodeGeometry::video_output_frames(Self) -> Int32
+pub fn JointVaeDecodeGeometry::video_output_height(Self) -> Int32
 pub fn JointVaeDecodeGeometry::video_output_sites(Self) -> Int64
-pub fn JointVaeDecodeGeometry::video_output_width(Self) -> Int
-pub fn JointVaeDecodeGeometry::video_spatial_compression(Self) -> Int
+pub fn JointVaeDecodeGeometry::video_output_width(Self) -> Int32
+pub fn JointVaeDecodeGeometry::video_spatial_compression(Self) -> Int32
 
 pub struct JointVaeDecodeReferenceLimits {
   // private fields
 }
 pub fn JointVaeDecodeReferenceLimits::new(maximum_video_latent_elements~ : Int64, maximum_video_output_sites~ : Int64, maximum_audio_latent_elements~ : Int64, maximum_audio_output_elements~ : Int64) -> Self raise JointVaeDecodeReferenceError
 
+#derive(Eq, @debug.Debug)
 pub struct JointVaeLatentBuffer {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointVaeLatentBuffer::component(Self) -> @joint_diffusion_plan.JointDiffusionComponent
 pub fn JointVaeLatentBuffer::equal(Self, Self) -> Bool
 pub fn JointVaeLatentBuffer::not_equal(Self, Self) -> Bool
@@ -362,21 +372,22 @@ pub fn JointVaeLatentBuffer::values(Self) -> ReadOnlyArray[Double]
 pub struct JointVaeLatentDestandardization {
   // private fields
 }
-pub fn JointVaeLatentDestandardization::batch_count(Self) -> Int
-pub fn JointVaeLatentDestandardization::channel_count(Self) -> Int
+pub fn JointVaeLatentDestandardization::batch_count(Self) -> Int32
+pub fn JointVaeLatentDestandardization::channel_count(Self) -> Int32
 pub fn JointVaeLatentDestandardization::digest(Self) -> JointVaeLatentDestandardizationDigest
 pub fn JointVaeLatentDestandardization::element_count(Self) -> Int64
 pub fn JointVaeLatentDestandardization::elements_per_channel(Self) -> Int64
 pub fn JointVaeLatentDestandardization::layout(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionVideoVaeLatentLayout
-pub fn JointVaeLatentDestandardization::mean(Self, Int) -> Float?
+pub fn JointVaeLatentDestandardization::mean(Self, Int32) -> Float?
 pub fn JointVaeLatentDestandardization::plan_digest(Self) -> @spec.PlanDigest
 pub fn JointVaeLatentDestandardization::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
-pub fn JointVaeLatentDestandardization::standard_deviation(Self, Int) -> Float?
+pub fn JointVaeLatentDestandardization::standard_deviation(Self, Int32) -> Float?
 pub fn JointVaeLatentDestandardization::storage(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionVaeLatentDestandardizationStorage
 
+#derive(Eq, @debug.Debug)
 pub struct JointVaeLatentDestandardizationDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointVaeLatentDestandardizationDigest::as_hex(Self) -> String
 pub fn JointVaeLatentDestandardizationDigest::equal(Self, Self) -> Bool
 pub fn JointVaeLatentDestandardizationDigest::not_equal(Self, Self) -> Bool

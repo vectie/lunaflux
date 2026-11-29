@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub enum I8DeviceWorkerRule {
   StartupContract
   ModelIdentity
@@ -7,17 +8,19 @@ pub enum I8DeviceWorkerRule {
   DeviceTarget
   DeviceNumericCapability
   ResourceState
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub enum I8DeviceWorkerLifecycle {
   WorkerReady
   WorkerFaulted
   WorkerClosingFailed
   WorkerClosed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub suberror I8DeviceWorkerError {
   Invalid(I8DeviceWorkerRule)
   Bootstrap(@device_step.DeviceBootstrapError)
@@ -33,10 +36,10 @@ pub suberror I8DeviceWorkerError {
   CleanupExecutor(@device_step.DeviceStepError)
   CompletionAbortFailed(
     primary~ : I8DeviceWorkerError,
-    abort~ : @worker_wire.WorkerWireError
+    abort~ : @worker_wire.WorkerWireError,
   )
   InvalidLifecycle(I8DeviceWorkerLifecycle)
-} derive(Debug, Eq)
+}
 
 ///|
 priv enum I8ExecutorOwner {
@@ -54,6 +57,7 @@ priv enum I8NumericOwner {
 }
 
 ///|
+#derive(Eq)
 priv enum I8OwnerSlotPhase {
   OwnerSlotsEmpty
   RawNumericOwner
@@ -64,7 +68,7 @@ priv enum I8OwnerSlotPhase {
   ReadyExecutorOwner
   FailedNumericOwner
   FailedExecutorOwner
-} derive(Eq)
+}
 
 ///|
 priv struct I8DeviceWorkerResources {

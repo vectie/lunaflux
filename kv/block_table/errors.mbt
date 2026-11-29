@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum BlockTableLimitRule {
   TableCapacity
   StorageCapacity
@@ -6,16 +7,18 @@ pub(all) enum BlockTableLimitRule {
   PageCellCapacity
   TokensPerPage
   Generation
-} derive(Debug, Eq)
+}
 
 ///|
 /// Monotonic identities owned by the block-table arena.
+#derive(Debug, Eq)
 pub(all) enum BlockTableIdentity {
   AllocationCheckpointEpochIdentity
   TableGenerationIdentity
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum BlockTableInvariantRule {
   CountPartition
   QueueEndpoint
@@ -26,13 +29,14 @@ pub(all) enum BlockTableInvariantRule {
   TableShape
   ClearedCells
   GenerationRange
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded, payload-safe block-table failures.
 ///
 /// Payloads contain only fixed rules or opaque table identities. They never
 /// contain tokens, request data, device addresses, paths, or vendor details.
+#derive(Debug, Eq)
 pub(all) suberror BlockTableError {
   InvalidLimit(BlockTableLimitRule)
   IdentityOverflow(BlockTableIdentity)
@@ -57,7 +61,7 @@ pub(all) suberror BlockTableError {
   LogicalPageIndexOutOfBounds(BlockTableId)
   TokenPositionOutOfBounds(BlockTableId)
   InvariantViolation(BlockTableInvariantRule)
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend BlockTableLimitRule with @debug.Debug::{to_repr}

@@ -12,41 +12,45 @@ import {
 // Values
 pub fn packed_buffer_layout(@precision_format.Representation) -> PackedBufferLayout raise PrecisionPlanError
 
-pub fn plan_operand(role~ : OperandRole, representation~ : @precision_format.Representation, placement~ : Placement, supported_placements~ : ArrayView[Placement], accuracy~ : Accuracy, memory_ceiling~ : Int64, tile_elements? : Int) -> OperandPlan raise PrecisionPlanError
+pub fn plan_operand(role~ : OperandRole, representation~ : @precision_format.Representation, placement~ : Placement, supported_placements~ : ArrayView[Placement], accuracy~ : Accuracy, memory_ceiling~ : Int64, tile_elements? : Int32) -> OperandPlan raise PrecisionPlanError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror PrecisionPlanError {
   IllegalPlacement
   MissingAccuracyContract
   MemoryBudgetExceeded
   ArithmeticOverflow
   NoImplementation
-} derive(Eq, @debug.Debug)
+}
 pub fn PrecisionPlanError::equal(Self, Self) -> Bool
 pub fn PrecisionPlanError::not_equal(Self, Self) -> Bool
 pub fn PrecisionPlanError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum Accumulator {
   F32
-} derive(Eq, @debug.Debug)
+}
 pub fn Accumulator::equal(Self, Self) -> Bool
 pub fn Accumulator::not_equal(Self, Self) -> Bool
 pub fn Accumulator::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Accuracy {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Accuracy::bounds(Self) -> (Double, Double)
 pub fn Accuracy::equal(Self, Self) -> Bool
 pub fn Accuracy::new(absolute~ : Double, relative~ : Double) -> Self raise PrecisionPlanError
 pub fn Accuracy::not_equal(Self, Self) -> Bool
 pub fn Accuracy::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AttentionAccumulationLaw {
   OrderedFloat32
   TiledFloat32
-} derive(Eq, @debug.Debug)
+}
 pub fn AttentionAccumulationLaw::equal(Self, Self) -> Bool
 pub fn AttentionAccumulationLaw::not_equal(Self, Self) -> Bool
 pub fn AttentionAccumulationLaw::to_repr(Self) -> @debug.Repr
@@ -65,22 +69,24 @@ pub(all) enum AttentionExpression {
   Publish
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AttentionProbabilityLaw {
   GlobalF32
   GlobalUnnormalizedBf16
   OrderedOnlineF32
-  OnlineBf16(block_tokens~ : Int)
-} derive(Eq, @debug.Debug)
+  OnlineBf16(block_tokens~ : Int32)
+}
 pub fn AttentionProbabilityLaw::equal(Self, Self) -> Bool
 pub fn AttentionProbabilityLaw::expression(Self, AttentionExpression, accumulation~ : AttentionAccumulationLaw) -> NumericExpression raise PrecisionPlanError
 pub fn AttentionProbabilityLaw::not_equal(Self, Self) -> Bool
 pub fn AttentionProbabilityLaw::to_repr(Self) -> @debug.Repr
 pub fn AttentionProbabilityLaw::validate(Self) -> Unit raise PrecisionPlanError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AutocastFloat {
   Float16
   Bfloat16
-} derive(Eq, @debug.Debug)
+}
 pub fn AutocastFloat::equal(Self, Self) -> Bool
 pub fn AutocastFloat::not_equal(Self, Self) -> Bool
 pub fn AutocastFloat::to_repr(Self) -> @debug.Repr
@@ -95,11 +101,11 @@ pub struct CausalConvolutionPrecision {
   // private fields
 }
 pub fn CausalConvolutionPrecision::activation_expression(Self) -> NumericExpression raise PrecisionPlanError
-pub fn CausalConvolutionPrecision::capacity(Self) -> (Int, Int, Int)
+pub fn CausalConvolutionPrecision::capacity(Self) -> (Int32, Int32, Int32)
 pub fn CausalConvolutionPrecision::effect(Self) -> NumericEffect
 pub fn CausalConvolutionPrecision::frame_bytes(Self) -> Int64
-pub fn CausalConvolutionPrecision::geometry(Self) -> (Int, Int)
-pub fn CausalConvolutionPrecision::new(channel_count~ : Int, kernel_size~ : Int, maximum_rows~ : Int, maximum_sequences~ : Int, cache_slots~ : Int, maximum_state_bytes~ : Int64, projection_boundary? : ConvolutionProjectionBoundary) -> Self raise PrecisionPlanError
+pub fn CausalConvolutionPrecision::geometry(Self) -> (Int32, Int32)
+pub fn CausalConvolutionPrecision::new(channel_count~ : Int32, kernel_size~ : Int32, maximum_rows~ : Int32, maximum_sequences~ : Int32, cache_slots~ : Int32, maximum_state_bytes~ : Int64, projection_boundary? : ConvolutionProjectionBoundary) -> Self raise PrecisionPlanError
 pub fn CausalConvolutionPrecision::projection_boundary(Self) -> ConvolutionProjectionBoundary
 pub fn CausalConvolutionPrecision::projection_fold(Self) -> OrderedNumericFold raise PrecisionPlanError
 pub fn CausalConvolutionPrecision::state_bytes(Self) -> Int64
@@ -109,16 +115,17 @@ pub struct CommittedDraftKvPrecision {
 }
 pub fn CommittedDraftKvPrecision::buffer_bytes(Self) -> ReadOnlyArray[Int64]
 pub fn CommittedDraftKvPrecision::effect(Self) -> NumericEffect
-pub fn CommittedDraftKvPrecision::geometry(Self) -> (Int, Int, Int, Int, Int, Int)
-pub fn CommittedDraftKvPrecision::new(query_heads~ : Int, head_width~ : Int, window_tokens~ : Int, maximum_main_rows~ : Int, maximum_draft_rows~ : Int, maximum_positions~ : Int, maximum_state_bytes~ : Int64) -> Self raise PrecisionPlanError
+pub fn CommittedDraftKvPrecision::geometry(Self) -> (Int32, Int32, Int32, Int32, Int32, Int32)
+pub fn CommittedDraftKvPrecision::new(query_heads~ : Int32, head_width~ : Int32, window_tokens~ : Int32, maximum_main_rows~ : Int32, maximum_draft_rows~ : Int32, maximum_positions~ : Int32, maximum_state_bytes~ : Int64) -> Self raise PrecisionPlanError
 pub fn CommittedDraftKvPrecision::state_bytes(Self) -> Int64
-pub fn CommittedDraftKvPrecision::visible_main_slots(Self, Int) -> Int raise PrecisionPlanError
+pub fn CommittedDraftKvPrecision::visible_main_slots(Self, Int32) -> Int32 raise PrecisionPlanError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CommittedDraftPhase {
   Prime
   Predict
   PredictCommitted
-} derive(Eq, @debug.Debug)
+}
 pub fn CommittedDraftPhase::effect(Self) -> NumericEffect
 pub fn CommittedDraftPhase::equal(Self, Self) -> Bool
 pub fn CommittedDraftPhase::not_equal(Self, Self) -> Bool
@@ -127,43 +134,46 @@ pub fn CommittedDraftPhase::to_repr(Self) -> @debug.Repr
 pub struct CompressedIndexSelectionPrecision {
   // private fields
 }
-pub fn CompressedIndexSelectionPrecision::cache_capacity(Self) -> Int
+pub fn CompressedIndexSelectionPrecision::cache_capacity(Self) -> Int32
 pub fn CompressedIndexSelectionPrecision::coordinates(Self) -> CompressedRowCoordinates
 pub fn CompressedIndexSelectionPrecision::effect(Self) -> NumericEffect
 pub fn CompressedIndexSelectionPrecision::frame_bytes(Self) -> ReadOnlyArray[Int64]
-pub fn CompressedIndexSelectionPrecision::geometry(Self) -> (Int, Int, Int, Int, Int, Int)
-pub fn CompressedIndexSelectionPrecision::new(head_count~ : Int, head_width~ : Int, compression_ratio~ : Int, maximum_rows~ : Int, maximum_positions~ : Int, top_k~ : Int, coordinates? : CompressedRowCoordinates, maximum_workspace_bytes~ : Int64) -> Self raise PrecisionPlanError
-pub fn CompressedIndexSelectionPrecision::selected_width(Self) -> Int
+pub fn CompressedIndexSelectionPrecision::geometry(Self) -> (Int32, Int32, Int32, Int32, Int32, Int32)
+pub fn CompressedIndexSelectionPrecision::new(head_count~ : Int32, head_width~ : Int32, compression_ratio~ : Int32, maximum_rows~ : Int32, maximum_positions~ : Int32, top_k~ : Int32, coordinates? : CompressedRowCoordinates, maximum_workspace_bytes~ : Int64) -> Self raise PrecisionPlanError
+pub fn CompressedIndexSelectionPrecision::selected_width(Self) -> Int32
 pub fn CompressedIndexSelectionPrecision::workspace_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CompressedRowCoordinates {
   CacheRelative
   OffsetRelative
-} derive(Eq, @debug.Debug)
+}
 pub fn CompressedRowCoordinates::equal(Self, Self) -> Bool
 pub fn CompressedRowCoordinates::not_equal(Self, Self) -> Bool
 pub fn CompressedRowCoordinates::to_repr(Self) -> @debug.Repr
 
 pub(all) enum CompressedRowReadSet {
-  Learned(top_k~ : Int)
+  Learned(top_k~ : Int32)
   AllCausal
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ComputeRoute {
   Native
   DecodeToBf16
   StartupBf16
-} derive(Eq, @debug.Debug)
+}
 pub fn ComputeRoute::equal(Self, Self) -> Bool
 pub fn ComputeRoute::not_equal(Self, Self) -> Bool
 pub fn ComputeRoute::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Conversion {
   DecodeElement
   ApplyLocalScaleF32
   ApplyGlobalScaleF32
   RoundBf16
-} derive(Eq, @debug.Debug)
+}
 pub fn Conversion::equal(Self, Self) -> Bool
 pub fn Conversion::not_equal(Self, Self) -> Bool
 pub fn Conversion::to_repr(Self) -> @debug.Repr
@@ -173,19 +183,21 @@ pub(all) enum ConvolutionProjectionBoundary {
   Bf16BeforeSilu
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeltaDecayLayout {
   PerKeyComponent
   PerValueHead
-} derive(Eq, @debug.Debug)
+}
 pub fn DeltaDecayLayout::equal(Self, Self) -> Bool
 pub fn DeltaDecayLayout::not_equal(Self, Self) -> Bool
 pub fn DeltaDecayLayout::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DenseDotLaw {
   ScalarFloat32
   MatrixFloat32
   ShapeAwareFloat32
-} derive(Eq, @debug.Debug)
+}
 pub fn DenseDotLaw::equal(Self, Self) -> Bool
 pub fn DenseDotLaw::not_equal(Self, Self) -> Bool
 pub fn DenseDotLaw::to_repr(Self) -> @debug.Repr
@@ -202,8 +214,8 @@ pub struct DenseSwiGluPrecision {
 }
 pub fn DenseSwiGluPrecision::dot_law(Self) -> DenseDotLaw
 pub fn DenseSwiGluPrecision::expression(Self, DenseSwiGluExpression) -> NumericExpression raise PrecisionPlanError
-pub fn DenseSwiGluPrecision::geometry(Self) -> (Int, Int, Int)
-pub fn DenseSwiGluPrecision::new(hidden_width~ : Int, intermediate_width~ : Int, maximum_rows~ : Int, publication? : ProjectionPublication, dot_law? : DenseDotLaw) -> Self raise PrecisionPlanError
+pub fn DenseSwiGluPrecision::geometry(Self) -> (Int32, Int32, Int32)
+pub fn DenseSwiGluPrecision::new(hidden_width~ : Int32, intermediate_width~ : Int32, maximum_rows~ : Int32, publication? : ProjectionPublication, dot_law? : DenseDotLaw) -> Self raise PrecisionPlanError
 pub fn DenseSwiGluPrecision::product_bytes(Self) -> Int64
 pub fn DenseSwiGluPrecision::program(Self) -> @parallel_ir.Program raise PrecisionPlanError
 pub fn DenseSwiGluPrecision::projection_fold(Self, down~ : Bool) -> OrderedNumericFold raise PrecisionPlanError
@@ -211,36 +223,40 @@ pub fn DenseSwiGluPrecision::publication(Self) -> ProjectionPublication
 pub fn DenseSwiGluPrecision::weight_bytes(Self) -> Int64
 pub fn DenseSwiGluPrecision::workspace_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DotReductionLaw {
   OrderedFloat32
   CompensatedFloat32
-  StripedTreeFloat32(partitions~ : Int)
-  GroupedVectorFloat32(groups~ : Int, partitions~ : Int, vector_width~ : Int, publication_partitions~ : Int, multiply_add~ : Float32AffineLaw)
-} derive(Eq, @debug.Debug)
+  StripedTreeFloat32(partitions~ : Int32)
+  GroupedVectorFloat32(groups~ : Int32, partitions~ : Int32, vector_width~ : Int32, publication_partitions~ : Int32, multiply_add~ : Float32AffineLaw)
+}
 pub fn DotReductionLaw::equal(Self, Self) -> Bool
 pub fn DotReductionLaw::not_equal(Self, Self) -> Bool
 pub fn DotReductionLaw::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ExpertActivationRounding {
   Bf16Stages
   F32Product
-} derive(Eq, @debug.Debug)
+}
 pub fn ExpertActivationRounding::equal(Self, Self) -> Bool
 pub fn ExpertActivationRounding::not_equal(Self, Self) -> Bool
 pub fn ExpertActivationRounding::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ExpertCombineRounding {
   Float32Combine
   Bf16EachAdd
-} derive(Eq, @debug.Debug)
+}
 pub fn ExpertCombineRounding::equal(Self, Self) -> Bool
 pub fn ExpertCombineRounding::not_equal(Self, Self) -> Bool
 pub fn ExpertCombineRounding::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ExpertDownPublication {
   LocalBFloat16
   ReduceFloat32BeforeRound
-} derive(Eq, @debug.Debug)
+}
 pub fn ExpertDownPublication::equal(Self, Self) -> Bool
 pub fn ExpertDownPublication::not_equal(Self, Self) -> Bool
 pub fn ExpertDownPublication::to_repr(Self) -> @debug.Repr
@@ -265,12 +281,12 @@ pub fn ExpertMlpPrecision::clamp(Self) -> Double?
 pub fn ExpertMlpPrecision::combine_rounding(Self) -> ExpertCombineRounding
 pub fn ExpertMlpPrecision::dot_law(Self) -> DenseDotLaw
 pub fn ExpertMlpPrecision::down_publication(Self) -> ExpertDownPublication
-pub fn ExpertMlpPrecision::expert_map(Self) -> ReadOnlyArray[Int]
+pub fn ExpertMlpPrecision::expert_map(Self) -> ReadOnlyArray[Int32]
 pub fn ExpertMlpPrecision::expert_stride(Self) -> Int64
 pub fn ExpertMlpPrecision::expression(Self, ExpertExpression) -> NumericExpression raise PrecisionPlanError
-pub fn ExpertMlpPrecision::geometry(Self) -> (Int, Int, Int, Int, Int)
-pub fn ExpertMlpPrecision::local_experts(Self) -> ReadOnlyArray[Int]
-pub fn ExpertMlpPrecision::new(gate~ : OperandPlan, up~ : OperandPlan, down~ : OperandPlan, expert_count~ : Int, local_experts~ : ArrayView[Int], selected_experts~ : Int, maximum_rows~ : Int, clamp? : Double, activation_rounding? : ExpertActivationRounding, routing_placement? : ExpertRoutingPlacement, activation_quantization? : (QuantizationPlan, QuantizationPlan), scaled_dot_law? : ScaledDotReductionLaw, dot_law? : DenseDotLaw, down_publication? : ExpertDownPublication, combine_rounding? : ExpertCombineRounding, memory_ceiling~ : Int64) -> Self raise PrecisionPlanError
+pub fn ExpertMlpPrecision::geometry(Self) -> (Int32, Int32, Int32, Int32, Int32)
+pub fn ExpertMlpPrecision::local_experts(Self) -> ReadOnlyArray[Int32]
+pub fn ExpertMlpPrecision::new(gate~ : OperandPlan, up~ : OperandPlan, down~ : OperandPlan, expert_count~ : Int32, local_experts~ : ArrayView[Int32], selected_experts~ : Int32, maximum_rows~ : Int32, clamp? : Double, activation_rounding? : ExpertActivationRounding, routing_placement? : ExpertRoutingPlacement, activation_quantization? : (QuantizationPlan, QuantizationPlan), scaled_dot_law? : ScaledDotReductionLaw, dot_law? : DenseDotLaw, down_publication? : ExpertDownPublication, combine_rounding? : ExpertCombineRounding, memory_ceiling~ : Int64) -> Self raise PrecisionPlanError
 pub fn ExpertMlpPrecision::quantized_workspace_bytes(Self) -> (Int64, Int64)
 pub fn ExpertMlpPrecision::routing_placement(Self) -> ExpertRoutingPlacement
 pub fn ExpertMlpPrecision::scaled_dot_law(Self) -> ScaledDotReductionLaw
@@ -279,10 +295,11 @@ pub fn ExpertMlpPrecision::weight_offsets(Self) -> ReadOnlyArray[Int64]
 pub fn ExpertMlpPrecision::weights(Self) -> ReadOnlyArray[OperandPlan]
 pub fn ExpertMlpPrecision::workspace_bytes(Self) -> (Int64, Int64)
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ExpertRoutingPlacement {
   AfterDownOutputRound
   BeforeDownInputRound
-} derive(Eq, @debug.Debug)
+}
 pub fn ExpertRoutingPlacement::equal(Self, Self) -> Bool
 pub fn ExpertRoutingPlacement::not_equal(Self, Self) -> Bool
 pub fn ExpertRoutingPlacement::to_repr(Self) -> @debug.Repr
@@ -290,18 +307,19 @@ pub fn ExpertRoutingPlacement::to_repr(Self) -> @debug.Repr
 pub struct ExpertTensorPartition {
   // private fields
 }
-pub fn ExpertTensorPartition::collective_width(Self) -> Int
-pub fn ExpertTensorPartition::intermediate_start(Self) -> Int
-pub fn ExpertTensorPartition::new(ExpertMlpPrecision, rank~ : Int, world_size~ : Int, memory_ceiling~ : Int64) -> Self raise PrecisionPlanError
-pub fn ExpertTensorPartition::rank(Self) -> Int
+pub fn ExpertTensorPartition::collective_width(Self) -> Int32
+pub fn ExpertTensorPartition::intermediate_start(Self) -> Int32
+pub fn ExpertTensorPartition::new(ExpertMlpPrecision, rank~ : Int32, world_size~ : Int32, memory_ceiling~ : Int64) -> Self raise PrecisionPlanError
+pub fn ExpertTensorPartition::rank(Self) -> Int32
 pub fn ExpertTensorPartition::rank_plan(Self) -> ExpertMlpPrecision
 pub fn ExpertTensorPartition::slices(Self) -> ReadOnlyArray[PackedMatrixSlice]
-pub fn ExpertTensorPartition::world_size(Self) -> Int
+pub fn ExpertTensorPartition::world_size(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Float32AffineLaw {
   SeparateMultiplyAdd
   FusedMultiplyAdd
-} derive(Eq, @debug.Debug)
+}
 pub fn Float32AffineLaw::equal(Self, Self) -> Bool
 pub fn Float32AffineLaw::expression(Self) -> NumericExpression raise PrecisionPlanError
 pub fn Float32AffineLaw::not_equal(Self, Self) -> Bool
@@ -316,8 +334,8 @@ pub struct GatedDeltaControlPrecision {
   // private fields
 }
 pub fn GatedDeltaControlPrecision::expression(Self, GatedDeltaControlExpression) -> NumericExpression raise PrecisionPlanError
-pub fn GatedDeltaControlPrecision::geometry(Self) -> (Int, Int)
-pub fn GatedDeltaControlPrecision::new(head_count~ : Int, maximum_rows~ : Int) -> Self raise PrecisionPlanError
+pub fn GatedDeltaControlPrecision::geometry(Self) -> (Int32, Int32)
+pub fn GatedDeltaControlPrecision::new(head_count~ : Int32, maximum_rows~ : Int32) -> Self raise PrecisionPlanError
 
 pub(all) enum GatedPoolExpression {
   ProjectionUpdate
@@ -336,18 +354,19 @@ pub struct GroupedAttentionOutputPrecision {
 }
 pub fn GroupedAttentionOutputPrecision::accumulation(Self) -> DotReductionLaw
 pub fn GroupedAttentionOutputPrecision::frame_bytes(Self) -> ReadOnlyArray[Int64]
-pub fn GroupedAttentionOutputPrecision::geometry(Self) -> (Int, Int, Int, Int)
-pub fn GroupedAttentionOutputPrecision::hidden_width(Self) -> Int
-pub fn GroupedAttentionOutputPrecision::new(head_count~ : Int, head_width~ : Int, rotary_width~ : Int, group_count~ : Int, output_rank~ : Int, hidden_width~ : Int, maximum_rows~ : Int, maximum_positions~ : Int, frequency~ : RotaryFrequency, maximum_workspace_bytes~ : Int64, rotary_product? : RotaryProductLaw, accumulation? : DotReductionLaw, projection_scaled_dot_law? : ScaledDotReductionLaw) -> Self raise
+pub fn GroupedAttentionOutputPrecision::geometry(Self) -> (Int32, Int32, Int32, Int32)
+pub fn GroupedAttentionOutputPrecision::hidden_width(Self) -> Int32
+pub fn GroupedAttentionOutputPrecision::new(head_count~ : Int32, head_width~ : Int32, rotary_width~ : Int32, group_count~ : Int32, output_rank~ : Int32, hidden_width~ : Int32, maximum_rows~ : Int32, maximum_positions~ : Int32, frequency~ : RotaryFrequency, maximum_workspace_bytes~ : Int64, rotary_product? : RotaryProductLaw, accumulation? : DotReductionLaw, projection_scaled_dot_law? : ScaledDotReductionLaw) -> Self raise
 pub fn GroupedAttentionOutputPrecision::projection_scaled_dot_law(Self) -> ScaledDotReductionLaw
 pub fn GroupedAttentionOutputPrecision::rotary(Self) -> RotaryTensorPrecision
 pub fn GroupedAttentionOutputPrecision::weight_representations(Self) -> ReadOnlyArray[@precision_format.Representation]
 pub fn GroupedAttentionOutputPrecision::workspace_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum HyperConnectionControlLaw {
   NormalizedBf16Projection
   F32ProjectionThenNormalize
-} derive(Eq, @debug.Debug)
+}
 pub fn HyperConnectionControlLaw::equal(Self, Self) -> Bool
 pub fn HyperConnectionControlLaw::not_equal(Self, Self) -> Bool
 pub fn HyperConnectionControlLaw::to_repr(Self) -> @debug.Repr
@@ -372,13 +391,13 @@ pub fn HyperConnectionPrecision::control_square_law(Self) -> SquareReductionLaw
 pub fn HyperConnectionPrecision::control_vector_affine_law(Self) -> Float32AffineLaw
 pub fn HyperConnectionPrecision::frame_bytes(Self) -> ReadOnlyArray[Int64]
 pub fn HyperConnectionPrecision::function_weight_bytes(Self) -> Int64
-pub fn HyperConnectionPrecision::geometry(Self) -> (Int, Int, Int)
+pub fn HyperConnectionPrecision::geometry(Self) -> (Int32, Int32, Int32)
 pub fn HyperConnectionPrecision::matrix_sum_law(Self) -> SumReductionLaw
 pub fn HyperConnectionPrecision::mix_law(Self) -> HyperConnectionMixLaw
-pub fn HyperConnectionPrecision::new(stream_count~ : Int, hidden_width~ : Int, maximum_rows~ : Int, sinkhorn_iterations~ : Int, control_epsilon~ : Double, normalization_epsilon~ : Double, mix_law~ : HyperConnectionMixLaw, control_law? : HyperConnectionControlLaw, control_square_law? : SquareReductionLaw, control_dot_law? : DotReductionLaw, control_vector_affine_law? : Float32AffineLaw, control_sigmoid_law? : SigmoidEvaluationLaw, control_matrix_affine_law? : Float32AffineLaw, matrix_sum_law? : SumReductionLaw, control_root_law? : ReciprocalRootLaw, normalization_square_law? : SquareReductionLaw) -> Self raise PrecisionPlanError
+pub fn HyperConnectionPrecision::new(stream_count~ : Int32, hidden_width~ : Int32, maximum_rows~ : Int32, sinkhorn_iterations~ : Int32, control_epsilon~ : Double, normalization_epsilon~ : Double, mix_law~ : HyperConnectionMixLaw, control_law? : HyperConnectionControlLaw, control_square_law? : SquareReductionLaw, control_dot_law? : DotReductionLaw, control_vector_affine_law? : Float32AffineLaw, control_sigmoid_law? : SigmoidEvaluationLaw, control_matrix_affine_law? : Float32AffineLaw, matrix_sum_law? : SumReductionLaw, control_root_law? : ReciprocalRootLaw, normalization_square_law? : SquareReductionLaw) -> Self raise PrecisionPlanError
 pub fn HyperConnectionPrecision::normalization_epsilon(Self) -> Double
 pub fn HyperConnectionPrecision::normalization_square_law(Self) -> SquareReductionLaw
-pub fn HyperConnectionPrecision::sinkhorn_iterations(Self) -> Int
+pub fn HyperConnectionPrecision::sinkhorn_iterations(Self) -> Int32
 pub fn HyperConnectionPrecision::workspace_bytes(Self) -> Int64
 
 pub(all) enum HyperControlExpression {
@@ -395,7 +414,7 @@ pub fn HyperControlExpression::expression(Self) -> NumericExpression raise Preci
 
 pub(all) enum HyperControlReduction {
   Ordered
-  Tree(partitions~ : Int)
+  Tree(partitions~ : Int32)
 }
 pub fn HyperControlReduction::dot_law(Self) -> DotReductionLaw
 pub fn HyperControlReduction::square_law(Self) -> SquareReductionLaw
@@ -406,30 +425,31 @@ pub(all) enum HyperMixExpression {
   Publish
 }
 
+#derive(Eq)
 pub(all) enum IndexScoringLaw {
   OrderedBFloat16
   RowScaledE4M3Matrix
-} derive(Eq)
+}
 pub fn IndexScoringLaw::equal(Self, Self) -> Bool
 pub fn IndexScoringLaw::not_equal(Self, Self) -> Bool
-pub fn IndexScoringLaw::pooled_row_bytes(Self, Int) -> Int64
+pub fn IndexScoringLaw::pooled_row_bytes(Self, Int32) -> Int64
 
 pub struct IndexedSparseAttentionPrecision {
   // private fields
 }
 pub fn IndexedSparseAttentionPrecision::attention_accumulation(Self) -> AttentionAccumulationLaw
-pub fn IndexedSparseAttentionPrecision::attention_geometry(Self) -> (Int, Int, Int, Int)
-pub fn IndexedSparseAttentionPrecision::capacity(Self) -> (Int, Int)
+pub fn IndexedSparseAttentionPrecision::attention_geometry(Self) -> (Int32, Int32, Int32, Int32)
+pub fn IndexedSparseAttentionPrecision::capacity(Self) -> (Int32, Int32)
 pub fn IndexedSparseAttentionPrecision::frame_bytes(Self) -> ReadOnlyArray[Int64]
-pub fn IndexedSparseAttentionPrecision::index_geometry(Self) -> (Int, Int, Int, Int, Bool)
+pub fn IndexedSparseAttentionPrecision::index_geometry(Self) -> (Int32, Int32, Int32, Int32, Bool)
 pub fn IndexedSparseAttentionPrecision::index_scoring(Self) -> IndexScoringLaw
-pub fn IndexedSparseAttentionPrecision::latent_cache(Self, Int) -> Self raise PrecisionPlanError
-pub fn IndexedSparseAttentionPrecision::new(index_head_count~ : Int, index_head_dimension~ : Int, query_head_count~ : Int, key_value_head_count~ : Int, query_key_dimension~ : Int, value_dimension~ : Int, pool_size~ : Int, top_k~ : Int, append_incomplete_tail~ : Bool, maximum_queries~ : Int, maximum_history~ : Int, maximum_workspace_bytes~ : Int64, paged_history? : @attention_physical_ir.PagedHistoryDomain, attention_accumulation? : AttentionAccumulationLaw, index_scoring? : IndexScoringLaw, score_dimension? : Int, shared_key_value? : Bool) -> Self raise PrecisionPlanError
+pub fn IndexedSparseAttentionPrecision::latent_cache(Self, Int32) -> Self raise PrecisionPlanError
+pub fn IndexedSparseAttentionPrecision::new(index_head_count~ : Int32, index_head_dimension~ : Int32, query_head_count~ : Int32, key_value_head_count~ : Int32, query_key_dimension~ : Int32, value_dimension~ : Int32, pool_size~ : Int32, top_k~ : Int32, append_incomplete_tail~ : Bool, maximum_queries~ : Int32, maximum_history~ : Int32, maximum_workspace_bytes~ : Int64, paged_history? : @attention_physical_ir.PagedHistoryDomain, attention_accumulation? : AttentionAccumulationLaw, index_scoring? : IndexScoringLaw, score_dimension? : Int32, shared_key_value? : Bool) -> Self raise PrecisionPlanError
 pub fn IndexedSparseAttentionPrecision::paged_history(Self) -> @attention_physical_ir.PagedHistoryDomain?
-pub fn IndexedSparseAttentionPrecision::physical_history(Self) -> Int
+pub fn IndexedSparseAttentionPrecision::physical_history(Self) -> Int32
 pub fn IndexedSparseAttentionPrecision::program(Self) -> @parallel_ir.Program raise PrecisionPlanError
-pub fn IndexedSparseAttentionPrecision::score_dimension(Self) -> Int
-pub fn IndexedSparseAttentionPrecision::selected_width(Self) -> Int
+pub fn IndexedSparseAttentionPrecision::score_dimension(Self) -> Int32
+pub fn IndexedSparseAttentionPrecision::selected_width(Self) -> Int32
 pub fn IndexedSparseAttentionPrecision::shares_key_value(Self) -> Bool
 pub fn IndexedSparseAttentionPrecision::workspace_bytes(Self) -> Int64
 
@@ -450,7 +470,7 @@ pub struct IndexedSparseHistoryPrecision {
 }
 pub fn IndexedSparseHistoryPrecision::attention(Self) -> IndexedSparseAttentionPrecision
 pub fn IndexedSparseHistoryPrecision::buffer_bytes(Self) -> ReadOnlyArray[Int64]
-pub fn IndexedSparseHistoryPrecision::buffer_owner(Self, Int) -> Int
+pub fn IndexedSparseHistoryPrecision::buffer_owner(Self, Int32) -> Int32
 pub fn IndexedSparseHistoryPrecision::new(IndexedSparseAttentionPrecision, maximum_state_bytes~ : Int64) -> Self raise PrecisionPlanError
 pub fn IndexedSparseHistoryPrecision::state_bytes(Self) -> Int64
 
@@ -460,11 +480,11 @@ pub struct IndexedSparseProjectionPrecision {
 pub fn IndexedSparseProjectionPrecision::attention(Self) -> IndexedSparseAttentionPrecision
 pub fn IndexedSparseProjectionPrecision::cache_law(Self) -> SparseCacheLaw
 pub fn IndexedSparseProjectionPrecision::execution_attention(Self) -> IndexedSparseAttentionPrecision
-pub fn IndexedSparseProjectionPrecision::execution_order(Self) -> ReadOnlyArray[Int]
+pub fn IndexedSparseProjectionPrecision::execution_order(Self) -> ReadOnlyArray[Int32]
 pub fn IndexedSparseProjectionPrecision::frame_bytes(Self) -> ReadOnlyArray[Int64]
-pub fn IndexedSparseProjectionPrecision::frame_owner(Self, Int) -> Int
-pub fn IndexedSparseProjectionPrecision::geometry(Self) -> (Int, Int, Int)
-pub fn IndexedSparseProjectionPrecision::new(IndexedSparseAttentionPrecision, hidden_width~ : Int, query_rank~ : Int, key_value_rank~ : Int, rms_epsilon~ : Double, index_layer_norm_epsilon~ : Double, maximum_workspace_bytes~ : Int64, projection_law? : DenseDotLaw, cache_law? : SparseCacheLaw) -> Self raise PrecisionPlanError
+pub fn IndexedSparseProjectionPrecision::frame_owner(Self, Int32) -> Int32
+pub fn IndexedSparseProjectionPrecision::geometry(Self) -> (Int32, Int32, Int32)
+pub fn IndexedSparseProjectionPrecision::new(IndexedSparseAttentionPrecision, hidden_width~ : Int32, query_rank~ : Int32, key_value_rank~ : Int32, rms_epsilon~ : Double, index_layer_norm_epsilon~ : Double, maximum_workspace_bytes~ : Int64, projection_law? : DenseDotLaw, cache_law? : SparseCacheLaw) -> Self raise PrecisionPlanError
 pub fn IndexedSparseProjectionPrecision::normalization(Self) -> (Double, Double)
 pub fn IndexedSparseProjectionPrecision::projection_law(Self) -> DenseDotLaw
 pub fn IndexedSparseProjectionPrecision::weight_bytes(Self) -> ReadOnlyArray[Int64]
@@ -473,17 +493,17 @@ pub fn IndexedSparseProjectionPrecision::workspace_bytes(Self) -> Int64
 pub struct LearnedGatedPoolPrecision {
   // private fields
 }
-pub fn LearnedGatedPoolPrecision::compressed_rows(Self) -> Int
+pub fn LearnedGatedPoolPrecision::compressed_rows(Self) -> Int32
 pub fn LearnedGatedPoolPrecision::effect(Self) -> NumericEffect
 pub fn LearnedGatedPoolPrecision::effect_program(Self) -> @parallel_ir.Program raise
 pub fn LearnedGatedPoolPrecision::expression(Self, GatedPoolExpression) -> NumericExpression raise PrecisionPlanError
 pub fn LearnedGatedPoolPrecision::fold(Self, GatedPoolExpression) -> OrderedNumericFold raise PrecisionPlanError
 pub fn LearnedGatedPoolPrecision::frame_bytes(Self) -> ReadOnlyArray[Int64]
-pub fn LearnedGatedPoolPrecision::geometry(Self) -> (Int, Int, Int, Bool, Int, Int)
-pub fn LearnedGatedPoolPrecision::new(input_width~ : Int, feature_width~ : Int, ratio~ : Int, preceding_window_overlap~ : Bool, maximum_rows~ : Int, maximum_positions~ : Int, norm_epsilon~ : Double, maximum_state_bytes~ : Int64, maximum_workspace_bytes~ : Int64) -> Self raise PrecisionPlanError
+pub fn LearnedGatedPoolPrecision::geometry(Self) -> (Int32, Int32, Int32, Bool, Int32, Int32)
+pub fn LearnedGatedPoolPrecision::new(input_width~ : Int32, feature_width~ : Int32, ratio~ : Int32, preceding_window_overlap~ : Bool, maximum_rows~ : Int32, maximum_positions~ : Int32, norm_epsilon~ : Double, maximum_state_bytes~ : Int64, maximum_workspace_bytes~ : Int64) -> Self raise PrecisionPlanError
 pub fn LearnedGatedPoolPrecision::norm_epsilon(Self) -> Double
 pub fn LearnedGatedPoolPrecision::parameter_bytes(Self) -> ReadOnlyArray[Int64]
-pub fn LearnedGatedPoolPrecision::reduction_extent(Self, GatedPoolExpression) -> Int raise PrecisionPlanError
+pub fn LearnedGatedPoolPrecision::reduction_extent(Self, GatedPoolExpression) -> Int32 raise PrecisionPlanError
 pub fn LearnedGatedPoolPrecision::replay_boundaries(Self) -> ReadOnlyArray[NumericBoundary]
 pub fn LearnedGatedPoolPrecision::state_bytes(Self) -> ReadOnlyArray[Int64]
 pub fn LearnedGatedPoolPrecision::with_projection_multiply_add(Self, Float32AffineLaw) -> Self
@@ -493,9 +513,9 @@ pub struct LearnedIndexQueriesPrecision {
 }
 pub fn LearnedIndexQueriesPrecision::effect(Self) -> NumericEffect
 pub fn LearnedIndexQueriesPrecision::frame_bytes(Self) -> ReadOnlyArray[Int64]
-pub fn LearnedIndexQueriesPrecision::geometry(Self) -> (Int, Int, Int, Int, Int)
+pub fn LearnedIndexQueriesPrecision::geometry(Self) -> (Int32, Int32, Int32, Int32, Int32)
 pub fn LearnedIndexQueriesPrecision::head_scale(Self) -> Double
-pub fn LearnedIndexQueriesPrecision::new(hidden_width~ : Int, query_rank~ : Int, head_count~ : Int, RotaryHadamardFp4Precision, maximum_workspace_bytes~ : Int64) -> Self raise
+pub fn LearnedIndexQueriesPrecision::new(hidden_width~ : Int32, query_rank~ : Int32, head_count~ : Int32, RotaryHadamardFp4Precision, maximum_workspace_bytes~ : Int64) -> Self raise
 pub fn LearnedIndexQueriesPrecision::query_weight(Self) -> @precision_format.Representation
 pub fn LearnedIndexQueriesPrecision::transform(Self) -> RotaryHadamardFp4Precision
 pub fn LearnedIndexQueriesPrecision::weight_bytes(Self) -> ReadOnlyArray[Int64]
@@ -507,8 +527,8 @@ pub struct LearnedStreamCollapsePrecision {
 pub fn LearnedStreamCollapsePrecision::epsilons(Self) -> (Double, Double)
 pub fn LearnedStreamCollapsePrecision::expression(Self, LearnedStreamExpression) -> NumericExpression raise PrecisionPlanError
 pub fn LearnedStreamCollapsePrecision::fold(Self, LearnedStreamExpression) -> OrderedNumericFold raise PrecisionPlanError
-pub fn LearnedStreamCollapsePrecision::geometry(Self) -> (Int, Int, Int)
-pub fn LearnedStreamCollapsePrecision::new(stream_count~ : Int, hidden_width~ : Int, maximum_rows~ : Int, control_epsilon~ : Double, normalization_epsilon~ : Double) -> Self raise PrecisionPlanError
+pub fn LearnedStreamCollapsePrecision::geometry(Self) -> (Int32, Int32, Int32)
+pub fn LearnedStreamCollapsePrecision::new(stream_count~ : Int32, hidden_width~ : Int32, maximum_rows~ : Int32, control_epsilon~ : Double, normalization_epsilon~ : Double) -> Self raise PrecisionPlanError
 
 pub(all) enum LearnedStreamExpression {
   SquareUpdate
@@ -535,15 +555,16 @@ pub fn LearnedTextIoPrecision::control_normalization_epsilon(Self) -> Double
 pub fn LearnedTextIoPrecision::control_weight_bytes(Self) -> (Int64, Int64, Int64)
 pub fn LearnedTextIoPrecision::egress_program(Self) -> @parallel_ir.Program raise PrecisionPlanError
 pub fn LearnedTextIoPrecision::input_bytes(Self) -> Int64
-pub fn LearnedTextIoPrecision::new(vocabulary_size~ : Int, hidden_width~ : Int, stream_count~ : Int, maximum_rows~ : Int, maximum_output_rows~ : Int, normalization_epsilon~ : Double, control_epsilon~ : Double, control_normalization_epsilon~ : Double, maximum_workspace_bytes~ : Int64) -> Self raise PrecisionPlanError
+pub fn LearnedTextIoPrecision::new(vocabulary_size~ : Int32, hidden_width~ : Int32, stream_count~ : Int32, maximum_rows~ : Int32, maximum_output_rows~ : Int32, normalization_epsilon~ : Double, control_epsilon~ : Double, control_normalization_epsilon~ : Double, maximum_workspace_bytes~ : Int64) -> Self raise PrecisionPlanError
 pub fn LearnedTextIoPrecision::replay_boundaries(Self) -> ReadOnlyArray[NumericBoundary]
-pub fn LearnedTextIoPrecision::stream_count(Self) -> Int
+pub fn LearnedTextIoPrecision::stream_count(Self) -> Int32
 pub fn LearnedTextIoPrecision::text(Self) -> TextIoPrecision
 pub fn LearnedTextIoPrecision::workspace_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub struct LinearPrecision {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LinearPrecision::accumulator(Self) -> Accumulator
 pub fn LinearPrecision::equal(Self, Self) -> Bool
 pub fn LinearPrecision::new(activation~ : OperandPlan, weight~ : OperandPlan, output~ : OperandPlan, route~ : ComputeRoute, accumulator~ : Accumulator) -> Self raise PrecisionPlanError
@@ -557,22 +578,24 @@ pub struct MoeCombinePrecision {
 }
 pub fn MoeCombinePrecision::buffer_bytes(Self) -> (Int64, Int64)
 pub fn MoeCombinePrecision::expression(Self) -> NumericExpression raise PrecisionPlanError
-pub fn MoeCombinePrecision::geometry(Self) -> (Int, Int)
-pub fn MoeCombinePrecision::new(maximum_rows~ : Int, hidden~ : Int, rounding~ : MoeCombineRounding, memory_ceiling~ : Int64) -> Self raise PrecisionPlanError
+pub fn MoeCombinePrecision::geometry(Self) -> (Int32, Int32)
+pub fn MoeCombinePrecision::new(maximum_rows~ : Int32, hidden~ : Int32, rounding~ : MoeCombineRounding, memory_ceiling~ : Int64) -> Self raise PrecisionPlanError
 pub fn MoeCombinePrecision::rounding(Self) -> MoeCombineRounding
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MoeCombineRounding {
   SumThenBf16
   Bf16RoutedThenSum
-} derive(Eq, @debug.Debug)
+}
 pub fn MoeCombineRounding::equal(Self, Self) -> Bool
 pub fn MoeCombineRounding::not_equal(Self, Self) -> Bool
 pub fn MoeCombineRounding::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MoeReductionPlacement {
   ExpertPartialsFloat32
   LocalCombinedBFloat16
-} derive(Eq, @debug.Debug)
+}
 pub fn MoeReductionPlacement::equal(Self, Self) -> Bool
 pub fn MoeReductionPlacement::not_equal(Self, Self) -> Bool
 pub fn MoeReductionPlacement::to_repr(Self) -> @debug.Repr
@@ -581,9 +604,9 @@ pub struct MoeRoutingPrecision {
   // private fields
 }
 pub fn MoeRoutingPrecision::buffer_bytes(Self) -> ReadOnlyArray[Int64]
-pub fn MoeRoutingPrecision::geometry(Self) -> (Int, Int, Int, Int)
-pub fn MoeRoutingPrecision::grouping(Self) -> (Int, Int, Int)
-pub fn MoeRoutingPrecision::new(weight~ : OperandPlan, maximum_rows~ : Int, group_count~ : Int, group_score_topk~ : Int, selected_group_count~ : Int, selected_experts~ : Int, score~ : MoeRoutingScore, projection_law? : DotReductionLaw, softplus_law? : SoftplusEvaluationLaw, selected_sum_law? : SumReductionLaw, selection? : MoeRoutingSelection, normalize~ : Bool, scaling~ : Double, maximum_workspace_bytes~ : Int64) -> Self raise PrecisionPlanError
+pub fn MoeRoutingPrecision::geometry(Self) -> (Int32, Int32, Int32, Int32)
+pub fn MoeRoutingPrecision::grouping(Self) -> (Int32, Int32, Int32)
+pub fn MoeRoutingPrecision::new(weight~ : OperandPlan, maximum_rows~ : Int32, group_count~ : Int32, group_score_topk~ : Int32, selected_group_count~ : Int32, selected_experts~ : Int32, score~ : MoeRoutingScore, projection_law? : DotReductionLaw, softplus_law? : SoftplusEvaluationLaw, selected_sum_law? : SumReductionLaw, selection? : MoeRoutingSelection, normalize~ : Bool, scaling~ : Double, maximum_workspace_bytes~ : Int64) -> Self raise PrecisionPlanError
 pub fn MoeRoutingPrecision::normalize(Self) -> Bool
 pub fn MoeRoutingPrecision::projection_law(Self) -> DotReductionLaw
 pub fn MoeRoutingPrecision::scaling(Self) -> Double
@@ -595,18 +618,20 @@ pub fn MoeRoutingPrecision::softplus_law(Self) -> SoftplusEvaluationLaw
 pub fn MoeRoutingPrecision::weight(Self) -> OperandPlan
 pub fn MoeRoutingPrecision::workspace_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MoeRoutingScore {
   Sigmoid
   SqrtSoftplus
-} derive(Eq, @debug.Debug)
+}
 pub fn MoeRoutingScore::equal(Self, Self) -> Bool
 pub fn MoeRoutingScore::not_equal(Self, Self) -> Bool
 pub fn MoeRoutingScore::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MoeRoutingSelection {
   GroupedTopK
-  TokenHash(vocabulary_size~ : Int)
-} derive(Eq, @debug.Debug)
+  TokenHash(vocabulary_size~ : Int32)
+}
 pub fn MoeRoutingSelection::equal(Self, Self) -> Bool
 pub fn MoeRoutingSelection::not_equal(Self, Self) -> Bool
 pub fn MoeRoutingSelection::to_repr(Self) -> @debug.Repr
@@ -622,22 +647,24 @@ pub(all) enum MultiAxisRotaryExpression {
 pub struct MultiAxisRotaryPrecision {
   // private fields
 }
-pub fn MultiAxisRotaryPrecision::axes(Self) -> ReadOnlyArray[Int]
+pub fn MultiAxisRotaryPrecision::axes(Self) -> ReadOnlyArray[Int32]
 pub fn MultiAxisRotaryPrecision::coefficient_bytes(Self) -> Int64
 pub fn MultiAxisRotaryPrecision::expression(Self, MultiAxisRotaryExpression) -> NumericExpression raise PrecisionPlanError
-pub fn MultiAxisRotaryPrecision::geometry(Self) -> (Int, Int, Int, Int, Int)
+pub fn MultiAxisRotaryPrecision::geometry(Self) -> (Int32, Int32, Int32, Int32, Int32)
 pub fn MultiAxisRotaryPrecision::inverse_frequencies(Self) -> ReadOnlyArray[Float]
-pub fn MultiAxisRotaryPrecision::new(head_count~ : Int, head_width~ : Int, rotary_width~ : Int, maximum_rows~ : Int, maximum_positions~ : Int, axis_for_pair~ : ArrayView[Int], inverse_frequencies~ : ArrayView[Float]) -> Self raise PrecisionPlanError
+pub fn MultiAxisRotaryPrecision::new(head_count~ : Int32, head_width~ : Int32, rotary_width~ : Int32, maximum_rows~ : Int32, maximum_positions~ : Int32, axis_for_pair~ : ArrayView[Int32], inverse_frequencies~ : ArrayView[Float]) -> Self raise PrecisionPlanError
 pub fn MultiAxisRotaryPrecision::tensor_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum NormalizationWeightLaw {
   DirectGamma
   OnePlusGamma
-} derive(Eq, @debug.Debug)
+}
 pub fn NormalizationWeightLaw::equal(Self, Self) -> Bool
 pub fn NormalizationWeightLaw::not_equal(Self, Self) -> Bool
 pub fn NormalizationWeightLaw::to_repr(Self) -> @debug.Repr
 
+#derive(Eq)
 pub(all) enum NumericBinary {
   AddRN
   SubtractRN
@@ -646,53 +673,57 @@ pub(all) enum NumericBinary {
   DivideEstimate
   MaximumNumber
   MinimumNumber
-} derive(Eq)
+}
 pub fn NumericBinary::equal(Self, Self) -> Bool
 pub fn NumericBinary::not_equal(Self, Self) -> Bool
 
 pub struct NumericBoundary {
   label : String
-  buffer : Int
-  after_stage : Int?
+  buffer : Int32
+  after_stage : Int32?
   scalar : ReplayScalar
   capacity_bytes : Int64
   extent : NumericExtent
 }
 
+#derive(Eq)
 pub(all) enum NumericComparison {
   GreaterThan
   GreaterOrEqual
-} derive(Eq)
+}
 pub fn NumericComparison::equal(Self, Self) -> Bool
 pub fn NumericComparison::not_equal(Self, Self) -> Bool
 
+#derive(Eq)
 pub(all) enum NumericDomain {
   AnyFloat
   FiniteFloat
   BoundedFinite(Double)
-} derive(Eq)
+}
 pub fn NumericDomain::equal(Self, Self) -> Bool
 pub fn NumericDomain::not_equal(Self, Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) enum NumericEffect {
   Pure
   StartupWrite
   StepWrite
   CacheCommit
-} derive(Eq, @debug.Debug)
+}
 pub fn NumericEffect::equal(Self, Self) -> Bool
 pub fn NumericEffect::not_equal(Self, Self) -> Bool
 pub fn NumericEffect::to_repr(Self) -> @debug.Repr
 
+#derive(Eq)
 pub(all) enum NumericExpr {
-  Input(Int)
-  Float32Bits(UInt)
+  Input(Int32)
+  Float32Bits(UInt32)
   Binary(NumericBinary, NumericExpr, NumericExpr)
   Unary(NumericUnary, NumericExpr)
   FusedMultiplyAdd(NumericExpr, NumericExpr, NumericExpr)
   Convert(NumericScalar, NumericExpr)
   Select(NumericComparison, NumericExpr, NumericExpr, NumericExpr, NumericExpr)
-} derive(Eq)
+}
 pub fn NumericExpr::equal(Self, Self) -> Bool
 pub fn NumericExpr::not_equal(Self, Self) -> Bool
 
@@ -710,25 +741,28 @@ pub fn NumericExpression::simplify_exact(Self) -> Self
 
 pub(all) enum NumericExtent {
   Capacity
-  CountedRows(buffer~ : Int, index~ : Int, row_bytes~ : Int64)
+  CountedRows(buffer~ : Int32, index~ : Int32, row_bytes~ : Int64)
 }
 
+#derive(Eq)
 pub(all) enum NumericRelation {
   IdenticalProgram
   ExactFiniteBf16Roundtrip
   BoundedBf16Rounding(absolute_error~ : Double)
   DifferentProgram
-} derive(Eq)
+}
 pub fn NumericRelation::equal(Self, Self) -> Bool
 pub fn NumericRelation::not_equal(Self, Self) -> Bool
 
+#derive(Eq)
 pub(all) enum NumericScalar {
   Float32
   BFloat16
-} derive(Eq)
+}
 pub fn NumericScalar::equal(Self, Self) -> Bool
 pub fn NumericScalar::not_equal(Self, Self) -> Bool
 
+#derive(Eq)
 pub(all) enum NumericUnary {
   NaturalExp
   NaturalLogOnePlus
@@ -737,13 +771,14 @@ pub(all) enum NumericUnary {
   Sine
   Cosine
   Negate
-} derive(Eq)
+}
 pub fn NumericUnary::equal(Self, Self) -> Bool
 pub fn NumericUnary::not_equal(Self, Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub struct OperandPlan {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn OperandPlan::accuracy(Self) -> Accuracy
 pub fn OperandPlan::canonical(Self) -> String
 pub fn OperandPlan::effect(Self) -> NumericEffect
@@ -757,23 +792,24 @@ pub fn OperandPlan::representation(Self) -> @precision_format.Representation
 pub fn OperandPlan::role(Self) -> OperandRole
 pub fn OperandPlan::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OperandRole {
   Weight
   Activation
   KeyCache
   ValueCache
   Output
-} derive(Eq, @debug.Debug)
+}
 pub fn OperandRole::equal(Self, Self) -> Bool
 pub fn OperandRole::not_equal(Self, Self) -> Bool
 pub fn OperandRole::to_repr(Self) -> @debug.Repr
 
 pub struct OrderedNumericFold {
-  extent : Int
-  initial_bits : UInt
+  extent : Int32
+  initial_bits : UInt32
   update : NumericExpression
 }
-pub fn OrderedNumericFold::new(extent~ : Int, initial_bits~ : UInt, update~ : NumericExpression) -> Self raise PrecisionPlanError
+pub fn OrderedNumericFold::new(extent~ : Int32, initial_bits~ : UInt32, update~ : NumericExpression) -> Self raise PrecisionPlanError
 
 pub struct PackedBufferLayout {
   // private fields
@@ -785,7 +821,7 @@ pub fn PackedBufferLayout::scales_offset(Self) -> Int64?
 pub struct PackedMatrixSlice {
   // private fields
 }
-pub fn PackedMatrixSlice::new(@precision_format.Representation, row_start~ : Int, rows~ : Int, column_start~ : Int, columns~ : Int) -> Self raise PrecisionPlanError
+pub fn PackedMatrixSlice::new(@precision_format.Representation, row_start~ : Int32, rows~ : Int32, column_start~ : Int32, columns~ : Int32) -> Self raise PrecisionPlanError
 pub fn PackedMatrixSlice::payload(Self) -> PackedPlaneSlice
 pub fn PackedMatrixSlice::representation(Self) -> @precision_format.Representation
 pub fn PackedMatrixSlice::scales(Self) -> PackedPlaneSlice?
@@ -794,18 +830,19 @@ pub fn PackedMatrixSlice::source(Self) -> @precision_format.Representation
 pub struct PackedPlaneSlice {
   // private fields
 }
-pub fn PackedPlaneSlice::geometry(Self) -> (Int64, Int64, Int, Int64)
+pub fn PackedPlaneSlice::geometry(Self) -> (Int64, Int64, Int32, Int64)
 
 pub struct PackedQkvPrecision {
   // private fields
 }
-pub fn PackedQkvPrecision::geometry(Self) -> (Int, Int, Int)
-pub fn PackedQkvPrecision::new(query_width~ : Int, kv_width~ : Int, maximum_rows~ : Int) -> Self raise PrecisionPlanError
+pub fn PackedQkvPrecision::geometry(Self) -> (Int32, Int32, Int32)
+pub fn PackedQkvPrecision::new(query_width~ : Int32, kv_width~ : Int32, maximum_rows~ : Int32) -> Self raise PrecisionPlanError
 pub fn PackedQkvPrecision::output_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub struct PhysicalOperand {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn PhysicalOperand::canonical(Self) -> String
 pub fn PhysicalOperand::conversions(Self) -> ReadOnlyArray[Conversion]
 pub fn PhysicalOperand::equal(Self, Self) -> Bool
@@ -814,13 +851,14 @@ pub fn PhysicalOperand::plan(Self) -> OperandPlan
 pub fn PhysicalOperand::region(Self) -> @physical_tile_ir.OperandRegion
 pub fn PhysicalOperand::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Placement {
   NativeOperand
   DecodeInOperandTile
   StartupExpandBf16
   QuantizeBeforeConsumer
   QuantizeOnCacheWrite
-} derive(Eq, @debug.Debug)
+}
 pub fn Placement::equal(Self, Self) -> Bool
 pub fn Placement::not_equal(Self, Self) -> Bool
 pub fn Placement::to_repr(Self) -> @debug.Repr
@@ -828,9 +866,9 @@ pub fn Placement::to_repr(Self) -> @debug.Repr
 pub struct PointwiseGatePrecision {
   // private fields
 }
-pub fn PointwiseGatePrecision::gate_layout(Self) -> (Int, Int64, Int)
-pub fn PointwiseGatePrecision::geometry(Self) -> (Int, Int, Int)
-pub fn PointwiseGatePrecision::new(vector_width~ : Int, vectors_per_row~ : Int, maximum_rows~ : Int, gate_vector_stride? : Int, gate_row_stride? : Int64, gate_element_offset? : Int) -> Self raise PrecisionPlanError
+pub fn PointwiseGatePrecision::gate_layout(Self) -> (Int32, Int64, Int32)
+pub fn PointwiseGatePrecision::geometry(Self) -> (Int32, Int32, Int32)
+pub fn PointwiseGatePrecision::new(vector_width~ : Int32, vectors_per_row~ : Int32, maximum_rows~ : Int32, gate_vector_stride? : Int32, gate_row_stride? : Int64, gate_element_offset? : Int32) -> Self raise PrecisionPlanError
 pub fn PointwiseGatePrecision::output_bytes(Self) -> Int64
 
 pub(all) enum ProjectionExpression {
@@ -840,27 +878,30 @@ pub(all) enum ProjectionExpression {
 }
 pub fn ProjectionExpression::program(Self) -> NumericExpression raise PrecisionPlanError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ProjectionPublication {
   LocalBFloat16
   ReduceFloat32BeforeRound
   ReduceBFloat16AfterRound
-} derive(Eq, @debug.Debug)
+}
 pub fn ProjectionPublication::equal(Self, Self) -> Bool
 pub fn ProjectionPublication::not_equal(Self, Self) -> Bool
 pub fn ProjectionPublication::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum QuantizationPass {
   GlobalAmax
   ScaleAmax
   EncodePayload
-} derive(Eq, @debug.Debug)
+}
 pub fn QuantizationPass::equal(Self, Self) -> Bool
 pub fn QuantizationPass::not_equal(Self, Self) -> Bool
 pub fn QuantizationPass::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct QuantizationPlan {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn QuantizationPlan::amax_floor(Self) -> Double
 pub fn QuantizationPlan::canonical(Self) -> String
 pub fn QuantizationPlan::effect(Self) -> NumericEffect
@@ -876,9 +917,9 @@ pub struct QuantizedQueryKvPrecision {
 }
 pub fn QuantizedQueryKvPrecision::activation_quantization(Self) -> QuantizationPlan
 pub fn QuantizedQueryKvPrecision::frame_bytes(Self) -> ReadOnlyArray[Int64]
-pub fn QuantizedQueryKvPrecision::geometry(Self) -> (Int, Int, Int, Int, Int)
+pub fn QuantizedQueryKvPrecision::geometry(Self) -> (Int32, Int32, Int32, Int32, Int32)
 pub fn QuantizedQueryKvPrecision::head_normalization(Self) -> QueryHeadNormalization
-pub fn QuantizedQueryKvPrecision::new(hidden_width~ : Int, query_rank~ : Int, head_count~ : Int, head_width~ : Int, maximum_rows~ : Int, normalization_epsilon~ : Double, activation_amax_floor~ : Double, maximum_workspace_bytes~ : Int64, query_square_law? : SquareReductionLaw, projection_scaled_dot_law? : ScaledDotReductionLaw) -> Self raise
+pub fn QuantizedQueryKvPrecision::new(hidden_width~ : Int32, query_rank~ : Int32, head_count~ : Int32, head_width~ : Int32, maximum_rows~ : Int32, normalization_epsilon~ : Double, activation_amax_floor~ : Double, maximum_workspace_bytes~ : Int64, query_square_law? : SquareReductionLaw, projection_scaled_dot_law? : ScaledDotReductionLaw) -> Self raise
 pub fn QuantizedQueryKvPrecision::normalization_epsilon(Self) -> Double
 pub fn QuantizedQueryKvPrecision::projection_scaled_dot_law(Self) -> ScaledDotReductionLaw
 pub fn QuantizedQueryKvPrecision::query_square_law(Self) -> SquareReductionLaw
@@ -886,17 +927,19 @@ pub fn QuantizedQueryKvPrecision::weight_bytes(Self) -> ReadOnlyArray[Int64]
 pub fn QuantizedQueryKvPrecision::weight_representations(Self) -> ReadOnlyArray[@precision_format.Representation]
 pub fn QuantizedQueryKvPrecision::workspace_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum QueryHeadNormalization {
   Bf16SquareMeanEpsilonInverseProduct
-} derive(Eq, @debug.Debug)
+}
 pub fn QueryHeadNormalization::equal(Self, Self) -> Bool
 pub fn QueryHeadNormalization::not_equal(Self, Self) -> Bool
 pub fn QueryHeadNormalization::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ReciprocalRootLaw {
   DivideRoundedSqrtFloat32
   ReciprocalSqrtFloat32
-} derive(Eq, @debug.Debug)
+}
 pub fn ReciprocalRootLaw::equal(Self, Self) -> Bool
 pub fn ReciprocalRootLaw::expression(Self) -> NumericExpression raise PrecisionPlanError
 pub fn ReciprocalRootLaw::not_equal(Self, Self) -> Bool
@@ -918,9 +961,9 @@ pub struct RecurrentBlockPrecision {
 pub fn RecurrentBlockPrecision::convolution(Self) -> CausalConvolutionPrecision
 pub fn RecurrentBlockPrecision::delta(Self) -> RecurrentDeltaPrecision
 pub fn RecurrentBlockPrecision::frame_bytes(Self) -> Int64
-pub fn RecurrentBlockPrecision::new(RecurrentDeltaPrecision, CausalConvolutionPrecision, hidden_width~ : Int, control_rank~ : Int, output_normalization_epsilon~ : Double, projection_law? : DenseDotLaw, publication? : ProjectionPublication) -> Self raise PrecisionPlanError
+pub fn RecurrentBlockPrecision::new(RecurrentDeltaPrecision, CausalConvolutionPrecision, hidden_width~ : Int32, control_rank~ : Int32, output_normalization_epsilon~ : Double, projection_law? : DenseDotLaw, publication? : ProjectionPublication) -> Self raise PrecisionPlanError
 pub fn RecurrentBlockPrecision::normalization_epsilon(Self) -> Double
-pub fn RecurrentBlockPrecision::projection_geometry(Self) -> (Int, Int)
+pub fn RecurrentBlockPrecision::projection_geometry(Self) -> (Int32, Int32)
 pub fn RecurrentBlockPrecision::projection_law(Self) -> DenseDotLaw
 pub fn RecurrentBlockPrecision::publication(Self) -> ProjectionPublication
 
@@ -950,25 +993,26 @@ pub(all) enum RecurrentDeltaExpression {
 pub struct RecurrentDeltaPrecision {
   // private fields
 }
-pub fn RecurrentDeltaPrecision::capacity(Self) -> (Int, Int, Int)
+pub fn RecurrentDeltaPrecision::capacity(Self) -> (Int32, Int32, Int32)
 pub fn RecurrentDeltaPrecision::decay_layout(Self) -> DeltaDecayLayout
 pub fn RecurrentDeltaPrecision::effect(Self) -> NumericEffect
 pub fn RecurrentDeltaPrecision::evaluation(Self) -> RecurrentEvaluationLaw
 pub fn RecurrentDeltaPrecision::expression(Self, RecurrentDeltaExpression) -> NumericExpression raise PrecisionPlanError
 pub fn RecurrentDeltaPrecision::fold(Self, RecurrentDeltaExpression) -> OrderedNumericFold raise PrecisionPlanError
-pub fn RecurrentDeltaPrecision::geometry(Self) -> (Int, Int, Int)
+pub fn RecurrentDeltaPrecision::geometry(Self) -> (Int32, Int32, Int32)
 pub fn RecurrentDeltaPrecision::log_decay_lower_bound(Self) -> Double
-pub fn RecurrentDeltaPrecision::new(head_count~ : Int, key_dimension~ : Int, value_dimension~ : Int, maximum_rows~ : Int, maximum_sequences~ : Int, cache_slots~ : Int, normalization_epsilon~ : Double, maximum_state_bytes~ : Int64, log_decay_lower_bound? : Double, query_key_heads? : Int, decay_layout? : DeltaDecayLayout, query_key_row_stride? : Int64, value_row_stride? : Int64, evaluation? : RecurrentEvaluationLaw) -> Self raise PrecisionPlanError
+pub fn RecurrentDeltaPrecision::new(head_count~ : Int32, key_dimension~ : Int32, value_dimension~ : Int32, maximum_rows~ : Int32, maximum_sequences~ : Int32, cache_slots~ : Int32, normalization_epsilon~ : Double, maximum_state_bytes~ : Int64, log_decay_lower_bound? : Double, query_key_heads? : Int32, decay_layout? : DeltaDecayLayout, query_key_row_stride? : Int64, value_row_stride? : Int64, evaluation? : RecurrentEvaluationLaw) -> Self raise PrecisionPlanError
 pub fn RecurrentDeltaPrecision::normalization_epsilon(Self) -> Double
-pub fn RecurrentDeltaPrecision::query_key_head_count(Self) -> Int
+pub fn RecurrentDeltaPrecision::query_key_head_count(Self) -> Int32
 pub fn RecurrentDeltaPrecision::query_key_row_stride(Self) -> Int64
 pub fn RecurrentDeltaPrecision::state_bytes(Self) -> Int64
 pub fn RecurrentDeltaPrecision::value_row_stride(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RecurrentEvaluationLaw {
   OrderedTokenFloat32
   ChunkTriangularFloat32
-} derive(Eq, @debug.Debug)
+}
 pub fn RecurrentEvaluationLaw::equal(Self, Self) -> Bool
 pub fn RecurrentEvaluationLaw::not_equal(Self, Self) -> Bool
 pub fn RecurrentEvaluationLaw::to_repr(Self) -> @debug.Repr
@@ -983,8 +1027,8 @@ pub struct RetainedRowsPrecision {
   // private fields
 }
 pub fn RetainedRowsPrecision::effect(Self) -> NumericEffect
-pub fn RetainedRowsPrecision::geometry(Self) -> (Int, Int, Int, Int)
-pub fn RetainedRowsPrecision::new(word_width~ : Int, position_stride~ : Int, maximum_input_rows~ : Int, maximum_stored_rows~ : Int, maximum_state_bytes~ : Int64, maximum_workspace_bytes~ : Int64) -> Self raise PrecisionPlanError
+pub fn RetainedRowsPrecision::geometry(Self) -> (Int32, Int32, Int32, Int32)
+pub fn RetainedRowsPrecision::new(word_width~ : Int32, position_stride~ : Int32, maximum_input_rows~ : Int32, maximum_stored_rows~ : Int32, maximum_state_bytes~ : Int64, maximum_workspace_bytes~ : Int64) -> Self raise PrecisionPlanError
 pub fn RetainedRowsPrecision::state_bytes(Self) -> ReadOnlyArray[Int64]
 pub fn RetainedRowsPrecision::workspace_bytes(Self) -> Int64
 
@@ -1005,10 +1049,11 @@ pub(all) enum RmsNormExpression {
   Publish
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RmsNormMode {
   Weighted(NormalizationWeightLaw)
   Bf16NormBf16WeightSiluGate
-} derive(Eq, @debug.Debug)
+}
 pub fn RmsNormMode::equal(Self, Self) -> Bool
 pub fn RmsNormMode::not_equal(Self, Self) -> Bool
 pub fn RmsNormMode::to_repr(Self) -> @debug.Repr
@@ -1018,10 +1063,10 @@ pub struct RmsNormPrecision {
 }
 pub fn RmsNormPrecision::epsilon(Self) -> Double
 pub fn RmsNormPrecision::expression(Self, RmsNormExpression) -> NumericExpression raise PrecisionPlanError
-pub fn RmsNormPrecision::geometry(Self) -> (Int, Int, Int)
-pub fn RmsNormPrecision::input_layout(Self) -> (Int, Int64)
+pub fn RmsNormPrecision::geometry(Self) -> (Int32, Int32, Int32)
+pub fn RmsNormPrecision::input_layout(Self) -> (Int32, Int64)
 pub fn RmsNormPrecision::mode(Self) -> RmsNormMode
-pub fn RmsNormPrecision::new(vector_width~ : Int, vectors_per_row~ : Int, maximum_rows~ : Int, epsilon~ : Double, mode~ : RmsNormMode, input_vector_stride? : Int, input_row_stride? : Int64) -> Self raise PrecisionPlanError
+pub fn RmsNormPrecision::new(vector_width~ : Int32, vectors_per_row~ : Int32, maximum_rows~ : Int32, epsilon~ : Double, mode~ : RmsNormMode, input_vector_stride? : Int32, input_row_stride? : Int64) -> Self raise PrecisionPlanError
 pub fn RmsNormPrecision::output_bytes(Self) -> Int64
 pub fn RmsNormPrecision::square_fold(Self) -> OrderedNumericFold raise PrecisionPlanError
 
@@ -1030,16 +1075,17 @@ pub struct RotaryCachePrecision {
 }
 pub fn RotaryCachePrecision::effect(Self) -> NumericEffect
 pub fn RotaryCachePrecision::frequency(Self) -> RotaryFrequency
-pub fn RotaryCachePrecision::geometry(Self) -> (Int, Int, Int, Int, Int)
-pub fn RotaryCachePrecision::new(head_count~ : Int, head_width~ : Int, rotary_width~ : Int, maximum_rows~ : Int, maximum_positions~ : Int, frequency~ : RotaryFrequency, simulation_block_width~ : Int, simulation_amax_floor~ : Double, simulation_scale~ : SimulatedCacheScale, maximum_workspace_bytes~ : Int64, product? : RotaryProductLaw) -> Self raise PrecisionPlanError
+pub fn RotaryCachePrecision::geometry(Self) -> (Int32, Int32, Int32, Int32, Int32)
+pub fn RotaryCachePrecision::new(head_count~ : Int32, head_width~ : Int32, rotary_width~ : Int32, maximum_rows~ : Int32, maximum_positions~ : Int32, frequency~ : RotaryFrequency, simulation_block_width~ : Int32, simulation_amax_floor~ : Double, simulation_scale~ : SimulatedCacheScale, maximum_workspace_bytes~ : Int64, product? : RotaryProductLaw) -> Self raise PrecisionPlanError
 pub fn RotaryCachePrecision::rotary(Self) -> RotaryTensorPrecision
-pub fn RotaryCachePrecision::simulation(Self) -> (Int, Double, SimulatedCacheScale)
+pub fn RotaryCachePrecision::simulation(Self) -> (Int32, Double, SimulatedCacheScale)
 pub fn RotaryCachePrecision::workspace_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RotaryFrequency {
   Base(theta~ : Double)
-  Yarn(theta~ : Double, original_positions~ : Int, factor~ : Double, beta_fast~ : Double, beta_slow~ : Double)
-} derive(Eq, @debug.Debug)
+  Yarn(theta~ : Double, original_positions~ : Int32, factor~ : Double, beta_fast~ : Double, beta_slow~ : Double)
+}
 pub fn RotaryFrequency::equal(Self, Self) -> Bool
 pub fn RotaryFrequency::not_equal(Self, Self) -> Bool
 pub fn RotaryFrequency::to_repr(Self) -> @debug.Repr
@@ -1047,10 +1093,10 @@ pub fn RotaryFrequency::to_repr(Self) -> @debug.Repr
 pub struct RotaryHadamardFp4Precision {
   // private fields
 }
-pub fn RotaryHadamardFp4Precision::block_width(Self) -> Int
+pub fn RotaryHadamardFp4Precision::block_width(Self) -> Int32
 pub fn RotaryHadamardFp4Precision::effect(Self) -> NumericEffect
 pub fn RotaryHadamardFp4Precision::frame_bytes(Self) -> ReadOnlyArray[Int64]
-pub fn RotaryHadamardFp4Precision::new(head_count~ : Int, head_width~ : Int, rotary_width~ : Int, maximum_rows~ : Int, maximum_positions~ : Int, frequency~ : RotaryFrequency, simulation_block_width~ : Int, maximum_workspace_bytes~ : Int64) -> Self raise PrecisionPlanError
+pub fn RotaryHadamardFp4Precision::new(head_count~ : Int32, head_width~ : Int32, rotary_width~ : Int32, maximum_rows~ : Int32, maximum_positions~ : Int32, frequency~ : RotaryFrequency, simulation_block_width~ : Int32, maximum_workspace_bytes~ : Int64) -> Self raise PrecisionPlanError
 pub fn RotaryHadamardFp4Precision::normalization(Self) -> Double
 pub fn RotaryHadamardFp4Precision::rotary(Self) -> RotaryTensorPrecision
 pub fn RotaryHadamardFp4Precision::workspace_bytes(Self) -> Int64
@@ -1061,16 +1107,17 @@ pub struct RotaryKvPrecision {
 pub fn RotaryKvPrecision::effect(Self) -> NumericEffect
 pub fn RotaryKvPrecision::frame_bytes(Self) -> ReadOnlyArray[Int64]
 pub fn RotaryKvPrecision::frequency(Self) -> RotaryFrequency
-pub fn RotaryKvPrecision::geometry(Self) -> (Int, Int, Int, Int, Int, Int)
-pub fn RotaryKvPrecision::new(query_heads~ : Int, key_value_heads~ : Int, head_width~ : Int, rotary_width~ : Int, maximum_rows~ : Int, maximum_positions~ : Int, frequency~ : RotaryFrequency, simulation_block_width~ : Int, simulation_amax_floor~ : Double, simulation_scale~ : SimulatedCacheScale, maximum_workspace_bytes~ : Int64, product? : RotaryProductLaw) -> Self raise PrecisionPlanError
+pub fn RotaryKvPrecision::geometry(Self) -> (Int32, Int32, Int32, Int32, Int32, Int32)
+pub fn RotaryKvPrecision::new(query_heads~ : Int32, key_value_heads~ : Int32, head_width~ : Int32, rotary_width~ : Int32, maximum_rows~ : Int32, maximum_positions~ : Int32, frequency~ : RotaryFrequency, simulation_block_width~ : Int32, simulation_amax_floor~ : Double, simulation_scale~ : SimulatedCacheScale, maximum_workspace_bytes~ : Int64, product? : RotaryProductLaw) -> Self raise PrecisionPlanError
 pub fn RotaryKvPrecision::product_law(Self) -> RotaryProductLaw
-pub fn RotaryKvPrecision::simulation(Self) -> (Int, Double, SimulatedCacheScale)
+pub fn RotaryKvPrecision::simulation(Self) -> (Int32, Double, SimulatedCacheScale)
 pub fn RotaryKvPrecision::workspace_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RotaryProductLaw {
   SeparateFloat32Products
   ComplexFloat32Fma
-} derive(Eq, @debug.Debug)
+}
 pub fn RotaryProductLaw::equal(Self, Self) -> Bool
 pub fn RotaryProductLaw::expression(Self, imaginary~ : Bool) -> NumericExpression raise PrecisionPlanError
 pub fn RotaryProductLaw::not_equal(Self, Self) -> Bool
@@ -1081,9 +1128,9 @@ pub struct RotaryTensorPrecision {
 }
 pub fn RotaryTensorPrecision::effect(Self) -> NumericEffect
 pub fn RotaryTensorPrecision::frequency(Self) -> RotaryFrequency
-pub fn RotaryTensorPrecision::geometry(Self) -> (Int, Int, Int, Int, Int)
+pub fn RotaryTensorPrecision::geometry(Self) -> (Int32, Int32, Int32, Int32, Int32)
 pub fn RotaryTensorPrecision::inverse(Self) -> Bool
-pub fn RotaryTensorPrecision::new(head_count~ : Int, head_width~ : Int, rotary_width~ : Int, maximum_rows~ : Int, maximum_positions~ : Int, frequency~ : RotaryFrequency, inverse~ : Bool, maximum_workspace_bytes~ : Int64, product? : RotaryProductLaw) -> Self raise PrecisionPlanError
+pub fn RotaryTensorPrecision::new(head_count~ : Int32, head_width~ : Int32, rotary_width~ : Int32, maximum_rows~ : Int32, maximum_positions~ : Int32, frequency~ : RotaryFrequency, inverse~ : Bool, maximum_workspace_bytes~ : Int64, product? : RotaryProductLaw) -> Self raise PrecisionPlanError
 pub fn RotaryTensorPrecision::product_law(Self) -> RotaryProductLaw
 pub fn RotaryTensorPrecision::workspace_bytes(Self) -> Int64
 
@@ -1105,27 +1152,29 @@ pub struct RowProjectionNormPrecision {
 }
 pub fn RowProjectionNormPrecision::activation_quantization(Self) -> QuantizationPlan
 pub fn RowProjectionNormPrecision::frame_bytes(Self) -> Int64
-pub fn RowProjectionNormPrecision::geometry(Self) -> (Int, Int, Int)
+pub fn RowProjectionNormPrecision::geometry(Self) -> (Int32, Int32, Int32)
 pub fn RowProjectionNormPrecision::input_bytes(Self) -> Int64
-pub fn RowProjectionNormPrecision::new(input_width~ : Int, output_width~ : Int, maximum_rows~ : Int, normalization_epsilon~ : Double, activation_amax_floor~ : Double, maximum_workspace_bytes~ : Int64) -> Self raise
+pub fn RowProjectionNormPrecision::new(input_width~ : Int32, output_width~ : Int32, maximum_rows~ : Int32, normalization_epsilon~ : Double, activation_amax_floor~ : Double, maximum_workspace_bytes~ : Int64) -> Self raise
 pub fn RowProjectionNormPrecision::normalization_epsilon(Self) -> Double
 pub fn RowProjectionNormPrecision::weight_representation(Self) -> @precision_format.Representation
 pub fn RowProjectionNormPrecision::workspace_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ScaledDotReductionLaw {
   DecodeOperandsFloat32
-  BlockScaledMatrixFloat32(block_columns~ : Int)
-  UnscaledBlockMatrixFloat32(block_columns~ : Int, publication~ : Float32AffineLaw)
-} derive(Eq, @debug.Debug)
+  BlockScaledMatrixFloat32(block_columns~ : Int32)
+  UnscaledBlockMatrixFloat32(block_columns~ : Int32, publication~ : Float32AffineLaw)
+}
 pub fn ScaledDotReductionLaw::equal(Self, Self) -> Bool
 pub fn ScaledDotReductionLaw::not_equal(Self, Self) -> Bool
 pub fn ScaledDotReductionLaw::publication_expression(Self) -> NumericExpression raise PrecisionPlanError
 pub fn ScaledDotReductionLaw::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ScratchLifetime {
   Sequential
   Concurrent
-} derive(Eq, @debug.Debug)
+}
 pub fn ScratchLifetime::equal(Self, Self) -> Bool
 pub fn ScratchLifetime::not_equal(Self, Self) -> Bool
 pub fn ScratchLifetime::to_repr(Self) -> @debug.Repr
@@ -1133,9 +1182,9 @@ pub fn ScratchLifetime::to_repr(Self) -> @debug.Repr
 pub struct SeededTokenBlockPrecision {
   // private fields
 }
-pub fn SeededTokenBlockPrecision::geometry(Self) -> (Int, Int, Int, Int)
-pub fn SeededTokenBlockPrecision::maximum_seed_tokens(Self) -> Int
-pub fn SeededTokenBlockPrecision::new(vocabulary_size~ : Int, block_rows~ : Int, maximum_main_rows~ : Int, noise_token_id~ : Int, maximum_seed_tokens? : Int) -> Self raise PrecisionPlanError
+pub fn SeededTokenBlockPrecision::geometry(Self) -> (Int32, Int32, Int32, Int32)
+pub fn SeededTokenBlockPrecision::maximum_seed_tokens(Self) -> Int32
+pub fn SeededTokenBlockPrecision::new(vocabulary_size~ : Int32, block_rows~ : Int32, maximum_main_rows~ : Int32, noise_token_id~ : Int32, maximum_seed_tokens? : Int32) -> Self raise PrecisionPlanError
 pub fn SeededTokenBlockPrecision::workspace_bytes(Self) -> Int64
 
 pub(all) enum SegmentedAttentionExpression {
@@ -1150,17 +1199,17 @@ pub struct SegmentedAttentionPrecision {
   // private fields
 }
 pub fn SegmentedAttentionPrecision::expression(Self, SegmentedAttentionExpression) -> NumericExpression raise PrecisionPlanError
-pub fn SegmentedAttentionPrecision::geometry(Self) -> (Int, Int, Int, Int)
-pub fn SegmentedAttentionPrecision::new(maximum_rows~ : Int, maximum_segment~ : Int, head_count~ : Int, head_width~ : Int) -> Self raise PrecisionPlanError
+pub fn SegmentedAttentionPrecision::geometry(Self) -> (Int32, Int32, Int32, Int32)
+pub fn SegmentedAttentionPrecision::new(maximum_rows~ : Int32, maximum_segment~ : Int32, head_count~ : Int32, head_width~ : Int32) -> Self raise PrecisionPlanError
 
 pub struct SequentialMarkovPrecision {
   // private fields
 }
 pub fn SequentialMarkovPrecision::embedding_frame_bytes(Self) -> Int64
-pub fn SequentialMarkovPrecision::geometry(Self) -> (Int, Int, Int, Int)
+pub fn SequentialMarkovPrecision::geometry(Self) -> (Int32, Int32, Int32, Int32)
 pub fn SequentialMarkovPrecision::hidden_bytes(Self) -> Int64
 pub fn SequentialMarkovPrecision::logits_bytes(Self) -> Int64 raise PrecisionPlanError
-pub fn SequentialMarkovPrecision::new(vocabulary_size~ : Int, hidden_width~ : Int, embedding_width~ : Int, maximum_rows~ : Int, temperature~ : Double, maximum_workspace_bytes~ : Int64) -> Self raise PrecisionPlanError
+pub fn SequentialMarkovPrecision::new(vocabulary_size~ : Int32, hidden_width~ : Int32, embedding_width~ : Int32, maximum_rows~ : Int32, temperature~ : Double, maximum_workspace_bytes~ : Int64) -> Self raise PrecisionPlanError
 pub fn SequentialMarkovPrecision::temperature(Self) -> Double
 pub fn SequentialMarkovPrecision::weight_bytes(Self) -> (Int64, Int64, Int64)
 pub fn SequentialMarkovPrecision::workspace_bytes(Self) -> Int64
@@ -1175,22 +1224,24 @@ pub struct SharedExpertPrecision {
   // private fields
 }
 pub fn SharedExpertPrecision::expression(Self, SharedExpertExpression) -> NumericExpression raise PrecisionPlanError
-pub fn SharedExpertPrecision::geometry(Self) -> (Int, Int)
-pub fn SharedExpertPrecision::new(hidden_width~ : Int, maximum_rows~ : Int) -> Self raise PrecisionPlanError
+pub fn SharedExpertPrecision::geometry(Self) -> (Int32, Int32)
+pub fn SharedExpertPrecision::new(hidden_width~ : Int32, maximum_rows~ : Int32) -> Self raise PrecisionPlanError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SigmoidEvaluationLaw {
   StableBranches
   DirectReciprocal
-} derive(Eq, @debug.Debug)
+}
 pub fn SigmoidEvaluationLaw::equal(Self, Self) -> Bool
 pub fn SigmoidEvaluationLaw::expression(Self) -> NumericExpression raise PrecisionPlanError
 pub fn SigmoidEvaluationLaw::not_equal(Self, Self) -> Bool
 pub fn SigmoidEvaluationLaw::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SimulatedCacheScale {
   LinearF32
   PowerOfTwo
-} derive(Eq, @debug.Debug)
+}
 pub fn SimulatedCacheScale::equal(Self, Self) -> Bool
 pub fn SimulatedCacheScale::not_equal(Self, Self) -> Bool
 pub fn SimulatedCacheScale::to_repr(Self) -> @debug.Repr
@@ -1206,24 +1257,26 @@ pub struct SoftmaxTopKPrecision {
   // private fields
 }
 pub fn SoftmaxTopKPrecision::expression(Self, SoftmaxTopKExpression) -> NumericExpression raise PrecisionPlanError
-pub fn SoftmaxTopKPrecision::geometry(Self) -> (Int, Int, Int)
+pub fn SoftmaxTopKPrecision::geometry(Self) -> (Int32, Int32, Int32)
 pub fn SoftmaxTopKPrecision::index_bytes(Self) -> Int64
-pub fn SoftmaxTopKPrecision::new(expert_count~ : Int, experts_per_token~ : Int, maximum_rows~ : Int, weight_storage? : RoutingWeightStorage) -> Self raise PrecisionPlanError
+pub fn SoftmaxTopKPrecision::new(expert_count~ : Int32, experts_per_token~ : Int32, maximum_rows~ : Int32, weight_storage? : RoutingWeightStorage) -> Self raise PrecisionPlanError
 pub fn SoftmaxTopKPrecision::weight_bytes(Self) -> Int64
 pub fn SoftmaxTopKPrecision::weight_storage(Self) -> RoutingWeightStorage
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SoftplusEvaluationLaw {
   StableFloat32
   ThresholdedFloat32(threshold~ : Double)
-} derive(Eq, @debug.Debug)
+}
 pub fn SoftplusEvaluationLaw::equal(Self, Self) -> Bool
 pub fn SoftplusEvaluationLaw::not_equal(Self, Self) -> Bool
 pub fn SoftplusEvaluationLaw::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SparseCacheLaw {
   ExpandedBFloat16
   LatentBFloat16
-} derive(Eq, @debug.Debug)
+}
 pub fn SparseCacheLaw::equal(Self, Self) -> Bool
 pub fn SparseCacheLaw::not_equal(Self, Self) -> Bool
 pub fn SparseCacheLaw::to_repr(Self) -> @debug.Repr
@@ -1240,11 +1293,12 @@ pub(all) enum SparseExpression {
 }
 pub fn SparseExpression::expression(Self) -> NumericExpression raise PrecisionPlanError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SquareReductionLaw {
   OrderedFloat32
   CompensatedFloat32
-  VectorizedTreeFloat32(partitions~ : Int, vector_width~ : Int)
-} derive(Eq, @debug.Debug)
+  VectorizedTreeFloat32(partitions~ : Int32, vector_width~ : Int32)
+}
 pub fn SquareReductionLaw::equal(Self, Self) -> Bool
 pub fn SquareReductionLaw::not_equal(Self, Self) -> Bool
 pub fn SquareReductionLaw::to_repr(Self) -> @debug.Repr
@@ -1252,15 +1306,16 @@ pub fn SquareReductionLaw::to_repr(Self) -> @debug.Repr
 pub struct StreamMeanCapturePrecision {
   // private fields
 }
-pub fn StreamMeanCapturePrecision::geometry(Self) -> (Int, Int, Int, Int)
+pub fn StreamMeanCapturePrecision::geometry(Self) -> (Int32, Int32, Int32, Int32)
 pub fn StreamMeanCapturePrecision::input_bytes(Self) -> Int64
-pub fn StreamMeanCapturePrecision::new(stream_count~ : Int, hidden_width~ : Int, maximum_rows~ : Int, segment_count~ : Int, maximum_output_bytes~ : Int64) -> Self raise PrecisionPlanError
+pub fn StreamMeanCapturePrecision::new(stream_count~ : Int32, hidden_width~ : Int32, maximum_rows~ : Int32, segment_count~ : Int32, maximum_output_bytes~ : Int64) -> Self raise PrecisionPlanError
 pub fn StreamMeanCapturePrecision::output_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SumReductionLaw {
   OrderedFloat32
   ButterflyFloat32
-} derive(Eq, @debug.Debug)
+}
 pub fn SumReductionLaw::equal(Self, Self) -> Bool
 pub fn SumReductionLaw::not_equal(Self, Self) -> Bool
 pub fn SumReductionLaw::to_repr(Self) -> @debug.Repr
@@ -1268,15 +1323,16 @@ pub fn SumReductionLaw::to_repr(Self) -> @debug.Repr
 pub struct TensorAxisPartition {
   // private fields
 }
-pub fn TensorAxisPartition::new(Int, rank~ : Int, world_size~ : Int) -> Self raise PrecisionPlanError
-pub fn TensorAxisPartition::range(Self) -> (Int, Int)
+pub fn TensorAxisPartition::new(Int32, rank~ : Int32, world_size~ : Int32) -> Self raise PrecisionPlanError
+pub fn TensorAxisPartition::range(Self) -> (Int32, Int32)
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TextBoundary {
   Ingress
   Egress
   Complete
   Interior
-} derive(Eq, @debug.Debug)
+}
 pub fn TextBoundary::equal(Self, Self) -> Bool
 pub fn TextBoundary::has_egress(Self) -> Bool
 pub fn TextBoundary::has_ingress(Self) -> Bool
@@ -1301,11 +1357,11 @@ pub fn TextIoPrecision::boundary_workspace_bytes(Self, TextBoundary) -> Int64
 pub fn TextIoPrecision::egress_program(Self, vocabulary_shard? : @parallel_ir.VocabularyShard) -> @parallel_ir.Program raise PrecisionPlanError
 pub fn TextIoPrecision::expression(Self, TextExpression) -> NumericExpression raise PrecisionPlanError
 pub fn TextIoPrecision::fold(Self, TextExpression) -> OrderedNumericFold raise PrecisionPlanError
-pub fn TextIoPrecision::geometry(Self) -> (Int, Int, Int, Int, Int)
+pub fn TextIoPrecision::geometry(Self) -> (Int32, Int32, Int32, Int32, Int32)
 pub fn TextIoPrecision::head_law(Self) -> DenseDotLaw
 pub fn TextIoPrecision::logits_bytes(Self) -> Int64
 pub fn TextIoPrecision::logits_law(Self) -> TextLogitsLaw
-pub fn TextIoPrecision::new(vocabulary_size~ : Int, hidden_width~ : Int, stream_count~ : Int, maximum_rows~ : Int, maximum_output_rows~ : Int, normalization_epsilon~ : Double, maximum_workspace_bytes~ : Int64, boundary? : TextBoundary, normalization_law? : TextNormalizationLaw, normalization_weight_law? : NormalizationWeightLaw, logits_law? : TextLogitsLaw, head_law? : DenseDotLaw) -> Self raise PrecisionPlanError
+pub fn TextIoPrecision::new(vocabulary_size~ : Int32, hidden_width~ : Int32, stream_count~ : Int32, maximum_rows~ : Int32, maximum_output_rows~ : Int32, normalization_epsilon~ : Double, maximum_workspace_bytes~ : Int64, boundary? : TextBoundary, normalization_law? : TextNormalizationLaw, normalization_weight_law? : NormalizationWeightLaw, logits_law? : TextLogitsLaw, head_law? : DenseDotLaw) -> Self raise PrecisionPlanError
 pub fn TextIoPrecision::normalization_epsilon(Self) -> Double
 pub fn TextIoPrecision::normalization_law(Self) -> TextNormalizationLaw
 pub fn TextIoPrecision::normalization_weight_law(Self) -> NormalizationWeightLaw
@@ -1315,35 +1371,39 @@ pub fn TextIoPrecision::residual_bytes(Self) -> Int64
 pub fn TextIoPrecision::table_bytes(Self) -> Int64
 pub fn TextIoPrecision::workspace_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TextLogitsLaw {
   Bf16Round
   F32Accumulate
-} derive(Eq, @debug.Debug)
+}
 pub fn TextLogitsLaw::equal(Self, Self) -> Bool
 pub fn TextLogitsLaw::not_equal(Self, Self) -> Bool
 pub fn TextLogitsLaw::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TextNormalizationLaw {
   Bf16NormalizeThenWeight
   F32NormalizeThenWeight
-} derive(Eq, @debug.Debug)
+}
 pub fn TextNormalizationLaw::equal(Self, Self) -> Bool
 pub fn TextNormalizationLaw::not_equal(Self, Self) -> Bool
 pub fn TextNormalizationLaw::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct WeightBinding {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn WeightBinding::equal(Self, Self) -> Bool
 pub fn WeightBinding::not_equal(Self, Self) -> Bool
 pub fn WeightBinding::offset(Self) -> Int64
 pub fn WeightBinding::operand(Self) -> OperandPlan
-pub fn WeightBinding::ordinal(Self) -> Int
+pub fn WeightBinding::ordinal(Self) -> Int32
 pub fn WeightBinding::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct WeightSchema {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn WeightSchema::bindings(Self) -> ReadOnlyArray[WeightBinding]
 pub fn WeightSchema::canonical(Self) -> String
 pub fn WeightSchema::equal(Self, Self) -> Bool
@@ -1355,14 +1415,14 @@ pub fn WeightSchema::to_repr(Self) -> @debug.Repr
 pub struct WindowCompressedKvPrecision {
   // private fields
 }
-pub fn WindowCompressedKvPrecision::cache_capacity(Self) -> Int
-pub fn WindowCompressedKvPrecision::compression_ratio(Self) -> Int
+pub fn WindowCompressedKvPrecision::cache_capacity(Self) -> Int32
+pub fn WindowCompressedKvPrecision::compression_ratio(Self) -> Int32
 pub fn WindowCompressedKvPrecision::coordinates(Self) -> CompressedRowCoordinates
 pub fn WindowCompressedKvPrecision::effect(Self) -> NumericEffect
-pub fn WindowCompressedKvPrecision::new(WindowSharedKvPrecision, compression_ratio~ : Int, read_set~ : CompressedRowReadSet, coordinates? : CompressedRowCoordinates) -> Self raise PrecisionPlanError
+pub fn WindowCompressedKvPrecision::new(WindowSharedKvPrecision, compression_ratio~ : Int32, read_set~ : CompressedRowReadSet, coordinates? : CompressedRowCoordinates) -> Self raise PrecisionPlanError
 pub fn WindowCompressedKvPrecision::read_set(Self) -> CompressedRowReadSet
 pub fn WindowCompressedKvPrecision::score_scale(Self) -> Double
-pub fn WindowCompressedKvPrecision::selected_width(Self) -> Int
+pub fn WindowCompressedKvPrecision::selected_width(Self) -> Int32
 pub fn WindowCompressedKvPrecision::state_bytes(Self) -> Int64
 pub fn WindowCompressedKvPrecision::window(Self) -> WindowSharedKvPrecision
 
@@ -1372,8 +1432,8 @@ pub struct WindowSharedKvPrecision {
 pub fn WindowSharedKvPrecision::accumulation_law(Self) -> AttentionAccumulationLaw
 pub fn WindowSharedKvPrecision::buffer_bytes(Self) -> ReadOnlyArray[Int64]
 pub fn WindowSharedKvPrecision::effect(Self) -> NumericEffect
-pub fn WindowSharedKvPrecision::geometry(Self) -> (Int, Int, Int, Int, Int)
-pub fn WindowSharedKvPrecision::new(query_heads~ : Int, head_width~ : Int, window_tokens~ : Int, maximum_rows~ : Int, maximum_positions~ : Int, maximum_state_bytes~ : Int64, probability? : AttentionProbabilityLaw, accumulation? : AttentionAccumulationLaw) -> Self raise PrecisionPlanError
+pub fn WindowSharedKvPrecision::geometry(Self) -> (Int32, Int32, Int32, Int32, Int32)
+pub fn WindowSharedKvPrecision::new(query_heads~ : Int32, head_width~ : Int32, window_tokens~ : Int32, maximum_rows~ : Int32, maximum_positions~ : Int32, maximum_state_bytes~ : Int64, probability? : AttentionProbabilityLaw, accumulation? : AttentionAccumulationLaw) -> Self raise PrecisionPlanError
 pub fn WindowSharedKvPrecision::probability_law(Self) -> AttentionProbabilityLaw
 pub fn WindowSharedKvPrecision::state_bytes(Self) -> Int64
 

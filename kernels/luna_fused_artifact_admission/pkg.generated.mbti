@@ -11,9 +11,9 @@ import {
 }
 
 // Values
-pub fn admit_approved_fused_kernel_bundle(@luna_cuda_fused_parallel_aot.FusedParallelDigest, @luna_cuda_fused_parallel_aot.FusedParallelDigest, @catalog.DeviceTarget, @luna_cuda_fused_parallel_aot.FusedParallelCompiledArtifactBinding, @luna_cuda_fused_parallel_aot.FusedParallelCompiledArtifactBinding, @luna_cuda_fused_parallel_aot.FusedParallelDigest, @luna_cuda_fused_parallel_aot.FusedParallelDigest, UInt, UInt, ReadOnlyArray[FusedStandaloneFallbackIdentity], ReadOnlyArray[FusedStandaloneFallbackIdentity], @luna_capability_manifest.LunaAdmittedExternalRecord) -> ApprovedFusedKernelBundle raise FusedArtifactAdmissionError
+pub fn admit_approved_fused_kernel_bundle(@luna_cuda_fused_parallel_aot.FusedParallelDigest, @luna_cuda_fused_parallel_aot.FusedParallelDigest, @catalog.DeviceTarget, @luna_cuda_fused_parallel_aot.FusedParallelCompiledArtifactBinding, @luna_cuda_fused_parallel_aot.FusedParallelCompiledArtifactBinding, @luna_cuda_fused_parallel_aot.FusedParallelDigest, @luna_cuda_fused_parallel_aot.FusedParallelDigest, UInt32, UInt32, ReadOnlyArray[FusedStandaloneFallbackIdentity], ReadOnlyArray[FusedStandaloneFallbackIdentity], @luna_capability_manifest.LunaAdmittedExternalRecord) -> ApprovedFusedKernelBundle raise FusedArtifactAdmissionError
 
-pub fn admit_approved_fused_kernel_catalog(@luna_cuda_fused_parallel_aot.FusedParallelDigest, @luna_cuda_fused_parallel_aot.FusedParallelDigest, @catalog.DeviceTarget, @luna_cuda_fused_parallel_aot.FusedParallelCompiledArtifactBinding, @luna_cuda_fused_parallel_aot.FusedParallelCompiledArtifactBinding, @luna_cuda_fused_parallel_aot.FusedParallelDigest, @luna_cuda_fused_parallel_aot.FusedParallelDigest, UInt, UInt, ReadOnlyArray[FusedStandaloneFallbackIdentity], ReadOnlyArray[FusedStandaloneFallbackIdentity], @luna_capability_manifest.LunaAdmittedExternalRecord) -> ApprovedFusedKernelCatalog raise FusedArtifactAdmissionError
+pub fn admit_approved_fused_kernel_catalog(@luna_cuda_fused_parallel_aot.FusedParallelDigest, @luna_cuda_fused_parallel_aot.FusedParallelDigest, @catalog.DeviceTarget, @luna_cuda_fused_parallel_aot.FusedParallelCompiledArtifactBinding, @luna_cuda_fused_parallel_aot.FusedParallelCompiledArtifactBinding, @luna_cuda_fused_parallel_aot.FusedParallelDigest, @luna_cuda_fused_parallel_aot.FusedParallelDigest, UInt32, UInt32, ReadOnlyArray[FusedStandaloneFallbackIdentity], ReadOnlyArray[FusedStandaloneFallbackIdentity], @luna_capability_manifest.LunaAdmittedExternalRecord) -> ApprovedFusedKernelCatalog raise FusedArtifactAdmissionError
 
 pub fn admit_digest_pinned_fused_runtime_source(Bytes, String) -> (ApprovedFusedKernelCatalog, ApprovedFusedKernelBundle) raise FusedArtifactAdmissionError
 
@@ -23,18 +23,19 @@ pub fn admit_digest_pinned_reusable_fused_runtime_bundle(Bytes, String) -> Appro
 
 pub fn export_digest_pinned_fused_runtime_source(ApprovedFusedKernelCatalog, ApprovedFusedKernelBundle) -> Bytes raise FusedArtifactAdmissionError
 
-pub fn export_reusable_fused_residual_runtime(model_content_sha256~ : String, model_plan_sha256~ : String, target~ : @catalog.DeviceTarget, residual_operation~ : Int, norm_operation~ : Int, function_symbol~ : String, launch~ : @launch_contract.AotLaunchDimensions, module_bytes~ : Bytes, module_label_sha256? : String) -> Bytes raise FusedArtifactAdmissionError
+pub fn export_reusable_fused_residual_runtime(model_content_sha256~ : String, model_plan_sha256~ : String, target~ : @catalog.DeviceTarget, residual_operation~ : Int32, norm_operation~ : Int32, function_symbol~ : String, launch~ : @launch_contract.AotLaunchDimensions, module_bytes~ : Bytes, module_label_sha256? : String) -> Bytes raise FusedArtifactAdmissionError
 
-pub fn export_reusable_fused_runtime_bundle(model_content_sha256~ : String, model_plan_sha256~ : String, target~ : @catalog.DeviceTarget, modules~ : ArrayView[ReusableFusedRuntimeModuleInput], attention_bucket_routes? : Bytes, vendor_projection_exact_rows? : Int) -> Bytes raise FusedArtifactAdmissionError
+pub fn export_reusable_fused_runtime_bundle(model_content_sha256~ : String, model_plan_sha256~ : String, target~ : @catalog.DeviceTarget, modules~ : ArrayView[ReusableFusedRuntimeModuleInput], attention_bucket_routes? : Bytes, vendor_projection_exact_rows? : Int32) -> Bytes raise FusedArtifactAdmissionError
 
 pub fn reusable_fused_runtime_attention_route_scope(model_content_sha256~ : String, model_plan_sha256~ : String, target~ : @catalog.DeviceTarget, modules~ : ArrayView[ReusableFusedRuntimeModuleInput]) -> String raise FusedArtifactAdmissionError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror FusedArtifactAdmissionError {
   InvalidFusedArtifact(FusedArtifactAdmissionRule)
   MismatchedFusedArtifact(FusedArtifactAdmissionRule)
   MissingFusedArtifact(FusedArtifactAdmissionRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn FusedArtifactAdmissionError::equal(Self, Self) -> Bool
 pub fn FusedArtifactAdmissionError::not_equal(Self, Self) -> Bool
 pub fn FusedArtifactAdmissionError::to_repr(Self) -> @debug.Repr
@@ -65,7 +66,7 @@ pub fn ApprovedFusedKernelModule::benchmark_digest(Self) -> @luna_cuda_fused_par
 pub fn ApprovedFusedKernelModule::candidate_digest(Self) -> @luna_cuda_fused_parallel_aot.FusedParallelDigest
 pub fn ApprovedFusedKernelModule::compile_receipt_digest(Self) -> @luna_cuda_fused_parallel_aot.FusedParallelDigest
 pub fn ApprovedFusedKernelModule::compiled_binding_digest(Self) -> @luna_cuda_fused_parallel_aot.FusedParallelDigest
-pub fn ApprovedFusedKernelModule::dispatch_canary_per_token(Self) -> UInt
+pub fn ApprovedFusedKernelModule::dispatch_canary_per_token(Self) -> UInt32
 pub fn ApprovedFusedKernelModule::driver_identity_sha256(Self) -> String
 pub fn ApprovedFusedKernelModule::fallbacks(Self) -> ReadOnlyArray[FusedStandaloneFallbackIdentity]
 pub fn ApprovedFusedKernelModule::family(Self) -> @luna_cuda_fused_parallel_aot.FusedParallelFamily
@@ -87,7 +88,7 @@ pub fn ApprovedReusableFusedResidualRuntime::launch_dimensions(Self) -> @launch_
 pub fn ApprovedReusableFusedResidualRuntime::model_content_sha256(Self) -> String
 pub fn ApprovedReusableFusedResidualRuntime::model_plan_sha256(Self) -> String
 pub fn ApprovedReusableFusedResidualRuntime::module_bytes(Self) -> Bytes
-pub fn ApprovedReusableFusedResidualRuntime::operation_indices(Self) -> (Int, Int)
+pub fn ApprovedReusableFusedResidualRuntime::operation_indices(Self) -> (Int32, Int32)
 pub fn ApprovedReusableFusedResidualRuntime::source_digest(Self) -> @luna_cuda_fused_parallel_aot.FusedParallelDigest
 pub fn ApprovedReusableFusedResidualRuntime::target(Self) -> @catalog.DeviceTarget
 
@@ -105,66 +106,69 @@ pub fn ApprovedReusableFusedRuntimeBundle::qwen_paged_attention_decode_module(Se
 pub fn ApprovedReusableFusedRuntimeBundle::qwen_paged_attention_decode_split_module(Self) -> ApprovedReusableFusedRuntimeModule?
 pub fn ApprovedReusableFusedRuntimeBundle::qwen_paged_attention_prefill_module(Self) -> ApprovedReusableFusedRuntimeModule?
 pub fn ApprovedReusableFusedRuntimeBundle::qwen_paged_attention_readonly_module(Self) -> ApprovedReusableFusedRuntimeModule?
-pub fn ApprovedReusableFusedRuntimeBundle::qwen_paged_attention_readonly_operation_index(Self) -> Int?
+pub fn ApprovedReusableFusedRuntimeBundle::qwen_paged_attention_readonly_operation_index(Self) -> Int32?
 pub fn ApprovedReusableFusedRuntimeBundle::qwen_partitioned8_prefill_merge_module(Self) -> ApprovedReusableFusedRuntimeModule?
 pub fn ApprovedReusableFusedRuntimeBundle::qwen_partitioned8_prefill_partial_module(Self) -> ApprovedReusableFusedRuntimeModule?
 pub fn ApprovedReusableFusedRuntimeBundle::qwen_partitioned_prefill_merge_module(Self) -> ApprovedReusableFusedRuntimeModule?
 pub fn ApprovedReusableFusedRuntimeBundle::qwen_partitioned_prefill_partial_module(Self) -> ApprovedReusableFusedRuntimeModule?
 pub fn ApprovedReusableFusedRuntimeBundle::qwen_qknorm_rope_kv_write_module(Self) -> ApprovedReusableFusedRuntimeModule?
-pub fn ApprovedReusableFusedRuntimeBundle::qwen_qknorm_rope_kv_write_operation_indices(Self) -> (Int, Int, Int)?
+pub fn ApprovedReusableFusedRuntimeBundle::qwen_qknorm_rope_kv_write_operation_indices(Self) -> (Int32, Int32, Int32)?
 pub fn ApprovedReusableFusedRuntimeBundle::qwen_wide_query_prefill_module(Self) -> ApprovedReusableFusedRuntimeModule?
 pub fn ApprovedReusableFusedRuntimeBundle::residual_rmsnorm_module(Self) -> ApprovedReusableFusedRuntimeModule?
-pub fn ApprovedReusableFusedRuntimeBundle::residual_rmsnorm_operation_indices(Self) -> (Int, Int)?
+pub fn ApprovedReusableFusedRuntimeBundle::residual_rmsnorm_operation_indices(Self) -> (Int32, Int32)?
 pub fn ApprovedReusableFusedRuntimeBundle::source_digest(Self) -> @luna_cuda_fused_parallel_aot.FusedParallelDigest
 pub fn ApprovedReusableFusedRuntimeBundle::target(Self) -> @catalog.DeviceTarget
-pub fn ApprovedReusableFusedRuntimeBundle::vendor_projection_exact_rows(Self) -> Int
+pub fn ApprovedReusableFusedRuntimeBundle::vendor_projection_exact_rows(Self) -> Int32
 
 pub struct ApprovedReusableFusedRuntimeModule {
   // private fields
 }
 pub fn ApprovedReusableFusedRuntimeModule::decode_execution(Self) -> DecodeExecutionDescriptor?
-pub fn ApprovedReusableFusedRuntimeModule::first_operation_index(Self) -> Int
+pub fn ApprovedReusableFusedRuntimeModule::first_operation_index(Self) -> Int32
 pub fn ApprovedReusableFusedRuntimeModule::function_symbol(Self) -> String
-pub fn ApprovedReusableFusedRuntimeModule::heads_per_cta(Self) -> Int
+pub fn ApprovedReusableFusedRuntimeModule::heads_per_cta(Self) -> Int32
 pub fn ApprovedReusableFusedRuntimeModule::kernel_abi(Self) -> ReusableFusedRuntimeKernelAbi
 pub fn ApprovedReusableFusedRuntimeModule::launch_dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn ApprovedReusableFusedRuntimeModule::mixed_row_coverage(Self) -> @luna_attention_strategy.AttentionMixedRowCoverage
 pub fn ApprovedReusableFusedRuntimeModule::module_bytes(Self) -> Bytes
 pub fn ApprovedReusableFusedRuntimeModule::module_digest(Self) -> @luna_cuda_fused_parallel_aot.FusedParallelDigest
-pub fn ApprovedReusableFusedRuntimeModule::operation_count(Self) -> Int
-pub fn ApprovedReusableFusedRuntimeModule::operation_span(Self) -> (Int, Int)
+pub fn ApprovedReusableFusedRuntimeModule::operation_count(Self) -> Int32
+pub fn ApprovedReusableFusedRuntimeModule::operation_span(Self) -> (Int32, Int32)
 pub fn ApprovedReusableFusedRuntimeModule::prefill_exponential_law(Self) -> PrefillExponentialLaw
-pub fn ApprovedReusableFusedRuntimeModule::query_metadata_version(Self) -> Int
-pub fn ApprovedReusableFusedRuntimeModule::query_tile_rows(Self) -> Int?
+pub fn ApprovedReusableFusedRuntimeModule::query_metadata_version(Self) -> Int32
+pub fn ApprovedReusableFusedRuntimeModule::query_tile_rows(Self) -> Int32?
 pub fn ApprovedReusableFusedRuntimeModule::row_variant(Self) -> ReusableFusedRuntimeRowVariant?
 
+#derive(Eq, @debug.Debug)
 pub struct DecodeExecutionDescriptor {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn DecodeExecutionDescriptor::compute(Self) -> @luna_attention_strategy.AttentionTileCompute
 pub fn DecodeExecutionDescriptor::equal(Self, Self) -> Bool
-pub fn DecodeExecutionDescriptor::from_numeric_law(String, key_value_tile_rows~ : Int, pipeline_stages~ : Int, partition_count? : Int) -> Self raise FusedArtifactAdmissionError
+pub fn DecodeExecutionDescriptor::from_numeric_law(String, key_value_tile_rows~ : Int32, pipeline_stages~ : Int32, partition_count? : Int32) -> Self raise FusedArtifactAdmissionError
 pub fn DecodeExecutionDescriptor::function_symbol(Self) -> String
 pub fn DecodeExecutionDescriptor::matches_function_symbol(Self, String) -> Bool
-pub fn DecodeExecutionDescriptor::new(law~ : DecodeNumericLaw, key_value_tile_rows~ : Int, pipeline_stages~ : Int, partition_count? : Int) -> Self raise FusedArtifactAdmissionError
+pub fn DecodeExecutionDescriptor::new(law~ : DecodeNumericLaw, key_value_tile_rows~ : Int32, pipeline_stages~ : Int32, partition_count? : Int32) -> Self raise FusedArtifactAdmissionError
 pub fn DecodeExecutionDescriptor::not_equal(Self, Self) -> Bool
 pub fn DecodeExecutionDescriptor::numeric_law(Self) -> String
-pub fn DecodeExecutionDescriptor::partition_count(Self) -> Int
-pub fn DecodeExecutionDescriptor::storage_geometry(Self) -> (Int, Int)
+pub fn DecodeExecutionDescriptor::partition_count(Self) -> Int32
+pub fn DecodeExecutionDescriptor::storage_geometry(Self) -> (Int32, Int32)
 pub fn DecodeExecutionDescriptor::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DecodeNumericLaw {
   OrderedBlockwise
   DualScoreBlockwise
   ContractingBlockwise
-  OwnedSeparate(Int)
-  OwnedContracting(Int)
+  OwnedSeparate(Int32)
+  OwnedContracting(Int32)
   MatrixBf16
-} derive(Eq, @debug.Debug)
+}
 pub fn DecodeNumericLaw::equal(Self, Self) -> Bool
 pub fn DecodeNumericLaw::not_equal(Self, Self) -> Bool
 pub fn DecodeNumericLaw::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FusedArtifactAdmissionRule {
   Manifest
   Family
@@ -179,44 +183,48 @@ pub(all) enum FusedArtifactAdmissionRule {
   Binding
   Fallback
   Catalog
-} derive(Eq, @debug.Debug)
+}
 pub fn FusedArtifactAdmissionRule::equal(Self, Self) -> Bool
 pub fn FusedArtifactAdmissionRule::not_equal(Self, Self) -> Bool
 pub fn FusedArtifactAdmissionRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct FusedStandaloneFallbackIdentity {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn FusedStandaloneFallbackIdentity::equal(Self, Self) -> Bool
-pub fn FusedStandaloneFallbackIdentity::new(role~ : FusedStandaloneFallbackRole, operation~ : Int, source~ : @luna_cuda_fused_parallel_aot.FusedParallelDigest, recipe~ : @luna_cuda_fused_parallel_aot.FusedParallelDigest) -> Self raise FusedArtifactAdmissionError
+pub fn FusedStandaloneFallbackIdentity::new(role~ : FusedStandaloneFallbackRole, operation~ : Int32, source~ : @luna_cuda_fused_parallel_aot.FusedParallelDigest, recipe~ : @luna_cuda_fused_parallel_aot.FusedParallelDigest) -> Self raise FusedArtifactAdmissionError
 pub fn FusedStandaloneFallbackIdentity::not_equal(Self, Self) -> Bool
-pub fn FusedStandaloneFallbackIdentity::operation_index(Self) -> Int
+pub fn FusedStandaloneFallbackIdentity::operation_index(Self) -> Int32
 pub fn FusedStandaloneFallbackIdentity::recipe_digest(Self) -> @luna_cuda_fused_parallel_aot.FusedParallelDigest
 pub fn FusedStandaloneFallbackIdentity::role(Self) -> FusedStandaloneFallbackRole
 pub fn FusedStandaloneFallbackIdentity::source_digest(Self) -> @luna_cuda_fused_parallel_aot.FusedParallelDigest
 pub fn FusedStandaloneFallbackIdentity::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FusedStandaloneFallbackRole {
   QkvProjectionFallback
   PositionedRopeFallback
   PagedKvWriteFallback
   ResidualAddFallback
   RmsNormFallback
-} derive(Eq, @debug.Debug)
+}
 pub fn FusedStandaloneFallbackRole::equal(Self, Self) -> Bool
 pub fn FusedStandaloneFallbackRole::not_equal(Self, Self) -> Bool
 pub fn FusedStandaloneFallbackRole::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PrefillExponentialLaw {
   StrictNaturalExponential
   ApproximateBaseTwoExponential
   ReferenceBf16ProbabilityBaseTwo
-} derive(Eq, @debug.Debug)
+}
 pub fn PrefillExponentialLaw::equal(Self, Self) -> Bool
 pub fn PrefillExponentialLaw::not_equal(Self, Self) -> Bool
 pub fn PrefillExponentialLaw::numeric_law(Self) -> String
 pub fn PrefillExponentialLaw::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ReusableFusedRuntimeKernelAbi {
   ResidualRmsNormProductionV2
   QwenQkvQkNormPositionedRopePagedKvWriteProductionV4
@@ -234,7 +242,7 @@ pub(all) enum ReusableFusedRuntimeKernelAbi {
   PagedAttentionReadOnlyBlockwiseFmaF32DecodeProductionV9
   PagedAttentionReadOnlyDualScoreBlockwiseF32DecodeProductionV10
   PagedAttentionReadOnlyExtendedDecodeProductionV11
-} derive(Eq, @debug.Debug)
+}
 pub fn ReusableFusedRuntimeKernelAbi::equal(Self, Self) -> Bool
 pub fn ReusableFusedRuntimeKernelAbi::is_compiler_blockwise_decode(Self) -> Bool
 pub fn ReusableFusedRuntimeKernelAbi::not_equal(Self, Self) -> Bool
@@ -245,19 +253,20 @@ pub struct ReusableFusedRuntimeModuleInput {
 }
 pub fn ReusableFusedRuntimeModuleInput::function_symbol(Self) -> String
 pub fn ReusableFusedRuntimeModuleInput::module_digest(Self) -> @luna_cuda_fused_parallel_aot.FusedParallelDigest
-pub fn ReusableFusedRuntimeModuleInput::new(abi~ : ReusableFusedRuntimeKernelAbi, first_operation~ : Int, operation_count~ : Int, function_symbol~ : String, launch~ : @launch_contract.AotLaunchDimensions, module_bytes~ : Bytes, query_tile_rows? : Int, query_metadata_version? : Int, heads_per_cta? : Int, decode_execution? : DecodeExecutionDescriptor, prefill_exponential_law? : PrefillExponentialLaw, allow_approximate_prefill_exponential? : Bool, row_variant? : ReusableFusedRuntimeRowVariant, module_label_sha256? : String) -> Self raise FusedArtifactAdmissionError
+pub fn ReusableFusedRuntimeModuleInput::new(abi~ : ReusableFusedRuntimeKernelAbi, first_operation~ : Int32, operation_count~ : Int32, function_symbol~ : String, launch~ : @launch_contract.AotLaunchDimensions, module_bytes~ : Bytes, query_tile_rows? : Int32, query_metadata_version? : Int32, heads_per_cta? : Int32, decode_execution? : DecodeExecutionDescriptor, prefill_exponential_law? : PrefillExponentialLaw, allow_approximate_prefill_exponential? : Bool, row_variant? : ReusableFusedRuntimeRowVariant, module_label_sha256? : String) -> Self raise FusedArtifactAdmissionError
 
+#derive(Eq)
 pub struct ReusableFusedRuntimeRowVariant {
   // private fields
-} derive(Eq)
+}
 pub fn ReusableFusedRuntimeRowVariant::equal(Self, Self) -> Bool
 pub fn ReusableFusedRuntimeRowVariant::function_symbol(Self) -> String
 pub fn ReusableFusedRuntimeRowVariant::launch_dimensions(Self) -> @launch_contract.AotLaunchDimensions
-pub fn ReusableFusedRuntimeRowVariant::maximum_token_rows(Self) -> Int
+pub fn ReusableFusedRuntimeRowVariant::maximum_token_rows(Self) -> Int32
 pub fn ReusableFusedRuntimeRowVariant::module_bytes(Self) -> Bytes
-pub fn ReusableFusedRuntimeRowVariant::new(maximum_token_rows~ : Int, query_tile_rows~ : Int, function_symbol~ : String, launch~ : @launch_contract.AotLaunchDimensions, module_bytes~ : Bytes, module_label_sha256? : String) -> Self raise FusedArtifactAdmissionError
+pub fn ReusableFusedRuntimeRowVariant::new(maximum_token_rows~ : Int32, query_tile_rows~ : Int32, function_symbol~ : String, launch~ : @launch_contract.AotLaunchDimensions, module_bytes~ : Bytes, module_label_sha256? : String) -> Self raise FusedArtifactAdmissionError
 pub fn ReusableFusedRuntimeRowVariant::not_equal(Self, Self) -> Bool
-pub fn ReusableFusedRuntimeRowVariant::query_tile_rows(Self) -> Int
+pub fn ReusableFusedRuntimeRowVariant::query_tile_rows(Self) -> Int32
 
 // Type aliases
 

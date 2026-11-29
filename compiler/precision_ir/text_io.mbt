@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum TextNormalizationLaw {
   Bf16NormalizeThenWeight
   F32NormalizeThenWeight
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend TextNormalizationLaw with @debug.Debug::{to_repr}
@@ -11,10 +12,11 @@ pub extend TextNormalizationLaw with @debug.Debug::{to_repr}
 pub extend TextNormalizationLaw with Eq::{equal, not_equal}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TextLogitsLaw {
   Bf16Round
   F32Accumulate
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend TextLogitsLaw with @debug.Debug::{to_repr}

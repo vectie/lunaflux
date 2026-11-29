@@ -1,10 +1,11 @@
 ///|
+#derive(Eq)
 pub(all) suberror PromptError {
   InvalidMedia
   InvalidPrompt
   InvalidTokenizer
   TokenBudgetExceeded
-} derive(Eq)
+}
 
 ///|
 /// Already decoded/preprocessed media geometry; no paths, codecs or pixel IO.

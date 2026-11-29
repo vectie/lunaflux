@@ -10,6 +10,7 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror PlanValidationError {
   InvalidIdentifier(PlanIdentifierKind)
   InvalidShape(PlanShapeRule)
@@ -19,39 +20,42 @@ pub(all) suberror PlanValidationError {
   InvalidLimit(ModelPlanLimitKind)
   LimitExceeded(ModelPlanLimitKind)
   CanonicalEncodingMismatch
-} derive(Eq, @debug.Debug)
+}
 pub fn PlanValidationError::equal(Self, Self) -> Bool
 pub fn PlanValidationError::not_equal(Self, Self) -> Bool
 pub fn PlanValidationError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct ActivationRef {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn ActivationRef::as_int(Self) -> Int
+}
+pub fn ActivationRef::as_int(Self) -> Int32
 pub fn ActivationRef::equal(Self, Self) -> Bool
-pub fn ActivationRef::new(Int) -> Self raise PlanValidationError
+pub fn ActivationRef::new(Int32) -> Self raise PlanValidationError
 pub fn ActivationRef::not_equal(Self, Self) -> Bool
 pub fn ActivationRef::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct CodebookTensorRef {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn CodebookTensorRef::equal(Self, Self) -> Bool
 pub fn CodebookTensorRef::new(TensorRef) -> Self
 pub fn CodebookTensorRef::not_equal(Self, Self) -> Bool
 pub fn CodebookTensorRef::tensor(Self) -> TensorRef
 pub fn CodebookTensorRef::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct KernelCapabilityId {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn KernelCapabilityId::as_int(Self) -> Int
+}
+pub fn KernelCapabilityId::as_int(Self) -> Int32
 pub fn KernelCapabilityId::causal_attention() -> Self
 pub fn KernelCapabilityId::dense_projection() -> Self
 pub fn KernelCapabilityId::embedding_lookup() -> Self
 pub fn KernelCapabilityId::equal(Self, Self) -> Bool
-pub fn KernelCapabilityId::from_stable_int(Int) -> Self raise PlanValidationError
+pub fn KernelCapabilityId::from_stable_int(Int32) -> Self raise PlanValidationError
 pub fn KernelCapabilityId::gated_mlp() -> Self
 pub fn KernelCapabilityId::not_equal(Self, Self) -> Bool
 pub fn KernelCapabilityId::paged_causal_attention() -> Self
@@ -63,54 +67,60 @@ pub fn KernelCapabilityId::rms_norm() -> Self
 pub fn KernelCapabilityId::rotary_embedding() -> Self
 pub fn KernelCapabilityId::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct KvCacheGeometry {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn KvCacheGeometry::dtype(Self) -> @spec.ModelDType
 pub fn KvCacheGeometry::equal(Self, Self) -> Bool
-pub fn KvCacheGeometry::head_dimension(Self) -> Int
-pub fn KvCacheGeometry::kv_head_count(Self) -> Int
-pub fn KvCacheGeometry::layer_count(Self) -> Int
+pub fn KvCacheGeometry::head_dimension(Self) -> Int32
+pub fn KvCacheGeometry::kv_head_count(Self) -> Int32
+pub fn KvCacheGeometry::layer_count(Self) -> Int32
 pub fn KvCacheGeometry::layout(Self) -> KvCacheLayout
-pub fn KvCacheGeometry::new(layer_count~ : Int, kv_head_count~ : Int, head_dimension~ : Int, dtype~ : @spec.ModelDType, layout~ : KvCacheLayout) -> Self raise PlanValidationError
+pub fn KvCacheGeometry::new(layer_count~ : Int32, kv_head_count~ : Int32, head_dimension~ : Int32, dtype~ : @spec.ModelDType, layout~ : KvCacheLayout) -> Self raise PlanValidationError
 pub fn KvCacheGeometry::not_equal(Self, Self) -> Bool
 pub fn KvCacheGeometry::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum KvCacheLayout {
   LayerMajorSplitKeyValueV1
-} derive(Eq, @debug.Debug)
+}
 pub fn KvCacheLayout::equal(Self, Self) -> Bool
 pub fn KvCacheLayout::not_equal(Self, Self) -> Bool
-pub fn KvCacheLayout::stable_version(Self) -> Int
+pub fn KvCacheLayout::stable_version(Self) -> Int32
 pub fn KvCacheLayout::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct KvLayerId {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn KvLayerId::as_int(Self) -> Int
+}
+pub fn KvLayerId::as_int(Self) -> Int32
 pub fn KvLayerId::equal(Self, Self) -> Bool
-pub fn KvLayerId::new(Int) -> Self raise PlanValidationError
+pub fn KvLayerId::new(Int32) -> Self raise PlanValidationError
 pub fn KvLayerId::not_equal(Self, Self) -> Bool
 pub fn KvLayerId::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ModelInputRef {
   TokenIds
-} derive(Eq, @debug.Debug)
+}
 pub fn ModelInputRef::equal(Self, Self) -> Bool
 pub fn ModelInputRef::not_equal(Self, Self) -> Bool
 pub fn ModelInputRef::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ModelKvExecution {
   StatelessFullContext
   PagedKeyValue
-} derive(Eq, @debug.Debug)
+}
 pub fn ModelKvExecution::equal(Self, Self) -> Bool
 pub fn ModelKvExecution::not_equal(Self, Self) -> Bool
 pub fn ModelKvExecution::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct ModelNumericBinding {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn ModelNumericBinding::canonical_bytes(Self) -> Bytes
 pub fn ModelNumericBinding::digest(Self) -> @numeric_contract.ModelNumericSchemaDigest
 pub fn ModelNumericBinding::equal(Self, Self) -> Bool
@@ -120,9 +130,10 @@ pub fn ModelNumericBinding::schema(Self) -> @numeric_contract.ModelNumericSchema
 pub fn ModelNumericBinding::tensors(Self) -> ReadOnlyArray[PlanTensor]
 pub fn ModelNumericBinding::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct ModelPlan {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn ModelPlan::equal(Self, Self) -> Bool
 pub fn ModelPlan::final_output(Self) -> ActivationRef
 pub fn ModelPlan::identity(Self) -> @spec.ModelIdentity
@@ -132,15 +143,16 @@ pub fn ModelPlan::new_stateless(content_digest~ : @spec.ContentDigest, limits~ :
 pub fn ModelPlan::new_with_kv_execution(content_digest~ : @spec.ContentDigest, limits~ : ModelPlanLimits, shape_constraints~ : ShapeConstraints, kv_cache_geometry~ : KvCacheGeometry, workspace_bounds~ : WorkspaceBounds, operations~ : ArrayView[PlanOperation], final_output~ : ActivationRef, kv_execution~ : ModelKvExecution, numeric_schema~ : @numeric_contract.ModelNumericSchema) -> Self raise PlanValidationError
 pub fn ModelPlan::not_equal(Self, Self) -> Bool
 pub fn ModelPlan::numeric_binding(Self) -> ModelNumericBinding
-pub fn ModelPlan::observed_operation_prefix(Self, output_demand~ : Bool) -> Int
+pub fn ModelPlan::observed_operation_prefix(Self, output_demand~ : Bool) -> Int32
 pub fn ModelPlan::operations(Self) -> ReadOnlyArray[PlanOperation]
 pub fn ModelPlan::required_capabilities(Self) -> ReadOnlyArray[KernelCapabilityId]
 pub fn ModelPlan::shape_constraints(Self) -> ShapeConstraints
 pub fn ModelPlan::tensor(Self, TensorRef) -> PlanTensor?
-pub fn ModelPlan::tensor_count(Self) -> Int
+pub fn ModelPlan::tensor_count(Self) -> Int32
 pub fn ModelPlan::to_repr(Self) -> @debug.Repr
 pub fn ModelPlan::workspace_bounds(Self) -> WorkspaceBounds
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ModelPlanLimitKind {
   Operations
   NumericTensors
@@ -150,29 +162,32 @@ pub(all) enum ModelPlanLimitKind {
   OutputsPerOperation
   CanonicalBytes
   IncoherentLimits
-} derive(Eq, @debug.Debug)
+}
 pub fn ModelPlanLimitKind::equal(Self, Self) -> Bool
 pub fn ModelPlanLimitKind::not_equal(Self, Self) -> Bool
 pub fn ModelPlanLimitKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct ModelPlanLimits {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn ModelPlanLimits::equal(Self, Self) -> Bool
-pub fn ModelPlanLimits::new(max_operations~ : Int, max_numeric_tensors~ : Int, max_total_value_inputs~ : Int, max_value_inputs_per_operation~ : Int, max_runtime_inputs_per_operation~ : Int, max_outputs_per_operation~ : Int, max_canonical_bytes~ : Int) -> Self raise PlanValidationError
+pub fn ModelPlanLimits::new(max_operations~ : Int32, max_numeric_tensors~ : Int32, max_total_value_inputs~ : Int32, max_value_inputs_per_operation~ : Int32, max_runtime_inputs_per_operation~ : Int32, max_outputs_per_operation~ : Int32, max_canonical_bytes~ : Int32) -> Self raise PlanValidationError
 pub fn ModelPlanLimits::not_equal(Self, Self) -> Bool
 pub fn ModelPlanLimits::production() -> Self
 pub fn ModelPlanLimits::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct OperationId {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn OperationId::as_int(Self) -> Int
+}
+pub fn OperationId::as_int(Self) -> Int32
 pub fn OperationId::equal(Self, Self) -> Bool
-pub fn OperationId::new(Int) -> Self raise PlanValidationError
+pub fn OperationId::new(Int32) -> Self raise PlanValidationError
 pub fn OperationId::not_equal(Self, Self) -> Bool
 pub fn OperationId::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OperationKind {
   Embedding
   RmsNorm
@@ -184,20 +199,22 @@ pub(all) enum OperationKind {
   ResidualAdd
   GatedMlp
   LanguageModelHead
-} derive(Eq, @debug.Debug)
+}
 pub fn OperationKind::equal(Self, Self) -> Bool
 pub fn OperationKind::not_equal(Self, Self) -> Bool
 pub fn OperationKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct OperationNumericBinding {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn OperationNumericBinding::equal(Self, Self) -> Bool
 pub fn OperationNumericBinding::execution(Self) -> @numeric_contract.OperationExecutionContract
 pub fn OperationNumericBinding::not_equal(Self, Self) -> Bool
 pub fn OperationNumericBinding::operation(Self) -> OperationId
 pub fn OperationNumericBinding::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OperationRuntimeInput {
   StepCounts
   QueryPositions
@@ -205,33 +222,36 @@ pub(all) enum OperationRuntimeInput {
   SequenceLengths
   PageTableOffsets
   PageTablePageIndices
-} derive(Eq, @debug.Debug)
+}
 pub fn OperationRuntimeInput::equal(Self, Self) -> Bool
 pub fn OperationRuntimeInput::not_equal(Self, Self) -> Bool
 pub fn OperationRuntimeInput::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OperationShape {
-  EmbeddingShape(vocabulary_size~ : Int, width~ : Int)
-  NormalizationShape(width~ : Int, epsilon~ : Double)
-  QkNormalizationShape(query_heads~ : Int, kv_heads~ : Int, head_dimension~ : Int, epsilon~ : Double)
-  ProjectionShape(input_width~ : Int, output_width~ : Int)
-  RotaryShape(query_heads~ : Int, kv_heads~ : Int, head_dimension~ : Int, rope_theta~ : Double)
-  AttentionShape(query_heads~ : Int, kv_heads~ : Int, head_dimension~ : Int)
-  ElementwiseShape(width~ : Int)
-  GatedMlpShape(hidden_size~ : Int, intermediate_size~ : Int)
-} derive(Eq, @debug.Debug)
+  EmbeddingShape(vocabulary_size~ : Int32, width~ : Int32)
+  NormalizationShape(width~ : Int32, epsilon~ : Double)
+  QkNormalizationShape(query_heads~ : Int32, kv_heads~ : Int32, head_dimension~ : Int32, epsilon~ : Double)
+  ProjectionShape(input_width~ : Int32, output_width~ : Int32)
+  RotaryShape(query_heads~ : Int32, kv_heads~ : Int32, head_dimension~ : Int32, rope_theta~ : Double)
+  AttentionShape(query_heads~ : Int32, kv_heads~ : Int32, head_dimension~ : Int32)
+  ElementwiseShape(width~ : Int32)
+  GatedMlpShape(hidden_size~ : Int32, intermediate_size~ : Int32)
+}
 pub fn OperationShape::equal(Self, Self) -> Bool
 pub fn OperationShape::not_equal(Self, Self) -> Bool
 pub fn OperationShape::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PersistentStateAccess {
   NoPersistentState
   KvCacheReadWrite(KvLayerId)
-} derive(Eq, @debug.Debug)
+}
 pub fn PersistentStateAccess::equal(Self, Self) -> Bool
 pub fn PersistentStateAccess::not_equal(Self, Self) -> Bool
 pub fn PersistentStateAccess::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PlanGraphRule {
   EmptyOperationList
   EmptyOperationInputs
@@ -255,25 +275,27 @@ pub(all) enum PlanGraphRule {
   UnreferencedNumericMetadata
   NumericOperationBinding
   NumericActivationType
-} derive(Eq, @debug.Debug)
+}
 pub fn PlanGraphRule::equal(Self, Self) -> Bool
 pub fn PlanGraphRule::not_equal(Self, Self) -> Bool
 pub fn PlanGraphRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PlanIdentifierKind {
   Operation
   Tensor
   Activation
   KernelCapability
   KvLayer
-} derive(Eq, @debug.Debug)
+}
 pub fn PlanIdentifierKind::equal(Self, Self) -> Bool
 pub fn PlanIdentifierKind::not_equal(Self, Self) -> Bool
 pub fn PlanIdentifierKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct PlanOperation {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn PlanOperation::equal(Self, Self) -> Bool
 pub fn PlanOperation::id(Self) -> OperationId
 pub fn PlanOperation::inputs(Self) -> ReadOnlyArray[ValueRef]
@@ -291,6 +313,7 @@ pub fn PlanOperation::shape(Self) -> OperationShape
 pub fn PlanOperation::to_repr(Self) -> @debug.Repr
 pub fn PlanOperation::workspace_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PlanShapeRule {
   PositiveDimension
   HiddenHeadRelationship
@@ -301,14 +324,15 @@ pub(all) enum PlanShapeRule {
   KvCacheShapeMismatch
   UnsupportedKvCacheDType
   OperationShapeMismatch
-} derive(Eq, @debug.Debug)
+}
 pub fn PlanShapeRule::equal(Self, Self) -> Bool
 pub fn PlanShapeRule::not_equal(Self, Self) -> Bool
 pub fn PlanShapeRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct PlanTensor {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn PlanTensor::codebook(Self) -> CodebookTensorRef?
 pub fn PlanTensor::equal(Self, Self) -> Bool
 pub fn PlanTensor::not_equal(Self, Self) -> Bool
@@ -320,73 +344,80 @@ pub fn PlanTensor::storage(Self) -> @numeric_contract.TensorStorageContract
 pub fn PlanTensor::to_repr(Self) -> @debug.Repr
 pub fn PlanTensor::zero_point(Self) -> ZeroPointTensorRef?
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PlanTensorRole {
   ParameterTensor
   ScaleMetadataTensor
   ZeroPointMetadataTensor
   CodebookMetadataTensor
-} derive(Eq, @debug.Debug)
+}
 pub fn PlanTensorRole::equal(Self, Self) -> Bool
 pub fn PlanTensorRole::not_equal(Self, Self) -> Bool
 pub fn PlanTensorRole::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct ScaleTensorRef {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn ScaleTensorRef::equal(Self, Self) -> Bool
 pub fn ScaleTensorRef::new(TensorRef) -> Self
 pub fn ScaleTensorRef::not_equal(Self, Self) -> Bool
 pub fn ScaleTensorRef::tensor(Self) -> TensorRef
 pub fn ScaleTensorRef::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct ShapeConstraints {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn ShapeConstraints::attention_head_count(Self) -> Int
+}
+pub fn ShapeConstraints::attention_head_count(Self) -> Int32
 pub fn ShapeConstraints::equal(Self, Self) -> Bool
-pub fn ShapeConstraints::head_dimension(Self) -> Int
-pub fn ShapeConstraints::hidden_size(Self) -> Int
-pub fn ShapeConstraints::intermediate_size(Self) -> Int
-pub fn ShapeConstraints::kv_head_count(Self) -> Int
-pub fn ShapeConstraints::kv_width(Self) -> Int
-pub fn ShapeConstraints::max_batch_rows(Self) -> Int
-pub fn ShapeConstraints::max_sequence_tokens(Self) -> Int
-pub fn ShapeConstraints::new(max_batch_rows~ : Int, max_sequence_tokens~ : Int, vocabulary_size~ : Int, hidden_size~ : Int, intermediate_size~ : Int, attention_head_count~ : Int, kv_head_count~ : Int, head_dimension~ : Int) -> Self raise PlanValidationError
+pub fn ShapeConstraints::head_dimension(Self) -> Int32
+pub fn ShapeConstraints::hidden_size(Self) -> Int32
+pub fn ShapeConstraints::intermediate_size(Self) -> Int32
+pub fn ShapeConstraints::kv_head_count(Self) -> Int32
+pub fn ShapeConstraints::kv_width(Self) -> Int32
+pub fn ShapeConstraints::max_batch_rows(Self) -> Int32
+pub fn ShapeConstraints::max_sequence_tokens(Self) -> Int32
+pub fn ShapeConstraints::new(max_batch_rows~ : Int32, max_sequence_tokens~ : Int32, vocabulary_size~ : Int32, hidden_size~ : Int32, intermediate_size~ : Int32, attention_head_count~ : Int32, kv_head_count~ : Int32, head_dimension~ : Int32) -> Self raise PlanValidationError
 pub fn ShapeConstraints::not_equal(Self, Self) -> Bool
-pub fn ShapeConstraints::query_width(Self) -> Int
+pub fn ShapeConstraints::query_width(Self) -> Int32
 pub fn ShapeConstraints::to_repr(Self) -> @debug.Repr
-pub fn ShapeConstraints::vocabulary_size(Self) -> Int
+pub fn ShapeConstraints::vocabulary_size(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct TensorRef {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn TensorRef::as_int(Self) -> Int
+}
+pub fn TensorRef::as_int(Self) -> Int32
 pub fn TensorRef::equal(Self, Self) -> Bool
-pub fn TensorRef::new(Int) -> Self raise PlanValidationError
+pub fn TensorRef::new(Int32) -> Self raise PlanValidationError
 pub fn TensorRef::not_equal(Self, Self) -> Bool
 pub fn TensorRef::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ValueRef {
   ModelInput(ModelInputRef)
   Tensor(TensorRef)
   Activation(ActivationRef)
-} derive(Eq, @debug.Debug)
+}
 pub fn ValueRef::equal(Self, Self) -> Bool
 pub fn ValueRef::not_equal(Self, Self) -> Bool
 pub fn ValueRef::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct WorkspaceBounds {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkspaceBounds::equal(Self, Self) -> Bool
 pub fn WorkspaceBounds::max_temporary_bytes(Self) -> Int64
 pub fn WorkspaceBounds::new(max_temporary_bytes~ : Int64) -> Self raise PlanValidationError
 pub fn WorkspaceBounds::not_equal(Self, Self) -> Bool
 pub fn WorkspaceBounds::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct ZeroPointTensorRef {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn ZeroPointTensorRef::equal(Self, Self) -> Bool
 pub fn ZeroPointTensorRef::new(TensorRef) -> Self
 pub fn ZeroPointTensorRef::not_equal(Self, Self) -> Bool

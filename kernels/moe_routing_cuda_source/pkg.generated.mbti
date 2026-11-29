@@ -14,7 +14,7 @@ pub fn routing_source(@precision_ir.MoeRoutingPrecision, symbol~ : String, paral
 pub struct MoeRoutingCudaSource {
   // private fields
 }
-pub fn MoeRoutingCudaSource::launches(Self) -> ReadOnlyArray[(Int, Int)]
+pub fn MoeRoutingCudaSource::launches(Self) -> ReadOnlyArray[(Int32, Int32)]
 pub fn MoeRoutingCudaSource::plan(Self) -> @precision_ir.MoeRoutingPrecision
 pub fn MoeRoutingCudaSource::source_bytes(Self) -> Bytes
 pub fn MoeRoutingCudaSource::symbols(Self) -> ReadOnlyArray[String]

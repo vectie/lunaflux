@@ -1,9 +1,10 @@
 ///|
 /// Scratch sharing is a lifetime decision, never an implicit dtype property.
+#derive(Debug, Eq)
 pub(all) enum ScratchLifetime {
   Sequential
   Concurrent
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ScratchLifetime with Eq::{equal, not_equal}
@@ -12,11 +13,12 @@ pub extend ScratchLifetime with Eq::{equal, not_equal}
 pub extend ScratchLifetime with @debug.Debug::{to_repr}
 
 ///|
+#derive(Debug, Eq)
 pub struct WeightBinding {
   priv ordinal : Int32
   priv operand : OperandPlan
   priv offset : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend WeightBinding with Eq::{equal, not_equal}
@@ -27,13 +29,14 @@ pub extend WeightBinding with @debug.Debug::{to_repr}
 ///|
 /// Model-wide memory refinement. The ordered ordinal is the model graph's
 /// tensor binding, not a family-specific weight name or CUDA address.
+#derive(Debug, Eq)
 pub struct WeightSchema {
   priv bindings : ReadOnlyArray[WeightBinding]
   priv alignment : Int64
   priv resident : Int64
   priv scratch : Int64
   priv lifetime : ScratchLifetime
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend WeightSchema with Eq::{equal, not_equal}

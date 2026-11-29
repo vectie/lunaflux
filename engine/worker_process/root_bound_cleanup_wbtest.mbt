@@ -164,7 +164,7 @@ test "terminal cleanup attempts independent roots and preserves compound facts" 
   try raise_cleanup_attempt(state) catch {
     RootBoundCompoundFailure(
       Process(Transport(OperationFailed)),
-      RootsCloseFailed
+      RootsCloseFailed,
     ) => ()
     _ => fail("compound cleanup facts were not preserved")
   } noraise {

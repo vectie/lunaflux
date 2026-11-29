@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8RuntimeRecipeRule {
   Limit
   WeightIdentity
@@ -12,19 +13,21 @@ pub(all) enum Fp8RuntimeRecipeRule {
   WorkspaceStorage
   WorkspaceCapacity
   CanonicalBytes
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror Fp8RuntimeRecipeError {
   InvalidFp8RuntimeRecipe(Fp8RuntimeRecipeRule)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct Fp8RuntimeRecipeLimits {
   priv max_launches : Int32
   priv max_workspace_bytes : Int64
   priv max_canonical_bytes : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Fp8RuntimeRecipeLimits::new(
@@ -44,7 +47,8 @@ pub fn Fp8RuntimeRecipeLimits::new(
 }
 
 ///|
-pub struct Fp8RuntimeRecipeDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct Fp8RuntimeRecipeDigest(String)
 
 ///|
 pub fn Fp8RuntimeRecipeDigest::as_hex(self : Fp8RuntimeRecipeDigest) -> String {
@@ -78,11 +82,12 @@ pub fn Fp8LaunchWeightRegionClaim::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct Fp8WeightOperandStorageRegion {
   priv tensor : @plan.TensorRef
   priv storage_digest : @numeric_contract.TensorStorageDigest
   priv region : @fp8_launch_abi.Fp8LaunchStorageRegion
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Fp8WeightOperandStorageRegion::tensor(

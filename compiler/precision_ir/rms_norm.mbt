@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum NormalizationWeightLaw {
   DirectGamma
   OnePlusGamma
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend NormalizationWeightLaw with @debug.Debug::{to_repr}
@@ -11,10 +12,11 @@ pub extend NormalizationWeightLaw with @debug.Debug::{to_repr}
 pub extend NormalizationWeightLaw with Eq::{equal, not_equal}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RmsNormMode {
   Weighted(NormalizationWeightLaw)
   Bf16NormBf16WeightSiluGate
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend RmsNormMode with @debug.Debug::{to_repr}

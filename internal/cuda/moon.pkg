@@ -1,3 +1,5 @@
+pkgtype(kind: "foreign_library")
+
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/encoding/utf8",
@@ -7,6 +9,7 @@ import {
 supported_targets = "native"
 
 options(
+  link: { "native": { "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror" } },
   "native-stub": [
     "allocation_lease.c",
     "allocation_lease_probe.c",
@@ -35,5 +38,4 @@ options(
     "streaming_transfer.c",
     "streaming_probe.c",
   ],
-  "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror",
 )

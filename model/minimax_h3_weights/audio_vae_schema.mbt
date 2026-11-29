@@ -2,9 +2,10 @@
 /// Exact released MiniMax H3 AudioVae schema. The release is one safetensors
 /// file without a separate index; its authenticated header is the vocabulary
 /// authority. This type grants metadata authority only, never execution.
+#derive(Debug, Eq)
 pub struct MiniMaxH3AudioVaeSchema {
   priv version : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn MiniMaxH3AudioVaeSchema::official_v1() -> Self {

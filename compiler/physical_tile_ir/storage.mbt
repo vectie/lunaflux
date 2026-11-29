@@ -1,12 +1,13 @@
 ///|
 /// One disjoint immutable operand strip in a reusable storage slot. Producer
 /// vector addresses and consumer scalar addresses use this exact layout.
+#derive(Eq, Debug)
 pub struct OperandRegion {
   priv base : Int32
   priv rows : Int32
   priv layout : OperandLayout
   priv ownership : VectorOwnership
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend OperandRegion with Eq::{equal, not_equal}
@@ -62,12 +63,13 @@ pub fn OperandRegion::copy_at(
 ///|
 /// Packed disjoint operand strips, repeated across lifetime-managed slots.
 /// Units are scalar elements; backend scalar dtype determines byte size.
+#derive(Eq, Debug)
 pub struct OperandStorage {
   priv regions : ReadOnlyArray[OperandRegion]
   priv layout : OperandLayout
   priv slot_elements : Int32
   priv stages : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend OperandStorage with Eq::{equal, not_equal}

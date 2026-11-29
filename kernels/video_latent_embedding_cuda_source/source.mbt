@@ -1,8 +1,9 @@
 ///|
+#derive(Eq)
 pub(all) suberror EmbeddingError {
   InvalidGeometry
   InvalidSymbol
-} derive(Eq)
+}
 
 ///|
 pub struct EmbeddingSource {

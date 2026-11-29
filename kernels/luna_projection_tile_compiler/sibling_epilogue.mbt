@@ -1,11 +1,12 @@
 ///|
 /// Offline ownership alternatives for a pointwise map of two ordered folds.
 /// These choices change transport, not either reduction or the numeric map.
+#derive(Debug, Eq)
 pub(all) enum ProjectionSiblingOwnership {
   SplitSiblingPlanes
   RetainSiblingProducer
   CoownedSiblingValues
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionSiblingOwnership with @debug.Debug::{to_repr}
@@ -16,13 +17,14 @@ pub extend ProjectionSiblingOwnership with Eq::{equal, not_equal}
 ///|
 /// Immutable materialization contract. A retained producer keeps its values
 /// local and imports only its peer; coowned values never enter shared storage.
+#derive(Debug, Eq)
 pub struct ProjectionSiblingEpiloguePlan {
   priv ownership : ProjectionSiblingOwnership
   priv distribution : ProjectionProductFoldDistribution
   priv planes : Int32
   priv elements : Int32
   priv effects : ProjectionMaterializationEffects
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionSiblingEpiloguePlan with @debug.Debug::{to_repr}

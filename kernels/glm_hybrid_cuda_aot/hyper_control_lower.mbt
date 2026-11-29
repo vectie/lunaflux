@@ -140,7 +140,7 @@ pub fn lower_hyper_connection_function_cuda_aot_candidate(
         stream_count,
         hidden_width,
         control_epsilon,
-        normalization_epsilon
+        normalization_epsilon,
       ),
       HyperConnectionFunctionAot,
     ) else {

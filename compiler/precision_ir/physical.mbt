@@ -1,20 +1,22 @@
 ///|
 /// A conversion boundary is a semantic stage, not a device instruction.
+#derive(Debug, Eq)
 pub(all) enum Conversion {
   DecodeElement
   ApplyLocalScaleF32
   ApplyGlobalScaleF32
   RoundBf16
-} derive(Debug, Eq)
+}
 
 ///|
 /// Reuses the compiler's physical producer/consumer layout. Representation
 /// describes global bytes; OperandRegion describes decoded element ownership.
+#derive(Debug, Eq)
 pub struct PhysicalOperand {
   priv plan : OperandPlan
   priv region : @physical.OperandRegion
   priv conversions : ReadOnlyArray[Conversion]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn OperandPlan::refine_region(

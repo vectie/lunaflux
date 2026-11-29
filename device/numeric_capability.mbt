@@ -3,16 +3,18 @@
 ///
 /// This is a semantic execution feature, not a vendor instruction name and
 /// not evidence that a kernel has executed correctly on physical hardware.
+#derive(Debug, Eq)
 pub(all) enum DeviceNumericFeature {
   FiniteFp8E4M3W8A8F32AccumulateBf16OutputV1
   SymmetricI8WeightOnlyPerOutputChannelF32ScaleF32AccumulateBf16OutputV1
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable version of the device numeric-capability record.
+#derive(Debug, Eq)
 pub struct DeviceNumericCapabilityVersion {
   priv value : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DeviceNumericCapabilityVersion::v1() -> DeviceNumericCapabilityVersion {
@@ -28,9 +30,10 @@ pub fn DeviceNumericCapabilityVersion::as_int(
 
 ///|
 /// SHA-256 identity of one canonical device numeric-capability record.
+#derive(Debug, Eq, Hash)
 pub struct DeviceNumericCapabilityDigest {
   priv value : String
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub fn DeviceNumericCapabilityDigest::as_hex(
@@ -44,6 +47,7 @@ pub fn DeviceNumericCapabilityDigest::as_hex(
 ///
 /// Only target-selection facts are retained. Memory capacity remains owned by
 /// device planning and cannot silently change numeric support.
+#derive(Debug, Eq)
 pub struct DeviceNumericCapability {
   priv version : DeviceNumericCapabilityVersion
   priv feature : DeviceNumericFeature
@@ -53,19 +57,21 @@ pub struct DeviceNumericCapability {
   priv supports_cublas_lt : Bool
   priv canonical : Bytes
   priv digest : DeviceNumericCapabilityDigest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeviceNumericCapabilityRule {
   InvalidObservedCapability
   UnsupportedArchitecture
   MissingBf16BoundarySupport
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DeviceNumericCapabilityError {
   InvalidDeviceNumericCapability(DeviceNumericCapabilityRule)
-} derive(Debug, Eq)
+}
 
 ///|
 fn fp8_e4m3_architecture_allowed_v1(major : Int32, minor : Int32) -> Bool {
@@ -91,7 +97,7 @@ fn symmetric_i8_weight_only_architecture_allowed_v1(
 
 ///|
 fn append_numeric_int(output : Array[Byte], value : Int32) -> Unit {
-  for byte in Int64::from_int(value).reinterpret_as_uint64().to_le_bytes() {
+  for byte in value.to_int64().reinterpret_as_uint64().to_le_bytes() {
     output.push(byte)
   }
 }

@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror Glm53KernelRequirementsError {
   RequirementsFailure(
-    @glm_hybrid_kernel_requirements.GlmHybridKernelRequirementsError
+    @glm_hybrid_kernel_requirements.GlmHybridKernelRequirementsError,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 fn official_limits() -> @glm_hybrid_kernel_requirements.GlmHybridKernelRequirementLimits {

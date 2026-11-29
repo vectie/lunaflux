@@ -15,7 +15,8 @@ fn luna_kernel_profile_is_sha256(value : StringView) -> Bool {
 }
 
 ///|
-pub struct LunaKernelProfileDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaKernelProfileDigest(String)
 
 ///|
 pub fn LunaKernelProfileDigest::from_sha256(
@@ -35,10 +36,11 @@ pub fn LunaKernelProfileDigest::as_hex(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaKernelProfileLimits {
   priv maximum_observations : Int32
   priv maximum_canonical_bytes : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaKernelProfileLimits::new(
@@ -55,13 +57,14 @@ pub fn LunaKernelProfileLimits::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaKernelProfileObservation {
   priv operation_id : @plan.OperationId
   priv shape : @device_profile.ExactExecutionShape
   priv call_count : Int64
   priv self_time_ns : Int64
   priv inclusive_time_ns : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaKernelProfileObservation::new(
@@ -118,13 +121,14 @@ pub fn LunaKernelProfileObservation::inclusive_time_ns(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaProfiledOperationPriority {
   priv operation_id : @plan.OperationId
   priv operation_kind : @plan.OperationKind
   priv capability : @plan.KernelCapabilityId
   priv attributed_self_time_ns : Int64
   priv attributed_share_ppm : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaProfiledOperationPriority::operation_id(
@@ -162,6 +166,7 @@ pub fn LunaProfiledOperationPriority::attributed_share_ppm(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaKernelProfileCapture {
   priv identity : @spec.ModelIdentity
   priv target : @catalog.DeviceTarget
@@ -173,7 +178,7 @@ pub struct LunaKernelProfileCapture {
   priv priority : LunaProfiledOperationPriority
   priv canonical : Bytes
   priv digest : LunaKernelProfileDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaKernelProfileCapture::identity(

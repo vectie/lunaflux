@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq)
 pub struct LaunchContractLimits {
   priv max_profiles : Int32
   priv max_contracts : Int32
   priv max_operands_per_contract : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LaunchContractLimits::new(

@@ -9,36 +9,38 @@ import {
 // Values
 
 // Errors
+#derive(@debug.Debug)
 pub suberror ConfigError {
   InvalidConfig(String)
-} derive(@debug.Debug)
+}
 pub fn ConfigError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum Downsample {
   FourX
   SixteenX
-} derive(Eq, @debug.Debug)
+}
 pub fn Downsample::equal(Self, Self) -> Bool
 pub fn Downsample::not_equal(Self, Self) -> Bool
 pub fn Downsample::to_repr(Self) -> @debug.Repr
 
 pub(all) struct Markers {
-  image : Int
-  video : Int
-  image_start : Int
-  image_end : Int
-  slice_start : Int
-  slice_end : Int
-  newline : Int
+  image : Int32
+  video : Int32
+  image_start : Int32
+  image_end : Int32
+  slice_start : Int32
+  slice_end : Int32
+  newline : Int32
 }
 
 pub(all) struct Rotary {
   theta : Double
   partial_factor : Double
-  temporal_sections : Int
-  height_sections : Int
-  width_sections : Int
+  temporal_sections : Int32
+  height_sections : Int32
+  width_sections : Int32
 }
 
 pub struct Spec {
@@ -52,16 +54,16 @@ pub fn Spec::rotary(Self) -> Rotary
 pub fn Spec::vision(Self) -> VisionGeometry
 
 pub(all) struct VisionGeometry {
-  hidden_width : Int
-  intermediate_width : Int
-  layers : Int
-  heads : Int
-  channels : Int
-  position_grid_side : Int
-  patch_size : Int
-  compression_after_layer : Int
-  window_side : Int
-  merge_rounds : Int
+  hidden_width : Int32
+  intermediate_width : Int32
+  layers : Int32
+  heads : Int32
+  channels : Int32
+  position_grid_side : Int32
+  patch_size : Int32
+  compression_after_layer : Int32
+  window_side : Int32
+  merge_rounds : Int32
 }
 
 // Type aliases

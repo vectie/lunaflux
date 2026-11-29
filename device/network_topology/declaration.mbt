@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum NetworkTopologyRule {
   NodeIdentity
   DeviceOrdinal
@@ -6,17 +7,19 @@ pub(all) enum NetworkTopologyRule {
   Interface
   DuplicateNode
   TargetMismatch
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded error; node and interface labels are never diagnostic payloads.
+#derive(Debug, Eq)
 pub(all) suberror NetworkTopologyError {
   Invalid(NetworkTopologyRule)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Deployment label only. This value performs no identity authentication.
-pub struct NodeIdentity(String) derive(Debug, Eq)
+#derive(Debug, Eq)
+pub struct NodeIdentity(String)
 
 ///|
 fn valid_label(value : StringView, maximum : Int32) -> Bool {
@@ -49,13 +52,14 @@ pub fn NodeIdentity::label(self : NodeIdentity) -> String {
 
 ///|
 /// One declared node-local device and RDMA interface. No handles or endpoints.
+#derive(Debug, Eq)
 pub struct NetworkRank {
   priv node : NodeIdentity
   priv device_ordinal : Int32
   priv target : @catalog.DeviceTarget
   priv physical_memory_bytes : Int64
   priv rdma_interface : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn NetworkRank::new(
@@ -111,10 +115,11 @@ pub fn NetworkRank::rdma_interface(self : NetworkRank) -> String {
 ///|
 /// Exact two-node RoCE declaration. Rank order is explicit and never sorted.
 /// This is planning data, not proof of connectivity, NCCL readiness, or speed.
+#derive(Debug, Eq)
 pub struct TwoNodeTopology {
   priv rank_zero : NetworkRank
   priv rank_one : NetworkRank
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn TwoNodeTopology::new(

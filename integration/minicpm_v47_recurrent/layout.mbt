@@ -1,4 +1,5 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum Slot {
   Counts
   RowOffsets
@@ -28,7 +29,7 @@ pub(all) enum Slot {
   BetaControl
   DeltaOutput
   GatedOutput
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend Slot with Eq::{equal, not_equal}

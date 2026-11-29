@@ -222,7 +222,7 @@ pub fn lower_token_hash_routing_cuda_aot_candidate(
         hash_layer_count,
         vocabulary_size,
         experts_per_token,
-        routed_expert_count
+        routed_expert_count,
       ),
       TokenHashRoutingAot,
     ) else {

@@ -15,10 +15,10 @@ pub fn learned_index_queries_source(@precision_ir.LearnedIndexQueriesPrecision, 
 pub struct LearnedIndexQueriesCudaSource {
   // private fields
 }
-pub fn LearnedIndexQueriesCudaSource::launch(Self, Int) -> (Int, Int, Int)
+pub fn LearnedIndexQueriesCudaSource::launch(Self, Int32) -> (Int32, Int32, Int32)
 pub fn LearnedIndexQueriesCudaSource::plan(Self) -> @precision_ir.LearnedIndexQueriesPrecision
 pub fn LearnedIndexQueriesCudaSource::source_bytes(Self) -> Bytes
-pub fn LearnedIndexQueriesCudaSource::symbol(Self, Int) -> String
+pub fn LearnedIndexQueriesCudaSource::symbol(Self, Int32) -> String
 pub fn LearnedIndexQueriesCudaSource::transform(Self) -> @rotary_hadamard_fp4_cuda_source.RotaryHadamardFp4CudaSource
 
 // Type aliases

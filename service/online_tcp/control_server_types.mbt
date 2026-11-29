@@ -36,6 +36,7 @@ pub struct LunaOnlineHttpControlPreparation {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineHttpControlState {
   LunaOnlineHttpControlListening
@@ -43,16 +44,18 @@ pub(all) enum LunaOnlineHttpControlState {
   LunaOnlineHttpControlDraining
   LunaOnlineHttpControlClosed
   LunaOnlineHttpControlFailed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineHttpControlReadiness {
   LunaOnlineHttpControlNotReady
   LunaOnlineHttpControlReady
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineHttpControlProgress {
   LunaOnlineHttpControlAcceptTimedOut
@@ -62,7 +65,7 @@ pub(all) enum LunaOnlineHttpControlProgress {
   LunaOnlineHttpControlDrainingProgress
   LunaOnlineHttpControlClosedProgress
   LunaOnlineHttpControlFailedProgress
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct LunaOnlineHttpControlServer {

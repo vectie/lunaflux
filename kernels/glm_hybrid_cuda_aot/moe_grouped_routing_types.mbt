@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridMoeGroupedRoutingAotFamily {
   FullGroupedRouting256
   FlashGroupedRouting288
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct GlmHybridMoeGroupedRoutingCudaCandidate {

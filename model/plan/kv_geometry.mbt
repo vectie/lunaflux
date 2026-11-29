@@ -3,9 +3,10 @@
 ///
 /// This is semantic model-plan data, not a device allocation or page-size
 /// choice. A later storage plan combines it with configured page capacity.
+#derive(Debug, Eq)
 pub(all) enum KvCacheLayout {
   LayerMajorSplitKeyValueV1
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable architecture-neutral geometry required by cached attention.
@@ -13,13 +14,14 @@ pub(all) enum KvCacheLayout {
 /// Page size, page count, byte strides, device placement, and resource
 /// ownership belong to later KV storage planning. This value records only the
 /// model facts needed to derive those decisions without model-family checks.
+#derive(Debug, Eq)
 pub struct KvCacheGeometry {
   priv layer_count : Int32
   priv kv_head_count : Int32
   priv head_dimension : Int32
   priv dtype : @spec.ModelDType
   priv layout : KvCacheLayout
-} derive(Debug, Eq)
+}
 
 ///|
 /// Validates persistent KV geometry independently from a graph operation.

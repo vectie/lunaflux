@@ -147,12 +147,12 @@ fn plan_luna_tile_parallel_shared(
   arena_bytes = luna_tile_align_up(arena_bytes, 16L)
   let per_block = luna_tile_checked_mul(
     arena_bytes,
-    Int64::from_int(policy.pipeline_stages),
+    policy.pipeline_stages.to_int64(),
     ParallelLifetime,
   )
   let total_shared_memory_bytes = luna_tile_checked_mul(
     per_block,
-    Int64::from_int(policy.block_threads),
+    policy.block_threads.to_int64(),
     ParallelLifetime,
   )
   if total_shared_memory_bytes > policy.max_shared_memory_bytes {
@@ -185,12 +185,11 @@ fn plan_luna_tile_parallel_mapping(
           let rank = destination.extents.length()
           if rank == 1 {
             if policy.tile_m != 1 ||
-              destination.extents[0] != Int64::from_int(policy.tile_n) {
+              destination.extents[0] != policy.tile_n.to_int64() {
               raise InvalidProgram(ParallelMapping)
             }
-          } else if destination.extents[rank - 2] !=
-            Int64::from_int(policy.tile_m) ||
-            destination.extents[rank - 1] != Int64::from_int(policy.tile_n) {
+          } else if destination.extents[rank - 2] != policy.tile_m.to_int64() ||
+            destination.extents[rank - 1] != policy.tile_n.to_int64() {
             raise InvalidProgram(ParallelMapping)
           }
         }
@@ -198,7 +197,7 @@ fn plan_luna_tile_parallel_mapping(
       LunaTileMma(left~, ..) => {
         saw_mma = true
         let tensor = require_luna_tile_tensor(program.tensors, left)
-        if tensor.shape[1] != Int64::from_int(policy.tile_k) {
+        if tensor.shape[1] != policy.tile_k.to_int64() {
           raise InvalidProgram(ParallelMapping)
         }
       }
@@ -213,15 +212,15 @@ fn plan_luna_tile_parallel_mapping(
     tile_count = luna_tile_checked_mul(tile_count, extent, ParallelMapping)
   }
   let workers = luna_tile_checked_mul(
-    Int64::from_int(policy.block_threads),
-    Int64::from_int(policy.block_count),
+    policy.block_threads.to_int64(),
+    policy.block_count.to_int64(),
     ParallelMapping,
   )
   if tile_count % workers != 0L {
     raise InvalidProgram(ParallelMapping)
   }
   let rounds_per_worker = tile_count / workers
-  if rounds_per_worker < Int64::from_int(policy.pipeline_stages) {
+  if rounds_per_worker < policy.pipeline_stages.to_int64() {
     raise InvalidProgram(ParallelPipeline)
   }
   {
@@ -250,9 +249,9 @@ fn luna_tile_tensor_core_eligibility(
         let output = require_luna_tile_tensor(program.tensors, destination)
         let lhs = require_luna_tile_tensor(program.tensors, left)
         let rhs = require_luna_tile_tensor(program.tensors, right)
-        if output.shape[0] != Int64::from_int(policy.tile_m) ||
-          output.shape[1] != Int64::from_int(policy.tile_n) ||
-          lhs.shape[1] != Int64::from_int(policy.tile_k) ||
+        if output.shape[0] != policy.tile_m.to_int64() ||
+          output.shape[1] != policy.tile_n.to_int64() ||
+          lhs.shape[1] != policy.tile_k.to_int64() ||
           policy.tile_m % 16 != 0 ||
           policy.tile_n % 16 != 0 ||
           policy.tile_k % 16 != 0 ||

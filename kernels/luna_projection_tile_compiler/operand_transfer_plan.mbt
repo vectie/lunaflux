@@ -2,6 +2,7 @@
 /// Device-parameterized packing of two immutable matrix operands. Ownership
 /// and storage extents are planned together; lowering supplies only its vector
 /// width and owner count. No reduction order or synchronization is introduced.
+#derive(Debug, Eq)
 pub struct ProjectionOperandTransferPlan {
   priv input : ProjectionVectorTransferMap
   priv weight : ProjectionVectorTransferMap
@@ -9,7 +10,7 @@ pub struct ProjectionOperandTransferPlan {
   priv slot_elements : Int32
   priv row_width : Int32
   priv vector_width : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Construct a complete strip-transfer domain, rejecting truncated vectors and

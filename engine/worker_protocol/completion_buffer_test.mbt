@@ -99,7 +99,7 @@ test "completion lifecycle rejects capacity duplicate stale and wrong owner" {
   catch {
     InvalidCompletionBufferState(
       expected=CompletionWritable,
-      actual=CompletionSubmitted
+      actual=CompletionSubmitted,
     ) => ()
     _ => fail("expected submitted mutation rejection")
   } noraise {

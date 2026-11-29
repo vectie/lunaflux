@@ -1,10 +1,11 @@
 ///|
 /// Reassociation is an explicit numerical permission, not a consequence of
 /// purity or CSE. The caller must validate the resulting rounding differences.
+#derive(Debug, Eq)
 pub(all) enum ProjectionSingleRowNumerics {
   PreserveDotOrder
   AllowDeterministicDotTree
-} derive(Debug, Eq)
+}
 
 ///|
 /// A pure schedule for a dot product. StridedPairwiseDot folds products at
@@ -12,10 +13,11 @@ pub(all) enum ProjectionSingleRowNumerics {
 /// descending power-of-two tree. Products and additions round separately.
 /// It is deterministic for a fixed topology, not bit-exact to OrderedDot.
 /// Subgroup instruction names and lane-movement primitives belong in lowering.
+#derive(Debug, Eq)
 pub(all) enum ProjectionSingleRowReduction {
   OrderedDot
   StridedPairwiseDot(Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 fn projection_single_row_reduction(

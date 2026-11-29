@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq)
 suberror ContextChurnCampaignError {
   ContextChurnPhysicalHandoffRejected
   ContextChurnValidationRejected
   ContextChurnReleaseChanged
   ContextChurnCleanupIncomplete
-} derive(Debug, Eq)
+}
 
 ///|
 fn encode_context_churn_evidence(

@@ -13,7 +13,7 @@ fn output_slice_region(
   match collective {
     CollectiveLastAxisAllGather(..) => {
       let rank_offset = checked_multiply(
-        Int64::from_int(rank),
+        rank.to_int64(),
         operand_byte_count,
         operation~,
         operand~,
@@ -262,8 +262,8 @@ fn build_collective_bindings(
         let region = operation_output_region(model, memory, operation)
         let expected = checked_multiply(
           checked_multiply(
-            Int64::from_int(contract.profile().max_query_tokens()),
-            Int64::from_int(width),
+            contract.profile().max_query_tokens().to_int64(),
+            width.to_int64(),
             operation~,
           ),
           2L,
@@ -299,8 +299,8 @@ fn build_collective_bindings(
         let region = operation_output_region(model, memory, operation)
         let local_bytes = checked_multiply(
           checked_multiply(
-            Int64::from_int(contract.profile().max_query_tokens()),
-            Int64::from_int(local_width),
+            contract.profile().max_query_tokens().to_int64(),
+            local_width.to_int64(),
             operation~,
           ),
           2L,
@@ -308,7 +308,7 @@ fn build_collective_bindings(
         )
         let full_bytes = checked_multiply(
           local_bytes,
-          Int64::from_int(launch_set.world_size()),
+          launch_set.world_size().to_int64(),
           operation~,
         )
         if region.byte_count() != full_bytes {
@@ -317,7 +317,7 @@ fn build_collective_bindings(
         let send_offset = checked_add(
           region.offset_bytes(),
           checked_multiply(
-            Int64::from_int(launch_set.rank()),
+            launch_set.rank().to_int64(),
             local_bytes,
             operation~,
           ),

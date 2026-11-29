@@ -1,6 +1,7 @@
 ///|
 /// Deployment-supplied worker label; does not authenticate executable bytes.
-pub struct WorkerExecutableDigest(String) derive(Debug, Eq)
+#derive(Debug, Eq)
+pub struct WorkerExecutableDigest(String)
 
 ///|
 /// Startup file-size ceiling, checked without reading the executable payload.
@@ -28,6 +29,7 @@ pub struct MaterializedWorkerExecutableEvidence {
 
 ///|
 /// Payload-safe executable admission failures.
+#derive(Debug, Eq)
 pub(all) suberror WorkerExecutableFileError {
   InvalidPath
   InvalidDigest
@@ -41,4 +43,4 @@ pub(all) suberror WorkerExecutableFileError {
   FileOperationFailed
   DigestMismatch
   UnsupportedPlatform
-} derive(Debug, Eq)
+}

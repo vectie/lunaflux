@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum ReadOnlyProductionRule {
   Qualification
   PhysicalPolicy
@@ -16,10 +17,11 @@ pub(all) enum ReadOnlyProductionRule {
   Launch
   Canary
   Catalog
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror ReadOnlyProductionError {
   InvalidReadOnlyProduction(ReadOnlyProductionRule)
   MismatchedReadOnlyProduction(ReadOnlyProductionRule)
-} derive(Debug, Eq)
+}

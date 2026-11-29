@@ -6,9 +6,10 @@ import {
 }
 
 // Values
-pub fn sigmoid_gated_rms_norm_bf16_source(head_count~ : Int, head_dimension~ : Int, maximum_rows~ : Int, epsilon~ : Double, function_symbol~ : String) -> GatedRmsNormCudaSource raise GatedRmsNormCudaSourceError
+pub fn sigmoid_gated_rms_norm_bf16_source(head_count~ : Int32, head_dimension~ : Int32, maximum_rows~ : Int32, epsilon~ : Double, function_symbol~ : String) -> GatedRmsNormCudaSource raise GatedRmsNormCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror GatedRmsNormCudaSourceError {
   InvalidHeadCount
   InvalidHeadDimension
@@ -16,15 +17,16 @@ pub(all) suberror GatedRmsNormCudaSourceError {
   InvalidEpsilon
   InvalidFunctionSymbol
   OutputSizeOverflow
-} derive(Eq, @debug.Debug)
+}
 pub fn GatedRmsNormCudaSourceError::equal(Self, Self) -> Bool
 pub fn GatedRmsNormCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn GatedRmsNormCudaSourceError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum GatedRmsNormCudaOperation {
   PerVectorSigmoidGatedRmsNormBf16
-} derive(Eq, @debug.Debug)
+}
 pub fn GatedRmsNormCudaOperation::equal(Self, Self) -> Bool
 pub fn GatedRmsNormCudaOperation::not_equal(Self, Self) -> Bool
 pub fn GatedRmsNormCudaOperation::to_repr(Self) -> @debug.Repr
@@ -34,16 +36,17 @@ pub struct GatedRmsNormCudaSource {
 }
 pub fn GatedRmsNormCudaSource::epsilon(Self) -> Double
 pub fn GatedRmsNormCudaSource::function_symbol(Self) -> String
-pub fn GatedRmsNormCudaSource::head_count(Self) -> Int
-pub fn GatedRmsNormCudaSource::head_dimension(Self) -> Int
-pub fn GatedRmsNormCudaSource::maximum_rows(Self) -> Int
+pub fn GatedRmsNormCudaSource::head_count(Self) -> Int32
+pub fn GatedRmsNormCudaSource::head_dimension(Self) -> Int32
+pub fn GatedRmsNormCudaSource::maximum_rows(Self) -> Int32
 pub fn GatedRmsNormCudaSource::numerical_contract(Self) -> GatedRmsNormNumericalContract
 pub fn GatedRmsNormCudaSource::operation(Self) -> GatedRmsNormCudaOperation
 pub fn GatedRmsNormCudaSource::source_bytes(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) enum GatedRmsNormNumericalContract {
   OrderedFloat32RmsNormThenSigmoidGateBf16RoundV1
-} derive(Eq, @debug.Debug)
+}
 pub fn GatedRmsNormNumericalContract::equal(Self, Self) -> Bool
 pub fn GatedRmsNormNumericalContract::not_equal(Self, Self) -> Bool
 pub fn GatedRmsNormNumericalContract::to_repr(Self) -> @debug.Repr

@@ -35,7 +35,7 @@ async test "whole resident owner joins actual checkpoint geometry and closes bef
       }
       let prefix = @buffer.Buffer()
       prefix.write_uint64_le(header.length().to_uint64())
-      prefix.write_bytes(header)
+      prefix.write_bytesview(header)
       let path = directory + "/" + filename
       @fs.write_file(path, prefix.to_bytes(), create_mode=CreateNew)
       let file = @fs.open(path, mode=WriteOnly)

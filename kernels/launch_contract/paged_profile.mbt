@@ -4,12 +4,13 @@
 /// Unlike a full-prefill profile, rows may contain different prefill/decode
 /// lengths. The three capacities bind the packed Int32 metadata allocations;
 /// live values remain bounded by v3 `StepCounts` at execution time.
+#derive(Debug, Eq)
 pub struct PagedKernelProfile {
   priv id : KernelProfileId
   priv max_query_rows : Int32
   priv max_query_tokens : Int32
   priv max_page_table_entries : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PagedKernelProfile::new(

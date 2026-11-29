@@ -1,26 +1,29 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum AffineModulationCudaOperation {
   Bf16ShiftScaleToF32
   FinalAdaLnParameterRow
   PackedModalityAdaLnGather
   F32ChannelMajorDestandardization
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AffineModulationNumericalContract {
   StagedBf16ShiftScaleF32OutputV1
   SiluF32CastBf16OrderedDenseBf16OutputV1
   BitExactBf16PackedModalityGatherV1
   OrderedF32ChannelMajorMultiplyAddV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror AffineModulationCudaSourceError {
   InvalidRowCount
   InvalidWidth
   DimensionOverflow
   InvalidFunctionSymbol
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct AffineModulationCudaSource {

@@ -1,11 +1,13 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum JointTinyConditioningSource {
   TextConditioning
   KeyframeConditioning
   ReferenceConditioning
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror JointTinyTransformerReferenceError {
   InvalidLimit
   InvalidPlan
@@ -19,7 +21,7 @@ pub(all) suberror JointTinyTransformerReferenceError {
   ElementBudgetExceeded
   NonFiniteInput
   NonFiniteComputation
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct JointTinyTransformerLimits {
@@ -30,33 +32,37 @@ pub struct JointTinyTransformerLimits {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct JointTinyConditioningMatrix {
   priv source : JointTinyConditioningSource
   priv rows : Int32
   priv width : Int32
   priv values : ReadOnlyArray[Double]
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct JointTinyConditioningInput {
   priv text : JointTinyConditioningMatrix
   priv keyframe : JointTinyConditioningMatrix
   priv reference : JointTinyConditioningMatrix
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct JointTinyDense {
   priv input_width : Int32
   priv output_width : Int32
   priv weights : ReadOnlyArray[Double]
   priv bias : ReadOnlyArray[Double]
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct JointTinyMlp {
   priv up : JointTinyDense
   priv down : JointTinyDense
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct JointTinyTransformerWeights {

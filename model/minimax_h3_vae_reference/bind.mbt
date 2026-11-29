@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror MiniMaxH3VaeReferenceError {
   Plan(@joint_diffusion_plan.JointDiffusionPlanError)
   InvalidVideoVaeConfig
   InvalidAudioVaeConfig
   Reference(@joint_diffusion_vae_reference.JointVaeDecodeReferenceError)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Thin family binding from authenticated MiniMax config values to the

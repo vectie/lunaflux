@@ -1,44 +1,49 @@
 ///|
 /// Amount of diagnostic detail emitted by the process.
+#derive(Debug, Eq)
 pub(all) enum DiagnosticMode {
   Normal
   Verbose
-} derive(Debug, Eq)
+}
 
 ///|
 /// Fields accepted by the service configuration constructor.
+#derive(Debug, Eq)
 pub(all) enum ServiceField {
   ListenHost
   ListenPort
   MaxRequestBytes
   GracefulDrainMilliseconds
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded validation categories for service settings.
+#derive(Debug, Eq)
 pub(all) enum ServiceIssue {
   Empty
   TooLong
   ContainsControlCharacter
   BelowMinimum
   AboveMaximum
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe service configuration validation failure.
+#derive(Debug, Eq)
 pub(all) suberror ServiceConfigError {
   Invalid(field~ : ServiceField, issue~ : ServiceIssue)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable process and diagnostic settings.
+#derive(Debug, Eq)
 pub struct ServiceConfig {
   listen_host : String
   listen_port : Int32
   max_request_bytes : Int32
   graceful_drain_milliseconds : Int32
   diagnostic_mode : DiagnosticMode
-} derive(Debug, Eq)
+}
 
 ///|
 /// Constructs validated service settings.

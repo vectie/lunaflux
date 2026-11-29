@@ -19,69 +19,76 @@ pub fn readmit_persisted_luna_specialization(LunaSpecializationRecord, @plan.Mod
 pub fn specialize_luna_tile(@plan.ModelPlan, @device_plan.StaticDevicePlan, @device_profile.DeviceExecutionProfile, @catalog.ResolvedKernelCatalog, operation_id~ : @plan.OperationId, entry_point_id~ : LunaSpecializedEntryPointId, @luna_tile_ir.LunaTileProgram, @luna_tile_ir.LunaTileCudaAotInput, LunaCompilerPolicy, LunaNumericalPolicy, LunaSpecializationEvidence, LunaSpecializationLimits) -> LunaSpecializationRecord raise LunaSpecializationError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror LunaSpecializationError {
   Invalid(LunaSpecializationRule)
   Unsupported(LunaSpecializationRule)
   Mismatch(LunaSpecializationRule)
   SizeOverflow(LunaSpecializationRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaSpecializationError::equal(Self, Self) -> Bool
 pub fn LunaSpecializationError::not_equal(Self, Self) -> Bool
 pub fn LunaSpecializationError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct LunaCompilerIdentity {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaCompilerIdentity::equal(Self, Self) -> Bool
-pub fn LunaCompilerIdentity::major(Self) -> Int
-pub fn LunaCompilerIdentity::minor(Self) -> Int
-pub fn LunaCompilerIdentity::new(toolchain_digest_sha256~ : String, major~ : Int, minor~ : Int, patch~ : Int) -> Self raise LunaSpecializationError
+pub fn LunaCompilerIdentity::major(Self) -> Int32
+pub fn LunaCompilerIdentity::minor(Self) -> Int32
+pub fn LunaCompilerIdentity::new(toolchain_digest_sha256~ : String, major~ : Int32, minor~ : Int32, patch~ : Int32) -> Self raise LunaSpecializationError
 pub fn LunaCompilerIdentity::not_equal(Self, Self) -> Bool
-pub fn LunaCompilerIdentity::patch(Self) -> Int
+pub fn LunaCompilerIdentity::patch(Self) -> Int32
 pub fn LunaCompilerIdentity::to_repr(Self) -> @debug.Repr
 pub fn LunaCompilerIdentity::toolchain_digest_sha256(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub struct LunaCompilerPolicy {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaCompilerPolicy::equal(Self, Self) -> Bool
 pub fn LunaCompilerPolicy::fused_multiply_add(Self) -> Bool
 pub fn LunaCompilerPolicy::identity(Self) -> LunaCompilerIdentity
-pub fn LunaCompilerPolicy::max_registers(Self) -> Int
-pub fn LunaCompilerPolicy::new(identity~ : LunaCompilerIdentity, optimization_level~ : Int, fused_multiply_add~ : Bool, reassociate~ : Bool, max_registers~ : Int) -> Self raise LunaSpecializationError
+pub fn LunaCompilerPolicy::max_registers(Self) -> Int32
+pub fn LunaCompilerPolicy::new(identity~ : LunaCompilerIdentity, optimization_level~ : Int32, fused_multiply_add~ : Bool, reassociate~ : Bool, max_registers~ : Int32) -> Self raise LunaSpecializationError
 pub fn LunaCompilerPolicy::not_equal(Self, Self) -> Bool
-pub fn LunaCompilerPolicy::optimization_level(Self) -> Int
+pub fn LunaCompilerPolicy::optimization_level(Self) -> Int32
 pub fn LunaCompilerPolicy::reassociate(Self) -> Bool
 pub fn LunaCompilerPolicy::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaNumericalPolicy {
   LunaBitExactOperationOrderV1
   LunaToleranceV1(maximum_absolute_error_ppb~ : Int64, maximum_relative_error_ppb~ : Int64, requires_token_agreement~ : Bool)
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaNumericalPolicy::equal(Self, Self) -> Bool
 pub fn LunaNumericalPolicy::not_equal(Self, Self) -> Bool
 pub fn LunaNumericalPolicy::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaQuantizationPolicy {
   LunaUnquantizedBf16V1
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaQuantizationPolicy::equal(Self, Self) -> Bool
 pub fn LunaQuantizationPolicy::not_equal(Self, Self) -> Bool
 pub fn LunaQuantizationPolicy::to_repr(Self) -> @debug.Repr
 
-pub struct LunaSpecializationDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct LunaSpecializationDigest(String)
 pub fn LunaSpecializationDigest::as_hex(Self) -> String
 pub fn LunaSpecializationDigest::equal(Self, Self) -> Bool
 pub fn LunaSpecializationDigest::from_sha256(String) -> Self raise LunaSpecializationError
-pub fn LunaSpecializationDigest::hash(Self) -> Int
+pub fn LunaSpecializationDigest::hash(Self) -> Int32
 pub fn LunaSpecializationDigest::hash_combine(Self, Hasher) -> Unit
 pub fn LunaSpecializationDigest::not_equal(Self, Self) -> Bool
 pub fn LunaSpecializationDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LunaSpecializationEvidence {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaSpecializationEvidence::admitted_tensor_rows(Self) -> LunaSpecializationEvidenceDigest
 pub fn LunaSpecializationEvidence::benchmark(Self) -> LunaSpecializationEvidenceDigest
 pub fn LunaSpecializationEvidence::dispatch_canary(Self) -> LunaSpecializationEvidenceDigest
@@ -91,26 +98,29 @@ pub fn LunaSpecializationEvidence::not_equal(Self, Self) -> Bool
 pub fn LunaSpecializationEvidence::scalar_referee(Self) -> LunaSpecializationEvidenceDigest
 pub fn LunaSpecializationEvidence::to_repr(Self) -> @debug.Repr
 
-pub struct LunaSpecializationEvidenceDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct LunaSpecializationEvidenceDigest(String)
 pub fn LunaSpecializationEvidenceDigest::as_hex(Self) -> String
 pub fn LunaSpecializationEvidenceDigest::equal(Self, Self) -> Bool
 pub fn LunaSpecializationEvidenceDigest::from_sha256(String) -> Self raise LunaSpecializationError
-pub fn LunaSpecializationEvidenceDigest::hash(Self) -> Int
+pub fn LunaSpecializationEvidenceDigest::hash(Self) -> Int32
 pub fn LunaSpecializationEvidenceDigest::hash_combine(Self, Hasher) -> Unit
 pub fn LunaSpecializationEvidenceDigest::not_equal(Self, Self) -> Bool
 pub fn LunaSpecializationEvidenceDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LunaSpecializationLimits {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaSpecializationLimits::equal(Self, Self) -> Bool
-pub fn LunaSpecializationLimits::new(max_canonical_bytes~ : Int, max_bound_regions~ : Int) -> Self raise LunaSpecializationError
+pub fn LunaSpecializationLimits::new(max_canonical_bytes~ : Int32, max_bound_regions~ : Int32) -> Self raise LunaSpecializationError
 pub fn LunaSpecializationLimits::not_equal(Self, Self) -> Bool
 pub fn LunaSpecializationLimits::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LunaSpecializationRecord {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaSpecializationRecord::canonical_bytes(Self) -> Bytes
 pub fn LunaSpecializationRecord::capability(Self) -> @plan.KernelCapabilityId
 pub fn LunaSpecializationRecord::catalog_version(Self) -> @catalog.CatalogVersion
@@ -137,6 +147,7 @@ pub fn LunaSpecializationRecord::to_repr(Self) -> @debug.Repr
 pub fn LunaSpecializationRecord::workspace_alignment(Self) -> Int64
 pub fn LunaSpecializationRecord::workspace_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaSpecializationRule {
   Digest
   CompilerIdentity
@@ -157,37 +168,40 @@ pub(all) enum LunaSpecializationRule {
   Quantization
   EntryPoint
   CanonicalBytes
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaSpecializationRule::equal(Self, Self) -> Bool
 pub fn LunaSpecializationRule::not_equal(Self, Self) -> Bool
 pub fn LunaSpecializationRule::to_repr(Self) -> @debug.Repr
 
-pub struct LunaSpecializedEntryPointId(Int) derive(Eq, Hash, @debug.Debug)
-pub fn LunaSpecializedEntryPointId::as_int(Self) -> Int
+#derive(Eq, Hash, @debug.Debug)
+pub struct LunaSpecializedEntryPointId(Int32)
+pub fn LunaSpecializedEntryPointId::as_int(Self) -> Int32
 pub fn LunaSpecializedEntryPointId::equal(Self, Self) -> Bool
-pub fn LunaSpecializedEntryPointId::from_stable_int(Int) -> Self raise LunaSpecializationError
-pub fn LunaSpecializedEntryPointId::hash(Self) -> Int
+pub fn LunaSpecializedEntryPointId::from_stable_int(Int32) -> Self raise LunaSpecializationError
+pub fn LunaSpecializedEntryPointId::hash(Self) -> Int32
 pub fn LunaSpecializedEntryPointId::hash_combine(Self, Hasher) -> Unit
 pub fn LunaSpecializedEntryPointId::not_equal(Self, Self) -> Bool
 pub fn LunaSpecializedEntryPointId::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LunaSpecializedRegion {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaSpecializedRegion::alignment_bytes(Self) -> Int64
 pub fn LunaSpecializedRegion::byte_length(Self) -> Int64
 pub fn LunaSpecializedRegion::equal(Self, Self) -> Bool
 pub fn LunaSpecializedRegion::not_equal(Self, Self) -> Bool
 pub fn LunaSpecializedRegion::offset_bytes(Self) -> Int64
-pub fn LunaSpecializedRegion::semantic_id(Self) -> Int
+pub fn LunaSpecializedRegion::semantic_id(Self) -> Int32
 pub fn LunaSpecializedRegion::space(Self) -> LunaSpecializedRegionSpace
 pub fn LunaSpecializedRegion::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaSpecializedRegionSpace {
   LunaWeightArena
   LunaTokenInput
   LunaActivationWorkspaceArena
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaSpecializedRegionSpace::equal(Self, Self) -> Bool
 pub fn LunaSpecializedRegionSpace::not_equal(Self, Self) -> Bool
 pub fn LunaSpecializedRegionSpace::to_repr(Self) -> @debug.Repr

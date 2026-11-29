@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8LaunchAbiRule {
   InvalidShape
   ShapeOverflow
@@ -25,9 +26,10 @@ pub(all) enum Fp8LaunchAbiRule {
   StaleLease
   EpochExhausted
   InvalidTransition
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror Fp8LaunchAbiError {
   InvalidFp8LaunchAbi(Fp8LaunchAbiRule)
-} derive(Debug, Eq)
+}

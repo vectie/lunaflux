@@ -46,7 +46,7 @@ fn validate_flash_0731_plan(
       compression_ratio=4,
       index_head_count=64,
       index_head_dimension=128,
-      index_top_k=512
+      index_top_k=512,
     ) => ()
     _ => raise InvalidFixturePlan
   }

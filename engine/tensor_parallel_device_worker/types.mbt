@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum TensorParallelDeviceWorkerRule {
   StartupContract
   ExecutionPlan
@@ -23,9 +24,10 @@ pub(all) enum TensorParallelDeviceWorkerRule {
   SequenceOverflow
   RemoteLease
   NetworkConfiguration
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TensorParallelDeviceWorkerResource {
   Collective
   Function
@@ -40,22 +42,24 @@ pub(all) enum TensorParallelDeviceWorkerResource {
   ShardedWeights
   Context
   CompletionWriter
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TensorParallelDeviceWorkerFailureClass {
   CollectiveFailure
   RankExecutionFailure
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror TensorParallelDeviceWorkerError {
   Invalid(TensorParallelDeviceWorkerRule)
   Bootstrap(
-    @tensor_parallel_worker_bootstrap.TensorParallelWorkerBootstrapError
+    @tensor_parallel_worker_bootstrap.TensorParallelWorkerBootstrapError,
   )
   ExecutionPlan(
-    @tensor_parallel_execution_plan.TensorParallelExecutionPlanError
+    @tensor_parallel_execution_plan.TensorParallelExecutionPlanError,
   )
   Protocol(@worker_protocol.WorkerProtocolError)
   Wire(@worker_wire.WorkerWireError)
@@ -64,9 +68,10 @@ pub(all) suberror TensorParallelDeviceWorkerError {
   Descriptor(@device_step.DeviceStepError)
   Kv(@device_arena.DeviceKvArenaError)
   Sampling(@sampling.SamplingError)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TensorParallelDeviceWorkerLifecycle {
   WorkerStarting
   WorkerReady
@@ -79,7 +84,7 @@ pub(all) enum TensorParallelDeviceWorkerLifecycle {
   WorkerFaulted
   WorkerClosingFailed
   WorkerClosed
-} derive(Debug, Eq)
+}
 
 ///|
 priv enum TensorParallelDescriptorResource {
@@ -256,7 +261,7 @@ pub struct TensorParallelDeviceWorkerOwner {
 pub(all) enum TensorParallelDeviceWorkerPreparation {
   TensorParallelWorkerPrepared(TensorParallelDeviceWorkerOwner)
   TensorParallelWorkerCleanupRequired(
-    FailedTensorParallelDeviceWorkerPreparation
+    FailedTensorParallelDeviceWorkerPreparation,
   )
 }
 
@@ -274,7 +279,7 @@ pub struct StagedTensorParallelDeviceExecution(
   TensorParallelDeviceWorkerOwner,
   UInt64,
   @worker_wire.PlanFrameOwnerIdentity,
-  UInt64
+  UInt64,
 )
 
 ///|
@@ -283,7 +288,7 @@ pub struct ExecutedTensorParallelDeviceExecution(
   TensorParallelDeviceWorkerOwner,
   UInt64,
   @worker_wire.PlanFrameOwnerIdentity,
-  UInt64
+  UInt64,
 )
 
 ///|
@@ -293,7 +298,7 @@ pub struct TensorParallelDeviceExecutionProgress(
   UInt64,
   @worker_wire.PlanFrameOwnerIdentity,
   UInt64,
-  Bool
+  Bool,
 )
 
 ///|

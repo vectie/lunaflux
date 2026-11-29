@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 suberror ApprovedModelSpawnedPhysicalError {
   UsageRejected
   ExpectedWorkerDigestRejected
@@ -14,7 +15,7 @@ suberror ApprovedModelSpawnedPhysicalError {
   BenchmarkExecutionRejected
   CleanupIncomplete
   DeviceGreedyQualificationRejected
-} derive(Debug, Eq)
+}
 
 ///|
 fn campaign_file_limits() -> @runtime_instance.RuntimeInstanceFileLimits raise {

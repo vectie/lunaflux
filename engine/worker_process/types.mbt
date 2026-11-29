@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum WorkerProcessLifecycle {
   Ready
   Failed
   ClosingFailed
   Closed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum WorkerProcessRule {
   Capacity
   SourceMismatch
@@ -15,10 +17,11 @@ pub(all) enum WorkerProcessRule {
   Completion
   Lifecycle
   Recovery
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe native transport failure vocabulary.
+#derive(Debug, Eq)
 pub(all) enum WorkerTransportFailure {
   InvalidConfiguration
   InvalidState
@@ -26,9 +29,10 @@ pub(all) enum WorkerTransportFailure {
   ChannelClosed
   OperationFailed
   SpawnFailed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror WorkerProcessError {
   Invalid(WorkerProcessRule)
   Backpressured
@@ -36,7 +40,7 @@ pub(all) suberror WorkerProcessError {
   Transport(WorkerTransportFailure)
   Wire(@worker_wire.WorkerWireError)
   Protocol(@worker_protocol.WorkerProtocolError)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Public limits owned by the supervisor boundary, not its native ABI. Startup

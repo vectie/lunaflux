@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq)
 pub struct LunaTileAotPlanningPolicy {
   priv vector_bytes : Int32
   priv warp_width : Int32
   priv pipeline_stages : Int32
   priv max_shared_memory_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileAotPlanningPolicy::new(
@@ -24,12 +25,13 @@ pub fn LunaTileAotPlanningPolicy::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaTileMemoryPlan {
   priv shared_memory_bytes : Int64
   priv shared_tensor_count : Int32
   priv vector_bytes : Int32
   priv pipeline_stages : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileMemoryPlan::shared_memory_bytes(
@@ -59,7 +61,8 @@ pub fn LunaTileMemoryPlan::pipeline_stages(self : LunaTileMemoryPlan) -> Int32 {
 }
 
 ///|
-pub struct LunaTileCudaAotDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaTileCudaAotDigest(String)
 
 ///|
 pub fn LunaTileCudaAotDigest::from_sha256(
@@ -77,12 +80,13 @@ pub fn LunaTileCudaAotDigest::as_hex(self : LunaTileCudaAotDigest) -> String {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaTileCudaAotInput {
   priv program_digest : LunaTileProgramDigest
   priv memory_plan : LunaTileMemoryPlan
   priv canonical : Bytes
   priv digest : LunaTileCudaAotDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileCudaAotInput::program_digest(
@@ -98,7 +102,7 @@ priv enum LunaTileDecodedSemanticPlan {
     left~ : LunaTileTensorId,
     right~ : LunaTileTensorId,
     output~ : LunaTileTensorId,
-    width~ : Int64
+    width~ : Int64,
   )
 }
 

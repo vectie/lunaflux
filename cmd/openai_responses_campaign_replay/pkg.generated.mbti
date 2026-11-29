@@ -8,9 +8,11 @@ import {
 // Values
 
 // Errors
-type OpenAIResponsesReplayCliError derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type OpenAIResponsesReplayCliError
 
-type Phase4PrefixGateError derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type Phase4PrefixGateError
 
 // Types and methods
 

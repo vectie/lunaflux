@@ -10,9 +10,10 @@ import {
 pub fn prepare_optional_inherited_inference_credential_v1() -> InheritedInferenceCredentialOwner? raise InheritedInferenceCredentialError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror InheritedInferenceCredentialError {
   InheritedInferenceCredentialFailed(InheritedInferenceCredentialRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn InheritedInferenceCredentialError::equal(Self, Self) -> Bool
 pub fn InheritedInferenceCredentialError::not_equal(Self, Self) -> Bool
 pub fn InheritedInferenceCredentialError::to_repr(Self) -> @debug.Repr
@@ -22,24 +23,26 @@ pub struct InheritedInferenceAuthPolicy {
   // private fields
 }
 pub fn InheritedInferenceAuthPolicy::close(Self) -> Unit
-pub fn InheritedInferenceAuthPolicy::take_for_policy(Self, Int) -> @api_auth.LunaApiAuthPolicy raise InheritedInferenceCredentialError
+pub fn InheritedInferenceAuthPolicy::take_for_policy(Self, Int32) -> @api_auth.LunaApiAuthPolicy raise InheritedInferenceCredentialError
 
 pub struct InheritedInferenceCredentialOwner {
   // private fields
 }
 pub fn InheritedInferenceCredentialOwner::close(Self) -> Unit raise InheritedInferenceCredentialError
 pub fn InheritedInferenceCredentialOwner::progress(Self) -> InheritedInferenceCredentialProgress
-pub fn InheritedInferenceCredentialOwner::take_startup_auth_policy_v1(Self, maximum_credential_bytes~ : Int) -> InheritedInferenceAuthPolicy raise InheritedInferenceCredentialError
+pub fn InheritedInferenceCredentialOwner::take_startup_auth_policy_v1(Self, maximum_credential_bytes~ : Int32) -> InheritedInferenceAuthPolicy raise InheritedInferenceCredentialError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum InheritedInferenceCredentialProgress {
   InheritedInferenceCredentialPending
   InheritedInferenceCredentialReady
   InheritedInferenceCredentialFailedProgress
-} derive(Eq, @debug.Debug)
+}
 pub fn InheritedInferenceCredentialProgress::equal(Self, Self) -> Bool
 pub fn InheritedInferenceCredentialProgress::not_equal(Self, Self) -> Bool
 pub fn InheritedInferenceCredentialProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum InheritedInferenceCredentialRule {
   CredentialDescriptorUnavailable
   CredentialDescriptorInvalid
@@ -47,7 +50,7 @@ pub(all) enum InheritedInferenceCredentialRule {
   CredentialChannelLost
   CredentialStateInvalid
   CredentialPolicyInvalid
-} derive(Eq, @debug.Debug)
+}
 pub fn InheritedInferenceCredentialRule::equal(Self, Self) -> Bool
 pub fn InheritedInferenceCredentialRule::not_equal(Self, Self) -> Bool
 pub fn InheritedInferenceCredentialRule::to_repr(Self) -> @debug.Repr

@@ -2,11 +2,12 @@
 /// Two physical regions with explicit overlapping or disjoint lifetimes.
 /// Reuse requires a producer-reader retirement before consumer publication;
 /// lowering owns the device-specific realization of that transition.
+#derive(Debug, Eq)
 pub struct SequentialScratch {
   priv producer_bytes : Int64
   priv consumer_bytes : Int64
   priv overlapping : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend SequentialScratch with @moonbitlang/core/debug.Debug::{to_repr}

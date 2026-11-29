@@ -2,11 +2,12 @@
 /// Composition of striped vector ownership with a logical operand row view.
 /// A device supplies its vector width; operand identity and decision order
 /// remain independent of instruction spelling and model family.
+#derive(Debug, Eq)
 pub struct ProjectionWeightTransferPlan {
   priv map : ProjectionVectorTransferMap
   priv selection : ProjectionRowSelection
   priv vectors_per_row : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ProjectionWeightTransferPlan::new(

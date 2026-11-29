@@ -2,10 +2,11 @@
 /// Scalar-element counts before backend dtype packing. Register-resident
 /// accumulators are not included; this describes the local-memory store/load
 /// arena and optional selected-input materialization of this schedule family.
+#derive(Debug, Eq)
 pub struct ProjectionLocalStorage {
   priv accumulator_elements : Int64
   priv selected_input_elements : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionLocalStorage with @moonbitlang/core/debug.Debug::{to_repr}

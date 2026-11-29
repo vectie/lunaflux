@@ -9,9 +9,10 @@ import {
 }
 
 // Values
-pub fn join_moe_expert_bank_candidates(@glm53_weights.Glm53TensorManifest, @glm53_weights.Glm53MoeExpertBankLayout, @glm_hybrid_cuda_aot.GlmHybridMoeFeedForwardCudaCandidate, @glm_hybrid_cuda_aot.GlmHybridMoeFeedForwardCudaCandidate, expected_layer_index~ : Int) -> Glm53MoeExpertBankCandidatePlan raise Glm53MoeExpertBankPlanError
+pub fn join_moe_expert_bank_candidates(@glm53_weights.Glm53TensorManifest, @glm53_weights.Glm53MoeExpertBankLayout, @glm_hybrid_cuda_aot.GlmHybridMoeFeedForwardCudaCandidate, @glm_hybrid_cuda_aot.GlmHybridMoeFeedForwardCudaCandidate, expected_layer_index~ : Int32) -> Glm53MoeExpertBankCandidatePlan raise Glm53MoeExpertBankPlanError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror Glm53MoeExpertBankPlanError {
   IdentityMismatch
   ManifestDigestMismatch
@@ -21,7 +22,7 @@ pub(all) suberror Glm53MoeExpertBankPlanError {
   OperationMismatch
   OperandMismatch
   RecipeMismatch
-} derive(Eq, @debug.Debug)
+}
 pub fn Glm53MoeExpertBankPlanError::equal(Self, Self) -> Bool
 pub fn Glm53MoeExpertBankPlanError::not_equal(Self, Self) -> Bool
 pub fn Glm53MoeExpertBankPlanError::to_repr(Self) -> @debug.Repr
@@ -34,17 +35,18 @@ pub fn Glm53MoeExpertBankCandidatePlan::digest(Self) -> Glm53MoeExpertBankCandid
 pub fn Glm53MoeExpertBankCandidatePlan::execution_identity(Self) -> @spec.ModelIdentity
 pub fn Glm53MoeExpertBankCandidatePlan::expert_bank_layout_digest(Self) -> @glm53_weights.Glm53MoeExpertBankLayoutDigest
 pub fn Glm53MoeExpertBankCandidatePlan::launch_authority(Self) -> Bool
-pub fn Glm53MoeExpertBankCandidatePlan::layer_index(Self) -> Int
+pub fn Glm53MoeExpertBankCandidatePlan::layer_index(Self) -> Int32
 pub fn Glm53MoeExpertBankCandidatePlan::manifest_layout_digest(Self) -> @spec.PlanDigest
 pub fn Glm53MoeExpertBankCandidatePlan::materialization_authority(Self) -> Bool
 pub fn Glm53MoeExpertBankCandidatePlan::routed_recipe_digest(Self) -> @glm_hybrid_cuda_aot.GlmHybridCudaRecipeDigest
 pub fn Glm53MoeExpertBankCandidatePlan::shared_recipe_digest(Self) -> @glm_hybrid_cuda_aot.GlmHybridCudaRecipeDigest
 pub fn Glm53MoeExpertBankCandidatePlan::upload_authority(Self) -> Bool
 
-pub struct Glm53MoeExpertBankCandidatePlanDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct Glm53MoeExpertBankCandidatePlanDigest(String)
 pub fn Glm53MoeExpertBankCandidatePlanDigest::as_hex(Self) -> String
 pub fn Glm53MoeExpertBankCandidatePlanDigest::equal(Self, Self) -> Bool
-pub fn Glm53MoeExpertBankCandidatePlanDigest::hash(Self) -> Int
+pub fn Glm53MoeExpertBankCandidatePlanDigest::hash(Self) -> Int32
 pub fn Glm53MoeExpertBankCandidatePlanDigest::hash_combine(Self, Hasher) -> Unit
 pub fn Glm53MoeExpertBankCandidatePlanDigest::not_equal(Self, Self) -> Bool
 pub fn Glm53MoeExpertBankCandidatePlanDigest::to_repr(Self) -> @debug.Repr

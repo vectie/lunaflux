@@ -18,11 +18,11 @@ pub struct HyperConnectionCudaSource {
 pub fn HyperConnectionCudaSource::control_schedule(Self) -> @hyper_connection_physical_ir.ControlSchedule?
 pub fn HyperConnectionCudaSource::deferred_dispatch(Self) -> @hyper_connection_physical_ir.DeferredPostPreDispatch raise
 pub fn HyperConnectionCudaSource::fuses_normalization(Self) -> Bool
-pub fn HyperConnectionCudaSource::normalization_threads(Self) -> Int
+pub fn HyperConnectionCudaSource::normalization_threads(Self) -> Int32
 pub fn HyperConnectionCudaSource::plan(Self) -> @precision_ir.HyperConnectionPrecision
 pub fn HyperConnectionCudaSource::source_bytes(Self) -> Bytes
 pub fn HyperConnectionCudaSource::supports_post_square(Self) -> Bool
-pub fn HyperConnectionCudaSource::symbol(Self, Int) -> String raise @precision_ir.PrecisionPlanError
+pub fn HyperConnectionCudaSource::symbol(Self, Int32) -> String raise @precision_ir.PrecisionPlanError
 
 // Type aliases
 

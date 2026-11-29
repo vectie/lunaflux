@@ -6,11 +6,11 @@ import {
 }
 
 // Values
-pub async fn accept(@socket.Tcp, RemoteCredential, Bytes, certificate_pem_file~ : String, private_key_pem_file~ : String, max_frame_bytes~ : Int, timeout_millis~ : Int) -> AuthenticatedRemoteChannel
+pub async fn accept(@socket.Tcp, RemoteCredential, Bytes, certificate_pem_file~ : String, private_key_pem_file~ : String, max_frame_bytes~ : Int32, timeout_millis~ : Int32) -> AuthenticatedRemoteChannel
 
-pub async fn accept_prepared(@socket.Tcp, RemoteCredential, Bytes, RemoteServerIdentity, max_frame_bytes~ : Int, timeout_millis~ : Int) -> AuthenticatedRemoteChannel
+pub async fn accept_prepared(@socket.Tcp, RemoteCredential, Bytes, RemoteServerIdentity, max_frame_bytes~ : Int32, timeout_millis~ : Int32) -> AuthenticatedRemoteChannel
 
-pub async fn connect(@socket.Tcp, RemoteCredential, Bytes, server_name~ : String, ca_pem_file~ : String, max_frame_bytes~ : Int, timeout_millis~ : Int) -> AuthenticatedRemoteChannel
+pub async fn connect(@socket.Tcp, RemoteCredential, Bytes, server_name~ : String, ca_pem_file~ : String, max_frame_bytes~ : Int32, timeout_millis~ : Int32) -> AuthenticatedRemoteChannel
 
 // Errors
 pub(all) suberror RemoteTlsError {
@@ -25,11 +25,11 @@ pub(all) suberror RemoteTlsError {
 pub struct AuthenticatedRemoteChannel {
   // private fields
 }
-pub fn AuthenticatedRemoteChannel::capacity(Self) -> Int
+pub fn AuthenticatedRemoteChannel::capacity(Self) -> Int32
 pub fn AuthenticatedRemoteChannel::close(Self) -> Unit
 pub fn AuthenticatedRemoteChannel::is_open(Self) -> Bool
-pub async fn AuthenticatedRemoteChannel::receive(Self, FixedArray[Byte]) -> Int
-pub async fn AuthenticatedRemoteChannel::send(Self, FixedArray[Byte], Int) -> Unit
+pub async fn AuthenticatedRemoteChannel::receive(Self, FixedArray[Byte]) -> Int32
+pub async fn AuthenticatedRemoteChannel::send(Self, FixedArray[Byte], Int32) -> Unit
 pub fn AuthenticatedRemoteChannel::verify_binding(Self, Bytes) -> Unit raise RemoteTlsError
 
 pub struct RemoteCredential {

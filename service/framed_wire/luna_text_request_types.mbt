@@ -47,19 +47,21 @@ pub fn LunaFramedTextRequestStepBudget::work_units(self : Self) -> Int32 {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaFramedTextRequestWorkState {
   LunaFramedTextRequestPending
   LunaFramedTextRequestReady
   LunaFramedTextRequestFailed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaFramedTextRequestProgress {
   LunaFramedTextRequestIdle
   LunaFramedTextRequestAdvanced
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct LunaFramedTextRequestWorkspace {

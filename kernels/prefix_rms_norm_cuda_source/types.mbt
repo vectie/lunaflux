@@ -1,17 +1,20 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum PrefixRmsNormCudaOperation {
   PrefixRmsNormBf16WithOptionalSuffixCopy
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum PrefixRmsNormNumericalContract {
   OrderedFloat32PrefixReductionBf16RoundAndBitExactSuffixCopyV1
   VectorizedTreeFloat32PrefixReductionBf16RoundAndBitExactSuffixCopyV1(
-    @precision.SquareReductionLaw
+    @precision.SquareReductionLaw,
   )
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror PrefixRmsNormCudaSourceError {
   InvalidPrefixWidth
   InvalidSuffixWidth
@@ -19,7 +22,7 @@ pub(all) suberror PrefixRmsNormCudaSourceError {
   InvalidEpsilon
   InvalidFunctionSymbol
   UnsupportedSquareReductionLaw
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral source for RMS-normalizing a row prefix while copying an

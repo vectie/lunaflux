@@ -1,6 +1,6 @@
 ///|
 fn test_digest(unit : Char) -> @evidence.BenchmarkDigest raise {
-  let builder = StringBuilder(size_hint=64)
+  let builder = StringBuilder(capacity=64)
   for _ in 0..<64 {
     builder.write_char(unit)
   }

@@ -139,7 +139,7 @@ fn expect_int_array(
       }
       for index in 0..<values.length() {
         let value = exact_int64(values[index], area, field, index~)
-        if value != Int64::from_int(expected[index]) {
+        if value != expected[index].to_int64() {
           raise invalid(area, field, UnsupportedValue, index~)
         }
       }

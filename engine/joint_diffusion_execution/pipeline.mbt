@@ -1,4 +1,5 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum PipelineStage {
   Conditioning
   Denoising
@@ -8,7 +9,7 @@ pub(all) enum PipelineStage {
   Cancelled
   Failed
   Closed
-} derive(Eq, Debug)
+}
 
 ///|
 pub(all) suberror PipelineError {

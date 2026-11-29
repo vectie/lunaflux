@@ -1,6 +1,7 @@
 ///|
 /// Bounded reasons why an externally approved fused pair could not be
 /// projected into the production manifest boundary.
+#derive(Debug, Eq)
 pub(all) enum FusedProductionManifestRule {
   Authority
   Approval
@@ -16,13 +17,14 @@ pub(all) enum FusedProductionManifestRule {
   Artifact
   Fallback
   CanonicalDocument
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror FusedProductionManifestError {
   InvalidFusedProductionManifest(FusedProductionManifestRule)
   MismatchedFusedProductionManifest(FusedProductionManifestRule)
-} derive(Debug, Eq)
+}
 
 ///|
 

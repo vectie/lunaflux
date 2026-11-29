@@ -12,28 +12,30 @@ pub fn admit_local_topology(LocalTopologyDeclaration, LocalTopologyProbeProjecti
 
 pub fn admit_local_topology_from_inventory(LocalTopologyDeclaration) -> AdmittedLocalTopology raise LocalTopologyError
 
-pub fn admit_rank_ordered_local_topology(ArrayView[Int], @catalog.DeviceTarget) -> AdmittedRankOrderedLocalTopology raise LocalTopologyError
+pub fn admit_rank_ordered_local_topology(ArrayView[Int32], @catalog.DeviceTarget) -> AdmittedRankOrderedLocalTopology raise LocalTopologyError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror LocalTopologyError {
-  InvalidLocalTopology(area~ : LocalTopologyArea, rule~ : LocalTopologyRule, first~ : Int, second~ : Int)
-} derive(Eq, @debug.Debug)
+  InvalidLocalTopology(area~ : LocalTopologyArea, rule~ : LocalTopologyRule, first~ : Int32, second~ : Int32)
+}
 pub fn LocalTopologyError::equal(Self, Self) -> Bool
 pub fn LocalTopologyError::not_equal(Self, Self) -> Bool
 pub fn LocalTopologyError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct AdmittedLocalTopology {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn AdmittedLocalTopology::driver_version(Self) -> Int
+}
+pub fn AdmittedLocalTopology::driver_version(Self) -> Int32
 pub fn AdmittedLocalTopology::equal(Self, Self) -> Bool
-pub fn AdmittedLocalTopology::link_count(Self) -> Int
+pub fn AdmittedLocalTopology::link_count(Self) -> Int32
 pub fn AdmittedLocalTopology::not_equal(Self, Self) -> Bool
-pub fn AdmittedLocalTopology::rank(Self, Int) -> LocalTopologyRank?
+pub fn AdmittedLocalTopology::rank(Self, Int32) -> LocalTopologyRank?
 pub fn AdmittedLocalTopology::target(Self) -> @catalog.DeviceTarget
 pub fn AdmittedLocalTopology::to_repr(Self) -> @debug.Repr
-pub fn AdmittedLocalTopology::world_size(Self) -> Int
+pub fn AdmittedLocalTopology::world_size(Self) -> Int32
 
 pub struct AdmittedRankOrderedLocalTopology {
   // private fields
@@ -41,22 +43,25 @@ pub struct AdmittedRankOrderedLocalTopology {
 pub fn AdmittedRankOrderedLocalTopology::declaration(Self) -> LocalTopologyDeclaration
 pub fn AdmittedRankOrderedLocalTopology::topology(Self) -> AdmittedLocalTopology
 
+#derive(Eq, @debug.Debug)
 pub struct LocalPeerAccess {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LocalPeerAccess::equal(Self, Self) -> Bool
-pub fn LocalPeerAccess::new(source_ordinal~ : Int, destination_ordinal~ : Int) -> Self raise LocalTopologyError
+pub fn LocalPeerAccess::new(source_ordinal~ : Int32, destination_ordinal~ : Int32) -> Self raise LocalTopologyError
 pub fn LocalPeerAccess::not_equal(Self, Self) -> Bool
 pub fn LocalPeerAccess::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LocalProbeDevice {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LocalProbeDevice::equal(Self, Self) -> Bool
-pub fn LocalProbeDevice::new(ordinal~ : Int, name~ : StringView, total_memory_bytes~ : Int64, target~ : @catalog.DeviceTarget) -> Self raise LocalTopologyError
+pub fn LocalProbeDevice::new(ordinal~ : Int32, name~ : StringView, total_memory_bytes~ : Int64, target~ : @catalog.DeviceTarget) -> Self raise LocalTopologyError
 pub fn LocalProbeDevice::not_equal(Self, Self) -> Bool
 pub fn LocalProbeDevice::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LocalTopologyArea {
   DeclarationRanks
   DeclarationLinks
@@ -64,54 +69,59 @@ pub(all) enum LocalTopologyArea {
   ProbeLinks
   AdmissionRanks
   AdmissionLinks
-} derive(Eq, @debug.Debug)
+}
 pub fn LocalTopologyArea::equal(Self, Self) -> Bool
 pub fn LocalTopologyArea::not_equal(Self, Self) -> Bool
 pub fn LocalTopologyArea::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LocalTopologyDeclaration {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LocalTopologyDeclaration::equal(Self, Self) -> Bool
-pub fn LocalTopologyDeclaration::link_count(Self) -> Int
+pub fn LocalTopologyDeclaration::link_count(Self) -> Int32
 pub fn LocalTopologyDeclaration::new(ArrayView[LocalTopologyRank], ArrayView[LocalTopologyLink]) -> Self raise LocalTopologyError
 pub fn LocalTopologyDeclaration::not_equal(Self, Self) -> Bool
-pub fn LocalTopologyDeclaration::rank(Self, Int) -> LocalTopologyRank?
-pub fn LocalTopologyDeclaration::rank_count(Self) -> Int
+pub fn LocalTopologyDeclaration::rank(Self, Int32) -> LocalTopologyRank?
+pub fn LocalTopologyDeclaration::rank_count(Self) -> Int32
 pub fn LocalTopologyDeclaration::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LocalTopologyLink {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn LocalTopologyLink::direct(lower_rank~ : Int, upper_rank~ : Int) -> Self raise LocalTopologyError
+}
+pub fn LocalTopologyLink::direct(lower_rank~ : Int32, upper_rank~ : Int32) -> Self raise LocalTopologyError
 pub fn LocalTopologyLink::equal(Self, Self) -> Bool
 pub fn LocalTopologyLink::not_equal(Self, Self) -> Bool
 pub fn LocalTopologyLink::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LocalTopologyProbeProjection {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn LocalTopologyProbeProjection::device_count(Self) -> Int
+}
+pub fn LocalTopologyProbeProjection::device_count(Self) -> Int32
 pub fn LocalTopologyProbeProjection::equal(Self, Self) -> Bool
 pub fn LocalTopologyProbeProjection::from_local_inventory() -> Self raise LocalTopologyError
-pub fn LocalTopologyProbeProjection::from_observations(driver_version~ : Int, ArrayView[LocalProbeDevice], ArrayView[LocalPeerAccess]) -> Self raise LocalTopologyError
+pub fn LocalTopologyProbeProjection::from_observations(driver_version~ : Int32, ArrayView[LocalProbeDevice], ArrayView[LocalPeerAccess]) -> Self raise LocalTopologyError
 pub fn LocalTopologyProbeProjection::from_probe(@device.ProbeResult, ArrayView[LocalPeerAccess]) -> Self raise LocalTopologyError
 pub fn LocalTopologyProbeProjection::not_equal(Self, Self) -> Bool
-pub fn LocalTopologyProbeProjection::peer_access_count(Self) -> Int
+pub fn LocalTopologyProbeProjection::peer_access_count(Self) -> Int32
 pub fn LocalTopologyProbeProjection::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LocalTopologyRank {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LocalTopologyRank::equal(Self, Self) -> Bool
 pub fn LocalTopologyRank::name(Self) -> String
-pub fn LocalTopologyRank::new(ordinal~ : Int, name~ : StringView, total_memory_bytes~ : Int64, target~ : @catalog.DeviceTarget) -> Self raise LocalTopologyError
+pub fn LocalTopologyRank::new(ordinal~ : Int32, name~ : StringView, total_memory_bytes~ : Int64, target~ : @catalog.DeviceTarget) -> Self raise LocalTopologyError
 pub fn LocalTopologyRank::not_equal(Self, Self) -> Bool
-pub fn LocalTopologyRank::ordinal(Self) -> Int
+pub fn LocalTopologyRank::ordinal(Self) -> Int32
 pub fn LocalTopologyRank::target(Self) -> @catalog.DeviceTarget
 pub fn LocalTopologyRank::to_repr(Self) -> @debug.Repr
 pub fn LocalTopologyRank::total_memory_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LocalTopologyRule {
   TooFew
   TooMany
@@ -127,7 +137,7 @@ pub(all) enum LocalTopologyRule {
   CountMismatch
   IdentityMismatch
   TargetMismatch
-} derive(Eq, @debug.Debug)
+}
 pub fn LocalTopologyRule::equal(Self, Self) -> Bool
 pub fn LocalTopologyRule::not_equal(Self, Self) -> Bool
 pub fn LocalTopologyRule::to_repr(Self) -> @debug.Repr

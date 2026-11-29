@@ -49,6 +49,7 @@ const PUBLIC_ERROR_CODE_BYTES : Int32 = 64
 /// The constructor also caps deployment-provided limits at protocol hard
 /// ceilings. Consequently a validated request cannot turn a permissive or
 /// malformed service configuration into an unbounded allocation.
+#derive(Debug, Eq)
 pub struct InferenceLimits {
   priv max_text_bytes : Int32
   priv max_input_tokens : Int32
@@ -64,7 +65,7 @@ pub struct InferenceLimits {
   priv max_deadline_millis : UInt64
   priv max_top_k : Int32
   priv max_temperature : Double
-} derive(Debug, Eq)
+}
 
 ///|
 fn positive_bounded(value : Int32, maximum : Int32) -> Bool {

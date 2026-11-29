@@ -13,6 +13,7 @@ pub fn load(@approved_fs.ApprovedRoot, StringView, StringView, @tokenizer.Tokeni
 pub fn load_materialized(@approved_fs.ApprovedRootMaterializationView, StringView, @tokenizer.TokenizerDigest, TokenizerFileLimits, @tokenizer.TokenizerLimits) -> TokenizerFileAdmission raise TokenizerFileError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror TokenizerFileError {
   InvalidLimit(TokenizerFileLimit)
   FileUnavailable
@@ -24,7 +25,7 @@ pub(all) suberror TokenizerFileError {
   FileOperationFailed(TokenizerFileOperation)
   DigestMismatch
   InvalidTokenizer
-} derive(Eq, @debug.Debug)
+}
 pub fn TokenizerFileError::equal(Self, Self) -> Bool
 pub fn TokenizerFileError::not_equal(Self, Self) -> Bool
 pub fn TokenizerFileError::to_repr(Self) -> @debug.Repr
@@ -37,10 +38,11 @@ pub fn TokenizerFileAdmission::digest(Self) -> @tokenizer.TokenizerDigest
 pub fn TokenizerFileAdmission::matches_source(Self, StringView, StringView, @tokenizer.TokenizerDigest, TokenizerFileLimits, @tokenizer.TokenizerLimits) -> Bool
 pub fn TokenizerFileAdmission::spec(Self) -> @tokenizer.TokenizerSpec
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TokenizerFileLimit {
   FileBytes
   JsonDepth
-} derive(Eq, @debug.Debug)
+}
 pub fn TokenizerFileLimit::equal(Self, Self) -> Bool
 pub fn TokenizerFileLimit::not_equal(Self, Self) -> Bool
 pub fn TokenizerFileLimit::to_repr(Self) -> @debug.Repr
@@ -48,17 +50,18 @@ pub fn TokenizerFileLimit::to_repr(Self) -> @debug.Repr
 pub struct TokenizerFileLimits {
   // private fields
 }
-pub fn TokenizerFileLimits::max_file_bytes(Self) -> Int
-pub fn TokenizerFileLimits::max_json_depth(Self) -> Int
-pub fn TokenizerFileLimits::new(max_file_bytes~ : Int, max_json_depth~ : Int) -> Self raise TokenizerFileError
+pub fn TokenizerFileLimits::max_file_bytes(Self) -> Int32
+pub fn TokenizerFileLimits::max_json_depth(Self) -> Int32
+pub fn TokenizerFileLimits::new(max_file_bytes~ : Int32, max_json_depth~ : Int32) -> Self raise TokenizerFileError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TokenizerFileOperation {
   BindRoot
   ValidateLocator
   Open
   Snapshot
   Close
-} derive(Eq, @debug.Debug)
+}
 pub fn TokenizerFileOperation::equal(Self, Self) -> Bool
 pub fn TokenizerFileOperation::not_equal(Self, Self) -> Bool
 pub fn TokenizerFileOperation::to_repr(Self) -> @debug.Repr

@@ -17,6 +17,7 @@ pub fn key_value_layout_digest_sha256(@deepseek_v4_weights.DeepSeekV4KeyValueQua
 pub fn plan_key_value_parameter(@deepseek_v4_spec.DeepSeekV4ModelMetadata, @advanced_decoder_kernel_requirements.AdvancedDecoderKernelRequirements, @advanced_decoder_cuda_aot.AdvancedDecoderKeyValueProjectionCudaCandidate, DeepSeekV4KeyValueParameterEvidenceInput) -> DeepSeekV4KeyValueParameterPlan raise DeepSeekV4KeyValueParameterPlanError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DeepSeekV4KeyValueParameterPlanError {
   InvalidEvidence
   ModelIdentityMismatch
@@ -31,7 +32,7 @@ pub(all) suberror DeepSeekV4KeyValueParameterPlanError {
   NoMaterializationAuthority
   NoUploadAuthority
   NoLaunchAuthority
-} derive(Eq, @debug.Debug)
+}
 pub fn DeepSeekV4KeyValueParameterPlanError::equal(Self, Self) -> Bool
 pub fn DeepSeekV4KeyValueParameterPlanError::not_equal(Self, Self) -> Bool
 pub fn DeepSeekV4KeyValueParameterPlanError::to_repr(Self) -> @debug.Repr
@@ -40,30 +41,31 @@ pub fn DeepSeekV4KeyValueParameterPlanError::to_repr(Self) -> @debug.Repr
 pub struct DeepSeekV4KeyValueParameterEvidenceInput {
   // private fields
 }
-pub fn DeepSeekV4KeyValueParameterEvidenceInput::new(contract~ : @deepseek_v4_weights.DeepSeekV4KeyValueQuantizationContract, weight_shape~ : ArrayView[Int64], scale_shape~ : ArrayView[Int64], layout_digest_sha256~ : String, weight_operand_ordinal~ : Int, weight_operand_role~ : @advanced_decoder_artifact_admission.AdvancedDecoderLaunchOperandRole, weight_operand_bytes~ : Int64, scale_operand_ordinal~ : Int, scale_operand_role~ : @advanced_decoder_artifact_admission.AdvancedDecoderLaunchOperandRole, scale_operand_bytes~ : Int64) -> Self raise DeepSeekV4KeyValueParameterPlanError
+pub fn DeepSeekV4KeyValueParameterEvidenceInput::new(contract~ : @deepseek_v4_weights.DeepSeekV4KeyValueQuantizationContract, weight_shape~ : ArrayView[Int64], scale_shape~ : ArrayView[Int64], layout_digest_sha256~ : String, weight_operand_ordinal~ : Int32, weight_operand_role~ : @advanced_decoder_artifact_admission.AdvancedDecoderLaunchOperandRole, weight_operand_bytes~ : Int64, scale_operand_ordinal~ : Int32, scale_operand_role~ : @advanced_decoder_artifact_admission.AdvancedDecoderLaunchOperandRole, scale_operand_bytes~ : Int64) -> Self raise DeepSeekV4KeyValueParameterPlanError
 
 pub struct DeepSeekV4KeyValueParameterPlan {
   // private fields
 }
-pub fn DeepSeekV4KeyValueParameterPlan::block_width(Self) -> Int
+pub fn DeepSeekV4KeyValueParameterPlan::block_width(Self) -> Int32
 pub fn DeepSeekV4KeyValueParameterPlan::candidate_recipe_digest(Self) -> String
 pub fn DeepSeekV4KeyValueParameterPlan::candidate_source_digest(Self) -> String
 pub fn DeepSeekV4KeyValueParameterPlan::digest_sha256(Self) -> String
-pub fn DeepSeekV4KeyValueParameterPlan::input_width(Self) -> Int
+pub fn DeepSeekV4KeyValueParameterPlan::input_width(Self) -> Int32
 pub fn DeepSeekV4KeyValueParameterPlan::layout_digest_sha256(Self) -> String
-pub fn DeepSeekV4KeyValueParameterPlan::output_width(Self) -> Int
+pub fn DeepSeekV4KeyValueParameterPlan::output_width(Self) -> Int32
 pub fn DeepSeekV4KeyValueParameterPlan::require_interpretation_authority(Self) -> Unit raise DeepSeekV4KeyValueParameterPlanError
 pub fn DeepSeekV4KeyValueParameterPlan::require_launch_authority(Self) -> Unit raise DeepSeekV4KeyValueParameterPlanError
 pub fn DeepSeekV4KeyValueParameterPlan::require_materialization_authority(Self) -> Unit raise DeepSeekV4KeyValueParameterPlanError
 pub fn DeepSeekV4KeyValueParameterPlan::require_upload_authority(Self) -> Unit raise DeepSeekV4KeyValueParameterPlanError
-pub fn DeepSeekV4KeyValueParameterPlan::requirement_ordinal(Self) -> Int
-pub fn DeepSeekV4KeyValueParameterPlan::rope_width(Self) -> Int
+pub fn DeepSeekV4KeyValueParameterPlan::requirement_ordinal(Self) -> Int32
+pub fn DeepSeekV4KeyValueParameterPlan::rope_width(Self) -> Int32
 pub fn DeepSeekV4KeyValueParameterPlan::source_identity(Self) -> @spec.ModelIdentity
 pub fn DeepSeekV4KeyValueParameterPlan::status(Self) -> DeepSeekV4KeyValueParameterPlanStatus
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeepSeekV4KeyValueParameterPlanStatus {
   InertUnqualified
-} derive(Eq, @debug.Debug)
+}
 pub fn DeepSeekV4KeyValueParameterPlanStatus::equal(Self, Self) -> Bool
 pub fn DeepSeekV4KeyValueParameterPlanStatus::not_equal(Self, Self) -> Bool
 pub fn DeepSeekV4KeyValueParameterPlanStatus::to_repr(Self) -> @debug.Repr

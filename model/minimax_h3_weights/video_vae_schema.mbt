@@ -2,9 +2,10 @@
 /// Exact released MiniMax H3 video-VAE tensor schema authenticated against the
 /// pinned official configuration, safetensors index, and three file headers.
 /// This is host metadata authority only; it is not VAE execution authority.
+#derive(Debug, Eq)
 pub struct MiniMaxH3VideoVaeSchema {
   priv version : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn MiniMaxH3VideoVaeSchema::official_v1() -> Self {

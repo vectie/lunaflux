@@ -2,13 +2,14 @@
 /// Compact row-preserving XOR layout. All parameters are device-independent;
 /// selecting them for bank geometry is a backend responsibility. A producer
 /// and consumer must bind the same value, not separate address formulas.
+#derive(Eq, Debug)
 pub struct OperandLayout {
   priv columns : Int32
   priv vector : Int32
   priv rotations : Int32
   priv row_group : Int32
   priv row_stride : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend OperandLayout with Eq::{equal, not_equal}

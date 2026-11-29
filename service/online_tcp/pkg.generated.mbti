@@ -13,17 +13,17 @@ import {
 }
 
 // Values
-pub async fn bind_luna_online_framed_connection_pool(@socket.Addr, LunaOnlineFramedConnectionPoolPreparation, LunaOnlineTcpLimits, log_capacity~ : Int) -> LunaOnlineFramedConnectionPool
+pub async fn bind_luna_online_framed_connection_pool(@socket.Addr, LunaOnlineFramedConnectionPoolPreparation, LunaOnlineTcpLimits, log_capacity~ : Int32) -> LunaOnlineFramedConnectionPool
 
 pub async fn bind_luna_online_http_control_server(LunaOnlineHttpControlPreparation, LunaOnlineTcpLimits) -> LunaOnlineHttpControlServer
 
-pub async fn bind_luna_online_openai_connection_pool(@socket.Addr, LunaOnlineOpenAIConnectionPoolPreparation, LunaOnlineTcpLimits, log_capacity~ : Int) -> LunaOnlineOpenAIConnectionPool
+pub async fn bind_luna_online_openai_connection_pool(@socket.Addr, LunaOnlineOpenAIConnectionPoolPreparation, LunaOnlineTcpLimits, log_capacity~ : Int32) -> LunaOnlineOpenAIConnectionPool
 
-pub async fn bind_luna_online_openai_server(@socket.Addr, LunaOnlineOpenAIServerPreparation, LunaOnlineTcpLimits, log_capacity~ : Int) -> LunaOnlineOpenAIServer
+pub async fn bind_luna_online_openai_server(@socket.Addr, LunaOnlineOpenAIServerPreparation, LunaOnlineTcpLimits, log_capacity~ : Int32) -> LunaOnlineOpenAIServer
 
-pub async fn bind_luna_online_tcp_pipeline_server(@socket.Addr, @online_session.LunaOnlineFramedServicePreparation, LunaOnlineTcpLimits, log_capacity~ : Int) -> LunaOnlineTcpServer
+pub async fn bind_luna_online_tcp_pipeline_server(@socket.Addr, @online_session.LunaOnlineFramedServicePreparation, LunaOnlineTcpLimits, log_capacity~ : Int32) -> LunaOnlineTcpServer
 
-pub async fn bind_luna_online_tcp_server(@socket.Addr, @online_session.LunaOnlineFramedServicePreparation, LunaOnlineTcpLimits, log_capacity~ : Int) -> LunaOnlineTcpServer
+pub async fn bind_luna_online_tcp_server(@socket.Addr, @online_session.LunaOnlineFramedServicePreparation, LunaOnlineTcpLimits, log_capacity~ : Int32) -> LunaOnlineTcpServer
 
 pub async fn bind_luna_online_tcp_single_endpoint(@socket.Addr, @online_session.LunaOnlineFramedCoordinatorPreparation, LunaOnlineTcpLimits) -> LunaOnlineTcpEndpoint
 
@@ -41,14 +41,15 @@ pub fn prepare_luna_online_http_control_for_openai_production(LunaOnlineOpenAISe
 
 pub fn prepare_luna_online_http_control_for_openai_qualification(LunaOnlineOpenAIServer, @http1.LunaHttp1ControlLimits) -> LunaOnlineHttpControlPreparation raise LunaOnlineTcpError
 
-pub fn prepare_luna_online_openai_connection_pool(@online_session.LunaOnlineFramedServicePreparation, LunaOnlineTcpLimits, LunaOnlineOpenAIConnectionPoolLimits, @http1.LunaHttp1Limits, @http1.LunaHttp1StepBudget, @http1.LunaHttp1ResponseStepBudget, @api_auth.LunaApiAuthPolicy, @openai_compat.LunaOpenAICompatStepBudget, @openai_compat.LunaOpenAICompatStepBudget, @openai_compat.LunaOpenAIInboundLimits, @openai_compat.LunaOpenAIChatTemplate, FixedArray[Byte], model_alias_offset~ : Int, model_alias_length~ : Int, FixedArray[Byte], response_id_prefix_offset~ : Int, response_id_prefix_length~ : Int, @inference.CacheScope, max_new_tokens~ : Int, context_ceiling~ : Int, @inference.SamplingParameters, @inference.SamplingSeed, @inference.DeadlineBudget, production_ready? : Bool, output_framing? : @openai_compat.LunaOpenAIOutputFraming) -> LunaOnlineOpenAIConnectionPoolPreparation raise LunaOnlineTcpError
+pub fn prepare_luna_online_openai_connection_pool(@online_session.LunaOnlineFramedServicePreparation, LunaOnlineTcpLimits, LunaOnlineOpenAIConnectionPoolLimits, @http1.LunaHttp1Limits, @http1.LunaHttp1StepBudget, @http1.LunaHttp1ResponseStepBudget, @api_auth.LunaApiAuthPolicy, @openai_compat.LunaOpenAICompatStepBudget, @openai_compat.LunaOpenAICompatStepBudget, @openai_compat.LunaOpenAIInboundLimits, @openai_compat.LunaOpenAIChatTemplate, FixedArray[Byte], model_alias_offset~ : Int32, model_alias_length~ : Int32, FixedArray[Byte], response_id_prefix_offset~ : Int32, response_id_prefix_length~ : Int32, @inference.CacheScope, max_new_tokens~ : Int32, context_ceiling~ : Int32, @inference.SamplingParameters, @inference.SamplingSeed, @inference.DeadlineBudget, production_ready? : Bool, output_framing? : @openai_compat.LunaOpenAIOutputFraming) -> LunaOnlineOpenAIConnectionPoolPreparation raise LunaOnlineTcpError
 
-pub fn prepare_luna_online_openai_server(@online_session.LunaOnlineFramedServicePreparation, @http1.LunaHttp1Limits, @http1.LunaHttp1StepBudget, @http1.LunaHttp1ResponseStepBudget, @api_auth.LunaApiAuthPolicy, @openai_compat.LunaOpenAICompatStepBudget, @openai_compat.LunaOpenAICompatStepBudget, @openai_compat.LunaOpenAIInboundLimits, @openai_compat.LunaOpenAIChatTemplate, FixedArray[Byte], model_alias_offset~ : Int, model_alias_length~ : Int, FixedArray[Byte], response_id_prefix_offset~ : Int, response_id_prefix_length~ : Int, @inference.CacheScope, max_new_tokens~ : Int, context_ceiling~ : Int, @inference.SamplingParameters, @inference.SamplingSeed, @inference.DeadlineBudget, production_ready? : Bool, output_framing? : @openai_compat.LunaOpenAIOutputFraming) -> LunaOnlineOpenAIServerPreparation raise LunaOnlineTcpError
+pub fn prepare_luna_online_openai_server(@online_session.LunaOnlineFramedServicePreparation, @http1.LunaHttp1Limits, @http1.LunaHttp1StepBudget, @http1.LunaHttp1ResponseStepBudget, @api_auth.LunaApiAuthPolicy, @openai_compat.LunaOpenAICompatStepBudget, @openai_compat.LunaOpenAICompatStepBudget, @openai_compat.LunaOpenAIInboundLimits, @openai_compat.LunaOpenAIChatTemplate, FixedArray[Byte], model_alias_offset~ : Int32, model_alias_length~ : Int32, FixedArray[Byte], response_id_prefix_offset~ : Int32, response_id_prefix_length~ : Int32, @inference.CacheScope, max_new_tokens~ : Int32, context_ceiling~ : Int32, @inference.SamplingParameters, @inference.SamplingSeed, @inference.DeadlineBudget, production_ready? : Bool, output_framing? : @openai_compat.LunaOpenAIOutputFraming) -> LunaOnlineOpenAIServerPreparation raise LunaOnlineTcpError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror LunaOnlineTcpError {
   LunaOnlineTcpFailed(LunaOnlineTcpRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineTcpError::equal(Self, Self) -> Bool
 pub fn LunaOnlineTcpError::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineTcpError::to_repr(Self) -> @debug.Repr
@@ -57,7 +58,7 @@ pub fn LunaOnlineTcpError::to_repr(Self) -> @debug.Repr
 pub struct LunaOnlineFramedConnectionPool {
   // private fields
 }
-pub fn LunaOnlineFramedConnectionPool::active_connection_count(Self) -> Int
+pub fn LunaOnlineFramedConnectionPool::active_connection_count(Self) -> Int32
 pub fn LunaOnlineFramedConnectionPool::begin_drain(Self) -> Unit
 pub fn LunaOnlineFramedConnectionPool::delivered_events(Self) -> UInt64
 pub fn LunaOnlineFramedConnectionPool::health(Self) -> LunaOnlineTcpServerHealth
@@ -67,20 +68,21 @@ pub fn LunaOnlineFramedConnectionPool::network_accepts(Self) -> UInt64
 pub fn LunaOnlineFramedConnectionPool::network_disconnects(Self) -> UInt64
 pub async fn LunaOnlineFramedConnectionPool::progress_on_reactor(Self) -> LunaOnlineFramedConnectionPoolProgress
 pub fn LunaOnlineFramedConnectionPool::readiness(Self) -> LunaOnlineFramedConnectionPoolReadiness
-pub fn LunaOnlineFramedConnectionPool::record_cold_start_latency_millis(Self, Int) -> Unit raise LunaOnlineTcpError
+pub fn LunaOnlineFramedConnectionPool::record_cold_start_latency_millis(Self, Int32) -> Unit raise LunaOnlineTcpError
 pub fn LunaOnlineFramedConnectionPool::state(Self) -> LunaOnlineFramedConnectionPoolState
 
 pub struct LunaOnlineFramedConnectionPoolLimits {
   // private fields
 }
-pub fn LunaOnlineFramedConnectionPoolLimits::connection_capacity(Self) -> Int
-pub fn LunaOnlineFramedConnectionPoolLimits::io_poll_timeout_millis(Self) -> Int
-pub fn LunaOnlineFramedConnectionPoolLimits::new(connection_capacity~ : Int, io_poll_timeout_millis~ : Int, request_work_units~ : Int, event_work_units~ : Int) -> Self raise LunaOnlineTcpError
+pub fn LunaOnlineFramedConnectionPoolLimits::connection_capacity(Self) -> Int32
+pub fn LunaOnlineFramedConnectionPoolLimits::io_poll_timeout_millis(Self) -> Int32
+pub fn LunaOnlineFramedConnectionPoolLimits::new(connection_capacity~ : Int32, io_poll_timeout_millis~ : Int32, request_work_units~ : Int32, event_work_units~ : Int32) -> Self raise LunaOnlineTcpError
 
 pub struct LunaOnlineFramedConnectionPoolPreparation {
   // private fields
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineFramedConnectionPoolProgress {
   LunaOnlineFramedConnectionAccepted
   LunaOnlineFramedConnectionPoolAdvanced
@@ -89,26 +91,28 @@ pub(all) enum LunaOnlineFramedConnectionPoolProgress {
   LunaOnlineFramedConnectionPoolDrainingProgress
   LunaOnlineFramedConnectionPoolFailedProgress
   LunaOnlineFramedConnectionPoolClosedProgress
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineFramedConnectionPoolProgress::equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedConnectionPoolProgress::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedConnectionPoolProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineFramedConnectionPoolReadiness {
   LunaOnlineFramedConnectionPoolNotReady
   LunaOnlineFramedConnectionPoolReady
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineFramedConnectionPoolReadiness::equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedConnectionPoolReadiness::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedConnectionPoolReadiness::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineFramedConnectionPoolState {
   LunaOnlineFramedConnectionPoolListening
   LunaOnlineFramedConnectionPoolActive
   LunaOnlineFramedConnectionPoolDraining
   LunaOnlineFramedConnectionPoolFailed
   LunaOnlineFramedConnectionPoolClosed
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineFramedConnectionPoolState::equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedConnectionPoolState::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineFramedConnectionPoolState::to_repr(Self) -> @debug.Repr
@@ -117,6 +121,7 @@ pub struct LunaOnlineHttpControlPreparation {
   // private fields
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineHttpControlProgress {
   LunaOnlineHttpControlAcceptTimedOut
   LunaOnlineHttpControlConnectedProgress
@@ -125,15 +130,16 @@ pub(all) enum LunaOnlineHttpControlProgress {
   LunaOnlineHttpControlDrainingProgress
   LunaOnlineHttpControlClosedProgress
   LunaOnlineHttpControlFailedProgress
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineHttpControlProgress::equal(Self, Self) -> Bool
 pub fn LunaOnlineHttpControlProgress::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineHttpControlProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineHttpControlReadiness {
   LunaOnlineHttpControlNotReady
   LunaOnlineHttpControlReady
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineHttpControlReadiness::equal(Self, Self) -> Bool
 pub fn LunaOnlineHttpControlReadiness::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineHttpControlReadiness::to_repr(Self) -> @debug.Repr
@@ -145,17 +151,18 @@ pub fn LunaOnlineHttpControlServer::begin_drain(Self) -> Unit
 pub fn LunaOnlineHttpControlServer::health(Self) -> LunaOnlineTcpServerHealth
 pub fn LunaOnlineHttpControlServer::local_addr(Self) -> @socket.Addr
 pub async fn LunaOnlineHttpControlServer::progress_on_reactor(Self) -> LunaOnlineHttpControlProgress
-pub fn LunaOnlineHttpControlServer::publish_startup_measurement(Self, Int) -> Unit raise LunaOnlineTcpError
+pub fn LunaOnlineHttpControlServer::publish_startup_measurement(Self, Int32) -> Unit raise LunaOnlineTcpError
 pub fn LunaOnlineHttpControlServer::readiness(Self) -> LunaOnlineHttpControlReadiness
 pub fn LunaOnlineHttpControlServer::state(Self) -> LunaOnlineHttpControlState
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineHttpControlState {
   LunaOnlineHttpControlListening
   LunaOnlineHttpControlConnected
   LunaOnlineHttpControlDraining
   LunaOnlineHttpControlClosed
   LunaOnlineHttpControlFailed
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineHttpControlState::equal(Self, Self) -> Bool
 pub fn LunaOnlineHttpControlState::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineHttpControlState::to_repr(Self) -> @debug.Repr
@@ -163,7 +170,7 @@ pub fn LunaOnlineHttpControlState::to_repr(Self) -> @debug.Repr
 pub struct LunaOnlineOpenAIConnectionPool {
   // private fields
 }
-pub fn LunaOnlineOpenAIConnectionPool::active_connection_count(Self) -> Int
+pub fn LunaOnlineOpenAIConnectionPool::active_connection_count(Self) -> Int32
 pub fn LunaOnlineOpenAIConnectionPool::begin_drain(Self) -> Unit
 pub fn LunaOnlineOpenAIConnectionPool::drain_diagnostic(Self) -> String
 pub fn LunaOnlineOpenAIConnectionPool::failure(Self) -> (String, Error)?
@@ -172,20 +179,21 @@ pub fn LunaOnlineOpenAIConnectionPool::local_addr(Self) -> @socket.Addr
 pub fn LunaOnlineOpenAIConnectionPool::metrics_snapshot(Self) -> @vectie/lunaflux/metrics/instance.LunaInstanceMetricsSnapshot raise LunaOnlineTcpError
 pub async fn LunaOnlineOpenAIConnectionPool::progress_on_reactor(Self) -> LunaOnlineOpenAIConnectionPoolProgress
 pub fn LunaOnlineOpenAIConnectionPool::readiness(Self) -> LunaOnlineOpenAIConnectionPoolReadiness
-pub fn LunaOnlineOpenAIConnectionPool::record_cold_start_latency_millis(Self, Int) -> Unit raise LunaOnlineTcpError
+pub fn LunaOnlineOpenAIConnectionPool::record_cold_start_latency_millis(Self, Int32) -> Unit raise LunaOnlineTcpError
 pub fn LunaOnlineOpenAIConnectionPool::state(Self) -> LunaOnlineOpenAIConnectionPoolState
 
 pub struct LunaOnlineOpenAIConnectionPoolLimits {
   // private fields
 }
-pub fn LunaOnlineOpenAIConnectionPoolLimits::connection_capacity(Self) -> Int
-pub fn LunaOnlineOpenAIConnectionPoolLimits::new(connection_capacity~ : Int, output_buffer_bytes~ : Int, io_poll_timeout_millis~ : Int) -> Self raise LunaOnlineTcpError
-pub fn LunaOnlineOpenAIConnectionPoolLimits::output_buffer_bytes(Self) -> Int
+pub fn LunaOnlineOpenAIConnectionPoolLimits::connection_capacity(Self) -> Int32
+pub fn LunaOnlineOpenAIConnectionPoolLimits::new(connection_capacity~ : Int32, output_buffer_bytes~ : Int32, io_poll_timeout_millis~ : Int32) -> Self raise LunaOnlineTcpError
+pub fn LunaOnlineOpenAIConnectionPoolLimits::output_buffer_bytes(Self) -> Int32
 
 pub struct LunaOnlineOpenAIConnectionPoolPreparation {
   // private fields
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineOpenAIConnectionPoolProgress {
   LunaOnlineOpenAIConnectionAccepted
   LunaOnlineOpenAIConnectionPoolAdvanced
@@ -193,25 +201,27 @@ pub(all) enum LunaOnlineOpenAIConnectionPoolProgress {
   LunaOnlineOpenAIConnectionRetired
   LunaOnlineOpenAIConnectionPoolDrainingProgress
   LunaOnlineOpenAIConnectionPoolClosedProgress
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineOpenAIConnectionPoolProgress::equal(Self, Self) -> Bool
 pub fn LunaOnlineOpenAIConnectionPoolProgress::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineOpenAIConnectionPoolProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineOpenAIConnectionPoolReadiness {
   LunaOnlineOpenAIConnectionPoolNotReady
   LunaOnlineOpenAIConnectionPoolReady
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineOpenAIConnectionPoolReadiness::equal(Self, Self) -> Bool
 pub fn LunaOnlineOpenAIConnectionPoolReadiness::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineOpenAIConnectionPoolReadiness::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineOpenAIConnectionPoolState {
   LunaOnlineOpenAIConnectionPoolListening
   LunaOnlineOpenAIConnectionPoolActive
   LunaOnlineOpenAIConnectionPoolDraining
   LunaOnlineOpenAIConnectionPoolClosed
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineOpenAIConnectionPoolState::equal(Self, Self) -> Bool
 pub fn LunaOnlineOpenAIConnectionPoolState::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineOpenAIConnectionPoolState::to_repr(Self) -> @debug.Repr
@@ -226,7 +236,7 @@ pub fn LunaOnlineOpenAIServer::local_addr(Self) -> @socket.Addr
 pub fn LunaOnlineOpenAIServer::log_snapshot(Self) -> @vectie/lunaflux/logging/instance.LunaInstanceLogSnapshot raise LunaOnlineTcpError
 pub fn LunaOnlineOpenAIServer::metrics_snapshot(Self) -> @vectie/lunaflux/metrics/instance.LunaInstanceMetricsSnapshot raise LunaOnlineTcpError
 pub async fn LunaOnlineOpenAIServer::progress_on_reactor(Self) -> LunaOnlineTcpServerProgress
-pub fn LunaOnlineOpenAIServer::record_cold_start_latency_millis(Self, Int) -> Unit raise LunaOnlineTcpError
+pub fn LunaOnlineOpenAIServer::record_cold_start_latency_millis(Self, Int32) -> Unit raise LunaOnlineTcpError
 pub fn LunaOnlineOpenAIServer::request_cancel(Self) -> Unit raise LunaOnlineTcpError
 pub fn LunaOnlineOpenAIServer::state(Self) -> LunaOnlineTcpServerState
 
@@ -248,6 +258,7 @@ pub fn LunaOnlineTcpEndpoint::rejection_sequence(Self) -> UInt64 raise LunaOnlin
 pub fn LunaOnlineTcpEndpoint::request_cancel(Self) -> Unit raise LunaOnlineTcpError
 pub fn LunaOnlineTcpEndpoint::state(Self) -> LunaOnlineTcpEndpointState
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineTcpEndpointState {
   LunaOnlineTcpListening
   LunaOnlineTcpAccepting
@@ -255,7 +266,7 @@ pub(all) enum LunaOnlineTcpEndpointState {
   LunaOnlineTcpDraining
   LunaOnlineTcpCloseRequired
   LunaOnlineTcpClosed
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineTcpEndpointState::equal(Self, Self) -> Bool
 pub fn LunaOnlineTcpEndpointState::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineTcpEndpointState::to_repr(Self) -> @debug.Repr
@@ -263,13 +274,14 @@ pub fn LunaOnlineTcpEndpointState::to_repr(Self) -> @debug.Repr
 pub struct LunaOnlineTcpLimits {
   // private fields
 }
-pub fn LunaOnlineTcpLimits::new(read_chunk_bytes~ : Int, write_chunk_bytes~ : Int, accept_timeout_millis~ : Int, input_idle_timeout_millis~ : Int, write_timeout_millis~ : Int, reactor_transition_budget~ : Int) -> Self raise LunaOnlineTcpError
-pub fn LunaOnlineTcpLimits::pool_poll_timeout_millis(Self) -> Int
-pub fn LunaOnlineTcpLimits::reactor_transition_budget(Self) -> Int
-pub fn LunaOnlineTcpLimits::read_chunk_bytes(Self) -> Int
-pub fn LunaOnlineTcpLimits::require_fits_transport_wait(Self, Int) -> Unit raise LunaOnlineTcpError
-pub fn LunaOnlineTcpLimits::write_chunk_bytes(Self) -> Int
+pub fn LunaOnlineTcpLimits::new(read_chunk_bytes~ : Int32, write_chunk_bytes~ : Int32, accept_timeout_millis~ : Int32, input_idle_timeout_millis~ : Int32, write_timeout_millis~ : Int32, reactor_transition_budget~ : Int32) -> Self raise LunaOnlineTcpError
+pub fn LunaOnlineTcpLimits::pool_poll_timeout_millis(Self) -> Int32
+pub fn LunaOnlineTcpLimits::reactor_transition_budget(Self) -> Int32
+pub fn LunaOnlineTcpLimits::read_chunk_bytes(Self) -> Int32
+pub fn LunaOnlineTcpLimits::require_fits_transport_wait(Self, Int32) -> Unit raise LunaOnlineTcpError
+pub fn LunaOnlineTcpLimits::write_chunk_bytes(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineTcpProgress {
   LunaOnlineTcpConnectedProgress
   LunaOnlineTcpAdvanced
@@ -278,11 +290,12 @@ pub(all) enum LunaOnlineTcpProgress {
   LunaOnlineTcpRejected
   LunaOnlineTcpCleanupRequired
   LunaOnlineTcpClosedProgress
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineTcpProgress::equal(Self, Self) -> Bool
 pub fn LunaOnlineTcpProgress::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineTcpProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineTcpRejectionRule {
   LunaOnlineTcpRejectedFrame
   LunaOnlineTcpRejectedIdentity
@@ -291,11 +304,12 @@ pub(all) enum LunaOnlineTcpRejectionRule {
   LunaOnlineTcpRejectedTokenization
   LunaOnlineTcpRejectedCapacity
   LunaOnlineTcpRejectedService
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineTcpRejectionRule::equal(Self, Self) -> Bool
 pub fn LunaOnlineTcpRejectionRule::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineTcpRejectionRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineTcpRule {
   LunaOnlineTcpLimits
   LunaOnlineTcpPreparation
@@ -309,7 +323,7 @@ pub(all) enum LunaOnlineTcpRule {
   LunaOnlineTcpTelemetry
   LunaOnlineTcpLifecycle
   LunaOnlineTcpOwnership
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineTcpRule::equal(Self, Self) -> Bool
 pub fn LunaOnlineTcpRule::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineTcpRule::to_repr(Self) -> @debug.Repr
@@ -324,18 +338,20 @@ pub fn LunaOnlineTcpServer::local_addr(Self) -> @socket.Addr
 pub fn LunaOnlineTcpServer::log_snapshot(Self) -> @vectie/lunaflux/logging/instance.LunaInstanceLogSnapshot raise LunaOnlineTcpError
 pub fn LunaOnlineTcpServer::metrics_snapshot(Self) -> @vectie/lunaflux/metrics/instance.LunaInstanceMetricsSnapshot raise LunaOnlineTcpError
 pub async fn LunaOnlineTcpServer::progress_on_reactor(Self) -> LunaOnlineTcpServerProgress
-pub fn LunaOnlineTcpServer::record_cold_start_latency_millis(Self, Int) -> Unit raise LunaOnlineTcpError
+pub fn LunaOnlineTcpServer::record_cold_start_latency_millis(Self, Int32) -> Unit raise LunaOnlineTcpError
 pub fn LunaOnlineTcpServer::request_cancel(Self) -> Unit raise LunaOnlineTcpError
 pub fn LunaOnlineTcpServer::state(Self) -> LunaOnlineTcpServerState
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineTcpServerHealth {
   LunaOnlineTcpServerHealthy
   LunaOnlineTcpServerFailed
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineTcpServerHealth::equal(Self, Self) -> Bool
 pub fn LunaOnlineTcpServerHealth::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineTcpServerHealth::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineTcpServerProgress {
   LunaOnlineTcpServerListeningProgress
   LunaOnlineTcpServerAcceptTimedOut
@@ -346,11 +362,12 @@ pub(all) enum LunaOnlineTcpServerProgress {
   LunaOnlineTcpServerConnectionRetired
   LunaOnlineTcpServerDrainingProgress
   LunaOnlineTcpServerClosedProgress
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineTcpServerProgress::equal(Self, Self) -> Bool
 pub fn LunaOnlineTcpServerProgress::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineTcpServerProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaOnlineTcpServerState {
   LunaOnlineTcpServerListening
   LunaOnlineTcpServerAccepting
@@ -358,7 +375,7 @@ pub(all) enum LunaOnlineTcpServerState {
   LunaOnlineTcpServerRetiring
   LunaOnlineTcpServerDraining
   LunaOnlineTcpServerClosed
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaOnlineTcpServerState::equal(Self, Self) -> Bool
 pub fn LunaOnlineTcpServerState::not_equal(Self, Self) -> Bool
 pub fn LunaOnlineTcpServerState::to_repr(Self) -> @debug.Repr

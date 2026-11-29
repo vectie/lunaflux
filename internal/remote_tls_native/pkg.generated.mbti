@@ -26,8 +26,8 @@ pub struct ServerSession {
   // private fields
 }
 pub fn ServerSession::close(Self) -> Unit
-pub async fn ServerSession::read(Self, FixedArray[Byte], offset~ : Int, max_len~ : Int) -> Int
-pub async fn ServerSession::write_once(Self, Bytes, offset~ : Int, len~ : Int) -> Int
+pub async fn ServerSession::read(Self, FixedArray[Byte], offset~ : Int32, max_len~ : Int32) -> Int32
+pub async fn ServerSession::write_once(Self, Bytes, offset~ : Int32, len~ : Int32) -> Int32
 
 // Type aliases
 

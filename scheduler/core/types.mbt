@@ -49,42 +49,47 @@ pub enum BuildNextOutcome {
 /// Allocation-free result of one authenticated completion attempt. Capacity
 /// pressure is ordinary scheduler flow; semantic and ownership failures remain
 /// typed `SchedulerError` values.
+#derive(Debug, Eq)
 #valtype
 pub(all) enum CompletionCommit {
   CompletionCommitted
   CompletionBackpressured
-} derive(Debug, Eq)
+}
 
 ///|
 /// Allocation-free progress for deterministic instance-loss retirement.
+#derive(Debug, Eq)
 #valtype
 pub(all) enum InstanceLossDrain {
   Remaining(Int32)
   Complete
-} derive(Debug, Eq)
+}
 
 ///|
 /// Allocation-free result of exact cancellation preflight. A naturally
 /// terminal request has already released its scheduler slot and must not be
 /// cancelled into a new generation.
+#derive(Debug, Eq)
 #valtype
 pub(all) enum CancelReservationStart {
   CancelReserved
   CancelNaturalTerminal
-} derive(Debug, Eq)
+}
 
 ///|
 /// Non-raising result of committing the owner-resident reservation.
+#derive(Debug, Eq)
 #valtype
 pub(all) enum CancelReservationCommit {
   CancelCommitted(@inference.RequestGeneration)
   CancelReservationAbsent
-} derive(Debug, Eq)
+}
 
 ///|
 /// Opaque identity of a scheduler-owned request slot.
+#derive(Debug, Eq, Hash)
 #valtype
-pub struct SchedulerSlotId(Int32, Int32) derive(Debug, Eq, Hash)
+pub struct SchedulerSlotId(Int32, Int32)
 
 ///|
 pub fn SchedulerSlotId::index(self : SchedulerSlotId) -> Int32 {
@@ -100,11 +105,12 @@ pub fn SchedulerSlotId::generation(self : SchedulerSlotId) -> Int32 {
 /// Opaque caller-owned route copied into every scheduler publication. The
 /// scalar route carries no scheduler mutation authority; binding remains
 /// authenticated by the exact prepared admission owner.
+#derive(Eq)
 #valtype
 pub struct SchedulerPublicationRoute {
   priv lane_value : Int32
   priv generation_value : UInt64
-} derive(Eq)
+}
 
 ///|
 fn empty_publication_route() -> SchedulerPublicationRoute {
@@ -137,6 +143,7 @@ pub fn SchedulerPublicationRoute::generation(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum SchedulerRequestState {
   Waiting
   RecomputeWaiting
@@ -147,37 +154,40 @@ pub(all) enum SchedulerRequestState {
   Cancelled
   DeadlineExpired
   Failed
-} derive(Debug, Eq)
+}
 
 ///|
 /// Scheduler-owned terminal reason. Stop-string matching remains outside this
 /// slice until a bounded incremental decoder/matcher is integrated.
+#derive(Debug, Eq)
 pub(all) enum TerminalReason {
   CancelledByCaller
   DeadlineReached
   StopTokenReached
   MaximumOutputReached
   WorkerFailed
-} derive(Debug, Eq)
+}
 
 ///|
 /// Identifies which fixed publication ring owns the globally oldest notice.
+#derive(Debug, Eq)
 #valtype
 pub(all) enum SchedulerPublicationKind {
   GeneratedTokenPublication
   TerminalPublication
-} derive(Debug, Eq)
+}
 
 ///|
 /// Slot-free publication identity. It stays valid after request-slot reuse.
+#derive(Debug, Eq)
 #valtype
 pub struct TerminalNotice(
   @inference.RequestId,
   @inference.RequestGeneration,
   TerminalReason,
   Int32,
-  UInt64
-) derive(Debug, Eq)
+  UInt64,
+)
 
 ///|
 pub fn TerminalNotice::request_id(
@@ -214,14 +224,15 @@ pub fn TerminalNotice::publication_sequence(self : TerminalNotice) -> UInt64 {
 ///|
 /// Slot-free publication of one generated token. The request identity remains
 /// valid after terminal resource release and scheduler-slot reuse.
+#derive(Eq)
 #valtype
 pub struct GeneratedTokenNotice(
   @inference.RequestId,
   @inference.RequestGeneration,
   Int32,
   Int32,
-  UInt64
-) derive(Eq)
+  UInt64,
+)
 
 ///|
 pub fn GeneratedTokenNotice::request_id(
@@ -258,6 +269,7 @@ pub fn GeneratedTokenNotice::publication_sequence(
 /// One globally ordered scheduler publication. Consumers should prefer this
 /// owner-selected value over choosing between the two physical rings. Its
 /// representation is private so external code cannot forge scheduler output.
+#derive(Eq)
 #valtype
 pub struct SchedulerPublication(
   UInt64,
@@ -265,8 +277,8 @@ pub struct SchedulerPublication(
   @inference.RequestGeneration,
   UInt64,
   UInt64,
-  UInt64
-) derive(Eq)
+  UInt64,
+)
 
 ///|
 fn scheduler_publication_owner(
@@ -391,11 +403,12 @@ pub fn SchedulerPublication::terminal_notice(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct RequestHandle {
   mut slot : SchedulerSlotId
   request_id : @inference.RequestId
   mut request_generation : @inference.RequestGeneration
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RequestHandle::slot(self : RequestHandle) -> SchedulerSlotId {

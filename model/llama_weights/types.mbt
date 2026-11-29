@@ -1,6 +1,7 @@
 ///|
 /// Stable reasons a validated safetensors manifest cannot bind to a dense
 /// Llama plan.
+#derive(Debug, Eq)
 pub(all) suberror LlamaWeightsError {
   ModelContentMismatch
   ModelPlanMismatch
@@ -8,23 +9,25 @@ pub(all) suberror LlamaWeightsError {
   MissingTensor(reference~ : Int32)
   ShapeRankMismatch(reference~ : Int32)
   ShapeDimensionMismatch(reference~ : Int32, axis~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 /// One immutable mapping from a semantic model-plan tensor reference to
 /// validated safetensors metadata.
+#derive(Debug, Eq)
 pub struct TensorBinding {
   priv reference : @plan.TensorRef
   priv tensor : @safetensors.TensorMetadata
-} derive(Debug, Eq)
+}
 
 ///|
 /// Complete ordered weight mapping for one immutable dense Llama model.
+#derive(Debug, Eq)
 pub struct LlamaWeightBindings {
   priv identity : @spec.ModelIdentity
   priv bindings : ReadOnlyArray[TensorBinding]
   priv materialized_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn TensorBinding::reference(self : TensorBinding) -> @plan.TensorRef {

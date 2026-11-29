@@ -1,11 +1,12 @@
 ///|
 /// Startup bounds for a complete safetensors materialization operation.
+#derive(Debug, Eq)
 pub struct MaterializationLimits {
   priv max_header_bytes : Int32
   priv max_tensor_count : Int32
   priv max_payload_bytes : Int64
   priv max_host_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable zero-copy view delivered to a final-destination visitor.
@@ -13,43 +14,48 @@ pub struct MaterializationLimits {
 /// `bytes` remains backed by the immutable complete-file input. A visitor must
 /// copy it during the callback if its destination does not retain MoonBit
 /// values after the call returns.
+#derive(Debug, Eq)
 pub struct TensorChunk {
   priv reference : @plan.TensorRef
   priv tensor : @safetensors.TensorMetadata
   priv file_offset_bytes : Int64
   priv bytes : BytesView
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable evidence that one tensor was validated and delivered.
+#derive(Debug, Eq)
 pub struct TensorReceipt {
   priv reference : @plan.TensorRef
   priv byte_length : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Ordered evidence for one complete visitor materialization.
+#derive(Debug, Eq)
 pub struct MaterializationReport {
   priv identity : @spec.ModelIdentity
   priv tensors : ReadOnlyArray[TensorReceipt]
   priv total_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// One independently owned tensor copy for the bounded reference executor.
+#derive(Debug, Eq)
 pub struct HostTensor {
   priv reference : @plan.TensorRef
   priv tensor : @safetensors.TensorMetadata
   priv bytes : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded host-owned weights in semantic `TensorRef` order.
+#derive(Debug, Eq)
 pub struct HostMaterialization {
   priv identity : @spec.ModelIdentity
   priv tensors : ReadOnlyArray[HostTensor]
   priv total_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Constructs explicit startup materialization limits.

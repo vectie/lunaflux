@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror GlmHybridArtifactAdmissionError {
   InvalidLimit
   InvalidDeclaredQualificationDigest
@@ -18,7 +19,7 @@ pub(all) suberror GlmHybridArtifactAdmissionError {
   InvalidLaunchOperands(ordinal~ : Int32)
   AdmissionEncodingTooLarge
   NoExecutionAuthority
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct GlmHybridArtifactAdmissionLimits {
@@ -31,6 +32,7 @@ pub struct GlmHybridArtifactAdmissionLimits {
 ///|
 /// Ordered semantic roles for GLM launch evidence. The current executable
 /// subset uses decoder-foundation, hidden-projection, and terminal-logits roles.
+#derive(Debug, Eq)
 pub(all) enum GlmHybridLaunchOperandRole {
   StepCountsInput
   TokenIdsInput
@@ -146,16 +148,17 @@ pub(all) enum GlmHybridLaunchOperandRole {
   HyperScaleInput
   HyperInitialCombinationOutput
   HyperCollapsedOutput
-} derive(Debug, Eq)
+}
 
 ///|
 /// One exact launch operand. Construction validates only bounded scalar
 /// metadata; operation-specific ordering and sizes are checked by admission.
+#derive(Debug, Eq)
 pub struct GlmHybridLaunchOperand {
   priv role : GlmHybridLaunchOperandRole
   priv byte_count : Int64
   priv alignment : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn GlmHybridLaunchOperand::new(
@@ -197,9 +200,10 @@ pub fn GlmHybridArtifactAdmissionLimits::new(
 }
 
 ///|
+#derive(Debug, Eq, Hash)
 pub struct GlmHybridDeclaredQualificationDigest {
   priv hex : String
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub fn GlmHybridDeclaredQualificationDigest::from_sha256(
@@ -222,10 +226,11 @@ pub fn GlmHybridDeclaredQualificationDigest::as_hex(self : Self) -> String {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridArtifactAdmissionStatus {
   NonRunnableUnqualified
   NonRunnableWithDeclaredQualificationDigests
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct GlmHybridArtifactClaimInput {
@@ -278,6 +283,7 @@ pub fn GlmHybridArtifactClaimInput::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct GlmHybridAdmittedArtifact {
   priv ordinal : Int32
   priv operation : @glm_hybrid_kernel_requirements.GlmHybridSemanticOperation
@@ -289,14 +295,16 @@ pub struct GlmHybridAdmittedArtifact {
   priv launch : @launch_contract.AotLaunchDimensions
   priv operands : ReadOnlyArray[GlmHybridLaunchOperand]
   priv declared_qualification : GlmHybridDeclaredQualificationDigest?
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq, Hash)
 pub struct GlmHybridArtifactAdmissionDigest {
   priv hex : String
-} derive(Debug, Eq, Hash)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct GlmHybridArtifactAdmission {
   priv source_digest : @glm_hybrid_kernel_requirements.GlmHybridKernelRequirementsDigest
   priv source_identity : @spec.ModelIdentity
@@ -304,4 +312,4 @@ pub struct GlmHybridArtifactAdmission {
   priv status : GlmHybridArtifactAdmissionStatus
   priv artifacts : ReadOnlyArray[GlmHybridAdmittedArtifact]
   priv digest : GlmHybridArtifactAdmissionDigest
-} derive(Debug, Eq)
+}

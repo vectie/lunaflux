@@ -1,18 +1,20 @@
 ///|
 /// Untrusted metadata for one positioned-rotary or paged-attention operation.
+#derive(Debug, Eq)
 pub struct PagedKvAotLaunchContractInput {
   priv profile_id : KernelProfileId
   priv operation_id : @plan.OperationId
   priv entry_point : @catalog.AotKernelEntryPoint
   priv dimensions : AotLaunchDimensions
   priv operands : ReadOnlyArray[AotOperand]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Fully admitted inert catalog-v3 paged-KV launch metadata.
 ///
 /// This value is not executable. It contains no device address, CUDA symbol,
 /// compiler path, fallback, or JIT channel.
+#derive(Debug, Eq)
 pub struct PagedKvAotLaunchContract {
   priv profile : PagedKernelProfile
   priv operation_id : @plan.OperationId
@@ -30,16 +32,18 @@ pub struct PagedKvAotLaunchContract {
   priv operands : ReadOnlyArray[AotOperand]
   priv workspace_bytes : Int64
   priv workspace_alignment : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact semantic coverage of one paged launch-contract set.
+#derive(Debug, Eq)
 pub(all) enum PagedContractScope {
   KvSubsequence
   FullGraph
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct PagedKvLaunchContractSet {
   priv model_identity : @spec.ModelIdentity
   priv device_target : @catalog.DeviceTarget
@@ -48,7 +52,7 @@ pub struct PagedKvLaunchContractSet {
   priv device_kv_layout : @device_layout.DeviceKvLayout
   priv profiles : ReadOnlyArray[PagedKernelProfile]
   priv contracts : ReadOnlyArray[PagedKvAotLaunchContract]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PagedKvAotLaunchContractInput::new(

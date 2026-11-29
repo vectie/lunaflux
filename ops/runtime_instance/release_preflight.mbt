@@ -28,6 +28,8 @@ pub struct RuntimeReleaseAdmission {
 ///|
 /// Preserves the typed release-admission failure for CLI and deployment-tool
 /// diagnostics. The raising API remains the production control path.
+// This explicit result projection is consumed as diagnostic data.
+#warnings("-result_error_return")
 pub fn preflight_release_result(
   deployment : StringView,
   limits : RuntimeInstanceFileLimits,

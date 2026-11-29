@@ -16,6 +16,7 @@ pub fn preflight(@spec.ModelIdentity, @device_layout.DeviceKvLayout) -> DeviceKv
 pub fn prepare(@device.Context, @spec.ModelIdentity, @device_layout.DeviceKvLayout) -> DeviceKvArenaPreparation raise DeviceKvArenaError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DeviceKvArenaError {
   InvalidLayout(DeviceKvArenaRule)
   AllocationSizeMismatch
@@ -23,7 +24,7 @@ pub(all) suberror DeviceKvArenaError {
   ArenaPoisoned
   Closed
   DeviceFailed(DeviceKvArenaStage, @device.DeviceError)
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceKvArenaError::equal(Self, Self) -> Bool
 pub fn DeviceKvArenaError::not_equal(Self, Self) -> Bool
 pub fn DeviceKvArenaError::to_repr(Self) -> @debug.Repr
@@ -35,7 +36,7 @@ pub struct DeviceKvArena {
 pub fn DeviceKvArena::arena_bytes(Self) -> Int64
 pub fn DeviceKvArena::close(Self) -> Unit raise DeviceKvArenaError
 pub fn DeviceKvArena::component_argument(Self, @device.Context, @plan.KvLayerId, @device_layout.DeviceKvComponent) -> @device.KernelArgument raise DeviceKvArenaError
-pub fn DeviceKvArena::context_ordinal(Self) -> Int
+pub fn DeviceKvArena::context_ordinal(Self) -> Int32
 pub fn DeviceKvArena::identity(Self) -> @spec.ModelIdentity
 pub fn DeviceKvArena::is_closed(Self) -> Bool
 pub fn DeviceKvArena::is_poisoned(Self) -> Bool
@@ -44,7 +45,7 @@ pub fn DeviceKvArena::layout(Self) -> @device_layout.DeviceKvLayout
 pub fn DeviceKvArena::plan(Self) -> DeviceKvArenaPlan
 pub fn DeviceKvArena::poison(Self) -> Unit
 pub fn DeviceKvArena::prepare_host_cache(Self, @device.Context, @host_cache.Plan) -> @host_cache.Cache raise DeviceKvArenaError
-pub fn DeviceKvArena::validate_region(Self, @device.Context, Int, @device_layout.DeviceKvComponent, Int) -> @device_layout.DeviceKvRegion raise DeviceKvArenaError
+pub fn DeviceKvArena::validate_region(Self, @device.Context, Int32, @device_layout.DeviceKvComponent, Int32) -> @device_layout.DeviceKvRegion raise DeviceKvArenaError
 
 pub struct DeviceKvArenaPlan {
   // private fields
@@ -59,6 +60,7 @@ pub(all) enum DeviceKvArenaPreparation {
   CleanupRequired(FailedDeviceKvArenaPreparation)
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceKvArenaRule {
   Identity
   LayoutVersion
@@ -72,17 +74,18 @@ pub(all) enum DeviceKvArenaRule {
   FirstRegion
   LastRegion
   RegionIndex
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceKvArenaRule::equal(Self, Self) -> Bool
 pub fn DeviceKvArenaRule::not_equal(Self, Self) -> Bool
 pub fn DeviceKvArenaRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceKvArenaStage {
   AllocationCreate
   AllocationValidation
   RegionValidation
   AllocationClose
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceKvArenaStage::equal(Self, Self) -> Bool
 pub fn DeviceKvArenaStage::not_equal(Self, Self) -> Bool
 pub fn DeviceKvArenaStage::to_repr(Self) -> @debug.Repr

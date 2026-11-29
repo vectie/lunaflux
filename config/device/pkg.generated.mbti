@@ -6,43 +6,47 @@ import {
 }
 
 // Values
-pub fn new(ArrayView[Int], Int64) -> DeviceConfig raise DeviceConfigError
+pub fn new(ArrayView[Int32], Int64) -> DeviceConfig raise DeviceConfigError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DeviceConfigError {
-  Invalid(field~ : DeviceField, issue~ : DeviceIssue, index~ : Int)
-} derive(Eq, @debug.Debug)
+  Invalid(field~ : DeviceField, issue~ : DeviceIssue, index~ : Int32)
+}
 pub fn DeviceConfigError::equal(Self, Self) -> Bool
 pub fn DeviceConfigError::not_equal(Self, Self) -> Bool
 pub fn DeviceConfigError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct DeviceConfig {
-  visible_devices : ReadOnlyArray[Int]
+  visible_devices : ReadOnlyArray[Int32]
   memory_ceiling_bytes : Int64
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceConfig::equal(Self, Self) -> Bool
 pub fn DeviceConfig::memory_ceiling_bytes(Self) -> Int64
 pub fn DeviceConfig::not_equal(Self, Self) -> Bool
 pub fn DeviceConfig::to_repr(Self) -> @debug.Repr
-pub fn DeviceConfig::visible_devices(Self) -> ReadOnlyArray[Int]
+pub fn DeviceConfig::visible_devices(Self) -> ReadOnlyArray[Int32]
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceField {
   VisibleDevices
   DeviceId
   MemoryCeilingBytes
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceField::equal(Self, Self) -> Bool
 pub fn DeviceField::not_equal(Self, Self) -> Bool
 pub fn DeviceField::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceIssue {
   Empty
   TooMany
   BelowMinimum
   AboveMaximum
   Duplicate
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceIssue::equal(Self, Self) -> Bool
 pub fn DeviceIssue::not_equal(Self, Self) -> Bool
 pub fn DeviceIssue::to_repr(Self) -> @debug.Repr

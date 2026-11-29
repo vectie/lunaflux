@@ -1,21 +1,24 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderTokenHashCudaOperation {
   TokenHashLookupI32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderTokenHashNumericalContract {
   BitExactInt32LookupV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DecoderTokenHashCudaSourceError {
   InvalidVocabularySize
   InvalidExpertsPerToken
   InvalidRoutedExpertCount
   InvalidMaximumRows
   InvalidFunctionSymbol
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral deterministic I32 token-table lookup source. This grants no

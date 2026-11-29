@@ -1,13 +1,14 @@
 ///|
 /// One bounded profiler counter. Values are observations only and grant no
 /// device, launch, scheduler, or runtime authority.
+#derive(Debug, Eq)
 pub(all) enum LunaPagedProfileCounterKind {
   KernelLaunchCount
   DramReadBytes
   DramWriteBytes
   L2ReadBytes
   L2WriteBytes
-} derive(Debug, Eq)
+}
 
 ///|
 fn LunaPagedProfileCounterKind::stable_int(
@@ -23,10 +24,11 @@ fn LunaPagedProfileCounterKind::stable_int(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaPagedProfileCounter {
   priv kind : LunaPagedProfileCounterKind
   priv value : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaPagedProfileCounter::new(
@@ -53,6 +55,7 @@ pub fn LunaPagedProfileCounter::value(self : LunaPagedProfileCounter) -> Int64 {
 
 ///|
 /// One operation's measured self/inclusive time for one exact paged shape.
+#derive(Debug, Eq)
 pub struct LunaPagedKernelProfileObservation {
   priv operation_id : @plan.OperationId
   priv shape : LunaPagedProfileShape
@@ -60,7 +63,7 @@ pub struct LunaPagedKernelProfileObservation {
   priv self_time_ns : Int64
   priv inclusive_time_ns : Int64
   priv counters : ReadOnlyArray[LunaPagedProfileCounter]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaPagedKernelProfileObservation::new(
@@ -143,6 +146,7 @@ pub fn LunaPagedKernelProfileObservation::counters(
 ///|
 /// Immutable paged priority evidence. It grants no profiler, compiler, kernel
 /// promotion, device, or serving authority.
+#derive(Debug, Eq)
 pub struct LunaPagedKernelProfileCapture {
   priv identity : @spec.ModelIdentity
   priv target : @catalog.DeviceTarget
@@ -156,7 +160,7 @@ pub struct LunaPagedKernelProfileCapture {
   priv priority : LunaProfiledOperationPriority
   priv canonical : Bytes
   priv digest : LunaKernelProfileDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaPagedKernelProfileCapture::identity(

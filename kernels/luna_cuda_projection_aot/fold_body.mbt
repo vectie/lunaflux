@@ -6,11 +6,11 @@ priv enum CudaProjectionFragmentForm {
     row_owner~ : String,
     row_limit~ : String,
     column_owner~ : String,
-    weight_displacement~ : String
+    weight_displacement~ : String,
   )
   HeadColumns(
     input_elements~ : Int32,
-    domain~ : @physical_tile_ir.FragmentRowDomain
+    domain~ : @physical_tile_ir.FragmentRowDomain,
   )
 }
 
@@ -153,7 +153,7 @@ fn CudaProjectionFoldBody::source(self : CudaProjectionFoldBody) -> String {
       row_owner~,
       row_limit~,
       column_owner~,
-      weight_displacement~
+      weight_displacement~,
     ) =>
       projection_fragment_pipeline_source(
         self.program,

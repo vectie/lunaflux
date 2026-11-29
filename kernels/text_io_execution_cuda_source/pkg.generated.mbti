@@ -7,7 +7,7 @@ import {
 }
 
 // Values
-pub fn learned_egress_order(@precision_ir.LearnedTextIoPrecision) -> ReadOnlyArray[Int] raise @precision_ir.PrecisionPlanError
+pub fn learned_egress_order(@precision_ir.LearnedTextIoPrecision) -> ReadOnlyArray[Int32] raise @precision_ir.PrecisionPlanError
 
 pub fn learned_text_io_source(@precision_ir.LearnedTextIoPrecision, symbol_prefix~ : String) -> Bytes raise
 
@@ -21,14 +21,14 @@ pub fn text_io_source(@precision_ir.TextIoPrecision, symbol_prefix~ : String, vo
 pub struct TextIoCudaSource {
   // private fields
 }
-pub fn TextIoCudaSource::egress_order(Self) -> ReadOnlyArray[Int]
-pub fn TextIoCudaSource::greedy_threads(Self) -> Int
+pub fn TextIoCudaSource::egress_order(Self) -> ReadOnlyArray[Int32]
+pub fn TextIoCudaSource::greedy_threads(Self) -> Int32
 pub fn TextIoCudaSource::head_bytes(Self) -> Int64
-pub fn TextIoCudaSource::head_launch(Self) -> (Int, Int)
+pub fn TextIoCudaSource::head_launch(Self) -> (Int32, Int32)
 pub fn TextIoCudaSource::local_logits_bytes(Self) -> Int64
 pub fn TextIoCudaSource::plan(Self) -> @precision_ir.TextIoPrecision
 pub fn TextIoCudaSource::source_bytes(Self) -> Bytes
-pub fn TextIoCudaSource::symbol(Self, Int) -> String raise @precision_ir.PrecisionPlanError
+pub fn TextIoCudaSource::symbol(Self, Int32) -> String raise @precision_ir.PrecisionPlanError
 pub fn TextIoCudaSource::vocabulary_shard(Self) -> @parallel_ir.VocabularyShard?
 pub fn TextIoCudaSource::workspace_bytes(Self) -> Int64
 

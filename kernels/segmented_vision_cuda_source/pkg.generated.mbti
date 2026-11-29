@@ -8,13 +8,13 @@ import {
 // Values
 pub fn attention_source(@precision_ir.SegmentedAttentionPrecision, symbol~ : String) -> AttentionSource raise
 
-pub fn gather_source(maximum_rows~ : Int, width~ : Int, symbol~ : String) -> Bytes raise
+pub fn gather_source(maximum_rows~ : Int32, width~ : Int32, symbol~ : String) -> Bytes raise
 
-pub fn merge_residual_source(maximum_rows~ : Int, width~ : Int, symbol~ : String) -> Bytes raise
+pub fn merge_residual_source(maximum_rows~ : Int32, width~ : Int32, symbol~ : String) -> Bytes raise
 
-pub fn patch_rows_source(maximum_rows~ : Int, channels~ : Int, patch_size~ : Int, symbol~ : String) -> Bytes raise
+pub fn patch_rows_source(maximum_rows~ : Int32, channels~ : Int32, patch_size~ : Int32, symbol~ : String) -> Bytes raise
 
-pub fn position_add_source(maximum_rows~ : Int, width~ : Int, symbol~ : String) -> Bytes raise
+pub fn position_add_source(maximum_rows~ : Int32, width~ : Int32, symbol~ : String) -> Bytes raise
 
 // Errors
 
@@ -22,10 +22,10 @@ pub fn position_add_source(maximum_rows~ : Int, width~ : Int, symbol~ : String) 
 pub struct AttentionSource {
   // private fields
 }
-pub fn AttentionSource::launch(Self) -> (Int, Int, Int)
-pub fn AttentionSource::parameter_count(Self) -> Int
+pub fn AttentionSource::launch(Self) -> (Int32, Int32, Int32)
+pub fn AttentionSource::parameter_count(Self) -> Int32
 pub fn AttentionSource::plan(Self) -> @precision_ir.SegmentedAttentionPrecision
-pub fn AttentionSource::shared_bytes(Self) -> Int
+pub fn AttentionSource::shared_bytes(Self) -> Int32
 pub fn AttentionSource::source_bytes(Self) -> Bytes
 pub fn AttentionSource::symbol(Self) -> String
 

@@ -27,54 +27,55 @@ import {
 // Values
 pub fn compose_timestep_conditioning_candidates(JointDiffusionTimestepFrequencyCudaCandidate, JointDiffusionTimestepMlpCudaCandidate, JointDiffusionDistinctTimestepAdaLnCudaCandidate) -> JointDiffusionTimestepConditioningComposition raise JointDiffusionCudaAotError
 
-pub fn lower_audio_vae_decoder_amp_activation_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, parameters~ : @joint_diffusion_vae_reference.JointVaeAudioDecoderAmpActivation, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionAudioVaeAmpActivationCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_audio_vae_decoder_amp_activation_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, parameters~ : @joint_diffusion_vae_reference.JointVaeAudioDecoderAmpActivation, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionAudioVaeAmpActivationCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_audio_vae_decoder_amp_stage_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, request~ : @joint_diffusion_plan.JointDiffusionRequestShape, parameter_layout~ : @joint_audio_amp_parameter_layout.JointAudioAmpParameterLayout, workspace_layout~ : @joint_audio_amp_workspace_layout.JointAudioAmpWorkspaceLayout, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionAudioVaeAmpStageCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_audio_vae_decoder_amp_stage_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, request~ : @joint_diffusion_plan.JointDiffusionRequestShape, parameter_layout~ : @joint_audio_amp_parameter_layout.JointAudioAmpParameterLayout, workspace_layout~ : @joint_audio_amp_workspace_layout.JointAudioAmpWorkspaceLayout, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionAudioVaeAmpStageCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_audio_vae_decoder_conv_pre_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, parameters~ : @joint_diffusion_vae_reference.JointVaeAudioDecoderConvPre, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionAudioVaeConvPreCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_audio_vae_decoder_conv_pre_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, parameters~ : @joint_diffusion_vae_reference.JointVaeAudioDecoderConvPre, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionAudioVaeConvPreCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_audio_vae_decoder_first_amp_activation_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, parameters~ : @joint_diffusion_vae_reference.JointVaeAudioDecoderFirstAmpActivation, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionAudioVaeFirstAmpCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_audio_vae_decoder_first_amp_activation_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, parameters~ : @joint_diffusion_vae_reference.JointVaeAudioDecoderFirstAmpActivation, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionAudioVaeFirstAmpCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_audio_vae_decoder_first_amp_stage_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, request~ : @joint_diffusion_plan.JointDiffusionRequestShape, parameter_layout~ : @joint_audio_amp_parameter_layout.JointAudioAmpParameterLayout, workspace_layout~ : @joint_audio_amp_workspace_layout.JointAudioAmpWorkspaceLayout, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionAudioVaeFirstAmpStageCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_audio_vae_decoder_first_amp_stage_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, request~ : @joint_diffusion_plan.JointDiffusionRequestShape, parameter_layout~ : @joint_audio_amp_parameter_layout.JointAudioAmpParameterLayout, workspace_layout~ : @joint_audio_amp_workspace_layout.JointAudioAmpWorkspaceLayout, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionAudioVaeFirstAmpStageCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_audio_vae_decoder_first_upsample_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, parameters~ : @joint_diffusion_vae_reference.JointVaeAudioDecoderFirstUpsample, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionAudioVaeFirstUpsampleCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_audio_vae_decoder_first_upsample_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, parameters~ : @joint_diffusion_vae_reference.JointVaeAudioDecoderFirstUpsample, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionAudioVaeFirstUpsampleCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_audio_vae_decoder_input_projection_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, parameters~ : @joint_diffusion_vae_reference.JointVaeAudioDecoderInputProjection, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_audio_vae_decoder_input_projection_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, parameters~ : @joint_diffusion_vae_reference.JointVaeAudioDecoderInputProjection, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_audio_vae_decoder_upsample_transition_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, parameters~ : @joint_diffusion_vae_reference.JointVaeAudioDecoderUpsampleTransition, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionAudioVaeUpsampleTransitionCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_audio_vae_decoder_upsample_transition_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, parameters~ : @joint_diffusion_vae_reference.JointVaeAudioDecoderUpsampleTransition, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionAudioVaeUpsampleTransitionCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_audio_vae_latent_destandardization_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, parameters~ : @joint_diffusion_vae_reference.JointVaeAudioLatentDestandardization, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionAudioVaeLatentDestandardizationCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_audio_vae_latent_destandardization_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, parameters~ : @joint_diffusion_vae_reference.JointVaeAudioLatentDestandardization, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionAudioVaeLatentDestandardizationCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_distinct_timestep_adaln_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, values~ : @joint_diffusion_io_plan.JointDistinctTimestepValues, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionDistinctTimestepAdaLnCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_distinct_timestep_adaln_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, values~ : @joint_diffusion_io_plan.JointDistinctTimestepValues, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionDistinctTimestepAdaLnCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_final_adaln_f32_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, request_shape~ : @joint_diffusion_plan.JointDiffusionRequestShape, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionFinalAdaLnF32CudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_final_adaln_f32_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, request_shape~ : @joint_diffusion_plan.JointDiffusionRequestShape, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionFinalAdaLnF32CudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_final_adaln_parameter_row_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionFinalAdaLnParameterRowCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_final_adaln_parameter_row_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionFinalAdaLnParameterRowCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_final_rms_norm_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, request_shape~ : @joint_diffusion_plan.JointDiffusionRequestShape, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionFinalRmsNormCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_final_rms_norm_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, request_shape~ : @joint_diffusion_plan.JointDiffusionRequestShape, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionFinalRmsNormCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_latent_projection_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, request_shape~ : @joint_diffusion_plan.JointDiffusionRequestShape, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionLatentProjectionCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_latent_projection_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, request_shape~ : @joint_diffusion_plan.JointDiffusionRequestShape, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionLatentProjectionCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_output_projection_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, request_shape~ : @joint_diffusion_plan.JointDiffusionRequestShape, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionOutputProjectionCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_output_projection_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, request_shape~ : @joint_diffusion_plan.JointDiffusionRequestShape, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionOutputProjectionCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_packed_modality_adaln_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, timestep~ : @joint_diffusion_io_plan.JointPackedTimestepSelection, modality~ : @joint_diffusion_io_plan.JointPackedModalitySelection, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionPackedModalityAdaLnCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_packed_modality_adaln_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, timestep~ : @joint_diffusion_io_plan.JointPackedTimestepSelection, modality~ : @joint_diffusion_io_plan.JointPackedModalitySelection, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionPackedModalityAdaLnCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_shifted_flow_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, request_shape~ : @joint_diffusion_plan.JointDiffusionRequestShape, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionShiftedFlowCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_shifted_flow_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, request_shape~ : @joint_diffusion_plan.JointDiffusionRequestShape, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionShiftedFlowCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_timestep_frequency_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, values~ : @joint_diffusion_io_plan.JointDistinctTimestepValues, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionTimestepFrequencyCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_timestep_frequency_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, values~ : @joint_diffusion_io_plan.JointDistinctTimestepValues, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionTimestepFrequencyCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_timestep_mlp_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, values~ : @joint_diffusion_io_plan.JointDistinctTimestepValues, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionTimestepMlpCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_timestep_mlp_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, values~ : @joint_diffusion_io_plan.JointDistinctTimestepValues, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionTimestepMlpCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_transformer_attention_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, request~ : @joint_diffusion_io_plan.JointDiffusionIoPlan, packed_timestep~ : @joint_diffusion_io_plan.JointPackedTimestepSelection, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits, document_boundaries? : ArrayView[Int]) -> JointDiffusionTransformerAttentionCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_transformer_attention_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, request~ : @joint_diffusion_io_plan.JointDiffusionIoPlan, packed_timestep~ : @joint_diffusion_io_plan.JointPackedTimestepSelection, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits, document_boundaries? : ArrayView[Int32]) -> JointDiffusionTransformerAttentionCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_transformer_mlp_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, request~ : @joint_diffusion_io_plan.JointDiffusionIoPlan, packed_timestep~ : @joint_diffusion_io_plan.JointPackedTimestepSelection, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionTransformerMlpCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_transformer_mlp_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, request~ : @joint_diffusion_io_plan.JointDiffusionIoPlan, packed_timestep~ : @joint_diffusion_io_plan.JointPackedTimestepSelection, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionTransformerMlpCudaCandidate raise JointDiffusionCudaAotError
 
-pub fn lower_video_vae_latent_destandardization_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, parameters~ : @joint_diffusion_vae_reference.JointVaeLatentDestandardization, requirement_ordinal~ : Int, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionVideoVaeLatentDestandardizationCudaCandidate raise JointDiffusionCudaAotError
+pub fn lower_video_vae_latent_destandardization_cuda_aot_candidate(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, parameters~ : @joint_diffusion_vae_reference.JointVaeLatentDestandardization, requirement_ordinal~ : Int32, target~ : @catalog.DeviceTarget, compiler~ : @luna_specialization.LunaCompilerPolicy, limits~ : JointDiffusionCudaAotLimits) -> JointDiffusionVideoVaeLatentDestandardizationCudaCandidate raise JointDiffusionCudaAotError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror JointDiffusionCudaAotError {
   Invalid(JointDiffusionCudaAotInvalidKind)
-  UnsupportedRequirement(Int)
+  UnsupportedRequirement(Int32)
   SizeOverflow
   Request(@joint_diffusion_plan.JointDiffusionPlanError)
   Operand(@joint_diffusion_artifact_admission.JointDiffusionArtifactAdmissionError)
@@ -89,7 +90,7 @@ pub(all) suberror JointDiffusionCudaAotError {
   JointAudioAmpSource(@joint_audio_amp_cuda_source.JointAudioAmpCudaSourceError)
   AmpParameterLayout(@joint_audio_amp_parameter_layout.JointAudioAmpParameterLayoutError)
   AmpWorkspaceLayout(@joint_audio_amp_workspace_layout.JointAudioAmpWorkspaceLayoutError)
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionCudaAotError::equal(Self, Self) -> Bool
 pub fn JointDiffusionCudaAotError::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionCudaAotError::to_repr(Self) -> @debug.Repr
@@ -103,21 +104,23 @@ pub fn JointDiffusionAttentionCudaStage::kind(Self) -> JointDiffusionAttentionSt
 pub fn JointDiffusionAttentionCudaStage::operands(Self) -> ReadOnlyArray[@joint_diffusion_artifact_admission.JointDiffusionLaunchOperand]
 pub fn JointDiffusionAttentionCudaStage::scope(Self) -> JointDiffusionAttentionRowScope
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionAttentionRowScope {
   PackedRows
   RefinerRows
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionAttentionRowScope::equal(Self, Self) -> Bool
 pub fn JointDiffusionAttentionRowScope::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionAttentionRowScope::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionAttentionStageKind {
   QkvProjection
   QkNormRotary
   QkNorm
   FullAttention
   OutputProjection
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionAttentionStageKind::equal(Self, Self) -> Bool
 pub fn JointDiffusionAttentionStageKind::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionAttentionStageKind::to_repr(Self) -> @debug.Repr
@@ -125,9 +128,9 @@ pub fn JointDiffusionAttentionStageKind::to_repr(Self) -> @debug.Repr
 pub struct JointDiffusionAudioVaeAmpActivationCudaCandidate {
   // private fields
 }
-pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::batch_count(Self) -> Int
+pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::batch_count(Self) -> Int32
 pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::capability(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAotCapability
-pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::channel_count(Self) -> Int
+pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::channel_count(Self) -> Int32
 pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::compiler_policy(Self) -> @luna_specialization.LunaCompilerPolicy
 pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::element_count(Self) -> Int64
 pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::intermediate_element_count(Self) -> Int64
@@ -139,23 +142,23 @@ pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::parameter_digest(Self) 
 pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
 pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
-pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
 pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::source_bytes(Self) -> Bytes
 pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::source_digest(Self) -> JointDiffusionCudaSourceDigest
 pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::source_identity(Self) -> @spec.ModelIdentity
-pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::stage_index(Self) -> Int
+pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::stage_index(Self) -> Int32
 pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::stages(Self) -> ReadOnlyArray[JointDiffusionAudioVaeFirstAmpCudaStage]
 pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::target(Self) -> @catalog.DeviceTarget
-pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::time_count(Self) -> Int
-pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::upsample_time(Self) -> Int
+pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::time_count(Self) -> Int32
+pub fn JointDiffusionAudioVaeAmpActivationCudaCandidate::upsample_time(Self) -> Int32
 
 pub struct JointDiffusionAudioVaeAmpStageCudaCandidate {
   // private fields
 }
-pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::batch_count(Self) -> Int
+pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::batch_count(Self) -> Int32
 pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::capability(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAotCapability
-pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::channel_count(Self) -> Int
+pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::channel_count(Self) -> Int32
 pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::compiler_policy(Self) -> @luna_specialization.LunaCompilerPolicy
 pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::element_count(Self) -> Int64
 pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::manifest_bindable(Self) -> Bool
@@ -166,15 +169,15 @@ pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::parameter_layout_digest(Self
 pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
 pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
-pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
 pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::source_bytes(Self) -> Bytes
 pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::source_digest(Self) -> JointDiffusionCudaSourceDigest
 pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::source_identity(Self) -> @spec.ModelIdentity
-pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::stage_index(Self) -> Int
+pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::stage_index(Self) -> Int32
 pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::stages(Self) -> ReadOnlyArray[JointDiffusionAudioVaeFirstAmpExecutionStage]
 pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::target(Self) -> @catalog.DeviceTarget
-pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::time_count(Self) -> Int
+pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::time_count(Self) -> Int32
 pub fn JointDiffusionAudioVaeAmpStageCudaCandidate::workspace_layout_digest(Self) -> @joint_audio_amp_workspace_layout.JointAudioAmpWorkspaceLayoutDigest
 
 pub struct JointDiffusionAudioVaeConvPreCudaCandidate {
@@ -183,30 +186,30 @@ pub struct JointDiffusionAudioVaeConvPreCudaCandidate {
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::bias_element_count(Self) -> Int64
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::capability(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAotCapability
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::compiler_policy(Self) -> @luna_specialization.LunaCompilerPolicy
-pub fn JointDiffusionAudioVaeConvPreCudaCandidate::decoder_batch_count(Self) -> Int
-pub fn JointDiffusionAudioVaeConvPreCudaCandidate::input_channels(Self) -> Int
+pub fn JointDiffusionAudioVaeConvPreCudaCandidate::decoder_batch_count(Self) -> Int32
+pub fn JointDiffusionAudioVaeConvPreCudaCandidate::input_channels(Self) -> Int32
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::input_element_count(Self) -> Int64
-pub fn JointDiffusionAudioVaeConvPreCudaCandidate::kernel_size(Self) -> Int
+pub fn JointDiffusionAudioVaeConvPreCudaCandidate::kernel_size(Self) -> Int32
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::manifest_bindable(Self) -> Bool
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::numerical_contract(Self) -> JointDiffusionCudaNumericalContract
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::operands(Self) -> ReadOnlyArray[@joint_diffusion_artifact_admission.JointDiffusionLaunchOperand]
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::operation(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionSemanticOperation
-pub fn JointDiffusionAudioVaeConvPreCudaCandidate::output_channels(Self) -> Int
+pub fn JointDiffusionAudioVaeConvPreCudaCandidate::output_channels(Self) -> Int32
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::output_element_count(Self) -> Int64
-pub fn JointDiffusionAudioVaeConvPreCudaCandidate::padding(Self) -> Int
+pub fn JointDiffusionAudioVaeConvPreCudaCandidate::padding(Self) -> Int32
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::parameter_digest(Self) -> @joint_diffusion_vae_reference.JointVaeAudioDecoderConvPreDigest
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
-pub fn JointDiffusionAudioVaeConvPreCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionAudioVaeConvPreCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::source_bytes(Self) -> Bytes
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::source_digest(Self) -> JointDiffusionCudaSourceDigest
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::source_identity(Self) -> @spec.ModelIdentity
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::stages(Self) -> ReadOnlyArray[JointDiffusionAudioVaeConvPreCudaStage]
-pub fn JointDiffusionAudioVaeConvPreCudaCandidate::stride(Self) -> Int
+pub fn JointDiffusionAudioVaeConvPreCudaCandidate::stride(Self) -> Int32
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::target(Self) -> @catalog.DeviceTarget
-pub fn JointDiffusionAudioVaeConvPreCudaCandidate::time_count(Self) -> Int
+pub fn JointDiffusionAudioVaeConvPreCudaCandidate::time_count(Self) -> Int32
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::weight_g_element_count(Self) -> Int64
 pub fn JointDiffusionAudioVaeConvPreCudaCandidate::weight_v_element_count(Self) -> Int64
 
@@ -218,10 +221,11 @@ pub fn JointDiffusionAudioVaeConvPreCudaStage::function_symbol(Self) -> String
 pub fn JointDiffusionAudioVaeConvPreCudaStage::kind(Self) -> JointDiffusionAudioVaeConvPreStageKind
 pub fn JointDiffusionAudioVaeConvPreCudaStage::operands(Self) -> ReadOnlyArray[@joint_diffusion_artifact_admission.JointDiffusionLaunchOperand]
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionAudioVaeConvPreStageKind {
   NormalizeWeight
   Convolve
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionAudioVaeConvPreStageKind::equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeConvPreStageKind::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeConvPreStageKind::to_repr(Self) -> @debug.Repr
@@ -232,36 +236,36 @@ pub struct JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate {
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::bias_element_count(Self) -> Int64
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::capability(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAotCapability
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::compiler_policy(Self) -> @luna_specialization.LunaCompilerPolicy
-pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::decoder_batch_count(Self) -> Int
+pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::decoder_batch_count(Self) -> Int32
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::function_symbol(Self) -> String
-pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::input_channels(Self) -> Int
+pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::input_channels(Self) -> Int32
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::input_element_count(Self) -> Int64
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::manifest_bindable(Self) -> Bool
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::numerical_contract(Self) -> JointDiffusionCudaNumericalContract
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::operands(Self) -> ReadOnlyArray[@joint_diffusion_artifact_admission.JointDiffusionLaunchOperand]
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::operation(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionSemanticOperation
-pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::output_channels(Self) -> Int
+pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::output_channels(Self) -> Int32
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::output_element_count(Self) -> Int64
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::parameter_digest(Self) -> @joint_diffusion_vae_reference.JointVaeAudioDecoderInputProjectionDigest
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
-pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::source_bytes(Self) -> Bytes
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::source_digest(Self) -> JointDiffusionCudaSourceDigest
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::source_identity(Self) -> @spec.ModelIdentity
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::target(Self) -> @catalog.DeviceTarget
-pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::time_count(Self) -> Int
+pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::time_count(Self) -> Int32
 pub fn JointDiffusionAudioVaeDecoderInputProjectionCudaCandidate::weight_element_count(Self) -> Int64
 
 pub struct JointDiffusionAudioVaeFirstAmpCudaCandidate {
   // private fields
 }
-pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::batch_count(Self) -> Int
+pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::batch_count(Self) -> Int32
 pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::capability(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAotCapability
-pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::channel_count(Self) -> Int
+pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::channel_count(Self) -> Int32
 pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::compiler_policy(Self) -> @luna_specialization.LunaCompilerPolicy
 pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::element_count(Self) -> Int64
 pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::intermediate_element_count(Self) -> Int64
@@ -273,15 +277,15 @@ pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::parameter_digest(Self) -> @j
 pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
 pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
-pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
 pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::source_bytes(Self) -> Bytes
 pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::source_digest(Self) -> JointDiffusionCudaSourceDigest
 pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::source_identity(Self) -> @spec.ModelIdentity
 pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::stages(Self) -> ReadOnlyArray[JointDiffusionAudioVaeFirstAmpCudaStage]
 pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::target(Self) -> @catalog.DeviceTarget
-pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::time_count(Self) -> Int
-pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::upsample_time(Self) -> Int
+pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::time_count(Self) -> Int32
+pub fn JointDiffusionAudioVaeFirstAmpCudaCandidate::upsample_time(Self) -> Int32
 
 pub struct JointDiffusionAudioVaeFirstAmpCudaStage {
   // private fields
@@ -297,15 +301,15 @@ pub struct JointDiffusionAudioVaeFirstAmpExecutionStage {
 pub fn JointDiffusionAudioVaeFirstAmpExecutionStage::dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn JointDiffusionAudioVaeFirstAmpExecutionStage::function_symbol(Self) -> String
 pub fn JointDiffusionAudioVaeFirstAmpExecutionStage::identity(Self) -> @joint_audio_amp_workspace_layout.JointAudioAmpExecutionStage
-pub fn JointDiffusionAudioVaeFirstAmpExecutionStage::parameter_region_indices(Self) -> ReadOnlyArray[Int]
+pub fn JointDiffusionAudioVaeFirstAmpExecutionStage::parameter_region_indices(Self) -> ReadOnlyArray[Int32]
 pub fn JointDiffusionAudioVaeFirstAmpExecutionStage::workspace_roles(Self) -> ReadOnlyArray[@joint_audio_amp_workspace_layout.JointAudioAmpWorkspaceRole]
 
 pub struct JointDiffusionAudioVaeFirstAmpStageCudaCandidate {
   // private fields
 }
-pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::batch_count(Self) -> Int
+pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::batch_count(Self) -> Int32
 pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::capability(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAotCapability
-pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::channel_count(Self) -> Int
+pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::channel_count(Self) -> Int32
 pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::compiler_policy(Self) -> @luna_specialization.LunaCompilerPolicy
 pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::element_count(Self) -> Int64
 pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::manifest_bindable(Self) -> Bool
@@ -316,21 +320,22 @@ pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::parameter_layout_digest
 pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
 pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
-pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
 pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::source_bytes(Self) -> Bytes
 pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::source_digest(Self) -> JointDiffusionCudaSourceDigest
 pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::source_identity(Self) -> @spec.ModelIdentity
 pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::stages(Self) -> ReadOnlyArray[JointDiffusionAudioVaeFirstAmpExecutionStage]
 pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::target(Self) -> @catalog.DeviceTarget
-pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::time_count(Self) -> Int
+pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::time_count(Self) -> Int32
 pub fn JointDiffusionAudioVaeFirstAmpStageCudaCandidate::workspace_layout_digest(Self) -> @joint_audio_amp_workspace_layout.JointAudioAmpWorkspaceLayoutDigest
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionAudioVaeFirstAmpStageKind {
   Upsample
   SnakeBeta
   Downsample
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionAudioVaeFirstAmpStageKind::equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeFirstAmpStageKind::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeFirstAmpStageKind::to_repr(Self) -> @debug.Repr
@@ -341,30 +346,30 @@ pub struct JointDiffusionAudioVaeFirstUpsampleCudaCandidate {
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::bias_element_count(Self) -> Int64
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::capability(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAotCapability
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::compiler_policy(Self) -> @luna_specialization.LunaCompilerPolicy
-pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::decoder_batch_count(Self) -> Int
-pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::input_channels(Self) -> Int
+pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::decoder_batch_count(Self) -> Int32
+pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::input_channels(Self) -> Int32
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::input_element_count(Self) -> Int64
-pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::input_time(Self) -> Int
-pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::kernel_size(Self) -> Int
+pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::input_time(Self) -> Int32
+pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::kernel_size(Self) -> Int32
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::manifest_bindable(Self) -> Bool
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::numerical_contract(Self) -> JointDiffusionCudaNumericalContract
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::operands(Self) -> ReadOnlyArray[@joint_diffusion_artifact_admission.JointDiffusionLaunchOperand]
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::operation(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionSemanticOperation
-pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::output_channels(Self) -> Int
+pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::output_channels(Self) -> Int32
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::output_element_count(Self) -> Int64
-pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::output_time(Self) -> Int
-pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::padding(Self) -> Int
+pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::output_time(Self) -> Int32
+pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::padding(Self) -> Int32
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::parameter_digest(Self) -> @joint_diffusion_vae_reference.JointVaeAudioDecoderFirstUpsampleDigest
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
-pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::source_bytes(Self) -> Bytes
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::source_digest(Self) -> JointDiffusionCudaSourceDigest
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::source_identity(Self) -> @spec.ModelIdentity
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::stages(Self) -> ReadOnlyArray[JointDiffusionAudioVaeFirstUpsampleCudaStage]
-pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::stride(Self) -> Int
+pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::stride(Self) -> Int32
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::target(Self) -> @catalog.DeviceTarget
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::weight_g_element_count(Self) -> Int64
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaCandidate::weight_v_element_count(Self) -> Int64
@@ -377,10 +382,11 @@ pub fn JointDiffusionAudioVaeFirstUpsampleCudaStage::function_symbol(Self) -> St
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaStage::kind(Self) -> JointDiffusionAudioVaeFirstUpsampleStageKind
 pub fn JointDiffusionAudioVaeFirstUpsampleCudaStage::operands(Self) -> ReadOnlyArray[@joint_diffusion_artifact_admission.JointDiffusionLaunchOperand]
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionAudioVaeFirstUpsampleStageKind {
   NormalizeWeight
   ConvolveTranspose
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionAudioVaeFirstUpsampleStageKind::equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeFirstUpsampleStageKind::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeFirstUpsampleStageKind::to_repr(Self) -> @debug.Repr
@@ -389,9 +395,9 @@ pub struct JointDiffusionAudioVaeLatentDestandardizationCudaCandidate {
   // private fields
 }
 pub fn JointDiffusionAudioVaeLatentDestandardizationCudaCandidate::capability(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAotCapability
-pub fn JointDiffusionAudioVaeLatentDestandardizationCudaCandidate::channel_count(Self) -> Int
+pub fn JointDiffusionAudioVaeLatentDestandardizationCudaCandidate::channel_count(Self) -> Int32
 pub fn JointDiffusionAudioVaeLatentDestandardizationCudaCandidate::compiler_policy(Self) -> @luna_specialization.LunaCompilerPolicy
-pub fn JointDiffusionAudioVaeLatentDestandardizationCudaCandidate::decoder_batch_count(Self) -> Int
+pub fn JointDiffusionAudioVaeLatentDestandardizationCudaCandidate::decoder_batch_count(Self) -> Int32
 pub fn JointDiffusionAudioVaeLatentDestandardizationCudaCandidate::dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn JointDiffusionAudioVaeLatentDestandardizationCudaCandidate::element_count(Self) -> Int64
 pub fn JointDiffusionAudioVaeLatentDestandardizationCudaCandidate::elements_per_channel(Self) -> Int64
@@ -404,7 +410,7 @@ pub fn JointDiffusionAudioVaeLatentDestandardizationCudaCandidate::parameter_dig
 pub fn JointDiffusionAudioVaeLatentDestandardizationCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionAudioVaeLatentDestandardizationCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
 pub fn JointDiffusionAudioVaeLatentDestandardizationCudaCandidate::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
-pub fn JointDiffusionAudioVaeLatentDestandardizationCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionAudioVaeLatentDestandardizationCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionAudioVaeLatentDestandardizationCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
 pub fn JointDiffusionAudioVaeLatentDestandardizationCudaCandidate::source_bytes(Self) -> Bytes
 pub fn JointDiffusionAudioVaeLatentDestandardizationCudaCandidate::source_digest(Self) -> JointDiffusionCudaSourceDigest
@@ -417,35 +423,36 @@ pub struct JointDiffusionAudioVaeUpsampleTransitionCudaCandidate {
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::bias_element_count(Self) -> Int64
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::capability(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAotCapability
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::compiler_policy(Self) -> @luna_specialization.LunaCompilerPolicy
-pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::decoder_batch_count(Self) -> Int
-pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::input_channels(Self) -> Int
+pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::decoder_batch_count(Self) -> Int32
+pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::input_channels(Self) -> Int32
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::input_element_count(Self) -> Int64
-pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::input_time(Self) -> Int
-pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::kernel_size(Self) -> Int
+pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::input_time(Self) -> Int32
+pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::kernel_size(Self) -> Int32
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::manifest_bindable(Self) -> Bool
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::numerical_contract(Self) -> JointDiffusionCudaNumericalContract
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::operands(Self) -> ReadOnlyArray[@joint_diffusion_artifact_admission.JointDiffusionLaunchOperand]
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::operation(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionSemanticOperation
-pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::output_channels(Self) -> Int
+pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::output_channels(Self) -> Int32
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::output_element_count(Self) -> Int64
-pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::output_time(Self) -> Int
-pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::padding(Self) -> Int
+pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::output_time(Self) -> Int32
+pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::padding(Self) -> Int32
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::parameter_digest(Self) -> @joint_diffusion_vae_reference.JointVaeAudioDecoderUpsampleTransitionDigest
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
-pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::source_bytes(Self) -> Bytes
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::source_digest(Self) -> JointDiffusionCudaSourceDigest
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::source_identity(Self) -> @spec.ModelIdentity
-pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::stage_index(Self) -> Int
+pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::stage_index(Self) -> Int32
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::stages(Self) -> ReadOnlyArray[JointDiffusionAudioVaeFirstUpsampleCudaStage]
-pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::stride(Self) -> Int
+pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::stride(Self) -> Int32
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::target(Self) -> @catalog.DeviceTarget
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::weight_g_element_count(Self) -> Int64
 pub fn JointDiffusionAudioVaeUpsampleTransitionCudaCandidate::weight_v_element_count(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionCudaAotInvalidKind {
   Limit
   Requirement
@@ -453,7 +460,7 @@ pub(all) enum JointDiffusionCudaAotInvalidKind {
   Target
   Compiler
   Encoding
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionCudaAotInvalidKind::equal(Self, Self) -> Bool
 pub fn JointDiffusionCudaAotInvalidKind::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionCudaAotInvalidKind::to_repr(Self) -> @debug.Repr
@@ -461,8 +468,9 @@ pub fn JointDiffusionCudaAotInvalidKind::to_repr(Self) -> @debug.Repr
 pub struct JointDiffusionCudaAotLimits {
   // private fields
 }
-pub fn JointDiffusionCudaAotLimits::new(maximum_elements~ : Int64, maximum_source_bytes~ : Int, maximum_recipe_bytes~ : Int) -> Self raise JointDiffusionCudaAotError
+pub fn JointDiffusionCudaAotLimits::new(maximum_elements~ : Int64, maximum_source_bytes~ : Int32, maximum_recipe_bytes~ : Int32) -> Self raise JointDiffusionCudaAotError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionCudaNumericalContract {
   OrderedFloat32RfVelocityEtaZeroV1
   OrderedFloat32DenseF32BoundaryBf16RoundV1
@@ -481,23 +489,25 @@ pub(all) enum JointDiffusionCudaNumericalContract {
   OrderedF32PerInputWeightNormConvTranspose1dV1
   OrderedF32AliasFreeSnakeBetaV1
   OrderedF32AmpParallelResidualAverageV1
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionCudaNumericalContract::equal(Self, Self) -> Bool
 pub fn JointDiffusionCudaNumericalContract::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionCudaNumericalContract::to_repr(Self) -> @debug.Repr
 
-pub struct JointDiffusionCudaRecipeDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct JointDiffusionCudaRecipeDigest(String)
 pub fn JointDiffusionCudaRecipeDigest::as_hex(Self) -> String
 pub fn JointDiffusionCudaRecipeDigest::equal(Self, Self) -> Bool
-pub fn JointDiffusionCudaRecipeDigest::hash(Self) -> Int
+pub fn JointDiffusionCudaRecipeDigest::hash(Self) -> Int32
 pub fn JointDiffusionCudaRecipeDigest::hash_combine(Self, Hasher) -> Unit
 pub fn JointDiffusionCudaRecipeDigest::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionCudaRecipeDigest::to_repr(Self) -> @debug.Repr
 
-pub struct JointDiffusionCudaSourceDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct JointDiffusionCudaSourceDigest(String)
 pub fn JointDiffusionCudaSourceDigest::as_hex(Self) -> String
 pub fn JointDiffusionCudaSourceDigest::equal(Self, Self) -> Bool
-pub fn JointDiffusionCudaSourceDigest::hash(Self) -> Int
+pub fn JointDiffusionCudaSourceDigest::hash(Self) -> Int32
 pub fn JointDiffusionCudaSourceDigest::hash_combine(Self, Hasher) -> Unit
 pub fn JointDiffusionCudaSourceDigest::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionCudaSourceDigest::to_repr(Self) -> @debug.Repr
@@ -507,17 +517,17 @@ pub struct JointDiffusionDistinctTimestepAdaLnCudaCandidate {
 }
 pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::capability(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAotCapability
 pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::dimensions(Self) -> @launch_contract.AotLaunchDimensions
-pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::hidden_size(Self) -> Int
-pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::input_width(Self) -> Int
+pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::hidden_size(Self) -> Int32
+pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::input_width(Self) -> Int32
 pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::manifest_bindable(Self) -> Bool
 pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::numerical_contract(Self) -> JointDiffusionCudaNumericalContract
 pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::operands(Self) -> ReadOnlyArray[@joint_diffusion_artifact_admission.JointDiffusionLaunchOperand]
 pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::operation(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionSemanticOperation
 pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
-pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
-pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::row_count(Self) -> Int
+pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::row_count(Self) -> Int32
 pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::source_bytes(Self) -> Bytes
 pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::source_digest(Self) -> JointDiffusionCudaSourceDigest
 pub fn JointDiffusionDistinctTimestepAdaLnCudaCandidate::source_identity(Self) -> @spec.ModelIdentity
@@ -532,7 +542,7 @@ pub fn JointDiffusionFinalAdaLnF32CudaCandidate::compiler_policy(Self) -> @luna_
 pub fn JointDiffusionFinalAdaLnF32CudaCandidate::dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn JointDiffusionFinalAdaLnF32CudaCandidate::element_count(Self) -> Int64
 pub fn JointDiffusionFinalAdaLnF32CudaCandidate::function_symbol(Self) -> String
-pub fn JointDiffusionFinalAdaLnF32CudaCandidate::hidden_size(Self) -> Int
+pub fn JointDiffusionFinalAdaLnF32CudaCandidate::hidden_size(Self) -> Int32
 pub fn JointDiffusionFinalAdaLnF32CudaCandidate::latent(Self) -> @joint_diffusion_plan.JointDiffusionLatentKind
 pub fn JointDiffusionFinalAdaLnF32CudaCandidate::manifest_bindable(Self) -> Bool
 pub fn JointDiffusionFinalAdaLnF32CudaCandidate::numerical_contract(Self) -> JointDiffusionCudaNumericalContract
@@ -541,7 +551,7 @@ pub fn JointDiffusionFinalAdaLnF32CudaCandidate::operation(Self) -> @joint_diffu
 pub fn JointDiffusionFinalAdaLnF32CudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionFinalAdaLnF32CudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
 pub fn JointDiffusionFinalAdaLnF32CudaCandidate::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
-pub fn JointDiffusionFinalAdaLnF32CudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionFinalAdaLnF32CudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionFinalAdaLnF32CudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
 pub fn JointDiffusionFinalAdaLnF32CudaCandidate::row_count(Self) -> Int64
 pub fn JointDiffusionFinalAdaLnF32CudaCandidate::source_bytes(Self) -> Bytes
@@ -556,15 +566,15 @@ pub fn JointDiffusionFinalAdaLnParameterRowCudaCandidate::capability(Self) -> @j
 pub fn JointDiffusionFinalAdaLnParameterRowCudaCandidate::compiler_policy(Self) -> @luna_specialization.LunaCompilerPolicy
 pub fn JointDiffusionFinalAdaLnParameterRowCudaCandidate::dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn JointDiffusionFinalAdaLnParameterRowCudaCandidate::function_symbol(Self) -> String
-pub fn JointDiffusionFinalAdaLnParameterRowCudaCandidate::hidden_size(Self) -> Int
-pub fn JointDiffusionFinalAdaLnParameterRowCudaCandidate::input_width(Self) -> Int
+pub fn JointDiffusionFinalAdaLnParameterRowCudaCandidate::hidden_size(Self) -> Int32
+pub fn JointDiffusionFinalAdaLnParameterRowCudaCandidate::input_width(Self) -> Int32
 pub fn JointDiffusionFinalAdaLnParameterRowCudaCandidate::manifest_bindable(Self) -> Bool
 pub fn JointDiffusionFinalAdaLnParameterRowCudaCandidate::numerical_contract(Self) -> JointDiffusionCudaNumericalContract
 pub fn JointDiffusionFinalAdaLnParameterRowCudaCandidate::operands(Self) -> ReadOnlyArray[@joint_diffusion_artifact_admission.JointDiffusionLaunchOperand]
 pub fn JointDiffusionFinalAdaLnParameterRowCudaCandidate::operation(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionSemanticOperation
 pub fn JointDiffusionFinalAdaLnParameterRowCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionFinalAdaLnParameterRowCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
-pub fn JointDiffusionFinalAdaLnParameterRowCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionFinalAdaLnParameterRowCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionFinalAdaLnParameterRowCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
 pub fn JointDiffusionFinalAdaLnParameterRowCudaCandidate::source_bytes(Self) -> Bytes
 pub fn JointDiffusionFinalAdaLnParameterRowCudaCandidate::source_digest(Self) -> JointDiffusionCudaSourceDigest
@@ -580,10 +590,10 @@ pub fn JointDiffusionFinalRmsNormCudaCandidate::compiler_policy(Self) -> @luna_s
 pub fn JointDiffusionFinalRmsNormCudaCandidate::dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn JointDiffusionFinalRmsNormCudaCandidate::element_count(Self) -> Int64
 pub fn JointDiffusionFinalRmsNormCudaCandidate::epsilon(Self) -> Double
-pub fn JointDiffusionFinalRmsNormCudaCandidate::epsilon_denominator(Self) -> Int
-pub fn JointDiffusionFinalRmsNormCudaCandidate::epsilon_numerator(Self) -> Int
+pub fn JointDiffusionFinalRmsNormCudaCandidate::epsilon_denominator(Self) -> Int32
+pub fn JointDiffusionFinalRmsNormCudaCandidate::epsilon_numerator(Self) -> Int32
 pub fn JointDiffusionFinalRmsNormCudaCandidate::function_symbol(Self) -> String
-pub fn JointDiffusionFinalRmsNormCudaCandidate::hidden_size(Self) -> Int
+pub fn JointDiffusionFinalRmsNormCudaCandidate::hidden_size(Self) -> Int32
 pub fn JointDiffusionFinalRmsNormCudaCandidate::latent(Self) -> @joint_diffusion_plan.JointDiffusionLatentKind
 pub fn JointDiffusionFinalRmsNormCudaCandidate::manifest_bindable(Self) -> Bool
 pub fn JointDiffusionFinalRmsNormCudaCandidate::numerical_contract(Self) -> JointDiffusionCudaNumericalContract
@@ -592,7 +602,7 @@ pub fn JointDiffusionFinalRmsNormCudaCandidate::operation(Self) -> @joint_diffus
 pub fn JointDiffusionFinalRmsNormCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionFinalRmsNormCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
 pub fn JointDiffusionFinalRmsNormCudaCandidate::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
-pub fn JointDiffusionFinalRmsNormCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionFinalRmsNormCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionFinalRmsNormCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
 pub fn JointDiffusionFinalRmsNormCudaCandidate::row_count(Self) -> Int64
 pub fn JointDiffusionFinalRmsNormCudaCandidate::source_bytes(Self) -> Bytes
@@ -609,7 +619,7 @@ pub fn JointDiffusionLatentProjectionCudaCandidate::compiler_policy(Self) -> @lu
 pub fn JointDiffusionLatentProjectionCudaCandidate::dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn JointDiffusionLatentProjectionCudaCandidate::function_symbol(Self) -> String
 pub fn JointDiffusionLatentProjectionCudaCandidate::input_element_count(Self) -> Int64
-pub fn JointDiffusionLatentProjectionCudaCandidate::input_width(Self) -> Int
+pub fn JointDiffusionLatentProjectionCudaCandidate::input_width(Self) -> Int32
 pub fn JointDiffusionLatentProjectionCudaCandidate::latent(Self) -> @joint_diffusion_plan.JointDiffusionLatentKind
 pub fn JointDiffusionLatentProjectionCudaCandidate::manifest_bindable(Self) -> Bool
 pub fn JointDiffusionLatentProjectionCudaCandidate::model_weight_element_count(Self) -> Int64
@@ -617,13 +627,13 @@ pub fn JointDiffusionLatentProjectionCudaCandidate::numerical_contract(Self) -> 
 pub fn JointDiffusionLatentProjectionCudaCandidate::operands(Self) -> ReadOnlyArray[@joint_diffusion_artifact_admission.JointDiffusionLaunchOperand]
 pub fn JointDiffusionLatentProjectionCudaCandidate::operation(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionSemanticOperation
 pub fn JointDiffusionLatentProjectionCudaCandidate::output_element_count(Self) -> Int64
-pub fn JointDiffusionLatentProjectionCudaCandidate::output_width(Self) -> Int
+pub fn JointDiffusionLatentProjectionCudaCandidate::output_width(Self) -> Int32
 pub fn JointDiffusionLatentProjectionCudaCandidate::projection_bias_element_count(Self) -> Int64
 pub fn JointDiffusionLatentProjectionCudaCandidate::projection_weight_element_count(Self) -> Int64
 pub fn JointDiffusionLatentProjectionCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionLatentProjectionCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
 pub fn JointDiffusionLatentProjectionCudaCandidate::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
-pub fn JointDiffusionLatentProjectionCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionLatentProjectionCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionLatentProjectionCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
 pub fn JointDiffusionLatentProjectionCudaCandidate::row_count(Self) -> Int64
 pub fn JointDiffusionLatentProjectionCudaCandidate::source_bytes(Self) -> Bytes
@@ -639,7 +649,7 @@ pub fn JointDiffusionOutputProjectionCudaCandidate::compiler_policy(Self) -> @lu
 pub fn JointDiffusionOutputProjectionCudaCandidate::dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn JointDiffusionOutputProjectionCudaCandidate::function_symbol(Self) -> String
 pub fn JointDiffusionOutputProjectionCudaCandidate::input_element_count(Self) -> Int64
-pub fn JointDiffusionOutputProjectionCudaCandidate::input_width(Self) -> Int
+pub fn JointDiffusionOutputProjectionCudaCandidate::input_width(Self) -> Int32
 pub fn JointDiffusionOutputProjectionCudaCandidate::latent(Self) -> @joint_diffusion_plan.JointDiffusionLatentKind
 pub fn JointDiffusionOutputProjectionCudaCandidate::manifest_bindable(Self) -> Bool
 pub fn JointDiffusionOutputProjectionCudaCandidate::model_weight_element_count(Self) -> Int64
@@ -647,13 +657,13 @@ pub fn JointDiffusionOutputProjectionCudaCandidate::numerical_contract(Self) -> 
 pub fn JointDiffusionOutputProjectionCudaCandidate::operands(Self) -> ReadOnlyArray[@joint_diffusion_artifact_admission.JointDiffusionLaunchOperand]
 pub fn JointDiffusionOutputProjectionCudaCandidate::operation(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionSemanticOperation
 pub fn JointDiffusionOutputProjectionCudaCandidate::output_element_count(Self) -> Int64
-pub fn JointDiffusionOutputProjectionCudaCandidate::output_width(Self) -> Int
+pub fn JointDiffusionOutputProjectionCudaCandidate::output_width(Self) -> Int32
 pub fn JointDiffusionOutputProjectionCudaCandidate::projection_bias_element_count(Self) -> Int64
 pub fn JointDiffusionOutputProjectionCudaCandidate::projection_weight_element_count(Self) -> Int64
 pub fn JointDiffusionOutputProjectionCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionOutputProjectionCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
 pub fn JointDiffusionOutputProjectionCudaCandidate::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
-pub fn JointDiffusionOutputProjectionCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionOutputProjectionCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionOutputProjectionCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
 pub fn JointDiffusionOutputProjectionCudaCandidate::row_count(Self) -> Int64
 pub fn JointDiffusionOutputProjectionCudaCandidate::source_bytes(Self) -> Bytes
@@ -664,25 +674,25 @@ pub fn JointDiffusionOutputProjectionCudaCandidate::target(Self) -> @catalog.Dev
 pub struct JointDiffusionPackedModalityAdaLnCudaCandidate {
   // private fields
 }
-pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::audio_row_count(Self) -> Int
+pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::audio_row_count(Self) -> Int32
 pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::capability(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAotCapability
 pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::dimensions(Self) -> @launch_contract.AotLaunchDimensions
-pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::hidden_size(Self) -> Int
+pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::hidden_size(Self) -> Int32
 pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::manifest_bindable(Self) -> Bool
 pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::modality_digest(Self) -> @spec.PlanDigest
 pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::numerical_contract(Self) -> JointDiffusionCudaNumericalContract
 pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::operands(Self) -> ReadOnlyArray[@joint_diffusion_artifact_admission.JointDiffusionLaunchOperand]
 pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::operation(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionSemanticOperation
-pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::packed_row_count(Self) -> Int
+pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::packed_row_count(Self) -> Int32
 pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
-pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
 pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::source_bytes(Self) -> Bytes
 pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::source_digest(Self) -> JointDiffusionCudaSourceDigest
 pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::source_identity(Self) -> @spec.ModelIdentity
 pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::timestep_digest(Self) -> @spec.PlanDigest
-pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::video_row_count(Self) -> Int
+pub fn JointDiffusionPackedModalityAdaLnCudaCandidate::video_row_count(Self) -> Int32
 
 pub struct JointDiffusionShiftedFlowCudaCandidate {
   // private fields
@@ -700,7 +710,7 @@ pub fn JointDiffusionShiftedFlowCudaCandidate::operation(Self) -> @joint_diffusi
 pub fn JointDiffusionShiftedFlowCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionShiftedFlowCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
 pub fn JointDiffusionShiftedFlowCudaCandidate::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
-pub fn JointDiffusionShiftedFlowCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionShiftedFlowCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionShiftedFlowCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
 pub fn JointDiffusionShiftedFlowCudaCandidate::source_bytes(Self) -> Bytes
 pub fn JointDiffusionShiftedFlowCudaCandidate::source_digest(Self) -> JointDiffusionCudaSourceDigest
@@ -710,13 +720,13 @@ pub fn JointDiffusionShiftedFlowCudaCandidate::target(Self) -> @catalog.DeviceTa
 pub struct JointDiffusionTimestepConditioningComposition {
   // private fields
 }
-pub fn JointDiffusionTimestepConditioningComposition::adaln_hidden_size(Self) -> Int
-pub fn JointDiffusionTimestepConditioningComposition::conditioning_width(Self) -> Int
-pub fn JointDiffusionTimestepConditioningComposition::frequency_width(Self) -> Int
+pub fn JointDiffusionTimestepConditioningComposition::adaln_hidden_size(Self) -> Int32
+pub fn JointDiffusionTimestepConditioningComposition::conditioning_width(Self) -> Int32
+pub fn JointDiffusionTimestepConditioningComposition::frequency_width(Self) -> Int32
 pub fn JointDiffusionTimestepConditioningComposition::manifest_bindable(Self) -> Bool
-pub fn JointDiffusionTimestepConditioningComposition::mlp_hidden_width(Self) -> Int
+pub fn JointDiffusionTimestepConditioningComposition::mlp_hidden_width(Self) -> Int32
 pub fn JointDiffusionTimestepConditioningComposition::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
-pub fn JointDiffusionTimestepConditioningComposition::row_count(Self) -> Int
+pub fn JointDiffusionTimestepConditioningComposition::row_count(Self) -> Int32
 pub fn JointDiffusionTimestepConditioningComposition::source_identity(Self) -> @spec.ModelIdentity
 pub fn JointDiffusionTimestepConditioningComposition::values_digest(Self) -> @spec.PlanDigest
 
@@ -725,16 +735,16 @@ pub struct JointDiffusionTimestepFrequencyCudaCandidate {
 }
 pub fn JointDiffusionTimestepFrequencyCudaCandidate::capability(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAotCapability
 pub fn JointDiffusionTimestepFrequencyCudaCandidate::dimensions(Self) -> @launch_contract.AotLaunchDimensions
-pub fn JointDiffusionTimestepFrequencyCudaCandidate::frequency_width(Self) -> Int
+pub fn JointDiffusionTimestepFrequencyCudaCandidate::frequency_width(Self) -> Int32
 pub fn JointDiffusionTimestepFrequencyCudaCandidate::manifest_bindable(Self) -> Bool
 pub fn JointDiffusionTimestepFrequencyCudaCandidate::numerical_contract(Self) -> JointDiffusionCudaNumericalContract
 pub fn JointDiffusionTimestepFrequencyCudaCandidate::operands(Self) -> ReadOnlyArray[@joint_diffusion_artifact_admission.JointDiffusionLaunchOperand]
 pub fn JointDiffusionTimestepFrequencyCudaCandidate::operation(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionSemanticOperation
 pub fn JointDiffusionTimestepFrequencyCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionTimestepFrequencyCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
-pub fn JointDiffusionTimestepFrequencyCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionTimestepFrequencyCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionTimestepFrequencyCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
-pub fn JointDiffusionTimestepFrequencyCudaCandidate::row_count(Self) -> Int
+pub fn JointDiffusionTimestepFrequencyCudaCandidate::row_count(Self) -> Int32
 pub fn JointDiffusionTimestepFrequencyCudaCandidate::source_bytes(Self) -> Bytes
 pub fn JointDiffusionTimestepFrequencyCudaCandidate::source_digest(Self) -> JointDiffusionCudaSourceDigest
 pub fn JointDiffusionTimestepFrequencyCudaCandidate::source_identity(Self) -> @spec.ModelIdentity
@@ -745,18 +755,18 @@ pub struct JointDiffusionTimestepMlpCudaCandidate {
 }
 pub fn JointDiffusionTimestepMlpCudaCandidate::capability(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAotCapability
 pub fn JointDiffusionTimestepMlpCudaCandidate::dimensions(Self) -> @launch_contract.AotLaunchDimensions
-pub fn JointDiffusionTimestepMlpCudaCandidate::hidden_width(Self) -> Int
-pub fn JointDiffusionTimestepMlpCudaCandidate::input_width(Self) -> Int
+pub fn JointDiffusionTimestepMlpCudaCandidate::hidden_width(Self) -> Int32
+pub fn JointDiffusionTimestepMlpCudaCandidate::input_width(Self) -> Int32
 pub fn JointDiffusionTimestepMlpCudaCandidate::manifest_bindable(Self) -> Bool
 pub fn JointDiffusionTimestepMlpCudaCandidate::numerical_contract(Self) -> JointDiffusionCudaNumericalContract
 pub fn JointDiffusionTimestepMlpCudaCandidate::operands(Self) -> ReadOnlyArray[@joint_diffusion_artifact_admission.JointDiffusionLaunchOperand]
 pub fn JointDiffusionTimestepMlpCudaCandidate::operation(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionSemanticOperation
-pub fn JointDiffusionTimestepMlpCudaCandidate::output_width(Self) -> Int
+pub fn JointDiffusionTimestepMlpCudaCandidate::output_width(Self) -> Int32
 pub fn JointDiffusionTimestepMlpCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionTimestepMlpCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
-pub fn JointDiffusionTimestepMlpCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionTimestepMlpCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionTimestepMlpCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
-pub fn JointDiffusionTimestepMlpCudaCandidate::row_count(Self) -> Int
+pub fn JointDiffusionTimestepMlpCudaCandidate::row_count(Self) -> Int32
 pub fn JointDiffusionTimestepMlpCudaCandidate::source_bytes(Self) -> Bytes
 pub fn JointDiffusionTimestepMlpCudaCandidate::source_digest(Self) -> JointDiffusionCudaSourceDigest
 pub fn JointDiffusionTimestepMlpCudaCandidate::source_identity(Self) -> @spec.ModelIdentity
@@ -766,27 +776,27 @@ pub struct JointDiffusionTransformerAttentionCudaCandidate {
   // private fields
 }
 pub fn JointDiffusionTransformerAttentionCudaCandidate::capability(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAotCapability
-pub fn JointDiffusionTransformerAttentionCudaCandidate::head_count(Self) -> Int
-pub fn JointDiffusionTransformerAttentionCudaCandidate::head_dimension(Self) -> Int
-pub fn JointDiffusionTransformerAttentionCudaCandidate::hidden_size(Self) -> Int
-pub fn JointDiffusionTransformerAttentionCudaCandidate::inner_size(Self) -> Int
-pub fn JointDiffusionTransformerAttentionCudaCandidate::layer_count(Self) -> Int
+pub fn JointDiffusionTransformerAttentionCudaCandidate::head_count(Self) -> Int32
+pub fn JointDiffusionTransformerAttentionCudaCandidate::head_dimension(Self) -> Int32
+pub fn JointDiffusionTransformerAttentionCudaCandidate::hidden_size(Self) -> Int32
+pub fn JointDiffusionTransformerAttentionCudaCandidate::inner_size(Self) -> Int32
+pub fn JointDiffusionTransformerAttentionCudaCandidate::layer_count(Self) -> Int32
 pub fn JointDiffusionTransformerAttentionCudaCandidate::manifest_bindable(Self) -> Bool
 pub fn JointDiffusionTransformerAttentionCudaCandidate::norm_weight_element_count(Self) -> Int64
 pub fn JointDiffusionTransformerAttentionCudaCandidate::numerical_contract(Self) -> JointDiffusionCudaNumericalContract
 pub fn JointDiffusionTransformerAttentionCudaCandidate::operation(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionSemanticOperation
-pub fn JointDiffusionTransformerAttentionCudaCandidate::packed_row_count(Self) -> Int
+pub fn JointDiffusionTransformerAttentionCudaCandidate::packed_row_count(Self) -> Int32
 pub fn JointDiffusionTransformerAttentionCudaCandidate::projection_weight_element_count(Self) -> Int64
-pub fn JointDiffusionTransformerAttentionCudaCandidate::qk_epsilon_denominator(Self) -> Int
-pub fn JointDiffusionTransformerAttentionCudaCandidate::qk_epsilon_numerator(Self) -> Int
+pub fn JointDiffusionTransformerAttentionCudaCandidate::qk_epsilon_denominator(Self) -> Int32
+pub fn JointDiffusionTransformerAttentionCudaCandidate::qk_epsilon_numerator(Self) -> Int32
 pub fn JointDiffusionTransformerAttentionCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionTransformerAttentionCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
-pub fn JointDiffusionTransformerAttentionCudaCandidate::refiner_layer_count(Self) -> Int
-pub fn JointDiffusionTransformerAttentionCudaCandidate::refiner_row_count(Self) -> Int
+pub fn JointDiffusionTransformerAttentionCudaCandidate::refiner_layer_count(Self) -> Int32
+pub fn JointDiffusionTransformerAttentionCudaCandidate::refiner_row_count(Self) -> Int32
 pub fn JointDiffusionTransformerAttentionCudaCandidate::request_digest(Self) -> @spec.PlanDigest
-pub fn JointDiffusionTransformerAttentionCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionTransformerAttentionCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionTransformerAttentionCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
-pub fn JointDiffusionTransformerAttentionCudaCandidate::rotary_dimension(Self) -> Int
+pub fn JointDiffusionTransformerAttentionCudaCandidate::rotary_dimension(Self) -> Int32
 pub fn JointDiffusionTransformerAttentionCudaCandidate::source_bytes(Self) -> Bytes
 pub fn JointDiffusionTransformerAttentionCudaCandidate::source_digest(Self) -> JointDiffusionCudaSourceDigest
 pub fn JointDiffusionTransformerAttentionCudaCandidate::source_identity(Self) -> @spec.ModelIdentity
@@ -797,24 +807,24 @@ pub struct JointDiffusionTransformerMlpCudaCandidate {
 }
 pub fn JointDiffusionTransformerMlpCudaCandidate::capability(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAotCapability
 pub fn JointDiffusionTransformerMlpCudaCandidate::down_weight_element_count(Self) -> Int64
-pub fn JointDiffusionTransformerMlpCudaCandidate::hidden_size(Self) -> Int
-pub fn JointDiffusionTransformerMlpCudaCandidate::intermediate_size(Self) -> Int
-pub fn JointDiffusionTransformerMlpCudaCandidate::layer_count(Self) -> Int
+pub fn JointDiffusionTransformerMlpCudaCandidate::hidden_size(Self) -> Int32
+pub fn JointDiffusionTransformerMlpCudaCandidate::intermediate_size(Self) -> Int32
+pub fn JointDiffusionTransformerMlpCudaCandidate::layer_count(Self) -> Int32
 pub fn JointDiffusionTransformerMlpCudaCandidate::manifest_bindable(Self) -> Bool
 pub fn JointDiffusionTransformerMlpCudaCandidate::numerical_contract(Self) -> JointDiffusionCudaNumericalContract
 pub fn JointDiffusionTransformerMlpCudaCandidate::operation(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionSemanticOperation
 pub fn JointDiffusionTransformerMlpCudaCandidate::packed_dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn JointDiffusionTransformerMlpCudaCandidate::packed_operands(Self) -> ReadOnlyArray[@joint_diffusion_artifact_admission.JointDiffusionLaunchOperand]
-pub fn JointDiffusionTransformerMlpCudaCandidate::packed_row_count(Self) -> Int
+pub fn JointDiffusionTransformerMlpCudaCandidate::packed_row_count(Self) -> Int32
 pub fn JointDiffusionTransformerMlpCudaCandidate::packed_weight_element_count(Self) -> Int64
 pub fn JointDiffusionTransformerMlpCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionTransformerMlpCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
 pub fn JointDiffusionTransformerMlpCudaCandidate::refiner_dimensions(Self) -> @launch_contract.AotLaunchDimensions
-pub fn JointDiffusionTransformerMlpCudaCandidate::refiner_layer_count(Self) -> Int
+pub fn JointDiffusionTransformerMlpCudaCandidate::refiner_layer_count(Self) -> Int32
 pub fn JointDiffusionTransformerMlpCudaCandidate::refiner_operands(Self) -> ReadOnlyArray[@joint_diffusion_artifact_admission.JointDiffusionLaunchOperand]
-pub fn JointDiffusionTransformerMlpCudaCandidate::refiner_row_count(Self) -> Int
+pub fn JointDiffusionTransformerMlpCudaCandidate::refiner_row_count(Self) -> Int32
 pub fn JointDiffusionTransformerMlpCudaCandidate::request_digest(Self) -> @spec.PlanDigest
-pub fn JointDiffusionTransformerMlpCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionTransformerMlpCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionTransformerMlpCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
 pub fn JointDiffusionTransformerMlpCudaCandidate::source_bytes(Self) -> Bytes
 pub fn JointDiffusionTransformerMlpCudaCandidate::source_digest(Self) -> JointDiffusionCudaSourceDigest
@@ -823,9 +833,9 @@ pub fn JointDiffusionTransformerMlpCudaCandidate::source_identity(Self) -> @spec
 pub struct JointDiffusionVideoVaeLatentDestandardizationCudaCandidate {
   // private fields
 }
-pub fn JointDiffusionVideoVaeLatentDestandardizationCudaCandidate::batch_count(Self) -> Int
+pub fn JointDiffusionVideoVaeLatentDestandardizationCudaCandidate::batch_count(Self) -> Int32
 pub fn JointDiffusionVideoVaeLatentDestandardizationCudaCandidate::capability(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionAotCapability
-pub fn JointDiffusionVideoVaeLatentDestandardizationCudaCandidate::channel_count(Self) -> Int
+pub fn JointDiffusionVideoVaeLatentDestandardizationCudaCandidate::channel_count(Self) -> Int32
 pub fn JointDiffusionVideoVaeLatentDestandardizationCudaCandidate::compiler_policy(Self) -> @luna_specialization.LunaCompilerPolicy
 pub fn JointDiffusionVideoVaeLatentDestandardizationCudaCandidate::dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn JointDiffusionVideoVaeLatentDestandardizationCudaCandidate::element_count(Self) -> Int64
@@ -839,7 +849,7 @@ pub fn JointDiffusionVideoVaeLatentDestandardizationCudaCandidate::parameter_dig
 pub fn JointDiffusionVideoVaeLatentDestandardizationCudaCandidate::recipe_bytes(Self) -> Bytes
 pub fn JointDiffusionVideoVaeLatentDestandardizationCudaCandidate::recipe_digest(Self) -> JointDiffusionCudaRecipeDigest
 pub fn JointDiffusionVideoVaeLatentDestandardizationCudaCandidate::request_shape(Self) -> @joint_diffusion_plan.JointDiffusionRequestShape
-pub fn JointDiffusionVideoVaeLatentDestandardizationCudaCandidate::requirement_ordinal(Self) -> Int
+pub fn JointDiffusionVideoVaeLatentDestandardizationCudaCandidate::requirement_ordinal(Self) -> Int32
 pub fn JointDiffusionVideoVaeLatentDestandardizationCudaCandidate::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
 pub fn JointDiffusionVideoVaeLatentDestandardizationCudaCandidate::source_bytes(Self) -> Bytes
 pub fn JointDiffusionVideoVaeLatentDestandardizationCudaCandidate::source_digest(Self) -> JointDiffusionCudaSourceDigest

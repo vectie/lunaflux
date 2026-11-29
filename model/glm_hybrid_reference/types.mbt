@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror GlmHybridReferenceError {
   InvalidLimits
   BoundsExceeded
@@ -12,7 +13,7 @@ pub(all) suberror GlmHybridReferenceError {
   IndexOutOfBounds
   InvalidVisionGeometry
   SharedPrimitiveFailure
-} derive(Debug, Eq)
+}
 
 ///|
 /// Explicit tiny-fixture bounds. Reference execution is not a production
@@ -209,17 +210,19 @@ pub struct GlmVisionReferenceResult {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmReferenceAttentionStep {
   DsaCompute
   DsaReuse(source_layer~ : Int32)
   Kda
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmReferenceFeedForwardStep {
   Dense
   Moe
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct GlmReferenceLayerStep {

@@ -1,12 +1,14 @@
 ///|
 /// Invalid bounded startup input supplied to the activation arena planner.
+#derive(Debug, Eq)
 pub(all) enum DeviceMemoryLimitRule {
   ActivationAlignment
   ArenaBytes
-} derive(Debug, Eq)
+}
 
 ///|
 /// Structural property required from the immutable static device plan.
+#derive(Debug, Eq)
 pub(all) enum DeviceMemoryPlanRule {
   EmptyOperations
   OperationCount
@@ -20,13 +22,14 @@ pub(all) enum DeviceMemoryPlanRule {
   Workspace
   ShapeEnvelope
   TargetDtype
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stage retained if deterministic cleanup itself fails.
+#derive(Debug, Eq)
 pub(all) enum DeviceMemoryFailureStage {
   AllocationValidation
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded, payload-safe startup failures for activation/workspace memory.
@@ -34,6 +37,7 @@ pub(all) enum DeviceMemoryFailureStage {
 /// Payloads contain only semantic identifiers, fixed rules, and the device
 /// facade's bounded error vocabulary. They never contain model data, paths,
 /// raw pointers, or vendor diagnostics.
+#derive(Debug, Eq)
 pub(all) suberror DeviceMemoryError {
   InvalidLimit(DeviceMemoryLimitRule)
   InvalidPlan(DeviceMemoryPlanRule)
@@ -44,4 +48,4 @@ pub(all) suberror DeviceMemoryError {
   AllocationSizeMismatch
   DeviceFailed(@device.DeviceError)
   CleanupFailed(DeviceMemoryFailureStage, @device.DeviceError)
-} derive(Debug, Eq)
+}

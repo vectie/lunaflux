@@ -2,9 +2,10 @@
 /// Pure address factoring for a row-preserving operand layout. Consumers may
 /// retain the row origin and permutation mask across ordered column products.
 /// This does not change the producer layout, storage lifetime or byte traffic.
+#derive(Eq, Debug)
 pub struct OperandRowFactoring {
   priv layout : OperandLayout
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend OperandRowFactoring with Eq::{equal, not_equal}

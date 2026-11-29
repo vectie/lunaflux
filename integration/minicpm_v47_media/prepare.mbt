@@ -13,7 +13,7 @@ pub enum Prepared {
     @multimodal.ImagePrompt,
     @vision.Input,
     images~ : Int32,
-    pixel_bytes~ : Int64
+    pixel_bytes~ : Int64,
   )
 }
 

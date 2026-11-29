@@ -70,7 +70,7 @@ fn require_fused_qkv_readonly_plan_span(
     is AttentionShape(
       query_heads=attention_query_heads,
       kv_heads=attention_kv_heads,
-      head_dimension=attention_head_dimension
+      head_dimension=attention_head_dimension,
     ) &&
     query_heads == attention_query_heads &&
     kv_heads == attention_kv_heads &&

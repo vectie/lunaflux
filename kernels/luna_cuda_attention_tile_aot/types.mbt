@@ -1,6 +1,7 @@
 ///|
 /// Explicit immutable input to the CUDA AOT compiler. Device discovery and
 /// file/toolchain effects remain outside this value.
+#derive(Debug, Eq)
 pub struct CudaAttentionTileAotRequest {
   priv resource_budget : @luna_attention_tile_compiler.AttentionResourceBudget?
   priv register_observations : ReadOnlyArray[
@@ -15,24 +16,27 @@ pub struct CudaAttentionTileAotRequest {
   priv abi : @luna_cuda_attention_tile_source.CudaPagedAttentionTileAbi
   priv symbol : String
   priv maximum_source_bytes : Int32
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct CudaAttentionTileAotDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct CudaAttentionTileAotDigest(String)
 
 ///|
+#derive(Debug, Eq)
 pub struct CudaAttentionTileAotCompilation {
   priv functional : @luna_attention_tile_compiler.ScheduledAttentionTileCompilation
   priv lowering : @luna_cuda_attention_tile_lowering.CudaAttentionTileLowering
   priv source : @luna_cuda_attention_tile_source.CudaAttentionTileSource
   priv canonical : Bytes
   priv digest : CudaAttentionTileAotDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// CUDA lowering of a backend-neutral functional Pareto frontier. Each
 /// variant has a distinct stable symbol and can be assigned to an execution
 /// graph bucket without runtime compilation.
+#derive(Debug, Eq)
 pub struct CudaAttentionTileAotFrontier {
   priv functional : @luna_attention_tile_compiler.AttentionTileCompilationFrontier
   priv selected : CudaAttentionTileAotCompilation
@@ -40,9 +44,10 @@ pub struct CudaAttentionTileAotFrontier {
   priv rejected : ReadOnlyArray[(Int32, CudaAttentionTileAotRule)]
   priv canonical : Bytes
   priv digest : CudaAttentionTileAotDigest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct CudaPartitionedAttentionTileAotRequest {
   priv resource_budget : @luna_attention_tile_compiler.AttentionResourceBudget?
   priv register_observations : ReadOnlyArray[
@@ -59,43 +64,48 @@ pub struct CudaPartitionedAttentionTileAotRequest {
   priv merge_symbol : String
   priv maximum_workspace_bytes : Int64
   priv maximum_source_bytes : Int32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct CudaPartitionedAttentionTileAotCompilation {
   priv functional : @luna_attention_tile_compiler.ScheduledAttentionTileCompilation
   priv lowering : @luna_cuda_attention_tile_lowering.CudaAttentionTileLowering
   priv source : @luna_cuda_attention_tile_source.CudaPartitionedAttentionTileSource
   priv canonical : Bytes
   priv digest : CudaAttentionTileAotDigest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct CudaPartitionedAttentionTileAotVariant {
   priv parallel_workgroup_target : Int32
   priv compilation : CudaPartitionedAttentionTileAotCompilation
-} derive(Debug, Eq)
+}
 
 ///|
 /// CUDA lowering of the backend-neutral partition-parallelism frontier. All
 /// source variants are emitted offline with disjoint symbols; runtime bucket
 /// dispatch never compiles or rewrites them.
+#derive(Debug, Eq)
 pub struct CudaPartitionedAttentionTileAotFrontier {
   priv functional : @luna_attention_tile_compiler.AttentionPartitionedTileCompilationFrontier
   priv variants : ReadOnlyArray[CudaPartitionedAttentionTileAotVariant]
   priv canonical : Bytes
   priv digest : CudaAttentionTileAotDigest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum CudaAttentionTileAotRule {
   InvalidRequest
   FunctionalCompilation
   DeviceLowering
   SourceEmission
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror CudaAttentionTileAotError {
   InvalidCudaAttentionTileAot(CudaAttentionTileAotRule)
-} derive(Debug, Eq)
+}

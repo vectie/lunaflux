@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror Glm53MoeExpertBankPlanError {
   IdentityMismatch
   ManifestDigestMismatch
@@ -8,7 +9,7 @@ pub(all) suberror Glm53MoeExpertBankPlanError {
   OperationMismatch
   OperandMismatch
   RecipeMismatch
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct Glm53MoeExpertBankCandidatePlan {
@@ -22,7 +23,8 @@ pub struct Glm53MoeExpertBankCandidatePlan {
 }
 
 ///|
-pub struct Glm53MoeExpertBankCandidatePlanDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct Glm53MoeExpertBankCandidatePlanDigest(String)
 
 ///|
 fn exact_operand(

@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror BlockFp8Ue8M0ProjectionCudaSourceError {
   InvalidGeometry
   InvalidSymbol
   SizeOverflow
   UnsupportedArithmetic
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct BlockFp8Ue8M0ProjectionCudaSource {

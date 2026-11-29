@@ -1,24 +1,26 @@
 ///|
 /// Lifetime of row-invariant rotary values. No head may overwrite the values
 /// while another complete-head epilogue still consumes them.
+#derive(Debug, Eq)
 pub(all) enum AttentionIngressReuseEffect {
   PrepareRowRotary
   ConsumeCompleteHeads
   RetireRowRotary
-} derive(Debug, Eq)
+}
 
 ///|
 /// Pure ownership refinement for a product of token rows and packed Q/K/V
 /// heads. Projection shares each input tile across the local head domain.
 /// Rotary sine/cosine pairs are row-scoped and reused by local Q/K heads;
 /// values never observe them. A tail has no output or KV-store authority.
+#derive(Debug, Eq)
 pub struct AttentionIngressPacking {
   priv query_heads : Int32
   priv kv_heads : Int32
   priv head_dimension : Int32
   priv heads_per_group : Int32
   priv lanes : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ProjectionAttentionIngressEpilogue::packing(

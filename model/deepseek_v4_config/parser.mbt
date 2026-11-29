@@ -2,6 +2,7 @@
 /// Bounded, payload-safe failures from exact official DeepSeek-V4 config
 /// admission. Field indices refer to the package's stable closed schema; no
 /// attacker-controlled key or value is retained in an error.
+#derive(Debug, Eq)
 pub(all) suberror DeepSeekV4ConfigError {
   InvalidByteLimit
   InvalidDepthLimit
@@ -16,7 +17,7 @@ pub(all) suberror DeepSeekV4ConfigError {
   MissingField(Int32)
   InvalidField(Int32)
   UnsupportedProfile
-} derive(Debug, Eq)
+}
 
 ///|
 let schema_fields : ReadOnlyArray[String] = [

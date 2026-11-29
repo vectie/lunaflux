@@ -49,6 +49,7 @@ pub fn GlmTinyOracleLimits::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmTinyFeedForwardPlan {
   Dense
   Moe(
@@ -56,19 +57,20 @@ pub(all) enum GlmTinyFeedForwardPlan {
     experts_per_token~ : Int32,
     score_function~ : @advanced_decoder_execution_plan.ExpertScoreFunction,
     normalize_selected~ : Bool,
-    route_scale~ : Float
+    route_scale~ : Float,
   )
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmTinyCompositionPlan {
   Residual
   MultiStreamHyperConnection(
     stream_count~ : Int32,
     branch_stream~ : Int32,
-    output_stream~ : Int32
+    output_stream~ : Int32,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct GlmTinyHybridBlockPlan {
@@ -163,14 +165,14 @@ priv enum GlmTinyFeedForwardWeightStorage {
   DenseWeights(
     ReadOnlyArray[Double],
     ReadOnlyArray[Double],
-    ReadOnlyArray[Double]
+    ReadOnlyArray[Double],
   )
   MoeWeights(
     ReadOnlyArray[Float],
     ReadOnlyArray[Float],
     ReadOnlyArray[Double],
     ReadOnlyArray[Double],
-    ReadOnlyArray[Double]
+    ReadOnlyArray[Double],
   )
 }
 

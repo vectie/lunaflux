@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq)
 suberror Qwen3FusedRuntimeBundleExportError {
   InvalidArguments
   InvalidModule
   InvalidRuntime
   WriteFailed
-} derive(Debug, Eq)
+}
 
 ///|
 priv struct ModuleLaunchInput {

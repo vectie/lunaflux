@@ -213,7 +213,7 @@ test "payload envelope is checked before header decoding and JSON parsing" {
     )
   catch {
     @safetensors_reader.SafetensorsReaderError::Validation(
-      RangeOutsidePayload(0)
+      RangeOutsidePayload(0),
     ) => ()
     _ => fail("unexpected reader error")
   } noraise {
@@ -247,7 +247,7 @@ test "duplicate tensor names and fields are rejected before map overwrite" {
     catch {
       @safetensors_reader.SafetensorsReaderError::DuplicateHeaderKey(
         depth~,
-        index=_
+        index=_,
       ) => assert_eq(depth, expected_depth)
       _ => fail("unexpected reader error")
     } noraise {
@@ -278,7 +278,7 @@ test "exact Int64 metadata numbers accept boundaries and integral JSON values" {
     )
   catch {
     @safetensors_reader.SafetensorsReaderError::Validation(
-      TensorSizeOverflow(0)
+      TensorSizeOverflow(0),
     ) => ()
     _ => fail("unexpected reader error")
   } noraise {

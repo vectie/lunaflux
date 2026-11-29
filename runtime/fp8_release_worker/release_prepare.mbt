@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8ReleaseWorkerRule {
   SourceRecipe
   ModelIdentity
@@ -10,14 +11,15 @@ pub(all) enum Fp8ReleaseWorkerRule {
   InferenceEnvelope
   ReusableRecipeIdentity
   ReleaseAuthorityIdentity
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror Fp8ReleaseWorkerError {
   Invalid(Fp8ReleaseWorkerRule)
   Prepare(@worker_service.OwnedWorkerServicePreparationError)
   OnlinePrepare(@online_session.LunaOnlineInstancePreparationError)
-} derive(Debug, Eq)
+}
 
 ///|
 fn validate_release_join_v3(

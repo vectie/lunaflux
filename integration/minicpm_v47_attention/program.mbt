@@ -1,8 +1,9 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum Phase {
   Prefill
   Decode
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend Phase with Eq::{equal, not_equal}

@@ -14,11 +14,12 @@ const PINNED_CORPUS_SHA256 : String = "f4ade303b1b7b3264e86caa15b77cdb2805244e11
 const PINNED_REVISION : String = "3579d71fd57e04f5a364d824d3a2ec3e913dbb67"
 
 ///|
+#derive(Debug)
 suberror ApprovedBf16PhysicalError {
   InvalidInput(String)
   InvalidCompiledSet(String)
   NumericalMismatch(String)
-} derive(Debug)
+}
 
 ///|
 struct ApprovedBf16Inputs {

@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq)
 suberror LongContextCampaignError {
   LongContextPhysicalHandoffRejected
   LongContextValidationRejected
   LongContextReleaseChanged
   LongContextCleanupIncomplete
-} derive(Debug, Eq)
+}
 
 ///|
 fn encode_long_context_evidence(

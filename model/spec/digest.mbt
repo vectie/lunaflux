@@ -1,27 +1,30 @@
 ///|
 /// SHA-256 identity of immutable model artifact content.
+#derive(Debug, Eq)
 pub struct ContentDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Syntactically validated SHA-256 claim about an immutable model plan.
 ///
 /// This wire/persistence vocabulary carries no semantic authority by itself.
 /// A trusted plan digest must be compared with one minted by `ModelPlan`.
+#derive(Debug, Eq)
 pub struct PlanDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Syntactically validated content/plan identity claim for wire persistence.
 ///
 /// Construction proves only digest syntax. Execution admission must compare
 /// the claim exactly with an identity minted by a rebuilt `ModelPlan`.
+#derive(Debug, Eq)
 pub struct ModelIdentity {
   priv content : ContentDigest
   priv plan : PlanDigest
-} derive(Debug, Eq)
+}
 
 ///|
 fn is_lower_sha256(hex : StringView) -> Bool {

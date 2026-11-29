@@ -1,3 +1,5 @@
+pkgtype(kind: "foreign_library")
+
 import {
   "vectie/lunaflux/device",
   "vectie/lunaflux/kernels/learned_index_queries_cuda_source" @source,

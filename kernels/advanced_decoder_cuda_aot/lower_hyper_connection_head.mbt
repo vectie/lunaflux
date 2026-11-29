@@ -138,7 +138,7 @@ pub fn lower_hyper_connection_head_reduce_cuda_aot_candidate(
       HyperConnectionHeadReduceV1(
         stream_width,
         control_epsilon,
-        normalization_epsilon
+        normalization_epsilon,
       ),
       HyperConnectionHeadReduceV1Aot,
     ) else {

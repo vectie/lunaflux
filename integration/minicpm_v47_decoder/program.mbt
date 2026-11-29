@@ -2,6 +2,7 @@
 pub using @attention {type Phase}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum Operation {
   NormalizeInput
   Branch
@@ -9,7 +10,7 @@ pub(all) enum Operation {
   NormalizeMoe
   Moe
   AddMoeResidual
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend Operation with Eq::{equal, not_equal}

@@ -30,7 +30,7 @@ fn LunaTileEncoder::append_int(
   self : LunaTileEncoder,
   value : Int32,
 ) -> Unit raise LunaTileError {
-  self.append_u64(Int64::from_int(value).reinterpret_as_uint64())
+  self.append_u64(value.to_int64().reinterpret_as_uint64())
 }
 
 ///|

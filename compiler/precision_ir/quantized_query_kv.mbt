@@ -1,9 +1,10 @@
 ///|
 /// The unweighted head normalization preserves each BF16 expression boundary,
 /// unlike learned RMSNorm, whose reduction and affine arithmetic stay F32.
+#derive(Debug, Eq)
 pub(all) enum QueryHeadNormalization {
   Bf16SquareMeanEpsilonInverseProduct
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend QueryHeadNormalization with Eq::{equal, not_equal}

@@ -1,12 +1,13 @@
 ///|
 /// Startup capacity for reusable CSR/SoA step descriptors.
+#derive(Debug, Eq)
 pub struct DeviceStepLimits {
   priv max_rows : Int32
   priv max_tokens : Int32
   priv max_pages : Int32
   priv max_sequence_tokens : Int32
   priv max_token_id : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Worker-confined owner of fixed host staging and matching device storage.
@@ -51,6 +52,7 @@ pub struct FailedDeviceStepPreparation {
 }
 
 ///|
+#derive(Eq)
 #valtype
 priv struct DeviceStepSummary {
   sequence_value : UInt64
@@ -59,7 +61,7 @@ priv struct DeviceStepSummary {
   row_count : Int32
   token_count : Int32
   page_count : Int32
-} derive(Eq)
+}
 
 ///|
 fn empty_device_step_summary() -> DeviceStepSummary {

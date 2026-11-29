@@ -7,6 +7,7 @@ fn release_campaign_schema() -> String {
 /// Digest-bound, inert campaign declaration. Admission proves canonical
 /// structure and exact identities; it does not interpret evidence payloads or
 /// verify reviewer credentials.
+#derive(Debug, Eq)
 pub struct ReleaseCampaignRecord {
   priv campaign_id : UInt64
   priv subject : ReleaseSubjectDigest
@@ -16,7 +17,7 @@ pub struct ReleaseCampaignRecord {
   priv reviewers : ReadOnlyArray[ReleaseReviewerEntry]
   priv canonical : Bytes
   priv digest : ReleaseCampaignDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ReleaseCampaignRecord::campaign_id(

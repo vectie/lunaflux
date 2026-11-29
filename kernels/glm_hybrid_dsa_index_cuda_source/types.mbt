@@ -1,16 +1,19 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridDsaIndexCudaOperation {
   ProjectedIndexScoreStableTopK
   ReuseSelectedIndicesI32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridDsaIndexNumericalContract {
   SerialOrderedFloat32ReluWeightedScoreStableTopKV1
   BitExactI32Copy
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror GlmHybridDsaIndexCudaSourceError {
   InvalidHeadCount
   InvalidHeadDimension
@@ -20,7 +23,7 @@ pub(all) suberror GlmHybridDsaIndexCudaSourceError {
   InvalidOutputWidth
   InvalidFunctionSymbol
   SizeOverflow
-} derive(Debug, Eq)
+}
 
 ///|
 /// Source-only DSA projected-score selection or selected-index reuse. It owns

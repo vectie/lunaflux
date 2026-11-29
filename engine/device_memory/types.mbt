@@ -4,10 +4,11 @@
 /// `max_arena_bytes` is an exact startup ceiling over activation slots,
 /// alignment padding, and the shared kernel workspace. The token-row envelope
 /// is derived from the static plan's checked shape constraints.
+#derive(Debug, Eq)
 pub struct DeviceMemoryLimits {
   priv activation_alignment : Int64
   priv max_arena_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Startup-only packed token-row capacity for a paged execution step.
@@ -17,19 +18,22 @@ pub struct DeviceMemoryLimits {
 /// authenticated paged launch profile and device-step limits. The full model
 /// context remains a KV/page-table bound and is not multiplied into every
 /// transient activation slot.
+#derive(Debug, Eq)
 pub struct PagedTokenRowEnvelope {
   priv max_query_rows : Int32
   priv max_query_tokens : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable identifier for a reusable physical activation slot origin.
+#derive(Debug, Eq)
 pub struct ActivationSlotId {
   priv value : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable placement and liveness of one semantic activation value.
+#derive(Debug, Eq)
 pub struct ActivationRegion {
   priv reference : @plan.ActivationRef
   priv slot : ActivationSlotId
@@ -39,30 +43,33 @@ pub struct ActivationRegion {
   priv produced_by : @plan.OperationId
   priv live_through_step : Int32
   priv retained_output : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 /// One aligned workspace region reused by every operation in sequence.
+#derive(Debug, Eq)
 pub struct WorkspaceRegion {
   priv offset_bytes : Int64
   priv byte_length : Int64
   priv alignment_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Pre-resolved activation inputs and outputs for one static operation.
+#derive(Debug, Eq)
 pub struct OperationMemoryBinding {
   priv operation_id : @plan.OperationId
   priv activation_inputs : ReadOnlyArray[ActivationRegion]
   priv activation_outputs : ReadOnlyArray[ActivationRegion]
   priv workspace : WorkspaceRegion
-} derive(Debug, Eq)
+}
 
 ///|
 /// Deterministic immutable memory plan for one static device plan.
 ///
 /// Repeated token steps consume only these prebuilt regions and bindings; the
 /// plan itself performs no allocation and owns no native resource.
+#derive(Debug, Eq)
 pub struct DeviceMemoryPlan {
   priv identity : @spec.ModelIdentity
   priv target : @catalog.DeviceTarget
@@ -75,7 +82,7 @@ pub struct DeviceMemoryPlan {
   priv regions : ReadOnlyArray[ActivationRegion]
   priv bindings : ReadOnlyArray[OperationMemoryBinding]
   priv final_output : @plan.ActivationRef
-} derive(Debug, Eq)
+}
 
 ///|
 /// Explicit lifecycle owner of the single device activation/workspace arena.

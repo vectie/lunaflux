@@ -1,6 +1,7 @@
 ///|
 /// Exact storage semantics present in official DeepSeek-V4 checkpoints.
 /// Recognition grants no materialization or kernel authority.
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4WeightEncoding {
   BFloat16
   Float32
@@ -8,37 +9,41 @@ pub(all) enum DeepSeekV4WeightEncoding {
   Fp8E4M3Block128
   Ue8M0Scale
   PackedFp4E2M1Block32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Invalid construction of a DeepSeek-V4 weight backend declaration.
+#derive(Debug, Eq)
 pub(all) suberror DeepSeekV4WeightsError {
   DuplicateEncoding(DeepSeekV4WeightEncoding)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Closed storage requirements derived from one exact semantic profile.
+#derive(Debug, Eq)
 pub struct DeepSeekV4WeightRequirements {
   priv profile : @deepseek_v4_spec.DeepSeekV4Profile
   priv encodings : ReadOnlyArray[DeepSeekV4WeightEncoding]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Storage encodings implemented by one candidate loader/backend.
+#derive(Debug, Eq)
 pub struct DeepSeekV4WeightBackendCapabilities {
   priv supported : FixedArray[Bool]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Startup join for the weight-storage boundary. Satisfying this contract is
 /// necessary but is not tensor-vocabulary, content, or execution authority.
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4WeightAdmission {
   StorageContractSatisfied(DeepSeekV4WeightRequirements)
   MissingWeightEncodings(
     DeepSeekV4WeightRequirements,
-    ReadOnlyArray[DeepSeekV4WeightEncoding]
+    ReadOnlyArray[DeepSeekV4WeightEncoding],
   )
-} derive(Debug, Eq)
+}
 
 ///|
 fn DeepSeekV4WeightEncoding::stable_index(self : Self) -> Int32 {

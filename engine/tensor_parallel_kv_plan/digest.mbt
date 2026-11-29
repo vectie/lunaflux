@@ -12,7 +12,7 @@ fn append_i64(output : Array[Byte], value : Int64) -> Unit {
 
 ///|
 fn append_int(output : Array[Byte], value : Int32) -> Unit {
-  append_i64(output, Int64::from_int(value))
+  append_i64(output, value.to_int64())
 }
 
 ///|

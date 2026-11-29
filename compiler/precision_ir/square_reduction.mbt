@@ -4,6 +4,7 @@
 /// running total; it does not authorize reassociation of an ordered reduction.
 /// F32 overflow remains infinity; a compensation term must not turn that
 /// overflow into NaN. This law does not silently widen the square/sum domain.
+#derive(Debug, Eq)
 pub(all) enum SquareReductionLaw {
   OrderedFloat32
   CompensatedFloat32
@@ -11,7 +12,7 @@ pub(all) enum SquareReductionLaw {
   /// then partition totals join upper-half into lower-half in a fixed tree.
   /// Empty/tail components contribute zero. All squares and sums remain F32.
   VectorizedTreeFloat32(partitions~ : Int32, vector_width~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend SquareReductionLaw with @debug.Debug::{to_repr}
@@ -20,10 +21,11 @@ pub extend SquareReductionLaw with @debug.Debug::{to_repr}
 pub extend SquareReductionLaw with Eq::{equal, not_equal}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ReciprocalRootLaw {
   DivideRoundedSqrtFloat32
   ReciprocalSqrtFloat32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ReciprocalRootLaw with @debug.Debug::{to_repr}

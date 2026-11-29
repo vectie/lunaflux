@@ -1,4 +1,5 @@
 ///|
+#derive(Eq)
 priv enum AudioRequestPhase {
   Empty
   Prepared
@@ -7,7 +8,7 @@ priv enum AudioRequestPhase {
   Cancelled
   Failed
   Closed
-} derive(Eq)
+}
 
 ///|
 struct AudioRequestState {

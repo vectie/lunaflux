@@ -74,7 +74,7 @@ pub fn lower_audio_vae_decoder_first_amp_activation_cuda_aot_candidate(
         ratio,
         kernel,
         storage,
-        layout
+        layout,
       ),
       AudioVaeDecoderFirstAmpActivationAot,
     ) else {

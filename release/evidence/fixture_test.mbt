@@ -24,7 +24,7 @@ fn release_test_artifact(
 ) -> @evidence.ReleaseEvidenceArtifact raise {
   @evidence.ReleaseEvidenceArtifact::new(
     locator,
-    byte_length=Int64::from_int(payload.length()),
+    byte_length=payload.length().to_int64(),
     digest=@evidence.ReleaseArtifactDigest::from_sha256(
       @crypto.bytes_to_hex_string(@crypto.sha256(payload)),
     ),

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum TwoNodePlanRule {
   RankOrder
   ModelIdentity
@@ -10,22 +11,24 @@ pub(all) enum TwoNodePlanRule {
   RankCapacity
   KvGeometry
   Overflow
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror TwoNodePlanError {
   Rejected(rule~ : TwoNodePlanRule, rank~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Startup memory inputs for one node. Weight bytes come from the rank plan.
+#derive(Debug, Eq)
 pub struct RankMemoryBudget {
   priv system_reserved_bytes : Int64
   priv runtime_ceiling_bytes : Int64
   priv activation_workspace_bytes : Int64
   priv collective_bytes : Int64
   priv kv_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RankMemoryBudget::new(
@@ -52,13 +55,14 @@ pub fn RankMemoryBudget::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct RankCapacity {
   priv weight_bytes : Int64
   priv reserved_bytes : Int64
   priv available_bytes : Int64
   priv kv_page_bytes : Int64
   priv maximum_kv_pages : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RankCapacity::weight_bytes(self : RankCapacity) -> Int64 {
@@ -87,6 +91,7 @@ pub fn RankCapacity::maximum_kv_pages(self : RankCapacity) -> Int64 {
 
 ///|
 /// Inert compiler output. Never grants worker, device, or network authority.
+#derive(Debug, Eq)
 pub struct TwoNodePlan {
   priv digest : TwoNodePlanDigest
   priv kv_layout : @device_layout.DeviceKvLayout
@@ -97,11 +102,12 @@ pub struct TwoNodePlan {
   priv capacities : ReadOnlyArray[RankCapacity]
   priv tokens_per_page : Int32
   priv page_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Identity of the complete pure plan, computed once during compilation.
-pub struct TwoNodePlanDigest(String) derive(Debug, Eq)
+#derive(Debug, Eq)
+pub struct TwoNodePlanDigest(String)
 
 ///|
 pub fn TwoNodePlanDigest::as_sha256(self : TwoNodePlanDigest) -> String {

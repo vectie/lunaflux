@@ -14,28 +14,29 @@ import {
 pub struct ExpertGroupingPlan {
   // private fields
 }
-pub fn ExpertGroupingPlan::column_tile(Self) -> Int
-pub fn ExpertGroupingPlan::consumer_teams(Self) -> Int
-pub fn ExpertGroupingPlan::fragment_slots(Self) -> Int
-pub fn ExpertGroupingPlan::matrix_columns(Self) -> Int
-pub fn ExpertGroupingPlan::maximum_groups(Self) -> Int
-pub fn ExpertGroupingPlan::new(maximum_rows~ : Int, selected_experts~ : Int, shared_input_staging? : Bool, column_tile? : Int, transport? : ExpertTransport, fragment_slots? : Int, matrix_columns? : Int, scale_partitions? : Int) -> Self raise @precision_ir.PrecisionPlanError
-pub fn ExpertGroupingPlan::persistent_workers(Self) -> Int?
-pub fn ExpertGroupingPlan::rows_per_group(Self) -> Int
-pub fn ExpertGroupingPlan::scale_partitions(Self) -> Int
+pub fn ExpertGroupingPlan::column_tile(Self) -> Int32
+pub fn ExpertGroupingPlan::consumer_teams(Self) -> Int32
+pub fn ExpertGroupingPlan::fragment_slots(Self) -> Int32
+pub fn ExpertGroupingPlan::matrix_columns(Self) -> Int32
+pub fn ExpertGroupingPlan::maximum_groups(Self) -> Int32
+pub fn ExpertGroupingPlan::new(maximum_rows~ : Int32, selected_experts~ : Int32, shared_input_staging? : Bool, column_tile? : Int32, transport? : ExpertTransport, fragment_slots? : Int32, matrix_columns? : Int32, scale_partitions? : Int32) -> Self raise @precision_ir.PrecisionPlanError
+pub fn ExpertGroupingPlan::persistent_workers(Self) -> Int32?
+pub fn ExpertGroupingPlan::rows_per_group(Self) -> Int32
+pub fn ExpertGroupingPlan::scale_partitions(Self) -> Int32
 pub fn ExpertGroupingPlan::shared_input_staging(Self) -> Bool
 pub fn ExpertGroupingPlan::stable_assignment(Self) -> StableAssignmentPlan
 pub fn ExpertGroupingPlan::storage_bytes(Self) -> Int64
 pub fn ExpertGroupingPlan::transport(Self) -> ExpertTransport
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ExpertTransport {
   IndexedRows
   IndexedBuffered
   PackedRows
   PackedPipeline
-  PackedBulk(columns~ : Int, consumer_teams~ : Int, workers~ : Int)
-  PackedBulkTiles(columns~ : Int, consumer_teams~ : Int, workers~ : Int)
-} derive(Eq, @debug.Debug)
+  PackedBulk(columns~ : Int32, consumer_teams~ : Int32, workers~ : Int32)
+  PackedBulkTiles(columns~ : Int32, consumer_teams~ : Int32, workers~ : Int32)
+}
 pub fn ExpertTransport::equal(Self, Self) -> Bool
 pub fn ExpertTransport::not_equal(Self, Self) -> Bool
 pub fn ExpertTransport::to_repr(Self) -> @debug.Repr
@@ -43,46 +44,48 @@ pub fn ExpertTransport::to_repr(Self) -> @debug.Repr
 pub struct HeadProjectionPlan {
   // private fields
 }
-pub fn HeadProjectionPlan::heads(Self) -> (Int, Int)
-pub fn HeadProjectionPlan::new(rows~ : Int, heads~ : Int, weight_heads~ : Int, columns~ : Int, inner~ : Int, head_stride~ : Int64, column_stride~ : Int64, inner_stride~ : Int64, offset~ : Int64, weight_elements~ : Int64) -> Self raise @precision_ir.PrecisionPlanError
+pub fn HeadProjectionPlan::heads(Self) -> (Int32, Int32)
+pub fn HeadProjectionPlan::new(rows~ : Int32, heads~ : Int32, weight_heads~ : Int32, columns~ : Int32, inner~ : Int32, head_stride~ : Int64, column_stride~ : Int64, inner_stride~ : Int64, offset~ : Int64, weight_elements~ : Int64) -> Self raise @precision_ir.PrecisionPlanError
 pub fn HeadProjectionPlan::strides(Self) -> (Int64, Int64, Int64, Int64)
 pub fn HeadProjectionPlan::tile(Self) -> MatrixTilePlan
-pub fn HeadProjectionPlan::workgroups(Self) -> Int
+pub fn HeadProjectionPlan::workgroups(Self) -> Int32
 
 pub struct IndirectMatrixTraversal {
   // private fields
 }
-pub fn IndirectMatrixTraversal::new(capacity_groups~ : Int, column_tiles~ : Int, workers? : Int) -> Self raise @precision_ir.PrecisionPlanError
-pub fn IndirectMatrixTraversal::tile_count(Self, Int) -> Int raise @precision_ir.PrecisionPlanError
-pub fn IndirectMatrixTraversal::workers(Self) -> Int
+pub fn IndirectMatrixTraversal::new(capacity_groups~ : Int32, column_tiles~ : Int32, workers? : Int32) -> Self raise @precision_ir.PrecisionPlanError
+pub fn IndirectMatrixTraversal::tile_count(Self, Int32) -> Int32 raise @precision_ir.PrecisionPlanError
+pub fn IndirectMatrixTraversal::workers(Self) -> Int32
 
 pub struct MatrixFragmentPipeline {
   // private fields
 }
-pub fn MatrixFragmentPipeline::fragment_slots(Self) -> Int
+pub fn MatrixFragmentPipeline::fragment_slots(Self) -> Int32
 pub fn MatrixFragmentPipeline::matrix(Self) -> MatrixTilePlan
-pub fn MatrixFragmentPipeline::new(MatrixTilePlan, row_tile~ : Int) -> Self raise @precision_ir.PrecisionPlanError
+pub fn MatrixFragmentPipeline::new(MatrixTilePlan, row_tile~ : Int32) -> Self raise @precision_ir.PrecisionPlanError
 pub fn MatrixFragmentPipeline::operand_alignment(Self) -> Int64
-pub fn MatrixFragmentPipeline::operand_byte_offset(Self, Int) -> Int
-pub fn MatrixFragmentPipeline::operand_slots(Self) -> Int
-pub fn MatrixFragmentPipeline::shared_bytes(Self) -> Int
-pub fn MatrixFragmentPipeline::tile(Self) -> (Int, Int, Int)
-pub fn MatrixFragmentPipeline::tile_count(Self) -> Int
+pub fn MatrixFragmentPipeline::operand_byte_offset(Self, Int32) -> Int32
+pub fn MatrixFragmentPipeline::operand_slots(Self) -> Int32
+pub fn MatrixFragmentPipeline::shared_bytes(Self) -> Int32
+pub fn MatrixFragmentPipeline::tile(Self) -> (Int32, Int32, Int32)
+pub fn MatrixFragmentPipeline::tile_count(Self) -> Int32
 
+#derive(@debug.Debug)
 pub struct MatrixRowReuse {
   // private fields
-} derive(@debug.Debug)
+}
 pub fn MatrixRowReuse::apply(Self, MatrixTilePlan) -> MatrixTilePlan raise
-pub fn MatrixRowReuse::new(minimum_rows~ : Int, minimum_inner~ : Int, wide_inner~ : Int, wide_tile~ : Int, fragment_inner? : Int, fragment_columns? : Int) -> Self raise @precision_ir.PrecisionPlanError
+pub fn MatrixRowReuse::new(minimum_rows~ : Int32, minimum_inner~ : Int32, wide_inner~ : Int32, wide_tile~ : Int32, fragment_inner? : Int32, fragment_columns? : Int32) -> Self raise @precision_ir.PrecisionPlanError
 pub fn MatrixRowReuse::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MatrixStaging {
   Synchronous
-  SynchronousTiles(inner_tile~ : Int)
-  WorksetBoundedTiles(inner_tile~ : Int, maximum_weight_bytes~ : Int64, maximum_tiles~ : Int)
-  Buffered(inner_tile~ : Int)
-  FragmentPipeline(row_tile~ : Int)
-} derive(Eq, @debug.Debug)
+  SynchronousTiles(inner_tile~ : Int32)
+  WorksetBoundedTiles(inner_tile~ : Int32, maximum_weight_bytes~ : Int64, maximum_tiles~ : Int32)
+  Buffered(inner_tile~ : Int32)
+  FragmentPipeline(row_tile~ : Int32)
+}
 pub fn MatrixStaging::equal(Self, Self) -> Bool
 pub fn MatrixStaging::not_equal(Self, Self) -> Bool
 pub fn MatrixStaging::to_repr(Self) -> @debug.Repr
@@ -90,38 +93,38 @@ pub fn MatrixStaging::to_repr(Self) -> @debug.Repr
 pub struct MatrixTilePlan {
   // private fields
 }
-pub fn MatrixTilePlan::geometry(Self) -> (Int, Int, Int)
+pub fn MatrixTilePlan::geometry(Self) -> (Int32, Int32, Int32)
 pub fn MatrixTilePlan::law(Self) -> @precision_ir.DenseDotLaw
-pub fn MatrixTilePlan::new(rows~ : Int, columns~ : Int, inner~ : Int, law~ : @precision_ir.DenseDotLaw, staging? : MatrixStaging, tile_columns? : Int, tile_rows? : Int, minimum_row_reuse_inner? : Int) -> Self raise @precision_ir.PrecisionPlanError
-pub fn MatrixTilePlan::operand_slots(Self) -> Int
+pub fn MatrixTilePlan::new(rows~ : Int32, columns~ : Int32, inner~ : Int32, law~ : @precision_ir.DenseDotLaw, staging? : MatrixStaging, tile_columns? : Int32, tile_rows? : Int32, minimum_row_reuse_inner? : Int32) -> Self raise @precision_ir.PrecisionPlanError
+pub fn MatrixTilePlan::operand_slots(Self) -> Int32
 pub fn MatrixTilePlan::staging(Self) -> MatrixStaging
-pub fn MatrixTilePlan::tile(Self) -> (Int, Int, Int)
-pub fn MatrixTilePlan::tile_count(Self) -> Int
+pub fn MatrixTilePlan::tile(Self) -> (Int32, Int32, Int32)
+pub fn MatrixTilePlan::tile_count(Self) -> Int32
 
 pub struct PackedExpertRows {
   // private fields
 }
 pub fn PackedExpertRows::base(Self) -> Int64
-pub fn PackedExpertRows::new(ExpertGroupingPlan, after_bytes~ : Int64, payload_bytes~ : (Int, Int), scale_bytes~ : (Int, Int)) -> Self raise @precision_ir.PrecisionPlanError
-pub fn PackedExpertRows::plane(Self, Bool) -> (Int, Int, Int64)
-pub fn PackedExpertRows::row(Self, Int, Int) -> Int?
+pub fn PackedExpertRows::new(ExpertGroupingPlan, after_bytes~ : Int64, payload_bytes~ : (Int32, Int32), scale_bytes~ : (Int32, Int32)) -> Self raise @precision_ir.PrecisionPlanError
+pub fn PackedExpertRows::plane(Self, Bool) -> (Int32, Int32, Int64)
+pub fn PackedExpertRows::row(Self, Int32, Int32) -> Int32?
 pub fn PackedExpertRows::total_bytes(Self) -> Int64
 
 pub struct SegmentedMatrixPlan {
   // private fields
 }
 pub fn SegmentedMatrixPlan::new(ArrayView[MatrixTilePlan]) -> Self raise @precision_ir.PrecisionPlanError
-pub fn SegmentedMatrixPlan::offsets(Self) -> ArrayView[Int]
-pub fn SegmentedMatrixPlan::scratch_elements(Self) -> (Int, Int, Int)
+pub fn SegmentedMatrixPlan::offsets(Self) -> ArrayView[Int32]
+pub fn SegmentedMatrixPlan::scratch_elements(Self) -> (Int32, Int32, Int32)
 pub fn SegmentedMatrixPlan::segments(Self) -> ArrayView[MatrixTilePlan]
-pub fn SegmentedMatrixPlan::tile_count(Self) -> Int
+pub fn SegmentedMatrixPlan::tile_count(Self) -> Int32
 
 pub struct StableAssignmentPlan {
   // private fields
 }
-pub fn StableAssignmentPlan::capacity(Self) -> Int
-pub fn StableAssignmentPlan::rows_per_group(Self) -> Int
-pub fn StableAssignmentPlan::scratch_elements(Self) -> Int
+pub fn StableAssignmentPlan::capacity(Self) -> Int32
+pub fn StableAssignmentPlan::rows_per_group(Self) -> Int32
+pub fn StableAssignmentPlan::scratch_elements(Self) -> Int32
 
 // Type aliases
 

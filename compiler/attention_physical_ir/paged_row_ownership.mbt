@@ -2,10 +2,11 @@
 /// Address ownership for a contiguous row split into equal vector fragments.
 /// Sharing is legal only when each owner group is contained in one subgroup
 /// and every subgroup participant reaches the distribution operation.
+#derive(Debug, Eq)
 pub struct PagedRowOwnership {
   priv consumers : Int32
   priv shared : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend PagedRowOwnership with Eq::{equal, not_equal}

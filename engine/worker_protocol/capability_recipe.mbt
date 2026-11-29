@@ -10,11 +10,12 @@
 ///
 /// This type deliberately has no `Debug` implementation. Its contents are
 /// copied only into authenticated plan-row drafts.
+#derive(Eq)
 pub struct RowCapabilityRecipe {
   priv identity : @spec.ModelIdentity
   priv model_plan_generation : ModelPlanGeneration
   priv capabilities : ReadOnlyArray[@plan.KernelCapabilityId]
-} derive(Eq)
+}
 
 ///|
 /// Validates and owns a bounded, nonempty recipe. This is a startup operation

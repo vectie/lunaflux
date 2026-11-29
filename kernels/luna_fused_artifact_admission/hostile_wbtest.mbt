@@ -160,7 +160,7 @@ test "hostile fused selection rejects compiler launch symbol ABI module and bind
         | KernelAbi
         | Launch
         | Module
-        | Binding
+        | Binding,
       ) => ()
       _ => fail("unexpected fused compiled identity rejection")
     } noraise {

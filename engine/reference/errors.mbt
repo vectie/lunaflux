@@ -1,11 +1,13 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum ExecutionLimitField {
   Operations
   Tensors
   InputTokens
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ExecutionGraphFailure {
   IdentityMismatch
   OperationLimitExceeded
@@ -18,13 +20,14 @@ pub(all) enum ExecutionGraphFailure {
   UnsupportedInput
   ShapeMismatch
   FinalOutputMismatch
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded failures from architecture-neutral reference-plan interpretation.
+#derive(Debug, Eq)
 pub(all) suberror ReferenceExecutionError {
   InvalidLimit(ExecutionLimitField)
   InvalidGraph(ExecutionGraphFailure)
   Kernel(@refkernels.ReferenceKernelError)
   Sampling(@sampling.SamplingError)
-} derive(Debug, Eq)
+}

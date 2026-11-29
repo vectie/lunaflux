@@ -190,7 +190,7 @@ fn operands_are_exact(
       width,
       iterations,
       control_epsilon,
-      normalization_epsilon
+      normalization_epsilon,
     ) => {
       let hidden = geometry.hidden_size()
       if width <= 1 ||
@@ -408,7 +408,7 @@ fn operands_are_exact(
       hash_layer_count,
       vocabulary_size,
       experts_per_token,
-      routed_expert_count
+      routed_expert_count,
     ) => {
       if hash_layer_count <= 0 ||
         vocabulary_size <= 0 ||

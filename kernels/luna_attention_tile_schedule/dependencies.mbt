@@ -3,10 +3,11 @@
 /// split form, QK may execute after K arrives while V remains in flight. The
 /// ordered softmax/value fold starts only after V arrives. Storage in a ring
 /// slot cannot be reused until that fold's last read.
+#derive(Debug, Eq)
 pub(all) enum AttentionTransferReadiness {
   JoinedKeyValueReadiness
   KeyScoreBeforeValueReadiness
-} derive(Debug, Eq)
+}
 
 ///|
 /// Pure schedule refinement. The query is an invariant of the outer row/head

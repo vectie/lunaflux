@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum MiniMaxH3ConfigDocument {
   PipelineIndex
   Transformer
@@ -6,9 +7,10 @@ pub(all) enum MiniMaxH3ConfigDocument {
   AudioVae
   VideoScheduler
   AudioScheduler
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror MiniMaxH3ConfigError {
   InvalidLimit
   ByteLimitExceeded
@@ -22,17 +24,19 @@ pub(all) suberror MiniMaxH3ConfigError {
   InvalidField
   UnsupportedExecutableMetadata
   WrongDocument(MiniMaxH3ConfigDocument)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct MiniMaxH3PipelineIndex {
   priv variant : @minimax_h3_spec.MiniMaxH3Variant
   priv schema_version : Int32
   priv video_shift : Double
   priv audio_shift : Double
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct MiniMaxH3VideoVaeConfig {
   priv architecture_schema_version : Int32
   priv input_channels : Int32
@@ -58,9 +62,10 @@ pub struct MiniMaxH3VideoVaeConfig {
   priv decoder_norm_epsilon : Double
   priv latent_means : ReadOnlyArray[Float]
   priv latent_standard_deviations : ReadOnlyArray[Float]
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct MiniMaxH3AudioVaeConfig {
   priv architecture_schema_version : Int32
   priv encoder_dimension : Int32
@@ -78,13 +83,14 @@ pub struct MiniMaxH3AudioVaeConfig {
   priv latent_rate : Int32
   priv latent_means : ReadOnlyArray[Float]
   priv latent_standard_deviations : ReadOnlyArray[Float]
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct MiniMaxH3SchedulerConfig {
   priv document : MiniMaxH3ConfigDocument
   priv shift : Double
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn MiniMaxH3PipelineIndex::variant(

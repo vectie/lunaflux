@@ -2,10 +2,11 @@
 /// Producer coordinates factored into a workgroup-invariant row/vector map
 /// and a varying ordered reduction offset. Only addresses are factored;
 /// no operand read is moved across a publication or materialization effect.
+#derive(Debug, Eq)
 pub struct ProjectionProducerAddressPlan {
   priv region : @physical_tile_ir.OperandRegion
   priv hoisted : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ProjectionProducerAddressPlan with @debug.Debug::{to_repr}

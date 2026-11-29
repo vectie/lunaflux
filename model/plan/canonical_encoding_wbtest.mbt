@@ -174,10 +174,7 @@ fn canonical_wb_append_u64(output : Array[Byte], value : UInt64) -> Unit {
 
 ///|
 fn canonical_wb_append_int(output : Array[Byte], value : Int32) -> Unit {
-  canonical_wb_append_u64(
-    output,
-    Int64::from_int(value).reinterpret_as_uint64(),
-  )
+  canonical_wb_append_u64(output, value.to_int64().reinterpret_as_uint64())
 }
 
 ///|

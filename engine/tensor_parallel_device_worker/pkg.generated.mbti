@@ -28,13 +28,14 @@ import {
 }
 
 // Values
-pub fn admit_network_plan(@plan.ModelPlan, @two_node_plan.TwoNodePlan, @remote_startup.RemoteRankStartup, @tensor_parallel_worker_bootstrap.TensorParallelRankBootstrapEnvelope, @device_materialize.DeviceShardedWeightFileInspection, @tensor_parallel_device_plan.TensorParallelDevicePlan, @tensor_parallel_launch_contract.TensorParallelAotLaunchContractSet, @artifact.KernelArtifactBundle, @launch_contract.PagedKernelProfile, @tensor_parallel_execution_plan.TensorParallelExecutionPlanLimits, @tensor_parallel_kv_plan.TensorParallelKvPlan, @tensor_parallel_worker_bootstrap.TensorParallelGroupBootstrapDigest, collective_runtime_version_code~ : Int) -> TensorParallelDeviceWorkerPlan raise TensorParallelDeviceWorkerError
+pub fn admit_network_plan(@plan.ModelPlan, @two_node_plan.TwoNodePlan, @remote_startup.RemoteRankStartup, @tensor_parallel_worker_bootstrap.TensorParallelRankBootstrapEnvelope, @device_materialize.DeviceShardedWeightFileInspection, @tensor_parallel_device_plan.TensorParallelDevicePlan, @tensor_parallel_launch_contract.TensorParallelAotLaunchContractSet, @artifact.KernelArtifactBundle, @launch_contract.PagedKernelProfile, @tensor_parallel_execution_plan.TensorParallelExecutionPlanLimits, @tensor_parallel_kv_plan.TensorParallelKvPlan, @tensor_parallel_worker_bootstrap.TensorParallelGroupBootstrapDigest, collective_runtime_version_code~ : Int32) -> TensorParallelDeviceWorkerPlan raise TensorParallelDeviceWorkerError
 
-pub fn admit_plan(@plan.ModelPlan, @worker_protocol.ModelPlanGeneration, @rank_group_protocol.RankGroupGeneration, @device_topology.AdmittedLocalTopology, @worker_wire.WorkerStartupContract, @tensor_parallel_worker_bootstrap.TensorParallelRankBootstrapEnvelope, @device_materialize.DeviceShardedWeightFileInspection, @tensor_parallel_device_plan.TensorParallelDevicePlan, @tensor_parallel_launch_contract.TensorParallelAotLaunchContractSet, @artifact.KernelArtifactBundle, @launch_contract.PagedKernelProfile, @tensor_parallel_execution_plan.TensorParallelExecutionPlanLimits, @tensor_parallel_kv_plan.TensorParallelKvPlan, @tensor_parallel_worker_bootstrap.TensorParallelGroupBootstrapDigest, @device.TensorCollectiveGroupId, collective_runtime_version_code~ : Int) -> TensorParallelDeviceWorkerPlan raise TensorParallelDeviceWorkerError
+pub fn admit_plan(@plan.ModelPlan, @worker_protocol.ModelPlanGeneration, @rank_group_protocol.RankGroupGeneration, @device_topology.AdmittedLocalTopology, @worker_wire.WorkerStartupContract, @tensor_parallel_worker_bootstrap.TensorParallelRankBootstrapEnvelope, @device_materialize.DeviceShardedWeightFileInspection, @tensor_parallel_device_plan.TensorParallelDevicePlan, @tensor_parallel_launch_contract.TensorParallelAotLaunchContractSet, @artifact.KernelArtifactBundle, @launch_contract.PagedKernelProfile, @tensor_parallel_execution_plan.TensorParallelExecutionPlanLimits, @tensor_parallel_kv_plan.TensorParallelKvPlan, @tensor_parallel_worker_bootstrap.TensorParallelGroupBootstrapDigest, @device.TensorCollectiveGroupId, collective_runtime_version_code~ : Int32) -> TensorParallelDeviceWorkerPlan raise TensorParallelDeviceWorkerError
 
 pub fn prepare(@approved_fs.ApprovedRoot, @device.TensorCollectiveRuntime, TensorParallelDeviceWorkerPlan, parallel_policy? : @parallel_ir.Policy) -> TensorParallelDeviceWorkerPreparation raise TensorParallelDeviceWorkerError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror TensorParallelDeviceWorkerError {
   Invalid(TensorParallelDeviceWorkerRule)
   Bootstrap(@tensor_parallel_worker_bootstrap.TensorParallelWorkerBootstrapError)
@@ -46,7 +47,7 @@ pub(all) suberror TensorParallelDeviceWorkerError {
   Descriptor(@device_step.DeviceStepError)
   Kv(@device_arena.DeviceKvArenaError)
   Sampling(@sampling.SamplingError)
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelDeviceWorkerError::equal(Self, Self) -> Bool
 pub fn TensorParallelDeviceWorkerError::not_equal(Self, Self) -> Bool
 pub fn TensorParallelDeviceWorkerError::to_repr(Self) -> @debug.Repr
@@ -68,14 +69,16 @@ pub struct TensorParallelDeviceExecutionProgress(TensorParallelDeviceWorkerOwner
 pub fn TensorParallelDeviceExecutionProgress::executed(Self) -> ExecutedTensorParallelDeviceExecution raise TensorParallelDeviceWorkerError
 pub fn TensorParallelDeviceExecutionProgress::is_pending(Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TensorParallelDeviceWorkerFailureClass {
   CollectiveFailure
   RankExecutionFailure
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelDeviceWorkerFailureClass::equal(Self, Self) -> Bool
 pub fn TensorParallelDeviceWorkerFailureClass::not_equal(Self, Self) -> Bool
 pub fn TensorParallelDeviceWorkerFailureClass::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TensorParallelDeviceWorkerLifecycle {
   WorkerStarting
   WorkerReady
@@ -88,7 +91,7 @@ pub(all) enum TensorParallelDeviceWorkerLifecycle {
   WorkerFaulted
   WorkerClosingFailed
   WorkerClosed
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelDeviceWorkerLifecycle::equal(Self, Self) -> Bool
 pub fn TensorParallelDeviceWorkerLifecycle::not_equal(Self, Self) -> Bool
 pub fn TensorParallelDeviceWorkerLifecycle::to_repr(Self) -> @debug.Repr
@@ -126,6 +129,7 @@ pub(all) enum TensorParallelDeviceWorkerPreparation {
   TensorParallelWorkerCleanupRequired(FailedTensorParallelDeviceWorkerPreparation)
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TensorParallelDeviceWorkerResource {
   Collective
   Function
@@ -140,11 +144,12 @@ pub(all) enum TensorParallelDeviceWorkerResource {
   ShardedWeights
   Context
   CompletionWriter
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelDeviceWorkerResource::equal(Self, Self) -> Bool
 pub fn TensorParallelDeviceWorkerResource::not_equal(Self, Self) -> Bool
 pub fn TensorParallelDeviceWorkerResource::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TensorParallelDeviceWorkerRule {
   StartupContract
   ExecutionPlan
@@ -169,7 +174,7 @@ pub(all) enum TensorParallelDeviceWorkerRule {
   SequenceOverflow
   RemoteLease
   NetworkConfiguration
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelDeviceWorkerRule::equal(Self, Self) -> Bool
 pub fn TensorParallelDeviceWorkerRule::not_equal(Self, Self) -> Bool
 pub fn TensorParallelDeviceWorkerRule::to_repr(Self) -> @debug.Repr
@@ -180,8 +185,8 @@ pub struct TensorParallelFollowerExecutionAck {
 pub fn TensorParallelFollowerExecutionAck::group_generation_value(Self) -> UInt64
 pub fn TensorParallelFollowerExecutionAck::model_generation_value(Self) -> UInt64
 pub fn TensorParallelFollowerExecutionAck::plan_sequence_value(Self) -> UInt64
-pub fn TensorParallelFollowerExecutionAck::rank(Self) -> Int
-pub fn TensorParallelFollowerExecutionAck::world_size(Self) -> Int
+pub fn TensorParallelFollowerExecutionAck::rank(Self) -> Int32
+pub fn TensorParallelFollowerExecutionAck::world_size(Self) -> Int32
 
 // Type aliases
 

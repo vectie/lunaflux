@@ -2,10 +2,11 @@
 /// Actual execution base selected once by the private ordered executor during
 /// startup. A captured completion is a graph hit; an ordered-eager completion
 /// is a graph miss.
+#derive(Debug, Eq)
 pub(all) enum PagedGraphSelectedPath {
   PagedGraphCaptured
   PagedGraphOrderedEager
-} derive(Debug, Eq)
+}
 
 ///|
 /// Scalar copy of the authenticated Luna manifest shape selected at startup.

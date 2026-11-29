@@ -1,4 +1,5 @@
 ///|
+#derive(Eq)
 pub(all) suberror TextEncoderError {
   InvalidRows
   InvalidEpsilon
@@ -6,7 +7,7 @@ pub(all) suberror TextEncoderError {
   InvalidLayer
   InvalidToken
   VisualTokensRequireEncoder
-} derive(Eq)
+}
 
 ///|
 /// The H3 extractor stops after layer 49, before the language-model final norm.

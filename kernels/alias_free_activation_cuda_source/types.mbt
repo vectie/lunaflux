@@ -1,14 +1,16 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum AliasFreeActivationNumericalContract {
   OrderedF32UpsampleSnakeBetaDownsampleV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror AliasFreeActivationCudaSourceError {
   InvalidGeometry
   InvalidFunctionSymbol
   DimensionOverflow
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct AliasFreeActivationCudaSource {

@@ -24,7 +24,7 @@ pub fn lower_audio_vae_decoder_amp_activation_cuda_aot_candidate(
         ratio,
         kernel,
         storage,
-        layout
+        layout,
       ),
       AudioVaeDecoderAmpActivationAot,
     ) else {

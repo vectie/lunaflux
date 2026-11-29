@@ -53,13 +53,14 @@ pub fn qwen_ingress_policies(@luna_projection_tile_compiler.ScheduledProjectionT
 pub fn qwen_ingress_resource_budget(maximum_shared_bytes? : Int64) -> @resource_policy.ResourceBudget
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror FusedParallelAotError {
   FusedParallelInvalid(FusedParallelAotRule)
   FusedParallelUnsupported(FusedParallelAotRule)
   FusedParallelMismatch(FusedParallelAotRule)
   FusedParallelLimitExceeded(FusedParallelAotRule)
   FusedParallelOverflow(FusedParallelAotRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn FusedParallelAotError::equal(Self, Self) -> Bool
 pub fn FusedParallelAotError::not_equal(Self, Self) -> Bool
 pub fn FusedParallelAotError::to_repr(Self) -> @debug.Repr
@@ -68,8 +69,9 @@ pub fn FusedParallelAotError::to_repr(Self) -> @debug.Repr
 pub struct FusedParallelAotLimits {
   // private fields
 }
-pub fn FusedParallelAotLimits::new(maximum_source_bytes~ : Int, maximum_recipe_bytes~ : Int, maximum_promotion_bytes~ : Int) -> Self raise FusedParallelAotError
+pub fn FusedParallelAotLimits::new(maximum_source_bytes~ : Int32, maximum_recipe_bytes~ : Int32, maximum_promotion_bytes~ : Int32) -> Self raise FusedParallelAotError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FusedParallelAotRule {
   Limits
   Plan
@@ -96,15 +98,16 @@ pub(all) enum FusedParallelAotRule {
   ObservationOrder
   Correctness
   MicrobenchmarkWin
-} derive(Eq, @debug.Debug)
+}
 pub fn FusedParallelAotRule::equal(Self, Self) -> Bool
 pub fn FusedParallelAotRule::not_equal(Self, Self) -> Bool
 pub fn FusedParallelAotRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FusedParallelArtifactPurpose {
   QualificationDiagnostics
   ProductionFastPath
-} derive(Eq, @debug.Debug)
+}
 pub fn FusedParallelArtifactPurpose::equal(Self, Self) -> Bool
 pub fn FusedParallelArtifactPurpose::not_equal(Self, Self) -> Bool
 pub fn FusedParallelArtifactPurpose::to_repr(Self) -> @debug.Repr
@@ -118,7 +121,7 @@ pub fn FusedParallelCompiledArtifactBinding::binding_record_bytes(Self) -> Bytes
 pub fn FusedParallelCompiledArtifactBinding::candidate_digest(Self) -> FusedParallelDigest
 pub fn FusedParallelCompiledArtifactBinding::compile_receipt_bytes(Self) -> Bytes
 pub fn FusedParallelCompiledArtifactBinding::compile_receipt_digest(Self) -> FusedParallelDigest
-pub fn FusedParallelCompiledArtifactBinding::dispatch_canary_per_token(Self) -> UInt
+pub fn FusedParallelCompiledArtifactBinding::dispatch_canary_per_token(Self) -> UInt32
 pub fn FusedParallelCompiledArtifactBinding::driver_identity_sha256(Self) -> String
 pub fn FusedParallelCompiledArtifactBinding::family(Self) -> FusedParallelFamily
 pub fn FusedParallelCompiledArtifactBinding::function_symbol(Self) -> String
@@ -136,25 +139,28 @@ pub fn FusedParallelCompiledArtifactBinding::toolchain_digest_sha256(Self) -> St
 pub struct FusedParallelCompiledArtifactLimits {
   // private fields
 }
-pub fn FusedParallelCompiledArtifactLimits::new(maximum_module_bytes~ : Int64, maximum_receipt_bytes~ : Int, maximum_binding_bytes~ : Int) -> Self raise FusedParallelAotError
+pub fn FusedParallelCompiledArtifactLimits::new(maximum_module_bytes~ : Int64, maximum_receipt_bytes~ : Int32, maximum_binding_bytes~ : Int32) -> Self raise FusedParallelAotError
 
-pub struct FusedParallelDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct FusedParallelDigest(String)
 pub fn FusedParallelDigest::as_hex(Self) -> String
 pub fn FusedParallelDigest::equal(Self, Self) -> Bool
 pub fn FusedParallelDigest::from_sha256(String) -> Self raise FusedParallelAotError
-pub fn FusedParallelDigest::hash(Self) -> Int
+pub fn FusedParallelDigest::hash(Self) -> Int32
 pub fn FusedParallelDigest::hash_combine(Self, Hasher) -> Unit
 pub fn FusedParallelDigest::not_equal(Self, Self) -> Bool
 pub fn FusedParallelDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FusedParallelFamily {
   QkvPositionedRopePagedKvWrite
   ResidualRmsNorm
-} derive(Eq, @debug.Debug)
+}
 pub fn FusedParallelFamily::equal(Self, Self) -> Bool
 pub fn FusedParallelFamily::not_equal(Self, Self) -> Bool
 pub fn FusedParallelFamily::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FusedParallelKernelAbi {
   QkvPositionedRopePagedKvWriteAbiV1
   QkvPositionedRopePagedKvWriteProductionAbiV2
@@ -162,17 +168,18 @@ pub(all) enum FusedParallelKernelAbi {
   QwenQkvQkNormPositionedRopePagedKvWriteProductionAbiV4
   ResidualRmsNormAbiV1
   ResidualRmsNormProductionAbiV2
-} derive(Eq, @debug.Debug)
+}
 pub fn FusedParallelKernelAbi::canonical_name(Self) -> String
 pub fn FusedParallelKernelAbi::equal(Self, Self) -> Bool
 pub fn FusedParallelKernelAbi::not_equal(Self, Self) -> Bool
 pub fn FusedParallelKernelAbi::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FusedParallelNumericalPolicy {
   QkvRopeKvWriteOrderedF32TranscendentalToleranceV1
   QkvQkNormRopeKvWriteDeterministicDotTreeToleranceV1
   ResidualRmsNormBlock128F32ReductionToleranceV1
-} derive(Eq, @debug.Debug)
+}
 pub fn FusedParallelNumericalPolicy::equal(Self, Self) -> Bool
 pub fn FusedParallelNumericalPolicy::maximum_absolute_error_ppb(Self) -> Int64
 pub fn FusedParallelNumericalPolicy::maximum_relative_error_ppb(Self) -> Int64
@@ -200,26 +207,26 @@ pub fn FusedParallelPromotionEvidence::canonical_bytes(Self) -> Bytes
 pub fn FusedParallelPromotionEvidence::digest(Self) -> FusedParallelDigest
 pub fn FusedParallelPromotionEvidence::manifest_bindable(Self) -> Bool
 pub fn FusedParallelPromotionEvidence::static_resource_audit(Self) -> FusedParallelDigest
-pub fn FusedParallelPromotionEvidence::trial_count(Self) -> Int
+pub fn FusedParallelPromotionEvidence::trial_count(Self) -> Int32
 
 pub struct FusedParallelPromotionLimits {
   // private fields
 }
-pub fn FusedParallelPromotionLimits::new(maximum_shapes~ : Int, trials_per_shape~ : Int, maximum_canonical_bytes~ : Int) -> Self raise FusedParallelAotError
+pub fn FusedParallelPromotionLimits::new(maximum_shapes~ : Int32, trials_per_shape~ : Int32, maximum_canonical_bytes~ : Int32) -> Self raise FusedParallelAotError
 
 pub struct FusedParallelPromotionTrial {
   // private fields
 }
-pub fn FusedParallelPromotionTrial::new(shape_ordinal~ : Int, trial_ordinal~ : Int, baseline_duration_ns~ : Int64, candidate_duration_ns~ : Int64, maximum_absolute_error_ppb~ : Int64, maximum_relative_error_ppb~ : Int64, correctness~ : FusedParallelDigest, dispatch_canary~ : FusedParallelDigest) -> Self raise FusedParallelAotError
+pub fn FusedParallelPromotionTrial::new(shape_ordinal~ : Int32, trial_ordinal~ : Int32, baseline_duration_ns~ : Int64, candidate_duration_ns~ : Int64, maximum_absolute_error_ppb~ : Int64, maximum_relative_error_ppb~ : Int64, correctness~ : FusedParallelDigest, dispatch_canary~ : FusedParallelDigest) -> Self raise FusedParallelAotError
 
 pub struct FusedQkvRopeKvWriteCudaCandidate {
   // private fields
 }
 pub fn FusedQkvRopeKvWriteCudaCandidate::candidate_digest(Self) -> FusedParallelDigest
 pub fn FusedQkvRopeKvWriteCudaCandidate::compiler_policy(Self) -> @luna_specialization.LunaCompilerPolicy
-pub fn FusedQkvRopeKvWriteCudaCandidate::dispatch_canary(Self) -> UInt
+pub fn FusedQkvRopeKvWriteCudaCandidate::dispatch_canary(Self) -> UInt32
 pub fn FusedQkvRopeKvWriteCudaCandidate::function_symbol(Self) -> String
-pub fn FusedQkvRopeKvWriteCudaCandidate::head_dimension(Self) -> Int
+pub fn FusedQkvRopeKvWriteCudaCandidate::head_dimension(Self) -> Int32
 pub fn FusedQkvRopeKvWriteCudaCandidate::kv_write_fallback(Self) -> @luna_cuda_pointwise_aot.PointwiseCudaLowering
 pub fn FusedQkvRopeKvWriteCudaCandidate::launch_dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn FusedQkvRopeKvWriteCudaCandidate::manifest_bindable(Self) -> Bool
@@ -232,7 +239,7 @@ pub fn FusedQkvRopeKvWriteCudaCandidate::rope_fallback(Self) -> @luna_cuda_point
 pub fn FusedQkvRopeKvWriteCudaCandidate::source_bytes(Self) -> Bytes
 pub fn FusedQkvRopeKvWriteCudaCandidate::source_digest(Self) -> FusedParallelDigest
 pub fn FusedQkvRopeKvWriteCudaCandidate::target(Self) -> @catalog.DeviceTarget
-pub fn FusedQkvRopeKvWriteCudaCandidate::tokens_per_page(Self) -> Int
+pub fn FusedQkvRopeKvWriteCudaCandidate::tokens_per_page(Self) -> Int32
 
 pub struct FusedQkvRopeKvWriteProductionCudaCandidate {
   // private fields
@@ -253,7 +260,7 @@ pub struct FusedQwenQkvQkNormRopeKvWriteCudaCandidate {
 }
 pub fn FusedQwenQkvQkNormRopeKvWriteCudaCandidate::candidate_digest(Self) -> FusedParallelDigest
 pub fn FusedQwenQkvQkNormRopeKvWriteCudaCandidate::compiler_policy(Self) -> @luna_specialization.LunaCompilerPolicy
-pub fn FusedQwenQkvQkNormRopeKvWriteCudaCandidate::dispatch_canary(Self) -> UInt
+pub fn FusedQwenQkvQkNormRopeKvWriteCudaCandidate::dispatch_canary(Self) -> UInt32
 pub fn FusedQwenQkvQkNormRopeKvWriteCudaCandidate::fallback_source_digests(Self) -> (String, String, String, String)
 pub fn FusedQwenQkvQkNormRopeKvWriteCudaCandidate::function_symbol(Self) -> String
 pub fn FusedQwenQkvQkNormRopeKvWriteCudaCandidate::ingress_policy(Self) -> @resource_policy.Policy
@@ -298,7 +305,7 @@ pub struct FusedResidualRmsNormCudaCandidate {
 }
 pub fn FusedResidualRmsNormCudaCandidate::candidate_digest(Self) -> FusedParallelDigest
 pub fn FusedResidualRmsNormCudaCandidate::compiler_policy(Self) -> @luna_specialization.LunaCompilerPolicy
-pub fn FusedResidualRmsNormCudaCandidate::dispatch_canary(Self) -> UInt
+pub fn FusedResidualRmsNormCudaCandidate::dispatch_canary(Self) -> UInt32
 pub fn FusedResidualRmsNormCudaCandidate::function_symbol(Self) -> String
 pub fn FusedResidualRmsNormCudaCandidate::launch_dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn FusedResidualRmsNormCudaCandidate::manifest_bindable(Self) -> Bool
@@ -311,7 +318,7 @@ pub fn FusedResidualRmsNormCudaCandidate::residual_fallback(Self) -> @luna_cuda_
 pub fn FusedResidualRmsNormCudaCandidate::source_bytes(Self) -> Bytes
 pub fn FusedResidualRmsNormCudaCandidate::source_digest(Self) -> FusedParallelDigest
 pub fn FusedResidualRmsNormCudaCandidate::target(Self) -> @catalog.DeviceTarget
-pub fn FusedResidualRmsNormCudaCandidate::width(Self) -> Int
+pub fn FusedResidualRmsNormCudaCandidate::width(Self) -> Int32
 
 pub struct FusedResidualRmsNormProductionCudaCandidate {
   // private fields

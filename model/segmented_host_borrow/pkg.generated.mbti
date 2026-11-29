@@ -8,15 +8,16 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror SegmentedHostBorrowError {
   InvalidConsumer
-  BorrowClosed(Int)
-  ArenaAlreadyProvided(Int)
-  ArenaLengthMismatch(Int)
-  ArenaNotProvided(Int)
-  SourceUnavailable(Int)
-  ConsumerRejected(Int)
-} derive(Eq, @debug.Debug)
+  BorrowClosed(Int32)
+  ArenaAlreadyProvided(Int32)
+  ArenaLengthMismatch(Int32)
+  ArenaNotProvided(Int32)
+  SourceUnavailable(Int32)
+  ConsumerRejected(Int32)
+}
 pub fn SegmentedHostBorrowError::equal(Self, Self) -> Bool
 pub fn SegmentedHostBorrowError::not_equal(Self, Self) -> Bool
 pub fn SegmentedHostBorrowError::to_repr(Self) -> @debug.Repr
@@ -26,7 +27,7 @@ pub struct SegmentedHostArenaConsumer {
   // private fields
 }
 pub fn SegmentedHostArenaConsumer::accept(Self, FixedArray[Byte]) -> Unit raise SegmentedHostBorrowError
-pub fn SegmentedHostArenaConsumer::new(arena_ordinal~ : Int, expected_length~ : Int, consume~ : (FixedArray[Byte]) -> Bool) -> Self raise SegmentedHostBorrowError
+pub fn SegmentedHostArenaConsumer::new(arena_ordinal~ : Int32, expected_length~ : Int32, consume~ : (FixedArray[Byte]) -> Bool) -> Self raise SegmentedHostBorrowError
 pub fn SegmentedHostArenaConsumer::revoke(Self) -> Unit
 pub fn SegmentedHostArenaConsumer::was_accepted(Self) -> Bool
 

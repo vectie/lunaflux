@@ -1,7 +1,8 @@
 ///|
+#derive(Debug, Eq)
 suberror TestSinkError {
   Stop(Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 fn count_visit(

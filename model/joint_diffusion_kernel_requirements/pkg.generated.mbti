@@ -12,20 +12,22 @@ import {
 pub fn derive_requirements(@joint_diffusion_plan.JointDiffusionPlan, limits~ : JointDiffusionKernelRequirementLimits) -> JointDiffusionKernelRequirements raise JointDiffusionKernelRequirementsError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror JointDiffusionKernelRequirementsError {
   InvalidLimit
   UnsupportedSchema
   InvalidSourceIdentity
   PlanExceedsLimits
-  DuplicateSemanticOperation(Int)
+  DuplicateSemanticOperation(Int32)
   RequirementsEncodingTooLarge
-  UnsupportedGenericDecoderKernelOperation(Int, JointDiffusionSemanticOperation)
-} derive(Eq, @debug.Debug)
+  UnsupportedGenericDecoderKernelOperation(Int32, JointDiffusionSemanticOperation)
+}
 pub fn JointDiffusionKernelRequirementsError::equal(Self, Self) -> Bool
 pub fn JointDiffusionKernelRequirementsError::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionKernelRequirementsError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionAotCapability {
   TokenTextConditioningAot
   OrderedKeyframeConditioningAot
@@ -58,96 +60,108 @@ pub(all) enum JointDiffusionAotCapability {
   AudioVaeDecoderAmpActivationAot
   AudioVaeDecoderAmpStageAot
   AudioVaeDecoderBodyAot
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionAotCapability::equal(Self, Self) -> Bool
 pub fn JointDiffusionAotCapability::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionAotCapability::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionAudioVaeAliasFreeActivationStorage {
   Float32InputAlphaBetaUpsampleFilterDownsampleFilterWorkspacesOutput
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionAudioVaeAliasFreeActivationStorage::equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeAliasFreeActivationStorage::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeAliasFreeActivationStorage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionAudioVaeAmpSchedule {
   Kernels3_7_11Dilations1_3_5
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionAudioVaeAmpSchedule::equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeAmpSchedule::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeAmpSchedule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionAudioVaeAmpStageStorage {
   Float32OriginalPrecomputedActivationPackedParametersWorkspaceOutput
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionAudioVaeAmpStageStorage::equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeAmpStageStorage::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeAmpStageStorage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionAudioVaeConvPreStorage {
   Float32InputWeightGWeightVBiasWorkspaceOutput
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionAudioVaeConvPreStorage::equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeConvPreStorage::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeConvPreStorage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionAudioVaeConvTransposeStorage {
   Float32InputWeightGWeightVBiasWorkspaceOutput
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionAudioVaeConvTransposeStorage::equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeConvTransposeStorage::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeConvTransposeStorage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionAudioVaeFirstAmpStageStorage {
   Float32OriginalPrecomputedActivationPackedParametersWorkspaceOutput
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionAudioVaeFirstAmpStageStorage::equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeFirstAmpStageStorage::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeFirstAmpStageStorage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionAudioVaeInputProjectionStorage {
   Float32InputWeightBiasOutput
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionAudioVaeInputProjectionStorage::equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeInputProjectionStorage::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeInputProjectionStorage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionAudioVaeLatentLayout {
   BatchChannelTime
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionAudioVaeLatentLayout::equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeLatentLayout::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeLatentLayout::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionAudioVaeWeightNormAxes {
   PerOutputChannelInputAndKernel
   PerInputChannelOutputAndKernel
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionAudioVaeWeightNormAxes::equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeWeightNormAxes::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionAudioVaeWeightNormAxes::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct JointDiffusionKernelRequirement {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionKernelRequirement::capability(Self) -> JointDiffusionAotCapability
 pub fn JointDiffusionKernelRequirement::equal(Self, Self) -> Bool
 pub fn JointDiffusionKernelRequirement::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionKernelRequirement::operation(Self) -> JointDiffusionSemanticOperation
-pub fn JointDiffusionKernelRequirement::require_current_generic_decoder_capability(Self, ordinal~ : Int) -> @plan.KernelCapabilityId raise JointDiffusionKernelRequirementsError
+pub fn JointDiffusionKernelRequirement::require_current_generic_decoder_capability(Self, ordinal~ : Int32) -> @plan.KernelCapabilityId raise JointDiffusionKernelRequirementsError
 pub fn JointDiffusionKernelRequirement::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct JointDiffusionKernelRequirementLimits {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionKernelRequirementLimits::equal(Self, Self) -> Bool
-pub fn JointDiffusionKernelRequirementLimits::new(maximum_transformer_layers~ : Int, maximum_requirements~ : Int) -> Self raise JointDiffusionKernelRequirementsError
+pub fn JointDiffusionKernelRequirementLimits::new(maximum_transformer_layers~ : Int32, maximum_requirements~ : Int32) -> Self raise JointDiffusionKernelRequirementsError
 pub fn JointDiffusionKernelRequirementLimits::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionKernelRequirementLimits::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct JointDiffusionKernelRequirements {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionKernelRequirements::capabilities(Self) -> ReadOnlyArray[JointDiffusionAotCapability]
 pub fn JointDiffusionKernelRequirements::conditioning_limits(Self) -> @joint_diffusion_plan.JointDiffusionConditioningLimits
 pub fn JointDiffusionKernelRequirements::denoiser_shape(Self) -> @joint_diffusion_plan.JointDiffusionDenoiserShape
@@ -159,64 +173,68 @@ pub fn JointDiffusionKernelRequirements::require_current_generic_decoder_capabil
 pub fn JointDiffusionKernelRequirements::requirements(Self) -> ReadOnlyArray[JointDiffusionKernelRequirement]
 pub fn JointDiffusionKernelRequirements::shape_contract(Self) -> @joint_diffusion_plan.JointDiffusionShapeContract
 pub fn JointDiffusionKernelRequirements::source_identity(Self) -> @spec.ModelIdentity
-pub fn JointDiffusionKernelRequirements::source_schema_version(Self) -> Int
+pub fn JointDiffusionKernelRequirements::source_schema_version(Self) -> Int32
 pub fn JointDiffusionKernelRequirements::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct JointDiffusionKernelRequirementsDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionKernelRequirementsDigest::as_hex(Self) -> String
 pub fn JointDiffusionKernelRequirementsDigest::equal(Self, Self) -> Bool
 pub fn JointDiffusionKernelRequirementsDigest::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionKernelRequirementsDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionSemanticOperation {
-  TokenTextConditioning(Int)
-  OrderedKeyframeConditioning(Int, Int)
-  OrderedReferenceConditioning(Int, Int, Int, Int, Bool)
-  VideoLatentProjection(Int, Int, Int, Int, Int)
-  AudioLatentProjection(Int, Int)
-  JointTransformerAttention(Int, Int, Int, Int, Int)
-  JointTransformerMlp(Int, Int, Int, Int)
-  VideoFinalRmsNorm(Int, Int, Int)
-  AudioFinalRmsNorm(Int, Int, Int)
-  VideoFinalAdaLnF32Boundary(Int)
-  AudioFinalAdaLnF32Boundary(Int)
-  FinalAdaLnParameterRow(Int, Int)
-  PackedModalityAdaLnRows(Int)
-  TimestepFrequencyRows(Int)
-  TimestepEmbeddingMlpRows(Int, Int, Int)
-  DistinctTimestepAdaLnParameterRows(Int, Int)
-  VideoOutputProjection(Int, Int, Int, Int, Int)
-  AudioOutputProjection(Int, Int)
-  ShiftedFlowStep(@joint_diffusion_plan.JointDiffusionLatentKind, Int, Int, Int)
-  VideoVaeLatentDestandardization(Int, JointDiffusionVaeLatentDestandardizationStorage, JointDiffusionVideoVaeLatentLayout)
-  VideoVaeDecoderBody(Int, Int, Int, Int)
-  AudioVaeLatentDestandardization(Int, Int, JointDiffusionVaeLatentDestandardizationStorage, JointDiffusionAudioVaeLatentLayout)
-  AudioVaeDecoderInputProjection(Int, Int, Int, Int, JointDiffusionAudioVaeInputProjectionStorage, JointDiffusionAudioVaeLatentLayout)
-  AudioVaeDecoderConvPre(Int, Int, Int, Int, Int, Int, JointDiffusionAudioVaeConvPreStorage, JointDiffusionAudioVaeWeightNormAxes, JointDiffusionAudioVaeLatentLayout)
-  AudioVaeDecoderFirstUpsample(Int, Int, Int, Int, Int, Int, JointDiffusionAudioVaeConvTransposeStorage, JointDiffusionAudioVaeWeightNormAxes, JointDiffusionAudioVaeLatentLayout)
-  AudioVaeDecoderFirstAmpActivation(Int, Int, Int, Int, JointDiffusionAudioVaeAliasFreeActivationStorage, JointDiffusionAudioVaeLatentLayout)
-  AudioVaeDecoderFirstAmpStage(Int, Int, Int, Int, JointDiffusionAudioVaeFirstAmpStageStorage, JointDiffusionAudioVaeLatentLayout)
-  AudioVaeDecoderUpsampleTransition(Int, Int, Int, Int, Int, Int, Int, JointDiffusionAudioVaeConvTransposeStorage, JointDiffusionAudioVaeWeightNormAxes, JointDiffusionAudioVaeLatentLayout)
-  AudioVaeDecoderAmpActivation(Int, Int, Int, Int, Int, JointDiffusionAudioVaeAliasFreeActivationStorage, JointDiffusionAudioVaeLatentLayout)
-  AudioVaeDecoderAmpStage(Int, Int, Int, Int, Int, JointDiffusionAudioVaeAmpSchedule, JointDiffusionAudioVaeAmpStageStorage, JointDiffusionAudioVaeLatentLayout)
-  AudioVaeDecoderBody(Int, Int, Int, Int)
-} derive(Eq, @debug.Debug)
+  TokenTextConditioning(Int32)
+  OrderedKeyframeConditioning(Int32, Int32)
+  OrderedReferenceConditioning(Int32, Int32, Int32, Int32, Bool)
+  VideoLatentProjection(Int32, Int32, Int32, Int32, Int32)
+  AudioLatentProjection(Int32, Int32)
+  JointTransformerAttention(Int32, Int32, Int32, Int32, Int32)
+  JointTransformerMlp(Int32, Int32, Int32, Int32)
+  VideoFinalRmsNorm(Int32, Int32, Int32)
+  AudioFinalRmsNorm(Int32, Int32, Int32)
+  VideoFinalAdaLnF32Boundary(Int32)
+  AudioFinalAdaLnF32Boundary(Int32)
+  FinalAdaLnParameterRow(Int32, Int32)
+  PackedModalityAdaLnRows(Int32)
+  TimestepFrequencyRows(Int32)
+  TimestepEmbeddingMlpRows(Int32, Int32, Int32)
+  DistinctTimestepAdaLnParameterRows(Int32, Int32)
+  VideoOutputProjection(Int32, Int32, Int32, Int32, Int32)
+  AudioOutputProjection(Int32, Int32)
+  ShiftedFlowStep(@joint_diffusion_plan.JointDiffusionLatentKind, Int32, Int32, Int32)
+  VideoVaeLatentDestandardization(Int32, JointDiffusionVaeLatentDestandardizationStorage, JointDiffusionVideoVaeLatentLayout)
+  VideoVaeDecoderBody(Int32, Int32, Int32, Int32)
+  AudioVaeLatentDestandardization(Int32, Int32, JointDiffusionVaeLatentDestandardizationStorage, JointDiffusionAudioVaeLatentLayout)
+  AudioVaeDecoderInputProjection(Int32, Int32, Int32, Int32, JointDiffusionAudioVaeInputProjectionStorage, JointDiffusionAudioVaeLatentLayout)
+  AudioVaeDecoderConvPre(Int32, Int32, Int32, Int32, Int32, Int32, JointDiffusionAudioVaeConvPreStorage, JointDiffusionAudioVaeWeightNormAxes, JointDiffusionAudioVaeLatentLayout)
+  AudioVaeDecoderFirstUpsample(Int32, Int32, Int32, Int32, Int32, Int32, JointDiffusionAudioVaeConvTransposeStorage, JointDiffusionAudioVaeWeightNormAxes, JointDiffusionAudioVaeLatentLayout)
+  AudioVaeDecoderFirstAmpActivation(Int32, Int32, Int32, Int32, JointDiffusionAudioVaeAliasFreeActivationStorage, JointDiffusionAudioVaeLatentLayout)
+  AudioVaeDecoderFirstAmpStage(Int32, Int32, Int32, Int32, JointDiffusionAudioVaeFirstAmpStageStorage, JointDiffusionAudioVaeLatentLayout)
+  AudioVaeDecoderUpsampleTransition(Int32, Int32, Int32, Int32, Int32, Int32, Int32, JointDiffusionAudioVaeConvTransposeStorage, JointDiffusionAudioVaeWeightNormAxes, JointDiffusionAudioVaeLatentLayout)
+  AudioVaeDecoderAmpActivation(Int32, Int32, Int32, Int32, Int32, JointDiffusionAudioVaeAliasFreeActivationStorage, JointDiffusionAudioVaeLatentLayout)
+  AudioVaeDecoderAmpStage(Int32, Int32, Int32, Int32, Int32, JointDiffusionAudioVaeAmpSchedule, JointDiffusionAudioVaeAmpStageStorage, JointDiffusionAudioVaeLatentLayout)
+  AudioVaeDecoderBody(Int32, Int32, Int32, Int32)
+}
 pub fn JointDiffusionSemanticOperation::equal(Self, Self) -> Bool
 pub fn JointDiffusionSemanticOperation::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionSemanticOperation::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionVaeLatentDestandardizationStorage {
   Float32InputScaleMeanOutput
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionVaeLatentDestandardizationStorage::equal(Self, Self) -> Bool
 pub fn JointDiffusionVaeLatentDestandardizationStorage::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionVaeLatentDestandardizationStorage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointDiffusionVideoVaeLatentLayout {
   BatchChannelFrameHeightWidth
-} derive(Eq, @debug.Debug)
+}
 pub fn JointDiffusionVideoVaeLatentLayout::equal(Self, Self) -> Bool
 pub fn JointDiffusionVideoVaeLatentLayout::not_equal(Self, Self) -> Bool
 pub fn JointDiffusionVideoVaeLatentLayout::to_repr(Self) -> @debug.Repr

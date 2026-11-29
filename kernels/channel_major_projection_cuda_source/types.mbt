@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum ChannelMajorProjectionOperation {
   F32PointwiseConv1d
   F32WeightNormalizedConv1d
   F32WeightNormalizedDilatedConv1d
   F32WeightNormalizedConvTranspose1d
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ChannelMajorProjectionNumericalContract {
   OrderedF32BiasAccumulationF32OutputV1
   AutocastPointwiseF32AccumulationV1(@precision.AutocastFloat)
@@ -14,16 +16,17 @@ pub(all) enum ChannelMajorProjectionNumericalContract {
   OrderedF32PerOutputWeightNormBiasFreeConv1dV1
   OrderedF32PerOutputWeightNormDilatedConv1dV1
   OrderedF32PerInputWeightNormConvTranspose1dV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror ChannelMajorProjectionCudaSourceError {
   InvalidBatchCount
   InvalidChannelCount
   InvalidTimeCount
   DimensionOverflow
   InvalidFunctionSymbol
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct ChannelMajorProjectionCudaSource {

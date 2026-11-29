@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttentionMultiLaunchContractRule {
   Limits
   Operation
@@ -8,10 +9,11 @@ pub(all) enum AttentionMultiLaunchContractRule {
   Module
   Symbol
   Operand
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror AttentionMultiLaunchContractError {
   InvalidAttentionMultiLaunchContract(AttentionMultiLaunchContractRule)
   MismatchedAttentionMultiLaunchContract(AttentionMultiLaunchContractRule)
-} derive(Debug, Eq)
+}

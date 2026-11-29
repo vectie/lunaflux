@@ -17,10 +17,11 @@ pub(all) enum HyperConnectionMixLaw {
 ///|
 /// Storage and rounding order for learned control projection. These are
 /// numerical contracts, not model-family or hardware alternatives.
+#derive(Debug, Eq)
 pub(all) enum HyperConnectionControlLaw {
   NormalizedBf16Projection
   F32ProjectionThenNormalize
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend HyperConnectionControlLaw with @debug.Debug::{to_repr}

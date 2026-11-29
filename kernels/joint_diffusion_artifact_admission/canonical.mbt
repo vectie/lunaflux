@@ -37,7 +37,7 @@ fn AdmissionCanonicalWriter::int(
   value : Int32,
 ) -> Unit raise JointDiffusionArtifactAdmissionError {
   self.reserve(8)
-  if !self.hasher.update_u64_le(Int64::from_int(value).reinterpret_as_uint64()) {
+  if !self.hasher.update_u64_le(value.to_int64().reinterpret_as_uint64()) {
     abort("finalized joint diffusion artifact admission hash")
   }
 }

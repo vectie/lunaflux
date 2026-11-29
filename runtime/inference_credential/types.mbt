@@ -5,6 +5,7 @@ const INHERITED_INFERENCE_CREDENTIAL_MAX_BYTES : Int32 = 4096
 const INHERITED_INFERENCE_CREDENTIAL_HEADER_BYTES : Int32 = 12
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum InheritedInferenceCredentialRule {
   CredentialDescriptorUnavailable
   CredentialDescriptorInvalid
@@ -12,20 +13,22 @@ pub(all) enum InheritedInferenceCredentialRule {
   CredentialChannelLost
   CredentialStateInvalid
   CredentialPolicyInvalid
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror InheritedInferenceCredentialError {
   InheritedInferenceCredentialFailed(InheritedInferenceCredentialRule)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum InheritedInferenceCredentialProgress {
   InheritedInferenceCredentialPending
   InheritedInferenceCredentialReady
   InheritedInferenceCredentialFailedProgress
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct InheritedInferenceCredentialOwner {

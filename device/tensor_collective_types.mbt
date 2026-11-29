@@ -1,27 +1,30 @@
 ///|
 /// Model-neutral collectives supported by the initial private device owner.
+#derive(Debug, Eq)
 pub(all) enum TensorCollectiveKind {
   Bf16SumAllReduce
   Bf16AllGather
   F32SumAllReduce
   F32AllGather
-} derive(Debug, Eq)
+}
 
 ///|
 /// Canonical identity of one immutable rank-local collective contract.
+#derive(Debug, Eq)
 pub struct TensorCollectiveContractDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// One immutable scalar site copied into device-owned startup storage.
+#derive(Debug, Eq)
 pub struct TensorCollectiveSite {
   priv sequence : Int32
   priv operation_id : Int32
   priv kind : TensorCollectiveKind
   priv full_width : Int32
   priv local_width : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Model-neutral, immutable per-rank collective contract. Parallel fixed
@@ -41,20 +44,22 @@ pub struct TensorCollectiveContract {
 ///|
 /// Bounded process-lifetime collective runtime inventory. This mirrors no
 /// backend result code, path, symbol, or handle.
+#derive(Debug, Eq)
 pub(all) enum TensorCollectiveRuntimeAvailability {
   CollectiveRuntimeAvailable
   CollectiveRuntimeUnsupportedPlatform
   CollectiveRuntimeLibraryMissing
   CollectiveRuntimeAbiIncomplete
   CollectiveRuntimeVersionUnavailable
-} derive(Debug, Eq)
+}
 
 ///|
 /// Authority-free collective runtime observation for startup diagnostics.
+#derive(Debug, Eq)
 pub struct TensorCollectiveRuntimeInventory {
   priv availability : TensorCollectiveRuntimeAvailability
   priv version_code : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Root-free admission of the immutable process-lifetime NCCL dispatch.
@@ -69,13 +74,14 @@ pub struct TensorCollectiveGroupId {
 }
 
 ///|
+#derive(Debug, Eq)
 enum TensorCollectiveOwnerState {
   CollectiveOwnerStarting
   CollectiveOwnerLive
   CollectiveOwnerInFlight
   CollectiveOwnerFailed
   CollectiveOwnerClosed
-} derive(Debug, Eq)
+}
 
 ///|
 /// Thread-confined owner of one rank communicator and immutable site table.

@@ -1,15 +1,17 @@
 ///|
 /// Dimension governed by a sampling limit.
+#derive(Debug, Eq)
 pub(all) enum LimitDimension {
   Rows
   TokensPerRow
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe deterministic sampling failures.
 ///
 /// Non-finite positions are bounded by a validated `SamplingLimits` envelope;
 /// logit values and input contents are deliberately omitted.
+#derive(Debug, Eq)
 pub(all) suberror SamplingError {
   InvalidLimit(LimitDimension)
   EmptyInput
@@ -20,14 +22,15 @@ pub(all) suberror SamplingError {
   CandidateIndexOutOfRange(index~ : Int32, count~ : Int32)
   InvalidDistribution
   NonFiniteLogit(row~ : Int32, token_id~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Validated limits for one sampling invocation.
+#derive(Debug, Eq)
 pub struct SamplingLimits {
   max_rows : Int32
   max_tokens_per_row : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Constructs a bounded sampling envelope.
@@ -59,11 +62,12 @@ pub fn SamplingLimits::max_tokens_per_row(self : SamplingLimits) -> Int32 {
 
 ///|
 /// Deterministic selected token and its finite source logit.
+#derive(Debug, Eq)
 #valtype
 pub struct Selection {
   token_id : Int32
   logit : Double
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Selection::token_id(self : Selection) -> Int32 {

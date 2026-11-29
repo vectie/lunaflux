@@ -2,10 +2,11 @@
 /// A bijective relabeling of packed read-provider groups. Each group supplies
 /// one packed word; consumers receive contiguous words in their original
 /// semantic order. This changes read ownership, not shared storage or values.
+#derive(Eq, Debug)
 pub struct FragmentReadOwnership {
   priv forwarding : FragmentForwarding
   priv group_width : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend FragmentReadOwnership with Eq::{equal, not_equal}

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8ReusablePagedRecipeV3Rule {
   Limit
   Profile
@@ -8,12 +9,13 @@ pub(all) enum Fp8ReusablePagedRecipeV3Rule {
   LaunchAuthority
   Workspace
   CanonicalBytes
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror Fp8ReusablePagedRecipeV3Error {
   InvalidFp8ReusablePagedRecipeV3(Fp8ReusablePagedRecipeV3Rule)
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct Fp8ReusablePagedRecipeV3Limits {
@@ -40,7 +42,8 @@ pub fn Fp8ReusablePagedRecipeV3Limits::new(
 }
 
 ///|
-pub struct Fp8ReusablePagedRecipeV3Digest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct Fp8ReusablePagedRecipeV3Digest(String)
 
 ///|
 pub fn Fp8ReusablePagedRecipeV3Digest::as_hex(

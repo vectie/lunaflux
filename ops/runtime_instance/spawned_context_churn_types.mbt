@@ -1,6 +1,7 @@
 ///|
 /// Fail-closed stages for bounded same-child request and fresh-child context
 /// churn qualification.
+#derive(Debug, Eq)
 pub enum RuntimeSpawnedContextChurnRule {
   SpawnedContextChurnContract
   SpawnedContextChurnOwner
@@ -9,7 +10,7 @@ pub enum RuntimeSpawnedContextChurnRule {
   SpawnedContextChurnPlan
   SpawnedContextChurnMetrics
   SpawnedContextChurnCleanup
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RuntimeSpawnedContextChurnRule::code(
@@ -27,9 +28,10 @@ pub fn RuntimeSpawnedContextChurnRule::code(
 }
 
 ///|
+#derive(Debug, Eq)
 pub suberror RuntimeSpawnedContextChurnError {
   RuntimeSpawnedContextChurnFailed(RuntimeSpawnedContextChurnRule)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Three exact disabled-cache requests for one already authenticated physical

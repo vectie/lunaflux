@@ -28,7 +28,7 @@ pub fn lower_audio_vae_decoder_upsample_transition_cuda_aot_candidate(
         padding,
         storage,
         axes,
-        layout
+        layout,
       ),
       AudioVaeDecoderUpsampleTransitionAot,
     ) else {

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum I8ReleaseWorkerRule {
   SourceRecipe
   ModelIdentity
@@ -9,14 +10,15 @@ pub(all) enum I8ReleaseWorkerRule {
   WorkerEnvelope
   InferenceEnvelope
   NumericWeightEnvelope
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror I8ReleaseWorkerError {
   Invalid(I8ReleaseWorkerRule)
   Prepare(@worker_service.OwnedWorkerServicePreparationError)
   OnlinePrepare(@online_session.LunaOnlineInstancePreparationError)
-} derive(Debug, Eq)
+}
 
 ///|
 fn validate_release_join(

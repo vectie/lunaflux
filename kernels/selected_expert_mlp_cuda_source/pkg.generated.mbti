@@ -10,16 +10,17 @@ import {
 // Values
 pub fn packed_expert_mlp_source(@precision_ir.ExpertMlpPrecision, symbol~ : String, grouping? : @grouped_matrix_ir.ExpertGroupingPlan) -> PackedExpertMlpCudaSource raise
 
-pub fn selected_expert_swiglu_bf16_source(hidden_size~ : Int, intermediate_size~ : Int, routed_expert_count~ : Int, experts_per_token~ : Int, activation~ : SelectedExpertActivation, maximum_rows~ : Int, function_symbol~ : String) -> SelectedExpertMlpCudaSource raise SelectedExpertMlpCudaSourceError
+pub fn selected_expert_swiglu_bf16_source(hidden_size~ : Int32, intermediate_size~ : Int32, routed_expert_count~ : Int32, experts_per_token~ : Int32, activation~ : SelectedExpertActivation, maximum_rows~ : Int32, function_symbol~ : String) -> SelectedExpertMlpCudaSource raise SelectedExpertMlpCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror SelectedExpertMlpCudaSourceError {
   InvalidGeometry
   InvalidActivation
   InvalidMaximumRows
   InvalidFunctionSymbol
   DimensionOverflow
-} derive(Eq, @debug.Debug)
+}
 pub fn SelectedExpertMlpCudaSourceError::equal(Self, Self) -> Bool
 pub fn SelectedExpertMlpCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn SelectedExpertMlpCudaSourceError::to_repr(Self) -> @debug.Repr
@@ -31,16 +32,17 @@ pub struct PackedExpertMlpCudaSource {
 pub fn PackedExpertMlpCudaSource::activation_bytes(Self) -> Int64
 pub fn PackedExpertMlpCudaSource::bank_preparation(Self) -> String?
 pub fn PackedExpertMlpCudaSource::has_packed_rows(Self) -> Bool
-pub fn PackedExpertMlpCudaSource::launches(Self) -> ReadOnlyArray[(Int, Int)]
+pub fn PackedExpertMlpCudaSource::launches(Self) -> ReadOnlyArray[(Int32, Int32)]
 pub fn PackedExpertMlpCudaSource::plan(Self) -> @precision_ir.ExpertMlpPrecision
 pub fn PackedExpertMlpCudaSource::quantized_workspace_bytes(Self) -> (Int64, Int64)
 pub fn PackedExpertMlpCudaSource::source_bytes(Self) -> Bytes
 pub fn PackedExpertMlpCudaSource::symbols(Self) -> ReadOnlyArray[String]
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SelectedExpertActivation {
   StandardSwiGlu
   BoundedClampedSwiGlu(Double)
-} derive(Eq, @debug.Debug)
+}
 pub fn SelectedExpertActivation::equal(Self, Self) -> Bool
 pub fn SelectedExpertActivation::not_equal(Self, Self) -> Bool
 pub fn SelectedExpertActivation::to_repr(Self) -> @debug.Repr
@@ -49,18 +51,19 @@ pub struct SelectedExpertMlpCudaSource {
   // private fields
 }
 pub fn SelectedExpertMlpCudaSource::activation(Self) -> SelectedExpertActivation
-pub fn SelectedExpertMlpCudaSource::experts_per_token(Self) -> Int
+pub fn SelectedExpertMlpCudaSource::experts_per_token(Self) -> Int32
 pub fn SelectedExpertMlpCudaSource::function_symbol(Self) -> String
-pub fn SelectedExpertMlpCudaSource::hidden_size(Self) -> Int
-pub fn SelectedExpertMlpCudaSource::intermediate_size(Self) -> Int
-pub fn SelectedExpertMlpCudaSource::maximum_rows(Self) -> Int
+pub fn SelectedExpertMlpCudaSource::hidden_size(Self) -> Int32
+pub fn SelectedExpertMlpCudaSource::intermediate_size(Self) -> Int32
+pub fn SelectedExpertMlpCudaSource::maximum_rows(Self) -> Int32
 pub fn SelectedExpertMlpCudaSource::numerical_contract(Self) -> SelectedExpertMlpNumericalContract
-pub fn SelectedExpertMlpCudaSource::routed_expert_count(Self) -> Int
+pub fn SelectedExpertMlpCudaSource::routed_expert_count(Self) -> Int32
 pub fn SelectedExpertMlpCudaSource::source_bytes(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SelectedExpertMlpNumericalContract {
   ExpertAscendingBf16SwiGluWeightedAccumulateV1
-} derive(Eq, @debug.Debug)
+}
 pub fn SelectedExpertMlpNumericalContract::equal(Self, Self) -> Bool
 pub fn SelectedExpertMlpNumericalContract::not_equal(Self, Self) -> Bool
 pub fn SelectedExpertMlpNumericalContract::to_repr(Self) -> @debug.Repr

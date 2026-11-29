@@ -66,39 +66,39 @@ fn output_width(
   operation : @device_plan.StaticOperation,
 ) -> Int64 raise DeviceMemoryError {
   let width = match (operation.kind(), operation.shape()) {
-    (Embedding, EmbeddingShape(width~, ..)) => Int64::from_int(width)
-    (RmsNorm, NormalizationShape(width~, ..)) => Int64::from_int(width)
+    (Embedding, EmbeddingShape(width~, ..)) => width.to_int64()
+    (RmsNorm, NormalizationShape(width~, ..)) => width.to_int64()
     (QkvProjection, ProjectionShape(output_width~, ..)) =>
-      Int64::from_int(output_width)
+      output_width.to_int64()
     (
       QkRmsNorm,
       QkNormalizationShape(query_heads~, kv_heads~, head_dimension~, ..),
     ) => {
       let heads = checked_add(
-        Int64::from_int(query_heads),
-        checked_multiply(Int64::from_int(kv_heads), 2L, operation.id()),
+        query_heads.to_int64(),
+        checked_multiply(kv_heads.to_int64(), 2L, operation.id()),
         operation.id(),
       )
-      checked_multiply(heads, Int64::from_int(head_dimension), operation.id())
+      checked_multiply(heads, head_dimension.to_int64(), operation.id())
     }
     (RotaryEmbedding, RotaryShape(query_heads~, kv_heads~, head_dimension~, ..)) => {
       let heads = checked_add(
-        Int64::from_int(query_heads),
-        checked_multiply(Int64::from_int(kv_heads), 2L, operation.id()),
+        query_heads.to_int64(),
+        checked_multiply(kv_heads.to_int64(), 2L, operation.id()),
         operation.id(),
       )
-      checked_multiply(heads, Int64::from_int(head_dimension), operation.id())
+      checked_multiply(heads, head_dimension.to_int64(), operation.id())
     }
     (CausalAttention, AttentionShape(query_heads~, head_dimension~, ..)) =>
       checked_multiply(
-        Int64::from_int(query_heads),
-        Int64::from_int(head_dimension),
+        query_heads.to_int64(),
+        head_dimension.to_int64(),
         operation.id(),
       )
     (OutputProjection | LanguageModelHead, ProjectionShape(output_width~, ..)) =>
-      Int64::from_int(output_width)
-    (ResidualAdd, ElementwiseShape(width~)) => Int64::from_int(width)
-    (GatedMlp, GatedMlpShape(hidden_size~, ..)) => Int64::from_int(hidden_size)
+      output_width.to_int64()
+    (ResidualAdd, ElementwiseShape(width~)) => width.to_int64()
+    (GatedMlp, GatedMlpShape(hidden_size~, ..)) => hidden_size.to_int64()
     _ => raise InvalidOperation(operation.id(), ShapeMismatch)
   }
   if width <= 0L {
@@ -262,8 +262,8 @@ fn full_context_token_row_envelope(
   }
   let constraints = static_plan.shape_constraints()
   let operation = static_plan.operations()[0].id()
-  let batch_rows = Int64::from_int(constraints.max_batch_rows())
-  let sequence_tokens = Int64::from_int(constraints.max_sequence_tokens())
+  let batch_rows = constraints.max_batch_rows().to_int64()
+  let sequence_tokens = constraints.max_sequence_tokens().to_int64()
   if batch_rows <= 0L || sequence_tokens <= 0L {
     raise InvalidPlan(ShapeEnvelope)
   }
@@ -280,9 +280,9 @@ fn paged_token_row_envelope(
   }
   let constraints = static_plan.shape_constraints()
   let operation = static_plan.operations()[0].id()
-  let rows = Int64::from_int(envelope.max_query_rows())
-  let tokens = Int64::from_int(envelope.max_query_tokens())
-  let sequence_tokens = Int64::from_int(constraints.max_sequence_tokens())
+  let rows = envelope.max_query_rows().to_int64()
+  let tokens = envelope.max_query_tokens().to_int64()
+  let sequence_tokens = constraints.max_sequence_tokens().to_int64()
   if envelope.max_query_rows() != constraints.max_batch_rows() ||
     rows <= 0L ||
     tokens < rows ||

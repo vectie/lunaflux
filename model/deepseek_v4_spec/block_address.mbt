@@ -2,10 +2,11 @@
 /// Model-owned checkpoint and routing identity. Numeric execution plans do not
 /// contain checkpoint namespaces, and base APIs never reinterpret an out-of-
 /// range base layer as a prediction stage.
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4BlockAddress {
   BaseLayer(Int32)
   PredictionStage(Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend DeepSeekV4BlockAddress with Eq::{equal, not_equal}

@@ -1,11 +1,12 @@
 ///|
 /// A half-open row interval in a logical concatenation of immutable operands.
 /// Operand identity is an ordinal, not a model name or a backend pointer.
+#derive(Debug, Eq)
 pub struct ProjectionRowSegment {
   operand : Int32
   row_begin : Int32
   row_end : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Prefix-sum planning for a concatenated row view. Physical buffers remain

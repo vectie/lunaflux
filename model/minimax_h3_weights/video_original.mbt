@@ -2,9 +2,10 @@
 /// Original AutoencoderKLLegacy checkpoint layout. Semantic execution still
 /// uses the converted decoder vocabulary; source names and QKV slices are
 /// translated once during checkpoint packing, never inside a request.
+#derive(Debug, Eq)
 pub struct MiniMaxH3OriginalVideoVaeSchema {
   priv version : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn MiniMaxH3OriginalVideoVaeSchema::official_v1() -> Self {

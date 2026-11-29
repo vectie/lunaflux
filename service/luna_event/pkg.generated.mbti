@@ -10,9 +10,10 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror LunaEventError {
   LunaEventInvalid(LunaEventRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaEventError::equal(Self, Self) -> Bool
 pub fn LunaEventError::not_equal(Self, Self) -> Bool
 pub fn LunaEventError::to_repr(Self) -> @debug.Repr
@@ -21,30 +22,31 @@ pub fn LunaEventError::to_repr(Self) -> @debug.Repr
 pub struct LunaAcceptedEventView {
   // private fields
 }
-pub fn LunaAcceptedEventView::content_digest_byte_at(Self, Int) -> Byte raise LunaEventError
+pub fn LunaAcceptedEventView::content_digest_byte_at(Self, Int32) -> Byte raise LunaEventError
 pub fn LunaAcceptedEventView::effective_limits(Self) -> @inference.EffectiveLimits raise LunaEventError
 pub fn LunaAcceptedEventView::model_identity(Self) -> @spec.ModelIdentity raise LunaEventError
-pub fn LunaAcceptedEventView::plan_digest_byte_at(Self, Int) -> Byte raise LunaEventError
+pub fn LunaAcceptedEventView::plan_digest_byte_at(Self, Int32) -> Byte raise LunaEventError
 
 pub struct LunaCompletedEventView {
   // private fields
 }
-pub fn LunaCompletedEventView::cached_input_tokens(Self) -> Int raise LunaEventError
-pub fn LunaCompletedEventView::copy_final_delta_to(Self, FixedArray[Byte], destination_offset~ : Int) -> Int raise LunaEventError
-pub fn LunaCompletedEventView::final_delta_byte_at(Self, Int) -> Byte raise LunaEventError
-pub fn LunaCompletedEventView::final_delta_length(Self) -> Int raise LunaEventError
+pub fn LunaCompletedEventView::cached_input_tokens(Self) -> Int32 raise LunaEventError
+pub fn LunaCompletedEventView::copy_final_delta_to(Self, FixedArray[Byte], destination_offset~ : Int32) -> Int32 raise LunaEventError
+pub fn LunaCompletedEventView::final_delta_byte_at(Self, Int32) -> Byte raise LunaEventError
+pub fn LunaCompletedEventView::final_delta_length(Self) -> Int32 raise LunaEventError
 pub fn LunaCompletedEventView::finish_reason(Self) -> @inference.FinishReason raise LunaEventError
-pub fn LunaCompletedEventView::input_tokens(Self) -> Int raise LunaEventError
-pub fn LunaCompletedEventView::output_tokens(Self) -> Int raise LunaEventError
-pub fn LunaCompletedEventView::total_tokens(Self) -> Int raise LunaEventError
+pub fn LunaCompletedEventView::input_tokens(Self) -> Int32 raise LunaEventError
+pub fn LunaCompletedEventView::output_tokens(Self) -> Int32 raise LunaEventError
+pub fn LunaCompletedEventView::total_tokens(Self) -> Int32 raise LunaEventError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaEventKind {
   LunaAcceptedEventKind
   LunaTokenEventKind
   LunaUsageEventKind
   LunaCompletedEventKind
   LunaFailedEventKind
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaEventKind::equal(Self, Self) -> Bool
 pub fn LunaEventKind::not_equal(Self, Self) -> Bool
 pub fn LunaEventKind::to_repr(Self) -> @debug.Repr
@@ -53,29 +55,31 @@ pub struct LunaEventOwner {
   // private fields
 }
 pub fn LunaEventOwner::discard(Self) -> Unit raise LunaEventError
-pub fn LunaEventOwner::has_epoch_capacity(Self, Int) -> Bool
+pub fn LunaEventOwner::has_epoch_capacity(Self, Int32) -> Bool
 pub fn LunaEventOwner::has_event(Self) -> Bool
 pub fn LunaEventOwner::new(@inference.InferenceLimits) -> Self
 pub fn LunaEventOwner::publish_accepted(Self, @spec.ModelIdentity, @inference.EffectiveLimits) -> Unit raise LunaEventError
-pub fn LunaEventOwner::publish_completed(Self, @inference.FinishReason, input_tokens~ : Int, cached_input_tokens~ : Int, output_tokens~ : Int, FixedArray[Byte], tail_offset~ : Int, tail_length~ : Int) -> Unit raise LunaEventError
-pub fn LunaEventOwner::publish_failed(Self, FixedArray[Byte], code_offset~ : Int, code_length~ : Int, retryable~ : Bool) -> Unit raise LunaEventError
-pub fn LunaEventOwner::publish_token_status(Self, token_id~ : Int, position~ : Int, FixedArray[Byte], source_offset~ : Int, length~ : Int) -> LunaEventPublishStatus
-pub fn LunaEventOwner::publish_usage(Self, input_tokens~ : Int, cached_input_tokens~ : Int, output_tokens~ : Int) -> Unit raise LunaEventError
-pub fn LunaEventOwner::replace_usage_with_completed(Self, LunaUsageEventView, @inference.FinishReason, FixedArray[Byte], tail_offset~ : Int, tail_length~ : Int) -> LunaCompletedEventView raise LunaEventError
-pub fn LunaEventOwner::replace_usage_with_failed(Self, LunaUsageEventView, FixedArray[Byte], code_offset~ : Int, code_length~ : Int, retryable~ : Bool) -> LunaFailedEventView raise LunaEventError
+pub fn LunaEventOwner::publish_completed(Self, @inference.FinishReason, input_tokens~ : Int32, cached_input_tokens~ : Int32, output_tokens~ : Int32, FixedArray[Byte], tail_offset~ : Int32, tail_length~ : Int32) -> Unit raise LunaEventError
+pub fn LunaEventOwner::publish_failed(Self, FixedArray[Byte], code_offset~ : Int32, code_length~ : Int32, retryable~ : Bool) -> Unit raise LunaEventError
+pub fn LunaEventOwner::publish_token_status(Self, token_id~ : Int32, position~ : Int32, FixedArray[Byte], source_offset~ : Int32, length~ : Int32) -> LunaEventPublishStatus
+pub fn LunaEventOwner::publish_usage(Self, input_tokens~ : Int32, cached_input_tokens~ : Int32, output_tokens~ : Int32) -> Unit raise LunaEventError
+pub fn LunaEventOwner::replace_usage_with_completed(Self, LunaUsageEventView, @inference.FinishReason, FixedArray[Byte], tail_offset~ : Int32, tail_length~ : Int32) -> LunaCompletedEventView raise LunaEventError
+pub fn LunaEventOwner::replace_usage_with_failed(Self, LunaUsageEventView, FixedArray[Byte], code_offset~ : Int32, code_length~ : Int32, retryable~ : Bool) -> LunaFailedEventView raise LunaEventError
 pub fn LunaEventOwner::retire(Self, LunaEventView) -> Unit raise LunaEventError
 pub fn LunaEventOwner::view(Self) -> LunaEventView raise LunaEventError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaEventPublishStatus {
   LunaEventPublishReady
   LunaEventPublishPayloadInvalid
   LunaEventPublishEpochExhausted
   LunaEventPublishCreditUnavailable
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaEventPublishStatus::equal(Self, Self) -> Bool
 pub fn LunaEventPublishStatus::not_equal(Self, Self) -> Bool
 pub fn LunaEventPublishStatus::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaEventRule {
   LunaEventLifecycle
   LunaEventEpoch
@@ -84,7 +88,7 @@ pub(all) enum LunaEventRule {
   LunaEventLength
   LunaEventPayload
   LunaEventDestination
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaEventRule::equal(Self, Self) -> Bool
 pub fn LunaEventRule::not_equal(Self, Self) -> Bool
 pub fn LunaEventRule::to_repr(Self) -> @debug.Repr
@@ -102,27 +106,27 @@ pub fn LunaEventView::usage(Self) -> LunaUsageEventView raise LunaEventError
 pub struct LunaFailedEventView {
   // private fields
 }
-pub fn LunaFailedEventView::code_byte_at(Self, Int) -> Byte raise LunaEventError
-pub fn LunaFailedEventView::code_length(Self) -> Int raise LunaEventError
-pub fn LunaFailedEventView::copy_code_to(Self, FixedArray[Byte], destination_offset~ : Int) -> Int raise LunaEventError
+pub fn LunaFailedEventView::code_byte_at(Self, Int32) -> Byte raise LunaEventError
+pub fn LunaFailedEventView::code_length(Self) -> Int32 raise LunaEventError
+pub fn LunaFailedEventView::copy_code_to(Self, FixedArray[Byte], destination_offset~ : Int32) -> Int32 raise LunaEventError
 pub fn LunaFailedEventView::retryable(Self) -> Bool raise LunaEventError
 
 pub struct LunaTokenEventView {
   // private fields
 }
-pub fn LunaTokenEventView::copy_delta_to(Self, FixedArray[Byte], destination_offset~ : Int) -> Int raise LunaEventError
-pub fn LunaTokenEventView::delta_byte_at(Self, Int) -> Byte raise LunaEventError
-pub fn LunaTokenEventView::delta_length(Self) -> Int raise LunaEventError
-pub fn LunaTokenEventView::position(Self) -> Int raise LunaEventError
-pub fn LunaTokenEventView::token_id(Self) -> Int raise LunaEventError
+pub fn LunaTokenEventView::copy_delta_to(Self, FixedArray[Byte], destination_offset~ : Int32) -> Int32 raise LunaEventError
+pub fn LunaTokenEventView::delta_byte_at(Self, Int32) -> Byte raise LunaEventError
+pub fn LunaTokenEventView::delta_length(Self) -> Int32 raise LunaEventError
+pub fn LunaTokenEventView::position(Self) -> Int32 raise LunaEventError
+pub fn LunaTokenEventView::token_id(Self) -> Int32 raise LunaEventError
 
 pub struct LunaUsageEventView {
   // private fields
 }
-pub fn LunaUsageEventView::cached_input_tokens(Self) -> Int raise LunaEventError
-pub fn LunaUsageEventView::input_tokens(Self) -> Int raise LunaEventError
-pub fn LunaUsageEventView::output_tokens(Self) -> Int raise LunaEventError
-pub fn LunaUsageEventView::total_tokens(Self) -> Int raise LunaEventError
+pub fn LunaUsageEventView::cached_input_tokens(Self) -> Int32 raise LunaEventError
+pub fn LunaUsageEventView::input_tokens(Self) -> Int32 raise LunaEventError
+pub fn LunaUsageEventView::output_tokens(Self) -> Int32 raise LunaEventError
+pub fn LunaUsageEventView::total_tokens(Self) -> Int32 raise LunaEventError
 
 // Type aliases
 

@@ -6,9 +6,10 @@ import {
 }
 
 // Values
-pub fn maximum_request_events_per_summary() -> Int
+pub fn maximum_request_events_per_summary() -> Int32
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror BenchmarkEvidenceError {
   InvalidDigest
   InvalidEngineIdentity
@@ -25,7 +26,7 @@ pub(all) suberror BenchmarkEvidenceError {
   NonCanonicalEventOrder
   BenchmarkEventLimitExceeded
   SummaryIntegerOverflow
-} derive(Eq, @debug.Debug)
+}
 pub fn BenchmarkEvidenceError::equal(Self, Self) -> Bool
 pub fn BenchmarkEvidenceError::not_equal(Self, Self) -> Bool
 pub fn BenchmarkEvidenceError::to_repr(Self) -> @debug.Repr
@@ -37,24 +38,26 @@ pub struct BenchmarkComparison {
 pub fn BenchmarkComparison::admit(environment~ : BenchmarkEnvironment, engines~ : ArrayView[BenchmarkEngineIdentity], workloads~ : ArrayView[BenchmarkWorkload], trials~ : ArrayView[BenchmarkTrial]) -> Self raise BenchmarkEvidenceError
 pub fn BenchmarkComparison::canonical_bytes(Self) -> Bytes
 pub fn BenchmarkComparison::digest(Self) -> BenchmarkDigest
-pub fn BenchmarkComparison::trial_count(Self) -> Int
+pub fn BenchmarkComparison::trial_count(Self) -> Int32
 
+#derive(Eq, Hash, @debug.Debug)
 pub struct BenchmarkDigest {
   // private fields
-} derive(Eq, Hash, @debug.Debug)
+}
 pub fn BenchmarkDigest::as_hex(Self) -> String
 pub fn BenchmarkDigest::equal(Self, Self) -> Bool
 pub fn BenchmarkDigest::from_sha256(String) -> Self raise BenchmarkEvidenceError
-pub fn BenchmarkDigest::hash(Self) -> Int
+pub fn BenchmarkDigest::hash(Self) -> Int32
 pub fn BenchmarkDigest::hash_combine(Self, Hasher) -> Unit
 pub fn BenchmarkDigest::not_equal(Self, Self) -> Bool
 pub fn BenchmarkDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum BenchmarkEngine {
   LunaFlux
   Vllm
   Sglang
-} derive(Eq, @debug.Debug)
+}
 pub fn BenchmarkEngine::equal(Self, Self) -> Bool
 pub fn BenchmarkEngine::not_equal(Self, Self) -> Bool
 pub fn BenchmarkEngine::to_repr(Self) -> @debug.Repr
@@ -73,7 +76,7 @@ pub fn BenchmarkEnvironment::new(hardware~ : BenchmarkDigest, driver~ : Benchmar
 pub struct BenchmarkIntegerSummary {
   // private fields
 }
-pub fn BenchmarkIntegerSummary::count(Self) -> Int
+pub fn BenchmarkIntegerSummary::count(Self) -> Int32
 pub fn BenchmarkIntegerSummary::maximum(Self) -> Int64
 pub fn BenchmarkIntegerSummary::minimum(Self) -> Int64
 pub fn BenchmarkIntegerSummary::p50(Self) -> Int64
@@ -81,6 +84,7 @@ pub fn BenchmarkIntegerSummary::p95(Self) -> Int64
 pub fn BenchmarkIntegerSummary::p99(Self) -> Int64
 pub fn BenchmarkIntegerSummary::total(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum BenchmarkProfile {
   Latency
   Chat
@@ -91,7 +95,7 @@ pub(all) enum BenchmarkProfile {
   Saturation
   Churn
   Mixed
-} derive(Eq, @debug.Debug)
+}
 pub fn BenchmarkProfile::equal(Self, Self) -> Bool
 pub fn BenchmarkProfile::not_equal(Self, Self) -> Bool
 pub fn BenchmarkProfile::to_repr(Self) -> @debug.Repr
@@ -99,17 +103,18 @@ pub fn BenchmarkProfile::to_repr(Self) -> @debug.Repr
 pub struct BenchmarkRequestEvent {
   // private fields
 }
-pub fn BenchmarkRequestEvent::new(request_ordinal~ : Int, outcome~ : BenchmarkRequestOutcome, submitted_at_ns~ : Int64, admitted_at_ns~ : Int64?, first_token_at_ns~ : Int64?, terminal_at_ns~ : Int64, input_tokens~ : Int64, generated_tokens~ : Int64) -> Self raise BenchmarkEvidenceError
+pub fn BenchmarkRequestEvent::new(request_ordinal~ : Int32, outcome~ : BenchmarkRequestOutcome, submitted_at_ns~ : Int64, admitted_at_ns~ : Int64?, first_token_at_ns~ : Int64?, terminal_at_ns~ : Int64, input_tokens~ : Int64, generated_tokens~ : Int64) -> Self raise BenchmarkEvidenceError
 pub fn BenchmarkRequestEvent::outcome(Self) -> BenchmarkRequestOutcome
-pub fn BenchmarkRequestEvent::request_ordinal(Self) -> Int
+pub fn BenchmarkRequestEvent::request_ordinal(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum BenchmarkRequestOutcome {
   Completed
   Rejected
   TimedOut
   Cancelled
   Failed
-} derive(Eq, @debug.Debug)
+}
 pub fn BenchmarkRequestOutcome::equal(Self, Self) -> Bool
 pub fn BenchmarkRequestOutcome::not_equal(Self, Self) -> Bool
 pub fn BenchmarkRequestOutcome::to_repr(Self) -> @debug.Repr
@@ -117,7 +122,7 @@ pub fn BenchmarkRequestOutcome::to_repr(Self) -> @debug.Repr
 pub struct BenchmarkSummaryEvidence {
   // private fields
 }
-pub fn BenchmarkSummaryEvidence::admit(engine~ : BenchmarkEngine, profile~ : BenchmarkProfile, ordinal~ : Int, order_position~ : Int, declared_submitted~ : Int, measurement~ : BenchmarkDigest, events~ : ArrayView[BenchmarkRequestEvent]) -> Self raise BenchmarkEvidenceError
+pub fn BenchmarkSummaryEvidence::admit(engine~ : BenchmarkEngine, profile~ : BenchmarkProfile, ordinal~ : Int32, order_position~ : Int32, declared_submitted~ : Int32, measurement~ : BenchmarkDigest, events~ : ArrayView[BenchmarkRequestEvent]) -> Self raise BenchmarkEvidenceError
 pub fn BenchmarkSummaryEvidence::raw_events_canonical_bytes(Self) -> Bytes
 pub fn BenchmarkSummaryEvidence::raw_events_digest(Self) -> BenchmarkDigest
 pub fn BenchmarkSummaryEvidence::summary(Self) -> BenchmarkTrialSummary
@@ -129,27 +134,27 @@ pub struct BenchmarkTrial {
 }
 pub fn BenchmarkTrial::engine(Self) -> BenchmarkEngine
 pub fn BenchmarkTrial::from_summary(measurements~ : BenchmarkSummaryEvidence, correctness_passed~ : Bool, correctness~ : BenchmarkDigest) -> Self raise BenchmarkEvidenceError
-pub fn BenchmarkTrial::new(engine~ : BenchmarkEngine, profile~ : BenchmarkProfile, ordinal~ : Int, order_position~ : Int, submitted~ : Int, completed~ : Int, rejected~ : Int, timed_out~ : Int, cancelled~ : Int, failed~ : Int, correctness_passed~ : Bool, raw_events~ : BenchmarkDigest, correctness~ : BenchmarkDigest, summary~ : BenchmarkDigest) -> Self raise BenchmarkEvidenceError
-pub fn BenchmarkTrial::order_position(Self) -> Int
-pub fn BenchmarkTrial::ordinal(Self) -> Int
+pub fn BenchmarkTrial::new(engine~ : BenchmarkEngine, profile~ : BenchmarkProfile, ordinal~ : Int32, order_position~ : Int32, submitted~ : Int32, completed~ : Int32, rejected~ : Int32, timed_out~ : Int32, cancelled~ : Int32, failed~ : Int32, correctness_passed~ : Bool, raw_events~ : BenchmarkDigest, correctness~ : BenchmarkDigest, summary~ : BenchmarkDigest) -> Self raise BenchmarkEvidenceError
+pub fn BenchmarkTrial::order_position(Self) -> Int32
+pub fn BenchmarkTrial::ordinal(Self) -> Int32
 pub fn BenchmarkTrial::profile(Self) -> BenchmarkProfile
 
 pub struct BenchmarkTrialSummary {
   // private fields
 }
-pub fn BenchmarkTrialSummary::cancelled(Self) -> Int
-pub fn BenchmarkTrialSummary::completed(Self) -> Int
+pub fn BenchmarkTrialSummary::cancelled(Self) -> Int32
+pub fn BenchmarkTrialSummary::completed(Self) -> Int32
 pub fn BenchmarkTrialSummary::decode_ns(Self) -> BenchmarkIntegerSummary
 pub fn BenchmarkTrialSummary::elapsed_ns(Self) -> Int64
 pub fn BenchmarkTrialSummary::end_to_end_ns(Self) -> BenchmarkIntegerSummary
-pub fn BenchmarkTrialSummary::failed(Self) -> Int
+pub fn BenchmarkTrialSummary::failed(Self) -> Int32
 pub fn BenchmarkTrialSummary::generated_tokens(Self) -> Int64
 pub fn BenchmarkTrialSummary::input_tokens(Self) -> Int64
 pub fn BenchmarkTrialSummary::queue_ns(Self) -> BenchmarkIntegerSummary
-pub fn BenchmarkTrialSummary::rejected(Self) -> Int
+pub fn BenchmarkTrialSummary::rejected(Self) -> Int32
 pub fn BenchmarkTrialSummary::service_ns(Self) -> BenchmarkIntegerSummary
-pub fn BenchmarkTrialSummary::submitted(Self) -> Int
-pub fn BenchmarkTrialSummary::timed_out(Self) -> Int
+pub fn BenchmarkTrialSummary::submitted(Self) -> Int32
+pub fn BenchmarkTrialSummary::timed_out(Self) -> Int32
 pub fn BenchmarkTrialSummary::ttft_ns(Self) -> BenchmarkIntegerSummary
 
 pub struct BenchmarkWorkload {

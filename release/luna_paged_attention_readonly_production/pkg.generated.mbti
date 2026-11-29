@@ -28,10 +28,11 @@ pub fn prepare_paged_attention_readonly_approval_record(@luna_paged_attention_re
 pub fn prepare_paged_attention_readonly_runtime_device_record(ApprovedPagedAttentionReadOnlyModule, @device.ContextDeviceIdentity) -> PagedAttentionReadOnlyRuntimeDeviceRecord raise ReadOnlyProductionError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror ReadOnlyProductionError {
   InvalidReadOnlyProduction(ReadOnlyProductionRule)
   MismatchedReadOnlyProduction(ReadOnlyProductionRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn ReadOnlyProductionError::equal(Self, Self) -> Bool
 pub fn ReadOnlyProductionError::not_equal(Self, Self) -> Bool
 pub fn ReadOnlyProductionError::to_repr(Self) -> @debug.Repr
@@ -46,7 +47,7 @@ pub struct ApprovedPagedAttentionReadOnlyCatalog {
 }
 pub fn ApprovedPagedAttentionReadOnlyCatalog::digest(Self) -> ReadOnlyProductionDigest
 pub fn ApprovedPagedAttentionReadOnlyCatalog::manifest_digest(Self) -> ReadOnlyProductionDigest
-pub fn ApprovedPagedAttentionReadOnlyCatalog::resolve_exact(Self, ReadOnlyProductionDigest, @catalog.DeviceTarget, String, String, String, String, String, String, String, Int, Int, Int, @launch_contract.PagedKernelProfile, String, @luna_cuda_paged_attention_readonly_aot.PagedAttentionReadOnlyKernelAbi, @launch_contract.AotLaunchDimensions) -> ApprovedPagedAttentionReadOnlyModule raise ReadOnlyProductionError
+pub fn ApprovedPagedAttentionReadOnlyCatalog::resolve_exact(Self, ReadOnlyProductionDigest, @catalog.DeviceTarget, String, String, String, String, String, String, String, Int32, Int32, Int32, @launch_contract.PagedKernelProfile, String, @luna_cuda_paged_attention_readonly_aot.PagedAttentionReadOnlyKernelAbi, @launch_contract.AotLaunchDimensions) -> ApprovedPagedAttentionReadOnlyModule raise ReadOnlyProductionError
 pub fn ApprovedPagedAttentionReadOnlyCatalog::target(Self) -> @catalog.DeviceTarget
 
 pub struct ApprovedPagedAttentionReadOnlyManifest {
@@ -60,7 +61,7 @@ pub fn ApprovedPagedAttentionReadOnlyManifest::production_authorized(Self) -> Bo
 pub struct ApprovedPagedAttentionReadOnlyModule {
   // private fields
 }
-pub fn ApprovedPagedAttentionReadOnlyModule::activation_ref(Self) -> Int
+pub fn ApprovedPagedAttentionReadOnlyModule::activation_ref(Self) -> Int32
 pub fn ApprovedPagedAttentionReadOnlyModule::approved_device_name_hex(Self) -> String
 pub fn ApprovedPagedAttentionReadOnlyModule::approved_device_pci_bus_id(Self) -> String
 pub fn ApprovedPagedAttentionReadOnlyModule::approved_device_total_memory_bytes(Self) -> Int64
@@ -69,30 +70,30 @@ pub fn ApprovedPagedAttentionReadOnlyModule::approved_physical_policy_digest_sha
 pub fn ApprovedPagedAttentionReadOnlyModule::candidate_digest_sha256(Self) -> String
 pub fn ApprovedPagedAttentionReadOnlyModule::compile_receipt_digest_sha256(Self) -> String
 pub fn ApprovedPagedAttentionReadOnlyModule::compiled_binding_digest_sha256(Self) -> String
-pub fn ApprovedPagedAttentionReadOnlyModule::dispatch_canary_cell_count(Self) -> Int
-pub fn ApprovedPagedAttentionReadOnlyModule::dispatch_canary_per_token(Self) -> Int
+pub fn ApprovedPagedAttentionReadOnlyModule::dispatch_canary_cell_count(Self) -> Int32
+pub fn ApprovedPagedAttentionReadOnlyModule::dispatch_canary_per_token(Self) -> Int32
 pub fn ApprovedPagedAttentionReadOnlyModule::driver_identity_sha256(Self) -> String
 pub fn ApprovedPagedAttentionReadOnlyModule::fallback_recipe_digest_sha256(Self) -> String
 pub fn ApprovedPagedAttentionReadOnlyModule::fallback_source_digest_sha256(Self) -> String
 pub fn ApprovedPagedAttentionReadOnlyModule::function_symbol(Self) -> String
-pub fn ApprovedPagedAttentionReadOnlyModule::input_row_width(Self) -> Int
+pub fn ApprovedPagedAttentionReadOnlyModule::input_row_width(Self) -> Int32
 pub fn ApprovedPagedAttentionReadOnlyModule::kernel_abi_name(Self) -> String
 pub fn ApprovedPagedAttentionReadOnlyModule::launch_dimensions(Self) -> @launch_contract.AotLaunchDimensions
 pub fn ApprovedPagedAttentionReadOnlyModule::manifest_digest(Self) -> ReadOnlyProductionDigest
 pub fn ApprovedPagedAttentionReadOnlyModule::module_bytes(Self) -> Bytes
 pub fn ApprovedPagedAttentionReadOnlyModule::module_digest_sha256(Self) -> String
-pub fn ApprovedPagedAttentionReadOnlyModule::operation_id(Self) -> Int
+pub fn ApprovedPagedAttentionReadOnlyModule::operation_id(Self) -> Int32
 pub fn ApprovedPagedAttentionReadOnlyModule::page_stride_bytes(Self) -> Int64
 pub fn ApprovedPagedAttentionReadOnlyModule::physical_evidence_digest_sha256(Self) -> String
 pub fn ApprovedPagedAttentionReadOnlyModule::physical_files_manifest_digest_sha256(Self) -> String
 pub fn ApprovedPagedAttentionReadOnlyModule::physical_outer_seal_digest_sha256(Self) -> String
 pub fn ApprovedPagedAttentionReadOnlyModule::physical_page_capacity(Self) -> Int64
-pub fn ApprovedPagedAttentionReadOnlyModule::profile_id(Self) -> Int
-pub fn ApprovedPagedAttentionReadOnlyModule::profile_shape(Self) -> (Int, Int, Int)
+pub fn ApprovedPagedAttentionReadOnlyModule::profile_id(Self) -> Int32
+pub fn ApprovedPagedAttentionReadOnlyModule::profile_shape(Self) -> (Int32, Int32, Int32)
 pub fn ApprovedPagedAttentionReadOnlyModule::recipe_digest_sha256(Self) -> String
 pub fn ApprovedPagedAttentionReadOnlyModule::source_digest_sha256(Self) -> String
 pub fn ApprovedPagedAttentionReadOnlyModule::target(Self) -> @catalog.DeviceTarget
-pub fn ApprovedPagedAttentionReadOnlyModule::tokens_per_page(Self) -> Int
+pub fn ApprovedPagedAttentionReadOnlyModule::tokens_per_page(Self) -> Int32
 pub fn ApprovedPagedAttentionReadOnlyModule::toolchain_digest_sha256(Self) -> String
 
 pub struct ApprovedPagedAttentionReadOnlyRuntimeDevice {
@@ -109,15 +110,17 @@ pub struct PagedAttentionReadOnlyRuntimeDeviceRecord {
   // private fields
 }
 
-pub struct ReadOnlyProductionDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct ReadOnlyProductionDigest(String)
 pub fn ReadOnlyProductionDigest::as_hex(Self) -> String
 pub fn ReadOnlyProductionDigest::equal(Self, Self) -> Bool
 pub fn ReadOnlyProductionDigest::from_sha256(String) -> Self raise ReadOnlyProductionError
-pub fn ReadOnlyProductionDigest::hash(Self) -> Int
+pub fn ReadOnlyProductionDigest::hash(Self) -> Int32
 pub fn ReadOnlyProductionDigest::hash_combine(Self, Hasher) -> Unit
 pub fn ReadOnlyProductionDigest::not_equal(Self, Self) -> Bool
 pub fn ReadOnlyProductionDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ReadOnlyProductionRule {
   Qualification
   PhysicalPolicy
@@ -135,7 +138,7 @@ pub(all) enum ReadOnlyProductionRule {
   Launch
   Canary
   Catalog
-} derive(Eq, @debug.Debug)
+}
 pub fn ReadOnlyProductionRule::equal(Self, Self) -> Bool
 pub fn ReadOnlyProductionRule::not_equal(Self, Self) -> Bool
 pub fn ReadOnlyProductionRule::to_repr(Self) -> @debug.Repr

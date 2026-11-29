@@ -1,6 +1,8 @@
+pkgtype(kind: "foreign_library")
+
 supported_targets = "native"
 
 options(
+  link: { "native": { "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror" } },
   "native-stub": [ "alias.c" ],
-  "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror",
 )

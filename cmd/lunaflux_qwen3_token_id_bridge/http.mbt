@@ -48,7 +48,7 @@ fn bridge_http_head(
         if content_length is Some(_) {
           raise HttpRequest("duplicate content length")
         }
-        let parsed = @string.parse_int(value, base=10) catch {
+        let parsed = @string.parse_int(value, radix=10) catch {
           _ => raise HttpRequest("content length is malformed")
         }
         if parsed < 0 || parsed > 131072 {

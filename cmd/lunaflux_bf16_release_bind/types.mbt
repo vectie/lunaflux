@@ -17,13 +17,14 @@ const RELEASE_MAX_SEQUENCE_TOKENS : Int32 = 256
 const RELEASE_MAX_PAGE_TABLE_ENTRIES : Int32 = 32
 
 ///|
+#derive(Debug, Eq)
 suberror LunaBf16ReleaseBindError {
   InvalidArguments
   ModelAdmission
   CompiledSetAdmission(String)
   KernelBinding
   Publication
-} derive(Debug, Eq)
+}
 
 ///|
 struct ReleaseBindArguments {

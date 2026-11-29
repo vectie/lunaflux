@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum TensorParallelRankChildRule {
   ControlBoundary
   ConfigureFrame
@@ -10,9 +11,10 @@ pub(all) enum TensorParallelRankChildRule {
   Limit
   PlanFrame
   Completion
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror TensorParallelRankChildError {
   Invalid(TensorParallelRankChildRule)
   Control(@rank_child_control.RankChildControlError)
@@ -29,7 +31,7 @@ pub(all) suberror TensorParallelRankChildError {
   Manifest(@execution_manifest_file.ExecutionManifestFileError)
   Device(@device.DeviceError)
   Wire(@worker_wire.WorkerWireError)
-} derive(Debug, Eq)
+}
 
 ///|
 pub(all) enum TensorParallelRankChildConfigureProgress {
@@ -38,11 +40,12 @@ pub(all) enum TensorParallelRankChildConfigureProgress {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TensorParallelRankChildReadyProgress {
   CollectivePending
   ReadySending
   ReadyPublished
-} derive(Debug, Eq)
+}
 
 ///|
 pub(all) enum TensorParallelRankChildPreparation {
@@ -51,11 +54,12 @@ pub(all) enum TensorParallelRankChildPreparation {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TensorParallelRankChildControlProgress {
   ControlPending
   ControlAdvanced
   ControlClosed
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct TensorParallelRankChildConfigureReceiver {
@@ -103,24 +107,24 @@ priv enum TensorParallelRankChildExecution {
   ChildIdle
   ChildExecuting(
     @worker_wire.ValidatedPlanFrame,
-    @tensor_parallel_device_worker.StagedTensorParallelDeviceExecution
+    @tensor_parallel_device_worker.StagedTensorParallelDeviceExecution,
   )
   ChildExecuted(
     @worker_wire.ValidatedPlanFrame,
-    @tensor_parallel_device_worker.ExecutedTensorParallelDeviceExecution
+    @tensor_parallel_device_worker.ExecutedTensorParallelDeviceExecution,
   )
   ChildExecutionFailed(
-    @tensor_parallel_device_worker.TensorParallelDeviceWorkerFailureClass
+    @tensor_parallel_device_worker.TensorParallelDeviceWorkerFailureClass,
   )
 }
 
 ///|
 priv enum TensorParallelRankChildCleanupAuthority {
   CleanupLiveWorker(
-    @tensor_parallel_device_worker.TensorParallelDeviceWorkerOwner
+    @tensor_parallel_device_worker.TensorParallelDeviceWorkerOwner,
   )
   CleanupFailedWorker(
-    @tensor_parallel_device_worker.FailedTensorParallelDeviceWorkerPreparation
+    @tensor_parallel_device_worker.FailedTensorParallelDeviceWorkerPreparation,
   )
 }
 

@@ -53,12 +53,12 @@ pub fn BenchmarkTrial::new(
     failed > submitted {
     raise InvalidTrial
   }
-  let accounted = Int64::from_int(completed) +
-    Int64::from_int(rejected) +
-    Int64::from_int(timed_out) +
-    Int64::from_int(cancelled) +
-    Int64::from_int(failed)
-  if accounted != Int64::from_int(submitted) {
+  let accounted = completed.to_int64() +
+    rejected.to_int64() +
+    timed_out.to_int64() +
+    cancelled.to_int64() +
+    failed.to_int64()
+  if accounted != submitted.to_int64() {
     raise IncorrectOutcomeAccounting
   }
   if !correctness_passed {

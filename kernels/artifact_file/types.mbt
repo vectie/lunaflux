@@ -1,8 +1,9 @@
 ///|
 /// Explicit SHA-256 identity supplied independently of the manifest file.
+#derive(Debug, Eq)
 pub struct KernelManifestDigest {
   priv value : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Untrusted pairing of one expected module digest and relative file locator.

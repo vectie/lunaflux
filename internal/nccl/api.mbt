@@ -194,10 +194,11 @@ pub fn NcclCommunicator::submit_bf16(
 }
 
 ///|
+#derive(Eq)
 pub(all) enum CollectiveElementType {
   Bf16
   F32
-} derive(Eq)
+}
 
 ///|
 /// Uses the caller's accumulation dtype without inserting a rounding copy.

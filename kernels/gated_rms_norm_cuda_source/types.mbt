@@ -1,14 +1,17 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum GatedRmsNormCudaOperation {
   PerVectorSigmoidGatedRmsNormBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GatedRmsNormNumericalContract {
   OrderedFloat32RmsNormThenSigmoidGateBf16RoundV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror GatedRmsNormCudaSourceError {
   InvalidHeadCount
   InvalidHeadDimension
@@ -16,7 +19,7 @@ pub(all) suberror GatedRmsNormCudaSourceError {
   InvalidEpsilon
   InvalidFunctionSymbol
   OutputSizeOverflow
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral serial correctness source for per-vector RMSNorm followed by

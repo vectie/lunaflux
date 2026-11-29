@@ -1,5 +1,6 @@
 ///|
-pub struct ReadOnlyProductionDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct ReadOnlyProductionDigest(String)
 
 ///|
 pub fn ReadOnlyProductionDigest::from_sha256(

@@ -102,13 +102,14 @@ fn wb_fill(
 }
 
 ///|
+#derive(Eq)
 priv struct SourceStamp {
   file_bytes : Int64
   modified_seconds : Int64
   modified_nanoseconds : Int32
   changed_seconds : Int64
   changed_nanoseconds : Int32
-} derive(Eq)
+}
 
 ///|
 fn wb_stamp(

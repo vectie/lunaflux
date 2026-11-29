@@ -3,7 +3,7 @@ fn checked_tensor_count(layer_count : Int32) -> Int32 {
   // `LlamaModelSpec` dimensions are positive Int values. The model reader and
   // spec constructor bound practical layer counts before this startup-only
   // multiplication; use Int64 here so malformed metadata cannot wrap Int.
-  let count = 3L + Int64::from_int(layer_count) * 9L
+  let count = 3L + layer_count.to_int64() * 9L
   if count > 2147483647L {
     2147483647
   } else {
@@ -79,10 +79,10 @@ pub fn bind(
       actual=tensors.tensor_count(),
     )
   }
-  let hidden = Int64::from_int(spec.hidden_size())
-  let intermediate = Int64::from_int(spec.intermediate_size())
-  let vocabulary = Int64::from_int(spec.vocabulary_size())
-  let kv_width = Int64::from_int(spec.kv_head_count() * spec.head_dimension())
+  let hidden = spec.hidden_size().to_int64()
+  let intermediate = spec.intermediate_size().to_int64()
+  let vocabulary = spec.vocabulary_size().to_int64()
+  let kv_width = (spec.kv_head_count() * spec.head_dimension()).to_int64()
   let bindings : Array[TensorBinding] = []
   append_binding(bindings, tensors, "model.embed_tokens.weight", [
     vocabulary, hidden,

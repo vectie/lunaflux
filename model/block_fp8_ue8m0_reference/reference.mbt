@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror BlockFp8Ue8M0ReferenceError {
   InvalidE4M3Code(Int32)
   InvalidE8M0Code(Int32)
   InvalidShape
   NonFiniteInput(Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 fn power_of_two(exponent : Int32) -> Float {

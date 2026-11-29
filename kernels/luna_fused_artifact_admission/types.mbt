@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum FusedArtifactAdmissionRule {
   Manifest
   Family
@@ -13,33 +14,36 @@ pub(all) enum FusedArtifactAdmissionRule {
   Binding
   Fallback
   Catalog
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror FusedArtifactAdmissionError {
   InvalidFusedArtifact(FusedArtifactAdmissionRule)
   MismatchedFusedArtifact(FusedArtifactAdmissionRule)
   MissingFusedArtifact(FusedArtifactAdmissionRule)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum FusedStandaloneFallbackRole {
   QkvProjectionFallback
   PositionedRopeFallback
   PagedKvWriteFallback
   ResidualAddFallback
   RmsNormFallback
-} derive(Debug, Eq)
+}
 
 ///|
 /// Content identity of one standalone fallback. It grants no module or launch
 /// authority and is safe to construct before external release approval.
+#derive(Debug, Eq)
 pub struct FusedStandaloneFallbackIdentity {
   priv role : FusedStandaloneFallbackRole
   priv operation : Int32
   priv source : @luna_cuda_fused_parallel_aot.FusedParallelDigest
   priv recipe : @luna_cuda_fused_parallel_aot.FusedParallelDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn FusedStandaloneFallbackIdentity::new(
@@ -120,6 +124,7 @@ pub struct ApprovedReusableFusedResidualRuntime {
 /// Production ABI vocabulary for the bounded reusable runtime bundle. Each
 /// variant names one exact semantic family; incompatible or future ABIs must
 /// be admitted by a new schema rather than reinterpreted silently.
+#derive(Debug, Eq)
 pub(all) enum ReusableFusedRuntimeKernelAbi {
   ResidualRmsNormProductionV2
   QwenQkvQkNormPositionedRopePagedKvWriteProductionV4
@@ -137,7 +142,7 @@ pub(all) enum ReusableFusedRuntimeKernelAbi {
   PagedAttentionReadOnlyBlockwiseFmaF32DecodeProductionV9
   PagedAttentionReadOnlyDualScoreBlockwiseF32DecodeProductionV10
   PagedAttentionReadOnlyExtendedDecodeProductionV11
-} derive(Debug, Eq)
+}
 
 ///|
 /// Startup-side module input used only to export a digest-pinned runtime

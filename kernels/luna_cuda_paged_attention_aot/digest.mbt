@@ -17,7 +17,8 @@ fn paged_attention_is_sha256(value : StringView) -> Bool {
 }
 
 ///|
-pub struct PagedAttentionCudaSourceDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct PagedAttentionCudaSourceDigest(String)
 
 ///|
 pub fn PagedAttentionCudaSourceDigest::from_sha256(
@@ -37,10 +38,12 @@ pub fn PagedAttentionCudaSourceDigest::as_hex(
 }
 
 ///|
-pub struct PagedAttentionCudaRecipeDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct PagedAttentionCudaRecipeDigest(String)
 
 ///|
-pub struct PagedAttentionManifestBindingDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct PagedAttentionManifestBindingDigest(String)
 
 ///|
 pub fn PagedAttentionCudaRecipeDigest::from_sha256(

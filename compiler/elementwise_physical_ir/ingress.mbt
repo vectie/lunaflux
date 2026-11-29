@@ -1,11 +1,12 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum IngressEffect {
   LoadHead
   PublishHead
   NormalizeRotateQueryKey
   StoreActivationAndCache
   RetireHead
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend IngressEffect with Eq::{equal, not_equal}
@@ -17,12 +18,13 @@ pub extend IngressEffect with @debug.Debug::{to_repr}
 /// One cooperative owner group per head. Values bypass normalization and
 /// rotation. Publication precedes cross-owner pair reads, and retirement keeps
 /// the next token from overwriting scratch before stores have consumed it.
+#derive(Eq, Debug)
 pub struct IngressProgram {
   priv query_heads : Int32
   priv kv_heads : Int32
   priv head_dimension : Int32
   priv ownership : @physical_tile_ir.VectorOwnership
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend IngressProgram with Eq::{equal, not_equal}

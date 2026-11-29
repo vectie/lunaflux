@@ -1,9 +1,10 @@
 ///|
 /// Payload-safe failures from the operating system monotonic clock.
+#derive(Debug, Eq)
 pub(all) suberror MonotonicClockError {
   Unavailable
   OutOfRange
-} derive(Debug, Eq)
+}
 
 ///|
 /// Opaque access to the operating system monotonic clock. This value owns no
@@ -22,11 +23,12 @@ pub struct PreparedMonotonicRead {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum MonotonicReadStatus {
   MonotonicReadReady
   MonotonicReadFailed
-} derive(Debug, Eq)
+}
 
 ///|
 /// Constructs the process-local operating system monotonic clock capability.

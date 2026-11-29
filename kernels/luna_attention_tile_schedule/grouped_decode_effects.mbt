@@ -1,6 +1,7 @@
 ///|
 /// Workgroup-uniform ownership boundaries for a grouped ordered KV fold.
 /// Query/score arithmetic is pure between these effect boundaries.
+#derive(Debug, Eq)
 pub(all) enum AttentionGroupedEffectPoint {
   InitializeTransfers
   AcquireKeyOperands
@@ -10,12 +11,13 @@ pub(all) enum AttentionGroupedEffectPoint {
   ReleaseTileReaders
   CompleteTileReaders
   PublishFoldPartials
-} derive(Debug, Eq)
+}
 
 ///|
 /// Logical effects; the backend supplies transfer addresses and instructions.
 /// Requiring validity is a uniform early exit after all relevant transfers
 /// have completed, never an exit with a live asynchronous writer.
+#derive(Debug, Eq)
 pub(all) enum AttentionGroupedEffect {
   ResetStageValidity
   ResetTileValidity
@@ -32,13 +34,14 @@ pub(all) enum AttentionGroupedEffect {
   RequireValidValueStage
   RefillKeyStage
   RefillValueStage
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct AttentionGroupedEffectPlan {
   priv pipelined : Bool
   priv independent : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 /// Cooperative single-slot and split-readiness double-slot are the existing

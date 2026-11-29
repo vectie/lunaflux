@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderOutputAProjectionFamily {
   GroupedOutputAProjectionBf16V1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderOutputAProjectionNumericalContract {
   ConvertedGroupedWeightOrderedF32Bf16RoundV1
-} derive(Debug, Eq)
+}
 
 ///|
 /// Inert source candidate for the grouped first half of an output low-rank

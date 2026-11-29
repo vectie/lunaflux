@@ -10,19 +10,21 @@ import {
 }
 
 // Values
-pub fn stream_bf16_weight(@precision_ir.OperandPlan, global_scale? : Float, chunk_elements~ : Int, host_scratch_ceiling~ : Int64, (SourcePlane, Int64, Int) -> Bytes raise MaterializeError, (Int64, Bytes) -> Unit raise MaterializeError) -> Unit raise MaterializeError
+pub fn stream_bf16_weight(@precision_ir.OperandPlan, global_scale? : Float, chunk_elements~ : Int32, host_scratch_ceiling~ : Int64, (SourcePlane, Int64, Int32) -> Bytes raise MaterializeError, (Int64, Bytes) -> Unit raise MaterializeError) -> Unit raise MaterializeError
 
-pub fn stream_bf16_weights(@precision_ir.WeightSchema, ArrayView[Float], chunk_elements~ : Int, host_scratch_ceiling~ : Int64, (Int, SourcePlane, Int64, Int) -> Bytes raise MaterializeError, (Int64, Bytes) -> Unit raise MaterializeError) -> Unit raise MaterializeError
+pub fn stream_bf16_weights(@precision_ir.WeightSchema, ArrayView[Float], chunk_elements~ : Int32, host_scratch_ceiling~ : Int64, (Int32, SourcePlane, Int64, Int32) -> Bytes raise MaterializeError, (Int64, Bytes) -> Unit raise MaterializeError) -> Unit raise MaterializeError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror MaterializeError {
   WrongPlan
   Conversion(@precision_format.PrecisionError)
-} derive(Eq, @debug.Debug)
+}
 pub fn MaterializeError::equal(Self, Self) -> Bool
 pub fn MaterializeError::not_equal(Self, Self) -> Bool
 pub fn MaterializeError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror PackedCheckpointError {
   MissingTensor(String)
   TensorStorageMismatch(String)
@@ -30,7 +32,7 @@ pub(all) suberror PackedCheckpointError {
   InvalidDestinationMapping
   BufferSizeOverflow
   Streaming(@streaming_safetensors.StreamingSafetensorsError)
-} derive(Eq, @debug.Debug)
+}
 pub fn PackedCheckpointError::equal(Self, Self) -> Bool
 pub fn PackedCheckpointError::not_equal(Self, Self) -> Bool
 pub fn PackedCheckpointError::to_repr(Self) -> @debug.Repr
@@ -39,7 +41,7 @@ pub fn PackedCheckpointError::to_repr(Self) -> @debug.Repr
 pub struct CheckpointI64Table {
   // private fields
 }
-pub fn CheckpointI64Table::geometry(Self) -> (Int, Int)
+pub fn CheckpointI64Table::geometry(Self) -> (Int32, Int32)
 pub fn CheckpointI64Table::i32_bytes(Self) -> Int64
 pub fn CheckpointI64Table::input_bytes(Self) -> Int64
 
@@ -47,13 +49,13 @@ pub struct PackedCheckpoint {
   // private fields
 }
 pub fn PackedCheckpoint::bind_dense_tensor(Self, representation~ : @precision_format.Representation, payload_name~ : String, source_shape~ : ArrayView[Int64]) -> PackedCheckpointWeight raise PackedCheckpointError
-pub fn PackedCheckpoint::bind_i64_table(Self, payload_name~ : String, rows~ : Int, columns~ : Int) -> CheckpointI64Table raise PackedCheckpointError
+pub fn PackedCheckpoint::bind_i64_table(Self, payload_name~ : String, rows~ : Int32, columns~ : Int32) -> CheckpointI64Table raise PackedCheckpointError
 pub fn PackedCheckpoint::bind_vector(Self, representation~ : @precision_format.Representation, payload_name~ : String) -> PackedCheckpointWeight raise PackedCheckpointError
 pub fn PackedCheckpoint::bind_weight(Self, representation~ : @precision_format.Representation, payload_name~ : String, scales_name? : String, global_scale_name? : String) -> PackedCheckpointWeight raise PackedCheckpointError
 pub fn PackedCheckpoint::new(@streaming_safetensors.StreamingSafetensorsInspection) -> Self
-pub fn PackedCheckpoint::transfer_i64_tables(Self, @approved_fs.ApprovedRoot, ArrayView[CheckpointI64Table], scratch~ : FixedArray[Byte], limits~ : @streaming_safetensors.StreamingSafetensorsLimits, consume~ : (Int, Int64, FixedArray[Byte], Int) -> Bool) -> Unit raise PackedCheckpointError
-pub fn PackedCheckpoint::transfer_weights(Self, @approved_fs.ApprovedRoot, ArrayView[PackedCheckpointWeight], scratch~ : FixedArray[Byte], limits~ : @streaming_safetensors.StreamingSafetensorsLimits, consume~ : (Int, Int64, FixedArray[Byte], Int) -> Bool) -> Unit raise PackedCheckpointError
-pub fn PackedCheckpoint::transfer_weights_to(Self, @approved_fs.ApprovedRoot, ArrayView[PackedCheckpointWeight], destinations~ : ArrayView[(Int, Int64)], destination_bytes~ : ArrayView[Int64], scratch~ : FixedArray[Byte], limits~ : @streaming_safetensors.StreamingSafetensorsLimits, consume~ : (Int, Int64, FixedArray[Byte], Int) -> Bool) -> Unit raise PackedCheckpointError
+pub fn PackedCheckpoint::transfer_i64_tables(Self, @approved_fs.ApprovedRoot, ArrayView[CheckpointI64Table], scratch~ : FixedArray[Byte], limits~ : @streaming_safetensors.StreamingSafetensorsLimits, consume~ : (Int32, Int64, FixedArray[Byte], Int32) -> Bool) -> Unit raise PackedCheckpointError
+pub fn PackedCheckpoint::transfer_weights(Self, @approved_fs.ApprovedRoot, ArrayView[PackedCheckpointWeight], scratch~ : FixedArray[Byte], limits~ : @streaming_safetensors.StreamingSafetensorsLimits, consume~ : (Int32, Int64, FixedArray[Byte], Int32) -> Bool) -> Unit raise PackedCheckpointError
+pub fn PackedCheckpoint::transfer_weights_to(Self, @approved_fs.ApprovedRoot, ArrayView[PackedCheckpointWeight], destinations~ : ArrayView[(Int32, Int64)], destination_bytes~ : ArrayView[Int64], scratch~ : FixedArray[Byte], limits~ : @streaming_safetensors.StreamingSafetensorsLimits, consume~ : (Int32, Int64, FixedArray[Byte], Int32) -> Bool) -> Unit raise PackedCheckpointError
 pub fn[T] PackedCheckpoint::with_transfer_session(Self, @approved_fs.ApprovedRoot, @streaming_safetensors.StreamingSafetensorsLimits, (Self) -> T raise) -> T raise
 
 pub struct PackedCheckpointWeight {
@@ -65,10 +67,11 @@ pub fn PackedCheckpointWeight::representation(Self) -> @precision_format.Represe
 pub fn PackedCheckpointWeight::scales_offset(Self) -> Int64?
 pub fn PackedCheckpointWeight::slice(Self, @precision_ir.PackedMatrixSlice) -> Self raise PackedCheckpointError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SourcePlane {
   Payload
   Scales
-} derive(Eq, @debug.Debug)
+}
 pub fn SourcePlane::equal(Self, Self) -> Bool
 pub fn SourcePlane::not_equal(Self, Self) -> Bool
 pub fn SourcePlane::to_repr(Self) -> @debug.Repr
@@ -78,7 +81,7 @@ pub struct StartupWeight {
 }
 pub fn StartupWeight::bytes(Self) -> Int64
 pub fn StartupWeight::new(@precision_ir.OperandPlan, @precision_format.PackedTensor) -> Self raise MaterializeError
-pub fn StartupWeight::write_chunk(Self, Int64, Int, FixedArray[Byte], offset? : Int) -> Unit raise MaterializeError
+pub fn StartupWeight::write_chunk(Self, Int64, Int32, FixedArray[Byte], offset? : Int32) -> Unit raise MaterializeError
 
 // Type aliases
 

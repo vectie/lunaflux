@@ -5,7 +5,6 @@ import {
   "vectie/lunaflux/tokenizer",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
-  "moonbitlang/async",
   "moonbitlang/async/fs",
   "moonbitlang/async/process",
 }

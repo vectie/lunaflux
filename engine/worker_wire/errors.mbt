@@ -1,13 +1,15 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum WorkerWireLimitRule {
   PlanFrameBytes
   CompletionFrameBytes
   StartupFrameBytes
   BootstrapSourceBytes
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable, payload-safe reasons why a worker bootstrap source was rejected.
+#derive(Debug, Eq)
 pub(all) enum WorkerBootstrapSourceRule {
   Magic
   Version
@@ -24,9 +26,10 @@ pub(all) enum WorkerBootstrapSourceRule {
   Utf8
   Integrity
   CanonicalEncoding
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum WorkerWireFrameRule {
   Magic
   Version
@@ -45,10 +48,11 @@ pub(all) enum WorkerWireFrameRule {
   RequestIdentity
   StartupIdentity
   Reserved
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe failures for bounded worker-process frames.
+#derive(Debug, Eq)
 pub(all) suberror WorkerWireError {
   InvalidLimit(WorkerWireLimitRule)
   InvalidFrame(WorkerWireFrameRule)
@@ -62,4 +66,4 @@ pub(all) suberror WorkerWireError {
   CompletionFrameWriterPlanMismatch
   CompletionFrameWriterOrderMismatch
   Protocol(@worker_protocol.WorkerProtocolError)
-} derive(Debug, Eq)
+}

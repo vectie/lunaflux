@@ -6,9 +6,10 @@ import {
 }
 
 // Values
-pub fn decoder_kv_assembly_bf16_source(head_count~ : Int, key_nope_width~ : Int, shared_key_suffix_width~ : Int, value_width~ : Int, maximum_rows~ : Int, function_symbol~ : String) -> DecoderKvAssemblyCudaSource raise DecoderKvAssemblyCudaSourceError
+pub fn decoder_kv_assembly_bf16_source(head_count~ : Int32, key_nope_width~ : Int32, shared_key_suffix_width~ : Int32, value_width~ : Int32, maximum_rows~ : Int32, function_symbol~ : String) -> DecoderKvAssemblyCudaSource raise DecoderKvAssemblyCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DecoderKvAssemblyCudaSourceError {
   InvalidHeadCount
   InvalidKeyWidth
@@ -16,7 +17,7 @@ pub(all) suberror DecoderKvAssemblyCudaSourceError {
   InvalidMaximumRows
   InvalidFunctionSymbol
   DimensionOverflow
-} derive(Eq, @debug.Debug)
+}
 pub fn DecoderKvAssemblyCudaSourceError::equal(Self, Self) -> Bool
 pub fn DecoderKvAssemblyCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn DecoderKvAssemblyCudaSourceError::to_repr(Self) -> @debug.Repr
@@ -26,17 +27,18 @@ pub struct DecoderKvAssemblyCudaSource {
   // private fields
 }
 pub fn DecoderKvAssemblyCudaSource::function_symbol(Self) -> String
-pub fn DecoderKvAssemblyCudaSource::head_count(Self) -> Int
-pub fn DecoderKvAssemblyCudaSource::key_nope_width(Self) -> Int
-pub fn DecoderKvAssemblyCudaSource::maximum_rows(Self) -> Int
+pub fn DecoderKvAssemblyCudaSource::head_count(Self) -> Int32
+pub fn DecoderKvAssemblyCudaSource::key_nope_width(Self) -> Int32
+pub fn DecoderKvAssemblyCudaSource::maximum_rows(Self) -> Int32
 pub fn DecoderKvAssemblyCudaSource::numerical_contract(Self) -> DecoderKvAssemblyNumericalContract
-pub fn DecoderKvAssemblyCudaSource::shared_key_suffix_width(Self) -> Int
+pub fn DecoderKvAssemblyCudaSource::shared_key_suffix_width(Self) -> Int32
 pub fn DecoderKvAssemblyCudaSource::source_bytes(Self) -> Bytes
-pub fn DecoderKvAssemblyCudaSource::value_width(Self) -> Int
+pub fn DecoderKvAssemblyCudaSource::value_width(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DecoderKvAssemblyNumericalContract {
   Bf16BitExactSplitAndSharedSuffixBroadcastV1
-} derive(Eq, @debug.Debug)
+}
 pub fn DecoderKvAssemblyNumericalContract::equal(Self, Self) -> Bool
 pub fn DecoderKvAssemblyNumericalContract::not_equal(Self, Self) -> Bool
 pub fn DecoderKvAssemblyNumericalContract::to_repr(Self) -> @debug.Repr

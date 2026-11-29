@@ -10,7 +10,7 @@ fn hash_text(
 
 ///|
 fn hash_int(hasher : @canonical_sha256.CanonicalSha256, value : Int32) -> Unit {
-  ignore(hasher.update_u64_le(Int64::from_int(value).reinterpret_as_uint64()))
+  ignore(hasher.update_u64_le(value.to_int64().reinterpret_as_uint64()))
 }
 
 ///|

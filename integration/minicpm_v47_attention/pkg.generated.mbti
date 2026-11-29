@@ -12,7 +12,7 @@ import {
 }
 
 // Values
-pub fn compile(@minicpm_v47_operators.DecoderOperators, device_target~ : @catalog.DeviceTarget, target_id~ : @luna_attention_strategy.AttentionTargetId, capabilities~ : @luna_attention_strategy.AttentionCompilerCapabilities, maximum_context_tokens? : Int, maximum_sequences? : Int, tokens_per_page? : Int, autotune_records? : ArrayView[@luna_attention_strategy.AttentionAutotuneRecord]) -> Compilation raise
+pub fn compile(@minicpm_v47_operators.DecoderOperators, device_target~ : @catalog.DeviceTarget, target_id~ : @luna_attention_strategy.AttentionTargetId, capabilities~ : @luna_attention_strategy.AttentionCompilerCapabilities, maximum_context_tokens? : Int32, maximum_sequences? : Int32, tokens_per_page? : Int32, autotune_records? : ArrayView[@luna_attention_strategy.AttentionAutotuneRecord]) -> Compilation raise
 
 // Errors
 
@@ -27,7 +27,7 @@ pub struct Compilation {
 }
 pub fn Compilation::abi(Self) -> @luna_cuda_attention_tile_source.CudaPagedAttentionTileAbi
 pub fn Compilation::cache_bytes(Self) -> Int64
-pub fn Compilation::context_tokens(Self) -> Int
+pub fn Compilation::context_tokens(Self) -> Int32
 pub fn Compilation::decode(Self) -> @luna_cuda_attention_tile_aot.CudaAttentionTileAotCompilation
 pub fn Compilation::prefill(Self) -> @luna_cuda_attention_tile_aot.CudaAttentionTileAotCompilation
 
@@ -55,10 +55,11 @@ pub(all) struct Modules {
   decode : @device.Module
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Phase {
   Prefill
   Decode
-} derive(Eq, @debug.Debug)
+}
 pub fn Phase::equal(Self, Self) -> Bool
 pub fn Phase::not_equal(Self, Self) -> Bool
 pub fn Phase::to_repr(Self) -> @debug.Repr
@@ -69,7 +70,7 @@ pub struct Program {
 pub fn Program::abi(Self) -> @luna_cuda_attention_tile_source.CudaPagedAttentionTileAbi
 pub fn Program::attention_source_bytes(Self, Phase) -> Bytes
 pub fn Program::common_source_bytes(Self) -> Bytes
-pub fn Program::context_tokens(Self) -> Int
+pub fn Program::context_tokens(Self) -> Int32
 pub fn Program::new(@minicpm_v47_operators.DecoderOperators, Compilation) -> Self raise
 pub fn Program::region(Self, Slot) -> Region
 pub fn Program::regions(Self) -> ReadOnlyArray[Region]
@@ -83,6 +84,7 @@ pub(all) struct Region {
   alignment : Int64
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Slot {
   Counts
   CanvasPositions
@@ -111,7 +113,7 @@ pub(all) enum Slot {
   PackedQkv
   Context
   GatedContext
-} derive(Eq, @debug.Debug)
+}
 pub fn Slot::equal(Self, Self) -> Bool
 pub fn Slot::name(Self) -> String
 pub fn Slot::not_equal(Self, Self) -> Bool
@@ -122,7 +124,7 @@ pub struct Stage {
 }
 pub fn Stage::arguments(Self) -> ReadOnlyArray[Slot]
 pub fn Stage::is_attention(Self) -> Bool
-pub fn Stage::launch(Self) -> (Int, Int, Int, Int64)
+pub fn Stage::launch(Self) -> (Int32, Int32, Int32, Int64)
 pub fn Stage::symbol(Self) -> String
 
 pub(all) struct Weights {

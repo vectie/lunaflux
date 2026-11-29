@@ -1,9 +1,10 @@
 ///|
 /// Opaque stored representation. Recognition grants no kernel authority.
+#derive(Debug, Eq, Hash)
 #valtype
 pub struct StorageDType {
   priv value : Int32
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub fn StorageDType::bfloat16() -> StorageDType {
@@ -37,10 +38,11 @@ pub fn StorageDType::byte_width(self : StorageDType) -> Int64 {
 
 ///|
 /// Canonical physical ordering for one stored tensor.
+#derive(Debug, Eq, Hash)
 #valtype
 pub struct StorageLayout {
   priv value : Int32
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub fn StorageLayout::dense_row_major_v1() -> StorageLayout {
@@ -49,10 +51,11 @@ pub fn StorageLayout::dense_row_major_v1() -> StorageLayout {
 
 ///|
 /// Storage encoding is separate from dtype and applies to one tensor only.
+#derive(Debug, Eq, Hash)
 #valtype
 pub struct StorageEncoding {
   priv value : Int32
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub fn StorageEncoding::plain_v1() -> StorageEncoding {
@@ -82,10 +85,11 @@ pub fn StorageEncoding::codebook_v1() -> StorageEncoding {
 ///|
 /// Compute representation for an operation input or output. `absent` is legal
 /// only when the operation has no value in that role.
+#derive(Debug, Eq, Hash)
 #valtype
 pub struct ComputeDType {
   priv value : Int32
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub fn ComputeDType::absent() -> ComputeDType {
@@ -115,20 +119,22 @@ pub fn ComputeDType::f32() -> ComputeDType {
 ///|
 /// Activation scaling required before one operation's internal compute.
 /// Weight scales remain tensor-local metadata in `TensorStorageContract`.
+#derive(Debug, Eq, Hash)
 #valtype
 pub struct ActivationScalePolicy {
   priv value : Int32
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 /// Stable semantic identity for one dynamic activation-scale reduction stage.
 ///
 /// A stage is numeric vocabulary only. It is not storage, a device address,
 /// kernel authority, or evidence that an implementation exists.
+#derive(Debug, Eq, Hash)
 #valtype
 pub struct ActivationScaleStage {
   priv value : Int32
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 /// The exact external operation input consumed by a simple projection, or by
@@ -214,10 +220,11 @@ pub fn ActivationScalePolicy::stage_at(
 
 ///|
 /// Accumulator representation for exactly one operation.
+#derive(Debug, Eq, Hash)
 #valtype
 pub struct AccumulatorDType {
   priv value : Int32
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub fn AccumulatorDType::f32() -> AccumulatorDType {
@@ -231,10 +238,11 @@ pub fn AccumulatorDType::i32() -> AccumulatorDType {
 
 ///|
 /// Conversion rounding semantics.
+#derive(Debug, Eq, Hash)
 #valtype
 pub struct RoundingPolicy {
   priv value : Int32
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub fn RoundingPolicy::exact_no_rounding_v1() -> RoundingPolicy {
@@ -248,10 +256,11 @@ pub fn RoundingPolicy::nearest_ties_to_even_v1() -> RoundingPolicy {
 
 ///|
 /// Conversion saturation semantics.
+#derive(Debug, Eq, Hash)
 #valtype
 pub struct SaturationPolicy {
   priv value : Int32
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub fn SaturationPolicy::none_v1() -> SaturationPolicy {
@@ -265,10 +274,11 @@ pub fn SaturationPolicy::finite_storage_range_v1() -> SaturationPolicy {
 
 ///|
 /// NaN and infinity handling before conversion or persistence.
+#derive(Debug, Eq, Hash)
 #valtype
 pub struct FiniteValuePolicy {
   priv value : Int32
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub fn FiniteValuePolicy::reject_non_finite_v1() -> FiniteValuePolicy {
@@ -277,10 +287,11 @@ pub fn FiniteValuePolicy::reject_non_finite_v1() -> FiniteValuePolicy {
 
 ///|
 /// Floating-point operation-order authority for one operation.
+#derive(Debug, Eq, Hash)
 #valtype
 pub struct OperationOrderPolicy {
   priv value : Int32
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub fn OperationOrderPolicy::strict_declared_order_v1() -> OperationOrderPolicy {

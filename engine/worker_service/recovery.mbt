@@ -33,7 +33,7 @@ fn WorkerService::recover_pending_failure(
     is FlightPendingFailure(
       pending_sequence,
       original_sequence,
-      restart_forbidden
+      restart_forbidden,
     ) else {
     raise Invalid(Recovery)
   }

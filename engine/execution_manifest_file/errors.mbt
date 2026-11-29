@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum ExecutionManifestLimit {
   ManifestBytes
   JsonDepth
@@ -7,9 +8,10 @@ pub(all) enum ExecutionManifestLimit {
   DeviceMemory
   LaunchContract
   ArtifactFile
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ExecutionManifestArea {
   Root
   ModelIdentity
@@ -20,9 +22,10 @@ pub(all) enum ExecutionManifestArea {
   Dimensions
   LunaAuthorization
   NumericAuthorization
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ExecutionManifestIssue {
   ExpectedObject
   ExpectedArray
@@ -34,9 +37,10 @@ pub(all) enum ExecutionManifestIssue {
   CountExceeded
   InvalidOrder
   DuplicateValue
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ExecutionManifestIdentityPart {
   ContentDigest
   PlanDigest
@@ -52,16 +56,18 @@ pub(all) enum ExecutionManifestIdentityPart {
   Fp8KernelManifestDigest
   Fp8RuntimeRecipeDigest
   Fp8ReusableRecipeDigest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ExecutionManifestOperation {
   Open
   Snapshot
   Close
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ExecutionManifestAdmissionStage {
   Catalog
   StaticPlan
@@ -85,13 +91,14 @@ pub(all) enum ExecutionManifestAdmissionStage {
   Fp8StartupV2
   Fp8RuntimeRecipeV2
   Fp8ReusableRecipeV3
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe failure vocabulary for one execution-manifest admission.
 ///
 /// No variant retains a path, JSON value, symbol, file contents, descriptor,
 /// errno, or lower-layer error payload.
+#derive(Debug, Eq)
 pub(all) suberror ExecutionManifestFileError {
   InvalidExpectedDigest
   InvalidLimit(ExecutionManifestLimit)
@@ -112,9 +119,9 @@ pub(all) suberror ExecutionManifestFileError {
   InvalidField(
     area~ : ExecutionManifestArea,
     issue~ : ExecutionManifestIssue,
-    index~ : Int32
+    index~ : Int32,
   )
   IdentityMismatch(ExecutionManifestIdentityPart)
   UnsupportedModelEnvelope
   AdmissionRejected(ExecutionManifestAdmissionStage)
-} derive(Debug, Eq)
+}

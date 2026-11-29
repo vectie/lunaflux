@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub struct PagedAttentionAotLimits {
   priv max_source_bytes : Int32
   priv max_recipe_bytes : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PagedAttentionAotLimits::new(
@@ -16,6 +17,7 @@ pub fn PagedAttentionAotLimits::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct PagedAttentionCudaLowering {
   priv execution_phase : @luna_attention_strategy.AttentionExecutionPhase
   priv target : @catalog.DeviceTarget
@@ -36,24 +38,26 @@ pub struct PagedAttentionCudaLowering {
   priv source_digest : PagedAttentionCudaSourceDigest
   priv recipe : Bytes
   priv recipe_digest : PagedAttentionCudaRecipeDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Independent prefill/decode CUDA candidates sharing one semantic plan.
+#derive(Debug, Eq)
 pub struct PagedAttentionPhaseCudaBundle {
   priv dispatch_plan : @luna_attention_strategy.AttentionDispatchPlan
   priv prefill : PagedAttentionCudaLowering
   priv decode : PagedAttentionCudaLowering
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact post-compile join to the final content-addressed full-graph contract.
+#derive(Debug, Eq)
 pub struct PagedAttentionManifestCudaLowering {
   priv candidate : PagedAttentionCudaLowering
   priv entry_point : @catalog.AotKernelEntryPoint
   priv binding_record : Bytes
   priv binding_digest : PagedAttentionManifestBindingDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PagedAttentionCudaLowering::target(

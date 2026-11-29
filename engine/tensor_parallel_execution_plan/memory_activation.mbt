@@ -75,13 +75,13 @@ fn collect_activation_facts(
         }
         byte_count = checked_multiply(
           output.byte_count(),
-          Int64::from_int(world_size),
+          world_size.to_int64(),
           operation=operation_index,
         )
         ignore(
           checked_multiply(
             output.byte_count(),
-            Int64::from_int(rank),
+            rank.to_int64(),
             operation=operation_index,
           ),
         )

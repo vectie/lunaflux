@@ -2,9 +2,10 @@
 /// Dense pre-normalization key/value storage used by every admitted V4
 /// profile. The official inference model declares `wkv` as a replicated
 /// `Linear(hidden, head_dimension)` rather than a parallel projection.
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4KeyValueQuantizationContract {
   Fp8E4M3Ue8M0Block128ReplicatedRowMajorV1
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct DeepSeekV4KeyValueQuantizedLayout {

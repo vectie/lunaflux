@@ -1,11 +1,12 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror Glm53NvFp4ExpertError {
   InvalidMoeLayer(Int32)
   InvalidExpert(Int32)
   DuplicateExpert(Int32)
   EmptyExpertPartition
   Precision(@precision_format.PrecisionError)
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend Glm53NvFp4ExpertError with Eq::{equal, not_equal}
@@ -79,7 +80,7 @@ pub fn nvfp4_expert_weights(
     if seen.contains(expert) {
       raise DuplicateExpert(expert)
     }
-    seen.add(expert)
+    seen.insert(expert)
     let prefix = "model.language_model.layers.\{layer_index}.mlp.experts.\{expert}."
     for
       (stem, rows, columns) in [

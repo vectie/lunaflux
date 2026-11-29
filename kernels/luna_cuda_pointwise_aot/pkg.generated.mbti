@@ -27,21 +27,23 @@ pub fn lower_pointwise_cuda_aot_candidate(@plan.PlanOperation, @launch_contract.
 
 pub fn lower_reusable_pointwise_cuda_aot_candidate(@plan.PlanOperation, @launch_contract.PagedKernelProfile, @catalog.DeviceTarget, @luna_specialization.LunaCompilerPolicy, ArrayView[@launch_contract.AotOperand], PointwiseAotLimits) -> PointwiseCudaLowering raise PointwiseAotError
 
-pub fn paged_kv_write_source(@elementwise_physical_ir.KvWriteProgram, symbol~ : String, tokens_per_page~ : Int, physical_page_capacity~ : Int) -> Bytes raise PointwiseAotError
+pub fn paged_kv_write_source(@elementwise_physical_ir.KvWriteProgram, symbol~ : String, tokens_per_page~ : Int32, physical_page_capacity~ : Int32) -> Bytes raise PointwiseAotError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror PointwiseAotError {
   Invalid(PointwiseAotRule)
   Unsupported(PointwiseAotRule)
   Mismatch(PointwiseAotRule)
   LimitExceeded(PointwiseAotRule)
   SizeOverflow(PointwiseAotRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn PointwiseAotError::equal(Self, Self) -> Bool
 pub fn PointwiseAotError::not_equal(Self, Self) -> Bool
 pub fn PointwiseAotError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum PointwiseAotFamily {
   EmbeddingLookup
   RmsNorm
@@ -49,19 +51,21 @@ pub(all) enum PointwiseAotFamily {
   PositionedRotary
   ResidualAdd
   KvCacheWrite
-} derive(Eq, @debug.Debug)
+}
 pub fn PointwiseAotFamily::equal(Self, Self) -> Bool
 pub fn PointwiseAotFamily::not_equal(Self, Self) -> Bool
 pub fn PointwiseAotFamily::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct PointwiseAotLimits {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn PointwiseAotLimits::equal(Self, Self) -> Bool
-pub fn PointwiseAotLimits::new(max_source_bytes~ : Int, max_recipe_bytes~ : Int) -> Self raise PointwiseAotError
+pub fn PointwiseAotLimits::new(max_source_bytes~ : Int32, max_recipe_bytes~ : Int32) -> Self raise PointwiseAotError
 pub fn PointwiseAotLimits::not_equal(Self, Self) -> Bool
 pub fn PointwiseAotLimits::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PointwiseAotRule {
   Limits
   Operation
@@ -78,14 +82,15 @@ pub(all) enum PointwiseAotRule {
   Recipe
   Digest
   KvLayout
-} derive(Eq, @debug.Debug)
+}
 pub fn PointwiseAotRule::equal(Self, Self) -> Bool
 pub fn PointwiseAotRule::not_equal(Self, Self) -> Bool
 pub fn PointwiseAotRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct PointwiseCudaLowering {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn PointwiseCudaLowering::entry_point_id(Self) -> @catalog.AotKernelEntryPointId
 pub fn PointwiseCudaLowering::equal(Self, Self) -> Bool
 pub fn PointwiseCudaLowering::family(Self) -> PointwiseAotFamily
@@ -104,17 +109,19 @@ pub fn PointwiseCudaLowering::source_digest(Self) -> PointwiseSourceDigest
 pub fn PointwiseCudaLowering::target(Self) -> @catalog.DeviceTarget
 pub fn PointwiseCudaLowering::to_repr(Self) -> @debug.Repr
 
-pub struct PointwiseManifestBindingDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct PointwiseManifestBindingDigest(String)
 pub fn PointwiseManifestBindingDigest::as_hex(Self) -> String
 pub fn PointwiseManifestBindingDigest::equal(Self, Self) -> Bool
-pub fn PointwiseManifestBindingDigest::hash(Self) -> Int
+pub fn PointwiseManifestBindingDigest::hash(Self) -> Int32
 pub fn PointwiseManifestBindingDigest::hash_combine(Self, Hasher) -> Unit
 pub fn PointwiseManifestBindingDigest::not_equal(Self, Self) -> Bool
 pub fn PointwiseManifestBindingDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct PointwiseManifestCudaLowering {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn PointwiseManifestCudaLowering::binding_digest(Self) -> PointwiseManifestBindingDigest
 pub fn PointwiseManifestCudaLowering::binding_record_bytes(Self) -> Bytes
 pub fn PointwiseManifestCudaLowering::candidate(Self) -> PointwiseCudaLowering
@@ -124,30 +131,33 @@ pub fn PointwiseManifestCudaLowering::manifest_bindable(Self) -> Bool
 pub fn PointwiseManifestCudaLowering::not_equal(Self, Self) -> Bool
 pub fn PointwiseManifestCudaLowering::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PointwiseNumericalContract {
   BitExactBf16Copy
   OrderedBf16Add
   Float32ReductionToleranceV1
   Float32TranscendentalToleranceV1
-} derive(Eq, @debug.Debug)
+}
 pub fn PointwiseNumericalContract::equal(Self, Self) -> Bool
 pub fn PointwiseNumericalContract::not_equal(Self, Self) -> Bool
 pub fn PointwiseNumericalContract::to_repr(Self) -> @debug.Repr
 
-pub struct PointwiseRecipeDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct PointwiseRecipeDigest(String)
 pub fn PointwiseRecipeDigest::as_hex(Self) -> String
 pub fn PointwiseRecipeDigest::equal(Self, Self) -> Bool
 pub fn PointwiseRecipeDigest::from_sha256(String) -> Self raise PointwiseAotError
-pub fn PointwiseRecipeDigest::hash(Self) -> Int
+pub fn PointwiseRecipeDigest::hash(Self) -> Int32
 pub fn PointwiseRecipeDigest::hash_combine(Self, Hasher) -> Unit
 pub fn PointwiseRecipeDigest::not_equal(Self, Self) -> Bool
 pub fn PointwiseRecipeDigest::to_repr(Self) -> @debug.Repr
 
-pub struct PointwiseSourceDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct PointwiseSourceDigest(String)
 pub fn PointwiseSourceDigest::as_hex(Self) -> String
 pub fn PointwiseSourceDigest::equal(Self, Self) -> Bool
 pub fn PointwiseSourceDigest::from_sha256(String) -> Self raise PointwiseAotError
-pub fn PointwiseSourceDigest::hash(Self) -> Int
+pub fn PointwiseSourceDigest::hash(Self) -> Int32
 pub fn PointwiseSourceDigest::hash_combine(Self, Hasher) -> Unit
 pub fn PointwiseSourceDigest::not_equal(Self, Self) -> Bool
 pub fn PointwiseSourceDigest::to_repr(Self) -> @debug.Repr

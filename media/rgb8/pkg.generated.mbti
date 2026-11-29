@@ -16,11 +16,11 @@ pub struct Image {
   // private fields
 }
 pub fn Image::data(Self) -> Bytes
-pub fn Image::decode(Bytes, maximum_encoded_bytes~ : Int, maximum_pixels~ : Int) -> Self raise ImageError
-pub fn Image::decode_oriented(Bytes, maximum_encoded_bytes~ : Int, maximum_pixels~ : Int) -> Self raise ImageError
-pub fn Image::from_rgb(Bytes, width~ : Int, height~ : Int, maximum_pixels~ : Int) -> Self raise ImageError
-pub fn Image::height(Self) -> Int
-pub fn Image::width(Self) -> Int
+pub fn Image::decode(Bytes, maximum_encoded_bytes~ : Int32, maximum_pixels~ : Int32) -> Self raise ImageError
+pub fn Image::decode_oriented(Bytes, maximum_encoded_bytes~ : Int32, maximum_pixels~ : Int32) -> Self raise ImageError
+pub fn Image::from_rgb(Bytes, width~ : Int32, height~ : Int32, maximum_pixels~ : Int32) -> Self raise ImageError
+pub fn Image::height(Self) -> Int32
+pub fn Image::width(Self) -> Int32
 
 // Type aliases
 

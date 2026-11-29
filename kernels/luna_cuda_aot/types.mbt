@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq)
 pub struct LunaCudaAotLimits {
   priv max_source_bytes : Int32
   priv max_recipe_bytes : Int32
   priv max_module_bytes : Int64
   priv max_evidence_bytes : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaCudaAotLimits::new(
@@ -23,6 +24,7 @@ pub fn LunaCudaAotLimits::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaCudaAotLowering {
   priv target : @catalog.DeviceTarget
   priv shape : @device_profile.ExactExecutionShape
@@ -39,7 +41,7 @@ pub struct LunaCudaAotLowering {
   priv source_digest : LunaCudaSourceDigest
   priv recipe : Bytes
   priv recipe_digest : LunaCudaRecipeDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaCudaAotLowering::target(
@@ -139,6 +141,7 @@ pub fn LunaCudaAotLowering::recipe_digest(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaCudaOfflineCompileReceipt {
   priv source_digest : LunaCudaSourceDigest
   priv recipe_digest : LunaCudaRecipeDigest
@@ -146,7 +149,7 @@ pub struct LunaCudaOfflineCompileReceipt {
   priv driver_identity_sha256 : String
   priv first_artifact_digest : LunaCudaArtifactDigest
   priv second_artifact_digest : LunaCudaArtifactDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Constructs a receipt emitted by an isolated offline compiler driver.
@@ -177,6 +180,7 @@ pub fn LunaCudaOfflineCompileReceipt::from_offline_builder(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaCudaAotArtifact {
   priv target : @catalog.DeviceTarget
   priv entry_point_id : @catalog.AotKernelEntryPointId
@@ -190,13 +194,14 @@ pub struct LunaCudaAotArtifact {
   priv driver_identity_sha256 : String
   priv evidence : Bytes
   priv evidence_digest : LunaCudaEvidenceDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Offline artifact joined to the exact admitted specialization that may name
 /// it in a catalog and execution manifest.
+#derive(Debug, Eq)
 pub struct LunaCudaAotSpecializedArtifact {
   priv artifact : LunaCudaAotArtifact
   priv specialization_digest : @luna_specialization.LunaSpecializationDigest
   priv operation_id : @plan.OperationId
-} derive(Debug, Eq)
+}

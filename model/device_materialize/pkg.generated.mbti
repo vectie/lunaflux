@@ -18,7 +18,7 @@ import {
 // Values
 pub fn inspect_file(@approved_fs.ApprovedRoot, @spec.LlamaModelMetadata, @plan.ModelPlan, @approved_fs.ApprovedRelativeLocator, limits~ : DeviceWeightFileLimits, alignment_bytes~ : Int64, max_arena_bytes~ : Int64) -> DeviceWeightFileInspection raise DeviceWeightError
 
-pub fn inspect_sharded_file(@approved_fs.ApprovedRoot, @spec.LlamaModelMetadata, @plan.ModelPlan, @approved_fs.ApprovedRelativeLocator, rank~ : Int, world_size~ : Int, alignment_bytes~ : Int64, max_arena_bytes~ : Int64, limits~ : DeviceWeightFileLimits) -> DeviceShardedWeightFileInspection raise DeviceWeightError
+pub fn inspect_sharded_file(@approved_fs.ApprovedRoot, @spec.LlamaModelMetadata, @plan.ModelPlan, @approved_fs.ApprovedRelativeLocator, rank~ : Int32, world_size~ : Int32, alignment_bytes~ : Int64, max_arena_bytes~ : Int64, limits~ : DeviceWeightFileLimits) -> DeviceShardedWeightFileInspection raise DeviceWeightError
 
 pub fn load_file(@device.Context, @approved_fs.ApprovedRoot, @spec.LlamaModelMetadata, @plan.ModelPlan, @approved_fs.ApprovedRelativeLocator, limits~ : DeviceWeightFileLimits, alignment_bytes~ : Int64, max_arena_bytes~ : Int64) -> DeviceWeightPreparation raise DeviceWeightError
 
@@ -31,15 +31,16 @@ pub fn plan_layout(@llama_weights.LlamaWeightBindings, alignment_bytes~ : Int64,
 pub fn plan_numeric_layout(@plan.ModelPlan, alignment_bytes~ : Int64, max_arena_bytes~ : Int64) -> DeviceWeightLayout raise DeviceWeightError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DeviceWeightError {
   InvalidAlignment
   InvalidArenaLimit
   EmptyBindings
-  MissingBinding(reference~ : Int)
-  BindingOrderMismatch(reference~ : Int)
-  LayoutSizeOverflow(reference~ : Int)
+  MissingBinding(reference~ : Int32)
+  BindingOrderMismatch(reference~ : Int32)
+  LayoutSizeOverflow(reference~ : Int32)
   ArenaTooLarge
-  TensorLengthMismatch(reference~ : Int)
+  TensorLengthMismatch(reference~ : Int32)
   InvalidFileLimit(DeviceWeightFileLimit)
   FileUnavailable
   FileCloseFailed
@@ -52,10 +53,10 @@ pub(all) suberror DeviceWeightError {
   InvalidLlamaWeights(@llama_weights.LlamaWeightsError)
   InvalidTensorParallelPlan(@llama_tensor_parallel.LlamaTensorParallelError)
   TensorParallelPlanMismatch
-  InvalidShardedTransfer(reference~ : Int, segment~ : Int)
+  InvalidShardedTransfer(reference~ : Int32, segment~ : Int32)
   DeviceFailed(@device.DeviceError)
   CleanupFailed(stage~ : DeviceWeightFailureStage, @device.DeviceError)
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceWeightError::equal(Self, Self) -> Bool
 pub fn DeviceWeightError::not_equal(Self, Self) -> Bool
 pub fn DeviceWeightError::to_repr(Self) -> @debug.Repr
@@ -81,11 +82,12 @@ pub fn DeviceShardedWeights::close(Self) -> Unit raise DeviceWeightError
 pub fn DeviceShardedWeights::identity(Self) -> @spec.ModelIdentity
 pub fn DeviceShardedWeights::rank_plan(Self) -> @tensor_parallel_plan.TensorParallelRankPlan
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceWeightFailureStage {
   Transfer
   SourceRevalidation
   SourceClose
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceWeightFailureStage::equal(Self, Self) -> Bool
 pub fn DeviceWeightFailureStage::not_equal(Self, Self) -> Bool
 pub fn DeviceWeightFailureStage::to_repr(Self) -> @debug.Repr
@@ -96,33 +98,36 @@ pub struct DeviceWeightFileInspection {
 pub fn DeviceWeightFileInspection::content_digest(Self) -> @spec.ContentDigest
 pub fn DeviceWeightFileInspection::layout(Self) -> DeviceWeightLayout
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceWeightFileLimit {
   FileBytes
   TransferChunkBytes
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceWeightFileLimit::equal(Self, Self) -> Bool
 pub fn DeviceWeightFileLimit::not_equal(Self, Self) -> Bool
 pub fn DeviceWeightFileLimit::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct DeviceWeightFileLimits {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceWeightFileLimits::equal(Self, Self) -> Bool
 pub fn DeviceWeightFileLimits::max_file_bytes(Self) -> Int64
-pub fn DeviceWeightFileLimits::new(max_file_bytes~ : Int64, transfer_chunk_bytes~ : Int, safetensors~ : @safetensors.HeaderLimits) -> Self raise DeviceWeightError
+pub fn DeviceWeightFileLimits::new(max_file_bytes~ : Int64, transfer_chunk_bytes~ : Int32, safetensors~ : @safetensors.HeaderLimits) -> Self raise DeviceWeightError
 pub fn DeviceWeightFileLimits::not_equal(Self, Self) -> Bool
 pub fn DeviceWeightFileLimits::safetensors(Self) -> @safetensors.HeaderLimits
 pub fn DeviceWeightFileLimits::to_repr(Self) -> @debug.Repr
-pub fn DeviceWeightFileLimits::transfer_chunk_bytes(Self) -> Int
+pub fn DeviceWeightFileLimits::transfer_chunk_bytes(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct DeviceWeightLayout {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceWeightLayout::alignment_bytes(Self) -> Int64
 pub fn DeviceWeightLayout::arena_bytes(Self) -> Int64
 pub fn DeviceWeightLayout::equal(Self, Self) -> Bool
 pub fn DeviceWeightLayout::identity(Self) -> @spec.ModelIdentity
-pub fn DeviceWeightLayout::length(Self) -> Int
+pub fn DeviceWeightLayout::length(Self) -> Int32
 pub fn DeviceWeightLayout::materialized_bytes(Self) -> Int64
 pub fn DeviceWeightLayout::not_equal(Self, Self) -> Bool
 pub fn DeviceWeightLayout::numeric_schema_digest(Self) -> @numeric_contract.ModelNumericSchemaDigest?
@@ -134,9 +139,10 @@ pub(all) enum DeviceWeightPreparation {
   WeightsCleanupRequired(FailedDeviceWeightPreparation)
 }
 
+#derive(Eq, @debug.Debug)
 pub struct DeviceWeightRegion {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceWeightRegion::byte_length(Self) -> Int64
 pub fn DeviceWeightRegion::end_offset_bytes(Self) -> Int64
 pub fn DeviceWeightRegion::equal(Self, Self) -> Bool

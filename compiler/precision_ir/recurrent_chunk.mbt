@@ -1,10 +1,11 @@
 ///|
 /// Explicit numerical alternatives. Chunk evaluation reassociates recurrence
 /// into a causal triangular system; it is not an exact F32 rewrite.
+#derive(Eq, Debug)
 pub(all) enum RecurrentEvaluationLaw {
   OrderedTokenFloat32
   ChunkTriangularFloat32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend RecurrentEvaluationLaw with Eq::{equal, not_equal}

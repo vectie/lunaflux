@@ -99,7 +99,7 @@ test "graph telemetry ignores the legacy checksum field" {
 ///|
 test "graph telemetry shape packing preserves every maximum-width field" {
   let maximum = 0x1fffff
-  let token_rows = Int64::from_int(maximum) * Int64::from_int(maximum)
+  let token_rows = maximum.to_int64() * maximum.to_int64()
   let report = @worker_wire.WorkerGraphTelemetry::with_shape(
     sequence=1UL,
     path=WorkerGraphCaptured,

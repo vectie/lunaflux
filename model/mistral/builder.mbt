@@ -1,8 +1,9 @@
 ///|
 /// Startup-only batch envelope for the bounded paged Mistral plan.
+#derive(Debug, Eq)
 pub struct MistralPagedBatchEnvelope {
   priv max_batch_rows : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn MistralPagedBatchEnvelope::new(

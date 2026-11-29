@@ -10,10 +10,11 @@ import {
 pub async fn export_new(@luna_bf16_kernel_producer.LunaBf16CandidateSet, String) -> LunaBf16CandidateExportEvidence
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror LunaBf16CandidateExportError {
   ExportFailed(LunaBf16CandidateExportStage)
   ExportFailedAndCleanup(LunaBf16CandidateExportStage, LunaBf16CandidateExportStage)
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaBf16CandidateExportError::equal(Self, Self) -> Bool
 pub fn LunaBf16CandidateExportError::not_equal(Self, Self) -> Bool
 pub fn LunaBf16CandidateExportError::to_repr(Self) -> @debug.Repr
@@ -29,9 +30,10 @@ pub fn LunaBf16CandidateExportEvidence::inventory_relative(Self) -> String
 pub fn LunaBf16CandidateExportEvidence::inventory_sha256(Self) -> String
 pub fn LunaBf16CandidateExportEvidence::model_content_sha256(Self) -> String
 pub fn LunaBf16CandidateExportEvidence::model_plan_sha256(Self) -> String
-pub fn LunaBf16CandidateExportEvidence::operation_count(Self) -> Int
+pub fn LunaBf16CandidateExportEvidence::operation_count(Self) -> Int32
 pub fn LunaBf16CandidateExportEvidence::target(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaBf16CandidateExportStage {
   OutputPath
   CandidateSet
@@ -39,7 +41,7 @@ pub(all) enum LunaBf16CandidateExportStage {
   Write
   Publish
   Cleanup
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaBf16CandidateExportStage::equal(Self, Self) -> Bool
 pub fn LunaBf16CandidateExportStage::not_equal(Self, Self) -> Bool
 pub fn LunaBf16CandidateExportStage::to_repr(Self) -> @debug.Repr

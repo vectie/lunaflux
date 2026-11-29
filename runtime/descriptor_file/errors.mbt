@@ -1,10 +1,12 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum RuntimeDescriptorLimit {
   DescriptorBytes
   JsonDepth
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RuntimeDescriptorArea {
   Root
   Model
@@ -15,9 +17,10 @@ pub(all) enum RuntimeDescriptorArea {
   Ceilings
   TensorParallel
   TensorParallelRank
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RuntimeDescriptorIssue {
   ExpectedObject
   ExpectedString
@@ -25,18 +28,20 @@ pub(all) enum RuntimeDescriptorIssue {
   ExpectedNumber
   ExpectedBoolean
   UnsupportedValue
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RuntimeDescriptorFileOperation {
   Open
   Snapshot
   Close
   BindModelRoot
   BindKernelRoot
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RuntimeDescriptorAdmissionStage {
   KernelConfig
   ModelIdentity
@@ -64,12 +69,13 @@ pub(all) enum RuntimeDescriptorAdmissionStage {
   TensorParallelTopology
   TensorParallelSource
   TensorParallelInspection
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe failure vocabulary for runtime-descriptor admission.
 /// No variant contains a path, field name, file bytes, native error, or device
 /// handle.
+#derive(Debug, Eq)
 pub(all) suberror RuntimeDescriptorFileError {
   InvalidExpectedDigest
   InvalidLimit(RuntimeDescriptorLimit)
@@ -90,7 +96,7 @@ pub(all) suberror RuntimeDescriptorFileError {
   InvalidField(
     area~ : RuntimeDescriptorArea,
     issue~ : RuntimeDescriptorIssue,
-    index~ : Int32
+    index~ : Int32,
   )
   AdmissionRejected(RuntimeDescriptorAdmissionStage)
-} derive(Debug, Eq)
+}

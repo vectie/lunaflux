@@ -6,36 +6,39 @@ import {
 }
 
 // Values
-pub fn verify_greedy_prefix(ArrayView[Int], ArrayView[Int], remaining_new_tokens~ : Int, vocabulary_size~ : Int, stop_tokens~ : ArrayView[Int]) -> VerifiedGreedyPrefix raise GreedyVerificationError
+pub fn verify_greedy_prefix(ArrayView[Int32], ArrayView[Int32], remaining_new_tokens~ : Int32, vocabulary_size~ : Int32, stop_tokens~ : ArrayView[Int32]) -> VerifiedGreedyPrefix raise GreedyVerificationError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror GreedyVerificationError {
   InvalidEnvelope
   InvalidToken
-} derive(Eq, @debug.Debug)
+}
 pub fn GreedyVerificationError::equal(Self, Self) -> Bool
 pub fn GreedyVerificationError::not_equal(Self, Self) -> Bool
 pub fn GreedyVerificationError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum GreedyVerificationFinish {
   Continue
   Length
   StopToken
-} derive(Eq, @debug.Debug)
+}
 pub fn GreedyVerificationFinish::equal(Self, Self) -> Bool
 pub fn GreedyVerificationFinish::not_equal(Self, Self) -> Bool
 pub fn GreedyVerificationFinish::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct VerifiedGreedyPrefix {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn VerifiedGreedyPrefix::accepted_draft_tokens(Self) -> Int
-pub fn VerifiedGreedyPrefix::accepted_input_rows(Self) -> Int
-pub fn VerifiedGreedyPrefix::emitted_token_count(Self) -> Int
+}
+pub fn VerifiedGreedyPrefix::accepted_draft_tokens(Self) -> Int32
+pub fn VerifiedGreedyPrefix::accepted_input_rows(Self) -> Int32
+pub fn VerifiedGreedyPrefix::emitted_token_count(Self) -> Int32
 pub fn VerifiedGreedyPrefix::equal(Self, Self) -> Bool
 pub fn VerifiedGreedyPrefix::finish_reason(Self) -> GreedyVerificationFinish
-pub fn VerifiedGreedyPrefix::next_seed(Self) -> Int
+pub fn VerifiedGreedyPrefix::next_seed(Self) -> Int32
 pub fn VerifiedGreedyPrefix::not_equal(Self, Self) -> Bool
 pub fn VerifiedGreedyPrefix::rollback_required(Self) -> Bool
 pub fn VerifiedGreedyPrefix::to_repr(Self) -> @debug.Repr

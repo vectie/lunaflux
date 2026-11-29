@@ -14,10 +14,11 @@ import {
 // Values
 
 // Errors
+#derive(@debug.Debug)
 pub(all) suberror SessionChatError {
   UnsupportedRequest
   InvalidLifecycle
-} derive(@debug.Debug)
+}
 pub fn SessionChatError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
@@ -26,9 +27,9 @@ pub struct Service {
 }
 pub fn Service::close(Self) -> Unit
 pub fn Service::is_ready(Self) -> Bool
-pub fn Service::new(@inference.InferenceLimits, @api_auth.LunaApiAuthPolicy, @openai_compat.LunaOpenAIInboundWorkspace, @openai_compat.LunaOpenAICompatWorkspace, timeout_ms~ : Int, generate~ : async (@inference.LunaTextRequestHandoffLease, @luna_event.LunaEventOwner, async (@luna_event.LunaEventView) -> Unit) -> Unit, ready~ : () -> Bool) -> Self raise
+pub fn Service::new(@inference.InferenceLimits, @api_auth.LunaApiAuthPolicy, @openai_compat.LunaOpenAIInboundWorkspace, @openai_compat.LunaOpenAICompatWorkspace, timeout_ms~ : Int32, generate~ : async (@inference.LunaTextRequestHandoffLease, @luna_event.LunaEventOwner, async (@luna_event.LunaEventView) -> Unit) -> Unit, ready~ : () -> Bool) -> Self raise
 pub async fn Service::serve(Self, @socket.TcpServer) -> Unit
-pub fn Service::with_handler(@inference.InferenceLimits, @api_auth.LunaApiAuthPolicy, @openai_compat.LunaOpenAICompatWorkspace, timeout_ms~ : Int, maximum_body_bytes? : Int, handle~ : async (@http1.LunaHttp1View, @inference.RequestId, @luna_event.LunaEventOwner, (Bool) -> Unit raise, async (@luna_event.LunaEventView) -> Unit) -> Unit, ready~ : () -> Bool) -> Self raise
+pub fn Service::with_handler(@inference.InferenceLimits, @api_auth.LunaApiAuthPolicy, @openai_compat.LunaOpenAICompatWorkspace, timeout_ms~ : Int32, maximum_body_bytes? : Int32, handle~ : async (@http1.LunaHttp1View, @inference.RequestId, @luna_event.LunaEventOwner, (Bool) -> Unit raise, async (@luna_event.LunaEventView) -> Unit) -> Unit, ready~ : () -> Bool) -> Self raise
 
 // Type aliases
 

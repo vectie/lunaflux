@@ -1,5 +1,6 @@
 ///|
 /// Startup-only failures. Names and shard bytes never enter error payloads.
+#derive(Debug, Eq)
 pub(all) suberror MiniMaxH3HostMaterializationError {
   InvalidLimit
   IdentityMismatch
@@ -26,7 +27,7 @@ pub(all) suberror MiniMaxH3HostMaterializationError {
   ArenaReleased
   TensorIndexOutsideArena(Int32)
   TensorByteOutsideArena(Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded startup limits. Arenas are intentionally smaller than MoonBit's
@@ -44,25 +45,28 @@ pub struct MiniMaxH3HostMaterializationLimits {
 
 ///|
 /// One canonical shard declaration. Array position is the stable shard index.
+#derive(Debug, Eq)
 pub struct MiniMaxH3ShardDeclarationInput {
   priv file_digest : @spec.ContentDigest
   priv payload_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// One normalized safetensors index membership claim.
+#derive(Debug, Eq)
 pub struct MiniMaxH3TensorIndexInput {
   priv tensor_name : String
   priv shard_index : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Supplied model-plan association label, not a component/layout checksum.
 /// Components and arena placements may share it; their typed metadata is kept
 /// separately in the manifest.
+#derive(Debug, Eq)
 pub struct MiniMaxH3HostManifestDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 priv struct MiniMaxH3HostManifestTensor {
@@ -96,6 +100,7 @@ pub struct MiniMaxH3ShardSource {
 
 ///|
 /// Metadata for one tensor copied directly into its final bounded host arena.
+#derive(Debug, Eq)
 pub struct MiniMaxH3HostTensor {
   priv name : String
   priv role : @minimax_h3_weights.MiniMaxH3TensorRole
@@ -103,7 +108,7 @@ pub struct MiniMaxH3HostTensor {
   priv arena_index : Int32
   priv arena_offset : Int64
   priv byte_length : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Explicitly releasable, component-scoped mixed-precision host arenas. This

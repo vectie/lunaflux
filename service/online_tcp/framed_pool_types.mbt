@@ -26,6 +26,7 @@ const LUNA_FRAMED_POOL_WRITING : Int32 = 7
 const LUNA_FRAMED_POOL_RETIRING : Int32 = 8
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineFramedConnectionPoolState {
   LunaOnlineFramedConnectionPoolListening
@@ -33,16 +34,18 @@ pub(all) enum LunaOnlineFramedConnectionPoolState {
   LunaOnlineFramedConnectionPoolDraining
   LunaOnlineFramedConnectionPoolFailed
   LunaOnlineFramedConnectionPoolClosed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineFramedConnectionPoolReadiness {
   LunaOnlineFramedConnectionPoolNotReady
   LunaOnlineFramedConnectionPoolReady
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineFramedConnectionPoolProgress {
   LunaOnlineFramedConnectionAccepted
@@ -52,7 +55,7 @@ pub(all) enum LunaOnlineFramedConnectionPoolProgress {
   LunaOnlineFramedConnectionPoolDrainingProgress
   LunaOnlineFramedConnectionPoolFailedProgress
   LunaOnlineFramedConnectionPoolClosedProgress
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct LunaOnlineFramedConnectionPoolLimits {

@@ -2,11 +2,12 @@
 /// Scope/artifact-bound machine feedback, collected offline from the selected
 /// executable. These are counters, not estimated latency. A caller may impose
 /// a search envelope, but the winner still minimizes measured completion time.
+#derive(Eq, Debug)
 pub struct MachineWork {
   priv instructions : Int64
   priv local_bytes : Int64
   priv barriers : Int64?
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend MachineWork with @moonbitlang/core/debug.Debug::{to_repr}

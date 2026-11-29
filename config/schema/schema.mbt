@@ -1,17 +1,19 @@
 ///|
 /// Configuration document versions understood by this runtime.
+#derive(Debug, Eq)
 pub(all) enum SchemaVersion {
   V1Alpha1
-} derive(Debug, Eq)
+}
 
 ///|
 /// Required top-level sections in a LunaFlux configuration document.
+#derive(Debug, Eq)
 pub(all) enum Section {
   SchemaVersion
   Service
   Model
   Device
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded failures produced while admitting a configuration document.
@@ -19,13 +21,14 @@ pub(all) enum Section {
 /// Field content is deliberately excluded so diagnostics cannot echo an
 /// attacker-controlled name. `UnknownField` and `DuplicateField` identify the
 /// position in the bounded top-level field list.
+#derive(Debug, Eq)
 pub(all) suberror SchemaError {
   TooManyFields(limit~ : Int32)
   UnsupportedVersion
   UnknownField(index~ : Int32)
   DuplicateField(index~ : Int32, first_index~ : Int32)
   MissingSection(Section)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Validated schema envelope for one configuration document.

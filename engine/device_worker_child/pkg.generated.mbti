@@ -9,7 +9,8 @@ import {
 pub fn run() -> Bool
 
 // Errors
-type DeviceWorkerChildError derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type DeviceWorkerChildError
 pub fn DeviceWorkerChildError::equal(Self, Self) -> Bool
 pub fn DeviceWorkerChildError::not_equal(Self, Self) -> Bool
 pub fn DeviceWorkerChildError::to_repr(Self) -> @debug.Repr

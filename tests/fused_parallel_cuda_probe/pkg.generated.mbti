@@ -8,9 +8,10 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror FusedCudaProbeError {
   FusedCudaProbeRejected(String)
-} derive(Eq, @debug.Debug)
+}
 
 // Types and methods
 type FusedCampaignObservation

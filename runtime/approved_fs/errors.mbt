@@ -1,29 +1,33 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum ApprovedFsRule {
   RootPath
   RootIdentity
   RelativeLocator
   ReadRange
   Lifecycle
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ApprovedFsObject {
   Root
   File
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ApprovedFsOperation {
   Open
   Read
   Stat
   Close
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable payload-safe failures. No case retains a path, descriptor, native
 /// error number, file content, or platform message.
+#derive(Debug, Eq)
 pub(all) suberror ApprovedFsError {
   Invalid(ApprovedFsRule)
   Unavailable(ApprovedFsObject)
@@ -33,7 +37,7 @@ pub(all) suberror ApprovedFsError {
   Truncated
   Busy(ApprovedFsOperation)
   OperationFailed(ApprovedFsOperation)
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ApprovedFsRule with @debug.Debug::{to_repr}

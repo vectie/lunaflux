@@ -50,10 +50,11 @@ const LUNA_REMOVED_NODE : Int32 = -2
 const LUNA_PRETOKEN_BOUNDARY : Int32 = -3
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTokenizerProgress {
   LunaTokenizerPending
   LunaTokenizerReady
-} derive(Debug, Eq)
+}
 
 ///|
 /// Allocation-free scalar read of one ready Luna tokenizer result token.

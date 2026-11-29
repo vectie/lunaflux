@@ -1,5 +1,6 @@
 ///|
-pub struct LunaTileTensorCoreSourceDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaTileTensorCoreSourceDigest(String)
 
 ///|
 pub fn LunaTileTensorCoreSourceDigest::as_hex(
@@ -9,7 +10,8 @@ pub fn LunaTileTensorCoreSourceDigest::as_hex(
 }
 
 ///|
-pub struct LunaTileTensorCoreCandidateDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaTileTensorCoreCandidateDigest(String)
 
 ///|
 pub fn LunaTileTensorCoreCandidateDigest::as_hex(
@@ -21,6 +23,7 @@ pub fn LunaTileTensorCoreCandidateDigest::as_hex(
 ///|
 /// Inert exact-sm120 WMMA source candidate. It has no compiler, device,
 /// manifest, dispatch, performance, SASS-qualification, or promotion authority.
+#derive(Debug, Eq)
 pub struct LunaTileBf16Mma16x16x16Candidate {
   priv program_digest : @luna_tile_ir.LunaTileProgramDigest
   priv serial_oracle_digest : @luna_tile_ir.LunaTileCudaTranslationDigest
@@ -31,7 +34,7 @@ pub struct LunaTileBf16Mma16x16x16Candidate {
   priv source_digest : LunaTileTensorCoreSourceDigest
   priv canonical : Bytes
   priv digest : LunaTileTensorCoreCandidateDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend LunaTileTensorCoreSourceDigest with @debug.Debug::{to_repr}

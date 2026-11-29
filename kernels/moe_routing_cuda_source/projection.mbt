@@ -25,7 +25,7 @@ fn projection_source(
       partitions~,
       vector_width=1,
       publication_partitions=1,
-      multiply_add=FusedMultiplyAdd
+      multiply_add=FusedMultiplyAdd,
     ) if partitions <= 1024 => {
       let cells = rows.to_int64() * experts.to_int64()
       guard cells <= 2147483647L else {

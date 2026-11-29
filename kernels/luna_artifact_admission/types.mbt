@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaAotAdmissionRule {
   Manifest
   Specialization
@@ -17,17 +18,19 @@ pub(all) enum LunaAotAdmissionRule {
   Workspace
   Artifact
   GraphFallback
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaAotAdmissionError {
   Mismatch(LunaAotAdmissionRule)
   Missing(LunaAotAdmissionRule)
   Unsupported(LunaAotAdmissionRule)
   Ambiguous(LunaAotAdmissionRule)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaAotKernelAdmission {
   priv manifest_digest : @luna_capability_manifest.LunaCapabilityManifestDigest
   priv specialization_digest : @luna_specialization.LunaSpecializationDigest
@@ -49,7 +52,7 @@ pub struct LunaAotKernelAdmission {
   priv detached_signature : @luna_capability_manifest.LunaDetachedSignatureDigest
   priv graph : @luna_capability_manifest.LunaGraphCapabilityMetadata
   priv execution : @luna_capability_manifest.LunaGraphExecutionDisposition
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaAotKernelAdmission::manifest_digest(

@@ -14,8 +14,8 @@ pub fn shared_expert_source(@precision_ir.SharedExpertPrecision, symbol~ : Strin
 pub struct SharedExpertCudaSource {
   // private fields
 }
-pub fn SharedExpertCudaSource::launch(Self) -> (Int, Int, Int)
-pub fn SharedExpertCudaSource::parameter_count(Self) -> Int
+pub fn SharedExpertCudaSource::launch(Self) -> (Int32, Int32, Int32)
+pub fn SharedExpertCudaSource::parameter_count(Self) -> Int32
 pub fn SharedExpertCudaSource::plan(Self) -> @precision_ir.SharedExpertPrecision
 pub fn SharedExpertCudaSource::source_bytes(Self) -> Bytes
 pub fn SharedExpertCudaSource::symbol(Self) -> String

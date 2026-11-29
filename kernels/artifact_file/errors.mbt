@@ -1,12 +1,14 @@
 ///|
 /// A path-bearing file is represented only by its manifest position.
+#derive(Debug, Eq)
 pub(all) enum ArtifactFileRef {
   ManifestFile
   ModuleFile(Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Lexical path-policy failures. The rejected path is never retained.
+#derive(Debug, Eq)
 pub(all) enum ArtifactPathIssue {
   EmptyPath
   PathTooLong
@@ -14,18 +16,20 @@ pub(all) enum ArtifactPathIssue {
   TraversalSegment
   InvalidPathCharacter
   DuplicatePath
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ManifestArea {
   ManifestRoot
   ManifestModelIdentity
   ManifestDeviceTarget
   ManifestModule
   ManifestEntryPoint
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ManifestField {
   SchemaVersionField
   ModelIdentityField
@@ -44,9 +48,10 @@ pub(all) enum ManifestField {
   FamilyIdField
   EntryPointIdField
   FunctionSymbolField
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ManifestValueIssue {
   ExpectedObject
   ExpectedArray
@@ -57,9 +62,10 @@ pub(all) enum ManifestValueIssue {
   InvalidSha256
   CountExceeded
   StringTooLong
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ManifestIdentityPart {
   ModelContentIdentity
   ModelPlanIdentity
@@ -68,45 +74,50 @@ pub(all) enum ManifestIdentityPart {
   DeviceBf16Support
   DeviceCublasLtSupport
   KernelCatalogVersion
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ArtifactFileLimit {
   ManifestBytes
   JsonDepth
   PathBytes
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded collection within one inert module-file source declaration.
+#derive(Debug, Eq)
 pub(all) enum ArtifactFileSourceCount {
   SourceModules
   SourceEntryPoints
-} derive(Debug, Eq)
+}
 
 ///|
 /// Filesystem operation whose platform detail is deliberately suppressed.
+#derive(Debug, Eq)
 pub(all) enum ArtifactFileOperation {
   OpenFile
   StatFile
   SnapshotFile
   CloseFile
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable filesystem failure class. No descriptor, path, errno, or platform
 /// message crosses the artifact-file boundary.
+#derive(Debug, Eq)
 pub(all) enum ArtifactFileIoIssue {
   AuthorityClosed
   Busy
   Failed
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded, payload-safe failures from AOT manifest and module-file admission.
 ///
 /// No variant retains a filesystem path, file contents, function symbol,
 /// environment value, or raw I/O error.
+#derive(Debug, Eq)
 pub(all) suberror KernelArtifactFileError {
   InvalidExpectedManifestDigest
   InvalidLimit(ArtifactFileLimit)
@@ -117,7 +128,7 @@ pub(all) suberror KernelArtifactFileError {
   FileIo(
     file~ : ArtifactFileRef,
     operation~ : ArtifactFileOperation,
-    issue~ : ArtifactFileIoIssue
+    issue~ : ArtifactFileIoIssue,
   )
   FileTooLarge(file~ : ArtifactFileRef, maximum~ : Int64)
   TotalModuleBytesExceeded(maximum~ : Int64)
@@ -134,8 +145,8 @@ pub(all) suberror KernelArtifactFileError {
     area~ : ManifestArea,
     field~ : ManifestField,
     issue~ : ManifestValueIssue,
-    index~ : Int32
+    index~ : Int32,
   )
   IdentityMismatch(ManifestIdentityPart)
   ArtifactRejected(@artifact.KernelArtifactError)
-} derive(Debug, Eq)
+}

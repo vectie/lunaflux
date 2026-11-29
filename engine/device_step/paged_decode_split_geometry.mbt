@@ -33,10 +33,11 @@ priv struct PagedDecodeSplitLoadedFunction {
 }
 
 ///|
+#derive(Eq)
 priv enum PagedAttentionPhaseRoute {
   BaselineAttentionPhase
   DecodeSplitAttentionPhase
-} derive(Eq)
+}
 
 ///|
 fn paged_decode_split_workspace_envelope(

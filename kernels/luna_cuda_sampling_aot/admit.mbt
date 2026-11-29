@@ -42,8 +42,8 @@ pub fn admit_host_sampling_boundary(
   if vocabulary_size <= 0 {
     raise Invalid(VocabularySize)
   }
-  let logits_row_bytes = Int64::from_int(vocabulary_size) * 2L
-  if logits_row_bytes / 2L != Int64::from_int(vocabulary_size) {
+  let logits_row_bytes = vocabulary_size.to_int64() * 2L
+  if logits_row_bytes / 2L != vocabulary_size.to_int64() {
     raise SizeOverflow(VocabularySize)
   }
   {

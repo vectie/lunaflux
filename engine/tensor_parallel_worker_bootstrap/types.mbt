@@ -1,32 +1,37 @@
 ///|
 /// Canonical identity of one complete same-host tensor-parallel bootstrap.
+#derive(Debug, Eq)
 pub struct TensorParallelGroupBootstrapDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Canonical identity of the admitted same-host topology.
+#derive(Debug, Eq)
 pub struct TensorParallelTopologyDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Canonical identity of one exact dense-worker startup contract.
+#derive(Debug, Eq)
 pub struct TensorParallelWorkerContractDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Canonical identity of one exact rank-local execution view.
+#derive(Debug, Eq)
 pub struct TensorParallelDevicePlanDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Wire identity copied from one output-only rank-local KV binding proof.
+#derive(Debug, Eq)
 pub struct TensorParallelKvBindingDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable, authority-free rank-specific bootstrap envelope. The opaque
@@ -79,7 +84,7 @@ pub struct TensorParallelRankEnvelopeFrameBuffer {
 #valtype
 pub struct ValidatedTensorParallelRankEnvelopeFrame(
   TensorParallelRankEnvelopeFrameBuffer,
-  UInt64
+  UInt64,
 )
 
 ///|

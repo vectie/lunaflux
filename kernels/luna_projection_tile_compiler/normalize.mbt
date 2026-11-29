@@ -1,11 +1,12 @@
 ///|
 /// Source-dependent diagnostics are not part of the normalized code identity.
 /// The original semantic graph remains in OptimizedProjectionTileCompilation.
+#derive(Debug, Eq)
 priv struct ProjectionTileNormalization {
   program : ProjectionTileProgram
   common_subexpressions : Int32
   dead_bindings : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 fn projection_remap_expression(

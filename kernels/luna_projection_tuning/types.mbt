@@ -1,18 +1,20 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror ProjectionTuningError {
   InvalidSnapshot
   ScopeMismatch
-} derive(Debug, Eq)
+}
 
 ///|
 /// Offline build scope, not device authority. The device identity is opaque to
 /// the functional compiler; CUDA UUIDs belong to the caller's backend adapter.
+#derive(Debug, Eq)
 pub struct ProjectionTuningScope {
   priv backend : @strategy.ProjectionBackendId
   priv architecture : @strategy.ProjectionTargetId
   priv device_identity : String
   priv toolchain_sha256 : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct ProjectionTuningSnapshot {

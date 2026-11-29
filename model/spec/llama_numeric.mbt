@@ -69,10 +69,10 @@ pub fn LlamaModelSpec::numeric_schema(
   self : LlamaModelSpec,
 ) -> @numeric_contract.ModelNumericSchema {
   let tensors : Array[@numeric_contract.NumericTensorSchema] = []
-  let hidden = Int64::from_int(self.hidden_size())
-  let intermediate = Int64::from_int(self.intermediate_size())
-  let vocabulary = Int64::from_int(self.vocabulary_size())
-  let kv_width = Int64::from_int(self.kv_head_count() * self.head_dimension())
+  let hidden = self.hidden_size().to_int64()
+  let intermediate = self.intermediate_size().to_int64()
+  let vocabulary = self.vocabulary_size().to_int64()
+  let kv_width = (self.kv_head_count() * self.head_dimension()).to_int64()
   append_llama_numeric_tensor(tensors, [vocabulary, hidden])
   for _ in 0..<self.layer_count() {
     append_llama_numeric_tensor(tensors, [hidden])

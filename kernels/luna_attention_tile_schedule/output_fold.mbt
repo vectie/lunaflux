@@ -1,10 +1,11 @@
 ///|
 /// Storage realization of the output carried by the ordered attention fold.
 /// Subgroup ownership preserves the arithmetic order; it changes no semantics.
+#derive(Debug, Eq)
 pub(all) enum AttentionOutputFoldStorage {
   SharedOutputFold
   SubgroupResidentOutputFold
-} derive(Debug, Eq)
+}
 
 ///|
 fn output_fold_storage(

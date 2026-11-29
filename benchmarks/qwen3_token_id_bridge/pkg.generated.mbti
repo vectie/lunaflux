@@ -7,23 +7,25 @@ import {
 }
 
 // Values
-pub fn parse_qwen3_token_id_request(StringView, Int, Int, Int) -> Qwen3TokenIdRequest raise Qwen3TokenBridgeError
+pub fn parse_qwen3_token_id_request(StringView, Int32, Int32, Int32) -> Qwen3TokenIdRequest raise Qwen3TokenBridgeError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror Qwen3DetokenizerError {
   InvalidDetokenizer
   DetokenizerFinished
   TokenDecodeFailed
-} derive(Eq, @debug.Debug)
+}
 pub fn Qwen3DetokenizerError::equal(Self, Self) -> Bool
 pub fn Qwen3DetokenizerError::not_equal(Self, Self) -> Bool
 pub fn Qwen3DetokenizerError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror Qwen3TokenBridgeError {
   MalformedRequest
   UnsupportedRequest
   RequestTooLarge
-} derive(Eq, @debug.Debug)
+}
 pub fn Qwen3TokenBridgeError::equal(Self, Self) -> Bool
 pub fn Qwen3TokenBridgeError::not_equal(Self, Self) -> Bool
 pub fn Qwen3TokenBridgeError::to_repr(Self) -> @debug.Repr
@@ -32,22 +34,22 @@ pub fn Qwen3TokenBridgeError::to_repr(Self) -> @debug.Repr
 pub struct Qwen3IncrementalDetokenizer {
   // private fields
 }
-pub fn Qwen3IncrementalDetokenizer::advance(Self, Int) -> Bytes raise Qwen3DetokenizerError
+pub fn Qwen3IncrementalDetokenizer::advance(Self, Int32) -> Bytes raise Qwen3DetokenizerError
 pub fn Qwen3IncrementalDetokenizer::finish(Self) -> Bytes raise Qwen3DetokenizerError
-pub fn Qwen3IncrementalDetokenizer::max_delta_bytes(Self) -> Int
+pub fn Qwen3IncrementalDetokenizer::max_delta_bytes(Self) -> Int32
 pub fn Qwen3IncrementalDetokenizer::new(@tokenizer.TokenizerSpec) -> Self raise Qwen3DetokenizerError
 
 pub struct Qwen3TokenIdRequest {
   // private fields
 }
-pub fn Qwen3TokenIdRequest::input_token_ids(Self) -> ArrayView[Int]
-pub fn Qwen3TokenIdRequest::max_output_tokens(Self) -> Int
+pub fn Qwen3TokenIdRequest::input_token_ids(Self) -> ArrayView[Int32]
+pub fn Qwen3TokenIdRequest::max_output_tokens(Self) -> Int32
 
 pub struct Qwen3TokenSseBuffer {
   // private fields
 }
-pub fn Qwen3TokenSseBuffer::new(max_text_bytes? : Int) -> Self
-pub fn Qwen3TokenSseBuffer::stage(Self, Int, BytesView) -> Bytes
+pub fn Qwen3TokenSseBuffer::new(max_text_bytes? : Int32) -> Self
+pub fn Qwen3TokenSseBuffer::stage(Self, Int32, BytesView) -> Bytes
 pub fn Qwen3TokenSseBuffer::terminal(Self, BytesView) -> Bytes
 
 // Type aliases

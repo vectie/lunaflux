@@ -30,7 +30,7 @@ fn LunaSpecializationEncoder::append_int(
   self : LunaSpecializationEncoder,
   value : Int32,
 ) -> Unit raise LunaSpecializationError {
-  self.append_u64(Int64::from_int(value).reinterpret_as_uint64())
+  self.append_u64(value.to_int64().reinterpret_as_uint64())
 }
 
 ///|
@@ -136,7 +136,7 @@ fn LunaSpecializationEncoder::append_numerical(
     LunaToleranceV1(
       maximum_absolute_error_ppb~,
       maximum_relative_error_ppb~,
-      requires_token_agreement~
+      requires_token_agreement~,
     ) => {
       self.append_int(2)
       self.append_i64(maximum_absolute_error_ppb)

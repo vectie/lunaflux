@@ -2,10 +2,11 @@
 /// Ordered selection in a concatenated operand view. A skip subtracts the
 /// current operand extent before evaluating its continuation. Device lowering
 /// chooses syntax, not the decision order or row-coordinate transformation.
+#derive(Debug, Eq)
 pub enum ProjectionRowSelection {
   Operand(Int32)
   Skip(width~ : Int32, operand~ : Int32, ProjectionRowSelection)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Build the established linear selection schedule from semantic intervals.

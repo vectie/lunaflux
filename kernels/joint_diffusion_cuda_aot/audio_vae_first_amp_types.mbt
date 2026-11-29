@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionAudioVaeFirstAmpStageKind {
   Upsample
   SnakeBeta
   Downsample
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct JointDiffusionAudioVaeFirstAmpCudaStage {

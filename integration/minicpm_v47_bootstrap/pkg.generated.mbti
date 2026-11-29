@@ -2,6 +2,7 @@
 package "vectie/lunaflux/integration/minicpm_v47_bootstrap"
 
 import {
+  "moonbitlang/core/json",
   "vectie/lunaflux/integration/minicpm_v47_attention",
   "vectie/lunaflux/integration/minicpm_v47_text",
   "vectie/lunaflux/integration/minicpm_v47_vision",
@@ -15,13 +16,13 @@ import {
 // Values
 pub fn compile_spark_attention(@minicpm_v47_operators.DecoderOperators) -> @minicpm_v47_attention.Compilation raise
 
-pub fn inspect_checkpoint(@approved_fs.ApprovedRoot, Json) -> @streaming_safetensors.StreamingSafetensorsInspection raise
+pub fn inspect_checkpoint(@approved_fs.ApprovedRoot, @json.Json) -> @streaming_safetensors.StreamingSafetensorsInspection raise
 
 pub fn prepare(@approved_fs.ApprovedRoot) -> PreparedModel raise
 
-pub fn prepare_images(@approved_fs.ApprovedRoot, maximum_patches~ : Int, maximum_crop_patches~ : Int) -> PreparedImageModel raise
+pub fn prepare_images(@approved_fs.ApprovedRoot, maximum_patches~ : Int32, maximum_crop_patches~ : Int32) -> PreparedImageModel raise
 
-pub fn prepare_requests(@vectie/lunaflux/model/minicpm_v47.Spec, @tokenizer.TokenizerSpec, Json) -> ReadOnlyArray[PreparedRequest] raise
+pub fn prepare_requests(@vectie/lunaflux/model/minicpm_v47.Spec, @tokenizer.TokenizerSpec, @json.Json) -> ReadOnlyArray[PreparedRequest] raise
 
 pub fn read_asset(@approved_fs.ApprovedRoot, String, maximum_bytes~ : Int64) -> Bytes raise
 
@@ -43,15 +44,15 @@ pub(all) struct PreparedModel {
   tokenizer : @tokenizer.TokenizerSpec
   program : @minicpm_v47_text.Program
   weights : @minicpm_v47_weights.Plan
-  inspected_tensors : Int
-  inspected_shards : Int
+  inspected_tensors : Int32
+  inspected_shards : Int32
 }
 
 pub(all) struct PreparedRequest {
   id : String
   prompt : @vectie/lunaflux/integration/minicpm_v47.PreparedTextPrompt
-  maximum_new_tokens : Int
-  context_ceiling : Int
+  maximum_new_tokens : Int32
+  context_ceiling : Int32
 }
 
 // Type aliases

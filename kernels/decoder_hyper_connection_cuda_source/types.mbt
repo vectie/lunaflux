@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderHyperConnectionCudaOperation {
   BlockControlV1
   StagedFunctionAndCollapseV1
@@ -6,9 +7,10 @@ pub(all) enum DecoderHyperConnectionCudaOperation {
   PreReduceV1
   PostCombineV1
   HeadReduceV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderHyperConnectionNumericalContract {
   OrderedF32BlockControlV1
   OrderedF32FunctionBf16CollapseV1
@@ -19,7 +21,7 @@ pub(all) enum DecoderHyperConnectionNumericalContract {
     dot~ : @precision.DotReductionLaw,
     vector_affine~ : @precision.Float32AffineLaw,
     sigmoid~ : @precision.SigmoidEvaluationLaw,
-    root~ : @precision.ReciprocalRootLaw
+    root~ : @precision.ReciprocalRootLaw,
   )
   RefinedControlFunctionBf16CollapseV2(
     control~ : @precision.HyperConnectionControlLaw,
@@ -29,7 +31,7 @@ pub(all) enum DecoderHyperConnectionNumericalContract {
     sigmoid~ : @precision.SigmoidEvaluationLaw,
     root~ : @precision.ReciprocalRootLaw,
     matrix_affine~ : @precision.Float32AffineLaw,
-    matrix_sum~ : @precision.SumReductionLaw
+    matrix_sum~ : @precision.SumReductionLaw,
   )
   OrderedF32PositiveSinkhornV1
   ExplicitF32PositiveSinkhornV1(sum~ : @precision.SumReductionLaw)
@@ -37,9 +39,10 @@ pub(all) enum DecoderHyperConnectionNumericalContract {
   OrderedF32PostCombineBf16RoundV1
   OrderedF32TransposedPostCombineBf16RoundV1
   OrderedF32HeadControlReductionBf16RoundV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DecoderHyperConnectionCudaSourceError {
   InvalidStreamWidth
   InvalidHiddenWidth
@@ -48,7 +51,7 @@ pub(all) suberror DecoderHyperConnectionCudaSourceError {
   InvalidEpsilon
   InvalidFunctionSymbol
   InvalidNumericalContract
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral deterministic mHC block-control CUDA source. This is source

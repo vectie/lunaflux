@@ -69,7 +69,7 @@ fn body(op : @plan.Operation) -> String raise @plan.PlanError {
       kernel~,
       dilation~,
       stride~,
-      padding~
+      padding~,
     ) =>
       guard_flat +
       (

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaFusedCandidateExportStage {
   Qualification
   OutputPath
@@ -6,16 +7,17 @@ pub(all) enum LunaFusedCandidateExportStage {
   Write
   Publish
   Cleanup
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaFusedCandidateExportError {
   FusedCandidateExportFailed(LunaFusedCandidateExportStage)
   FusedCandidateExportFailedAndCleanup(
     LunaFusedCandidateExportStage,
-    LunaFusedCandidateExportStage
+    LunaFusedCandidateExportStage,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 /// Opaque compiler input for the two candidate-only fused families. It owns no

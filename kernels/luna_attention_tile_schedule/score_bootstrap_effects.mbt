@@ -2,6 +2,7 @@
 /// Shared-score initialization, before any asynchronous transfer is issued.
 /// Query-bound validation borrows score storage. Its reads must finish before
 /// the score fold or the first transport epoch can reuse that storage.
+#derive(Debug, Eq)
 pub(all) enum AttentionScoreBootstrapEffect {
   InitializeScoreOutput
   PublishBootstrapWrites
@@ -12,14 +13,15 @@ pub(all) enum AttentionScoreBootstrapEffect {
   ReadScoreQueryBounds
   RequireValidScoreQueries
   ReleaseScoreValidationReaders
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttentionScoreBootstrapPoint {
   InitializeScoreAccumulators
   InitializeScoreOperands
   ValidateScoreOperands
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn plan_attention_score_bootstrap(

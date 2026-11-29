@@ -14,10 +14,10 @@ pub fn quantized_query_kv_source(@precision_ir.QuantizedQueryKvPrecision, symbol
 pub struct QuantizedQueryKvCudaSource {
   // private fields
 }
-pub fn QuantizedQueryKvCudaSource::launch(Self, Int) -> (Int, Int, Int)
+pub fn QuantizedQueryKvCudaSource::launch(Self, Int32) -> (Int32, Int32, Int32)
 pub fn QuantizedQueryKvCudaSource::plan(Self) -> @precision_ir.QuantizedQueryKvPrecision
 pub fn QuantizedQueryKvCudaSource::source_bytes(Self) -> Bytes
-pub fn QuantizedQueryKvCudaSource::symbol(Self, Int) -> String
+pub fn QuantizedQueryKvCudaSource::symbol(Self, Int32) -> String
 
 // Type aliases
 

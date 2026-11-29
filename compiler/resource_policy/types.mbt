@@ -1,6 +1,7 @@
 ///|
 /// Target-independent execution choices. Geometry is supplied by a backend's
 /// supported candidate set, not inferred from a model name or device string.
+#derive(Eq, Debug)
 pub struct Policy {
   priv id : String
   priv consumers : Int32
@@ -10,7 +11,7 @@ pub struct Policy {
   priv fragments : Int32
   priv row_tiles : Int32
   priv head_tiles : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend Policy with Eq::{equal, not_equal}
@@ -93,12 +94,13 @@ pub fn Policy::head_tiles(self : Policy) -> Int32 {
 }
 
 ///|
+#derive(Eq, Debug)
 pub struct Scope {
   priv device : String
   priv toolchain : String
   priv shape : String
   priv program : String
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend Scope with Eq::{equal, not_equal}
@@ -139,13 +141,14 @@ fn valid_label(value : String) -> Bool {
 ///|
 /// The backend owns hardware/launch limits. None means the caller deliberately
 /// does not impose that resource constraint; it is not an invented measurement.
+#derive(Eq, Debug)
 pub struct ResourceBudget {
   priv threads : Int32
   priv shared : Int64
   priv registers : Int32?
   priv residency : Int32?
   priv machine_limits : MachineWork?
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend ResourceBudget with Eq::{equal, not_equal}
@@ -210,6 +213,7 @@ pub fn ResourceBudget::max_shared_bytes(self : ResourceBudget) -> Int64 {
 }
 
 ///|
+#derive(Eq, Debug)
 pub struct Candidate {
   priv policy : Policy
   priv artifact : String
@@ -217,7 +221,7 @@ pub struct Candidate {
   priv shared : Int64
   priv registers : Int32?
   priv residency : Int32?
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend Candidate with Eq::{equal, not_equal}
@@ -256,6 +260,7 @@ pub fn Candidate::new(
 }
 
 ///|
+#derive(Eq, Debug)
 pub struct Observation {
   priv scope : Scope
   priv policy_id : String
@@ -265,7 +270,7 @@ pub struct Observation {
   priv registers : Int32
   priv residency : Int32
   priv machine_work : MachineWork?
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend Observation with Eq::{equal, not_equal}
@@ -305,11 +310,12 @@ pub fn Observation::new(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum SelectionOrigin {
   Measured(latency_ns~ : Int64, samples~ : Int32)
   UnmeasuredPreferred
   UnmeasuredEligible
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend SelectionOrigin with Eq::{equal, not_equal}
@@ -318,10 +324,11 @@ pub extend SelectionOrigin with Eq::{equal, not_equal}
 pub extend SelectionOrigin with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, Debug)
 pub struct Selection {
   priv candidate : Candidate
   priv origin : SelectionOrigin
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend Selection with Eq::{equal, not_equal}

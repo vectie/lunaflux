@@ -165,6 +165,7 @@ pub struct ExpertGroupingPlan {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ExpertTransport {
   IndexedRows
   IndexedBuffered
@@ -172,7 +173,7 @@ pub(all) enum ExpertTransport {
   PackedPipeline
   PackedBulk(columns~ : Int32, consumer_teams~ : Int32, workers~ : Int32)
   PackedBulkTiles(columns~ : Int32, consumer_teams~ : Int32, workers~ : Int32)
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend ExpertTransport with Eq::{equal, not_equal}

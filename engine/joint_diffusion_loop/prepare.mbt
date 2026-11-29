@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror PreparationError {
   InvalidRequest
   InvalidScheduler
   ElementLimitExceeded
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend PreparationError with @debug.Debug::{to_repr}

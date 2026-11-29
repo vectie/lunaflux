@@ -38,7 +38,7 @@ fn CoverageWriter::int(
   value : Int32,
 ) -> Unit raise AotCandidateCoverageError {
   self.reserve(8)
-  if !self.hash.update_u64_le(Int64::from_int(value).reinterpret_as_uint64()) {
+  if !self.hash.update_u64_le(value.to_int64().reinterpret_as_uint64()) {
     abort("finalized AOT candidate coverage hash")
   }
 }

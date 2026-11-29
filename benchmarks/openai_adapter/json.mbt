@@ -125,7 +125,7 @@ fn openai_baseline_choice_token_count(
           raise OpenAIBaselineAmbiguousEvent
         }
       }
-      Int64::from_int(entries.length())
+      entries.length().to_int64()
     }
     Some(_) => raise OpenAIBaselineAmbiguousEvent
   }

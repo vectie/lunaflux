@@ -9,49 +9,52 @@ import {
 }
 
 // Values
-pub fn parse_bytes(BytesView, @spec.ContentDigest, max_bytes~ : Int, max_depth~ : Int) -> @spec.LlamaModelMetadata raise ModelConfigReaderError
+pub fn parse_bytes(BytesView, @spec.ContentDigest, max_bytes~ : Int32, max_depth~ : Int32) -> @spec.LlamaModelMetadata raise ModelConfigReaderError
 
-pub fn parse_mistral_bytes(BytesView, @spec.ContentDigest, max_bytes~ : Int, max_depth~ : Int) -> @mistral_spec.MistralModelMetadata raise ModelConfigReaderError
+pub fn parse_mistral_bytes(BytesView, @spec.ContentDigest, max_bytes~ : Int32, max_depth~ : Int32) -> @mistral_spec.MistralModelMetadata raise ModelConfigReaderError
 
-pub fn parse_mistral_string(StringView, @spec.ContentDigest, max_bytes~ : Int, max_depth~ : Int) -> @mistral_spec.MistralModelMetadata raise ModelConfigReaderError
+pub fn parse_mistral_string(StringView, @spec.ContentDigest, max_bytes~ : Int32, max_depth~ : Int32) -> @mistral_spec.MistralModelMetadata raise ModelConfigReaderError
 
-pub fn parse_qwen3_bytes(BytesView, @spec.ContentDigest, max_bytes~ : Int, max_depth~ : Int) -> @qwen3_spec.Qwen3ModelMetadata raise ModelConfigReaderError
+pub fn parse_qwen3_bytes(BytesView, @spec.ContentDigest, max_bytes~ : Int32, max_depth~ : Int32) -> @qwen3_spec.Qwen3ModelMetadata raise ModelConfigReaderError
 
-pub fn parse_qwen3_string(StringView, @spec.ContentDigest, max_bytes~ : Int, max_depth~ : Int) -> @qwen3_spec.Qwen3ModelMetadata raise ModelConfigReaderError
+pub fn parse_qwen3_string(StringView, @spec.ContentDigest, max_bytes~ : Int32, max_depth~ : Int32) -> @qwen3_spec.Qwen3ModelMetadata raise ModelConfigReaderError
 
-pub fn parse_string(StringView, @spec.ContentDigest, max_bytes~ : Int, max_depth~ : Int) -> @spec.LlamaModelMetadata raise ModelConfigReaderError
+pub fn parse_string(StringView, @spec.ContentDigest, max_bytes~ : Int32, max_depth~ : Int32) -> @spec.LlamaModelMetadata raise ModelConfigReaderError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror ModelConfigReaderError {
   InvalidByteLimit
   InvalidDepthLimit
-  ByteLimitExceeded(limit~ : Int)
+  ByteLimitExceeded(limit~ : Int32)
   InvalidUtf8
   MalformedJson
   NonObjectRoot
-  NestingLimitExceeded(limit~ : Int)
-  DuplicateField(depth~ : Int, index~ : Int)
-  UnknownField(index~ : Int)
+  NestingLimitExceeded(limit~ : Int32)
+  DuplicateField(depth~ : Int32, index~ : Int32)
+  UnknownField(index~ : Int32)
   ExecutableMetadata(ExecutableField)
   MissingField(ModelConfigField)
-  InvalidValue(field~ : ModelConfigField, issue~ : ModelConfigValueIssue, index~ : Int)
+  InvalidValue(field~ : ModelConfigField, issue~ : ModelConfigValueIssue, index~ : Int32)
   Validation(@spec.ModelSpecError)
   Qwen3Validation(@qwen3_spec.Qwen3ModelSpecError)
-} derive(Eq, @debug.Debug)
+}
 pub fn ModelConfigReaderError::equal(Self, Self) -> Bool
 pub fn ModelConfigReaderError::not_equal(Self, Self) -> Bool
 pub fn ModelConfigReaderError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum ExecutableField {
   AutoMap
   TrustRemoteCode
   CustomPipelines
-} derive(Eq, @debug.Debug)
+}
 pub fn ExecutableField::equal(Self, Self) -> Bool
 pub fn ExecutableField::not_equal(Self, Self) -> Bool
 pub fn ExecutableField::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ModelConfigField {
   Architectures
   ModelType
@@ -77,11 +80,12 @@ pub(all) enum ModelConfigField {
   MaxWindowLayers
   UseSlidingWindow
   InertMetadata
-} derive(Eq, @debug.Debug)
+}
 pub fn ModelConfigField::equal(Self, Self) -> Bool
 pub fn ModelConfigField::not_equal(Self, Self) -> Bool
 pub fn ModelConfigField::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ModelConfigValueIssue {
   ExpectedString
   ExpectedInteger
@@ -91,7 +95,7 @@ pub(all) enum ModelConfigValueIssue {
   ExpectedNull
   InvalidArrayElement
   UnsupportedValue
-} derive(Eq, @debug.Debug)
+}
 pub fn ModelConfigValueIssue::equal(Self, Self) -> Bool
 pub fn ModelConfigValueIssue::not_equal(Self, Self) -> Bool
 pub fn ModelConfigValueIssue::to_repr(Self) -> @debug.Repr

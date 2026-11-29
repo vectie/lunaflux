@@ -150,12 +150,12 @@ fn build_with_execution(
   )
   let kv_width = kv_heads * head_dimension
   let qkv_width = hidden + 2 * kv_width
-  let qkv_scratch_width = Int64::from_int(qkv_width)
-  let mlp_scratch_width = checked_product(Int64::from_int(intermediate), 2L)
+  let qkv_scratch_width = qkv_width.to_int64()
+  let mlp_scratch_width = checked_product(intermediate.to_int64(), 2L)
   let scratch_width = qkv_scratch_width.max(mlp_scratch_width)
   let scratch_rows = checked_product(
-    Int64::from_int(constraints.max_batch_rows()),
-    Int64::from_int(constraints.max_sequence_tokens()),
+    constraints.max_batch_rows().to_int64(),
+    constraints.max_sequence_tokens().to_int64(),
   )
   let scratch_elements = checked_product(scratch_width, scratch_rows)
   let workspace = @plan.WorkspaceBounds::new(

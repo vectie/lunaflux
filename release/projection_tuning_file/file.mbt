@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror ProjectionTuningFileError {
   InvalidTuningInput
   TuningReadFailure
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct ProjectionTuningInput {

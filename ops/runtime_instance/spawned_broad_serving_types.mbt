@@ -1,5 +1,6 @@
 ///|
 /// Fail-closed stages for the qualification-only broad native serving probe.
+#derive(Debug, Eq)
 pub enum RuntimeSpawnedBroadServingValidationRule {
   BroadServingContract
   BroadServingOwner
@@ -43,7 +44,7 @@ pub enum RuntimeSpawnedBroadServingValidationRule {
   BroadServingRecovery
   BroadServingMetrics
   BroadServingCleanup
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RuntimeSpawnedBroadServingValidationRule::code(
@@ -106,11 +107,12 @@ pub fn RuntimeSpawnedBroadServingValidationRule::code(
 }
 
 ///|
+#derive(Debug, Eq)
 pub suberror RuntimeSpawnedBroadServingValidationError {
   RuntimeSpawnedBroadServingValidationFailed(
-    RuntimeSpawnedBroadServingValidationRule
+    RuntimeSpawnedBroadServingValidationRule,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 /// A copied, bounded qualification contract. The first two frames must be
@@ -139,10 +141,11 @@ pub struct RuntimeSpawnedBroadServingValidationContract {
 /// qualification result. The distinction keeps saturation evidence truthful:
 /// a singleton listener observes scheduler backpressure, while a connection
 /// pool proves saturation by deferring admission at its connection capacity.
+#derive(Debug, Eq)
 pub(all) enum RuntimeSpawnedBroadServingIngressOwner {
   BroadServingSingletonServer
   BroadServingFramedConnectionPool
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RuntimeSpawnedBroadServingIngressOwner::code(

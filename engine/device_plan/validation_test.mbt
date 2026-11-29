@@ -223,7 +223,7 @@ test "kernel workspace must satisfy the current semantic operation" {
   catch {
     @device_plan.DevicePlanError::WorkspaceMismatch(
       operation,
-      InsufficientForOperation
+      InsufficientForOperation,
     ) => assert_eq(operation.as_int(), 1)
     _ => fail("unexpected workspace error")
   } noraise {

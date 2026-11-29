@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 suberror Qwen3Bf16CandidateExportCliError {
   InvalidArguments
   ModelAdmission
@@ -12,7 +13,7 @@ suberror Qwen3Bf16CandidateExportCliError {
   QwenDecodeSplitPreparation
   QwenFusionMissing
   Publication
-} derive(Debug, Eq)
+}
 
 ///|
 fn candidate_export_error_name(

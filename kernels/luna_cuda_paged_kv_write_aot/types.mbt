@@ -1,7 +1,8 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum PagedKvWriteKernelAbi {
   PositionedQkvPagedWriteBf16V1
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PagedKvWriteKernelAbi::canonical_name(

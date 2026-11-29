@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8RuntimeRecipeV2Rule {
   Limit
   StartupVersion
@@ -16,19 +17,21 @@ pub(all) enum Fp8RuntimeRecipeV2Rule {
   WorkspaceCapacity
   StageBinding
   CanonicalBytes
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror Fp8RuntimeRecipeV2Error {
   InvalidFp8RuntimeRecipeV2(Fp8RuntimeRecipeV2Rule)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct Fp8RuntimeRecipeV2Limits {
   priv max_launches : Int32
   priv max_workspace_arena_bytes : Int64
   priv max_canonical_bytes : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Fp8RuntimeRecipeV2Limits::new(
@@ -48,7 +51,8 @@ pub fn Fp8RuntimeRecipeV2Limits::new(
 }
 
 ///|
-pub struct Fp8RuntimeRecipeV2Digest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct Fp8RuntimeRecipeV2Digest(String)
 
 ///|
 pub fn Fp8RuntimeRecipeV2Digest::as_hex(

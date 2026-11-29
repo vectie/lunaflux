@@ -8,7 +8,8 @@ import {
 // Values
 
 // Errors
-type Qwen3FusedRuntimeBundleExportError derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type Qwen3FusedRuntimeBundleExportError
 
 // Types and methods
 

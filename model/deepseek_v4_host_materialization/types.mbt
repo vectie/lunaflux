@@ -1,17 +1,20 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4HostExecutionLimitation {
   Fp4ScalarInterpretationUnproven
   NoDeviceOrKernelMaterialization
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4HostMaterializationReadiness {
   AuthenticatedRawHostPayloadsOnly(
-    ReadOnlyArray[DeepSeekV4HostExecutionLimitation]
+    ReadOnlyArray[DeepSeekV4HostExecutionLimitation],
   )
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DeepSeekV4HostMaterializationError {
   InvalidLimit
   IdentityMismatch
@@ -36,7 +39,7 @@ pub(all) suberror DeepSeekV4HostMaterializationError {
   QuantizedPairUnavailable(Int32)
   QuantizedPayloadFailure(Int32)
   ExecutableWeightsUnavailable(ReadOnlyArray[DeepSeekV4HostExecutionLimitation])
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct DeepSeekV4HostMaterializationLimits {
@@ -47,25 +50,28 @@ pub struct DeepSeekV4HostMaterializationLimits {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct DeepSeekV4HostExpectedDigests {
   priv identity : @spec.ModelIdentity
   priv logical_manifest_digest : @spec.PlanDigest
   priv numeric_schema_digest : @spec.PlanDigest
   priv numeric_binding_digest : @spec.PlanDigest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct DeepSeekV4TensorIndexInput {
   priv tensor_name : String
   priv shard_ordinal : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Supplied numeric-binding association label, not a layout or payload checksum.
 /// Different arena placements may share this label.
+#derive(Debug, Eq, Hash)
 pub struct DeepSeekV4HostManifestDigest {
   priv hex : String
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 priv struct DeepSeekV4HostLayoutTensor {
@@ -94,13 +100,14 @@ pub struct DeepSeekV4HostManifest {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct DeepSeekV4HostTensor {
   priv binding : @deepseek_v4_weights.DeepSeekV4TensorBinding
   priv arena_ordinal : Int32
   priv arena_offset : Int32
   priv byte_count : Int32
   priv quantized_parameter_index : Int32?
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct DeepSeekV4HostWeights {

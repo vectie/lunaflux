@@ -1,9 +1,10 @@
 ///|
 /// Stable sampling-mode vocabulary exposed by the native protocol.
+#derive(Debug, Eq)
 pub(all) enum SamplingMode {
   Greedy
   Sample
-} derive(Debug, Eq)
+}
 
 ///|
 /// Validated v1 sampling parameters.
@@ -11,12 +12,13 @@ pub(all) enum SamplingMode {
 /// Greedy is represented separately from probabilistic sampling so zero
 /// temperature never enters the native sampling contract. Compatibility APIs
 /// translate their explicit zero-temperature convention to Greedy at ingress.
+#derive(Debug, Eq)
 pub struct SamplingParameters {
   priv mode : SamplingMode
   priv temperature : Double
   priv top_k : Int32?
   priv top_p : Double?
-} derive(Debug, Eq)
+}
 
 ///|
 /// Allocation-free, already-validated sampling scalars for bounded ingress

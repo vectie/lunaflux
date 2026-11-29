@@ -137,7 +137,7 @@ pub fn lower_attention_output_inverse_rotary_cuda_aot_candidate(
         original_positions,
         factor,
         fast,
-        slow
+        slow,
       ),
       AttentionOutputInverseRotaryV1Aot,
     ) else {

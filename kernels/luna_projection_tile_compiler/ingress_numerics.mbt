@@ -4,13 +4,14 @@
 /// size: changing either must not silently reassociate this fold.
 /// The logical tree only requires a positive power-of-two lane count; device
 /// subgroup limits are checked by the lowering, not encoded in this plan.
+#derive(Debug, Eq)
 pub struct AttentionIngressNumerics {
   priv head_dimension : Int32
   priv reduction_lanes : Int32
   priv norm_epsilon : Float
   priv inverse_frequencies : ReadOnlyArray[Float]
   priv pair_retention : @elementwise_physical_ir.SplitPairRetention?
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ProjectionAttentionIngressEpilogue::numerics(

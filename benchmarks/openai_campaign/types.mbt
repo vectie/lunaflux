@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror OpenAIResponsesCampaignError {
   CampaignInvalidDigest
   CampaignInvalidJson
@@ -11,7 +12,7 @@ pub(all) suberror OpenAIResponsesCampaignError {
   CampaignInvalidTimestamp
   CampaignInvalidHex
   CampaignAdapterRejected
-} derive(Debug, Eq)
+}
 
 ///|
 priv struct CampaignEngineDeclaration {

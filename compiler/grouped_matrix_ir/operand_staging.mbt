@@ -2,17 +2,18 @@
 /// Physical operand lifetimes, independent of dot-product arithmetic. Buffered
 /// staging overlaps publication of the next tile with reads of the current
 /// tile. Each consumer still visits the same ascending reduction fragments.
+#derive(Eq, Debug)
 pub(all) enum MatrixStaging {
   Synchronous
   SynchronousTiles(inner_tile~ : Int32)
   WorksetBoundedTiles(
     inner_tile~ : Int32,
     maximum_weight_bytes~ : Int64,
-    maximum_tiles~ : Int32
+    maximum_tiles~ : Int32,
   )
   Buffered(inner_tile~ : Int32)
   FragmentPipeline(row_tile~ : Int32)
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend MatrixStaging with Eq::{equal, not_equal}

@@ -233,7 +233,7 @@ pub fn lower_selected_expert_weight_finalize_cuda_aot_candidate(
         routed_expert_count,
         top_k,
         normalize,
-        scaling
+        scaling,
       ),
       SelectedExpertWeightFinalizeAot,
     ) else {

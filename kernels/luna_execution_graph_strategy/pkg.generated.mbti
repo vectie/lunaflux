@@ -6,14 +6,15 @@ import {
 }
 
 // Values
-pub fn build_execution_graph_bucket_table(Int, Int, Int, Int) -> ExecutionGraphBucketTable raise ExecutionGraphBucketError
+pub fn build_execution_graph_bucket_table(Int32, Int32, Int32, Int32) -> ExecutionGraphBucketTable raise ExecutionGraphBucketError
 
-pub fn next_execution_graph_bucket_start(Int) -> Int raise ExecutionGraphBucketError
+pub fn next_execution_graph_bucket_start(Int32) -> Int32 raise ExecutionGraphBucketError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror ExecutionGraphBucketError {
   InvalidExecutionGraphBucket(ExecutionGraphBucketRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn ExecutionGraphBucketError::equal(Self, Self) -> Bool
 pub fn ExecutionGraphBucketError::not_equal(Self, Self) -> Bool
 pub fn ExecutionGraphBucketError::to_repr(Self) -> @debug.Repr
@@ -22,18 +23,19 @@ pub fn ExecutionGraphBucketError::to_repr(Self) -> @debug.Repr
 pub struct ExecutionGraphBucket {
   // private fields
 }
-pub fn ExecutionGraphBucket::batch_rows(Self) -> Int
-pub fn ExecutionGraphBucket::context_tokens(Self) -> Int
+pub fn ExecutionGraphBucket::batch_rows(Self) -> Int32
+pub fn ExecutionGraphBucket::context_tokens(Self) -> Int32
 pub fn ExecutionGraphBucket::phase(Self) -> ExecutionGraphPhase
-pub fn ExecutionGraphBucket::query_tokens(Self) -> Int
-pub fn ExecutionGraphBucket::slot(Self) -> Int
-pub fn ExecutionGraphBucket::upper_bounds(Self) -> (Int, Int, Int)
+pub fn ExecutionGraphBucket::query_tokens(Self) -> Int32
+pub fn ExecutionGraphBucket::slot(Self) -> Int32
+pub fn ExecutionGraphBucket::upper_bounds(Self) -> (Int32, Int32, Int32)
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ExecutionGraphBucketRule {
   Shape
   Limit
   Capacity
-} derive(Eq, @debug.Debug)
+}
 pub fn ExecutionGraphBucketRule::equal(Self, Self) -> Bool
 pub fn ExecutionGraphBucketRule::not_equal(Self, Self) -> Bool
 pub fn ExecutionGraphBucketRule::to_repr(Self) -> @debug.Repr
@@ -41,22 +43,23 @@ pub fn ExecutionGraphBucketRule::to_repr(Self) -> @debug.Repr
 pub struct ExecutionGraphBucketTable {
   // private fields
 }
-pub fn ExecutionGraphBucketTable::bucket_at(Self, Int) -> ExecutionGraphBucket raise ExecutionGraphBucketError
-pub fn ExecutionGraphBucketTable::bucket_count(Self) -> Int
+pub fn ExecutionGraphBucketTable::bucket_at(Self, Int32) -> ExecutionGraphBucket raise ExecutionGraphBucketError
+pub fn ExecutionGraphBucketTable::bucket_count(Self) -> Int32
 pub fn ExecutionGraphBucketTable::select(Self, ExecutionGraphShape) -> ExecutionGraphBucket raise ExecutionGraphBucketError
 
 pub struct ExecutionGraphMeasuredRoutes {
   // private fields
 }
-pub fn ExecutionGraphMeasuredRoutes::bucket_candidates(Self) -> ReadOnlyArray[Int]
-pub fn ExecutionGraphMeasuredRoutes::new(ExecutionGraphBucketTable, baseline~ : Int, ArrayView[ExecutionGraphRouteMeasurement], minimum_improvement_basis_points? : Int) -> Self raise ExecutionGraphBucketError
-pub fn ExecutionGraphMeasuredRoutes::select(Self, ExecutionGraphShape) -> Int? raise ExecutionGraphBucketError
+pub fn ExecutionGraphMeasuredRoutes::bucket_candidates(Self) -> ReadOnlyArray[Int32]
+pub fn ExecutionGraphMeasuredRoutes::new(ExecutionGraphBucketTable, baseline~ : Int32, ArrayView[ExecutionGraphRouteMeasurement], minimum_improvement_basis_points? : Int32) -> Self raise ExecutionGraphBucketError
+pub fn ExecutionGraphMeasuredRoutes::select(Self, ExecutionGraphShape) -> Int32? raise ExecutionGraphBucketError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ExecutionGraphPhase {
   PrefillGraph
   DecodeGraph
   MixedGraph
-} derive(Eq, @debug.Debug)
+}
 pub fn ExecutionGraphPhase::equal(Self, Self) -> Bool
 pub fn ExecutionGraphPhase::not_equal(Self, Self) -> Bool
 pub fn ExecutionGraphPhase::to_repr(Self) -> @debug.Repr
@@ -64,20 +67,21 @@ pub fn ExecutionGraphPhase::to_repr(Self) -> @debug.Repr
 pub struct ExecutionGraphRouteMeasurement {
   // private fields
 }
-pub fn ExecutionGraphRouteMeasurement::new(ExecutionGraphShape, candidate~ : Int, median_ns~ : Int64, samples~ : Int) -> Self raise ExecutionGraphBucketError
+pub fn ExecutionGraphRouteMeasurement::new(ExecutionGraphShape, candidate~ : Int32, median_ns~ : Int64, samples~ : Int32) -> Self raise ExecutionGraphBucketError
 
 pub struct ExecutionGraphShape {
   // private fields
 }
-pub fn ExecutionGraphShape::new(phase~ : ExecutionGraphPhase, batch_rows~ : Int, query_tokens~ : Int, context_tokens~ : Int) -> Self raise ExecutionGraphBucketError
+pub fn ExecutionGraphShape::new(phase~ : ExecutionGraphPhase, batch_rows~ : Int32, query_tokens~ : Int32, context_tokens~ : Int32) -> Self raise ExecutionGraphBucketError
 
+#derive(Eq, @debug.Debug)
 pub struct ExecutionGraphVariantBudget {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn ExecutionGraphVariantBudget::equal(Self, Self) -> Bool
-pub fn ExecutionGraphVariantBudget::new(Int, Int) -> Self raise ExecutionGraphBucketError
+pub fn ExecutionGraphVariantBudget::new(Int32, Int32) -> Self raise ExecutionGraphBucketError
 pub fn ExecutionGraphVariantBudget::not_equal(Self, Self) -> Bool
-pub fn ExecutionGraphVariantBudget::reserve(Self, Int) -> Self?
+pub fn ExecutionGraphVariantBudget::reserve(Self, Int32) -> Self?
 pub fn ExecutionGraphVariantBudget::to_repr(Self) -> @debug.Repr
 
 // Type aliases

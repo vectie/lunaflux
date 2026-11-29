@@ -8,28 +8,29 @@ import {
 }
 
 // Values
-pub fn parse_bytes(BytesView, @spec.ContentDigest, max_bytes~ : Int, max_depth~ : Int) -> @deepseek_v4_spec.DeepSeekV4ModelMetadata raise DeepSeekV4ConfigError
+pub fn parse_bytes(BytesView, @spec.ContentDigest, max_bytes~ : Int32, max_depth~ : Int32) -> @deepseek_v4_spec.DeepSeekV4ModelMetadata raise DeepSeekV4ConfigError
 
-pub fn parse_spec_bytes(BytesView, max_bytes~ : Int, max_depth~ : Int) -> @deepseek_v4_spec.DeepSeekV4ModelSpec raise DeepSeekV4ConfigError
+pub fn parse_spec_bytes(BytesView, max_bytes~ : Int32, max_depth~ : Int32) -> @deepseek_v4_spec.DeepSeekV4ModelSpec raise DeepSeekV4ConfigError
 
-pub fn parse_string(StringView, @spec.ContentDigest, max_bytes~ : Int, max_depth~ : Int) -> @deepseek_v4_spec.DeepSeekV4ModelMetadata raise DeepSeekV4ConfigError
+pub fn parse_string(StringView, @spec.ContentDigest, max_bytes~ : Int32, max_depth~ : Int32) -> @deepseek_v4_spec.DeepSeekV4ModelMetadata raise DeepSeekV4ConfigError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DeepSeekV4ConfigError {
   InvalidByteLimit
   InvalidDepthLimit
-  ByteLimitExceeded(Int)
+  ByteLimitExceeded(Int32)
   InvalidUtf8
   MalformedJson
   NonObjectRoot
-  NestingLimitExceeded(Int)
-  DuplicateField(Int, Int)
-  UnknownField(Int)
-  ExecutableMetadata(Int)
-  MissingField(Int)
-  InvalidField(Int)
+  NestingLimitExceeded(Int32)
+  DuplicateField(Int32, Int32)
+  UnknownField(Int32)
+  ExecutableMetadata(Int32)
+  MissingField(Int32)
+  InvalidField(Int32)
   UnsupportedProfile
-} derive(Eq, @debug.Debug)
+}
 pub fn DeepSeekV4ConfigError::equal(Self, Self) -> Bool
 pub fn DeepSeekV4ConfigError::not_equal(Self, Self) -> Bool
 pub fn DeepSeekV4ConfigError::to_repr(Self) -> @debug.Repr

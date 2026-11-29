@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridMoeRouterAotFamily {
   FullFloat32Router256
   FlashFloat32Router288
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct GlmHybridMoeRouterCudaCandidate {

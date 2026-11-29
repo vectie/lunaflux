@@ -11,70 +11,77 @@ pub fn select(Scope, ResourceBudget, ArrayView[Candidate], ArrayView[Observation
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct Candidate {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Candidate::equal(Self, Self) -> Bool
-pub fn Candidate::new(Policy, artifact~ : String, threads~ : Int, shared_bytes~ : Int64, registers_per_thread~ : Int?, resident_groups~ : Int?) -> Self?
+pub fn Candidate::new(Policy, artifact~ : String, threads~ : Int32, shared_bytes~ : Int64, registers_per_thread~ : Int32?, resident_groups~ : Int32?) -> Self?
 pub fn Candidate::not_equal(Self, Self) -> Bool
 pub fn Candidate::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct MachineWork {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn MachineWork::counts(Self) -> (Int64, Int64, Int64?)
 pub fn MachineWork::equal(Self, Self) -> Bool
 pub fn MachineWork::new(instructions~ : Int64, local_bytes~ : Int64, barriers? : Int64?) -> Self?
 pub fn MachineWork::not_equal(Self, Self) -> Bool
 pub fn MachineWork::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Observation {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Observation::equal(Self, Self) -> Bool
 pub fn Observation::identity(Self) -> (String, String)
-pub fn Observation::new(Scope, policy_id~ : String, artifact~ : String, latency_ns~ : Int64, samples~ : Int, registers_per_thread~ : Int, resident_groups~ : Int, machine_work? : MachineWork?) -> Self?
+pub fn Observation::new(Scope, policy_id~ : String, artifact~ : String, latency_ns~ : Int64, samples~ : Int32, registers_per_thread~ : Int32, resident_groups~ : Int32, machine_work? : MachineWork?) -> Self?
 pub fn Observation::not_equal(Self, Self) -> Bool
 pub fn Observation::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Policy {
   // private fields
-} derive(Eq, @debug.Debug)
-pub fn Policy::consumer_groups(Self) -> Int
+}
+pub fn Policy::consumer_groups(Self) -> Int32
 pub fn Policy::equal(Self, Self) -> Bool
-pub fn Policy::fragment_stages(Self) -> Int
-pub fn Policy::head_tiles(Self) -> Int
+pub fn Policy::fragment_stages(Self) -> Int32
+pub fn Policy::head_tiles(Self) -> Int32
 pub fn Policy::id(Self) -> String
-pub fn Policy::live_accumulators(Self) -> Int
-pub fn Policy::new(id~ : String, consumer_groups~ : Int, live_accumulators~ : Int, operand_stages~ : Int, transfer_tiles~ : Int, fragment_stages~ : Int, row_tiles? : Int, head_tiles? : Int) -> Self?
+pub fn Policy::live_accumulators(Self) -> Int32
+pub fn Policy::new(id~ : String, consumer_groups~ : Int32, live_accumulators~ : Int32, operand_stages~ : Int32, transfer_tiles~ : Int32, fragment_stages~ : Int32, row_tiles? : Int32, head_tiles? : Int32) -> Self?
 pub fn Policy::not_equal(Self, Self) -> Bool
-pub fn Policy::operand_stages(Self) -> Int
-pub fn Policy::row_tiles(Self) -> Int
+pub fn Policy::operand_stages(Self) -> Int32
+pub fn Policy::row_tiles(Self) -> Int32
 pub fn Policy::to_repr(Self) -> @debug.Repr
-pub fn Policy::transfer_tiles(Self) -> Int
+pub fn Policy::transfer_tiles(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct ResourceBudget {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn ResourceBudget::equal(Self, Self) -> Bool
 pub fn ResourceBudget::intersect(Self, Self) -> Self
 pub fn ResourceBudget::max_shared_bytes(Self) -> Int64
-pub fn ResourceBudget::new(max_threads~ : Int, max_shared_bytes~ : Int64, max_registers_per_thread~ : Int?, min_resident_groups~ : Int?, machine_limits? : MachineWork?) -> Self?
+pub fn ResourceBudget::new(max_threads~ : Int32, max_shared_bytes~ : Int64, max_registers_per_thread~ : Int32?, min_resident_groups~ : Int32?, machine_limits? : MachineWork?) -> Self?
 pub fn ResourceBudget::not_equal(Self, Self) -> Bool
 pub fn ResourceBudget::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Scope {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Scope::equal(Self, Self) -> Bool
 pub fn Scope::identity(Self) -> (String, String, String, String)
 pub fn Scope::new(device~ : String, toolchain~ : String, shape~ : String, program~ : String) -> Self?
 pub fn Scope::not_equal(Self, Self) -> Bool
 pub fn Scope::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Selection {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Selection::artifact(Self) -> String
 pub fn Selection::equal(Self, Self) -> Bool
 pub fn Selection::not_equal(Self, Self) -> Bool
@@ -82,22 +89,24 @@ pub fn Selection::origin(Self) -> SelectionOrigin
 pub fn Selection::policy(Self) -> Policy
 pub fn Selection::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SelectionOrigin {
-  Measured(latency_ns~ : Int64, samples~ : Int)
+  Measured(latency_ns~ : Int64, samples~ : Int32)
   UnmeasuredPreferred
   UnmeasuredEligible
-} derive(Eq, @debug.Debug)
+}
 pub fn SelectionOrigin::equal(Self, Self) -> Bool
 pub fn SelectionOrigin::not_equal(Self, Self) -> Bool
 pub fn SelectionOrigin::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Workload {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn Workload::equal(Self, Self) -> Bool
-pub fn Workload::fits(Self, max_query_tokens~ : Int, max_batch_rows~ : Int) -> Bool
+pub fn Workload::fits(Self, max_query_tokens~ : Int32, max_batch_rows~ : Int32) -> Bool
 pub fn Workload::identity(Self) -> String
-pub fn Workload::new(phase~ : String, query_tokens~ : Int, batch_rows~ : Int, prior_history~ : Int, bucket_tokens~ : Int, bucket_rows~ : Int) -> Self?
+pub fn Workload::new(phase~ : String, query_tokens~ : Int32, batch_rows~ : Int32, prior_history~ : Int32, bucket_tokens~ : Int32, bucket_rows~ : Int32) -> Self?
 pub fn Workload::not_equal(Self, Self) -> Bool
 pub fn Workload::scope(Self, Scope) -> Scope?
 pub fn Workload::to_repr(Self) -> @debug.Repr

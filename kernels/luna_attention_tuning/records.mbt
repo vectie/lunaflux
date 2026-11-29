@@ -1,7 +1,8 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror AttentionTuningError {
   InvalidTable
-} derive(Debug, Eq)
+}
 
 ///|
 fn positive(text : StringView) -> Int64 raise AttentionTuningError {

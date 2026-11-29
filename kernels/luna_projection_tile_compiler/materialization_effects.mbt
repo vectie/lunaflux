@@ -1,26 +1,29 @@
 ///|
 /// Visibility/reuse scope, not a device instruction or a fixed lane width.
+#derive(Debug, Eq)
 pub enum ProjectionStorageFence {
   WorkgroupFence
   ConsumerGroupFence
-} derive(Debug, Eq)
+}
 
 ///|
 /// Cooperation domain of a materialized value. A device backend chooses the
 /// instruction; the compiler records which readers must observe publication.
+#derive(Debug, Eq)
 pub(all) enum ProjectionMaterializationScope {
   ConsumerGroupStorage
   WorkgroupStorage
-} derive(Debug, Eq)
+}
 
 ///|
 /// Publication is required even for a one-shot arena. Reader release is needed
 /// only when a later iteration reuses that same storage; kernel exit ends a
 /// one-shot lifetime without inserting a redundant device fence.
+#derive(Debug, Eq)
 pub struct ProjectionMaterializationEffects {
   priv scope : ProjectionMaterializationScope
   priv reused : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ProjectionMaterializationScope::materialization_effects(

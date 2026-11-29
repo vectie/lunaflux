@@ -56,7 +56,7 @@ fn I8CanonicalWriter::append_int(
   self : I8CanonicalWriter,
   value : Int32,
 ) -> Unit raise I8InertKernelCapabilityAdmissionError {
-  self.append_i64(Int64::from_int(value))
+  self.append_i64(value.to_int64())
 }
 
 ///|

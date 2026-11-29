@@ -2,15 +2,15 @@
 package "vectie/lunaflux/metrics/instance"
 
 // Values
-pub fn luna_instance_counter_count() -> Int
+pub fn luna_instance_counter_count() -> Int32
 
-pub fn luna_instance_gauge_count() -> Int
+pub fn luna_instance_gauge_count() -> Int32
 
-pub fn luna_instance_histogram_bucket_count() -> Int
+pub fn luna_instance_histogram_bucket_count() -> Int32
 
-pub fn luna_instance_histogram_bucket_upper_bound(LunaInstanceHistogram, Int) -> Int raise LunaInstanceMetricsError
+pub fn luna_instance_histogram_bucket_upper_bound(LunaInstanceHistogram, Int32) -> Int32 raise LunaInstanceMetricsError
 
-pub fn luna_instance_histogram_count() -> Int
+pub fn luna_instance_histogram_count() -> Int32
 
 // Errors
 pub(all) suberror LunaInstanceMetricsError {
@@ -75,22 +75,22 @@ pub struct LunaInstanceMetrics {
   // private fields
 }
 pub fn LunaInstanceMetrics::counter_value(Self, LunaInstanceCounter) -> UInt64
-pub fn LunaInstanceMetrics::gauge_value(Self, LunaInstanceGauge) -> Int
-pub fn LunaInstanceMetrics::histogram_bucket_value(Self, LunaInstanceHistogram, Int) -> UInt64 raise LunaInstanceMetricsError
+pub fn LunaInstanceMetrics::gauge_value(Self, LunaInstanceGauge) -> Int32
+pub fn LunaInstanceMetrics::histogram_bucket_value(Self, LunaInstanceHistogram, Int32) -> UInt64 raise LunaInstanceMetricsError
 pub fn LunaInstanceMetrics::new() -> Self
-pub fn LunaInstanceMetrics::record_counter(Self, LunaInstanceCounter, amount? : Int) -> Unit raise LunaInstanceMetricsError
+pub fn LunaInstanceMetrics::record_counter(Self, LunaInstanceCounter, amount? : Int32) -> Unit raise LunaInstanceMetricsError
 pub fn LunaInstanceMetrics::record_counter_u64(Self, LunaInstanceCounter, UInt64) -> Unit
-pub fn LunaInstanceMetrics::record_histogram(Self, LunaInstanceHistogram, Int) -> Unit raise LunaInstanceMetricsError
+pub fn LunaInstanceMetrics::record_histogram(Self, LunaInstanceHistogram, Int32) -> Unit raise LunaInstanceMetricsError
 pub fn LunaInstanceMetrics::reset(Self) -> Unit
-pub fn LunaInstanceMetrics::set_gauge(Self, LunaInstanceGauge, Int) -> Unit raise LunaInstanceMetricsError
+pub fn LunaInstanceMetrics::set_gauge(Self, LunaInstanceGauge, Int32) -> Unit raise LunaInstanceMetricsError
 pub fn LunaInstanceMetrics::snapshot(Self) -> LunaInstanceMetricsSnapshot raise LunaInstanceMetricsError
 
 pub struct LunaInstanceMetricsSnapshot {
   // private fields
 }
 pub fn LunaInstanceMetricsSnapshot::counter_value(Self, LunaInstanceCounter) -> UInt64 raise LunaInstanceMetricsError
-pub fn LunaInstanceMetricsSnapshot::gauge_value(Self, LunaInstanceGauge) -> Int raise LunaInstanceMetricsError
-pub fn LunaInstanceMetricsSnapshot::histogram_bucket_value(Self, LunaInstanceHistogram, Int) -> UInt64 raise LunaInstanceMetricsError
+pub fn LunaInstanceMetricsSnapshot::gauge_value(Self, LunaInstanceGauge) -> Int32 raise LunaInstanceMetricsError
+pub fn LunaInstanceMetricsSnapshot::histogram_bucket_value(Self, LunaInstanceHistogram, Int32) -> UInt64 raise LunaInstanceMetricsError
 pub fn LunaInstanceMetricsSnapshot::is_live(Self) -> Bool
 
 // Type aliases

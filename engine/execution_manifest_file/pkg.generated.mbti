@@ -37,13 +37,14 @@ pub fn load_paged(@approved_fs.ApprovedRoot, @approved_fs.ApprovedRelativeLocato
 
 pub fn load_paged_fp8_v5(@approved_fs.ApprovedRoot, @approved_fs.ApprovedRelativeLocator, ExecutionManifestDigest, @plan.ModelPlan, @numeric_weight_file.NumericWeightFileInspection, @device_layout.DeviceKvLayout, @device.DeviceNumericCapability, @catalog.DeviceTarget, @device_step.DeviceStepLimits, ExecutionManifestFileLimits, @numeric_capability_manifest.Fp8KernelManifestLimits, @fp8_startup_admission.Fp8StartupAdmissionLimits, @fp8_runtime_recipe.Fp8RuntimeRecipeV2Limits, @fp8_runtime_recipe.Fp8ReusablePagedRecipeV3Limits, @worker_wire.WorkerBootstrapLunaApproval, @fp8_release_authority.Fp8ReleaseAuthorityLimits, verifier? : @luna_capability_manifest.LunaStartupExternalApprovalHandoff?, parent_witness? : @luna_capability_manifest.LunaParentStartupApprovalWitness?) -> Fp8PagedExecutionAdmissionV5 raise ExecutionManifestFileError
 
-pub fn load_paged_i8_v4(@approved_fs.ApprovedRoot, @approved_fs.ApprovedRelativeLocator, ExecutionManifestDigest, @plan.ModelPlan, @device_materialize.DeviceWeightLayout, @device_layout.DeviceKvLayout, @device.DeviceNumericCapability, @catalog.DeviceTarget, @device_step.DeviceStepLimits, device_ordinal~ : Int, ExecutionManifestFileLimits, @i8_inert_capability_admission.I8InertKernelCapabilityAdmissionLimits, @device_step.DeviceBootstrapLimits) -> I8PagedExecutionAdmissionV4 raise ExecutionManifestFileError
+pub fn load_paged_i8_v4(@approved_fs.ApprovedRoot, @approved_fs.ApprovedRelativeLocator, ExecutionManifestDigest, @plan.ModelPlan, @device_materialize.DeviceWeightLayout, @device_layout.DeviceKvLayout, @device.DeviceNumericCapability, @catalog.DeviceTarget, @device_step.DeviceStepLimits, device_ordinal~ : Int32, ExecutionManifestFileLimits, @i8_inert_capability_admission.I8InertKernelCapabilityAdmissionLimits, @device_step.DeviceBootstrapLimits) -> I8PagedExecutionAdmissionV4 raise ExecutionManifestFileError
 
 pub fn load_tensor_parallel(@approved_fs.ApprovedRoot, @approved_fs.ApprovedRelativeLocator, ExecutionManifestDigest, @plan.ModelPlan, @worker_protocol.ModelPlanGeneration, @tensor_parallel_plan.TensorParallelRankPlan, @device_materialize.DeviceShardedWeightFileInspection, @tensor_parallel_device_plan.TensorParallelDevicePlan, @device_layout.DeviceKvLayout, @tensor_parallel_kv_plan.TensorParallelKvRankBinding, @catalog.DeviceTarget, @device_step.DeviceStepLimits, ExecutionManifestFileLimits, @tensor_parallel_launch_contract.TensorParallelLaunchContractLimits, @tensor_parallel_execution_plan.TensorParallelExecutionPlanLimits, external_approval? : @worker_wire.WorkerBootstrapLunaApproval?) -> TensorParallelExecutionAdmission raise ExecutionManifestFileError
 
 pub fn prepare_paged_i8_v4_executor(@device.Context, I8PagedExecutorTransferV4, @worker_protocol.ModelPlanGeneration, has_accepted_predecessor~ : Bool, accepted_predecessor_value~ : UInt64) -> @device_step.PagedGraphPreparation raise ExecutionManifestFileError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror ExecutionManifestFileError {
   InvalidExpectedDigest
   InvalidLimit(ExecutionManifestLimit)
@@ -57,20 +58,21 @@ pub(all) suberror ExecutionManifestFileError {
   DigestMismatch
   InvalidUtf8
   MalformedJson
-  JsonDepthExceeded(maximum~ : Int)
-  DuplicateField(depth~ : Int, index~ : Int)
-  UnknownField(area~ : ExecutionManifestArea, index~ : Int)
-  MissingField(area~ : ExecutionManifestArea, index~ : Int)
-  InvalidField(area~ : ExecutionManifestArea, issue~ : ExecutionManifestIssue, index~ : Int)
+  JsonDepthExceeded(maximum~ : Int32)
+  DuplicateField(depth~ : Int32, index~ : Int32)
+  UnknownField(area~ : ExecutionManifestArea, index~ : Int32)
+  MissingField(area~ : ExecutionManifestArea, index~ : Int32)
+  InvalidField(area~ : ExecutionManifestArea, issue~ : ExecutionManifestIssue, index~ : Int32)
   IdentityMismatch(ExecutionManifestIdentityPart)
   UnsupportedModelEnvelope
   AdmissionRejected(ExecutionManifestAdmissionStage)
-} derive(Eq, @debug.Debug)
+}
 pub fn ExecutionManifestFileError::equal(Self, Self) -> Bool
 pub fn ExecutionManifestFileError::not_equal(Self, Self) -> Bool
 pub fn ExecutionManifestFileError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum ExecutionManifestAdmissionStage {
   Catalog
   StaticPlan
@@ -94,11 +96,12 @@ pub(all) enum ExecutionManifestAdmissionStage {
   Fp8StartupV2
   Fp8RuntimeRecipeV2
   Fp8ReusableRecipeV3
-} derive(Eq, @debug.Debug)
+}
 pub fn ExecutionManifestAdmissionStage::equal(Self, Self) -> Bool
 pub fn ExecutionManifestAdmissionStage::not_equal(Self, Self) -> Bool
 pub fn ExecutionManifestAdmissionStage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ExecutionManifestArea {
   Root
   ModelIdentity
@@ -109,12 +112,13 @@ pub(all) enum ExecutionManifestArea {
   Dimensions
   LunaAuthorization
   NumericAuthorization
-} derive(Eq, @debug.Debug)
+}
 pub fn ExecutionManifestArea::equal(Self, Self) -> Bool
 pub fn ExecutionManifestArea::not_equal(Self, Self) -> Bool
 pub fn ExecutionManifestArea::to_repr(Self) -> @debug.Repr
 
-pub struct ExecutionManifestDigest(String) derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+pub struct ExecutionManifestDigest(String)
 pub fn ExecutionManifestDigest::as_hex(Self) -> String
 pub fn ExecutionManifestDigest::equal(Self, Self) -> Bool
 pub fn ExecutionManifestDigest::from_sha256(String) -> Self raise ExecutionManifestFileError
@@ -127,12 +131,13 @@ pub struct ExecutionManifestFileLimits {
 pub fn ExecutionManifestFileLimits::artifact_file(Self) -> @artifact_file.KernelArtifactFileLimits
 pub fn ExecutionManifestFileLimits::device_memory(Self) -> @device_memory.DeviceMemoryLimits
 pub fn ExecutionManifestFileLimits::launch_contract(Self) -> @launch_contract.LaunchContractLimits
-pub fn ExecutionManifestFileLimits::max_json_depth(Self) -> Int
+pub fn ExecutionManifestFileLimits::max_json_depth(Self) -> Int32
 pub fn ExecutionManifestFileLimits::max_manifest_bytes(Self) -> Int64
-pub fn ExecutionManifestFileLimits::max_modules(Self) -> Int
-pub fn ExecutionManifestFileLimits::max_operations(Self) -> Int
-pub fn ExecutionManifestFileLimits::new(max_manifest_bytes~ : Int64, max_json_depth~ : Int, max_modules~ : Int, max_operations~ : Int, device_memory~ : @device_memory.DeviceMemoryLimits, launch_contract~ : @launch_contract.LaunchContractLimits, artifact_file~ : @artifact_file.KernelArtifactFileLimits) -> Self raise ExecutionManifestFileError
+pub fn ExecutionManifestFileLimits::max_modules(Self) -> Int32
+pub fn ExecutionManifestFileLimits::max_operations(Self) -> Int32
+pub fn ExecutionManifestFileLimits::new(max_manifest_bytes~ : Int64, max_json_depth~ : Int32, max_modules~ : Int32, max_operations~ : Int32, device_memory~ : @device_memory.DeviceMemoryLimits, launch_contract~ : @launch_contract.LaunchContractLimits, artifact_file~ : @artifact_file.KernelArtifactFileLimits) -> Self raise ExecutionManifestFileError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ExecutionManifestIdentityPart {
   ContentDigest
   PlanDigest
@@ -148,11 +153,12 @@ pub(all) enum ExecutionManifestIdentityPart {
   Fp8KernelManifestDigest
   Fp8RuntimeRecipeDigest
   Fp8ReusableRecipeDigest
-} derive(Eq, @debug.Debug)
+}
 pub fn ExecutionManifestIdentityPart::equal(Self, Self) -> Bool
 pub fn ExecutionManifestIdentityPart::not_equal(Self, Self) -> Bool
 pub fn ExecutionManifestIdentityPart::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ExecutionManifestIssue {
   ExpectedObject
   ExpectedArray
@@ -164,11 +170,12 @@ pub(all) enum ExecutionManifestIssue {
   CountExceeded
   InvalidOrder
   DuplicateValue
-} derive(Eq, @debug.Debug)
+}
 pub fn ExecutionManifestIssue::equal(Self, Self) -> Bool
 pub fn ExecutionManifestIssue::not_equal(Self, Self) -> Bool
 pub fn ExecutionManifestIssue::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ExecutionManifestLimit {
   ManifestBytes
   JsonDepth
@@ -177,16 +184,17 @@ pub(all) enum ExecutionManifestLimit {
   DeviceMemory
   LaunchContract
   ArtifactFile
-} derive(Eq, @debug.Debug)
+}
 pub fn ExecutionManifestLimit::equal(Self, Self) -> Bool
 pub fn ExecutionManifestLimit::not_equal(Self, Self) -> Bool
 pub fn ExecutionManifestLimit::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ExecutionManifestOperation {
   Open
   Snapshot
   Close
-} derive(Eq, @debug.Debug)
+}
 pub fn ExecutionManifestOperation::equal(Self, Self) -> Bool
 pub fn ExecutionManifestOperation::not_equal(Self, Self) -> Bool
 pub fn ExecutionManifestOperation::to_repr(Self) -> @debug.Repr

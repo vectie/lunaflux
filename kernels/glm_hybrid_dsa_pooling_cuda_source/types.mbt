@@ -1,20 +1,23 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridDsaPoolingCudaOperation {
   DsaKeyPoolCompressionBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridDsaPoolingNumericalContract {
   StableFloat32SoftmaxBf16ProbabilityOrderedFloat32AccumulationV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror GlmHybridDsaPoolingCudaSourceError {
   InvalidHeadDimension
   InvalidPoolSize
   InvalidMaximumTokens
   InvalidFunctionSymbol
-} derive(Debug, Eq)
+}
 
 ///|
 /// Deterministic source for the standalone DSA key-pool compression stage.

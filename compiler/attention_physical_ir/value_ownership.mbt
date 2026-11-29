@@ -2,12 +2,13 @@
 /// Independent value components may be reassigned without changing the ordered
 /// key fold. A contiguous fragment is legal only when owners cover the exact
 /// dimension; ragged dimensions retain the interleaved masked map.
+#derive(Debug, Eq)
 pub struct ValueComponentOwnership {
   priv dimensions : Int32
   priv owners : Int32
   priv items : Int32
   priv contiguous : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ValueComponentOwnership::new(

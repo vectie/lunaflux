@@ -1,16 +1,18 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8ProjectionFamily {
   QkvProjection
   DenseProjection
   GatedMlp
   LanguageModelHead
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8ProjectionNumericalContract {
   DynamicPerTensorFiniteE4M3F32AccumulateBf16V1
   DynamicPerTensorFiniteE4M3F32SiluGatedBf16V1
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct Fp8ProjectionAotLimits {
@@ -33,7 +35,8 @@ pub fn Fp8ProjectionAotLimits::new(
 }
 
 ///|
-pub struct Fp8ProjectionCudaSourceDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct Fp8ProjectionCudaSourceDigest(String)
 
 ///|
 pub fn Fp8ProjectionCudaSourceDigest::as_hex(
@@ -43,7 +46,8 @@ pub fn Fp8ProjectionCudaSourceDigest::as_hex(
 }
 
 ///|
-pub struct Fp8ProjectionCudaRecipeDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct Fp8ProjectionCudaRecipeDigest(String)
 
 ///|
 pub fn Fp8ProjectionCudaRecipeDigest::as_hex(
@@ -53,7 +57,8 @@ pub fn Fp8ProjectionCudaRecipeDigest::as_hex(
 }
 
 ///|
-pub struct Fp8ProjectionManifestBindingDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct Fp8ProjectionManifestBindingDigest(String)
 
 ///|
 pub fn Fp8ProjectionManifestBindingDigest::as_hex(
@@ -63,6 +68,7 @@ pub fn Fp8ProjectionManifestBindingDigest::as_hex(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct Fp8ProjectionCudaLowering {
   priv model_identity : @spec.ModelIdentity
   priv family : Fp8ProjectionFamily
@@ -83,11 +89,12 @@ pub struct Fp8ProjectionCudaLowering {
   priv source_digest : Fp8ProjectionCudaSourceDigest
   priv recipe : Bytes
   priv recipe_digest : Fp8ProjectionCudaRecipeDigest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct Fp8ProjectionManifestCudaLowering {
   priv candidate : Fp8ProjectionCudaLowering
   priv entry_point : @catalog.AotKernelEntryPoint
   priv binding_digest : Fp8ProjectionManifestBindingDigest
-} derive(Debug, Eq)
+}

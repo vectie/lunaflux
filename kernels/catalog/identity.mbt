@@ -1,57 +1,65 @@
 ///|
 /// Version of the serialized catalog contract.
+#derive(Debug, Eq)
 pub struct CatalogVersion {
   priv value : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Semantic version of one operation implementation contract.
+#derive(Debug, Eq)
 pub struct KernelSemanticVersion {
   priv value : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// SHA-256 identity of one AOT CUDA module. No artifact path is stored.
+#derive(Debug, Eq, Hash)
 pub struct AotArtifactDigest {
   priv value : String
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 /// Stable identity of one callable kernel family inside an AOT module.
 ///
 /// The integer is scoped by the module digest. It identifies an ABI family,
 /// not a concrete launch shape or CUDA symbol.
+#derive(Debug, Eq, Hash)
 pub struct AotKernelFamilyId {
   priv value : Int32
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 /// Content-addressed module plus one stable ABI family within that module.
+#derive(Debug, Eq, Hash)
 pub struct AotKernelFamily {
   priv module_digest : AotArtifactDigest
   priv family_id : AotKernelFamilyId
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 /// Stable identity of one callable entry point within an AOT kernel family.
+#derive(Debug, Eq, Hash)
 pub struct AotKernelEntryPointId {
   priv value : Int32
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 /// Fully qualified entry-point identity. CUDA symbol spelling is admitted
 /// separately with the module bytes and is never used as this identity.
+#derive(Debug, Eq, Hash)
 pub struct AotKernelEntryPoint {
   priv family : AotKernelFamily
   priv entry_point_id : AotKernelEntryPointId
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 /// Concrete production implementation selected at startup.
+#derive(Debug, Eq)
 pub(all) enum KernelImplementationId {
   VendorBf16GemmImplicitHeuristicV1
   ContentAddressedAot(AotKernelFamily)
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn CatalogVersion::from_stable_int(

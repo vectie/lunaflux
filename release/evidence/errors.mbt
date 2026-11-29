@@ -2,6 +2,7 @@
 /// Payload-free failures from release-campaign construction, admission, and
 /// host verification. Artifact locators and externally supplied identities
 /// never become error payloads.
+#derive(Debug, Eq)
 pub(all) suberror ReleaseEvidenceError {
   InvalidLimits
   InvalidDigest
@@ -14,4 +15,4 @@ pub(all) suberror ReleaseEvidenceError {
   VerificationPolicyMismatch
   InvalidObservation
   MissingObservation
-} derive(Debug, Eq)
+}

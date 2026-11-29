@@ -2,25 +2,29 @@
 /// Tensor-core selection is intentionally evidence-aware. Observation may
 /// emit a parallel SIMT candidate while retaining eligibility facts. Requiring
 /// a tensor core never accepts caller assertion as qualification.
+#derive(Debug, Eq)
 pub(all) enum LunaTileTensorCorePolicy {
   ObserveEligibilityUseParallelSimt
   RequireExternallyQualifiedTensorCore
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTileTensorCoreEligibility {
   TensorCoreEligibleUnqualified
   TensorCoreIneligibleTarget
   TensorCoreIneligibleShape
   TensorCoreNoMma
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTileParallelExecutionPath {
   ParallelSimtCandidate
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaTileParallelPolicy {
   priv compute_major : Int32
   priv compute_minor : Int32
@@ -33,7 +37,7 @@ pub struct LunaTileParallelPolicy {
   priv vector_bytes : Int32
   priv max_shared_memory_bytes : Int64
   priv tensor_core_policy : LunaTileTensorCorePolicy
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileParallelPolicy::new(
@@ -83,6 +87,7 @@ pub fn LunaTileParallelPolicy::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaTileParallelMapping {
   priv block_threads : Int32
   priv block_count : Int32
@@ -92,7 +97,7 @@ pub struct LunaTileParallelMapping {
   priv tile_k : Int32
   priv tile_count : Int64
   priv rounds_per_worker : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileParallelMapping::block_threads(
@@ -137,6 +142,7 @@ pub fn LunaTileParallelMapping::rounds_per_worker(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaTileSharedPlacement {
   priv tensor : LunaTileTensorId
   priv offset_bytes : Int64
@@ -144,7 +150,7 @@ pub struct LunaTileSharedPlacement {
   priv first_instruction : Int32
   priv last_instruction : Int32
   priv reused_slot : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileSharedPlacement::tensor(
@@ -189,12 +195,13 @@ pub fn LunaTileSharedPlacement::reused_slot(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaTileParallelSharedPlan {
   priv placements : ReadOnlyArray[LunaTileSharedPlacement]
   priv arena_bytes : Int64
   priv total_shared_memory_bytes : Int64
   priv reuse_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileParallelSharedPlan::placement_count(
@@ -233,7 +240,8 @@ pub fn LunaTileParallelSharedPlan::reuse_count(
 }
 
 ///|
-pub struct LunaTileParallelDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaTileParallelDigest(String)
 
 ///|
 pub fn LunaTileParallelDigest::from_sha256(
@@ -251,6 +259,7 @@ pub fn LunaTileParallelDigest::as_hex(self : LunaTileParallelDigest) -> String {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaTileParallelCandidate {
   priv serial_oracle_digest : LunaTileCudaTranslationDigest
   priv program_digest : LunaTileProgramDigest
@@ -266,7 +275,7 @@ pub struct LunaTileParallelCandidate {
   priv source_digest : LunaTileCudaSourceDigest
   priv canonical : Bytes
   priv digest : LunaTileParallelDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileParallelCandidate::serial_oracle_digest(

@@ -136,9 +136,9 @@ pub fn GlmKdaExecutionPlan::projected_width(self : Self) -> Int32 {
 pub fn GlmKdaExecutionPlan::recurrent_matrix_elements_per_sequence(
   self : Self,
 ) -> Int64 {
-  Int64::from_int(self.head_count) *
-  Int64::from_int(self.head_dimension) *
-  Int64::from_int(self.head_dimension)
+  self.head_count.to_int64() *
+  self.head_dimension.to_int64() *
+  self.head_dimension.to_int64()
 }
 
 ///|

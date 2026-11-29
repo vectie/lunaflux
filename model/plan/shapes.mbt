@@ -1,5 +1,6 @@
 ///|
 /// Maximum legal runtime shape and model dimensions for one immutable plan.
+#derive(Debug, Eq)
 pub struct ShapeConstraints {
   priv max_batch_rows : Int32
   priv max_sequence_tokens : Int32
@@ -9,16 +10,18 @@ pub struct ShapeConstraints {
   priv attention_head_count : Int32
   priv kv_head_count : Int32
   priv head_dimension : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Upper bound on temporary storage needed by any legal execution of a plan.
+#derive(Debug, Eq)
 pub struct WorkspaceBounds {
   priv max_temporary_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Semantic dimensions attached to an operation.
+#derive(Debug, Eq)
 pub(all) enum OperationShape {
   EmbeddingShape(vocabulary_size~ : Int32, width~ : Int32)
   NormalizationShape(width~ : Int32, epsilon~ : Double)
@@ -26,23 +29,23 @@ pub(all) enum OperationShape {
     query_heads~ : Int32,
     kv_heads~ : Int32,
     head_dimension~ : Int32,
-    epsilon~ : Double
+    epsilon~ : Double,
   )
   ProjectionShape(input_width~ : Int32, output_width~ : Int32)
   RotaryShape(
     query_heads~ : Int32,
     kv_heads~ : Int32,
     head_dimension~ : Int32,
-    rope_theta~ : Double
+    rope_theta~ : Double,
   )
   AttentionShape(
     query_heads~ : Int32,
     kv_heads~ : Int32,
-    head_dimension~ : Int32
+    head_dimension~ : Int32,
   )
   ElementwiseShape(width~ : Int32)
   GatedMlpShape(hidden_size~ : Int32, intermediate_size~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ShapeConstraints::new(

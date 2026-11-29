@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 suberror DeviceWorkerChildError {
   StartupFailed
   CleanEof
-} derive(Debug, Eq)
+}
 
 ///|
 priv enum ChildBootstrap[T, F] {

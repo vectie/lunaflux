@@ -1,6 +1,7 @@
 ///|
 /// Whether a vocabulary entry participates in ordinary BPE or is recognized
 /// only through an explicit special-token policy.
+#derive(Debug, Eq)
 pub(all) enum TokenKind {
   Normal
   /// One exact raw byte emitted only when the SentencePiece BPE model cannot
@@ -9,30 +10,33 @@ pub(all) enum TokenKind {
   /// An exact added-token match which remains visible under decode `Skip`.
   Added
   Special
-} derive(Debug, Eq)
+}
 
 ///|
 /// One immutable input entry used to construct a tokenizer specification.
 ///
 /// `piece` is the BPE model piece for `Normal`, the one decoded byte for
 /// `ByteFallback`, and the literal match bytes for `Special`.
+#derive(Debug, Eq)
 pub(all) struct VocabularyEntry {
   token_id : Int32
   piece : Bytes
   kind : TokenKind
-} derive(Debug, Eq)
+}
 
 ///|
 /// One ranked BPE merge. Array order supplied to `TokenizerSpec::new` is the
 /// rank: a smaller index has higher priority.
+#derive(Debug, Eq)
 pub(all) struct MergeRule {
   left_token_id : Int32
   right_token_id : Int32
   result_token_id : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Resource limits enforced while validating and using one tokenizer.
+#derive(Debug, Eq)
 pub(all) struct TokenizerLimits {
   max_input_bytes : Int32
   max_output_tokens : Int32
@@ -41,10 +45,11 @@ pub(all) struct TokenizerLimits {
   max_merge_rules : Int32
   max_token_bytes : Int32
   max_special_tokens : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Policy for literal special-token byte sequences encountered during encode.
+#derive(Debug, Eq)
 pub(all) enum SpecialTokenPolicy {
   /// Recognize and emit configured special tokens.
   Allow
@@ -52,33 +57,37 @@ pub(all) enum SpecialTokenPolicy {
   Reject
   /// Treat all input bytes as ordinary bytes; no special matching is done.
   AsOrdinary
-} derive(Debug, Eq)
+}
 
 ///|
 /// Behavior when encoded output exceeds the requested token limit.
+#derive(Debug, Eq)
 pub(all) enum TruncationPolicy {
   RejectOverflow
   Truncate
-} derive(Debug, Eq)
+}
 
 ///|
 /// Whether decode includes configured special-token byte sequences.
+#derive(Debug, Eq)
 pub(all) enum DecodeSpecialPolicy {
   Preserve
   Skip
-} derive(Debug, Eq)
+}
 
 ///|
 /// Result of one bounded encode operation.
+#derive(Debug, Eq)
 pub(all) struct EncodeResult {
   token_ids : Array[Int32]
   input_bytes : Int32
   truncated : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 /// Classifies a tokenizer limit without carrying configuration or payload
 /// strings into public errors.
+#derive(Debug, Eq)
 pub(all) enum LimitField {
   InputBytes
   OutputTokens
@@ -87,10 +96,11 @@ pub(all) enum LimitField {
   MergeRules
   TokenBytes
   SpecialTokens
-} derive(Debug, Eq)
+}
 
 ///|
 /// Typed, payload-safe failures from tokenizer construction and use.
+#derive(Debug, Eq)
 pub(all) suberror TokenizerError {
   InvalidDigest
   InvalidLimit(field~ : LimitField)
@@ -130,7 +140,7 @@ pub(all) suberror TokenizerError {
   LunaInvalidTokenCopy
   LunaInvalidInputWrite
   LunaTokenizerWorkerEpochExhausted
-} derive(Debug, Eq)
+}
 
 ///|
 /// Allocation-free single-piece copy result for owner-resident decode paths.
@@ -152,9 +162,10 @@ pub fn DecodePieceStatus::copied_bytes(self : DecodePieceStatus) -> Int32 {
 
 ///|
 /// Opaque, validated lowercase SHA-256 identity of the tokenizer artifact.
+#derive(Debug, Eq)
 pub struct TokenizerDigest {
   priv value : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Validate a lowercase 64-character SHA-256 hexadecimal identity.

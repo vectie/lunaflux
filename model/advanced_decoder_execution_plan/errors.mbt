@@ -1,6 +1,7 @@
 ///|
 /// Dimension whose invalid value caused advanced decoder-plan admission to
 /// fail. Error payloads contain no checkpoint paths or model content.
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderDimension {
   VocabularySize
   HiddenSize
@@ -13,11 +14,12 @@ pub(all) enum AdvancedDecoderDimension {
   OutputLowRank
   OutputGroupCount
   MaximumPositionCount
-} derive(Debug, Eq)
+}
 
 ///|
 /// Fail-closed construction errors for the architecture-neutral advanced
 /// decoder execution plan.
+#derive(Debug, Eq)
 pub(all) suberror AdvancedDecoderPlanError {
   InvalidSchemaVersion
   InvalidProfileIdentity
@@ -31,7 +33,7 @@ pub(all) suberror AdvancedDecoderPlanError {
   LayerCountMismatch
   InvalidAuxiliaryPrediction
   CanonicalPlanTooLarge
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AdvancedDecoderDimension with @debug.Debug::{to_repr}

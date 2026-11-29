@@ -11,59 +11,64 @@ import {
 pub fn plan(@spec.ModelIdentity, @plan.KvCacheGeometry, DeviceKvLimits) -> DeviceKvLayout raise DeviceKvLayoutError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DeviceKvLayoutError {
   InvalidLimit(DeviceKvLimitRule)
   UnsupportedGeometry(DeviceKvGeometryRule)
   SizeOverflow(DeviceKvSizeStage)
   ArenaLimitExceeded
   IndexOutOfBounds(DeviceKvIndexKind)
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceKvLayoutError::equal(Self, Self) -> Bool
 pub fn DeviceKvLayoutError::not_equal(Self, Self) -> Bool
 pub fn DeviceKvLayoutError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceKvComponent {
   Key
   Value
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceKvComponent::equal(Self, Self) -> Bool
 pub fn DeviceKvComponent::not_equal(Self, Self) -> Bool
 pub fn DeviceKvComponent::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceKvGeometryRule {
   DType
   Layout
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceKvGeometryRule::equal(Self, Self) -> Bool
 pub fn DeviceKvGeometryRule::not_equal(Self, Self) -> Bool
 pub fn DeviceKvGeometryRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceKvIndexKind {
   Layer
   Page
   Token
   KvHead
   HeadDimension
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceKvIndexKind::equal(Self, Self) -> Bool
 pub fn DeviceKvIndexKind::not_equal(Self, Self) -> Bool
 pub fn DeviceKvIndexKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct DeviceKvLayout {
   identity : @spec.ModelIdentity
   geometry : @plan.KvCacheGeometry
   limits : DeviceKvLimits
-  stable_layout_version : Int
+  stable_layout_version : Int32
   page_logical_bytes : Int64
   page_stride_bytes : Int64
   component_stride_bytes : Int64
   layer_stride_bytes : Int64
   arena_bytes : Int64
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceKvLayout::arena_bytes(Self) -> Int64
 pub fn DeviceKvLayout::component_stride_bytes(Self) -> Int64
-pub fn DeviceKvLayout::element_offset_bytes(Self, Int, DeviceKvComponent, Int, Int, Int, Int) -> Int64 raise DeviceKvLayoutError
+pub fn DeviceKvLayout::element_offset_bytes(Self, Int32, DeviceKvComponent, Int32, Int32, Int32, Int32) -> Int64 raise DeviceKvLayoutError
 pub fn DeviceKvLayout::equal(Self, Self) -> Bool
 pub fn DeviceKvLayout::geometry(Self) -> @plan.KvCacheGeometry
 pub fn DeviceKvLayout::identity(Self) -> @spec.ModelIdentity
@@ -73,56 +78,60 @@ pub fn DeviceKvLayout::limits(Self) -> DeviceKvLimits
 pub fn DeviceKvLayout::not_equal(Self, Self) -> Bool
 pub fn DeviceKvLayout::page_logical_bytes(Self) -> Int64
 pub fn DeviceKvLayout::page_stride_bytes(Self) -> Int64
-pub fn DeviceKvLayout::region(Self, Int, DeviceKvComponent, Int) -> DeviceKvRegion raise DeviceKvLayoutError
+pub fn DeviceKvLayout::region(Self, Int32, DeviceKvComponent, Int32) -> DeviceKvRegion raise DeviceKvLayoutError
 pub fn DeviceKvLayout::segment_alignment_bytes(Self) -> Int64
-pub fn DeviceKvLayout::stable_layout_version(Self) -> Int
+pub fn DeviceKvLayout::stable_layout_version(Self) -> Int32
 pub fn DeviceKvLayout::to_repr(Self) -> @debug.Repr
-pub fn DeviceKvLayout::tokens_per_page(Self) -> Int
-pub fn DeviceKvLayout::total_page_count(Self) -> Int
+pub fn DeviceKvLayout::tokens_per_page(Self) -> Int32
+pub fn DeviceKvLayout::total_page_count(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceKvLimitRule {
   TokensPerPage
   TotalPageCount
   ArenaBytes
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceKvLimitRule::equal(Self, Self) -> Bool
 pub fn DeviceKvLimitRule::not_equal(Self, Self) -> Bool
 pub fn DeviceKvLimitRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct DeviceKvLimits {
-  tokens_per_page : Int
-  total_page_count : Int
+  tokens_per_page : Int32
+  total_page_count : Int32
   max_arena_bytes : Int64
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceKvLimits::equal(Self, Self) -> Bool
 pub fn DeviceKvLimits::max_arena_bytes(Self) -> Int64
-pub fn DeviceKvLimits::new(tokens_per_page~ : Int, total_page_count~ : Int, max_arena_bytes~ : Int64) -> Self raise DeviceKvLayoutError
+pub fn DeviceKvLimits::new(tokens_per_page~ : Int32, total_page_count~ : Int32, max_arena_bytes~ : Int64) -> Self raise DeviceKvLayoutError
 pub fn DeviceKvLimits::not_equal(Self, Self) -> Bool
 pub fn DeviceKvLimits::segment_alignment_bytes(Self) -> Int64
 pub fn DeviceKvLimits::to_repr(Self) -> @debug.Repr
-pub fn DeviceKvLimits::tokens_per_page(Self) -> Int
-pub fn DeviceKvLimits::total_page_count(Self) -> Int
+pub fn DeviceKvLimits::tokens_per_page(Self) -> Int32
+pub fn DeviceKvLimits::total_page_count(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct DeviceKvRegion {
-  layer_index : Int
+  layer_index : Int32
   component : DeviceKvComponent
-  page_index : Int
+  page_index : Int32
   offset_bytes : Int64
   logical_bytes : Int64
   reserved_bytes : Int64
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceKvRegion::alignment_bytes(Self) -> Int64
 pub fn DeviceKvRegion::component(Self) -> DeviceKvComponent
 pub fn DeviceKvRegion::end_offset_bytes(Self) -> Int64
 pub fn DeviceKvRegion::equal(Self, Self) -> Bool
-pub fn DeviceKvRegion::layer_index(Self) -> Int
+pub fn DeviceKvRegion::layer_index(Self) -> Int32
 pub fn DeviceKvRegion::logical_bytes(Self) -> Int64
 pub fn DeviceKvRegion::not_equal(Self, Self) -> Bool
 pub fn DeviceKvRegion::offset_bytes(Self) -> Int64
-pub fn DeviceKvRegion::page_index(Self) -> Int
+pub fn DeviceKvRegion::page_index(Self) -> Int32
 pub fn DeviceKvRegion::reserved_bytes(Self) -> Int64
 pub fn DeviceKvRegion::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceKvSizeStage {
   PageElements
   PageLogicalBytes
@@ -131,7 +140,7 @@ pub(all) enum DeviceKvSizeStage {
   LayerStride
   ArenaBytes
   RegionOffset
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceKvSizeStage::equal(Self, Self) -> Bool
 pub fn DeviceKvSizeStage::not_equal(Self, Self) -> Bool
 pub fn DeviceKvSizeStage::to_repr(Self) -> @debug.Repr

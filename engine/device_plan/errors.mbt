@@ -1,22 +1,25 @@
 ///|
 /// Identity-bearing startup input that did not match the model plan.
+#derive(Debug, Eq)
 pub(all) enum IdentitySource {
   WeightContent
   WeightPlan
   WeightNumericSchema
   KernelCatalog
-} derive(Debug, Eq)
+}
 
 ///|
 /// Fixed startup-planning bound exceeded by otherwise validated input.
+#derive(Debug, Eq)
 pub(all) enum PlanBound {
   OperationCount
   InputsPerOperation
   TotalInputCount
-} derive(Debug, Eq)
+}
 
 ///|
 /// Structural rule violated by a resolved device-weight region.
+#derive(Debug, Eq)
 pub(all) enum WeightRegionRule {
   ReferenceMismatch
   NegativeOffset
@@ -27,10 +30,11 @@ pub(all) enum WeightRegionRule {
   OutsideArena
   OverlappingPrevious
   ByteLengthMismatch
-} derive(Debug, Eq)
+}
 
 ///|
 /// Structural rule violated by the complete immutable weight arena.
+#derive(Debug, Eq)
 pub(all) enum WeightArenaRule {
   NonPositiveSize
   InvalidAlignment
@@ -38,19 +42,21 @@ pub(all) enum WeightArenaRule {
   RegionCount
   MaterializedSizeMismatch
   TerminalExtentMismatch
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact catalog evidence required by one static semantic operation.
+#derive(Debug, Eq)
 pub(all) enum KernelBindingRule {
   SemanticVersion
   NumericDigest
   AotEntryPoint
   LegacyNumericDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Structural rule violated by a kernel workspace binding or summary.
+#derive(Debug, Eq)
 pub(all) enum WorkspaceRule {
   InvalidAlignment
   NegativeSize
@@ -59,13 +65,14 @@ pub(all) enum WorkspaceRule {
   ExceedsModelBound
   SummarySize
   SummaryAlignment
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded, payload-safe startup errors for static device planning.
 ///
 /// Payloads contain only semantic identifiers and fixed enums. They never
 /// carry file paths, device pointers, raw model data, or vendor diagnostics.
+#derive(Debug, Eq)
 pub(all) suberror DevicePlanError {
   IdentityMismatch(IdentitySource)
   BoundExceeded(PlanBound)
@@ -82,4 +89,4 @@ pub(all) suberror DevicePlanError {
   WorkspaceMismatch(@plan.OperationId, WorkspaceRule)
   WorkspaceOverflow(@plan.OperationId)
   WorkspaceSummaryMismatch(WorkspaceRule)
-} derive(Debug, Eq)
+}

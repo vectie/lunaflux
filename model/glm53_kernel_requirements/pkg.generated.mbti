@@ -13,9 +13,10 @@ pub fn build_flash_kernel_requirements(@glm53_spec.Glm53FlashMetadata) -> @glm_h
 pub fn build_full_kernel_requirements(@glm53_spec.Glm53FullMetadata) -> @glm_hybrid_kernel_requirements.GlmHybridKernelRequirements raise Glm53KernelRequirementsError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror Glm53KernelRequirementsError {
   RequirementsFailure(@glm_hybrid_kernel_requirements.GlmHybridKernelRequirementsError)
-} derive(Eq, @debug.Debug)
+}
 pub fn Glm53KernelRequirementsError::equal(Self, Self) -> Bool
 pub fn Glm53KernelRequirementsError::not_equal(Self, Self) -> Bool
 pub fn Glm53KernelRequirementsError::to_repr(Self) -> @debug.Repr

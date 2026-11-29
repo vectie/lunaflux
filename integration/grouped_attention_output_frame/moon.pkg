@@ -1,3 +1,5 @@
+pkgtype(kind: "foreign_library")
+
 import {
   "vectie/lunaflux/device",
   "vectie/lunaflux/kernels/grouped_attention_output_cuda_source" @source,

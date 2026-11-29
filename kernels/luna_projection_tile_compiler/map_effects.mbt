@@ -1,18 +1,20 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProjectionMapBoundary {
   InputWritten
   InputRead
   ResultWritten
   ResultRead
-} derive(Debug, Eq)
+}
 
 ///|
 /// The strip materialization is shared only for selected-row input. Result
 /// redistribution always borrows consumer-group-local storage. Publication
 /// and reader release remain separate even when a backend spells them alike.
+#derive(Debug, Eq)
 pub struct ProjectionMapEffectPlan {
   priv shared_input : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ProjectionResultDemand::map_effect_plan(

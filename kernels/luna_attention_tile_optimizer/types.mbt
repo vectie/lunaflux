@@ -1,6 +1,7 @@
 ///|
 /// Backend-neutral equational rewrites recognized by the attention optimizer.
 /// The names describe semantic regions, never device instructions.
+#derive(Debug, Eq)
 pub(all) enum AttentionTileRewriteRule {
   HoistPagedKeyValuePageLookup
   FuseScoreTransform
@@ -12,40 +13,45 @@ pub(all) enum AttentionTileRewriteRule {
   /// Interchanges an independent query map with each dot's ordered reduction,
   /// sharing the key operand without reassociating any dot product.
   FactorSharedKeyAcrossQueryMap
-} derive(Debug, Eq)
+}
 
 ///|
 /// Backend-neutral reduction topology selected by the pure optimizer. A
 /// partitioned fold computes independent online-softmax monoids over
 /// contiguous KV ranges and combines them with the associative log-sum-exp
 /// merge law.
+#derive(Debug, Eq)
 pub(all) enum AttentionTileReductionTopology {
   AttentionOrderedOnlineSoftmaxFold
   AttentionPartitionedOnlineSoftmaxFold(Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 /// One immutable region selected by a semantics-preserving rewrite.
+#derive(Debug, Eq)
 pub struct AttentionTileRewriteRegion {
   priv rule : AttentionTileRewriteRule
   priv members : ReadOnlyArray[@luna_attention_tile_ir.AttentionTileValueId]
   priv root : @luna_attention_tile_ir.AttentionTileValueId
-} derive(Debug, Eq)
+}
 
 ///|
 /// A trace entry makes pure pass composition observable and reproducible.
+#derive(Debug, Eq)
 pub struct AttentionTileRewriteStep {
   priv rule : AttentionTileRewriteRule
   priv changed : Bool
   priv region_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct AttentionTileOptimizationDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct AttentionTileOptimizationDigest(String)
 
 ///|
 /// Persistent optimization result. The semantic program remains the source of
 /// truth; rewrite regions are an immutable extraction plan for every backend.
+#derive(Debug, Eq)
 pub struct AttentionTileOptimization {
   priv program_digest : @luna_attention_tile_ir.AttentionTileProgramDigest
   priv regions : ReadOnlyArray[AttentionTileRewriteRegion]
@@ -53,17 +59,19 @@ pub struct AttentionTileOptimization {
   priv reduction_topology : AttentionTileReductionTopology
   priv canonical : Bytes
   priv digest : AttentionTileOptimizationDigest
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttentionTileOptimizerRule {
   InvalidRewritePipeline
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror AttentionTileOptimizerError {
   InvalidAttentionTileOptimization(AttentionTileOptimizerRule)
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionTileRewriteRule with @debug.Debug::{to_repr}

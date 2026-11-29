@@ -80,7 +80,7 @@ fn control_dot_source(
       partitions~,
       vector_width~,
       publication_partitions~,
-      multiply_add~
+      multiply_add~,
     ) => {
       guard groups > 0 &&
         groups <= 64 &&

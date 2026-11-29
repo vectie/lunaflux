@@ -1,4 +1,5 @@
 ///|
+#derive(Eq)
 pub(all) enum RemoteGroupLifecycle {
   Starting
   Ready
@@ -8,7 +9,7 @@ pub(all) enum RemoteGroupLifecycle {
   Faulted
   Closing
   Closed
-} derive(Eq)
+}
 
 ///|
 pub extend RemoteGroupLifecycle with Eq::{equal, not_equal}

@@ -140,7 +140,7 @@ test "validation failure closes once before returning the original cause" {
   catch {
     DeviceFailed(
       AllocationValidation,
-      InvalidArgument(AllocationRegionValidate)
+      InvalidArgument(AllocationRegionValidate),
     ) => ()
     _ => fail("unexpected validation failure")
   } noraise {

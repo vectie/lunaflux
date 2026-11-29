@@ -16,9 +16,9 @@ pub struct CommittedTokenSeed {
   // private fields
 }
 pub fn CommittedTokenSeed::allocation(Self) -> @device.Allocation raise
-pub fn CommittedTokenSeed::begin(Self, Int) -> Unit raise
+pub fn CommittedTokenSeed::begin(Self, Int32) -> Unit raise
 pub fn CommittedTokenSeed::close(Self) -> Unit raise
-pub fn CommittedTokenSeed::new(@device.Context, vocabulary_size~ : Int) -> Self raise
+pub fn CommittedTokenSeed::new(@device.Context, vocabulary_size~ : Int32) -> Self raise
 pub fn CommittedTokenSeed::poll(Self) -> Bool raise
 
 pub struct LearnedTextIoFrame {
@@ -63,7 +63,7 @@ pub fn TextIoFrame::projection_suffix(Self) -> ArrayView[@device.OrderedKernelLa
 pub fn TextIoFrame::replay_buffers(Self) -> Array[(@precision_ir.NumericBoundary, @device.Allocation)] raise
 pub fn TextIoFrame::source_bytes(Self) -> Bytes
 pub fn TextIoFrame::suffix(Self) -> ArrayView[@device.OrderedKernelLaunch] raise
-pub fn TextIoFrame::vocabulary_boundary(Self) -> (Int, @device.Allocation, @device.Allocation, Int, Int)? raise
+pub fn TextIoFrame::vocabulary_boundary(Self) -> (Int32, @device.Allocation, @device.Allocation, Int32, Int32)? raise
 pub fn TextIoFrame::workspace_bytes(Self) -> Int64
 
 // Type aliases

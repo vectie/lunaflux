@@ -85,7 +85,7 @@ fn assert_i8_preflight_error(kind : Int32, error : Error) -> Unit {
       @descriptor_file.InvalidField(
         area=Kernels,
         issue=UnsupportedValue,
-        index=2
+        index=2,
       ),
     ) => ()
     (6, @descriptor_file.AdmissionRejected(ModelPlan)) => ()

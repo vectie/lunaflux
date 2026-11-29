@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaSpecializationRule {
   Digest
   CompilerIdentity
@@ -19,12 +20,13 @@ pub(all) enum LunaSpecializationRule {
   Quantization
   EntryPoint
   CanonicalBytes
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaSpecializationError {
   Invalid(LunaSpecializationRule)
   Unsupported(LunaSpecializationRule)
   Mismatch(LunaSpecializationRule)
   SizeOverflow(LunaSpecializationRule)
-} derive(Debug, Eq)
+}

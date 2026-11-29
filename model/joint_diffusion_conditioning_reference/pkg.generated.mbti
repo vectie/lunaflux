@@ -10,20 +10,21 @@ import {
 }
 
 // Values
-pub fn assess_ordered_conditioning_aot(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, @joint_diffusion_io_plan.JointDiffusionIoPlan, requirement_ordinal~ : Int, limits~ : JointConditioningReferenceLimits) -> JointConditioningAotAssessment raise JointConditioningReferenceError
+pub fn assess_ordered_conditioning_aot(@joint_diffusion_kernel_requirements.JointDiffusionKernelRequirements, @joint_diffusion_io_plan.JointDiffusionIoPlan, requirement_ordinal~ : Int32, limits~ : JointConditioningReferenceLimits) -> JointConditioningAotAssessment raise JointConditioningReferenceError
 
 pub fn require_ordered_conditioning_aot_candidate(JointConditioningAotAssessment) -> Unit raise JointConditioningReferenceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror JointConditioningReferenceError {
   InvalidLimit
   InvalidRequirements
   InvalidRequest
-  UnsupportedRequirement(Int)
+  UnsupportedRequirement(Int32)
   GeometryOverflow
   GeometryBudgetExceeded
   ConditioningSemanticUnavailable(@joint_diffusion_kernel_requirements.JointDiffusionSemanticOperation, JointConditioningAotGap)
-} derive(Eq, @debug.Debug)
+}
 pub fn JointConditioningReferenceError::equal(Self, Self) -> Bool
 pub fn JointConditioningReferenceError::not_equal(Self, Self) -> Bool
 pub fn JointConditioningReferenceError::to_repr(Self) -> @debug.Repr
@@ -33,11 +34,12 @@ pub struct JointConditioningAotAssessment {
   // private fields
 }
 pub fn JointConditioningAotAssessment::aot_candidate_available(Self) -> Bool
-pub fn JointConditioningAotAssessment::gap(Self, Int) -> JointConditioningAotGap?
-pub fn JointConditioningAotAssessment::gap_count(Self) -> Int
+pub fn JointConditioningAotAssessment::gap(Self, Int32) -> JointConditioningAotGap?
+pub fn JointConditioningAotAssessment::gap_count(Self) -> Int32
 pub fn JointConditioningAotAssessment::gap_digest(Self) -> JointConditioningAotGapDigest
 pub fn JointConditioningAotAssessment::geometry(Self) -> JointConditioningGeometry
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointConditioningAotGap {
   DecodedMediaPayloadBuffers
   VideoVaeEncodeExecution
@@ -50,17 +52,18 @@ pub(all) enum JointConditioningAotGap {
   PackedConditioningRowSpans
   PerReferenceEncodedLatentGeometry
   ReferenceVideoSoundtrackAssociation
-} derive(Eq, @debug.Debug)
+}
 pub fn JointConditioningAotGap::equal(Self, Self) -> Bool
 pub fn JointConditioningAotGap::not_equal(Self, Self) -> Bool
 pub fn JointConditioningAotGap::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, Hash, @debug.Debug)
 pub struct JointConditioningAotGapDigest {
   // private fields
-} derive(Eq, Hash, @debug.Debug)
+}
 pub fn JointConditioningAotGapDigest::as_hex(Self) -> String
 pub fn JointConditioningAotGapDigest::equal(Self, Self) -> Bool
-pub fn JointConditioningAotGapDigest::hash(Self) -> Int
+pub fn JointConditioningAotGapDigest::hash(Self) -> Int32
 pub fn JointConditioningAotGapDigest::hash_combine(Self, Hasher) -> Unit
 pub fn JointConditioningAotGapDigest::not_equal(Self, Self) -> Bool
 pub fn JointConditioningAotGapDigest::to_repr(Self) -> @debug.Repr
@@ -68,19 +71,19 @@ pub fn JointConditioningAotGapDigest::to_repr(Self) -> @debug.Repr
 pub struct JointConditioningGeometry {
   // private fields
 }
-pub fn JointConditioningGeometry::audio_reference_count(Self) -> Int
-pub fn JointConditioningGeometry::image_reference_count(Self) -> Int
-pub fn JointConditioningGeometry::keyframe_count(Self) -> Int
+pub fn JointConditioningGeometry::audio_reference_count(Self) -> Int32
+pub fn JointConditioningGeometry::image_reference_count(Self) -> Int32
+pub fn JointConditioningGeometry::keyframe_count(Self) -> Int32
 pub fn JointConditioningGeometry::operation(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionSemanticOperation
 pub fn JointConditioningGeometry::request_digest(Self) -> @spec.PlanDigest
-pub fn JointConditioningGeometry::requirement_ordinal(Self) -> Int
+pub fn JointConditioningGeometry::requirement_ordinal(Self) -> Int32
 pub fn JointConditioningGeometry::requirements_digest(Self) -> @joint_diffusion_kernel_requirements.JointDiffusionKernelRequirementsDigest
 pub fn JointConditioningGeometry::source_identity(Self) -> @spec.ModelIdentity
 pub fn JointConditioningGeometry::total_visual_conditioning_elements(Self) -> Int64?
 pub fn JointConditioningGeometry::total_visual_conditioning_rows(Self) -> Int64?
-pub fn JointConditioningGeometry::video_reference_count(Self) -> Int
-pub fn JointConditioningGeometry::visual_latent_channels(Self) -> Int
-pub fn JointConditioningGeometry::visual_row_width(Self) -> Int?
+pub fn JointConditioningGeometry::video_reference_count(Self) -> Int32
+pub fn JointConditioningGeometry::visual_latent_channels(Self) -> Int32
+pub fn JointConditioningGeometry::visual_row_width(Self) -> Int32?
 pub fn JointConditioningGeometry::visual_rows_per_condition(Self) -> Int64?
 pub fn JointConditioningGeometry::workflow(Self) -> @joint_diffusion_plan.JointDiffusionWorkflow
 

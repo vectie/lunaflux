@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTensorCorePhysicalEvidenceRule {
   CanonicalDocument
   Digest
@@ -14,14 +15,15 @@ pub(all) enum LunaTensorCorePhysicalEvidenceRule {
   Sanitizer
   Seal
   Authority
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaTensorCorePhysicalEvidenceError {
   LunaTensorCorePhysicalEvidenceInvalid(LunaTensorCorePhysicalEvidenceRule)
   LunaTensorCorePhysicalEvidenceMismatch(LunaTensorCorePhysicalEvidenceRule)
   LunaTensorCorePhysicalEvidenceLimitExceeded
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend LunaTensorCorePhysicalEvidenceRule with @debug.Debug::{to_repr}

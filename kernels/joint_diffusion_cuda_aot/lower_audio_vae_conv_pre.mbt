@@ -78,7 +78,7 @@ pub fn lower_audio_vae_decoder_conv_pre_cuda_aot_candidate(
         stride,
         storage,
         axes,
-        layout
+        layout,
       ),
       AudioVaeDecoderConvPreAot,
     ) else {

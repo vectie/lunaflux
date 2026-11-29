@@ -1,5 +1,6 @@
 ///|
 /// Payload-free stages for tensor-parallel group-bootstrap rejection.
+#derive(Debug, Eq)
 pub(all) enum TensorParallelWorkerBootstrapRule {
   FrameMagic
   FrameVersion
@@ -22,17 +23,18 @@ pub(all) enum TensorParallelWorkerBootstrapRule {
   RendezvousId
   DuplicateRank
   IncompleteRankSet
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded startup failures. No model path, device name, request payload, or
 /// backend error text crosses this package boundary.
+#derive(Debug, Eq)
 pub(all) suberror TensorParallelWorkerBootstrapError {
   Rejected(rule~ : TensorParallelWorkerBootstrapRule, rank~ : Int32)
   DestinationTooSmall
   FrameEpochOverflow
   StaleFrame
-} derive(Debug, Eq)
+}
 
 ///|
 fn rejected(

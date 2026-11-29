@@ -1,10 +1,11 @@
 ///|
 /// Exact attention semantic selected by one DeepSeek-V4 decoder layer.
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4AttentionMode {
   SlidingWindowCausal
   CompressedSparse
   HeavilyCompressed
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable startup semantic plan for one exact DeepSeek-V4 checkpoint.
@@ -13,11 +14,12 @@ pub(all) enum DeepSeekV4AttentionMode {
 /// vocabulary cannot express mHC, the CSA/HCA hybrid, or routed experts. A
 /// backend must first satisfy `requirements`; no dense-Llama substitution is
 /// permitted.
+#derive(Debug, Eq)
 pub struct DeepSeekV4SemanticPlan {
   priv metadata : @deepseek_v4_spec.DeepSeekV4ModelMetadata
   priv requirements : @family_contract.ModelFamilyRequirements
   priv execution_plan : @advanced_decoder_execution_plan.AdvancedDecoderExecutionPlan
-} derive(Debug, Eq)
+}
 
 ///|
 /// Complete startup capabilities required by every schema-v1 DeepSeek-V4

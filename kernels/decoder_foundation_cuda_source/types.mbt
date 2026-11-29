@@ -1,24 +1,27 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderFoundationCudaOperation {
   TokenEmbeddingBf16
   RmsNormBf16
   PairedRmsNormBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderFoundationNumericalContract {
   BitExactBf16Copy
   OrderedFloat32ReductionBf16RoundV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DecoderFoundationCudaSourceError {
   InvalidVocabularySize
   InvalidRowCount
   InvalidHiddenSize
   InvalidEpsilon
   InvalidFunctionSymbol
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral deterministic CUDA source. This is source text only: it

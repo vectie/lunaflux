@@ -73,13 +73,13 @@ pub fn plan(
 ) -> DeviceKvLayout raise DeviceKvLayoutError {
   validate_geometry(geometry)
   let page_elements = checked_multiply(
-    Int64::from_int(limits.tokens_per_page()),
-    Int64::from_int(geometry.kv_head_count()),
+    limits.tokens_per_page().to_int64(),
+    geometry.kv_head_count().to_int64(),
     PageElements,
   )
   let page_values = checked_multiply(
     page_elements,
-    Int64::from_int(geometry.head_dimension()),
+    geometry.head_dimension().to_int64(),
     PageElements,
   )
   let page_logical_bytes = checked_multiply(
@@ -93,7 +93,7 @@ pub fn plan(
   )
   let component_stride_bytes = checked_multiply(
     page_stride_bytes,
-    Int64::from_int(limits.total_page_count()),
+    limits.total_page_count().to_int64(),
     ComponentStride,
   )
   let layer_stride_bytes = checked_multiply(
@@ -103,7 +103,7 @@ pub fn plan(
   )
   let arena_bytes = checked_multiply(
     layer_stride_bytes,
-    Int64::from_int(geometry.layer_count()),
+    geometry.layer_count().to_int64(),
     ArenaBytes,
   )
   if arena_bytes > limits.max_arena_bytes() {
@@ -161,7 +161,7 @@ pub fn DeviceKvLayout::region(
     raise IndexOutOfBounds(Page)
   }
   let layer_offset = checked_multiply(
-    Int64::from_int(layer_index),
+    layer_index.to_int64(),
     self.layer_stride_bytes,
     RegionOffset,
   )
@@ -171,7 +171,7 @@ pub fn DeviceKvLayout::region(
     RegionOffset,
   )
   let page_offset = checked_multiply(
-    Int64::from_int(page_index),
+    page_index.to_int64(),
     self.page_stride_bytes,
     RegionOffset,
   )
@@ -225,23 +225,23 @@ pub fn DeviceKvLayout::element_offset_bytes(
   )
   let region = self.region(layer_index, component, page_index)
   let token_start = checked_multiply(
-    Int64::from_int(token_index),
-    Int64::from_int(self.geometry.kv_head_count()),
+    token_index.to_int64(),
+    self.geometry.kv_head_count().to_int64(),
     RegionOffset,
   )
   let head_cell = checked_add(
     token_start,
-    Int64::from_int(kv_head_index),
+    kv_head_index.to_int64(),
     RegionOffset,
   )
   let head_start = checked_multiply(
     head_cell,
-    Int64::from_int(self.geometry.head_dimension()),
+    self.geometry.head_dimension().to_int64(),
     RegionOffset,
   )
   let element_index = checked_add(
     head_start,
-    Int64::from_int(head_dimension_index),
+    head_dimension_index.to_int64(),
     RegionOffset,
   )
   let byte_offset = checked_multiply(element_index, BF16_BYTES, RegionOffset)

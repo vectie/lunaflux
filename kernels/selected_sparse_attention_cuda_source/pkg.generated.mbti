@@ -7,7 +7,7 @@ import {
 }
 
 // Values
-pub fn selected_sparse_source(query_heads~ : Int, kv_heads~ : Int, qk_dimension~ : Int, value_dimension~ : Int, selected_width~ : Int, maximum_queries~ : Int, maximum_history~ : Int, symbol~ : String, published_slots? : Int, paged_history? : @attention_physical_ir.PagedHistoryDomain, accumulation? : @precision_ir.AttentionAccumulationLaw, score_dimension? : Int) -> SelectedSparseCudaSource raise
+pub fn selected_sparse_source(query_heads~ : Int32, kv_heads~ : Int32, qk_dimension~ : Int32, value_dimension~ : Int32, selected_width~ : Int32, maximum_queries~ : Int32, maximum_history~ : Int32, symbol~ : String, published_slots? : Int32, paged_history? : @attention_physical_ir.PagedHistoryDomain, accumulation? : @precision_ir.AttentionAccumulationLaw, score_dimension? : Int32) -> SelectedSparseCudaSource raise
 
 // Errors
 
@@ -15,7 +15,7 @@ pub fn selected_sparse_source(query_heads~ : Int, kv_heads~ : Int, qk_dimension~
 pub struct SelectedSparseCudaSource {
   // private fields
 }
-pub fn SelectedSparseCudaSource::launch(Self) -> (Int, Int)
+pub fn SelectedSparseCudaSource::launch(Self) -> (Int32, Int32)
 pub fn SelectedSparseCudaSource::scratch_bytes(Self) -> Int64
 pub fn SelectedSparseCudaSource::source_bytes(Self) -> Bytes
 

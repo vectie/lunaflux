@@ -29,7 +29,7 @@ pub fn DeploymentBundleEvidence::as_release_artifact(
   }
   @release_evidence.ReleaseEvidenceArtifact::new(
     locator,
-    byte_length=Int64::from_int(self.canonical.length()),
+    byte_length=self.canonical.length().to_int64(),
     digest~,
     limits~,
   ) catch {

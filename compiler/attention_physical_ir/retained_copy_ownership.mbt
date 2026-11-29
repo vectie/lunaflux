@@ -2,11 +2,12 @@
 /// Finite ownership of copy addresses retained between two operand transfers.
 /// Each owner has a statically named binding per slot, rather than an indexed
 /// mutable array whose materialization is left to a device compiler.
+#derive(Debug, Eq)
 pub struct RetainedCopyOwnership {
   priv vectors : Int32
   priv owners : Int32
   priv slots : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend RetainedCopyOwnership with Eq::{equal, not_equal}

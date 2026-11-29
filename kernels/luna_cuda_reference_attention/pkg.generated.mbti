@@ -10,30 +10,33 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror ReferenceAttentionError {
   UnsupportedReferenceAttention
   UnsupportedReferenceAttentionFormat
-} derive(Eq, @debug.Debug)
+}
 pub fn ReferenceAttentionError::equal(Self, Self) -> Bool
 pub fn ReferenceAttentionError::not_equal(Self, Self) -> Bool
 pub fn ReferenceAttentionError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum ReferenceAttentionBackend {
   FlashAttentionPrefill
   FlashAttentionMixed
   FlashAttentionDecode
   FlashInferDecode
-} derive(Eq, @debug.Debug)
+}
 pub fn ReferenceAttentionBackend::equal(Self, Self) -> Bool
 pub fn ReferenceAttentionBackend::not_equal(Self, Self) -> Bool
 pub fn ReferenceAttentionBackend::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct ReferenceAttentionPlan {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn ReferenceAttentionPlan::equal(Self, Self) -> Bool
-pub fn ReferenceAttentionPlan::launch(Self) -> (Int, Int, Int, Int, Int, Int, Int)
+pub fn ReferenceAttentionPlan::launch(Self) -> (Int32, Int32, Int32, Int32, Int32, Int32, Int32)
 pub fn ReferenceAttentionPlan::new(backend~ : ReferenceAttentionBackend, abi~ : @luna_cuda_attention_tile_source.CudaPagedAttentionTileAbi, query_dtype? : @numeric_contract.ComputeDType, kv_dtype? : @numeric_contract.ComputeDType, output_dtype? : @numeric_contract.ComputeDType, accumulator? : @numeric_contract.AccumulatorDType, prefill_schedule? : ReferencePrefillSchedule) -> Self raise ReferenceAttentionError
 pub fn ReferenceAttentionPlan::not_equal(Self, Self) -> Bool
 pub fn ReferenceAttentionPlan::numeric_law(Self) -> String
@@ -43,14 +46,15 @@ pub fn ReferenceAttentionPlan::source_sha256(Self) -> String
 pub fn ReferenceAttentionPlan::symbol(Self) -> String
 pub fn ReferenceAttentionPlan::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ReferencePrefillSchedule {
   Query64Kv128
   Query64Kv64
-} derive(Eq, @debug.Debug)
+}
 pub fn ReferencePrefillSchedule::equal(Self, Self) -> Bool
-pub fn ReferencePrefillSchedule::key_tile_rows(Self) -> Int
+pub fn ReferencePrefillSchedule::key_tile_rows(Self) -> Int32
 pub fn ReferencePrefillSchedule::not_equal(Self, Self) -> Bool
-pub fn ReferencePrefillSchedule::shared_memory_bytes(Self) -> Int
+pub fn ReferencePrefillSchedule::shared_memory_bytes(Self) -> Int32
 pub fn ReferencePrefillSchedule::to_repr(Self) -> @debug.Repr
 
 // Type aliases

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum FusedPhysicalEvidenceRule {
   CanonicalDocument
   Digest
@@ -17,11 +18,12 @@ pub(all) enum FusedPhysicalEvidenceRule {
   Benchmark
   ExternalApproval
   Authority
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror FusedPhysicalEvidenceError {
   FusedPhysicalEvidenceInvalid(FusedPhysicalEvidenceRule)
   FusedPhysicalEvidenceMismatch(FusedPhysicalEvidenceRule)
   FusedPhysicalEvidenceLimitExceeded
-} derive(Debug, Eq)
+}

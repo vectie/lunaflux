@@ -2,6 +2,7 @@
 /// Dimensionless fallback estimates, not nanoseconds or hardware counters.
 /// Keep the individual terms visible so an occupancy or memory improvement
 /// cannot conceal an increase in repeated fold/transfer work.
+#derive(Debug, Eq)
 pub struct AttentionCostBreakdown {
   arithmetic : Int64
   memory : Int64
@@ -9,7 +10,7 @@ pub struct AttentionCostBreakdown {
   fold : Int64
   transfer : Int64
   total : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AttentionCostBreakdown with @moonbitlang/core/debug.Debug::{to_repr}

@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum SourcePlane {
   Payload
   Scales
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend SourcePlane with Eq::{equal, not_equal}

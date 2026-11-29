@@ -1,5 +1,6 @@
 ///|
-pub struct QkNormRopePagedKvWriteDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct QkNormRopePagedKvWriteDigest(String)
 
 ///|
 pub fn QkNormRopePagedKvWriteDigest::from_sha256(

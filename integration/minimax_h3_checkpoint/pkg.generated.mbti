@@ -23,7 +23,7 @@ pub struct ComponentCheckpoint {
 }
 pub fn ComponentCheckpoint::inspect(@approved_fs.ApprovedRoot, @minimax_h3_spec.MiniMaxH3ModelMetadata, @joint_diffusion_plan.JointDiffusionPlan, @minimax_h3_weights.MiniMaxH3WeightComponent, @checkpoint_inventory.CheckpointInventory, maximum_component_bytes~ : Int64, maximum_device_bytes~ : Int64) -> Self raise
 pub fn ComponentCheckpoint::manifest(Self) -> @minimax_h3_host_materialization.MiniMaxH3HostComponentManifest
-pub fn ComponentCheckpoint::prepare(Self, @minimax_h3_weight_startup.WeightStartup, @device.Context, @approved_fs.ApprovedRoot, chunk_bytes~ : Int) -> Unit raise
+pub fn ComponentCheckpoint::prepare(Self, @minimax_h3_weight_startup.WeightStartup, @device.Context, @approved_fs.ApprovedRoot, chunk_bytes~ : Int32) -> Unit raise
 pub fn ComponentCheckpoint::required_device_bytes(Self) -> Int64
 
 // Type aliases

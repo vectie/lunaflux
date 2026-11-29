@@ -33,7 +33,7 @@ test "streaming file limits reject unbounded host chunks" {
       )
     catch {
       @device_materialize.DeviceWeightError::InvalidFileLimit(
-        TransferChunkBytes
+        TransferChunkBytes,
       ) => ()
       _ => fail("unexpected chunk limit error")
     } noraise {

@@ -17,27 +17,30 @@ const LUNA_HTTP1_RESPONSE_READY : Int32 = 3
 const LUNA_HTTP1_RESPONSE_VIEW_LEASED : Int32 = 4
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaHttp1ErrorResponseKind {
   LunaHttp1AuthenticationError
   LunaHttp1ValidationError
   LunaHttp1CapacityError
   LunaHttp1ServiceError
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaHttp1ResponseWorkState {
   LunaHttp1ResponseBuilding
   LunaHttp1ResponseReady
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaHttp1ResponseProgress {
   LunaHttp1ResponseIdle
   LunaHttp1ResponseAdvanced
-} derive(Debug, Eq)
+}
 
 ///|
 #valtype

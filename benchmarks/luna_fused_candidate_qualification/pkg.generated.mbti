@@ -9,25 +9,26 @@ import {
 // Values
 pub fn fused_candidate_benchmark_minimum_win_percent() -> Int64
 
-pub fn fused_candidate_benchmark_repetitions_per_arm() -> Int
+pub fn fused_candidate_benchmark_repetitions_per_arm() -> Int32
 
 pub fn fused_candidate_benchmark_shape_set_identity() -> @luna_cuda_fused_parallel_aot.FusedParallelDigest
 
-pub fn fused_candidate_benchmark_trials_per_shape() -> Int
+pub fn fused_candidate_benchmark_trials_per_shape() -> Int32
 
-pub fn fused_candidate_benchmark_warmup_iterations() -> Int
+pub fn fused_candidate_benchmark_warmup_iterations() -> Int32
 
-pub fn qualify_fused_qkv_candidate_benchmark(@luna_cuda_fused_parallel_aot.FusedQkvRopeKvWriteCudaCandidate, FusedCandidateBenchmarkProtocol, ArrayView[FusedCandidateBenchmarkPairedObservation], maximum_evidence_bytes~ : Int) -> FusedCandidateBenchmarkQualificationEvidence raise FusedCandidateBenchmarkError
+pub fn qualify_fused_qkv_candidate_benchmark(@luna_cuda_fused_parallel_aot.FusedQkvRopeKvWriteCudaCandidate, FusedCandidateBenchmarkProtocol, ArrayView[FusedCandidateBenchmarkPairedObservation], maximum_evidence_bytes~ : Int32) -> FusedCandidateBenchmarkQualificationEvidence raise FusedCandidateBenchmarkError
 
-pub fn qualify_fused_residual_rmsnorm_candidate_benchmark(@luna_cuda_fused_parallel_aot.FusedResidualRmsNormCudaCandidate, FusedCandidateBenchmarkProtocol, ArrayView[FusedCandidateBenchmarkPairedObservation], maximum_evidence_bytes~ : Int) -> FusedCandidateBenchmarkQualificationEvidence raise FusedCandidateBenchmarkError
+pub fn qualify_fused_residual_rmsnorm_candidate_benchmark(@luna_cuda_fused_parallel_aot.FusedResidualRmsNormCudaCandidate, FusedCandidateBenchmarkProtocol, ArrayView[FusedCandidateBenchmarkPairedObservation], maximum_evidence_bytes~ : Int32) -> FusedCandidateBenchmarkQualificationEvidence raise FusedCandidateBenchmarkError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror FusedCandidateBenchmarkError {
   InvalidFusedCandidateBenchmark(FusedCandidateBenchmarkStage)
   MismatchedFusedCandidateBenchmark(FusedCandidateBenchmarkStage)
   OverflowedFusedCandidateBenchmark(FusedCandidateBenchmarkStage)
   FusedCandidateBenchmarkLimitExceeded(FusedCandidateBenchmarkStage)
-} derive(Eq, @debug.Debug)
+}
 pub fn FusedCandidateBenchmarkError::equal(Self, Self) -> Bool
 pub fn FusedCandidateBenchmarkError::not_equal(Self, Self) -> Bool
 pub fn FusedCandidateBenchmarkError::to_repr(Self) -> @debug.Repr
@@ -36,12 +37,13 @@ pub fn FusedCandidateBenchmarkError::to_repr(Self) -> @debug.Repr
 pub struct FusedCandidateBenchmarkArmObservation {
   // private fields
 }
-pub fn FusedCandidateBenchmarkArmObservation::new(duration_ns~ : Int64, work_units~ : Int64, resources_acquired~ : Int64, resources_released~ : Int64, live_resources_before~ : Int64, live_resources_after~ : Int64, live_bytes_before~ : Int64, live_bytes_after~ : Int64, resource_failures~ : Int64, dispatch_canary_before~ : UInt, dispatch_canary_after~ : UInt) -> Self raise FusedCandidateBenchmarkError
+pub fn FusedCandidateBenchmarkArmObservation::new(duration_ns~ : Int64, work_units~ : Int64, resources_acquired~ : Int64, resources_released~ : Int64, live_resources_before~ : Int64, live_resources_after~ : Int64, live_bytes_before~ : Int64, live_bytes_after~ : Int64, resource_failures~ : Int64, dispatch_canary_before~ : UInt32, dispatch_canary_after~ : UInt32) -> Self raise FusedCandidateBenchmarkError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FusedCandidateBenchmarkPairOrder {
   BaselineThenCandidate
   CandidateThenBaseline
-} derive(Eq, @debug.Debug)
+}
 pub fn FusedCandidateBenchmarkPairOrder::equal(Self, Self) -> Bool
 pub fn FusedCandidateBenchmarkPairOrder::not_equal(Self, Self) -> Bool
 pub fn FusedCandidateBenchmarkPairOrder::to_repr(Self) -> @debug.Repr
@@ -49,12 +51,12 @@ pub fn FusedCandidateBenchmarkPairOrder::to_repr(Self) -> @debug.Repr
 pub struct FusedCandidateBenchmarkPairedObservation {
   // private fields
 }
-pub fn FusedCandidateBenchmarkPairedObservation::new(shape~ : FusedCandidateBenchmarkShape, trial_ordinal~ : Int, repetitions~ : Int, order~ : FusedCandidateBenchmarkPairOrder, baseline~ : FusedCandidateBenchmarkArmObservation, candidate~ : FusedCandidateBenchmarkArmObservation) -> Self raise FusedCandidateBenchmarkError
+pub fn FusedCandidateBenchmarkPairedObservation::new(shape~ : FusedCandidateBenchmarkShape, trial_ordinal~ : Int32, repetitions~ : Int32, order~ : FusedCandidateBenchmarkPairOrder, baseline~ : FusedCandidateBenchmarkArmObservation, candidate~ : FusedCandidateBenchmarkArmObservation) -> Self raise FusedCandidateBenchmarkError
 
 pub struct FusedCandidateBenchmarkProtocol {
   // private fields
 }
-pub fn FusedCandidateBenchmarkProtocol::new(candidate~ : @luna_cuda_fused_parallel_aot.FusedParallelDigest, shape_set~ : @luna_cuda_fused_parallel_aot.FusedParallelDigest, clock~ : @luna_cuda_fused_parallel_aot.FusedParallelDigest, resource_collector~ : @luna_cuda_fused_parallel_aot.FusedParallelDigest, warmup_iterations~ : Int, trials_per_shape~ : Int, repetitions_per_arm~ : Int) -> Self raise FusedCandidateBenchmarkError
+pub fn FusedCandidateBenchmarkProtocol::new(candidate~ : @luna_cuda_fused_parallel_aot.FusedParallelDigest, shape_set~ : @luna_cuda_fused_parallel_aot.FusedParallelDigest, clock~ : @luna_cuda_fused_parallel_aot.FusedParallelDigest, resource_collector~ : @luna_cuda_fused_parallel_aot.FusedParallelDigest, warmup_iterations~ : Int32, trials_per_shape~ : Int32, repetitions_per_arm~ : Int32) -> Self raise FusedCandidateBenchmarkError
 
 pub struct FusedCandidateBenchmarkQualificationEvidence {
   // private fields
@@ -64,20 +66,22 @@ pub fn FusedCandidateBenchmarkQualificationEvidence::canonical_bytes(Self) -> By
 pub fn FusedCandidateBenchmarkQualificationEvidence::digest(Self) -> @luna_cuda_fused_parallel_aot.FusedParallelDigest
 pub fn FusedCandidateBenchmarkQualificationEvidence::family(Self) -> @luna_cuda_fused_parallel_aot.FusedParallelFamily
 pub fn FusedCandidateBenchmarkQualificationEvidence::manifest_bindable(Self) -> Bool
-pub fn FusedCandidateBenchmarkQualificationEvidence::observation_count(Self) -> Int
+pub fn FusedCandidateBenchmarkQualificationEvidence::observation_count(Self) -> Int32
 pub fn FusedCandidateBenchmarkQualificationEvidence::promotion_authority(Self) -> Bool
 pub fn FusedCandidateBenchmarkQualificationEvidence::shape_set_identity(Self) -> @luna_cuda_fused_parallel_aot.FusedParallelDigest
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FusedCandidateBenchmarkShape {
   SingleOrigin
   SinglePageTail
   CrossPagePair
   EightTokenPageBoundaries
-} derive(Eq, @debug.Debug)
+}
 pub fn FusedCandidateBenchmarkShape::equal(Self, Self) -> Bool
 pub fn FusedCandidateBenchmarkShape::not_equal(Self, Self) -> Bool
 pub fn FusedCandidateBenchmarkShape::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FusedCandidateBenchmarkStage {
   Protocol
   CandidateIdentity
@@ -89,7 +93,7 @@ pub(all) enum FusedCandidateBenchmarkStage {
   DurationSummary
   WinPolicy
   EvidenceSize
-} derive(Eq, @debug.Debug)
+}
 pub fn FusedCandidateBenchmarkStage::equal(Self, Self) -> Bool
 pub fn FusedCandidateBenchmarkStage::not_equal(Self, Self) -> Bool
 pub fn FusedCandidateBenchmarkStage::to_repr(Self) -> @debug.Repr

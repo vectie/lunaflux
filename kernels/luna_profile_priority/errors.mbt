@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaKernelProfileRule {
   Digest
   Limit
@@ -18,11 +19,12 @@ pub(all) enum LunaKernelProfileRule {
   Counter
   CounterOrder
   LaunchIdentity
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaKernelProfileError {
   LunaKernelProfileInvalid(LunaKernelProfileRule)
   LunaKernelProfileMismatch(LunaKernelProfileRule)
   LunaKernelProfileUnsupported(LunaKernelProfileRule)
-} derive(Debug, Eq)
+}

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTileTensorCoreRule {
   Contract
   Target
@@ -12,12 +13,13 @@ pub(all) enum LunaTileTensorCoreRule {
   OracleIdentity
   ParallelIdentity
   SourceLimit
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaTileTensorCoreCandidateError {
   LunaTileTensorCoreRejected(LunaTileTensorCoreRule)
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend LunaTileTensorCoreRule with @debug.Debug::{to_repr}

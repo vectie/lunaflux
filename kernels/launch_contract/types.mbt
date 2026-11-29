@@ -3,16 +3,18 @@
 ///
 /// Construction defensively owns the small operand table. Admission against a
 /// model plan and resolved catalog remains mandatory.
+#derive(Debug, Eq)
 pub struct AotLaunchContractInput {
   priv profile_id : KernelProfileId
   priv operation_id : @plan.OperationId
   priv entry_point : @catalog.AotKernelEntryPoint
   priv dimensions : AotLaunchDimensions
   priv operands : ReadOnlyArray[AotOperand]
-} derive(Debug, Eq)
+}
 
 ///|
 /// One fully admitted, exact, allocation-free launch description.
+#derive(Debug, Eq)
 pub struct AotLaunchContract {
   priv profile : KernelProfile
   priv operation_id : @plan.OperationId
@@ -24,17 +26,18 @@ pub struct AotLaunchContract {
   priv operands : ReadOnlyArray[AotOperand]
   priv workspace_bytes : Int64
   priv workspace_alignment : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable startup result ordered by profile and then model operation.
+#derive(Debug, Eq)
 pub struct LaunchContractSet {
   priv model_identity : @spec.ModelIdentity
   priv device_target : @catalog.DeviceTarget
   priv catalog_version : @catalog.CatalogVersion
   priv profiles : ReadOnlyArray[KernelProfile]
   priv contracts : ReadOnlyArray[AotLaunchContract]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AotLaunchContractInput::new(

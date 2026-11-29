@@ -1,9 +1,10 @@
 ///|
 /// Terminal backend launch geometry, not an algorithm-level CUDA dependency.
+#derive(Debug, Eq)
 pub struct ConversionLaunch {
   priv grid : Int32
   priv block : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend ConversionLaunch with Eq::{equal, not_equal}

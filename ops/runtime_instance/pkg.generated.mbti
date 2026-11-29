@@ -34,81 +34,92 @@ pub fn prepare(StringView, RuntimeInstanceFileLimits) -> RuntimeInstanceOwner ra
 pub fn prepare_opaque_cli(StringView, RuntimeInstanceFileLimits, @inference_credential.InheritedInferenceAuthPolicy?, promotion_verifier? : @luna_capability_manifest.LunaStartupExternalApprovalHandoff?) -> RuntimeInstanceOwner raise RuntimeInstanceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror RuntimeInstanceError {
   RuntimeInstanceFailed(RuntimeInstanceStage)
   RuntimeInstanceFailedAndCleanup(RuntimeInstanceStage, RuntimeInstanceStage)
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeInstanceError::equal(Self, Self) -> Bool
 pub fn RuntimeInstanceError::not_equal(Self, Self) -> Bool
 pub fn RuntimeInstanceError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror RuntimeLocalBenchmarkError {
   RuntimeLocalBenchmarkFailed(RuntimeLocalBenchmarkRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeLocalBenchmarkError::equal(Self, Self) -> Bool
 pub fn RuntimeLocalBenchmarkError::not_equal(Self, Self) -> Bool
 pub fn RuntimeLocalBenchmarkError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub suberror RuntimeOpenAiQualificationValidationError {
   RuntimeOpenAiQualificationValidationFailed(RuntimeOpenAiQualificationValidationRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeOpenAiQualificationValidationError::equal(Self, Self) -> Bool
 pub fn RuntimeOpenAiQualificationValidationError::not_equal(Self, Self) -> Bool
 pub fn RuntimeOpenAiQualificationValidationError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub suberror RuntimeSpawnedBenchmarkError {
   RuntimeSpawnedBenchmarkFailed(RuntimeSpawnedBenchmarkRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeSpawnedBenchmarkError::equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedBenchmarkError::not_equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedBenchmarkError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub suberror RuntimeSpawnedBroadServingValidationError {
   RuntimeSpawnedBroadServingValidationFailed(RuntimeSpawnedBroadServingValidationRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeSpawnedBroadServingValidationError::equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedBroadServingValidationError::not_equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedBroadServingValidationError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub suberror RuntimeSpawnedContextChurnError {
   RuntimeSpawnedContextChurnFailed(RuntimeSpawnedContextChurnRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeSpawnedContextChurnError::equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedContextChurnError::not_equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedContextChurnError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub suberror RuntimeSpawnedLongContextError {
   RuntimeSpawnedLongContextFailed(RuntimeSpawnedLongContextRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeSpawnedLongContextError::equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedLongContextError::not_equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedLongContextError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub suberror RuntimeSpawnedPrefixValidationError {
   RuntimeSpawnedPrefixValidationFailed(RuntimeSpawnedPrefixValidationRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeSpawnedPrefixValidationError::equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedPrefixValidationError::not_equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedPrefixValidationError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub suberror RuntimeSpawnedServingValidationError {
   RuntimeSpawnedServingValidationFailed(RuntimeSpawnedServingValidationRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeSpawnedServingValidationError::equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedServingValidationError::not_equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedServingValidationError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub suberror RuntimeSpawnedValidationError {
   RuntimeSpawnedValidationFailed(RuntimeSpawnedValidationRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeSpawnedValidationError::equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedValidationError::not_equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedValidationError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct RuntimeBoundEndpoint {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeBoundEndpoint::equal(Self, Self) -> Bool
 pub fn RuntimeBoundEndpoint::not_equal(Self, Self) -> Bool
 pub fn RuntimeBoundEndpoint::origin(Self) -> String
@@ -120,12 +131,13 @@ pub struct RuntimeInstanceFileLimits {
 }
 pub fn RuntimeInstanceFileLimits::new(launch~ : @launch_file.LaunchFileLimits, descriptor~ : @descriptor_file.RuntimeDescriptorFileLimits, policy~ : @instance_policy_file.InstancePolicyFileLimits, executable~ : @worker_executable_file.WorkerExecutableFileLimits) -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RuntimeInstanceHealth {
   RuntimeStarting
   RuntimeHealthy
   RuntimeUnhealthy
   RuntimeClosed
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeInstanceHealth::equal(Self, Self) -> Bool
 pub fn RuntimeInstanceHealth::not_equal(Self, Self) -> Bool
 pub fn RuntimeInstanceHealth::to_repr(Self) -> @debug.Repr
@@ -157,6 +169,7 @@ pub fn RuntimeInstanceOwner::validate_spawned_physical_request(Self, RuntimeSpaw
 pub fn RuntimeInstanceOwner::validate_spawned_prefix_reuse(Self, RuntimeSpawnedPrefixValidationContract) -> RuntimeSpawnedPrefixValidationResult raise RuntimeSpawnedPrefixValidationError
 pub async fn RuntimeInstanceOwner::validate_spawned_serving_request(Self, RuntimeSpawnedServingValidationContract) -> RuntimeSpawnedServingValidationResult
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RuntimeInstancePhase {
   Starting
   HealthyNotReady
@@ -165,11 +178,12 @@ pub(all) enum RuntimeInstancePhase {
   Draining
   Closed
   Failed
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeInstancePhase::equal(Self, Self) -> Bool
 pub fn RuntimeInstancePhase::not_equal(Self, Self) -> Bool
 pub fn RuntimeInstancePhase::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub enum RuntimeInstanceProgress {
   RuntimeStartingProgress
   RuntimeReadyProgress
@@ -177,19 +191,21 @@ pub enum RuntimeInstanceProgress {
   RuntimeDrainingProgress
   RuntimeClosedProgress
   RuntimeFailedProgress
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeInstanceProgress::equal(Self, Self) -> Bool
 pub fn RuntimeInstanceProgress::not_equal(Self, Self) -> Bool
 pub fn RuntimeInstanceProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RuntimeInstanceReadiness {
   RuntimeNotReady
   RuntimeReady
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeInstanceReadiness::equal(Self, Self) -> Bool
 pub fn RuntimeInstanceReadiness::not_equal(Self, Self) -> Bool
 pub fn RuntimeInstanceReadiness::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RuntimeInstanceStage {
   DeploymentBundleAdmission
   MaterializationBinding
@@ -215,7 +231,7 @@ pub(all) enum RuntimeInstanceStage {
   Cleanup
   Lifecycle
   Clock
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeInstanceStage::code(Self) -> String
 pub fn RuntimeInstanceStage::equal(Self, Self) -> Bool
 pub fn RuntimeInstanceStage::not_equal(Self, Self) -> Bool
@@ -225,23 +241,24 @@ pub struct RuntimeLocalBenchmarkEvidence {
   // private fields
 }
 pub fn RuntimeLocalBenchmarkEvidence::canonical_bytes(Self) -> Bytes
-pub fn RuntimeLocalBenchmarkEvidence::cold_start_latency_millis(Self) -> Int
+pub fn RuntimeLocalBenchmarkEvidence::cold_start_latency_millis(Self) -> Int32
 pub fn RuntimeLocalBenchmarkEvidence::comparison_admitted(Self) -> Bool
 pub fn RuntimeLocalBenchmarkEvidence::digest(Self) -> @evidence.BenchmarkDigest
-pub fn RuntimeLocalBenchmarkEvidence::first_token(Self) -> Int
+pub fn RuntimeLocalBenchmarkEvidence::first_token(Self) -> Int32
 pub fn RuntimeLocalBenchmarkEvidence::promotion_authorized(Self) -> Bool
 pub fn RuntimeLocalBenchmarkEvidence::raw_events_canonical_bytes(Self) -> Bytes
-pub fn RuntimeLocalBenchmarkEvidence::second_token(Self) -> Int
+pub fn RuntimeLocalBenchmarkEvidence::second_token(Self) -> Int32
 pub fn RuntimeLocalBenchmarkEvidence::startup_readiness(Self) -> RuntimeInstanceReadiness
 pub fn RuntimeLocalBenchmarkEvidence::summary_canonical_bytes(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RuntimeLocalBenchmarkRule {
   LocalBenchmarkRelease
   LocalBenchmarkContract
   LocalBenchmarkRuntime
   LocalBenchmarkEvidence
   LocalBenchmarkCleanup
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeLocalBenchmarkRule::equal(Self, Self) -> Bool
 pub fn RuntimeLocalBenchmarkRule::not_equal(Self, Self) -> Bool
 pub fn RuntimeLocalBenchmarkRule::to_repr(Self) -> @debug.Repr
@@ -254,17 +271,18 @@ pub fn RuntimeOpenAiLoopbackIngressApproval::approve_authenticated_loopback() ->
 pub struct RuntimeOpenAiProductionPolicy {
   // private fields
 }
-pub fn RuntimeOpenAiProductionPolicy::new(RuntimeOpenAiLoopbackIngressApproval, @http1.LunaHttp1Limits, @http1.LunaHttp1StepBudget, @http1.LunaHttp1ResponseStepBudget, @api_auth.LunaApiAuthPolicy, @openai_compat.LunaOpenAICompatStepBudget, @openai_compat.LunaOpenAICompatStepBudget, @openai_compat.LunaOpenAIInboundLimits, @openai_compat.LunaOpenAIChatTemplate, FixedArray[Byte], FixedArray[Byte], @inference.CacheScope, Int, Int, @inference.SamplingParameters, @inference.SamplingSeed, @inference.DeadlineBudget) -> Self raise RuntimeInstanceError
+pub fn RuntimeOpenAiProductionPolicy::new(RuntimeOpenAiLoopbackIngressApproval, @http1.LunaHttp1Limits, @http1.LunaHttp1StepBudget, @http1.LunaHttp1ResponseStepBudget, @api_auth.LunaApiAuthPolicy, @openai_compat.LunaOpenAICompatStepBudget, @openai_compat.LunaOpenAICompatStepBudget, @openai_compat.LunaOpenAIInboundLimits, @openai_compat.LunaOpenAIChatTemplate, FixedArray[Byte], FixedArray[Byte], @inference.CacheScope, Int32, Int32, @inference.SamplingParameters, @inference.SamplingSeed, @inference.DeadlineBudget) -> Self raise RuntimeInstanceError
 
 pub struct RuntimeOpenAiQualificationPolicy {
   // private fields
 }
-pub fn RuntimeOpenAiQualificationPolicy::new(@http1.LunaHttp1Limits, @http1.LunaHttp1StepBudget, @http1.LunaHttp1ResponseStepBudget, @api_auth.LunaApiAuthPolicy, @openai_compat.LunaOpenAICompatStepBudget, @openai_compat.LunaOpenAICompatStepBudget, @openai_compat.LunaOpenAIInboundLimits, @openai_compat.LunaOpenAIChatTemplate, FixedArray[Byte], FixedArray[Byte], @inference.CacheScope, Int, Int, @inference.SamplingParameters, @inference.SamplingSeed, @inference.DeadlineBudget) -> Self raise RuntimeInstanceError
+pub fn RuntimeOpenAiQualificationPolicy::new(@http1.LunaHttp1Limits, @http1.LunaHttp1StepBudget, @http1.LunaHttp1ResponseStepBudget, @api_auth.LunaApiAuthPolicy, @openai_compat.LunaOpenAICompatStepBudget, @openai_compat.LunaOpenAICompatStepBudget, @openai_compat.LunaOpenAIInboundLimits, @openai_compat.LunaOpenAIChatTemplate, FixedArray[Byte], FixedArray[Byte], @inference.CacheScope, Int32, Int32, @inference.SamplingParameters, @inference.SamplingSeed, @inference.DeadlineBudget) -> Self raise RuntimeInstanceError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RuntimeOpenAiQualificationReadiness {
   OpenAiQualificationNotReady
   OpenAiQualificationListenerReady
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeOpenAiQualificationReadiness::equal(Self, Self) -> Bool
 pub fn RuntimeOpenAiQualificationReadiness::not_equal(Self, Self) -> Bool
 pub fn RuntimeOpenAiQualificationReadiness::to_repr(Self) -> @debug.Repr
@@ -272,19 +290,20 @@ pub fn RuntimeOpenAiQualificationReadiness::to_repr(Self) -> @debug.Repr
 pub struct RuntimeOpenAiQualificationValidationContract {
   // private fields
 }
-pub fn RuntimeOpenAiQualificationValidationContract::new(FixedArray[Byte], Int, Int, Int) -> Self raise RuntimeOpenAiQualificationValidationError
+pub fn RuntimeOpenAiQualificationValidationContract::new(FixedArray[Byte], Int32, Int32, Int32) -> Self raise RuntimeOpenAiQualificationValidationError
 
 pub struct RuntimeOpenAiQualificationValidationResult {
   // private fields
 }
 pub fn RuntimeOpenAiQualificationValidationResult::admissions(Self) -> UInt64
 pub fn RuntimeOpenAiQualificationValidationResult::completions(Self) -> UInt64
-pub fn RuntimeOpenAiQualificationValidationResult::event_count(Self) -> Int
-pub fn RuntimeOpenAiQualificationValidationResult::kv_pages_free(Self) -> Int
+pub fn RuntimeOpenAiQualificationValidationResult::event_count(Self) -> Int32
+pub fn RuntimeOpenAiQualificationValidationResult::kv_pages_free(Self) -> Int32
 pub fn RuntimeOpenAiQualificationValidationResult::network_accepts(Self) -> UInt64
 pub fn RuntimeOpenAiQualificationValidationResult::network_disconnects(Self) -> UInt64
 pub fn RuntimeOpenAiQualificationValidationResult::network_rejections(Self) -> UInt64
 
+#derive(Eq, @debug.Debug)
 pub enum RuntimeOpenAiQualificationValidationRule {
   OpenAiQualificationContract
   OpenAiQualificationOwner
@@ -296,7 +315,7 @@ pub enum RuntimeOpenAiQualificationValidationRule {
   OpenAiQualificationMetrics
   OpenAiQualificationPostDrainAdmission
   OpenAiQualificationCleanup
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeOpenAiQualificationValidationRule::code(Self) -> String
 pub fn RuntimeOpenAiQualificationValidationRule::equal(Self, Self) -> Bool
 pub fn RuntimeOpenAiQualificationValidationRule::not_equal(Self, Self) -> Bool
@@ -313,10 +332,11 @@ pub fn RuntimeReleaseAdmission::runtime_recipe(Self) -> String
 pub fn RuntimeReleaseAdmission::tokenizer_sha256(Self) -> String
 pub fn RuntimeReleaseAdmission::worker_executable_sha256(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub enum RuntimeServiceProtocol {
   RuntimeNativeFramedV1
   RuntimeOpenAiResponsesV1
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeServiceProtocol::equal(Self, Self) -> Bool
 pub fn RuntimeServiceProtocol::not_equal(Self, Self) -> Bool
 pub fn RuntimeServiceProtocol::to_repr(Self) -> @debug.Repr
@@ -324,7 +344,7 @@ pub fn RuntimeServiceProtocol::to_repr(Self) -> @debug.Repr
 pub struct RuntimeSpawnedBenchmarkContract {
   // private fields
 }
-pub fn RuntimeSpawnedBenchmarkContract::new(RuntimeSpawnedServingValidationContract, @evidence.BenchmarkProfile, Int, Int) -> Self raise RuntimeSpawnedBenchmarkError
+pub fn RuntimeSpawnedBenchmarkContract::new(RuntimeSpawnedServingValidationContract, @evidence.BenchmarkProfile, Int32, Int32) -> Self raise RuntimeSpawnedBenchmarkError
 
 pub struct RuntimeSpawnedBenchmarkResult {
   // private fields
@@ -333,21 +353,23 @@ pub fn RuntimeSpawnedBenchmarkResult::measurements(Self) -> @evidence.BenchmarkS
 pub fn RuntimeSpawnedBenchmarkResult::serving(Self) -> RuntimeSpawnedServingValidationResult
 pub fn RuntimeSpawnedBenchmarkResult::startup_measurement(Self) -> RuntimeStartupMeasurement
 
+#derive(Eq, @debug.Debug)
 pub enum RuntimeSpawnedBenchmarkRule {
   SpawnedBenchmarkContract
   SpawnedBenchmarkCollector
   SpawnedBenchmarkServing
   SpawnedBenchmarkCleanup
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeSpawnedBenchmarkRule::code(Self) -> String
 pub fn RuntimeSpawnedBenchmarkRule::equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedBenchmarkRule::not_equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedBenchmarkRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RuntimeSpawnedBroadServingIngressOwner {
   BroadServingSingletonServer
   BroadServingFramedConnectionPool
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeSpawnedBroadServingIngressOwner::code(Self) -> String
 pub fn RuntimeSpawnedBroadServingIngressOwner::equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedBroadServingIngressOwner::not_equal(Self, Self) -> Bool
@@ -356,7 +378,7 @@ pub fn RuntimeSpawnedBroadServingIngressOwner::to_repr(Self) -> @debug.Repr
 pub struct RuntimeSpawnedBroadServingValidationContract {
   // private fields
 }
-pub fn RuntimeSpawnedBroadServingValidationContract::new(FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], @spec.ModelIdentity, Int, Int, Int, Int, Int, @inference.InferenceLimits, Int, Int, Int) -> Self raise RuntimeSpawnedBroadServingValidationError
+pub fn RuntimeSpawnedBroadServingValidationContract::new(FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], @spec.ModelIdentity, Int32, Int32, Int32, Int32, Int32, @inference.InferenceLimits, Int32, Int32, Int32) -> Self raise RuntimeSpawnedBroadServingValidationError
 
 pub struct RuntimeSpawnedBroadServingValidationResult {
   // private fields
@@ -364,14 +386,15 @@ pub struct RuntimeSpawnedBroadServingValidationResult {
 pub fn RuntimeSpawnedBroadServingValidationResult::backpressure_count(Self) -> UInt64
 pub fn RuntimeSpawnedBroadServingValidationResult::cancellation_count(Self) -> UInt64
 pub fn RuntimeSpawnedBroadServingValidationResult::completion_count(Self) -> UInt64
-pub fn RuntimeSpawnedBroadServingValidationResult::event_count(Self) -> Int
+pub fn RuntimeSpawnedBroadServingValidationResult::event_count(Self) -> Int32
 pub fn RuntimeSpawnedBroadServingValidationResult::ingress_owner(Self) -> RuntimeSpawnedBroadServingIngressOwner
-pub fn RuntimeSpawnedBroadServingValidationResult::kv_pages_free(Self) -> Int
+pub fn RuntimeSpawnedBroadServingValidationResult::kv_pages_free(Self) -> Int32
 pub fn RuntimeSpawnedBroadServingValidationResult::network_accepts(Self) -> UInt64
 pub fn RuntimeSpawnedBroadServingValidationResult::network_disconnects(Self) -> UInt64
 pub fn RuntimeSpawnedBroadServingValidationResult::network_rejections(Self) -> UInt64
 pub fn RuntimeSpawnedBroadServingValidationResult::request_count(Self) -> UInt64
 
+#derive(Eq, @debug.Debug)
 pub enum RuntimeSpawnedBroadServingValidationRule {
   BroadServingContract
   BroadServingOwner
@@ -415,7 +438,7 @@ pub enum RuntimeSpawnedBroadServingValidationRule {
   BroadServingRecovery
   BroadServingMetrics
   BroadServingCleanup
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeSpawnedBroadServingValidationRule::code(Self) -> String
 pub fn RuntimeSpawnedBroadServingValidationRule::equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedBroadServingValidationRule::not_equal(Self, Self) -> Bool
@@ -424,21 +447,22 @@ pub fn RuntimeSpawnedBroadServingValidationRule::to_repr(Self) -> @debug.Repr
 pub struct RuntimeSpawnedContextChurnContract {
   // private fields
 }
-pub fn RuntimeSpawnedContextChurnContract::new(FixedArray[Byte], Int, FixedArray[Byte], Int, FixedArray[Byte], Int, @spec.ModelIdentity, Int, Int, Int, Int, @inference.InferenceLimits, Int, Int) -> Self raise RuntimeSpawnedContextChurnError
+pub fn RuntimeSpawnedContextChurnContract::new(FixedArray[Byte], Int32, FixedArray[Byte], Int32, FixedArray[Byte], Int32, @spec.ModelIdentity, Int32, Int32, Int32, Int32, @inference.InferenceLimits, Int32, Int32) -> Self raise RuntimeSpawnedContextChurnError
 
 pub struct RuntimeSpawnedContextChurnResult {
   // private fields
 }
-pub fn RuntimeSpawnedContextChurnResult::event_count(Self) -> Int
-pub fn RuntimeSpawnedContextChurnResult::final_kv_pages_free(Self) -> Int
-pub fn RuntimeSpawnedContextChurnResult::initial_kv_pages_free(Self) -> Int
+pub fn RuntimeSpawnedContextChurnResult::event_count(Self) -> Int32
+pub fn RuntimeSpawnedContextChurnResult::final_kv_pages_free(Self) -> Int32
+pub fn RuntimeSpawnedContextChurnResult::initial_kv_pages_free(Self) -> Int32
 pub fn RuntimeSpawnedContextChurnResult::last_plan_sequence(Self) -> UInt64
 pub fn RuntimeSpawnedContextChurnResult::network_accepts(Self) -> UInt64
 pub fn RuntimeSpawnedContextChurnResult::network_disconnects(Self) -> UInt64
 pub fn RuntimeSpawnedContextChurnResult::network_rejections(Self) -> UInt64
-pub fn RuntimeSpawnedContextChurnResult::plan_count(Self) -> Int
-pub fn RuntimeSpawnedContextChurnResult::request_count(Self) -> Int
+pub fn RuntimeSpawnedContextChurnResult::plan_count(Self) -> Int32
+pub fn RuntimeSpawnedContextChurnResult::request_count(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub enum RuntimeSpawnedContextChurnRule {
   SpawnedContextChurnContract
   SpawnedContextChurnOwner
@@ -447,7 +471,7 @@ pub enum RuntimeSpawnedContextChurnRule {
   SpawnedContextChurnPlan
   SpawnedContextChurnMetrics
   SpawnedContextChurnCleanup
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeSpawnedContextChurnRule::code(Self) -> String
 pub fn RuntimeSpawnedContextChurnRule::equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedContextChurnRule::not_equal(Self, Self) -> Bool
@@ -456,21 +480,22 @@ pub fn RuntimeSpawnedContextChurnRule::to_repr(Self) -> @debug.Repr
 pub struct RuntimeSpawnedLongContextContract {
   // private fields
 }
-pub fn RuntimeSpawnedLongContextContract::new(FixedArray[Byte], FixedArray[Byte], @spec.ModelIdentity, Int, Int, Int, Int, @inference.InferenceLimits, Int, Int) -> Self raise RuntimeSpawnedLongContextError
+pub fn RuntimeSpawnedLongContextContract::new(FixedArray[Byte], FixedArray[Byte], @spec.ModelIdentity, Int32, Int32, Int32, Int32, @inference.InferenceLimits, Int32, Int32) -> Self raise RuntimeSpawnedLongContextError
 
 pub struct RuntimeSpawnedLongContextResult {
   // private fields
 }
-pub fn RuntimeSpawnedLongContextResult::event_count(Self) -> Int
-pub fn RuntimeSpawnedLongContextResult::final_kv_pages_free(Self) -> Int
-pub fn RuntimeSpawnedLongContextResult::first_token(Self) -> Int
-pub fn RuntimeSpawnedLongContextResult::initial_kv_pages_free(Self) -> Int
-pub fn RuntimeSpawnedLongContextResult::input_tokens_processed(Self) -> Int
+pub fn RuntimeSpawnedLongContextResult::event_count(Self) -> Int32
+pub fn RuntimeSpawnedLongContextResult::final_kv_pages_free(Self) -> Int32
+pub fn RuntimeSpawnedLongContextResult::first_token(Self) -> Int32
+pub fn RuntimeSpawnedLongContextResult::initial_kv_pages_free(Self) -> Int32
+pub fn RuntimeSpawnedLongContextResult::input_tokens_processed(Self) -> Int32
 pub fn RuntimeSpawnedLongContextResult::last_plan_sequence(Self) -> UInt64
-pub fn RuntimeSpawnedLongContextResult::plan_count(Self) -> Int
-pub fn RuntimeSpawnedLongContextResult::request_count(Self) -> Int
-pub fn RuntimeSpawnedLongContextResult::second_token(Self) -> Int
+pub fn RuntimeSpawnedLongContextResult::plan_count(Self) -> Int32
+pub fn RuntimeSpawnedLongContextResult::request_count(Self) -> Int32
+pub fn RuntimeSpawnedLongContextResult::second_token(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub enum RuntimeSpawnedLongContextRule {
   SpawnedLongContextContract
   SpawnedLongContextOwner
@@ -480,7 +505,7 @@ pub enum RuntimeSpawnedLongContextRule {
   SpawnedLongContextKv
   SpawnedLongContextTelemetry
   SpawnedLongContextCleanup
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeSpawnedLongContextRule::code(Self) -> String
 pub fn RuntimeSpawnedLongContextRule::equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedLongContextRule::not_equal(Self, Self) -> Bool
@@ -489,24 +514,25 @@ pub fn RuntimeSpawnedLongContextRule::to_repr(Self) -> @debug.Repr
 pub struct RuntimeSpawnedPrefixValidationContract {
   // private fields
 }
-pub fn RuntimeSpawnedPrefixValidationContract::new(FixedArray[Byte], FixedArray[Byte], @spec.ModelIdentity, Int, Int, Int, Int, Int, Int, Int, Int) -> Self raise RuntimeSpawnedPrefixValidationError
+pub fn RuntimeSpawnedPrefixValidationContract::new(FixedArray[Byte], FixedArray[Byte], @spec.ModelIdentity, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32) -> Self raise RuntimeSpawnedPrefixValidationError
 
 pub struct RuntimeSpawnedPrefixValidationResult {
   // private fields
 }
 pub fn RuntimeSpawnedPrefixValidationResult::first_terminal_plan_sequence(Self) -> UInt64
-pub fn RuntimeSpawnedPrefixValidationResult::first_token(Self) -> Int
-pub fn RuntimeSpawnedPrefixValidationResult::initial_kv_pages_free(Self) -> Int
-pub fn RuntimeSpawnedPrefixValidationResult::kv_pages_free(Self) -> Int
+pub fn RuntimeSpawnedPrefixValidationResult::first_token(Self) -> Int32
+pub fn RuntimeSpawnedPrefixValidationResult::initial_kv_pages_free(Self) -> Int32
+pub fn RuntimeSpawnedPrefixValidationResult::kv_pages_free(Self) -> Int32
 pub fn RuntimeSpawnedPrefixValidationResult::prefix_hits(Self) -> UInt64
 pub fn RuntimeSpawnedPrefixValidationResult::prefix_lookups(Self) -> UInt64
 pub fn RuntimeSpawnedPrefixValidationResult::prefix_misses(Self) -> UInt64
 pub fn RuntimeSpawnedPrefixValidationResult::prefix_publications(Self) -> UInt64
-pub fn RuntimeSpawnedPrefixValidationResult::retained_prefix_pages(Self) -> Int
+pub fn RuntimeSpawnedPrefixValidationResult::retained_prefix_pages(Self) -> Int32
 pub fn RuntimeSpawnedPrefixValidationResult::reused_tokens(Self) -> UInt64
 pub fn RuntimeSpawnedPrefixValidationResult::second_terminal_plan_sequence(Self) -> UInt64
-pub fn RuntimeSpawnedPrefixValidationResult::second_token(Self) -> Int
+pub fn RuntimeSpawnedPrefixValidationResult::second_token(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub enum RuntimeSpawnedPrefixValidationRule {
   SpawnedPrefixContract
   SpawnedPrefixOwner
@@ -517,17 +543,18 @@ pub enum RuntimeSpawnedPrefixValidationRule {
   SpawnedPrefixUsage
   SpawnedPrefixTelemetry
   SpawnedPrefixCleanup
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeSpawnedPrefixValidationRule::code(Self) -> String
 pub fn RuntimeSpawnedPrefixValidationRule::equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedPrefixValidationRule::not_equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedPrefixValidationRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RuntimeSpawnedSamplingExpectation {
   AnySpawnedSamplingRuntime
   HostSamplingRuntimeExpected
   EmbeddedCudaGreedyExpected
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeSpawnedSamplingExpectation::equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedSamplingExpectation::not_equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedSamplingExpectation::to_repr(Self) -> @debug.Repr
@@ -535,18 +562,19 @@ pub fn RuntimeSpawnedSamplingExpectation::to_repr(Self) -> @debug.Repr
 pub struct RuntimeSpawnedServingValidationContract {
   // private fields
 }
-pub fn RuntimeSpawnedServingValidationContract::new(FixedArray[Byte], @spec.ModelIdentity, Int, Int, Int, Int, Int, @inference.InferenceLimits, Int, Int, Int) -> Self raise RuntimeSpawnedServingValidationError
+pub fn RuntimeSpawnedServingValidationContract::new(FixedArray[Byte], @spec.ModelIdentity, Int32, Int32, Int32, Int32, Int32, @inference.InferenceLimits, Int32, Int32, Int32) -> Self raise RuntimeSpawnedServingValidationError
 
 pub struct RuntimeSpawnedServingValidationResult {
   // private fields
 }
-pub fn RuntimeSpawnedServingValidationResult::event_count(Self) -> Int
-pub fn RuntimeSpawnedServingValidationResult::first_token(Self) -> Int
-pub fn RuntimeSpawnedServingValidationResult::kv_pages_free(Self) -> Int
+pub fn RuntimeSpawnedServingValidationResult::event_count(Self) -> Int32
+pub fn RuntimeSpawnedServingValidationResult::first_token(Self) -> Int32
+pub fn RuntimeSpawnedServingValidationResult::kv_pages_free(Self) -> Int32
 pub fn RuntimeSpawnedServingValidationResult::network_accepts(Self) -> UInt64
 pub fn RuntimeSpawnedServingValidationResult::network_disconnects(Self) -> UInt64
-pub fn RuntimeSpawnedServingValidationResult::second_token(Self) -> Int
+pub fn RuntimeSpawnedServingValidationResult::second_token(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub enum RuntimeSpawnedServingValidationRule {
   SpawnedServingContract
   SpawnedServingOwner
@@ -562,7 +590,7 @@ pub enum RuntimeSpawnedServingValidationRule {
   SpawnedServingCompleted
   SpawnedServingMetrics
   SpawnedServingCleanup
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeSpawnedServingValidationRule::code(Self) -> String
 pub fn RuntimeSpawnedServingValidationRule::equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedServingValidationRule::not_equal(Self, Self) -> Bool
@@ -571,7 +599,7 @@ pub fn RuntimeSpawnedServingValidationRule::to_repr(Self) -> @debug.Repr
 pub struct RuntimeSpawnedValidationContract {
   // private fields
 }
-pub fn RuntimeSpawnedValidationContract::new(FixedArray[Byte], @spec.ModelIdentity, Int, Int, Int, Int, Int, Int) -> Self raise RuntimeSpawnedValidationError
+pub fn RuntimeSpawnedValidationContract::new(FixedArray[Byte], @spec.ModelIdentity, Int32, Int32, Int32, Int32, Int32, Int32) -> Self raise RuntimeSpawnedValidationError
 pub fn RuntimeSpawnedValidationContract::with_execution_expectation(Self, RuntimeSpawnedSamplingExpectation, Bool) -> Self
 
 pub struct RuntimeSpawnedValidationResult {
@@ -580,14 +608,15 @@ pub struct RuntimeSpawnedValidationResult {
 pub fn RuntimeSpawnedValidationResult::decode_graph_hits(Self) -> UInt64
 pub fn RuntimeSpawnedValidationResult::decode_graph_misses(Self) -> UInt64
 pub fn RuntimeSpawnedValidationResult::decode_plan_sequence(Self) -> UInt64
-pub fn RuntimeSpawnedValidationResult::first_token(Self) -> Int
+pub fn RuntimeSpawnedValidationResult::first_token(Self) -> Int32
 pub fn RuntimeSpawnedValidationResult::graph_captured(Self) -> Bool
-pub fn RuntimeSpawnedValidationResult::kv_page_count(Self) -> Int
+pub fn RuntimeSpawnedValidationResult::kv_page_count(Self) -> Int32
 pub fn RuntimeSpawnedValidationResult::prefill_graph_hits(Self) -> UInt64
 pub fn RuntimeSpawnedValidationResult::prefill_graph_misses(Self) -> UInt64
 pub fn RuntimeSpawnedValidationResult::prefill_plan_sequence(Self) -> UInt64
-pub fn RuntimeSpawnedValidationResult::second_token(Self) -> Int
+pub fn RuntimeSpawnedValidationResult::second_token(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub enum RuntimeSpawnedValidationRule {
   SpawnedValidationContract
   SpawnedValidationOwner
@@ -598,7 +627,7 @@ pub enum RuntimeSpawnedValidationRule {
   SpawnedValidationPlan
   SpawnedValidationKv
   SpawnedValidationCleanup
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeSpawnedValidationRule::code(Self) -> String
 pub fn RuntimeSpawnedValidationRule::equal(Self, Self) -> Bool
 pub fn RuntimeSpawnedValidationRule::not_equal(Self, Self) -> Bool
@@ -607,7 +636,7 @@ pub fn RuntimeSpawnedValidationRule::to_repr(Self) -> @debug.Repr
 pub struct RuntimeStartupMeasurement {
   // private fields
 }
-pub fn RuntimeStartupMeasurement::cold_start_latency_millis(Self) -> Int
+pub fn RuntimeStartupMeasurement::cold_start_latency_millis(Self) -> Int32
 pub fn RuntimeStartupMeasurement::readiness(Self) -> RuntimeInstanceReadiness
 
 // Type aliases

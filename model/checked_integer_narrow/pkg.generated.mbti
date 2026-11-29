@@ -7,18 +7,19 @@ import {
 }
 
 // Values
-pub fn narrow_unique_i64_le_rows(ArrayView[Byte], row_count~ : Int, column_count~ : Int, minimum_value~ : Int, exclusive_maximum_value~ : Int, maximum_output_bytes~ : Int) -> CheckedI32Table raise CheckedIntegerNarrowError
+pub fn narrow_unique_i64_le_rows(ArrayView[Byte], row_count~ : Int32, column_count~ : Int32, minimum_value~ : Int32, exclusive_maximum_value~ : Int32, maximum_output_bytes~ : Int32) -> CheckedI32Table raise CheckedIntegerNarrowError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror CheckedIntegerNarrowError {
   InvalidGeometry
-  InputByteCountMismatch(expected~ : Int, actual~ : Int)
+  InputByteCountMismatch(expected~ : Int32, actual~ : Int32)
   OutputByteBudgetExceeded
   InvalidStreamState
   StreamByteCountMismatch(expected~ : Int64, actual~ : Int64)
-  ValueOutOfRange(row~ : Int, column~ : Int, value~ : Int64)
-  DuplicateRowValue(row~ : Int, first_column~ : Int, second_column~ : Int, value~ : Int64)
-} derive(Eq, @debug.Debug)
+  ValueOutOfRange(row~ : Int32, column~ : Int32, value~ : Int64)
+  DuplicateRowValue(row~ : Int32, first_column~ : Int32, second_column~ : Int32, value~ : Int64)
+}
 pub fn CheckedIntegerNarrowError::equal(Self, Self) -> Bool
 pub fn CheckedIntegerNarrowError::not_equal(Self, Self) -> Bool
 pub fn CheckedIntegerNarrowError::to_repr(Self) -> @debug.Repr
@@ -27,22 +28,22 @@ pub fn CheckedIntegerNarrowError::to_repr(Self) -> @debug.Repr
 pub struct CheckedI32Table {
   // private fields
 }
-pub fn CheckedI32Table::byte_count(Self) -> Int
-pub fn CheckedI32Table::column_count(Self) -> Int
-pub fn CheckedI32Table::exclusive_maximum_value(Self) -> Int
+pub fn CheckedI32Table::byte_count(Self) -> Int32
+pub fn CheckedI32Table::column_count(Self) -> Int32
+pub fn CheckedI32Table::exclusive_maximum_value(Self) -> Int32
 pub fn CheckedI32Table::is_released(Self) -> Bool
-pub fn CheckedI32Table::minimum_value(Self) -> Int
+pub fn CheckedI32Table::minimum_value(Self) -> Int32
 pub fn CheckedI32Table::provide_arena(Self, @segmented_host_borrow.SegmentedHostArenaConsumer) -> Unit raise @segmented_host_borrow.SegmentedHostBorrowError
 pub fn CheckedI32Table::release(Self) -> Bool
-pub fn CheckedI32Table::row_count(Self) -> Int
+pub fn CheckedI32Table::row_count(Self) -> Int32
 
 pub struct I64RowNarrowStream {
   // private fields
 }
 pub fn I64RowNarrowStream::close(Self) -> Unit
-pub fn I64RowNarrowStream::consume(Self, Int64, ArrayView[Byte], FixedArray[Byte]) -> (Int64, Int) raise CheckedIntegerNarrowError
+pub fn I64RowNarrowStream::consume(Self, Int64, ArrayView[Byte], FixedArray[Byte]) -> (Int64, Int32) raise CheckedIntegerNarrowError
 pub fn I64RowNarrowStream::finish(Self) -> Unit raise CheckedIntegerNarrowError
-pub fn I64RowNarrowStream::new(row_count~ : Int, column_count~ : Int, minimum_value~ : Int, exclusive_maximum_value~ : Int, maximum_row_state_bytes~ : Int64) -> Self raise CheckedIntegerNarrowError
+pub fn I64RowNarrowStream::new(row_count~ : Int32, column_count~ : Int32, minimum_value~ : Int32, exclusive_maximum_value~ : Int32, maximum_row_state_bytes~ : Int64) -> Self raise CheckedIntegerNarrowError
 
 // Type aliases
 

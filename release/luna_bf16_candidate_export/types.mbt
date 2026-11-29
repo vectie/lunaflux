@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaBf16CandidateExportStage {
   OutputPath
   CandidateSet
@@ -6,16 +7,17 @@ pub(all) enum LunaBf16CandidateExportStage {
   Write
   Publish
   Cleanup
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaBf16CandidateExportError {
   ExportFailed(LunaBf16CandidateExportStage)
   ExportFailedAndCleanup(
     LunaBf16CandidateExportStage,
-    LunaBf16CandidateExportStage
+    LunaBf16CandidateExportStage,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 /// Root-free evidence for one atomically published candidate-set envelope.

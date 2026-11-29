@@ -54,7 +54,7 @@ test "physical pair query failure publishes no partial projection" {
       area=ProbeLinks,
       rule=ProbeUnavailable,
       first=1,
-      second=0
+      second=0,
     ) => ()
     error => fail("unexpected peer query rejection: \{Repr(error)}")
   } noraise {

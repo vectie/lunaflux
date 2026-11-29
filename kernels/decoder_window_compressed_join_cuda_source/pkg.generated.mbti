@@ -6,9 +6,10 @@ import {
 }
 
 // Values
-pub fn deterministic_window_compressed_join_i32_source(window_size~ : Int, compression_ratio~ : Int, maximum_position_count~ : Int, maximum_rows~ : Int, function_symbol~ : String) -> DecoderWindowCompressedJoinCudaSource raise DecoderWindowCompressedJoinCudaSourceError
+pub fn deterministic_window_compressed_join_i32_source(window_size~ : Int32, compression_ratio~ : Int32, maximum_position_count~ : Int32, maximum_rows~ : Int32, function_symbol~ : String) -> DecoderWindowCompressedJoinCudaSource raise DecoderWindowCompressedJoinCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DecoderWindowCompressedJoinCudaSourceError {
   InvalidWindowSize
   InvalidCompressionRatio
@@ -16,15 +17,16 @@ pub(all) suberror DecoderWindowCompressedJoinCudaSourceError {
   InvalidMaximumRows
   InvalidFunctionSymbol
   SizeOverflow
-} derive(Eq, @debug.Debug)
+}
 pub fn DecoderWindowCompressedJoinCudaSourceError::equal(Self, Self) -> Bool
 pub fn DecoderWindowCompressedJoinCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn DecoderWindowCompressedJoinCudaSourceError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum DecoderWindowCompressedJoinCudaOperation {
   DeterministicWindowCompressedJoinI32V1
-} derive(Eq, @debug.Debug)
+}
 pub fn DecoderWindowCompressedJoinCudaOperation::equal(Self, Self) -> Bool
 pub fn DecoderWindowCompressedJoinCudaOperation::not_equal(Self, Self) -> Bool
 pub fn DecoderWindowCompressedJoinCudaOperation::to_repr(Self) -> @debug.Repr
@@ -32,20 +34,21 @@ pub fn DecoderWindowCompressedJoinCudaOperation::to_repr(Self) -> @debug.Repr
 pub struct DecoderWindowCompressedJoinCudaSource {
   // private fields
 }
-pub fn DecoderWindowCompressedJoinCudaSource::compression_ratio(Self) -> Int
+pub fn DecoderWindowCompressedJoinCudaSource::compression_ratio(Self) -> Int32
 pub fn DecoderWindowCompressedJoinCudaSource::function_symbol(Self) -> String
-pub fn DecoderWindowCompressedJoinCudaSource::maximum_compressed_width(Self) -> Int
-pub fn DecoderWindowCompressedJoinCudaSource::maximum_joined_width(Self) -> Int
-pub fn DecoderWindowCompressedJoinCudaSource::maximum_position_count(Self) -> Int
-pub fn DecoderWindowCompressedJoinCudaSource::maximum_rows(Self) -> Int
+pub fn DecoderWindowCompressedJoinCudaSource::maximum_compressed_width(Self) -> Int32
+pub fn DecoderWindowCompressedJoinCudaSource::maximum_joined_width(Self) -> Int32
+pub fn DecoderWindowCompressedJoinCudaSource::maximum_position_count(Self) -> Int32
+pub fn DecoderWindowCompressedJoinCudaSource::maximum_rows(Self) -> Int32
 pub fn DecoderWindowCompressedJoinCudaSource::numerical_contract(Self) -> DecoderWindowCompressedJoinNumericalContract
 pub fn DecoderWindowCompressedJoinCudaSource::operation(Self) -> DecoderWindowCompressedJoinCudaOperation
 pub fn DecoderWindowCompressedJoinCudaSource::source_bytes(Self) -> Bytes
-pub fn DecoderWindowCompressedJoinCudaSource::window_size(Self) -> Int
+pub fn DecoderWindowCompressedJoinCudaSource::window_size(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DecoderWindowCompressedJoinNumericalContract {
   BitExactOfficialWindowThenCompressedI32V1
-} derive(Eq, @debug.Debug)
+}
 pub fn DecoderWindowCompressedJoinNumericalContract::equal(Self, Self) -> Bool
 pub fn DecoderWindowCompressedJoinNumericalContract::not_equal(Self, Self) -> Bool
 pub fn DecoderWindowCompressedJoinNumericalContract::to_repr(Self) -> @debug.Repr

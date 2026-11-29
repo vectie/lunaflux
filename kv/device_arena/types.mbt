@@ -43,12 +43,13 @@ pub struct FailedDeviceKvArenaPreparation {
 }
 
 ///|
+#derive(Eq)
 priv enum DeviceKvArenaLifecycle {
   Open
   PoisonedState
   ClosingFailed
   ClosedState
-} derive(Eq)
+}
 
 ///|
 pub fn DeviceKvArenaPlan::layout(

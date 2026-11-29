@@ -1,6 +1,7 @@
 ///|
 /// Family-neutral F32 channel-major encoder operations. Geometry is static;
 /// host effects and device lowering are deliberately absent from this IR.
+#derive(Eq, Debug)
 pub(all) enum Operation {
   Pad(batch~ : Int32, input_time~ : Int32, output_time~ : Int32)
   WeightNorm(outputs~ : Int32, per_output~ : Int32)
@@ -13,7 +14,7 @@ pub(all) enum Operation {
     kernel~ : Int32,
     dilation~ : Int32,
     stride~ : Int32,
-    padding~ : Int32
+    padding~ : Int32,
   )
   Snake(batch~ : Int32, channels~ : Int32, time~ : Int32)
   Add(elements~ : Int64)
@@ -22,21 +23,21 @@ pub(all) enum Operation {
     batch~ : Int32,
     input_channels~ : Int32,
     output_channels~ : Int32,
-    time~ : Int32
+    time~ : Int32,
   )
   Qkv(batch~ : Int32, channels~ : Int32, time~ : Int32)
   CausalAttention(
     batch~ : Int32,
     heads~ : Int32,
     head_dim~ : Int32,
-    time~ : Int32
+    time~ : Int32,
   )
   MeanHeadsPool(
     batch~ : Int32,
     heads~ : Int32,
     head_dim~ : Int32,
     output_channels~ : Int32,
-    time~ : Int32
+    time~ : Int32,
   )
   GeluMultiply(elements~ : Int64)
   NormalizeRows(batch~ : Int32, channels~ : Int32, time~ : Int32)
@@ -50,7 +51,7 @@ pub(all) enum Operation {
     start_x~ : Int32,
     tile_frames~ : Int32,
     tile_height~ : Int32,
-    tile_width~ : Int32
+    tile_width~ : Int32,
   )
   Conv3d(
     input_channels~ : Int32,
@@ -62,14 +63,14 @@ pub(all) enum Operation {
     temporal_stride~ : Int32,
     spatial_stride~ : Int32,
     spatial_before~ : Int32,
-    spatial_after~ : Int32
+    spatial_after~ : Int32,
   )
   GroupNormSilu(
     channels~ : Int32,
     frames~ : Int32,
     height~ : Int32,
     width~ : Int32,
-    groups~ : Int32
+    groups~ : Int32,
   )
   InsertTile(
     channels~ : Int32,
@@ -83,7 +84,7 @@ pub(all) enum Operation {
     copy_height~ : Int32,
     copy_width~ : Int32,
     overlap_y~ : Int32,
-    overlap_x~ : Int32
+    overlap_x~ : Int32,
   )
   InsertTime(
     channels~ : Int32,
@@ -92,42 +93,46 @@ pub(all) enum Operation {
     width~ : Int32,
     tile_frames~ : Int32,
     start~ : Int32,
-    count~ : Int32
+    count~ : Int32,
   )
   GaussianPatch(
     channels~ : Int32,
     frames~ : Int32,
     height~ : Int32,
-    width~ : Int32
+    width~ : Int32,
   )
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum Origin {
   Input
   Weight(String)
   Temporary
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Value {
   elements : Int64
   origin : Origin
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Node {
   operation : Operation
   inputs : ReadOnlyArray[Int32]
   output : Int32
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) suberror PlanError {
   InvalidGeometry
   InvalidGraph
   BudgetExceeded
-} derive(Eq, Debug)
+}
 
 ///|
 fn product(values : ArrayView[Int32]) -> Int64 raise PlanError {
@@ -164,7 +169,7 @@ pub fn Operation::signature(
       kernel~,
       dilation~,
       stride~,
-      padding~
+      padding~,
     ) => {
       guard dilation > 0 &&
         stride > 0 &&

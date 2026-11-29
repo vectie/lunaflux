@@ -1,5 +1,6 @@
 ///|
 /// Fail-closed stages for the bounded spawned-worker correctness observation.
+#derive(Debug, Eq)
 pub enum RuntimeSpawnedValidationRule {
   SpawnedValidationContract
   SpawnedValidationOwner
@@ -10,7 +11,7 @@ pub enum RuntimeSpawnedValidationRule {
   SpawnedValidationPlan
   SpawnedValidationKv
   SpawnedValidationCleanup
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RuntimeSpawnedValidationRule::code(
@@ -30,17 +31,19 @@ pub fn RuntimeSpawnedValidationRule::code(
 }
 
 ///|
+#derive(Debug, Eq)
 pub suberror RuntimeSpawnedValidationError {
   RuntimeSpawnedValidationFailed(RuntimeSpawnedValidationRule)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Root-free sampling identity expected by a bounded physical qualification.
+#derive(Debug, Eq)
 pub(all) enum RuntimeSpawnedSamplingExpectation {
   AnySpawnedSamplingRuntime
   HostSamplingRuntimeExpected
   EmbeddedCudaGreedyExpected
-} derive(Debug, Eq)
+}
 
 ///|
 /// One exact two-token offline correctness request. The encoded request is

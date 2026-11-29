@@ -1,4 +1,5 @@
 ///|
+#derive(Eq)
 priv enum Phase {
   Empty
   Prepared
@@ -7,7 +8,7 @@ priv enum Phase {
   Failed
   Cancelled
   Closed
-} derive(Eq)
+}
 
 ///|
 /// One-shot reference-audio encoding owner. Borrows input, checkpoint upload,

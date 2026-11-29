@@ -1,9 +1,10 @@
 ///|
+#derive(Eq)
 pub(all) enum AudioDecoderWeightGroup {
   Frontend
   Upsample(Int32)
   WaveformTail
-} derive(Eq)
+}
 
 ///|
 pub struct AudioDecoderWeightPacking {

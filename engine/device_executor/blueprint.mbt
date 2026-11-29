@@ -277,8 +277,8 @@ fn vendor_step_blueprint(
     raise invalid_operation(operation.id(), VendorInputs)
   }
   let rows = operation_profile.kernel_shape().token_rows()
-  let inner = Int64::from_int(input_width)
-  let columns = Int64::from_int(output_width)
+  let inner = input_width.to_int64()
+  let columns = output_width.to_int64()
   if left.region().logical_bytes() !=
     checked_bf16_bytes(rows, inner, operation.id()) ||
     weight.logical_bytes() != checked_bf16_bytes(columns, inner, operation.id()) ||

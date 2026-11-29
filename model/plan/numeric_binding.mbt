@@ -1,14 +1,16 @@
 ///|
 /// Generic role of one entry in the immutable model tensor table.
+#derive(Debug, Eq)
 pub(all) enum PlanTensorRole {
   ParameterTensor
   ScaleMetadataTensor
   ZeroPointMetadataTensor
   CodebookMetadataTensor
-} derive(Debug, Eq)
+}
 
 ///|
 /// One typed tensor-table entry mapped from the canonical numeric schema.
+#derive(Debug, Eq)
 pub struct PlanTensor {
   priv reference : TensorRef
   priv role : PlanTensorRole
@@ -17,24 +19,26 @@ pub struct PlanTensor {
   priv scale : ScaleTensorRef?
   priv zero_point : ZeroPointTensorRef?
   priv codebook : CodebookTensorRef?
-} derive(Debug, Eq)
+}
 
 ///|
 /// Typed operation identity mapped from one canonical numeric schema entry.
+#derive(Debug, Eq)
 pub struct OperationNumericBinding {
   priv operation : OperationId
   priv execution : @numeric_contract.OperationExecutionContract
-} derive(Debug, Eq)
+}
 
 ///|
 /// Typed view of the one canonical numeric schema embedded in `ModelPlan`.
 ///
 /// This value owns no independent encoder or digest.
+#derive(Debug, Eq)
 pub struct ModelNumericBinding {
   priv schema : @numeric_contract.ModelNumericSchema
   priv tensors : ReadOnlyArray[PlanTensor]
   priv operations : ReadOnlyArray[OperationNumericBinding]
-} derive(Debug, Eq)
+}
 
 ///|
 fn mapped_role(

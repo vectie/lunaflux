@@ -7,10 +7,11 @@ const NUMERIC_MAX_INT64 : Int64 = 9223372036854775807L
 /// Rank zero is the scalar shape and has one element. Every explicit dimension
 /// must be positive. Construction owns the only shape-product arithmetic in
 /// this package and rejects signed-64-bit overflow before multiplication.
+#derive(Debug, Eq)
 pub struct NumericShape {
   priv dimensions : ReadOnlyArray[Int64]
   priv element_count : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn NumericShape::new(

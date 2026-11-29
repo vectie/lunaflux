@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum TensorParallelRankConfigureRule {
   Limit
   Magic
@@ -21,18 +22,20 @@ pub(all) enum TensorParallelRankConfigureRule {
   Binding
   Destination
   FrameEpoch
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror TensorParallelRankConfigureError {
   Invalid(TensorParallelRankConfigureRule)
   StaleFrame
-} derive(Debug, Eq)
+}
 
 ///|
 /// Already-admitted worker contract identity carried in the legacy digest
 /// slot. This is not a checksum of the Configure frame.
-pub struct TensorParallelRankConfigureDigest(String) derive(Debug, Eq)
+#derive(Debug, Eq)
+pub struct TensorParallelRankConfigureDigest(String)
 
 ///|
 /// Immutable, authority-free, bounded rank Configure contract. Every nested
@@ -63,7 +66,7 @@ pub struct TensorParallelRankConfigureFrameBuffer {
 #valtype
 pub struct ValidatedTensorParallelRankConfigureFrame(
   TensorParallelRankConfigureFrameBuffer,
-  UInt64
+  UInt64,
 )
 
 ///|

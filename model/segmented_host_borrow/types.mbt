@@ -10,6 +10,7 @@ pub struct SegmentedHostArenaConsumer {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror SegmentedHostBorrowError {
   InvalidConsumer
   BorrowClosed(Int32)
@@ -18,4 +19,4 @@ pub(all) suberror SegmentedHostBorrowError {
   ArenaNotProvided(Int32)
   SourceUnavailable(Int32)
   ConsumerRejected(Int32)
-} derive(Debug, Eq)
+}

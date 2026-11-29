@@ -3,6 +3,7 @@ package "vectie/lunaflux/kernels/artifact_file"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "vectie/lunaflux/kernels/artifact",
   "vectie/lunaflux/kernels/catalog",
   "vectie/lunaflux/kernels/launch_contract",
@@ -11,9 +12,9 @@ import {
 }
 
 // Values
-pub fn decode_companion_dimensions(Json) -> @launch_contract.AotLaunchDimensions raise KernelArtifactFileError
+pub fn decode_companion_dimensions(@json.Json) -> @launch_contract.AotLaunchDimensions raise KernelArtifactFileError
 
-pub fn decode_row_variants(Json, Int) -> ReadOnlyArray[@artifact.KernelRowVariant] raise KernelArtifactFileError
+pub fn decode_row_variants(@json.Json, Int32) -> ReadOnlyArray[@artifact.KernelRowVariant] raise KernelArtifactFileError
 
 pub fn load(@approved_fs.ApprovedRoot, StringView, KernelManifestDigest, @launch_contract.LaunchContractSet, KernelArtifactFileLimits) -> @artifact.KernelArtifactBundle raise KernelArtifactFileError
 
@@ -32,10 +33,11 @@ pub fn read_manifest(BytesView, @launch_contract.LaunchContractSet, KernelArtifa
 pub fn read_paged_manifest(BytesView, @launch_contract.PagedKvLaunchContractSet, KernelArtifactFileLimits) -> KernelArtifactManifest raise KernelArtifactFileError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror KernelArtifactFileError {
   InvalidExpectedManifestDigest
   InvalidLimit(ArtifactFileLimit)
-  SourceCountExceeded(source~ : ArtifactFileSourceCount, maximum~ : Int)
+  SourceCountExceeded(source~ : ArtifactFileSourceCount, maximum~ : Int32)
   InvalidPath(file~ : ArtifactFileRef, issue~ : ArtifactPathIssue)
   FileUnavailable(ArtifactFileRef)
   UnsupportedPathType(ArtifactFileRef)
@@ -47,63 +49,69 @@ pub(all) suberror KernelArtifactFileError {
   DigestMismatch(ArtifactFileRef)
   InvalidUtf8
   MalformedJson
-  JsonDepthExceeded(maximum~ : Int)
-  DuplicateField(depth~ : Int, index~ : Int)
-  UnknownField(area~ : ManifestArea, index~ : Int)
+  JsonDepthExceeded(maximum~ : Int32)
+  DuplicateField(depth~ : Int32, index~ : Int32)
+  UnknownField(area~ : ManifestArea, index~ : Int32)
   MissingField(area~ : ManifestArea, field~ : ManifestField)
-  InvalidField(area~ : ManifestArea, field~ : ManifestField, issue~ : ManifestValueIssue, index~ : Int)
+  InvalidField(area~ : ManifestArea, field~ : ManifestField, issue~ : ManifestValueIssue, index~ : Int32)
   IdentityMismatch(ManifestIdentityPart)
   ArtifactRejected(@artifact.KernelArtifactError)
-} derive(Eq, @debug.Debug)
+}
 pub fn KernelArtifactFileError::equal(Self, Self) -> Bool
 pub fn KernelArtifactFileError::not_equal(Self, Self) -> Bool
 pub fn KernelArtifactFileError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum ArtifactFileIoIssue {
   AuthorityClosed
   Busy
   Failed
-} derive(Eq, @debug.Debug)
+}
 pub fn ArtifactFileIoIssue::equal(Self, Self) -> Bool
 pub fn ArtifactFileIoIssue::not_equal(Self, Self) -> Bool
 pub fn ArtifactFileIoIssue::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ArtifactFileLimit {
   ManifestBytes
   JsonDepth
   PathBytes
-} derive(Eq, @debug.Debug)
+}
 pub fn ArtifactFileLimit::equal(Self, Self) -> Bool
 pub fn ArtifactFileLimit::not_equal(Self, Self) -> Bool
 pub fn ArtifactFileLimit::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ArtifactFileOperation {
   OpenFile
   StatFile
   SnapshotFile
   CloseFile
-} derive(Eq, @debug.Debug)
+}
 pub fn ArtifactFileOperation::equal(Self, Self) -> Bool
 pub fn ArtifactFileOperation::not_equal(Self, Self) -> Bool
 pub fn ArtifactFileOperation::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ArtifactFileRef {
   ManifestFile
-  ModuleFile(Int)
-} derive(Eq, @debug.Debug)
+  ModuleFile(Int32)
+}
 pub fn ArtifactFileRef::equal(Self, Self) -> Bool
 pub fn ArtifactFileRef::not_equal(Self, Self) -> Bool
 pub fn ArtifactFileRef::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ArtifactFileSourceCount {
   SourceModules
   SourceEntryPoints
-} derive(Eq, @debug.Debug)
+}
 pub fn ArtifactFileSourceCount::equal(Self, Self) -> Bool
 pub fn ArtifactFileSourceCount::not_equal(Self, Self) -> Bool
 pub fn ArtifactFileSourceCount::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ArtifactPathIssue {
   EmptyPath
   PathTooLong
@@ -111,7 +119,7 @@ pub(all) enum ArtifactPathIssue {
   TraversalSegment
   InvalidPathCharacter
   DuplicatePath
-} derive(Eq, @debug.Debug)
+}
 pub fn ArtifactPathIssue::equal(Self, Self) -> Bool
 pub fn ArtifactPathIssue::not_equal(Self, Self) -> Bool
 pub fn ArtifactPathIssue::to_repr(Self) -> @debug.Repr
@@ -120,21 +128,22 @@ pub struct KernelArtifactFileLimits {
   // private fields
 }
 pub fn KernelArtifactFileLimits::artifact(Self) -> @artifact.KernelArtifactLimits
-pub fn KernelArtifactFileLimits::max_json_depth(Self) -> Int
+pub fn KernelArtifactFileLimits::max_json_depth(Self) -> Int32
 pub fn KernelArtifactFileLimits::max_manifest_bytes(Self) -> Int64
-pub fn KernelArtifactFileLimits::max_path_bytes(Self) -> Int
-pub fn KernelArtifactFileLimits::new(max_manifest_bytes~ : Int64, max_json_depth~ : Int, max_path_bytes~ : Int, artifact~ : @artifact.KernelArtifactLimits) -> Self raise KernelArtifactFileError
+pub fn KernelArtifactFileLimits::max_path_bytes(Self) -> Int32
+pub fn KernelArtifactFileLimits::new(max_manifest_bytes~ : Int64, max_json_depth~ : Int32, max_path_bytes~ : Int32, artifact~ : @artifact.KernelArtifactLimits) -> Self raise KernelArtifactFileError
 
 pub struct KernelArtifactManifest {
   // private fields
 }
 pub fn KernelArtifactManifest::admit_files(ArrayView[KernelModuleFileInput], ArrayView[@artifact.KernelEntryPointInput], KernelArtifactFileLimits) -> Self raise KernelArtifactFileError
-pub fn KernelArtifactManifest::entry_point_count(Self) -> Int
-pub fn KernelArtifactManifest::module_count(Self) -> Int
+pub fn KernelArtifactManifest::entry_point_count(Self) -> Int32
+pub fn KernelArtifactManifest::module_count(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct KernelManifestDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn KernelManifestDigest::as_hex(Self) -> String
 pub fn KernelManifestDigest::equal(Self, Self) -> Bool
 pub fn KernelManifestDigest::from_sha256(String) -> Self raise KernelArtifactFileError
@@ -146,17 +155,19 @@ pub struct KernelModuleFileInput {
 }
 pub fn KernelModuleFileInput::new(digest~ : @catalog.AotArtifactDigest, path_identifier~ : String) -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ManifestArea {
   ManifestRoot
   ManifestModelIdentity
   ManifestDeviceTarget
   ManifestModule
   ManifestEntryPoint
-} derive(Eq, @debug.Debug)
+}
 pub fn ManifestArea::equal(Self, Self) -> Bool
 pub fn ManifestArea::not_equal(Self, Self) -> Bool
 pub fn ManifestArea::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ManifestField {
   SchemaVersionField
   ModelIdentityField
@@ -175,11 +186,12 @@ pub(all) enum ManifestField {
   FamilyIdField
   EntryPointIdField
   FunctionSymbolField
-} derive(Eq, @debug.Debug)
+}
 pub fn ManifestField::equal(Self, Self) -> Bool
 pub fn ManifestField::not_equal(Self, Self) -> Bool
 pub fn ManifestField::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ManifestIdentityPart {
   ModelContentIdentity
   ModelPlanIdentity
@@ -188,11 +200,12 @@ pub(all) enum ManifestIdentityPart {
   DeviceBf16Support
   DeviceCublasLtSupport
   KernelCatalogVersion
-} derive(Eq, @debug.Debug)
+}
 pub fn ManifestIdentityPart::equal(Self, Self) -> Bool
 pub fn ManifestIdentityPart::not_equal(Self, Self) -> Bool
 pub fn ManifestIdentityPart::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ManifestValueIssue {
   ExpectedObject
   ExpectedArray
@@ -203,7 +216,7 @@ pub(all) enum ManifestValueIssue {
   InvalidSha256
   CountExceeded
   StringTooLong
-} derive(Eq, @debug.Debug)
+}
 pub fn ManifestValueIssue::equal(Self, Self) -> Bool
 pub fn ManifestValueIssue::not_equal(Self, Self) -> Bool
 pub fn ManifestValueIssue::to_repr(Self) -> @debug.Repr

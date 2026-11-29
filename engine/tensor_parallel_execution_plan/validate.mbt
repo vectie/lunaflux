@@ -62,11 +62,11 @@ fn select_contracts(
     raise rejected(Profile)
   }
   let expected_contract_count = checked_multiply(
-    Int64::from_int(profiles.length()),
-    Int64::from_int(operations.length()),
+    profiles.length().to_int64(),
+    operations.length().to_int64(),
   )
   let all = launch_set.contracts()
-  if expected_contract_count != Int64::from_int(all.length()) {
+  if expected_contract_count != all.length().to_int64() {
     raise rejected(OperationCount)
   }
   let start = profile_index * operations.length()
@@ -201,7 +201,7 @@ fn kv_component_offset(
   }
   checked_add(
     checked_multiply(
-      Int64::from_int(layer.as_int()),
+      layer.as_int().to_int64(),
       layout.layer_stride_bytes(),
       operation~,
       operand~,

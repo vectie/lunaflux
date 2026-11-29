@@ -1,6 +1,7 @@
 ///|
 /// Bounded startup failures. Operation ordinals are stable and contain no
 /// artifact, prompt, or caller payload.
+#derive(Debug, Eq)
 pub(all) suberror AdvancedDecoderKernelRequirementsError {
   InvalidLimit
   UnsupportedSchema
@@ -9,16 +10,17 @@ pub(all) suberror AdvancedDecoderKernelRequirementsError {
   DuplicateSemanticOperation(Int32)
   RequirementsEncodingTooLarge
   UnsupportedGenericKernelOperation(Int32, AdvancedDecoderSemanticOperation)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Explicit startup ceilings. Derivation allocates and is never request-path
 /// work.
+#derive(Debug, Eq)
 pub struct AdvancedDecoderKernelRequirementLimits {
   priv maximum_layers : Int32
   priv maximum_auxiliary_stages : Int32
   priv maximum_requirements : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AdvancedDecoderKernelRequirementLimits::new(
@@ -37,6 +39,7 @@ pub fn AdvancedDecoderKernelRequirementLimits::new(
 ///|
 /// Exact family-neutral semantic work implied by an advanced decoder plan.
 /// Geometry that changes AOT behavior remains in the operation value.
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderSemanticOperation {
   TokenEmbedding
   QueryLowRankAProjection(Int32)
@@ -60,7 +63,7 @@ pub(all) enum AdvancedDecoderSemanticOperation {
   AttentionOutputBProjectionV1(Int32, Int32, Int32)
   ExpertScoreTransform(
     @advanced_decoder_execution_plan.ExpertScoreFunction,
-    Int32
+    Int32,
   )
   TokenHashRouting(Int32, Int32, Int32, Int32)
   NoAuxiliaryLossTopK(Int32, Int32)
@@ -68,12 +71,12 @@ pub(all) enum AdvancedDecoderSemanticOperation {
   RoutedExpertFeedForward(
     Int32,
     Int32,
-    @advanced_decoder_execution_plan.ExpertActivation
+    @advanced_decoder_execution_plan.ExpertActivation,
   )
   SharedExpertFeedForward(
     Int32,
     Int32,
-    @advanced_decoder_execution_plan.ExpertActivation
+    @advanced_decoder_execution_plan.ExpertActivation,
   )
   RoutedSharedExpertCombine(Int32, Bool, Double)
   MultiTokenPredictionInputProjection
@@ -86,11 +89,12 @@ pub(all) enum AdvancedDecoderSemanticOperation {
   DsparkConfidence
   FinalRmsNorm(Double)
   LanguageModelHead
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-neutral semantic capability names for content-addressed AOT
 /// artifacts. They are not vendor kernels or evidence of availability.
+#derive(Debug, Eq)
 pub(all) enum AdvancedDecoderAotCapability {
   EmbeddingLookupAot
   LowRankAttentionProjectionAot
@@ -126,19 +130,21 @@ pub(all) enum AdvancedDecoderAotCapability {
   DsparkAot
   RmsNormAot
   DenseProjectionAot
-} derive(Debug, Eq)
+}
 
 ///|
 /// One unique semantic operation paired with its required AOT capability.
+#derive(Debug, Eq)
 pub struct AdvancedDecoderKernelRequirement {
   priv operation : AdvancedDecoderSemanticOperation
   priv capability : AdvancedDecoderAotCapability
-} derive(Debug, Eq)
+}
 
 ///|
 /// Complete model-wide geometry needed to specialize shared embedding,
 /// normalization, projection, attention, and logits kernels. Per-operation
 /// geometry remains in `AdvancedDecoderSemanticOperation`.
+#derive(Debug, Eq)
 pub struct AdvancedDecoderKernelGeometry {
   priv vocabulary_size : Int32
   priv hidden_size : Int32
@@ -148,7 +154,7 @@ pub struct AdvancedDecoderKernelGeometry {
   priv attention_head_dimension : Int32
   priv rope_head_dimension : Int32
   priv maximum_position_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AdvancedDecoderKernelGeometry::vocabulary_size(self : Self) -> Int32 {
@@ -212,9 +218,10 @@ pub fn AdvancedDecoderKernelRequirement::capability(
 
 ///|
 /// Digest of the source identity plus the canonical ordered requirement set.
+#derive(Debug, Eq)
 pub struct AdvancedDecoderKernelRequirementsDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AdvancedDecoderKernelRequirementsDigest::as_hex(self : Self) -> String {
@@ -223,6 +230,7 @@ pub fn AdvancedDecoderKernelRequirementsDigest::as_hex(self : Self) -> String {
 
 ///|
 /// Immutable startup capability requirements derived from exactly one plan.
+#derive(Debug, Eq)
 pub struct AdvancedDecoderKernelRequirements {
   priv source_identity : @spec.ModelIdentity
   priv source_schema_version : Int32
@@ -230,7 +238,7 @@ pub struct AdvancedDecoderKernelRequirements {
   priv digest : AdvancedDecoderKernelRequirementsDigest
   priv requirements : ReadOnlyArray[AdvancedDecoderKernelRequirement]
   priv capabilities : ReadOnlyArray[AdvancedDecoderAotCapability]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AdvancedDecoderKernelRequirements::geometry(

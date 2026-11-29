@@ -159,7 +159,7 @@ test "tensor-core admission rejects stale outer seal manifest replay and foreign
     LunaTensorCorePhysicalEvidenceMismatch(
       Candidate
       | Oracle
-      | ParallelFallback
+      | ParallelFallback,
     ) => ()
     _ => fail("unexpected foreign-candidate evidence rejection")
   } noraise {

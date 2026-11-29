@@ -7,11 +7,12 @@ const MAX_TRANSFER_CHUNK_BYTES : Int32 = 16 * 1024 * 1024
 /// The header has its own independent bound in `safetensors`. Payload I/O and
 /// host-to-device copies are split into chunks no larger than
 /// `transfer_chunk_bytes`; the loader never owns a complete payload snapshot.
+#derive(Debug, Eq)
 pub struct DeviceWeightFileLimits {
   priv max_file_bytes : Int64
   priv transfer_chunk_bytes : Int32
   priv safetensors : @safetensors.HeaderLimits
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DeviceWeightFileLimits::new(
@@ -51,12 +52,13 @@ pub fn DeviceWeightFileLimits::safetensors(
 }
 
 ///|
+#derive(Eq)
 priv struct StreamingTransferRegion {
   reference : @plan.TensorRef
   source_offset_bytes : Int64
   destination_offset_bytes : Int64
   byte_length : Int64
-} derive(Eq)
+}
 
 ///|
 priv struct PreparedStreamingLoad[S] {

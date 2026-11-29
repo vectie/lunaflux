@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum QkNormRopePagedKvWriteAotRule {
   Limits
   SemanticPlan
@@ -19,13 +20,14 @@ pub(all) enum QkNormRopePagedKvWriteAotRule {
   Binding
   Determinism
   Reference
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror QkNormRopePagedKvWriteAotError {
   Invalid(QkNormRopePagedKvWriteAotRule)
   Mismatch(QkNormRopePagedKvWriteAotRule)
   Unsupported(QkNormRopePagedKvWriteAotRule)
   LimitExceeded(QkNormRopePagedKvWriteAotRule)
   SizeOverflow(QkNormRopePagedKvWriteAotRule)
-} derive(Debug, Eq)
+}

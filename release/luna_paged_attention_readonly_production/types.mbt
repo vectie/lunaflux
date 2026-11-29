@@ -74,6 +74,7 @@ pub struct ApprovedPagedAttentionReadOnlyCatalog {
 }
 
 ///|
+#derive(Eq)
 priv struct ReadOnlyLiveDeviceIdentity {
   ordinal : Int32
   name_hex : String
@@ -81,7 +82,7 @@ priv struct ReadOnlyLiveDeviceIdentity {
   pci : String
   total_memory_bytes : Int64
   capability : @device.DeviceCapability
-} derive(Eq)
+}
 
 ///|
 pub struct PagedAttentionReadOnlyRuntimeDeviceRecord {

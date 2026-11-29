@@ -8,14 +8,18 @@ import {
 // Values
 
 // Errors
-type CliError derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type CliError
 
 // Types and methods
-type NativeDrainAction derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type NativeDrainAction
 
-type ReferenceArgument derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type ReferenceArgument
 
-type ReleaseDiagnosticArgument derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type ReleaseDiagnosticArgument
 
 // Type aliases
 

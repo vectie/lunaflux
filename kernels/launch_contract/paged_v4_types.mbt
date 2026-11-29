@@ -2,16 +2,18 @@
 /// Untrusted positioned input for one catalog-v4 full-graph launch contract.
 /// Construction defensively owns the operand table; only v4 admission can
 /// mint the corresponding contract and set authority.
+#derive(Debug, Eq)
 pub struct PagedV4AotLaunchContractInput {
   priv profile_id : KernelProfileId
   priv operation_id : @plan.OperationId
   priv entry_point : @catalog.AotKernelEntryPoint
   priv dimensions : AotLaunchDimensions
   priv operands : ReadOnlyArray[AotOperand]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Fully admitted inert catalog-v4 full-graph launch metadata.
+#derive(Debug, Eq)
 pub struct PagedV4AotLaunchContract {
   priv profile : PagedKernelProfile
   priv operation_id : @plan.OperationId
@@ -30,10 +32,11 @@ pub struct PagedV4AotLaunchContract {
   priv operands : ReadOnlyArray[AotOperand]
   priv workspace_bytes : Int64
   priv workspace_alignment : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact complete-graph catalog-v4 launch coverage for one numeric model ABI.
+#derive(Debug, Eq)
 pub struct PagedV4LaunchContractSet {
   priv model_identity : @spec.ModelIdentity
   priv numeric_schema_digest : @numeric_contract.ModelNumericSchemaDigest
@@ -42,7 +45,7 @@ pub struct PagedV4LaunchContractSet {
   priv device_kv_layout : @device_layout.DeviceKvLayout
   priv profiles : ReadOnlyArray[PagedKernelProfile]
   priv contracts : ReadOnlyArray[PagedV4AotLaunchContract]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PagedV4AotLaunchContractInput::new(

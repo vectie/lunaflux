@@ -6,6 +6,7 @@
 /// while a request stays within one window. `context_length` is therefore the
 /// smaller of the declared position ceiling and an optional sliding window.
 /// The semantic plan never needs a scheduler or KV-family branch.
+#derive(Debug, Eq)
 pub struct MistralModelSpec {
   priv vocabulary_size : Int32
   priv hidden_size : Int32
@@ -21,14 +22,15 @@ pub struct MistralModelSpec {
   priv rms_norm_epsilon : Double
   priv weight_dtype : @spec.ModelDType
   priv kv_dtype : @spec.ModelDType
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable Mistral metadata bound to independently verified model content.
+#derive(Debug, Eq)
 pub struct MistralModelMetadata {
   priv spec : MistralModelSpec
   priv content_digest : @spec.ContentDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Validates the bounded Mistral v1 semantic profile.

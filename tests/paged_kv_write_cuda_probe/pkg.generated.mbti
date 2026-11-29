@@ -8,7 +8,8 @@ import {
 // Values
 
 // Errors
-type KvWriteProbeRejected derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type KvWriteProbeRejected
 
 // Types and methods
 

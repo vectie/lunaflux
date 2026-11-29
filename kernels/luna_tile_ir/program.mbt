@@ -1,11 +1,12 @@
 ///|
+#derive(Debug, Eq)
 pub struct LunaTileProgramInput {
   priv residual_add : LunaTileResidualAddSemantics?
   priv loop_extents : ReadOnlyArray[Int64]
   priv tensors : ReadOnlyArray[LunaTileTensorView]
   priv instructions : ReadOnlyArray[LunaTileInstruction]
   priv constraints : ReadOnlyArray[LunaTileConstraint]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileProgramInput::new(
@@ -50,12 +51,13 @@ pub fn LunaTileProgramInput::residual_add(
 
 ///|
 /// Opaque, admission-proven ordered roles for exact BF16 residual addition.
+#derive(Debug, Eq)
 pub struct LunaTileResidualAddSemantics {
   priv left : LunaTileTensorId
   priv right : LunaTileTensorId
   priv output : LunaTileTensorId
   priv width : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileResidualAddSemantics::width(
@@ -65,7 +67,8 @@ pub fn LunaTileResidualAddSemantics::width(
 }
 
 ///|
-pub struct LunaTileProgramDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaTileProgramDigest(String)
 
 ///|
 pub fn LunaTileProgramDigest::from_sha256(
@@ -83,6 +86,7 @@ pub fn LunaTileProgramDigest::as_hex(self : LunaTileProgramDigest) -> String {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaTileProgram {
   priv residual_add : LunaTileResidualAddSemantics?
   priv loop_extents : ReadOnlyArray[Int64]
@@ -91,7 +95,7 @@ pub struct LunaTileProgram {
   priv constraints : ReadOnlyArray[LunaTileConstraint]
   priv canonical : Bytes
   priv digest : LunaTileProgramDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileProgram::digest(self : LunaTileProgram) -> LunaTileProgramDigest {

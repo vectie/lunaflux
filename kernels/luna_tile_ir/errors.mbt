@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTileLimitRule {
   TensorCount
   InstructionCount
@@ -7,9 +8,10 @@ pub(all) enum LunaTileLimitRule {
   ConstraintCount
   CanonicalBytes
   SharedMemoryBytes
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTileValidationRule {
   Identifier
   SemanticContract
@@ -42,9 +44,10 @@ pub(all) enum LunaTileValidationRule {
   ParallelLifetime
   ParallelPipeline
   TensorCoreQualification
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaTileError {
   InvalidLimit(LunaTileLimitRule)
   LimitExceeded(LunaTileLimitRule)
@@ -52,4 +55,4 @@ pub(all) suberror LunaTileError {
   InvalidTensor(LunaTileTensorId, LunaTileValidationRule)
   InvalidInstruction(index~ : Int32, rule~ : LunaTileValidationRule)
   SizeOverflow(LunaTileValidationRule)
-} derive(Debug, Eq)
+}

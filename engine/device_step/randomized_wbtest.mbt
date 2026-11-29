@@ -20,7 +20,7 @@ test "deterministic randomized staging matches scalar CSR reference" {
     )
     buffer.append_prefill(
       request_id=step_request(
-        Int64::from_int(case_index + 1).reinterpret_as_uint64(),
+        (case_index + 1).to_int64().reinterpret_as_uint64(),
       ),
       request_generation=@inference.RequestGeneration::initial(),
       sequence_token_start=sequence_start,

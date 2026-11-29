@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8DeviceExecutorRule {
   Limit
   RecipeVersion
@@ -20,9 +21,10 @@ pub(all) enum Fp8DeviceExecutorRule {
   Owner
   Epoch
   ResourceState
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8DeviceExecutorResource {
   WeightLease
   Stream
@@ -35,18 +37,19 @@ pub(all) enum Fp8DeviceExecutorResource {
   Launch
   ScaleReadback
   OutputReadback
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror Fp8DeviceExecutorError {
   InvalidFp8DeviceExecutor(Fp8DeviceExecutorRule)
   Fp8OperationRejected(
     operation~ : @plan.OperationId,
-    rule~ : Fp8DeviceExecutorRule
+    rule~ : Fp8DeviceExecutorRule,
   )
   Fp8DeviceFailure(Fp8DeviceExecutorResource, @device.DeviceError)
   Fp8WeightFailure(@numeric_weight_file.NumericWeightFileError)
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct Fp8DeviceExecutorLimits {
@@ -73,6 +76,7 @@ pub fn Fp8DeviceExecutorLimits::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8DeviceExecutorLifecycle {
   ExecutorReady
   ExecutorExecuting
@@ -80,14 +84,15 @@ pub(all) enum Fp8DeviceExecutorLifecycle {
   ExecutorPoisoned
   ExecutorClosingFailed
   ExecutorClosed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Eq)
 priv enum Fp8EphemeralStorageKey {
   Runtime(@plan.OperationRuntimeInput)
   External(@plan.ModelInputRef)
   Activation(@plan.ActivationRef)
-} derive(Eq)
+}
 
 ///|
 priv struct Fp8OwnedStream {

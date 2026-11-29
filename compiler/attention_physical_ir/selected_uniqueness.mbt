@@ -1,10 +1,11 @@
 ///|
 /// Exact membership validation, independent of attention's numeric reductions.
 /// A bounded bitmap is reused only after every worker finishes its window.
+#derive(Eq)
 pub enum SelectedUniquenessSchedule {
   Pairwise
   WindowedBitmap(words~ : Int32)
-} derive(Eq)
+}
 
 ///|
 pub extend SelectedUniquenessSchedule with Eq::{equal, not_equal}

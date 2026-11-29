@@ -46,6 +46,7 @@ pub fn load_tensor_parallel(@approved_fs.ApprovedRoot, @approved_fs.ApprovedRoot
 pub fn load_tensor_parallel_materialized(@approved_fs.ApprovedRootMaterializationView, @approved_fs.ApprovedRootMaterializationView, @approved_fs.ApprovedRelativeLocator, RuntimeDescriptorDigest, RuntimeDescriptorFileLimits, @worker_wire.WorkerBootstrapLunaApproval) -> TensorParallelRuntimeDescriptorAdmission raise RuntimeDescriptorFileError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror RuntimeDescriptorFileError {
   InvalidExpectedDigest
   InvalidLimit(RuntimeDescriptorLimit)
@@ -59,13 +60,13 @@ pub(all) suberror RuntimeDescriptorFileError {
   DigestMismatch
   InvalidUtf8
   MalformedJson
-  JsonDepthExceeded(maximum~ : Int)
-  DuplicateField(depth~ : Int, index~ : Int)
-  UnknownField(area~ : RuntimeDescriptorArea, index~ : Int)
-  MissingField(area~ : RuntimeDescriptorArea, index~ : Int)
-  InvalidField(area~ : RuntimeDescriptorArea, issue~ : RuntimeDescriptorIssue, index~ : Int)
+  JsonDepthExceeded(maximum~ : Int32)
+  DuplicateField(depth~ : Int32, index~ : Int32)
+  UnknownField(area~ : RuntimeDescriptorArea, index~ : Int32)
+  MissingField(area~ : RuntimeDescriptorArea, index~ : Int32)
+  InvalidField(area~ : RuntimeDescriptorArea, issue~ : RuntimeDescriptorIssue, index~ : Int32)
   AdmissionRejected(RuntimeDescriptorAdmissionStage)
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeDescriptorFileError::equal(Self, Self) -> Bool
 pub fn RuntimeDescriptorFileError::not_equal(Self, Self) -> Bool
 pub fn RuntimeDescriptorFileError::to_repr(Self) -> @debug.Repr
@@ -77,7 +78,7 @@ pub struct Fp8RuntimeDescriptorAdmission {
 pub fn Fp8RuntimeDescriptorAdmission::bootstrap_digest(Self) -> @worker_wire.WorkerBootstrapDigest
 pub fn Fp8RuntimeDescriptorAdmission::bootstrap_source(Self) -> @worker_wire.EncodedBootstrapSource
 pub fn Fp8RuntimeDescriptorAdmission::descriptor_digest(Self) -> RuntimeDescriptorDigest
-pub fn Fp8RuntimeDescriptorAdmission::device_ordinal(Self) -> Int
+pub fn Fp8RuntimeDescriptorAdmission::device_ordinal(Self) -> Int32
 pub fn Fp8RuntimeDescriptorAdmission::execution(Self) -> @execution_manifest_file.Fp8PagedExecutionAdmissionV5
 pub fn Fp8RuntimeDescriptorAdmission::model_identity(Self) -> @spec.ModelIdentity
 pub fn Fp8RuntimeDescriptorAdmission::startup_contract(Self) -> @worker_wire.WorkerStartupContract
@@ -89,7 +90,7 @@ pub struct I8RuntimeDescriptorAdmission {
 pub fn I8RuntimeDescriptorAdmission::bootstrap_digest(Self) -> @worker_wire.WorkerBootstrapDigest
 pub fn I8RuntimeDescriptorAdmission::bootstrap_source(Self) -> @worker_wire.EncodedBootstrapSource
 pub fn I8RuntimeDescriptorAdmission::descriptor_digest(Self) -> RuntimeDescriptorDigest
-pub fn I8RuntimeDescriptorAdmission::device_ordinal(Self) -> Int
+pub fn I8RuntimeDescriptorAdmission::device_ordinal(Self) -> Int32
 pub fn I8RuntimeDescriptorAdmission::execution(Self) -> @execution_manifest_file.I8PagedExecutionAdmissionV4
 pub fn I8RuntimeDescriptorAdmission::model_identity(Self) -> @spec.ModelIdentity
 pub fn I8RuntimeDescriptorAdmission::startup_contract(Self) -> @worker_wire.WorkerStartupContract
@@ -102,13 +103,14 @@ pub struct RuntimeDescriptorAdmission {
 pub fn RuntimeDescriptorAdmission::bootstrap_digest(Self) -> @worker_wire.WorkerBootstrapDigest
 pub fn RuntimeDescriptorAdmission::bootstrap_source(Self) -> @worker_wire.EncodedBootstrapSource
 pub fn RuntimeDescriptorAdmission::descriptor_digest(Self) -> RuntimeDescriptorDigest
-pub fn RuntimeDescriptorAdmission::device_ordinal(Self) -> Int
+pub fn RuntimeDescriptorAdmission::device_ordinal(Self) -> Int32
 pub fn RuntimeDescriptorAdmission::execution(Self) -> @execution_manifest_file.PagedExecutionAdmission
 pub fn RuntimeDescriptorAdmission::graph_memory_capacity(Self) -> @runtime_resolved.ResolvedGraphMemoryCapacity
 pub fn RuntimeDescriptorAdmission::model_identity(Self) -> @spec.ModelIdentity
 pub fn RuntimeDescriptorAdmission::startup_contract(Self) -> @worker_wire.WorkerStartupContract
 pub fn RuntimeDescriptorAdmission::target(Self) -> @catalog.DeviceTarget
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RuntimeDescriptorAdmissionStage {
   KernelConfig
   ModelIdentity
@@ -136,11 +138,12 @@ pub(all) enum RuntimeDescriptorAdmissionStage {
   TensorParallelTopology
   TensorParallelSource
   TensorParallelInspection
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeDescriptorAdmissionStage::equal(Self, Self) -> Bool
 pub fn RuntimeDescriptorAdmissionStage::not_equal(Self, Self) -> Bool
 pub fn RuntimeDescriptorAdmissionStage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RuntimeDescriptorArea {
   Root
   Model
@@ -151,12 +154,13 @@ pub(all) enum RuntimeDescriptorArea {
   Ceilings
   TensorParallel
   TensorParallelRank
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeDescriptorArea::equal(Self, Self) -> Bool
 pub fn RuntimeDescriptorArea::not_equal(Self, Self) -> Bool
 pub fn RuntimeDescriptorArea::to_repr(Self) -> @debug.Repr
 
-pub struct RuntimeDescriptorDigest(String) derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+pub struct RuntimeDescriptorDigest(String)
 pub fn RuntimeDescriptorDigest::as_hex(Self) -> String
 pub fn RuntimeDescriptorDigest::equal(Self, Self) -> Bool
 pub fn RuntimeDescriptorDigest::from_sha256(StringView) -> Self raise RuntimeDescriptorFileError
@@ -167,20 +171,22 @@ pub struct RuntimeDescriptorFileLimits {
   // private fields
 }
 pub fn RuntimeDescriptorFileLimits::max_descriptor_bytes(Self) -> Int64
-pub fn RuntimeDescriptorFileLimits::max_json_depth(Self) -> Int
-pub fn RuntimeDescriptorFileLimits::new(max_descriptor_bytes~ : Int64, max_json_depth~ : Int) -> Self raise RuntimeDescriptorFileError
+pub fn RuntimeDescriptorFileLimits::max_json_depth(Self) -> Int32
+pub fn RuntimeDescriptorFileLimits::new(max_descriptor_bytes~ : Int64, max_json_depth~ : Int32) -> Self raise RuntimeDescriptorFileError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RuntimeDescriptorFileOperation {
   Open
   Snapshot
   Close
   BindModelRoot
   BindKernelRoot
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeDescriptorFileOperation::equal(Self, Self) -> Bool
 pub fn RuntimeDescriptorFileOperation::not_equal(Self, Self) -> Bool
 pub fn RuntimeDescriptorFileOperation::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RuntimeDescriptorIssue {
   ExpectedObject
   ExpectedString
@@ -188,15 +194,16 @@ pub(all) enum RuntimeDescriptorIssue {
   ExpectedNumber
   ExpectedBoolean
   UnsupportedValue
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeDescriptorIssue::equal(Self, Self) -> Bool
 pub fn RuntimeDescriptorIssue::not_equal(Self, Self) -> Bool
 pub fn RuntimeDescriptorIssue::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RuntimeDescriptorLimit {
   DescriptorBytes
   JsonDepth
-} derive(Eq, @debug.Debug)
+}
 pub fn RuntimeDescriptorLimit::equal(Self, Self) -> Bool
 pub fn RuntimeDescriptorLimit::not_equal(Self, Self) -> Bool
 pub fn RuntimeDescriptorLimit::to_repr(Self) -> @debug.Repr
@@ -205,7 +212,7 @@ pub struct TensorParallelRuntimeDescriptorAdmission {
   // private fields
 }
 pub fn TensorParallelRuntimeDescriptorAdmission::bootstrap_source(Self) -> @worker_wire.EncodedBootstrapSource
-pub fn TensorParallelRuntimeDescriptorAdmission::collective_exchange_timeout_millis(Self) -> Int
+pub fn TensorParallelRuntimeDescriptorAdmission::collective_exchange_timeout_millis(Self) -> Int32
 pub fn TensorParallelRuntimeDescriptorAdmission::descriptor_digest(Self) -> RuntimeDescriptorDigest
 pub fn TensorParallelRuntimeDescriptorAdmission::inference_limits(Self) -> @inference.InferenceLimits
 pub fn TensorParallelRuntimeDescriptorAdmission::kv_layout(Self) -> @device_layout.DeviceKvLayout

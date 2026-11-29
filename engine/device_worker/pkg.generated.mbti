@@ -28,6 +28,7 @@ pub fn admit_plan(startup~ : @worker_wire.WorkerStartupContract, model~ : @spec.
 pub fn prepare(@worker_wire.WorkerStartupContract, @approved_fs.ApprovedRoot, DeviceWorkerPlan) -> DeviceWorkerPreparation raise DeviceWorkerError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DeviceWorkerError {
   Invalid(DeviceWorkerRule)
   Bootstrap(@device_step.DeviceBootstrapError)
@@ -43,18 +44,19 @@ pub(all) suberror DeviceWorkerError {
   CleanupExecutor(@device_step.DeviceStepError)
   CompletionAbortFailed(primary~ : DeviceWorkerError, abort~ : @worker_wire.WorkerWireError)
   InvalidLifecycle(DeviceWorkerLifecycle)
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceWorkerError::equal(Self, Self) -> Bool
 pub fn DeviceWorkerError::not_equal(Self, Self) -> Bool
 pub fn DeviceWorkerError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceWorkerLifecycle {
   WorkerReady
   WorkerFaulted
   WorkerClosingFailed
   WorkerClosed
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceWorkerLifecycle::equal(Self, Self) -> Bool
 pub fn DeviceWorkerLifecycle::not_equal(Self, Self) -> Bool
 pub fn DeviceWorkerLifecycle::to_repr(Self) -> @debug.Repr
@@ -78,6 +80,7 @@ pub enum DeviceWorkerPreparation {
   DeviceWorkerCleanupRequired(FailedDeviceWorkerPreparation)
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DeviceWorkerRule {
   StartupContract
   ModelIdentity
@@ -85,7 +88,7 @@ pub(all) enum DeviceWorkerRule {
   DeviceOrdinal
   DeviceTarget
   ResourceState
-} derive(Eq, @debug.Debug)
+}
 pub fn DeviceWorkerRule::equal(Self, Self) -> Bool
 pub fn DeviceWorkerRule::not_equal(Self, Self) -> Bool
 pub fn DeviceWorkerRule::to_repr(Self) -> @debug.Repr

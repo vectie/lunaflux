@@ -1,15 +1,17 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum CudaOfflineCompileDigestKind {
   Source
   Recipe
   Driver
   Receipt
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum CudaOfflineCompileEvidenceStatus {
   InertSelfConsistent
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct CudaOfflineCompileEvidenceLimits {
@@ -19,7 +21,8 @@ pub struct CudaOfflineCompileEvidenceLimits {
 }
 
 ///|
-pub struct CudaOfflineCompileEvidenceDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct CudaOfflineCompileEvidenceDigest(String)
 
 ///|
 pub struct CudaOfflineCompileEvidence {
@@ -35,6 +38,7 @@ pub struct CudaOfflineCompileEvidence {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror CudaOfflineCompileEvidenceError {
   InvalidLimit
   InvalidDigest(CudaOfflineCompileDigestKind)
@@ -50,4 +54,4 @@ pub(all) suberror CudaOfflineCompileEvidenceError {
   ProducerAuthorityUnavailable
   CompilerExecutionProofUnavailable
   ExecutionAuthorityUnavailable
-} derive(Debug, Eq)
+}

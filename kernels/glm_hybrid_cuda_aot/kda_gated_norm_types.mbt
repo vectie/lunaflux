@@ -1,7 +1,8 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridKdaGatedNormAotFamily {
   SerialPerHeadSigmoidGatedRmsNormBf16
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct GlmHybridKdaGatedNormCudaCandidate {

@@ -1,28 +1,32 @@
 ///|
 /// Exact quantized payload layouts admitted by the DeepSeek V4 schema.
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4QuantizedPayloadEncoding {
   Fp8E4M3Block128Parameter
   Ue8M0Block128ScaleMetadata
   PackedFp4E2M1Block32Parameter
   Ue8M0Block32ScaleMetadata
-} derive(Debug, Eq)
+}
 
 ///|
 /// Evidence gaps that this package deliberately does not guess through.
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4QuantizedInterpretationUnavailable {
   Ue8M0ExponentBiasAndSpecialCodesUnproven
   Fp4NibbleAndCodebookOrderingUnproven
   Fp4OddColumnPaddingUnproven
   Ue8M0Block32PartialPaddingUnproven
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4ScalarInterpretationAvailability {
   FiniteFp8E4M3Available
   Unavailable(DeepSeekV4QuantizedInterpretationUnavailable)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DeepSeekV4QuantizedPayloadError {
   InvalidLimit
   UnsupportedLogicalStorage(@deepseek_v4_numeric_plan.DeepSeekV4LogicalStorage)
@@ -38,28 +42,31 @@ pub(all) suberror DeepSeekV4QuantizedPayloadError {
   DecodeUnavailable(DeepSeekV4QuantizedInterpretationUnavailable)
   ScalePairMismatch
   CanonicalEncodingTooLarge
-} derive(Debug, Eq)
+}
 
 ///|
 /// Startup-only absolute bounds for one host payload contract.
+#derive(Debug, Eq)
 pub struct DeepSeekV4QuantizedPayloadLimits {
   priv maximum_elements : Int64
   priv maximum_payload_bytes : Int64
   priv maximum_canonical_bytes : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact scaling block geometry attached to a payload encoding.
+#derive(Debug, Eq)
 pub struct DeepSeekV4QuantizedBlockShape {
   priv rows : Int32
   priv columns : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Fingerprint of storage geometry and declared model identity, not payload bytes.
+#derive(Debug, Eq, Hash)
 pub struct DeepSeekV4QuantizedPayloadContractDigest {
   priv hex : String
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub struct DeepSeekV4QuantizedPayloadContract {

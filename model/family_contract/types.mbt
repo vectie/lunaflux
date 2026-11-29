@@ -3,6 +3,7 @@
 ///
 /// Runtime scheduling and KV ownership consume an admitted model plan and do
 /// not inspect this value.
+#derive(Debug, Eq)
 pub(all) enum ModelFamilyId {
   Llama
   Mistral
@@ -10,20 +11,22 @@ pub(all) enum ModelFamilyId {
   DeepSeekV4
   MiniMaxH3
   Glm53
-} derive(Debug, Eq)
+}
 
 ///|
 /// Top-level execution topology required by a model family.
+#derive(Debug, Eq)
 pub(all) enum ModelWorkload {
   DecoderOnlyText
   MultimodalConditionalGeneration
   AudioVideoDiffusion
-} derive(Debug, Eq)
+}
 
 ///|
 /// Architecture-neutral semantic capabilities that a model plan/backend may
 /// implement. These are startup capability names, never kernel IDs or request-
 /// path dispatch tags.
+#derive(Debug, Eq)
 pub(all) enum ModelSemanticCapability {
   DenseCausalAttention
   QueryKeyRmsNorm
@@ -41,19 +44,21 @@ pub(all) enum ModelSemanticCapability {
   AudioVae
   ReferenceConditioning
   TextConditioningEncoder
-} derive(Debug, Eq)
+}
 
 ///|
 /// Invalid construction of a startup-only family capability contract.
+#derive(Debug, Eq)
 pub(all) suberror FamilyContractError {
   EmptyArchitecture
   EmptyModelType
   InvalidSchemaVersion
   DuplicateCapability(ModelSemanticCapability)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable requirements for one exact, versioned model-family profile.
+#derive(Debug, Eq)
 pub struct ModelFamilyRequirements {
   priv family : ModelFamilyId
   priv architecture : String
@@ -61,21 +66,23 @@ pub struct ModelFamilyRequirements {
   priv schema_version : Int32
   priv workload : ModelWorkload
   priv capabilities : ReadOnlyArray[ModelSemanticCapability]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable set of semantic capabilities supplied by one execution backend.
+#derive(Debug, Eq)
 pub struct ModelBackendCapabilities {
   priv supported : FixedArray[Bool]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Result of joining a family profile with one semantic backend declaration at
 /// startup. This is not artifact, device, or execution readiness.
+#derive(Debug, Eq)
 pub(all) enum ModelFamilyAdmission {
   SemanticCapabilitiesAvailable(ModelFamilyRequirements)
   MissingCapabilities(
     ModelFamilyRequirements,
-    ReadOnlyArray[ModelSemanticCapability]
+    ReadOnlyArray[ModelSemanticCapability],
   )
-} derive(Debug, Eq)
+}

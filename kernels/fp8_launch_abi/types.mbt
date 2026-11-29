@@ -1,5 +1,6 @@
 ///|
-pub struct Fp8LaunchAbiVersion(Int32) derive(Debug, Eq)
+#derive(Debug, Eq)
+pub struct Fp8LaunchAbiVersion(Int32)
 
 ///|
 pub fn Fp8LaunchAbiVersion::v1() -> Fp8LaunchAbiVersion {
@@ -12,12 +13,14 @@ pub fn Fp8LaunchAbiVersion::as_int(self : Fp8LaunchAbiVersion) -> Int32 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8DynamicScaleKind {
   FiniteE4M3DynamicF32V1
-} derive(Debug, Eq)
+}
 
 ///|
-pub struct Fp8LaunchAbiDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct Fp8LaunchAbiDigest(String)
 
 ///|
 pub fn Fp8LaunchAbiDigest::as_sha256(self : Fp8LaunchAbiDigest) -> String {
@@ -35,11 +38,12 @@ pub(all) enum Fp8LaunchContractSource {
 /// Exact model scale-tensor identity joined to its runtime storage region.
 /// Tensor and semantic-storage identity come from the admitted manifest;
 /// callers provide only the opaque allocation-space region.
+#derive(Debug, Eq)
 pub struct Fp8ScaleTensorStorageRegion {
   priv tensor : @plan.ScaleTensorRef
   priv storage_digest : @numeric_contract.TensorStorageDigest
   priv region : Fp8LaunchStorageRegion
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Fp8ScaleTensorStorageRegion::tensor(
@@ -70,6 +74,7 @@ priv struct SelectedLaunchContract {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct Fp8DynamicLaunchAbi {
   priv version : Fp8LaunchAbiVersion
   priv scope : Fp8LaunchScope
@@ -94,7 +99,7 @@ pub struct Fp8DynamicLaunchAbi {
   priv workspace_bytes : Int64
   priv workspace_alignment : Int64
   priv digest : Fp8LaunchAbiDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Fp8DynamicLaunchAbi::version(

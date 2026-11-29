@@ -1,14 +1,16 @@
 ///|
 /// Stable configuration areas used by payload-safe document diagnostics.
+#derive(Debug, Eq)
 pub(all) enum DocumentArea {
   RootArea
   ServiceArea
   ModelArea
   DeviceArea
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable field vocabulary used by payload-safe document diagnostics.
+#derive(Debug, Eq)
 pub(all) enum DocumentField {
   SchemaVersionField
   ServiceObjectField
@@ -24,10 +26,11 @@ pub(all) enum DocumentField {
   DeviceObjectField
   VisibleDevicesField
   MemoryCeilingBytesField
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded reasons why a configuration value was rejected.
+#derive(Debug, Eq)
 pub(all) enum DocumentValueIssue {
   ExpectedString
   ExpectedInteger
@@ -36,12 +39,13 @@ pub(all) enum DocumentValueIssue {
   InvalidArrayElement
   UnsupportedValue
   RejectedByFocusedValidator
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe failures from the bounded configuration document reader.
 ///
 /// No variant carries source text, field names, paths, hostnames, or digests.
+#derive(Debug, Eq)
 pub(all) suberror ConfigDocumentError {
   InvalidByteLimit
   ByteLimitExceeded(limit~ : Int32)
@@ -57,9 +61,9 @@ pub(all) suberror ConfigDocumentError {
     area~ : DocumentArea,
     field~ : DocumentField,
     issue~ : DocumentValueIssue,
-    index~ : Int32
+    index~ : Int32,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 /// Startup-only envelope containing focused immutable configuration records.

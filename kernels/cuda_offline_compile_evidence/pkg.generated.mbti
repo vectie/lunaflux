@@ -11,6 +11,7 @@ import {
 pub fn admit_deterministic_cuda_output(source_digest_sha256~ : String, recipe_digest_sha256~ : String, compiler~ : @luna_specialization.LunaCompilerPolicy, driver_identity_sha256~ : String, target~ : @catalog.DeviceTarget, function_symbol~ : String, first_module~ : Bytes, second_module~ : Bytes, receipt_bytes~ : Bytes, expected_receipt_digest_sha256~ : String, limits~ : CudaOfflineCompileEvidenceLimits) -> CudaOfflineCompileEvidence raise CudaOfflineCompileEvidenceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror CudaOfflineCompileEvidenceError {
   InvalidLimit
   InvalidDigest(CudaOfflineCompileDigestKind)
@@ -26,18 +27,19 @@ pub(all) suberror CudaOfflineCompileEvidenceError {
   ProducerAuthorityUnavailable
   CompilerExecutionProofUnavailable
   ExecutionAuthorityUnavailable
-} derive(Eq, @debug.Debug)
+}
 pub fn CudaOfflineCompileEvidenceError::equal(Self, Self) -> Bool
 pub fn CudaOfflineCompileEvidenceError::not_equal(Self, Self) -> Bool
 pub fn CudaOfflineCompileEvidenceError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum CudaOfflineCompileDigestKind {
   Source
   Recipe
   Driver
   Receipt
-} derive(Eq, @debug.Debug)
+}
 pub fn CudaOfflineCompileDigestKind::equal(Self, Self) -> Bool
 pub fn CudaOfflineCompileDigestKind::not_equal(Self, Self) -> Bool
 pub fn CudaOfflineCompileDigestKind::to_repr(Self) -> @debug.Repr
@@ -49,7 +51,7 @@ pub fn CudaOfflineCompileEvidence::compiler_policy(Self) -> @luna_specialization
 pub fn CudaOfflineCompileEvidence::digest(Self) -> CudaOfflineCompileEvidenceDigest
 pub fn CudaOfflineCompileEvidence::driver_identity_sha256(Self) -> String
 pub fn CudaOfflineCompileEvidence::function_symbol(Self) -> String
-pub fn CudaOfflineCompileEvidence::module_byte_count(Self) -> Int
+pub fn CudaOfflineCompileEvidence::module_byte_count(Self) -> Int32
 pub fn CudaOfflineCompileEvidence::module_digest(Self) -> @catalog.AotArtifactDigest
 pub fn CudaOfflineCompileEvidence::recipe_digest_sha256(Self) -> String
 pub fn CudaOfflineCompileEvidence::require_compiler_execution_proof(Self) -> Unit raise CudaOfflineCompileEvidenceError
@@ -59,10 +61,11 @@ pub fn CudaOfflineCompileEvidence::source_digest_sha256(Self) -> String
 pub fn CudaOfflineCompileEvidence::status(Self) -> CudaOfflineCompileEvidenceStatus
 pub fn CudaOfflineCompileEvidence::target(Self) -> @catalog.DeviceTarget
 
-pub struct CudaOfflineCompileEvidenceDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct CudaOfflineCompileEvidenceDigest(String)
 pub fn CudaOfflineCompileEvidenceDigest::as_hex(Self) -> String
 pub fn CudaOfflineCompileEvidenceDigest::equal(Self, Self) -> Bool
-pub fn CudaOfflineCompileEvidenceDigest::hash(Self) -> Int
+pub fn CudaOfflineCompileEvidenceDigest::hash(Self) -> Int32
 pub fn CudaOfflineCompileEvidenceDigest::hash_combine(Self, Hasher) -> Unit
 pub fn CudaOfflineCompileEvidenceDigest::not_equal(Self, Self) -> Bool
 pub fn CudaOfflineCompileEvidenceDigest::to_repr(Self) -> @debug.Repr
@@ -70,11 +73,12 @@ pub fn CudaOfflineCompileEvidenceDigest::to_repr(Self) -> @debug.Repr
 pub struct CudaOfflineCompileEvidenceLimits {
   // private fields
 }
-pub fn CudaOfflineCompileEvidenceLimits::new(maximum_module_bytes~ : Int64, maximum_receipt_bytes~ : Int, maximum_symbol_bytes~ : Int) -> Self raise CudaOfflineCompileEvidenceError
+pub fn CudaOfflineCompileEvidenceLimits::new(maximum_module_bytes~ : Int64, maximum_receipt_bytes~ : Int32, maximum_symbol_bytes~ : Int32) -> Self raise CudaOfflineCompileEvidenceError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CudaOfflineCompileEvidenceStatus {
   InertSelfConsistent
-} derive(Eq, @debug.Debug)
+}
 pub fn CudaOfflineCompileEvidenceStatus::equal(Self, Self) -> Bool
 pub fn CudaOfflineCompileEvidenceStatus::not_equal(Self, Self) -> Bool
 pub fn CudaOfflineCompileEvidenceStatus::to_repr(Self) -> @debug.Repr

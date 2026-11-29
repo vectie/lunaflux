@@ -12,7 +12,7 @@ import {
 // Values
 pub fn admit_external_luna_tile_optimizer_promotion(LunaTilePromotionApprovalRecord, @luna_capability_manifest.LunaDetachedSignatureEnvelope, @luna_capability_manifest.LunaAuthenticatedExternalApproval) -> ApprovedLunaTileOptimizerCatalogEntry raise LunaTileOptimizerPromotionError
 
-pub fn admit_luna_tile_paired_benchmark_win(path~ : LunaTileOptimizerPath, candidate~ : LunaTileOptimizerDigest, fallback~ : LunaTileOptimizerDigest, physical~ : LunaTileOptimizerDigest, observations~ : ArrayView[LunaTilePairedBenchmarkObservation], minimum_win_ppm~ : Int) -> AdmittedLunaTilePairedBenchmarkWin raise LunaTileOptimizerPromotionError
+pub fn admit_luna_tile_paired_benchmark_win(path~ : LunaTileOptimizerPath, candidate~ : LunaTileOptimizerDigest, fallback~ : LunaTileOptimizerDigest, physical~ : LunaTileOptimizerDigest, observations~ : ArrayView[LunaTilePairedBenchmarkObservation], minimum_win_ppm~ : Int32) -> AdmittedLunaTilePairedBenchmarkWin raise LunaTileOptimizerPromotionError
 
 pub fn admit_luna_tile_simt_physical_evidence(@luna_tile_ir.LunaTileParallelCandidate, @luna_tile_ir.LunaTileCudaTranslationUnit, Bytes, Bytes, expected_files_manifest_digest~ : LunaTileOptimizerDigest) -> AdmittedLunaTileSimtPhysicalEvidence raise LunaTileOptimizerPromotionError
 
@@ -23,11 +23,12 @@ pub fn prepare_luna_tile_tensor_core_promotion_record(@luna_tensor_core_candidat
 pub fn select_luna_tile_optimizer_at_startup(ApprovedLunaTileOptimizerCatalogEntry?, deployment~ : LunaTilePromotionDeploymentIdentity, promotion_epoch~ : UInt64, candidate~ : LunaTileOptimizerDigest, fallback~ : LunaTileOptimizerDigest) -> LunaTileStartupSelection raise LunaTileOptimizerPromotionError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror LunaTileOptimizerPromotionError {
   LunaTileOptimizerPromotionInvalid(LunaTileOptimizerPromotionRule)
   LunaTileOptimizerPromotionMismatch(LunaTileOptimizerPromotionRule)
   LunaTileOptimizerPromotionUnsupported(LunaTileOptimizerPromotionRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaTileOptimizerPromotionError::equal(Self, Self) -> Bool
 pub fn LunaTileOptimizerPromotionError::not_equal(Self, Self) -> Bool
 pub fn LunaTileOptimizerPromotionError::to_repr(Self) -> @debug.Repr
@@ -40,8 +41,8 @@ pub fn AdmittedLunaTilePairedBenchmarkWin::candidate_total_ns(Self) -> Int64
 pub fn AdmittedLunaTilePairedBenchmarkWin::canonical_bytes(Self) -> Bytes
 pub fn AdmittedLunaTilePairedBenchmarkWin::digest(Self) -> LunaTileOptimizerDigest
 pub fn AdmittedLunaTilePairedBenchmarkWin::fallback_total_ns(Self) -> Int64
-pub fn AdmittedLunaTilePairedBenchmarkWin::observation_count(Self) -> Int
-pub fn AdmittedLunaTilePairedBenchmarkWin::observed_win_ppm(Self) -> Int
+pub fn AdmittedLunaTilePairedBenchmarkWin::observation_count(Self) -> Int32
+pub fn AdmittedLunaTilePairedBenchmarkWin::observed_win_ppm(Self) -> Int32
 
 pub struct AdmittedLunaTileSimtPhysicalEvidence {
   // private fields
@@ -75,23 +76,26 @@ pub fn ApprovedLunaTileOptimizerCatalogEntry::promotion_epoch(Self) -> UInt64
 pub fn ApprovedLunaTileOptimizerCatalogEntry::source_digest(Self) -> LunaTileOptimizerDigest
 pub fn ApprovedLunaTileOptimizerCatalogEntry::startup_selectable(Self) -> Bool
 
-pub struct LunaTileOptimizerDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct LunaTileOptimizerDigest(String)
 pub fn LunaTileOptimizerDigest::as_hex(Self) -> String
 pub fn LunaTileOptimizerDigest::equal(Self, Self) -> Bool
 pub fn LunaTileOptimizerDigest::from_sha256(String) -> Self raise LunaTileOptimizerPromotionError
-pub fn LunaTileOptimizerDigest::hash(Self) -> Int
+pub fn LunaTileOptimizerDigest::hash(Self) -> Int32
 pub fn LunaTileOptimizerDigest::hash_combine(Self, Hasher) -> Unit
 pub fn LunaTileOptimizerDigest::not_equal(Self, Self) -> Bool
 pub fn LunaTileOptimizerDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaTileOptimizerPath {
   LunaTileParallelSimtV1
   LunaTileTensorCoreBf16Mma16x16x16V1
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaTileOptimizerPath::equal(Self, Self) -> Bool
 pub fn LunaTileOptimizerPath::not_equal(Self, Self) -> Bool
 pub fn LunaTileOptimizerPath::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaTileOptimizerPromotionRule {
   Digest
   Candidate
@@ -105,14 +109,15 @@ pub(all) enum LunaTileOptimizerPromotionRule {
   Deployment
   Replay
   CanonicalBytes
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaTileOptimizerPromotionRule::equal(Self, Self) -> Bool
 pub fn LunaTileOptimizerPromotionRule::not_equal(Self, Self) -> Bool
 pub fn LunaTileOptimizerPromotionRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct LunaTilePairedBenchmarkObservation {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaTilePairedBenchmarkObservation::equal(Self, Self) -> Bool
 pub fn LunaTilePairedBenchmarkObservation::new(candidate_time_ns~ : Int64, fallback_time_ns~ : Int64) -> Self raise LunaTileOptimizerPromotionError
 pub fn LunaTilePairedBenchmarkObservation::not_equal(Self, Self) -> Bool
@@ -136,7 +141,8 @@ pub struct LunaTilePromotionArtifactInput {
 }
 pub fn LunaTilePromotionArtifactInput::new(module_digest~ : LunaTileOptimizerDigest, entry_point~ : String) -> Self raise LunaTileOptimizerPromotionError
 
-pub struct LunaTilePromotionDeploymentIdentity(LunaTileOptimizerDigest) derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+pub struct LunaTilePromotionDeploymentIdentity(LunaTileOptimizerDigest)
 pub fn LunaTilePromotionDeploymentIdentity::as_hex(Self) -> String
 pub fn LunaTilePromotionDeploymentIdentity::equal(Self, Self) -> Bool
 pub fn LunaTilePromotionDeploymentIdentity::from_sha256(String) -> Self raise LunaTileOptimizerPromotionError

@@ -3,10 +3,11 @@
 /// Latent execution explicitly permits reassociating the key/value projection
 /// around attention, with matrix F32 reductions and BF16 publication at each
 /// new boundary. It is not an exact rewrite of the expanded program.
+#derive(Debug, Eq)
 pub(all) enum SparseCacheLaw {
   ExpandedBFloat16
   LatentBFloat16
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend SparseCacheLaw with Eq::{equal, not_equal}

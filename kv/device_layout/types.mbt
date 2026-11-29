@@ -1,25 +1,28 @@
 ///|
 /// Stable key/value component within one layer-major split cache layout.
+#derive(Debug, Eq)
 pub(all) enum DeviceKvComponent {
   Key
   Value
-} derive(Debug, Eq)
+}
 
 ///|
 /// Narrow startup bounds for one persistent device-KV arena.
 ///
 /// Layout V1 owns its canonical 256-byte segment alignment; callers select
 /// only page geometry and the complete arena ceiling.
+#derive(Debug, Eq)
 pub struct DeviceKvLimits {
   tokens_per_page : Int32
   total_page_count : Int32
   max_arena_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// One page-sized key or value segment in the persistent device-KV arena.
 /// This is an immutable scalar address range, not a device allocation or view
 /// with lifecycle authority.
+#derive(Debug, Eq)
 #valtype
 pub struct DeviceKvRegion {
   layer_index : Int32
@@ -28,7 +31,7 @@ pub struct DeviceKvRegion {
   offset_bytes : Int64
   logical_bytes : Int64
   reserved_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Canonical layer-major, split-key/value BF16 persistent-KV byte layout.
@@ -36,6 +39,7 @@ pub struct DeviceKvRegion {
 /// The value owns no storage. A later device package may allocate exactly
 /// `arena_bytes` and use these checked scalar offsets, while this package stays
 /// independent of native resources and execution policy.
+#derive(Debug, Eq)
 pub struct DeviceKvLayout {
   identity : @spec.ModelIdentity
   geometry : @plan.KvCacheGeometry
@@ -46,7 +50,7 @@ pub struct DeviceKvLayout {
   component_stride_bytes : Int64
   layer_stride_bytes : Int64
   arena_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DeviceKvLimits::tokens_per_page(self : DeviceKvLimits) -> Int32 {

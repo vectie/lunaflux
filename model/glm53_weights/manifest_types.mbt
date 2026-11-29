@@ -1,24 +1,27 @@
 ///|
 /// Scalar storage expected in the decoded safetensors header. Float32 is
 /// deliberately distinct from BF16 routing compute policy.
+#derive(Debug, Eq)
 pub(all) enum Glm53TensorDType {
   BFloat16
   Float32
   Fp8E4M3
-} derive(Debug, Eq)
+}
 
 ///|
 /// One canonical tensor slot in the exact official checkpoint namespace.
+#derive(Debug, Eq)
 pub struct Glm53TensorDescriptor {
   priv ordinal : Int32
   priv name : String
   priv dtype : Glm53TensorDType
   priv shape : ReadOnlyArray[Int64]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact ordered GLM tensor namespace, bound to authenticated content and the
 /// model-family execution-plan identity.
+#derive(Debug, Eq)
 pub struct Glm53TensorManifest {
   priv profile : @glm53_spec.Glm53ProfileId
   priv encoding : Glm53WeightEncoding
@@ -26,24 +29,26 @@ pub struct Glm53TensorManifest {
   priv layout_digest : @spec.PlanDigest
   priv tensors : ReadOnlyArray[Glm53TensorDescriptor]
   priv control_token_ids : ReadOnlyArray[Int32]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Family-owned decoded safetensors header entry. This preserves F32 and FP8
 /// metadata that the v1 BF16-only shared materializer intentionally rejects.
+#derive(Debug, Eq)
 pub struct Glm53ObservedTensor {
   priv name : String
   priv dtype : Glm53TensorDType
   priv shape : ReadOnlyArray[Int64]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable startup binding. It grants no payload/materialization authority.
+#derive(Debug, Eq)
 pub struct Glm53WeightBinding {
   priv execution_identity : @spec.ModelIdentity
   priv layout_digest : @spec.PlanDigest
   priv tensor_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Glm53ObservedTensor::new(

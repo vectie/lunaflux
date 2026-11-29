@@ -6,16 +6,17 @@ import {
 }
 
 // Values
-pub fn hyper_connection_mix_bf16_source(hidden_width~ : Int, stream_count~ : Int, maximum_rows~ : Int, function_symbol~ : String) -> HyperConnectionMixCudaSource raise HyperConnectionMixCudaSourceError
+pub fn hyper_connection_mix_bf16_source(hidden_width~ : Int32, stream_count~ : Int32, maximum_rows~ : Int32, function_symbol~ : String) -> HyperConnectionMixCudaSource raise HyperConnectionMixCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror HyperConnectionMixCudaSourceError {
   InvalidHiddenWidth
   InvalidStreamCount
   InvalidMaximumRows
   InvalidFunctionSymbol
   DimensionOverflow
-} derive(Eq, @debug.Debug)
+}
 pub fn HyperConnectionMixCudaSourceError::equal(Self, Self) -> Bool
 pub fn HyperConnectionMixCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn HyperConnectionMixCudaSourceError::to_repr(Self) -> @debug.Repr
@@ -25,15 +26,16 @@ pub struct HyperConnectionMixCudaSource {
   // private fields
 }
 pub fn HyperConnectionMixCudaSource::function_symbol(Self) -> String
-pub fn HyperConnectionMixCudaSource::hidden_width(Self) -> Int
-pub fn HyperConnectionMixCudaSource::maximum_rows(Self) -> Int
+pub fn HyperConnectionMixCudaSource::hidden_width(Self) -> Int32
+pub fn HyperConnectionMixCudaSource::maximum_rows(Self) -> Int32
 pub fn HyperConnectionMixCudaSource::numerical_contract(Self) -> HyperConnectionMixNumericalContract
 pub fn HyperConnectionMixCudaSource::source_bytes(Self) -> Bytes
-pub fn HyperConnectionMixCudaSource::stream_count(Self) -> Int
+pub fn HyperConnectionMixCudaSource::stream_count(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum HyperConnectionMixNumericalContract {
   F32ControlsRoundedBf16OrderedMixV1
-} derive(Eq, @debug.Debug)
+}
 pub fn HyperConnectionMixNumericalContract::equal(Self, Self) -> Bool
 pub fn HyperConnectionMixNumericalContract::not_equal(Self, Self) -> Bool
 pub fn HyperConnectionMixNumericalContract::to_repr(Self) -> @debug.Repr

@@ -16,7 +16,7 @@ pub struct BatchedLogitSampler {
 }
 pub fn BatchedLogitSampler::binding(Self) -> @batched_decoder_worker.BatchedSampling raise
 pub fn BatchedLogitSampler::close(Self) -> Unit raise
-pub fn BatchedLogitSampler::new(@device.Context, @device.Allocation, vocabulary_size~ : Int, maximum_outputs~ : Int, maximum_host_bytes~ : Int64) -> Self raise
+pub fn BatchedLogitSampler::new(@device.Context, @device.Allocation, vocabulary_size~ : Int32, maximum_outputs~ : Int32, maximum_host_bytes~ : Int64) -> Self raise
 
 // Type aliases
 

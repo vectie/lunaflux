@@ -6,24 +6,26 @@ import {
 }
 
 // Values
-pub fn token_hash_lookup_i32_source(vocabulary_size~ : Int, experts_per_token~ : Int, routed_expert_count~ : Int, maximum_rows~ : Int, function_symbol~ : String) -> DecoderTokenHashCudaSource raise DecoderTokenHashCudaSourceError
+pub fn token_hash_lookup_i32_source(vocabulary_size~ : Int32, experts_per_token~ : Int32, routed_expert_count~ : Int32, maximum_rows~ : Int32, function_symbol~ : String) -> DecoderTokenHashCudaSource raise DecoderTokenHashCudaSourceError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DecoderTokenHashCudaSourceError {
   InvalidVocabularySize
   InvalidExpertsPerToken
   InvalidRoutedExpertCount
   InvalidMaximumRows
   InvalidFunctionSymbol
-} derive(Eq, @debug.Debug)
+}
 pub fn DecoderTokenHashCudaSourceError::equal(Self, Self) -> Bool
 pub fn DecoderTokenHashCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn DecoderTokenHashCudaSourceError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum DecoderTokenHashCudaOperation {
   TokenHashLookupI32
-} derive(Eq, @debug.Debug)
+}
 pub fn DecoderTokenHashCudaOperation::equal(Self, Self) -> Bool
 pub fn DecoderTokenHashCudaOperation::not_equal(Self, Self) -> Bool
 pub fn DecoderTokenHashCudaOperation::to_repr(Self) -> @debug.Repr
@@ -31,18 +33,19 @@ pub fn DecoderTokenHashCudaOperation::to_repr(Self) -> @debug.Repr
 pub struct DecoderTokenHashCudaSource {
   // private fields
 }
-pub fn DecoderTokenHashCudaSource::experts_per_token(Self) -> Int
+pub fn DecoderTokenHashCudaSource::experts_per_token(Self) -> Int32
 pub fn DecoderTokenHashCudaSource::function_symbol(Self) -> String
-pub fn DecoderTokenHashCudaSource::maximum_rows(Self) -> Int
+pub fn DecoderTokenHashCudaSource::maximum_rows(Self) -> Int32
 pub fn DecoderTokenHashCudaSource::numerical_contract(Self) -> DecoderTokenHashNumericalContract
 pub fn DecoderTokenHashCudaSource::operation(Self) -> DecoderTokenHashCudaOperation
-pub fn DecoderTokenHashCudaSource::routed_expert_count(Self) -> Int
+pub fn DecoderTokenHashCudaSource::routed_expert_count(Self) -> Int32
 pub fn DecoderTokenHashCudaSource::source_bytes(Self) -> Bytes
-pub fn DecoderTokenHashCudaSource::vocabulary_size(Self) -> Int
+pub fn DecoderTokenHashCudaSource::vocabulary_size(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DecoderTokenHashNumericalContract {
   BitExactInt32LookupV1
-} derive(Eq, @debug.Debug)
+}
 pub fn DecoderTokenHashNumericalContract::equal(Self, Self) -> Bool
 pub fn DecoderTokenHashNumericalContract::not_equal(Self, Self) -> Bool
 pub fn DecoderTokenHashNumericalContract::to_repr(Self) -> @debug.Repr

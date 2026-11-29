@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DecoderKvAssemblyCudaSourceError {
   InvalidHeadCount
   InvalidKeyWidth
@@ -6,12 +7,13 @@ pub(all) suberror DecoderKvAssemblyCudaSourceError {
   InvalidMaximumRows
   InvalidFunctionSymbol
   DimensionOverflow
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderKvAssemblyNumericalContract {
   Bf16BitExactSplitAndSharedSuffixBroadcastV1
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct DecoderKvAssemblyCudaSource {

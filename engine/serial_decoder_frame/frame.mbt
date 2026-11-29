@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror SerialDecoderError {
   InvalidCapacity
   Busy
@@ -10,7 +11,7 @@ pub(all) suberror SerialDecoderError {
   InvalidPosition
   RequestStillLive
   ModelGenerationMismatch
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend SerialDecoderError with @debug.Debug::{to_repr}

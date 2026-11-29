@@ -20,33 +20,35 @@ import {
 }
 
 // Values
-pub fn admit(@plan.ModelPlan, @worker_protocol.ModelPlanGeneration, @rank_group_protocol.RankGroupGeneration, @device_topology.AdmittedLocalTopology, @worker_wire.EncodedBootstrapSource, ArrayView[@worker_wire.WorkerStartupContract], ArrayView[@device_materialize.DeviceShardedWeightFileInspection], ArrayView[@tensor_parallel_device_plan.TensorParallelDevicePlan], ArrayView[@tensor_parallel_execution_plan.TensorParallelExecutionPlan], @tensor_parallel_kv_plan.TensorParallelKvPlan, @device.TensorCollectiveGroupId, collective_runtime_version_code~ : Int) -> TensorParallelGroupBootstrap raise TensorParallelWorkerBootstrapError
+pub fn admit(@plan.ModelPlan, @worker_protocol.ModelPlanGeneration, @rank_group_protocol.RankGroupGeneration, @device_topology.AdmittedLocalTopology, @worker_wire.EncodedBootstrapSource, ArrayView[@worker_wire.WorkerStartupContract], ArrayView[@device_materialize.DeviceShardedWeightFileInspection], ArrayView[@tensor_parallel_device_plan.TensorParallelDevicePlan], ArrayView[@tensor_parallel_execution_plan.TensorParallelExecutionPlan], @tensor_parallel_kv_plan.TensorParallelKvPlan, @device.TensorCollectiveGroupId, collective_runtime_version_code~ : Int32) -> TensorParallelGroupBootstrap raise TensorParallelWorkerBootstrapError
 
-pub fn admit_network(@plan.ModelPlan, @two_node_plan.TwoNodePlan, @remote_startup.RemoteGroupStartup, ArrayView[@device_materialize.DeviceShardedWeightFileInspection], ArrayView[@tensor_parallel_device_plan.TensorParallelDevicePlan], ArrayView[@tensor_parallel_execution_plan.TensorParallelExecutionPlan], @tensor_parallel_kv_plan.TensorParallelKvPlan, collective_runtime_version_code~ : Int) -> TensorParallelGroupBootstrap raise TensorParallelWorkerBootstrapError
+pub fn admit_network(@plan.ModelPlan, @two_node_plan.TwoNodePlan, @remote_startup.RemoteGroupStartup, ArrayView[@device_materialize.DeviceShardedWeightFileInspection], ArrayView[@tensor_parallel_device_plan.TensorParallelDevicePlan], ArrayView[@tensor_parallel_execution_plan.TensorParallelExecutionPlan], @tensor_parallel_kv_plan.TensorParallelKvPlan, collective_runtime_version_code~ : Int32) -> TensorParallelGroupBootstrap raise TensorParallelWorkerBootstrapError
 
 pub fn admit_runtime_policy(@worker_wire.EncodedBootstrapSource, @device_topology.AdmittedLocalTopology) -> @tensor_parallel_admission.TensorParallelRuntimeAdmission raise TensorParallelWorkerBootstrapError
 
-pub fn admit_with_template(StringView, @plan.ModelPlan, @worker_protocol.ModelPlanGeneration, @rank_group_protocol.RankGroupGeneration, @device_topology.AdmittedLocalTopology, @worker_wire.EncodedBootstrapSource, ArrayView[@worker_wire.WorkerStartupContract], ArrayView[@device_materialize.DeviceShardedWeightFileInspection], ArrayView[@tensor_parallel_device_plan.TensorParallelDevicePlan], ArrayView[@tensor_parallel_execution_plan.TensorParallelExecutionPlan], @tensor_parallel_kv_plan.TensorParallelKvPlan, @device.TensorCollectiveGroupId, collective_runtime_version_code~ : Int) -> TensorParallelGroupBootstrap raise TensorParallelWorkerBootstrapError
+pub fn admit_with_template(StringView, @plan.ModelPlan, @worker_protocol.ModelPlanGeneration, @rank_group_protocol.RankGroupGeneration, @device_topology.AdmittedLocalTopology, @worker_wire.EncodedBootstrapSource, ArrayView[@worker_wire.WorkerStartupContract], ArrayView[@device_materialize.DeviceShardedWeightFileInspection], ArrayView[@tensor_parallel_device_plan.TensorParallelDevicePlan], ArrayView[@tensor_parallel_execution_plan.TensorParallelExecutionPlan], @tensor_parallel_kv_plan.TensorParallelKvPlan, @device.TensorCollectiveGroupId, collective_runtime_version_code~ : Int32) -> TensorParallelGroupBootstrap raise TensorParallelWorkerBootstrapError
 
-pub fn tensor_parallel_rank_envelope_frame_bytes() -> Int
+pub fn tensor_parallel_rank_envelope_frame_bytes() -> Int32
 
 pub fn worker_contract_digest(@worker_wire.WorkerStartupContract) -> TensorParallelWorkerContractDigest raise TensorParallelWorkerBootstrapError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror TensorParallelWorkerBootstrapError {
-  Rejected(rule~ : TensorParallelWorkerBootstrapRule, rank~ : Int)
+  Rejected(rule~ : TensorParallelWorkerBootstrapRule, rank~ : Int32)
   DestinationTooSmall
   FrameEpochOverflow
   StaleFrame
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelWorkerBootstrapError::equal(Self, Self) -> Bool
 pub fn TensorParallelWorkerBootstrapError::not_equal(Self, Self) -> Bool
 pub fn TensorParallelWorkerBootstrapError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct TensorParallelDevicePlanDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelDevicePlanDigest::as_sha256(Self) -> String
 pub fn TensorParallelDevicePlanDigest::equal(Self, Self) -> Bool
 pub fn TensorParallelDevicePlanDigest::not_equal(Self, Self) -> Bool
@@ -55,28 +57,30 @@ pub fn TensorParallelDevicePlanDigest::to_repr(Self) -> @debug.Repr
 pub struct TensorParallelGroupBootstrap {
   // private fields
 }
-pub fn TensorParallelGroupBootstrap::collective_runtime_version_code(Self) -> Int
+pub fn TensorParallelGroupBootstrap::collective_runtime_version_code(Self) -> Int32
 pub fn TensorParallelGroupBootstrap::digest(Self) -> TensorParallelGroupBootstrapDigest
 pub fn TensorParallelGroupBootstrap::group_generation_value(Self) -> UInt64
 pub fn TensorParallelGroupBootstrap::identity(Self) -> @spec.ModelIdentity
-pub fn TensorParallelGroupBootstrap::matches_worker_contract(Self, Int, @worker_wire.WorkerStartupContract) -> Bool
+pub fn TensorParallelGroupBootstrap::matches_worker_contract(Self, Int32, @worker_wire.WorkerStartupContract) -> Bool
 pub fn TensorParallelGroupBootstrap::model_generation_value(Self) -> UInt64
-pub fn TensorParallelGroupBootstrap::rank_envelope(Self, Int) -> TensorParallelRankBootstrapEnvelope?
+pub fn TensorParallelGroupBootstrap::rank_envelope(Self, Int32) -> TensorParallelRankBootstrapEnvelope?
 pub fn TensorParallelGroupBootstrap::template_digest_sha256(Self) -> String
 pub fn TensorParallelGroupBootstrap::topology_digest(Self) -> TensorParallelTopologyDigest
-pub fn TensorParallelGroupBootstrap::world_size(Self) -> Int
+pub fn TensorParallelGroupBootstrap::world_size(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct TensorParallelGroupBootstrapDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelGroupBootstrapDigest::as_sha256(Self) -> String
 pub fn TensorParallelGroupBootstrapDigest::equal(Self, Self) -> Bool
 pub fn TensorParallelGroupBootstrapDigest::not_equal(Self, Self) -> Bool
 pub fn TensorParallelGroupBootstrapDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct TensorParallelKvBindingDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelKvBindingDigest::as_sha256(Self) -> String
 pub fn TensorParallelKvBindingDigest::equal(Self, Self) -> Bool
 pub fn TensorParallelKvBindingDigest::not_equal(Self, Self) -> Bool
@@ -85,11 +89,11 @@ pub fn TensorParallelKvBindingDigest::to_repr(Self) -> @debug.Repr
 pub struct TensorParallelRankBootstrapEnvelope {
   // private fields
 }
-pub fn TensorParallelRankBootstrapEnvelope::authenticate_local(Self, @plan.ModelPlan, @worker_protocol.ModelPlanGeneration, @rank_group_protocol.RankGroupGeneration, @device_topology.AdmittedLocalTopology, @worker_wire.WorkerStartupContract, @device_materialize.DeviceShardedWeightFileInspection, @tensor_parallel_device_plan.TensorParallelDevicePlan, @tensor_parallel_execution_plan.TensorParallelExecutionPlan, @tensor_parallel_kv_plan.TensorParallelKvRankBinding, expected_group_digest~ : TensorParallelGroupBootstrapDigest, expected_rendezvous_id~ : @device.TensorCollectiveGroupId, expected_collective_runtime_version_code~ : Int) -> @device.TensorCollectiveContract raise TensorParallelWorkerBootstrapError
-pub fn TensorParallelRankBootstrapEnvelope::authenticate_network(Self, @plan.ModelPlan, @two_node_plan.TwoNodePlan, @remote_startup.RemoteRankStartup, @device_materialize.DeviceShardedWeightFileInspection, @tensor_parallel_device_plan.TensorParallelDevicePlan, @tensor_parallel_execution_plan.TensorParallelExecutionPlan, @tensor_parallel_kv_plan.TensorParallelKvPlan, expected_group_digest~ : TensorParallelGroupBootstrapDigest, expected_collective_runtime_version_code~ : Int) -> @device.TensorCollectiveContract raise TensorParallelWorkerBootstrapError
+pub fn TensorParallelRankBootstrapEnvelope::authenticate_local(Self, @plan.ModelPlan, @worker_protocol.ModelPlanGeneration, @rank_group_protocol.RankGroupGeneration, @device_topology.AdmittedLocalTopology, @worker_wire.WorkerStartupContract, @device_materialize.DeviceShardedWeightFileInspection, @tensor_parallel_device_plan.TensorParallelDevicePlan, @tensor_parallel_execution_plan.TensorParallelExecutionPlan, @tensor_parallel_kv_plan.TensorParallelKvRankBinding, expected_group_digest~ : TensorParallelGroupBootstrapDigest, expected_rendezvous_id~ : @device.TensorCollectiveGroupId, expected_collective_runtime_version_code~ : Int32) -> @device.TensorCollectiveContract raise TensorParallelWorkerBootstrapError
+pub fn TensorParallelRankBootstrapEnvelope::authenticate_network(Self, @plan.ModelPlan, @two_node_plan.TwoNodePlan, @remote_startup.RemoteRankStartup, @device_materialize.DeviceShardedWeightFileInspection, @tensor_parallel_device_plan.TensorParallelDevicePlan, @tensor_parallel_execution_plan.TensorParallelExecutionPlan, @tensor_parallel_kv_plan.TensorParallelKvPlan, expected_group_digest~ : TensorParallelGroupBootstrapDigest, expected_collective_runtime_version_code~ : Int32) -> @device.TensorCollectiveContract raise TensorParallelWorkerBootstrapError
 pub fn TensorParallelRankBootstrapEnvelope::collective_digest(Self) -> @device.TensorCollectiveContractDigest
-pub fn TensorParallelRankBootstrapEnvelope::collective_runtime_version_code(Self) -> Int
-pub fn TensorParallelRankBootstrapEnvelope::device_ordinal(Self) -> Int
+pub fn TensorParallelRankBootstrapEnvelope::collective_runtime_version_code(Self) -> Int32
+pub fn TensorParallelRankBootstrapEnvelope::device_ordinal(Self) -> Int32
 pub fn TensorParallelRankBootstrapEnvelope::device_plan_digest(Self) -> TensorParallelDevicePlanDigest
 pub fn TensorParallelRankBootstrapEnvelope::execution_plan_digest_sha256(Self) -> String
 pub fn TensorParallelRankBootstrapEnvelope::group_digest(Self) -> TensorParallelGroupBootstrapDigest
@@ -98,28 +102,30 @@ pub fn TensorParallelRankBootstrapEnvelope::identity(Self) -> @spec.ModelIdentit
 pub fn TensorParallelRankBootstrapEnvelope::kv_digest(Self) -> TensorParallelKvBindingDigest
 pub fn TensorParallelRankBootstrapEnvelope::model_generation_value(Self) -> UInt64
 pub fn TensorParallelRankBootstrapEnvelope::network_lease_millis(Self) -> UInt64
-pub fn TensorParallelRankBootstrapEnvelope::rank(Self) -> Int
+pub fn TensorParallelRankBootstrapEnvelope::rank(Self) -> Int32
 pub fn TensorParallelRankBootstrapEnvelope::rendezvous_id(Self) -> @device.TensorCollectiveGroupId
 pub fn TensorParallelRankBootstrapEnvelope::topology_digest(Self) -> TensorParallelTopologyDigest
 pub fn TensorParallelRankBootstrapEnvelope::worker_digest(Self) -> TensorParallelWorkerContractDigest
-pub fn TensorParallelRankBootstrapEnvelope::world_size(Self) -> Int
+pub fn TensorParallelRankBootstrapEnvelope::world_size(Self) -> Int32
 
 pub struct TensorParallelRankEnvelopeFrameBuffer {
   // private fields
 }
-pub fn TensorParallelRankEnvelopeFrameBuffer::capacity(Self) -> Int
+pub fn TensorParallelRankEnvelopeFrameBuffer::capacity(Self) -> Int32
 pub fn TensorParallelRankEnvelopeFrameBuffer::encode(Self, TensorParallelRankBootstrapEnvelope) -> ValidatedTensorParallelRankEnvelopeFrame raise TensorParallelWorkerBootstrapError
-pub fn TensorParallelRankEnvelopeFrameBuffer::load(Self, FixedArray[Byte], Int) -> ValidatedTensorParallelRankEnvelopeFrame raise TensorParallelWorkerBootstrapError
+pub fn TensorParallelRankEnvelopeFrameBuffer::load(Self, FixedArray[Byte], Int32) -> ValidatedTensorParallelRankEnvelopeFrame raise TensorParallelWorkerBootstrapError
 pub fn TensorParallelRankEnvelopeFrameBuffer::new() -> Self
 
+#derive(Eq, @debug.Debug)
 pub struct TensorParallelTopologyDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelTopologyDigest::as_sha256(Self) -> String
 pub fn TensorParallelTopologyDigest::equal(Self, Self) -> Bool
 pub fn TensorParallelTopologyDigest::not_equal(Self, Self) -> Bool
 pub fn TensorParallelTopologyDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TensorParallelWorkerBootstrapRule {
   FrameMagic
   FrameVersion
@@ -142,23 +148,24 @@ pub(all) enum TensorParallelWorkerBootstrapRule {
   RendezvousId
   DuplicateRank
   IncompleteRankSet
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelWorkerBootstrapRule::equal(Self, Self) -> Bool
 pub fn TensorParallelWorkerBootstrapRule::not_equal(Self, Self) -> Bool
 pub fn TensorParallelWorkerBootstrapRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct TensorParallelWorkerContractDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorParallelWorkerContractDigest::as_sha256(Self) -> String
 pub fn TensorParallelWorkerContractDigest::equal(Self, Self) -> Bool
 pub fn TensorParallelWorkerContractDigest::not_equal(Self, Self) -> Bool
 pub fn TensorParallelWorkerContractDigest::to_repr(Self) -> @debug.Repr
 
 pub struct ValidatedTensorParallelRankEnvelopeFrame(TensorParallelRankEnvelopeFrameBuffer, UInt64)
-pub fn ValidatedTensorParallelRankEnvelopeFrame::copy_to(Self, FixedArray[Byte], destination_offset~ : Int) -> Unit raise TensorParallelWorkerBootstrapError
+pub fn ValidatedTensorParallelRankEnvelopeFrame::copy_to(Self, FixedArray[Byte], destination_offset~ : Int32) -> Unit raise TensorParallelWorkerBootstrapError
 pub fn ValidatedTensorParallelRankEnvelopeFrame::envelope(Self) -> TensorParallelRankBootstrapEnvelope raise TensorParallelWorkerBootstrapError
-pub fn ValidatedTensorParallelRankEnvelopeFrame::length(Self) -> Int raise TensorParallelWorkerBootstrapError
+pub fn ValidatedTensorParallelRankEnvelopeFrame::length(Self) -> Int32 raise TensorParallelWorkerBootstrapError
 
 // Type aliases
 

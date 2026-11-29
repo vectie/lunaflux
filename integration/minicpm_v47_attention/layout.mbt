@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum Slot {
   Counts
   CanvasPositions
@@ -27,7 +28,7 @@ pub(all) enum Slot {
   PackedQkv
   Context
   GatedContext
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend Slot with Eq::{equal, not_equal}

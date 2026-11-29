@@ -14,6 +14,7 @@ import {
 pub fn build(@plan.ModelPlan, @device_materialize.DeviceWeightLayout, @catalog.ResolvedKernelCatalog) -> StaticDevicePlan raise DevicePlanError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DevicePlanError {
   IdentityMismatch(IdentitySource)
   BoundExceeded(PlanBound)
@@ -30,44 +31,48 @@ pub(all) suberror DevicePlanError {
   WorkspaceMismatch(@plan.OperationId, WorkspaceRule)
   WorkspaceOverflow(@plan.OperationId)
   WorkspaceSummaryMismatch(WorkspaceRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn DevicePlanError::equal(Self, Self) -> Bool
 pub fn DevicePlanError::not_equal(Self, Self) -> Bool
 pub fn DevicePlanError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum IdentitySource {
   WeightContent
   WeightPlan
   WeightNumericSchema
   KernelCatalog
-} derive(Eq, @debug.Debug)
+}
 pub fn IdentitySource::equal(Self, Self) -> Bool
 pub fn IdentitySource::not_equal(Self, Self) -> Bool
 pub fn IdentitySource::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum KernelBindingRule {
   SemanticVersion
   NumericDigest
   AotEntryPoint
   LegacyNumericDigest
-} derive(Eq, @debug.Debug)
+}
 pub fn KernelBindingRule::equal(Self, Self) -> Bool
 pub fn KernelBindingRule::not_equal(Self, Self) -> Bool
 pub fn KernelBindingRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PlanBound {
   OperationCount
   InputsPerOperation
   TotalInputCount
-} derive(Eq, @debug.Debug)
+}
 pub fn PlanBound::equal(Self, Self) -> Bool
 pub fn PlanBound::not_equal(Self, Self) -> Bool
 pub fn PlanBound::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct StaticDevicePlan {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn StaticDevicePlan::catalog_version(Self) -> @catalog.CatalogVersion
 pub fn StaticDevicePlan::equal(Self, Self) -> Bool
 pub fn StaticDevicePlan::final_output(Self) -> @plan.ActivationRef
@@ -81,22 +86,24 @@ pub fn StaticDevicePlan::to_repr(Self) -> @debug.Repr
 pub fn StaticDevicePlan::weight_alignment(Self) -> Int64
 pub fn StaticDevicePlan::weight_arena_bytes(Self) -> Int64
 pub fn StaticDevicePlan::weight_layout(Self) -> @device_materialize.DeviceWeightLayout
-pub fn StaticDevicePlan::weight_tensor_count(Self) -> Int
+pub fn StaticDevicePlan::weight_tensor_count(Self) -> Int32
 pub fn StaticDevicePlan::workspace_alignment(Self) -> Int64
 pub fn StaticDevicePlan::workspace_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum StaticInput {
   ExternalInput(@plan.ModelInputRef)
   WeightRegion(@device_materialize.DeviceWeightRegion)
   ActivationValue(@plan.ActivationRef)
-} derive(Eq, @debug.Debug)
+}
 pub fn StaticInput::equal(Self, Self) -> Bool
 pub fn StaticInput::not_equal(Self, Self) -> Bool
 pub fn StaticInput::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct StaticOperation {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn StaticOperation::binding(Self) -> @catalog.KernelBinding
 pub fn StaticOperation::equal(Self, Self) -> Bool
 pub fn StaticOperation::id(Self) -> @plan.OperationId
@@ -108,6 +115,7 @@ pub fn StaticOperation::outputs(Self) -> ReadOnlyArray[@plan.ActivationRef]
 pub fn StaticOperation::shape(Self) -> @plan.OperationShape
 pub fn StaticOperation::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum WeightArenaRule {
   NonPositiveSize
   InvalidAlignment
@@ -115,11 +123,12 @@ pub(all) enum WeightArenaRule {
   RegionCount
   MaterializedSizeMismatch
   TerminalExtentMismatch
-} derive(Eq, @debug.Debug)
+}
 pub fn WeightArenaRule::equal(Self, Self) -> Bool
 pub fn WeightArenaRule::not_equal(Self, Self) -> Bool
 pub fn WeightArenaRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum WeightRegionRule {
   ReferenceMismatch
   NegativeOffset
@@ -130,11 +139,12 @@ pub(all) enum WeightRegionRule {
   OutsideArena
   OverlappingPrevious
   ByteLengthMismatch
-} derive(Eq, @debug.Debug)
+}
 pub fn WeightRegionRule::equal(Self, Self) -> Bool
 pub fn WeightRegionRule::not_equal(Self, Self) -> Bool
 pub fn WeightRegionRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum WorkspaceRule {
   InvalidAlignment
   NegativeSize
@@ -143,7 +153,7 @@ pub(all) enum WorkspaceRule {
   ExceedsModelBound
   SummarySize
   SummaryAlignment
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkspaceRule::equal(Self, Self) -> Bool
 pub fn WorkspaceRule::not_equal(Self, Self) -> Bool
 pub fn WorkspaceRule::to_repr(Self) -> @debug.Repr

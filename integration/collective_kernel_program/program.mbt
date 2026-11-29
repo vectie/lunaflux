@@ -45,6 +45,7 @@ pub fn ReductionBoundary::remap(
 }
 
 ///|
+#derive(Eq)
 priv enum State {
   Idle
   Submission
@@ -53,7 +54,7 @@ priv enum State {
   Graph
   Failed
   Closed
-} derive(Eq)
+}
 
 ///|
 pub struct CollectiveKernelProgram {

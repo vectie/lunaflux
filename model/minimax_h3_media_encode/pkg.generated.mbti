@@ -12,32 +12,32 @@ import {
 // Types and methods
 pub struct AudioEncoder {
   graph : @media_encode_plan.Graph
-  samples : Int
-  latent_time : Int
-  means_value : Int
-  deviations_value : Int
+  samples : Int32
+  latent_time : Int32
+  means_value : Int32
+  deviations_value : Int32
 }
-pub fn AudioEncoder::new(samples~ : Int, max_scratch_bytes~ : Int64) -> Self raise @media_encode_plan.PlanError
+pub fn AudioEncoder::new(samples~ : Int32, max_scratch_bytes~ : Int64) -> Self raise @media_encode_plan.PlanError
 
 pub struct TileAxis {
-  starts : ReadOnlyArray[Int]
-  extent : Int
-  overlaps : ReadOnlyArray[Int]
+  starts : ReadOnlyArray[Int32]
+  extent : Int32
+  overlaps : ReadOnlyArray[Int32]
 }
-pub fn TileAxis::new(Int) -> Self raise @media_encode_plan.PlanError
+pub fn TileAxis::new(Int32) -> Self raise @media_encode_plan.PlanError
 
 pub struct VideoEncoder {
   graph : @media_encode_plan.Graph
-  frames : Int
-  height : Int
-  width : Int
-  latent_time : Int
-  noise_value : Int
-  means_value : Int
-  deviations_value : Int
-  tile_count : Int
+  frames : Int32
+  height : Int32
+  width : Int32
+  latent_time : Int32
+  noise_value : Int32
+  means_value : Int32
+  deviations_value : Int32
+  tile_count : Int32
 }
-pub fn VideoEncoder::new(frames~ : Int, height~ : Int, width~ : Int, image~ : Bool, max_tiles~ : Int, max_scratch_bytes~ : Int64) -> Self raise @media_encode_plan.PlanError
+pub fn VideoEncoder::new(frames~ : Int32, height~ : Int32, width~ : Int32, image~ : Bool, max_tiles~ : Int32, max_scratch_bytes~ : Int64) -> Self raise @media_encode_plan.PlanError
 
 // Type aliases
 

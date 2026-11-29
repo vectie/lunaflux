@@ -9,10 +9,11 @@ const NUMERIC_WEIGHT_MAX_CHUNK_BYTES : Int32 = 16 * 1024 * 1024
 const NUMERIC_WEIGHT_MIN_CHUNK_BYTES : Int32 = 4
 
 ///|
+#derive(Debug, Eq, Hash)
 #valtype
 pub struct NumericWeightArtifactDigest {
   priv value : String
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub fn NumericWeightArtifactDigest::from_sha256(
@@ -92,12 +93,13 @@ pub fn NumericWeightFileLimits::max_tensor_count(
 }
 
 ///|
+#derive(Eq)
 priv struct NumericTransferRegion {
   ordinal : Int32
   source_offset_bytes : Int64
   destination_offset_bytes : Int64
   byte_length : Int64
-} derive(Eq)
+}
 
 ///|
 priv struct PreparedNumericWeightFile[S] {

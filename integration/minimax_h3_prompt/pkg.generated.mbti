@@ -7,28 +7,29 @@ import {
 }
 
 // Values
-pub fn build(@tokenizer.TokenizerSpec, @minimax_h3_text_encoder.EncoderConfig, prompt~ : String, Presentation, max_tokens~ : Int) -> Prompt raise
+pub fn build(@tokenizer.TokenizerSpec, @minimax_h3_text_encoder.EncoderConfig, prompt~ : String, Presentation, max_tokens~ : Int32) -> Prompt raise
 
 // Errors
+#derive(Eq)
 pub(all) suberror PromptError {
   InvalidMedia
   InvalidPrompt
   InvalidTokenizer
   TokenBudgetExceeded
-} derive(Eq)
+}
 pub fn PromptError::equal(Self, Self) -> Bool
 pub fn PromptError::not_equal(Self, Self) -> Bool
 
 // Types and methods
 pub(all) enum Presentation {
   Text
-  Keyframes(ReadOnlyArray[(Int, @minimax_h3_text_encoder.VisualGrid)])
+  Keyframes(ReadOnlyArray[(Int32, @minimax_h3_text_encoder.VisualGrid)])
   References(ReadOnlyArray[Reference])
 }
 
 pub struct Prompt {
-  token_ids : ReadOnlyArray[Int]
-  token_tags : ReadOnlyArray[Int]
+  token_ids : ReadOnlyArray[Int32]
+  token_tags : ReadOnlyArray[Int32]
   grids : ReadOnlyArray[@minimax_h3_text_encoder.VisualGrid]
   placement : @minimax_h3_text_encoder.VisualPlacement?
 }

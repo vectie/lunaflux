@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum PointwiseAotRule {
   Limits
   Operation
@@ -15,13 +16,14 @@ pub(all) enum PointwiseAotRule {
   Recipe
   Digest
   KvLayout
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror PointwiseAotError {
   Invalid(PointwiseAotRule)
   Unsupported(PointwiseAotRule)
   Mismatch(PointwiseAotRule)
   LimitExceeded(PointwiseAotRule)
   SizeOverflow(PointwiseAotRule)
-} derive(Debug, Eq)
+}

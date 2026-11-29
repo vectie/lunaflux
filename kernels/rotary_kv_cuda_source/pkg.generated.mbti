@@ -8,7 +8,7 @@ import {
 // Values
 pub fn rotary_cache_source(@precision_ir.RotaryCachePrecision, symbol_prefix~ : String) -> RotaryCacheCudaSource raise
 
-pub fn rotary_frequency_source(@precision_ir.RotaryFrequency, Int) -> String raise
+pub fn rotary_frequency_source(@precision_ir.RotaryFrequency, Int32) -> String raise
 
 pub fn rotary_kv_source(@precision_ir.RotaryKvPrecision, symbol_prefix~ : String) -> RotaryKvCudaSource raise
 
@@ -20,18 +20,18 @@ pub fn rotary_tensor_source(@precision_ir.RotaryTensorPrecision, symbol~ : Strin
 pub struct RotaryCacheCudaSource {
   // private fields
 }
-pub fn RotaryCacheCudaSource::launch(Self, Int) -> (Int, Int, Int)
+pub fn RotaryCacheCudaSource::launch(Self, Int32) -> (Int32, Int32, Int32)
 pub fn RotaryCacheCudaSource::plan(Self) -> @precision_ir.RotaryCachePrecision
 pub fn RotaryCacheCudaSource::source_bytes(Self) -> Bytes
-pub fn RotaryCacheCudaSource::symbol(Self, Int) -> String
+pub fn RotaryCacheCudaSource::symbol(Self, Int32) -> String
 
 pub struct RotaryKvCudaSource {
   // private fields
 }
-pub fn RotaryKvCudaSource::launch(Self, Int) -> (Int, Int, Int)
+pub fn RotaryKvCudaSource::launch(Self, Int32) -> (Int32, Int32, Int32)
 pub fn RotaryKvCudaSource::plan(Self) -> @precision_ir.RotaryKvPrecision
 pub fn RotaryKvCudaSource::source_bytes(Self) -> Bytes
-pub fn RotaryKvCudaSource::symbol(Self, Int) -> String
+pub fn RotaryKvCudaSource::symbol(Self, Int32) -> String
 
 // Type aliases
 

@@ -1,6 +1,7 @@
 ///|
 /// Bounded startup failures. No artifact, prompt, or request payload is
 /// retained by these errors.
+#derive(Debug, Eq)
 pub(all) suberror JointDiffusionKernelRequirementsError {
   InvalidLimit
   UnsupportedSchema
@@ -10,16 +11,17 @@ pub(all) suberror JointDiffusionKernelRequirementsError {
   RequirementsEncodingTooLarge
   UnsupportedGenericDecoderKernelOperation(
     Int32,
-    JointDiffusionSemanticOperation
+    JointDiffusionSemanticOperation,
   )
-} derive(Debug, Eq)
+}
 
 ///|
 /// Explicit derivation ceilings. Requirement derivation is startup-only work.
+#derive(Debug, Eq)
 pub struct JointDiffusionKernelRequirementLimits {
   priv maximum_transformer_layers : Int32
   priv maximum_requirements : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn JointDiffusionKernelRequirementLimits::new(
@@ -38,6 +40,7 @@ pub fn JointDiffusionKernelRequirementLimits::new(
 ///|
 /// Exact family-neutral work implied by a joint audio/video diffusion plan.
 /// Geometry that changes AOT specialization remains part of each operation.
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionSemanticOperation {
   TokenTextConditioning(Int32)
   OrderedKeyframeConditioning(Int32, Int32)
@@ -61,19 +64,19 @@ pub(all) enum JointDiffusionSemanticOperation {
     @joint_diffusion_plan.JointDiffusionLatentKind,
     Int32,
     Int32,
-    Int32
+    Int32,
   )
   VideoVaeLatentDestandardization(
     Int32,
     JointDiffusionVaeLatentDestandardizationStorage,
-    JointDiffusionVideoVaeLatentLayout
+    JointDiffusionVideoVaeLatentLayout,
   )
   VideoVaeDecoderBody(Int32, Int32, Int32, Int32)
   AudioVaeLatentDestandardization(
     Int32,
     Int32,
     JointDiffusionVaeLatentDestandardizationStorage,
-    JointDiffusionAudioVaeLatentLayout
+    JointDiffusionAudioVaeLatentLayout,
   )
   AudioVaeDecoderInputProjection(
     Int32,
@@ -81,7 +84,7 @@ pub(all) enum JointDiffusionSemanticOperation {
     Int32,
     Int32,
     JointDiffusionAudioVaeInputProjectionStorage,
-    JointDiffusionAudioVaeLatentLayout
+    JointDiffusionAudioVaeLatentLayout,
   )
   AudioVaeDecoderConvPre(
     Int32,
@@ -92,7 +95,7 @@ pub(all) enum JointDiffusionSemanticOperation {
     Int32,
     JointDiffusionAudioVaeConvPreStorage,
     JointDiffusionAudioVaeWeightNormAxes,
-    JointDiffusionAudioVaeLatentLayout
+    JointDiffusionAudioVaeLatentLayout,
   )
   AudioVaeDecoderFirstUpsample(
     Int32,
@@ -103,7 +106,7 @@ pub(all) enum JointDiffusionSemanticOperation {
     Int32,
     JointDiffusionAudioVaeConvTransposeStorage,
     JointDiffusionAudioVaeWeightNormAxes,
-    JointDiffusionAudioVaeLatentLayout
+    JointDiffusionAudioVaeLatentLayout,
   )
   AudioVaeDecoderFirstAmpActivation(
     Int32,
@@ -111,7 +114,7 @@ pub(all) enum JointDiffusionSemanticOperation {
     Int32,
     Int32,
     JointDiffusionAudioVaeAliasFreeActivationStorage,
-    JointDiffusionAudioVaeLatentLayout
+    JointDiffusionAudioVaeLatentLayout,
   )
   AudioVaeDecoderFirstAmpStage(
     Int32,
@@ -119,7 +122,7 @@ pub(all) enum JointDiffusionSemanticOperation {
     Int32,
     Int32,
     JointDiffusionAudioVaeFirstAmpStageStorage,
-    JointDiffusionAudioVaeLatentLayout
+    JointDiffusionAudioVaeLatentLayout,
   )
   AudioVaeDecoderUpsampleTransition(
     Int32,
@@ -131,7 +134,7 @@ pub(all) enum JointDiffusionSemanticOperation {
     Int32,
     JointDiffusionAudioVaeConvTransposeStorage,
     JointDiffusionAudioVaeWeightNormAxes,
-    JointDiffusionAudioVaeLatentLayout
+    JointDiffusionAudioVaeLatentLayout,
   )
   AudioVaeDecoderAmpActivation(
     Int32,
@@ -140,7 +143,7 @@ pub(all) enum JointDiffusionSemanticOperation {
     Int32,
     Int32,
     JointDiffusionAudioVaeAliasFreeActivationStorage,
-    JointDiffusionAudioVaeLatentLayout
+    JointDiffusionAudioVaeLatentLayout,
   )
   AudioVaeDecoderAmpStage(
     Int32,
@@ -150,74 +153,86 @@ pub(all) enum JointDiffusionSemanticOperation {
     Int32,
     JointDiffusionAudioVaeAmpSchedule,
     JointDiffusionAudioVaeAmpStageStorage,
-    JointDiffusionAudioVaeLatentLayout
+    JointDiffusionAudioVaeLatentLayout,
   )
   AudioVaeDecoderBody(Int32, Int32, Int32, Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact storage boundary for decode-side inverse latent normalization.
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionVaeLatentDestandardizationStorage {
   Float32InputScaleMeanOutput
-} derive(Debug, Eq)
+}
 
 ///|
 /// Contiguous video-latent ordering before the VAE decoder.
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionVideoVaeLatentLayout {
   BatchChannelFrameHeightWidth
-} derive(Debug, Eq)
+}
 
 ///|
 /// Contiguous audio-latent ordering before the VAE decoder.
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionAudioVaeLatentLayout {
   BatchChannelTime
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact released AudioVAE decoder-input projection storage boundary.
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionAudioVaeInputProjectionStorage {
   Float32InputWeightBiasOutput
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionAudioVaeConvPreStorage {
   Float32InputWeightGWeightVBiasWorkspaceOutput
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionAudioVaeConvTransposeStorage {
   Float32InputWeightGWeightVBiasWorkspaceOutput
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionAudioVaeAliasFreeActivationStorage {
   Float32InputAlphaBetaUpsampleFilterDownsampleFilterWorkspacesOutput
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionAudioVaeFirstAmpStageStorage {
   Float32OriginalPrecomputedActivationPackedParametersWorkspaceOutput
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionAudioVaeAmpStageStorage {
   Float32OriginalPrecomputedActivationPackedParametersWorkspaceOutput
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionAudioVaeAmpSchedule {
   Kernels3_7_11Dilations1_3_5
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionAudioVaeWeightNormAxes {
   PerOutputChannelInputAndKernel
   PerInputChannelOutputAndKernel
-} derive(Debug, Eq)
+}
 
 ///|
 /// Semantic capability names for future content-addressed AOT artifacts.
 /// These values are requirements, not artifacts or availability evidence.
+#derive(Debug, Eq)
 pub(all) enum JointDiffusionAotCapability {
   TokenTextConditioningAot
   OrderedKeyframeConditioningAot
@@ -250,14 +265,15 @@ pub(all) enum JointDiffusionAotCapability {
   AudioVaeDecoderAmpActivationAot
   AudioVaeDecoderAmpStageAot
   AudioVaeDecoderBodyAot
-} derive(Debug, Eq)
+}
 
 ///|
 /// One unique semantic operation paired with its required AOT capability.
+#derive(Debug, Eq)
 pub struct JointDiffusionKernelRequirement {
   priv operation : JointDiffusionSemanticOperation
   priv capability : JointDiffusionAotCapability
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn JointDiffusionKernelRequirement::operation(
@@ -275,9 +291,10 @@ pub fn JointDiffusionKernelRequirement::capability(
 
 ///|
 /// Digest of the source identity plus canonical ordered requirements.
+#derive(Debug, Eq)
 pub struct JointDiffusionKernelRequirementsDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn JointDiffusionKernelRequirementsDigest::as_hex(self : Self) -> String {
@@ -286,6 +303,7 @@ pub fn JointDiffusionKernelRequirementsDigest::as_hex(self : Self) -> String {
 
 ///|
 /// Immutable startup capability requirements derived from one exact plan.
+#derive(Debug, Eq)
 pub struct JointDiffusionKernelRequirements {
   priv source_identity : @spec.ModelIdentity
   priv source_schema_version : Int32
@@ -296,7 +314,7 @@ pub struct JointDiffusionKernelRequirements {
   priv digest : JointDiffusionKernelRequirementsDigest
   priv requirements : ReadOnlyArray[JointDiffusionKernelRequirement]
   priv capabilities : ReadOnlyArray[JointDiffusionAotCapability]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn JointDiffusionKernelRequirements::source_identity(

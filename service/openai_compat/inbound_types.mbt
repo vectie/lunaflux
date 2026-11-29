@@ -164,19 +164,21 @@ pub fn LunaOpenAIInboundLimits::new(
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOpenAIInboundWorkState {
   LunaOpenAIInboundPending
   LunaOpenAIInboundReady
   LunaOpenAIInboundFailed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOpenAIInboundProgress {
   LunaOpenAIInboundIdle
   LunaOpenAIInboundAdvanced
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct LunaOpenAIInboundWorkspace {

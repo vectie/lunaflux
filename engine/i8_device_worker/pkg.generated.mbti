@@ -20,6 +20,7 @@ pub fn admit_plan(startup~ : @worker_wire.WorkerStartupContract, model_plan~ : @
 pub fn prepare(@worker_wire.WorkerStartupContract, @approved_fs.ApprovedRoot, I8DeviceWorkerPlan) -> I8DeviceWorkerPreparation raise I8DeviceWorkerError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub suberror I8DeviceWorkerError {
   Invalid(I8DeviceWorkerRule)
   Bootstrap(@device_step.DeviceBootstrapError)
@@ -35,7 +36,7 @@ pub suberror I8DeviceWorkerError {
   CleanupExecutor(@device_step.DeviceStepError)
   CompletionAbortFailed(primary~ : I8DeviceWorkerError, abort~ : @worker_wire.WorkerWireError)
   InvalidLifecycle(I8DeviceWorkerLifecycle)
-} derive(Eq, @debug.Debug)
+}
 pub fn I8DeviceWorkerError::equal(Self, Self) -> Bool
 pub fn I8DeviceWorkerError::not_equal(Self, Self) -> Bool
 pub fn I8DeviceWorkerError::to_repr(Self) -> @debug.Repr
@@ -49,12 +50,13 @@ pub fn FailedI8DeviceWorkerPreparation::cleanup_failure(Self) -> I8DeviceWorkerE
 pub fn FailedI8DeviceWorkerPreparation::is_closed(Self) -> Bool
 pub fn FailedI8DeviceWorkerPreparation::retry_close(Self) -> Unit raise I8DeviceWorkerError
 
+#derive(Eq, @debug.Debug)
 pub enum I8DeviceWorkerLifecycle {
   WorkerReady
   WorkerFaulted
   WorkerClosingFailed
   WorkerClosed
-} derive(Eq, @debug.Debug)
+}
 pub fn I8DeviceWorkerLifecycle::equal(Self, Self) -> Bool
 pub fn I8DeviceWorkerLifecycle::not_equal(Self, Self) -> Bool
 pub fn I8DeviceWorkerLifecycle::to_repr(Self) -> @debug.Repr
@@ -78,6 +80,7 @@ pub enum I8DeviceWorkerPreparation {
   I8DeviceWorkerCleanupRequired(FailedI8DeviceWorkerPreparation)
 }
 
+#derive(Eq, @debug.Debug)
 pub enum I8DeviceWorkerRule {
   StartupContract
   ModelIdentity
@@ -86,7 +89,7 @@ pub enum I8DeviceWorkerRule {
   DeviceTarget
   DeviceNumericCapability
   ResourceState
-} derive(Eq, @debug.Debug)
+}
 pub fn I8DeviceWorkerRule::equal(Self, Self) -> Bool
 pub fn I8DeviceWorkerRule::not_equal(Self, Self) -> Bool
 pub fn I8DeviceWorkerRule::to_repr(Self) -> @debug.Repr

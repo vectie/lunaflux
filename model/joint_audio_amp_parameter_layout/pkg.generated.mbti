@@ -8,14 +8,15 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror JointAudioAmpParameterLayoutError {
   InvalidRegionCount
-  InvalidRegion(Int)
-  InvalidRegionOrder(Int)
-  InvalidRegionOffset(Int)
-  DuplicateRegion(Int)
+  InvalidRegion(Int32)
+  InvalidRegionOrder(Int32)
+  InvalidRegionOffset(Int32)
+  DuplicateRegion(Int32)
   SizeOverflow
-} derive(Eq, @debug.Debug)
+}
 pub fn JointAudioAmpParameterLayoutError::equal(Self, Self) -> Bool
 pub fn JointAudioAmpParameterLayoutError::not_equal(Self, Self) -> Bool
 pub fn JointAudioAmpParameterLayoutError::to_repr(Self) -> @debug.Repr
@@ -29,17 +30,19 @@ pub fn JointAudioAmpParameterLayout::new(ArrayView[JointAudioAmpParameterRegionI
 pub fn JointAudioAmpParameterLayout::regions(Self) -> ReadOnlyArray[JointAudioAmpParameterRegion]
 pub fn JointAudioAmpParameterLayout::total_arena_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub struct JointAudioAmpParameterLayoutDigest {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointAudioAmpParameterLayoutDigest::as_hex(Self) -> String
 pub fn JointAudioAmpParameterLayoutDigest::equal(Self, Self) -> Bool
 pub fn JointAudioAmpParameterLayoutDigest::not_equal(Self, Self) -> Bool
 pub fn JointAudioAmpParameterLayoutDigest::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct JointAudioAmpParameterRegion {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn JointAudioAmpParameterRegion::byte_count(Self) -> Int64
 pub fn JointAudioAmpParameterRegion::byte_offset(Self) -> Int64
 pub fn JointAudioAmpParameterRegion::element_count(Self) -> Int64
@@ -54,15 +57,16 @@ pub struct JointAudioAmpParameterRegionInput {
 }
 pub fn JointAudioAmpParameterRegionInput::new(role~ : JointAudioAmpParameterRole, tensor_name~ : String, element_count~ : Int64, byte_offset~ : Int64) -> Self raise JointAudioAmpParameterLayoutError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JointAudioAmpParameterRole {
-  ActivationAlpha(Int, Int)
-  ActivationBeta(Int, Int)
-  ActivationDownsampleFilter(Int, Int)
-  ActivationUpsampleFilter(Int, Int)
-  ConvolutionBias(Int, Int, Int)
-  ConvolutionWeightG(Int, Int, Int)
-  ConvolutionWeightV(Int, Int, Int)
-} derive(Eq, @debug.Debug)
+  ActivationAlpha(Int32, Int32)
+  ActivationBeta(Int32, Int32)
+  ActivationDownsampleFilter(Int32, Int32)
+  ActivationUpsampleFilter(Int32, Int32)
+  ConvolutionBias(Int32, Int32, Int32)
+  ConvolutionWeightG(Int32, Int32, Int32)
+  ConvolutionWeightV(Int32, Int32, Int32)
+}
 pub fn JointAudioAmpParameterRole::equal(Self, Self) -> Bool
 pub fn JointAudioAmpParameterRole::not_equal(Self, Self) -> Bool
 pub fn JointAudioAmpParameterRole::to_repr(Self) -> @debug.Repr

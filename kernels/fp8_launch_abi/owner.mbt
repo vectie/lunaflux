@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8LaunchOwnerState {
   Available
   Acquired
   InUse
   Closed
-} derive(Debug, Eq)
+}
 
 ///|
 priv enum Fp8LaunchAuthorityState {

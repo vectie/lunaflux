@@ -1,6 +1,7 @@
 ///|
 /// Supplied lowercase SHA-256-format manifest label, not a verified checksum.
-pub struct ExecutionManifestDigest(String) derive(Debug, Eq)
+#derive(Debug, Eq)
+pub struct ExecutionManifestDigest(String)
 
 ///|
 pub fn ExecutionManifestDigest::from_sha256(

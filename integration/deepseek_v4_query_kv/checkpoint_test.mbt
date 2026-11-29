@@ -225,7 +225,7 @@ async test "official query and KV planes bind and stream without expansion" {
     assert_eq(copied, bound.map(weight => weight.buffer_bytes()))
     try @deepseek_v4_query_kv.bind_query_kv_weights(checkpoint, spec, 1) catch {
       @materialize.PackedCheckpointError::MissingTensor(
-        "layers.1.attn.wq_a.weight"
+        "layers.1.attn.wq_a.weight",
       ) => ()
       error => raise error
     } noraise {

@@ -1,5 +1,6 @@
 ///|
 /// Dimension rejected by the dense Qwen3 semantic profile.
+#derive(Debug, Eq)
 pub(all) enum Qwen3ModelDimension {
   Vocabulary
   Hidden
@@ -9,19 +10,21 @@ pub(all) enum Qwen3ModelDimension {
   KvHeadCount
   HeadDimension
   ContextLength
-} derive(Debug, Eq)
+}
 
 ///|
 /// Relationship rejected by the dense Qwen3 semantic profile.
+#derive(Debug, Eq)
 pub(all) enum Qwen3HeadRelationship {
   AttentionHeadsNotDivisibleByKvHeads
   KvHeadsExceedAttentionHeads
   OddHeadDimension
   ProjectionWidthOverflow
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe dense Qwen3 metadata validation failures.
+#derive(Debug, Eq)
 pub(all) suberror Qwen3ModelSpecError {
   InvalidDimension(Qwen3ModelDimension)
   InvalidHeadRelationship(Qwen3HeadRelationship)
@@ -30,7 +33,7 @@ pub(all) suberror Qwen3ModelSpecError {
   UnsupportedWeightDType
   UnsupportedKvDType
   UntiedEmbeddings
-} derive(Debug, Eq)
+}
 
 ///|
 /// Validated dimensions and precision policy for dense Qwen3.
@@ -39,6 +42,7 @@ pub(all) suberror Qwen3ModelSpecError {
 /// pinned 0.6B model it is 128 while `hidden_size / attention_heads` is 64;
 /// treating this as the older dense-Llama geometry would silently change the
 /// query projection and rotary semantics.
+#derive(Debug, Eq)
 pub struct Qwen3ModelSpec {
   priv vocabulary_size : Int32
   priv hidden_size : Int32
@@ -53,14 +57,15 @@ pub struct Qwen3ModelSpec {
   priv weight_dtype : @spec.ModelDType
   priv kv_dtype : @spec.ModelDType
   priv tied_embeddings : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable dense Qwen3 metadata bound to independently verified content.
+#derive(Debug, Eq)
 pub struct Qwen3ModelMetadata {
   priv spec : Qwen3ModelSpec
   priv content_digest : @spec.ContentDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Constructs the dense Qwen3 semantic profile.

@@ -247,7 +247,7 @@ async fn qwen3_probe(args : ArrayView[String]) -> Unit raise Qwen3PhysicalError 
     inputs.candidates.candidates()[3] is Pointwise(qk) else {
     raise CandidateMismatch("Qwen probe candidate order drifted")
   }
-  let cycles = @string.parse_int(args[13], base=10) catch {
+  let cycles = @string.parse_int(args[13], radix=10) catch {
     _ => raise InvalidInput("probe cycles are invalid")
   }
   qwen3_require(cycles > 0 && cycles <= 16, "probe cycles are outside 1..16")

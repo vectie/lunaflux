@@ -2,9 +2,10 @@
 /// Primary-source startup conversion used only by the official reference
 /// checkpoint converter for attention output-A weights. This is schema
 /// evidence, not a materializer or device authority.
+#derive(Debug, Eq)
 pub(all) enum DeepSeekV4OutputAConversionContract {
   Fp8E4M3Ue8M0Block128ToBfloat16V1
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct DeepSeekV4OutputAConvertedLayout {

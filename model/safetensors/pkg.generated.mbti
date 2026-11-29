@@ -6,49 +6,52 @@ import {
 }
 
 // Values
-pub fn validate_metadata(ArrayView[RawTensorMetadata], encoded_header_bytes~ : Int, payload_bytes~ : Int64, limits~ : HeaderLimits) -> SafetensorsMetadata raise SafetensorsError
+pub fn validate_metadata(ArrayView[RawTensorMetadata], encoded_header_bytes~ : Int32, payload_bytes~ : Int64, limits~ : HeaderLimits) -> SafetensorsMetadata raise SafetensorsError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror SafetensorsError {
   InvalidLimit(MetadataLimit)
   HeaderTooLarge
   TooManyTensors
-  InvalidTensorName(Int)
-  InvalidDType(Int)
-  InvalidRank(Int)
-  InvalidDimension(Int)
-  TensorSizeOverflow(Int)
-  InvalidByteRange(Int)
-  RangeOutsidePayload(Int)
-  RangeSizeMismatch(Int)
-  DuplicateTensor(Int, Int)
-  OverlappingTensors(Int, Int)
+  InvalidTensorName(Int32)
+  InvalidDType(Int32)
+  InvalidRank(Int32)
+  InvalidDimension(Int32)
+  TensorSizeOverflow(Int32)
+  InvalidByteRange(Int32)
+  RangeOutsidePayload(Int32)
+  RangeSizeMismatch(Int32)
+  DuplicateTensor(Int32, Int32)
+  OverlappingTensors(Int32, Int32)
   MaterializedSizeExceeded
-} derive(Eq, @debug.Debug)
+}
 pub fn SafetensorsError::equal(Self, Self) -> Bool
 pub fn SafetensorsError::not_equal(Self, Self) -> Bool
 pub fn SafetensorsError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct HeaderLimits {
-  max_header_bytes : Int
-  max_tensor_count : Int
-  max_rank : Int
-  max_name_length : Int
+  max_header_bytes : Int32
+  max_tensor_count : Int32
+  max_rank : Int32
+  max_name_length : Int32
   max_payload_bytes : Int64
   max_materialized_tensor_bytes : Int64
-} derive(Eq, @debug.Debug)
+}
 pub fn HeaderLimits::equal(Self, Self) -> Bool
-pub fn HeaderLimits::max_header_bytes(Self) -> Int
+pub fn HeaderLimits::max_header_bytes(Self) -> Int32
 pub fn HeaderLimits::max_materialized_tensor_bytes(Self) -> Int64
-pub fn HeaderLimits::max_name_length(Self) -> Int
+pub fn HeaderLimits::max_name_length(Self) -> Int32
 pub fn HeaderLimits::max_payload_bytes(Self) -> Int64
-pub fn HeaderLimits::max_rank(Self) -> Int
-pub fn HeaderLimits::max_tensor_count(Self) -> Int
-pub fn HeaderLimits::new(max_header_bytes~ : Int, max_tensor_count~ : Int, max_rank~ : Int, max_name_length~ : Int, max_payload_bytes~ : Int64, max_materialized_tensor_bytes~ : Int64) -> Self raise SafetensorsError
+pub fn HeaderLimits::max_rank(Self) -> Int32
+pub fn HeaderLimits::max_tensor_count(Self) -> Int32
+pub fn HeaderLimits::new(max_header_bytes~ : Int32, max_tensor_count~ : Int32, max_rank~ : Int32, max_name_length~ : Int32, max_payload_bytes~ : Int64, max_materialized_tensor_bytes~ : Int64) -> Self raise SafetensorsError
 pub fn HeaderLimits::not_equal(Self, Self) -> Bool
 pub fn HeaderLimits::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MetadataLimit {
   HeaderBytes
   TensorCount
@@ -56,43 +59,46 @@ pub(all) enum MetadataLimit {
   TensorNameLength
   PayloadBytes
   MaterializedTensorBytes
-} derive(Eq, @debug.Debug)
+}
 pub fn MetadataLimit::equal(Self, Self) -> Bool
 pub fn MetadataLimit::not_equal(Self, Self) -> Bool
 pub fn MetadataLimit::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct RawTensorMetadata {
   name : String
   dtype : String
   shape : ReadOnlyArray[Int64]
   data_start : Int64
   data_end : Int64
-} derive(Eq, @debug.Debug)
+}
 pub fn RawTensorMetadata::equal(Self, Self) -> Bool
 pub fn RawTensorMetadata::new(name~ : String, dtype~ : String, shape~ : ArrayView[Int64], data_start~ : Int64, data_end~ : Int64) -> Self
 pub fn RawTensorMetadata::not_equal(Self, Self) -> Bool
 pub fn RawTensorMetadata::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct SafetensorsMetadata {
   tensors : ReadOnlyArray[TensorMetadata]
-  encoded_header_bytes : Int
+  encoded_header_bytes : Int32
   payload_bytes : Int64
   materialized_tensor_bytes : Int64
-} derive(Eq, @debug.Debug)
-pub fn SafetensorsMetadata::encoded_header_bytes(Self) -> Int
+}
+pub fn SafetensorsMetadata::encoded_header_bytes(Self) -> Int32
 pub fn SafetensorsMetadata::equal(Self, Self) -> Bool
 pub fn SafetensorsMetadata::find_tensor(Self, StringView) -> TensorMetadata?
 pub fn SafetensorsMetadata::materialized_tensor_bytes(Self) -> Int64
 pub fn SafetensorsMetadata::not_equal(Self, Self) -> Bool
 pub fn SafetensorsMetadata::payload_bytes(Self) -> Int64
-pub fn SafetensorsMetadata::tensor(Self, Int) -> TensorMetadata?
-pub fn SafetensorsMetadata::tensor_count(Self) -> Int
+pub fn SafetensorsMetadata::tensor(Self, Int32) -> TensorMetadata?
+pub fn SafetensorsMetadata::tensor_count(Self) -> Int32
 pub fn SafetensorsMetadata::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct TensorByteRange {
   start : Int64
   end : Int64
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorByteRange::byte_length(Self) -> Int64
 pub fn TensorByteRange::end(Self) -> Int64
 pub fn TensorByteRange::equal(Self, Self) -> Bool
@@ -100,20 +106,22 @@ pub fn TensorByteRange::not_equal(Self, Self) -> Bool
 pub fn TensorByteRange::start(Self) -> Int64
 pub fn TensorByteRange::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TensorDType {
   BFloat16
   Float32
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorDType::equal(Self, Self) -> Bool
 pub fn TensorDType::not_equal(Self, Self) -> Bool
 pub fn TensorDType::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct TensorMetadata {
   name : String
   dtype : TensorDType
   shape : ReadOnlyArray[Int64]
   byte_range : TensorByteRange
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorMetadata::byte_length(Self) -> Int64
 pub fn TensorMetadata::byte_range(Self) -> TensorByteRange
 pub fn TensorMetadata::data_end(Self) -> Int64

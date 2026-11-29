@@ -72,10 +72,7 @@ fn numeric_canonical_u64_byte(value : UInt64, offset : Int32) -> Byte {
 
 ///|
 fn numeric_canonical_int_byte(value : Int32, offset : Int32) -> Byte {
-  numeric_canonical_u64_byte(
-    Int64::from_int(value).reinterpret_as_uint64(),
-    offset,
-  )
+  numeric_canonical_u64_byte(value.to_int64().reinterpret_as_uint64(), offset)
 }
 
 ///|
@@ -134,7 +131,7 @@ fn NumericCanonicalWriter::write_int(
   self : NumericCanonicalWriter,
   value : Int32,
 ) -> Unit raise NumericContractError {
-  self.write_u64(Int64::from_int(value).reinterpret_as_uint64())
+  self.write_u64(value.to_int64().reinterpret_as_uint64())
 }
 
 ///|

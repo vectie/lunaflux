@@ -1,3 +1,5 @@
+pkgtype(kind: "foreign_library")
+
 import {
   "moonbitlang/core/debug",
   "vectie/lunaflux/internal/device_collective_interop",
@@ -14,6 +16,7 @@ import {
 supported_targets = "native"
 
 options(
+  link: { "native": { "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror" } },
   "native-stub": [
     "collectives.c",
     "graph.c",
@@ -23,5 +26,4 @@ options(
     "lifecycle_probe.c",
     "loader.c",
   ],
-  "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror",
 )

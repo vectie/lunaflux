@@ -2,10 +2,11 @@
 /// A selection consumer determines what information must survive the shard
 /// boundary. Greedy candidates are insufficient for temperature/top-k/top-p.
 /// FullLogits preserves every model logit and leaves sampling outside the model.
+#derive(Debug, Eq)
 pub(all) enum VocabularyPublication {
   GreedyCandidates
   FullLogits
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend VocabularyPublication with @debug.Debug::{to_repr}

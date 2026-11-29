@@ -25,7 +25,8 @@ fn release_evidence_is_nonzero_sha256(value : StringView) -> Bool {
 }
 
 ///|
-pub struct ReleaseCampaignDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct ReleaseCampaignDigest(String)
 
 ///|
 pub fn ReleaseCampaignDigest::from_sha256(
@@ -43,7 +44,8 @@ pub fn ReleaseCampaignDigest::as_hex(self : ReleaseCampaignDigest) -> String {
 }
 
 ///|
-pub struct ReleaseSubjectDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct ReleaseSubjectDigest(String)
 
 ///|
 pub fn ReleaseSubjectDigest::from_sha256(
@@ -61,7 +63,8 @@ pub fn ReleaseSubjectDigest::as_hex(self : ReleaseSubjectDigest) -> String {
 }
 
 ///|
-pub struct ReleaseImageDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct ReleaseImageDigest(String)
 
 ///|
 pub fn ReleaseImageDigest::from_sha256(
@@ -79,7 +82,8 @@ pub fn ReleaseImageDigest::as_hex(self : ReleaseImageDigest) -> String {
 }
 
 ///|
-pub struct ReleaseTargetDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct ReleaseTargetDigest(String)
 
 ///|
 pub fn ReleaseTargetDigest::from_sha256(
@@ -97,7 +101,8 @@ pub fn ReleaseTargetDigest::as_hex(self : ReleaseTargetDigest) -> String {
 }
 
 ///|
-pub struct ReleaseArtifactDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct ReleaseArtifactDigest(String)
 
 ///|
 pub fn ReleaseArtifactDigest::from_sha256(
@@ -115,7 +120,8 @@ pub fn ReleaseArtifactDigest::as_hex(self : ReleaseArtifactDigest) -> String {
 }
 
 ///|
-pub struct ReleaseReviewerIdentityDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct ReleaseReviewerIdentityDigest(String)
 
 ///|
 pub fn ReleaseReviewerIdentityDigest::from_sha256(

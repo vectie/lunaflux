@@ -1,4 +1,5 @@
 ///|
+#derive(Eq, Debug)
 priv enum PointwiseProgram {
   Embedding(@physical_tile_ir.VectorOwnership)
   Residual(@physical_tile_ir.VectorOwnership)
@@ -6,7 +7,7 @@ priv enum PointwiseProgram {
   NormalizeHeads(@elementwise_physical_ir.NormalizationProgram)
   Rotary(@elementwise_physical_ir.RotaryProgram)
   WriteKv(@elementwise_physical_ir.KvWriteProgram)
-} derive(Eq, Debug)
+}
 
 ///|
 fn pointwise_program(

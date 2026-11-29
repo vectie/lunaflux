@@ -201,7 +201,7 @@ async test "cross-shard duplicates fail but inventory labels are not payload che
         first_shard=0,
         first_tensor=0,
         second_shard=1,
-        second_tensor=0
+        second_tensor=0,
       ) => ()
       _ => fail("unexpected cross-shard duplicate rejection")
     } noraise {

@@ -12,33 +12,36 @@ import {
 pub fn bind(@spec.LlamaModelMetadata, @plan.ModelPlan, @safetensors.SafetensorsMetadata) -> LlamaWeightBindings raise LlamaWeightsError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror LlamaWeightsError {
   ModelContentMismatch
   ModelPlanMismatch
-  TensorCountMismatch(expected~ : Int, actual~ : Int)
-  MissingTensor(reference~ : Int)
-  ShapeRankMismatch(reference~ : Int)
-  ShapeDimensionMismatch(reference~ : Int, axis~ : Int)
-} derive(Eq, @debug.Debug)
+  TensorCountMismatch(expected~ : Int32, actual~ : Int32)
+  MissingTensor(reference~ : Int32)
+  ShapeRankMismatch(reference~ : Int32)
+  ShapeDimensionMismatch(reference~ : Int32, axis~ : Int32)
+}
 pub fn LlamaWeightsError::equal(Self, Self) -> Bool
 pub fn LlamaWeightsError::not_equal(Self, Self) -> Bool
 pub fn LlamaWeightsError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct LlamaWeightBindings {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LlamaWeightBindings::binding(Self, @plan.TensorRef) -> TensorBinding?
 pub fn LlamaWeightBindings::equal(Self, Self) -> Bool
 pub fn LlamaWeightBindings::identity(Self) -> @spec.ModelIdentity
-pub fn LlamaWeightBindings::length(Self) -> Int
+pub fn LlamaWeightBindings::length(Self) -> Int32
 pub fn LlamaWeightBindings::materialized_bytes(Self) -> Int64
 pub fn LlamaWeightBindings::not_equal(Self, Self) -> Bool
 pub fn LlamaWeightBindings::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct TensorBinding {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TensorBinding::equal(Self, Self) -> Bool
 pub fn TensorBinding::not_equal(Self, Self) -> Bool
 pub fn TensorBinding::reference(Self) -> @plan.TensorRef

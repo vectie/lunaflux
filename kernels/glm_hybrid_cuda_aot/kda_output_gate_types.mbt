@@ -1,7 +1,8 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridKdaOutputGateAotFamily {
   SerialBiasFreeTwoStageBf16
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct GlmHybridKdaOutputGateCudaCandidate {

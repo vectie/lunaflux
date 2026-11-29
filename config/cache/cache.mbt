@@ -18,6 +18,7 @@ const MAX_LAYOUT_VERSION : Int32 = 1_000_000
 
 ///|
 /// Fields accepted by the cache configuration constructor.
+#derive(Debug, Eq)
 pub(all) enum CacheField {
   TokensPerPage
   TotalPageCount
@@ -30,10 +31,11 @@ pub(all) enum CacheField {
   MaxActiveReferencesPerPage
   MaxCachedReferencesPerPage
   LayoutVersion
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded validation categories for cache settings.
+#derive(Debug, Eq)
 pub(all) enum CacheIssue {
   BelowMinimum
   AboveMaximum
@@ -41,16 +43,18 @@ pub(all) enum CacheIssue {
   RequiredWhenPrefixEnabled
   MustBeZeroWhenPrefixDisabled
   ExceedsPrefixNodeCapacity
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe cache configuration validation failure.
+#derive(Debug, Eq)
 pub(all) suberror CacheConfigError {
   Invalid(field~ : CacheField, issue~ : CacheIssue)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable physical page and optional prefix-index capacity settings.
+#derive(Debug, Eq)
 pub struct CacheConfig {
   tokens_per_page : Int32
   total_page_count : Int32
@@ -64,7 +68,7 @@ pub struct CacheConfig {
   max_active_references_per_page : Int32
   max_cached_references_per_page : Int32
   layout_version : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Constructs bounded cache settings.

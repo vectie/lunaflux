@@ -1,22 +1,25 @@
 ///|
 /// Decoder block selected by the exact Qwen3.5-MoE hybrid schedule.
+#derive(Debug, Eq)
 pub(all) enum Qwen35HybridLayerKind {
   GatedDeltaLinearAttention
   FullAttention
-} derive(Debug, Eq)
+}
 
 ///|
 /// Quantized matrix storage admitted by this Qwen-only profile.
+#derive(Debug, Eq)
 pub(all) enum Qwen35MatrixDType {
   Fp8E4M3
-} derive(Debug, Eq)
+}
 
 ///|
 /// Scale and non-quantized execution storage used by this profile.
+#derive(Debug, Eq)
 pub(all) enum Qwen35AuxiliaryDType {
   BFloat16
   Float32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact, text-only semantic profile for the pinned
@@ -25,16 +28,18 @@ pub(all) enum Qwen35AuxiliaryDType {
 /// This type is deliberately separate from dense Qwen3. It grants no vision
 /// or multi-token-prediction execution authority, and it does not imply that
 /// only the active experts need to be resident in device memory.
+#derive(Debug, Eq)
 pub struct Qwen35MoeTextSpec {
   priv profile_version : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable parsed config metadata bound to independently verified content.
+#derive(Debug, Eq)
 pub struct Qwen35MoeTextMetadata {
   priv spec : Qwen35MoeTextSpec
   priv content_digest : @spec.ContentDigest
-} derive(Debug, Eq)
+}
 
 ///|
 /// Constructs the one exact Qwen3.5-MoE text profile currently understood by

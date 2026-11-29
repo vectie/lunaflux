@@ -66,7 +66,7 @@ fn video_signature(
       start_x~,
       tile_frames~,
       tile_height~,
-      tile_width~
+      tile_width~,
     ) => {
       guard start_frame >= 0 &&
         start_frame < frames &&
@@ -91,7 +91,7 @@ fn video_signature(
       temporal_stride~,
       spatial_stride~,
       spatial_before~,
-      spatial_after~
+      spatial_after~,
     ) => {
       let (t, h, w) = conv3d_shape(
         frames, height, width, kernel, temporal_stride, spatial_stride, spatial_before,
@@ -129,7 +129,7 @@ fn video_signature(
       copy_height~,
       copy_width~,
       overlap_y~,
-      overlap_x~
+      overlap_x~,
     ) => {
       guard y >= 0 &&
         x >= 0 &&
@@ -156,7 +156,7 @@ fn video_signature(
       width~,
       tile_frames~,
       start~,
-      count~
+      count~,
     ) => {
       guard start >= 0 &&
         count > 0 &&

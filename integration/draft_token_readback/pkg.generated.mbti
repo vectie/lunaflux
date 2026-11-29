@@ -15,10 +15,10 @@ pub struct DraftTokenReadback {
 }
 pub fn DraftTokenReadback::begin(Self) -> Unit raise
 pub fn DraftTokenReadback::close(Self) -> Unit raise
-pub fn DraftTokenReadback::new(@device.Context, @device.Allocation, token_count~ : Int, vocabulary_size~ : Int, maximum_host_bytes~ : Int64) -> Self raise
+pub fn DraftTokenReadback::new(@device.Context, @device.Allocation, token_count~ : Int32, vocabulary_size~ : Int32, maximum_host_bytes~ : Int64) -> Self raise
 pub fn DraftTokenReadback::poll(Self) -> Bool raise
-pub fn DraftTokenReadback::token_at(Self, Int) -> Int raise
-pub fn DraftTokenReadback::token_count(Self) -> Int raise
+pub fn DraftTokenReadback::token_at(Self, Int32) -> Int32 raise
+pub fn DraftTokenReadback::token_count(Self) -> Int32 raise
 
 // Type aliases
 

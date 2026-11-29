@@ -11,37 +11,39 @@ pub fn greedy(ArrayView[Double], SamplingLimits) -> Selection raise SamplingErro
 
 pub fn greedy_float(ArrayView[Float], SamplingLimits) -> Selection raise SamplingError
 
-pub fn greedy_rows(ArrayView[Double], Int, Int, SamplingLimits) -> ReadOnlyArray[Selection] raise SamplingError
+pub fn greedy_rows(ArrayView[Double], Int32, Int32, SamplingLimits) -> ReadOnlyArray[Selection] raise SamplingError
 
-pub fn prepare_distribution(ArrayView[Double], @inference.SamplingParameters, SamplingLimits, SamplerScratch) -> Int raise SamplingError
+pub fn prepare_distribution(ArrayView[Double], @inference.SamplingParameters, SamplingLimits, SamplerScratch) -> Int32 raise SamplingError
 
 pub fn stochastic_sample(ArrayView[Double], @inference.SamplingParameters, SamplingLimits, SamplingRng, SamplerScratch) -> Selection raise SamplingError
 
-pub fn stochastic_sample_at(ArrayView[Double], @inference.SamplingParameters, SamplingLimits, @inference.SamplingSeed, Int, SamplerScratch) -> Selection raise SamplingError
+pub fn stochastic_sample_at(ArrayView[Double], @inference.SamplingParameters, SamplingLimits, @inference.SamplingSeed, Int32, SamplerScratch) -> Selection raise SamplingError
 
-pub fn stochastic_sample_at_scalars(ArrayView[Double], temperature~ : Double, has_top_k~ : Bool, top_k~ : Int, has_top_p~ : Bool, top_p~ : Double, SamplingLimits, @inference.SamplingSeed, Int, SamplerScratch) -> Selection raise SamplingError
+pub fn stochastic_sample_at_scalars(ArrayView[Double], temperature~ : Double, has_top_k~ : Bool, top_k~ : Int32, has_top_p~ : Bool, top_p~ : Double, SamplingLimits, @inference.SamplingSeed, Int32, SamplerScratch) -> Selection raise SamplingError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror SamplingError {
   InvalidLimit(LimitDimension)
   EmptyInput
   InvalidShape
   LimitExceeded(LimitDimension)
-  ScratchTooSmall(required~ : Int, capacity~ : Int)
+  ScratchTooSmall(required~ : Int32, capacity~ : Int32)
   InvalidSamplingMode
-  CandidateIndexOutOfRange(index~ : Int, count~ : Int)
+  CandidateIndexOutOfRange(index~ : Int32, count~ : Int32)
   InvalidDistribution
-  NonFiniteLogit(row~ : Int, token_id~ : Int)
-} derive(Eq, @debug.Debug)
+  NonFiniteLogit(row~ : Int32, token_id~ : Int32)
+}
 pub fn SamplingError::equal(Self, Self) -> Bool
 pub fn SamplingError::not_equal(Self, Self) -> Bool
 pub fn SamplingError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum LimitDimension {
   Rows
   TokensPerRow
-} derive(Eq, @debug.Debug)
+}
 pub fn LimitDimension::equal(Self, Self) -> Bool
 pub fn LimitDimension::not_equal(Self, Self) -> Bool
 pub fn LimitDimension::to_repr(Self) -> @debug.Repr
@@ -49,20 +51,21 @@ pub fn LimitDimension::to_repr(Self) -> @debug.Repr
 pub struct SamplerScratch {
   // private fields
 }
-pub fn SamplerScratch::candidate_count(Self) -> Int
-pub fn SamplerScratch::candidate_probability(Self, Int) -> Double raise SamplingError
-pub fn SamplerScratch::candidate_token_id(Self, Int) -> Int raise SamplingError
-pub fn SamplerScratch::capacity(Self) -> Int
-pub fn SamplerScratch::new(Int, SamplingLimits) -> Self raise SamplingError
+pub fn SamplerScratch::candidate_count(Self) -> Int32
+pub fn SamplerScratch::candidate_probability(Self, Int32) -> Double raise SamplingError
+pub fn SamplerScratch::candidate_token_id(Self, Int32) -> Int32 raise SamplingError
+pub fn SamplerScratch::capacity(Self) -> Int32
+pub fn SamplerScratch::new(Int32, SamplingLimits) -> Self raise SamplingError
 
+#derive(Eq, @debug.Debug)
 pub struct SamplingLimits {
-  max_rows : Int
-  max_tokens_per_row : Int
-} derive(Eq, @debug.Debug)
+  max_rows : Int32
+  max_tokens_per_row : Int32
+}
 pub fn SamplingLimits::equal(Self, Self) -> Bool
-pub fn SamplingLimits::max_rows(Self) -> Int
-pub fn SamplingLimits::max_tokens_per_row(Self) -> Int
-pub fn SamplingLimits::new(Int, Int) -> Self raise SamplingError
+pub fn SamplingLimits::max_rows(Self) -> Int32
+pub fn SamplingLimits::max_tokens_per_row(Self) -> Int32
+pub fn SamplingLimits::new(Int32, Int32) -> Self raise SamplingError
 pub fn SamplingLimits::not_equal(Self, Self) -> Bool
 pub fn SamplingLimits::to_repr(Self) -> @debug.Repr
 
@@ -73,15 +76,16 @@ pub fn SamplingRng::from_seed(@inference.SamplingSeed) -> Self
 pub fn SamplingRng::reseed(Self, @inference.SamplingSeed) -> Unit
 pub fn SamplingRng::state(Self) -> UInt64
 
+#derive(Eq, @debug.Debug)
 pub struct Selection {
-  token_id : Int
+  token_id : Int32
   logit : Double
-} derive(Eq, @debug.Debug)
+}
 pub fn Selection::equal(Self, Self) -> Bool
 pub fn Selection::logit(Self) -> Double
 pub fn Selection::not_equal(Self, Self) -> Bool
 pub fn Selection::to_repr(Self) -> @debug.Repr
-pub fn Selection::token_id(Self) -> Int
+pub fn Selection::token_id(Self) -> Int32
 
 // Type aliases
 

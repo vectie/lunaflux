@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror GlmHybridKernelRequirementsError {
   InvalidLimit
   UnsupportedSchema
@@ -6,7 +7,7 @@ pub(all) suberror GlmHybridKernelRequirementsError {
   DuplicateSemanticOperation(Int32)
   RequirementsEncodingTooLarge
   UnsupportedGenericKernelOperation(Int32, GlmHybridSemanticOperation)
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct GlmHybridKernelRequirementLimits {
@@ -30,6 +31,7 @@ pub fn GlmHybridKernelRequirementLimits::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridSemanticOperation {
   TokenEmbedding
   DecoderRmsNorm(Int32, Double)
@@ -57,12 +59,12 @@ pub(all) enum GlmHybridSemanticOperation {
   RoutedExpertFeedForward(
     Int32,
     Int32,
-    @advanced_decoder_execution_plan.ExpertActivation
+    @advanced_decoder_execution_plan.ExpertActivation,
   )
   SharedExpertFeedForward(
     Int32,
     Int32,
-    @advanced_decoder_execution_plan.ExpertActivation
+    @advanced_decoder_execution_plan.ExpertActivation,
   )
   RoutedSharedExpertCombine(Int32, Bool, Double)
   MoeDecoderResidualAdd(Int32)
@@ -88,9 +90,10 @@ pub(all) enum GlmHybridSemanticOperation {
   KdaDecayControl(Int32, Int32, Double)
   KdaOutputGateProjection(Int32, Int32, Int32)
   KdaGatedRmsNorm(Int32, Int32, Double)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum GlmHybridAotCapability {
   Advanced(@advanced_decoder_kernel_requirements.AdvancedDecoderAotCapability)
   DecoderRmsNormAot
@@ -127,31 +130,35 @@ pub(all) enum GlmHybridAotCapability {
   KdaDecayControlAot
   KdaOutputGateProjectionAot
   KdaGatedRmsNormAot
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct GlmHybridKernelRequirement {
   priv operation : GlmHybridSemanticOperation
   priv capability : GlmHybridAotCapability
-} derive(Debug, Eq)
+}
 
 ///|
 /// Model-wide geometry shared by GLM decoder kernels. Specialized DSA, KDA,
 /// MoE, mHC, and vision geometry remains in each semantic operation.
+#derive(Debug, Eq)
 pub struct GlmHybridKernelGeometry {
   priv vocabulary_size : Int32
   priv hidden_size : Int32
   priv dense_intermediate_size : Int32
   priv decoder_layer_count : Int32
   priv context_length : Int32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct GlmHybridKernelRequirementsDigest {
   priv hex : String
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct GlmHybridKernelRequirements {
   priv source_identity : @spec.ModelIdentity
   priv source_schema_version : Int32
@@ -159,4 +166,4 @@ pub struct GlmHybridKernelRequirements {
   priv digest : GlmHybridKernelRequirementsDigest
   priv requirements : ReadOnlyArray[GlmHybridKernelRequirement]
   priv capabilities : ReadOnlyArray[GlmHybridAotCapability]
-} derive(Debug, Eq)
+}

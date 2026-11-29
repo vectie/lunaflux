@@ -6,14 +6,15 @@ import {
 }
 
 // Values
-pub fn conv3d_shape(Int, Int, Int, Int, Int, Int, Int, Int) -> (Int, Int, Int) raise PlanError
+pub fn conv3d_shape(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32) -> (Int32, Int32, Int32) raise PlanError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror PlanError {
   InvalidGeometry
   InvalidGraph
   BudgetExceeded
-} derive(Eq, @debug.Debug)
+}
 pub fn PlanError::equal(Self, Self) -> Bool
 pub fn PlanError::not_equal(Self, Self) -> Bool
 pub fn PlanError::to_repr(Self) -> @debug.Repr
@@ -22,60 +23,64 @@ pub fn PlanError::to_repr(Self) -> @debug.Repr
 pub struct Graph {
   values : ReadOnlyArray[Value]
   nodes : ReadOnlyArray[Node]
-  output : Int
+  output : Int32
   offsets : ReadOnlyArray[Int64]
   scratch_bytes : Int64
 }
-pub fn Graph::new(ArrayView[Value], ArrayView[Node], output~ : Int, max_scratch_bytes~ : Int64) -> Self raise PlanError
+pub fn Graph::new(ArrayView[Value], ArrayView[Node], output~ : Int32, max_scratch_bytes~ : Int64) -> Self raise PlanError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Node {
   operation : Operation
-  inputs : ReadOnlyArray[Int]
-  output : Int
-} derive(Eq, @debug.Debug)
+  inputs : ReadOnlyArray[Int32]
+  output : Int32
+}
 pub fn Node::equal(Self, Self) -> Bool
 pub fn Node::not_equal(Self, Self) -> Bool
 pub fn Node::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Operation {
-  Pad(batch~ : Int, input_time~ : Int, output_time~ : Int)
-  WeightNorm(outputs~ : Int, per_output~ : Int)
-  Conv(batch~ : Int, input_channels~ : Int, output_channels~ : Int, input_time~ : Int, output_time~ : Int, kernel~ : Int, dilation~ : Int, stride~ : Int, padding~ : Int)
-  Snake(batch~ : Int, channels~ : Int, time~ : Int)
+  Pad(batch~ : Int32, input_time~ : Int32, output_time~ : Int32)
+  WeightNorm(outputs~ : Int32, per_output~ : Int32)
+  Conv(batch~ : Int32, input_channels~ : Int32, output_channels~ : Int32, input_time~ : Int32, output_time~ : Int32, kernel~ : Int32, dilation~ : Int32, stride~ : Int32, padding~ : Int32)
+  Snake(batch~ : Int32, channels~ : Int32, time~ : Int32)
   Add(elements~ : Int64)
-  LayerNorm(batch~ : Int, channels~ : Int, time~ : Int)
-  Dense(batch~ : Int, input_channels~ : Int, output_channels~ : Int, time~ : Int)
-  Qkv(batch~ : Int, channels~ : Int, time~ : Int)
-  CausalAttention(batch~ : Int, heads~ : Int, head_dim~ : Int, time~ : Int)
-  MeanHeadsPool(batch~ : Int, heads~ : Int, head_dim~ : Int, output_channels~ : Int, time~ : Int)
+  LayerNorm(batch~ : Int32, channels~ : Int32, time~ : Int32)
+  Dense(batch~ : Int32, input_channels~ : Int32, output_channels~ : Int32, time~ : Int32)
+  Qkv(batch~ : Int32, channels~ : Int32, time~ : Int32)
+  CausalAttention(batch~ : Int32, heads~ : Int32, head_dim~ : Int32, time~ : Int32)
+  MeanHeadsPool(batch~ : Int32, heads~ : Int32, head_dim~ : Int32, output_channels~ : Int32, time~ : Int32)
   GeluMultiply(elements~ : Int64)
-  NormalizeRows(batch~ : Int, channels~ : Int, time~ : Int)
+  NormalizeRows(batch~ : Int32, channels~ : Int32, time~ : Int32)
   Zeros(elements~ : Int64)
-  VideoSlice(frames~ : Int, height~ : Int, width~ : Int, start_frame~ : Int, start_y~ : Int, start_x~ : Int, tile_frames~ : Int, tile_height~ : Int, tile_width~ : Int)
-  Conv3d(input_channels~ : Int, output_channels~ : Int, frames~ : Int, height~ : Int, width~ : Int, kernel~ : Int, temporal_stride~ : Int, spatial_stride~ : Int, spatial_before~ : Int, spatial_after~ : Int)
-  GroupNormSilu(channels~ : Int, frames~ : Int, height~ : Int, width~ : Int, groups~ : Int)
-  InsertTile(channels~ : Int, frames~ : Int, height~ : Int, width~ : Int, tile_height~ : Int, tile_width~ : Int, y~ : Int, x~ : Int, copy_height~ : Int, copy_width~ : Int, overlap_y~ : Int, overlap_x~ : Int)
-  InsertTime(channels~ : Int, frames~ : Int, height~ : Int, width~ : Int, tile_frames~ : Int, start~ : Int, count~ : Int)
-  GaussianPatch(channels~ : Int, frames~ : Int, height~ : Int, width~ : Int)
-} derive(Eq, @debug.Debug)
+  VideoSlice(frames~ : Int32, height~ : Int32, width~ : Int32, start_frame~ : Int32, start_y~ : Int32, start_x~ : Int32, tile_frames~ : Int32, tile_height~ : Int32, tile_width~ : Int32)
+  Conv3d(input_channels~ : Int32, output_channels~ : Int32, frames~ : Int32, height~ : Int32, width~ : Int32, kernel~ : Int32, temporal_stride~ : Int32, spatial_stride~ : Int32, spatial_before~ : Int32, spatial_after~ : Int32)
+  GroupNormSilu(channels~ : Int32, frames~ : Int32, height~ : Int32, width~ : Int32, groups~ : Int32)
+  InsertTile(channels~ : Int32, frames~ : Int32, height~ : Int32, width~ : Int32, tile_height~ : Int32, tile_width~ : Int32, y~ : Int32, x~ : Int32, copy_height~ : Int32, copy_width~ : Int32, overlap_y~ : Int32, overlap_x~ : Int32)
+  InsertTime(channels~ : Int32, frames~ : Int32, height~ : Int32, width~ : Int32, tile_frames~ : Int32, start~ : Int32, count~ : Int32)
+  GaussianPatch(channels~ : Int32, frames~ : Int32, height~ : Int32, width~ : Int32)
+}
 pub fn Operation::equal(Self, Self) -> Bool
 pub fn Operation::not_equal(Self, Self) -> Bool
 pub fn Operation::signature(Self) -> (ReadOnlyArray[Int64], Int64) raise PlanError
 pub fn Operation::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Origin {
   Input
   Weight(String)
   Temporary
-} derive(Eq, @debug.Debug)
+}
 pub fn Origin::equal(Self, Self) -> Bool
 pub fn Origin::not_equal(Self, Self) -> Bool
 pub fn Origin::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Value {
   elements : Int64
   origin : Origin
-} derive(Eq, @debug.Debug)
+}
 pub fn Value::equal(Self, Self) -> Bool
 pub fn Value::not_equal(Self, Self) -> Bool
 pub fn Value::to_repr(Self) -> @debug.Repr

@@ -32,7 +32,7 @@ pub fn PreparedDeviceExecutor::dispatch(
   token_bytes : Bytes,
 ) -> Unit raise DeviceExecutorError {
   require_ready(self.lifecycle)
-  let actual = Int64::from_int(token_bytes.length())
+  let actual = token_bytes.length().to_int64()
   if actual != self.token_bytes {
     raise InvalidTokenBytes(expected=self.token_bytes, actual~)
   }

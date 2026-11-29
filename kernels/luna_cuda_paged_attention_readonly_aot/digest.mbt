@@ -1,5 +1,6 @@
 ///|
-pub struct PagedAttentionReadOnlyDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct PagedAttentionReadOnlyDigest(String)
 
 ///|
 fn readonly_is_sha256(value : String) -> Bool {

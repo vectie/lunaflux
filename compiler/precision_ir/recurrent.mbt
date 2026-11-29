@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeltaDecayLayout {
   PerKeyComponent
   PerValueHead
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend DeltaDecayLayout with @debug.Debug::{to_repr}

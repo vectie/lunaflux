@@ -6,11 +6,11 @@ import {
 }
 
 // Values
-pub fn cosine_sine_timestep_rows_source(rows~ : Int, frequency_width~ : Int, function_symbol~ : String) -> TimestepEmbeddingCudaSource raise TimestepEmbeddingCudaSourceError
+pub fn cosine_sine_timestep_rows_source(rows~ : Int32, frequency_width~ : Int32, function_symbol~ : String) -> TimestepEmbeddingCudaSource raise TimestepEmbeddingCudaSourceError
 
-pub fn dense_silu_dense_f32_rows_source(rows~ : Int, input_width~ : Int, hidden_width~ : Int, output_width~ : Int, function_symbol~ : String) -> TimestepEmbeddingCudaSource raise TimestepEmbeddingCudaSourceError
+pub fn dense_silu_dense_f32_rows_source(rows~ : Int32, input_width~ : Int32, hidden_width~ : Int32, output_width~ : Int32, function_symbol~ : String) -> TimestepEmbeddingCudaSource raise TimestepEmbeddingCudaSourceError
 
-pub fn staged_dense_silu_dense_f32_rows_source(rows~ : Int, input_width~ : Int, hidden_width~ : Int, output_width~ : Int, function_prefix~ : String) -> Bytes raise
+pub fn staged_dense_silu_dense_f32_rows_source(rows~ : Int32, input_width~ : Int32, hidden_width~ : Int32, output_width~ : Int32, function_prefix~ : String) -> Bytes raise
 
 // Errors
 pub(all) suberror TimestepEmbeddingCudaSourceError {
@@ -23,16 +23,17 @@ pub(all) suberror TimestepEmbeddingCudaSourceError {
 pub struct TimestepEmbeddingCudaSource {
   // private fields
 }
-pub fn TimestepEmbeddingCudaSource::frequency_width(Self) -> Int
+pub fn TimestepEmbeddingCudaSource::frequency_width(Self) -> Int32
 pub fn TimestepEmbeddingCudaSource::function_symbol(Self) -> String
 pub fn TimestepEmbeddingCudaSource::numerical_contract(Self) -> TimestepEmbeddingNumericalContract
-pub fn TimestepEmbeddingCudaSource::row_count(Self) -> Int
+pub fn TimestepEmbeddingCudaSource::row_count(Self) -> Int32
 pub fn TimestepEmbeddingCudaSource::source_bytes(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TimestepEmbeddingNumericalContract {
   Float32CosSinExpfPeriod10000V1
   OrderedFloat32DenseSiluDenseV1
-} derive(Eq, @debug.Debug)
+}
 pub fn TimestepEmbeddingNumericalContract::equal(Self, Self) -> Bool
 pub fn TimestepEmbeddingNumericalContract::not_equal(Self, Self) -> Bool
 pub fn TimestepEmbeddingNumericalContract::to_repr(Self) -> @debug.Repr

@@ -7,7 +7,7 @@ fn append_manifest_i64(output : Array[Byte], value : Int64) -> Unit {
 
 ///|
 fn append_manifest_int(output : Array[Byte], value : Int32) -> Unit {
-  append_manifest_i64(output, Int64::from_int(value))
+  append_manifest_i64(output, value.to_int64())
 }
 
 ///|

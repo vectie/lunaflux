@@ -14,8 +14,8 @@ pub fn softmax_topk_source(@precision_ir.SoftmaxTopKPrecision, symbol~ : String)
 pub struct SoftmaxTopKCudaSource {
   // private fields
 }
-pub fn SoftmaxTopKCudaSource::launch(Self) -> (Int, Int, Int)
-pub fn SoftmaxTopKCudaSource::parameter_count(Self) -> Int
+pub fn SoftmaxTopKCudaSource::launch(Self) -> (Int32, Int32, Int32)
+pub fn SoftmaxTopKCudaSource::parameter_count(Self) -> Int32
 pub fn SoftmaxTopKCudaSource::plan(Self) -> @precision_ir.SoftmaxTopKPrecision
 pub fn SoftmaxTopKCudaSource::source_bytes(Self) -> Bytes
 pub fn SoftmaxTopKCudaSource::symbol(Self) -> String

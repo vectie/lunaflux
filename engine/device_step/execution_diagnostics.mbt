@@ -5,10 +5,11 @@
 /// ownership, lifecycle checks, or deterministic cleanup. The production
 /// default omits qualification-only host buffers, device transfers, and CPU
 /// scans from each token step.
+#derive(Eq, Debug)
 pub(all) enum PagedExecutionDiagnosticPolicy {
   ProductionFastPath
   QualificationDiagnostics
-} derive(Eq, Debug)
+}
 
 ///|
 fn fused_dispatch_policy_allows_span(

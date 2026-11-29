@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum QuantizationStage {
   GlobalScale
   BlockScales
   Pack
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct QuantizationSource {

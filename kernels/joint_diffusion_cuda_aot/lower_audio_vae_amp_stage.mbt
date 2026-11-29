@@ -27,7 +27,7 @@ pub fn lower_audio_vae_decoder_amp_stage_cuda_aot_candidate(
         3,
         Kernels3_7_11Dilations1_3_5,
         Float32OriginalPrecomputedActivationPackedParametersWorkspaceOutput,
-        BatchChannelTime
+        BatchChannelTime,
       ),
       AudioVaeDecoderAmpStageAot,
     ) else {

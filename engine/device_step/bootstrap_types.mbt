@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DeviceBootstrapRule {
   Capacity
   Identity
@@ -10,13 +11,14 @@ pub(all) enum DeviceBootstrapRule {
   Blueprint
   RuntimeEnvelope
   CanonicalBytes
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DeviceBootstrapError {
   InvalidBootstrap(DeviceBootstrapRule)
   BootstrapWire(@worker_wire.WorkerWireError)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Bounded startup limits for canonical worker-bootstrap evidence.
@@ -50,6 +52,7 @@ pub struct DeviceWorkerBootstrapManifest {
 /// This type can mint only the digest-bound worker protocol startup contract.
 /// Loaded numeric-weight authority must still join this manifest and its
 /// blueprint before executor preparation can publish a software owner.
+#derive(Debug, Eq)
 pub struct I8DeviceWorkerBootstrapManifestV3 {
   priv digest : @worker_wire.WorkerBootstrapDigest
   priv identity : @spec.ModelIdentity
@@ -63,7 +66,7 @@ pub struct I8DeviceWorkerBootstrapManifestV3 {
   priv module_count : Int32
   priv entry_point_count : Int32
   priv step_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DeviceBootstrapLimits::new(

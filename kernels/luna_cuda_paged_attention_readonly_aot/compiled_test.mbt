@@ -149,10 +149,10 @@ test "compiled read-only binding rejects receipt and build substitution" {
       )
     catch {
       @luna_cuda_paged_attention_readonly_aot.PagedAttentionReadOnlyMismatch(
-        CompileReceipt
+        CompileReceipt,
       )
       | @luna_cuda_paged_attention_readonly_aot.PagedAttentionReadOnlyInvalid(
-        CompileReceipt
+        CompileReceipt,
       ) => ()
       _ => fail("unexpected compile receipt rejection")
     } noraise {
@@ -174,7 +174,7 @@ test "compiled read-only binding rejects receipt and build substitution" {
     )
   catch {
     @luna_cuda_paged_attention_readonly_aot.PagedAttentionReadOnlyMismatch(
-      Determinism
+      Determinism,
     ) => ()
     _ => fail("unexpected deterministic build rejection")
   } noraise {

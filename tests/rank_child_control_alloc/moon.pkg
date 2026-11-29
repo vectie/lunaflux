@@ -11,9 +11,9 @@ pkgtype(kind: "executable")
 
 options(
   "native-stub": [ "fixture.c", "allocation_probe.c" ],
-  "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror",
   link: {
     "native": {
+      "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror",
       "cc-flags": "-O2 -include tests/rank_group_wire_alloc/allocation_redirect.h",
     },
   },

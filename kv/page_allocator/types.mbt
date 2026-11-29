@@ -1,12 +1,13 @@
 ///|
 /// Checked startup bounds for one fixed-page metadata allocator.
+#derive(Debug, Eq)
 pub struct PageAllocatorLimits {
   page_capacity : Int32
   max_run_pages : Int32
   max_active_references_per_page : Int32
   max_cached_references_per_page : Int32
   max_generation : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Opaque generational identity of one physical page slot.
@@ -15,8 +16,9 @@ pub struct PageAllocatorLimits {
 /// allocator. Callers cannot construct or mutate either component. `#valtype`
 /// is a production representation invariant: the native backend returns the
 /// two scalar components in registers and stores them inline in run buffers.
+#derive(Debug, Eq, Hash)
 #valtype
-pub struct PageId(Int32, Int32) derive(Debug, Eq, Hash)
+pub struct PageId(Int32, Int32)
 
 ///|
 /// Caller-owned, reusable output storage for exact run allocation.
@@ -50,29 +52,32 @@ pub struct PageAllocationCheckpoint(PageAllocator, UInt64)
 
 ///|
 /// Diagnostic residency of one physical page slot.
+#derive(Debug, Eq)
 pub(all) enum PageResidency {
   Free
   Allocated
   Retired
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable diagnostic copy of one page's metadata.
+#derive(Debug, Eq)
 pub struct PageSnapshot {
   id : PageId
   residency : PageResidency
   active_references : Int32
   cached_references : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Allocating diagnostic snapshot of the complete metadata owner.
+#derive(Debug, Eq)
 pub struct PageAllocatorSnapshot {
   free_pages : Int32
   allocated_pages : Int32
   retired_pages : Int32
   pages : ReadOnlyArray[PageSnapshot]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Single owner of preallocated host metadata for fixed physical pages.

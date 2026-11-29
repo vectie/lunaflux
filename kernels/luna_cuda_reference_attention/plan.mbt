@@ -1,14 +1,16 @@
 ///|
 /// CUDA-only terminal choice. Model and scheduling plans do not name vendors.
+#derive(Debug, Eq)
 pub(all) enum ReferenceAttentionBackend {
   FlashAttentionPrefill
   FlashAttentionMixed
   FlashAttentionDecode
   FlashInferDecode
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable AOT adapter; no library discovery or planning occurs in a step.
+#derive(Debug, Eq)
 pub struct ReferenceAttentionPlan {
   priv backend : ReferenceAttentionBackend
   priv abi : @abi.CudaPagedAttentionTileAbi
@@ -18,13 +20,14 @@ pub struct ReferenceAttentionPlan {
   priv output_dtype : @numeric.ComputeDType
   priv accumulator : @numeric.AccumulatorDType
   priv prefill_schedule : ReferencePrefillSchedule
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror ReferenceAttentionError {
   UnsupportedReferenceAttention
   UnsupportedReferenceAttentionFormat
-} derive(Debug, Eq)
+}
 
 ///|
 /// Read-only attention must follow a separately committed KV-write effect.

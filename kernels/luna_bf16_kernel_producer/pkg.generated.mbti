@@ -28,64 +28,68 @@ pub fn produce_luna_bf16_kernel_release(@plan.ModelPlan, @device_layout.DeviceKv
 pub fn promote_luna_bf16_kernel_release(LunaBf16CandidateSet, LunaBf16KernelReleaseInput, @luna_profile_priority.LunaPagedKernelProfileCapture, LunaBf16ProfilerEvidence, LunaBf16PromotionLimits) -> LunaBf16OfflinePromotion raise LunaBf16PromotionError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror LunaBf16KernelProducerError {
   Invalid(LunaBf16KernelProducerRule)
   Mismatch(LunaBf16KernelProducerRule)
-  LimitExceeded(LunaBf16KernelProducerRule, maximum~ : Int)
-} derive(Eq, @debug.Debug)
+  LimitExceeded(LunaBf16KernelProducerRule, maximum~ : Int32)
+}
 pub fn LunaBf16KernelProducerError::equal(Self, Self) -> Bool
 pub fn LunaBf16KernelProducerError::not_equal(Self, Self) -> Bool
 pub fn LunaBf16KernelProducerError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror LunaBf16PromotionError {
   LunaBf16PromotionRejected(LunaBf16PromotionRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaBf16PromotionError::equal(Self, Self) -> Bool
 pub fn LunaBf16PromotionError::not_equal(Self, Self) -> Bool
 pub fn LunaBf16PromotionError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct LunaBf16BenchmarkShape {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaBf16BenchmarkShape::equal(Self, Self) -> Bool
-pub fn LunaBf16BenchmarkShape::new(prefill_rows~ : Int, decode_rows~ : Int, query_tokens~ : Int, page_table_entries~ : Int, trace~ : LunaBf16PromotionDigest) -> Self raise LunaBf16PromotionError
+pub fn LunaBf16BenchmarkShape::new(prefill_rows~ : Int32, decode_rows~ : Int32, query_tokens~ : Int32, page_table_entries~ : Int32, trace~ : LunaBf16PromotionDigest) -> Self raise LunaBf16PromotionError
 pub fn LunaBf16BenchmarkShape::not_equal(Self, Self) -> Bool
 pub fn LunaBf16BenchmarkShape::to_repr(Self) -> @debug.Repr
 
 pub struct LunaBf16CandidateSet {
   // private fields
 }
-pub fn LunaBf16CandidateSet::candidate_key(Self, Int) -> String?
-pub fn LunaBf16CandidateSet::candidate_recipe_bytes(Self, Int) -> Bytes?
+pub fn LunaBf16CandidateSet::candidate_key(Self, Int32) -> String?
+pub fn LunaBf16CandidateSet::candidate_recipe_bytes(Self, Int32) -> Bytes?
 pub fn LunaBf16CandidateSet::candidate_set_bytes(Self) -> Bytes
 pub fn LunaBf16CandidateSet::candidate_set_sha256(Self) -> String
-pub fn LunaBf16CandidateSet::candidate_source_bytes(Self, Int) -> Bytes?
+pub fn LunaBf16CandidateSet::candidate_source_bytes(Self, Int32) -> Bytes?
 pub fn LunaBf16CandidateSet::candidates(Self) -> ReadOnlyArray[LunaBf16KernelCandidate]
 pub fn LunaBf16CandidateSet::compiler_policy(Self) -> @luna_specialization.LunaCompilerPolicy
 pub fn LunaBf16CandidateSet::inventory_bytes(Self) -> Bytes
 pub fn LunaBf16CandidateSet::inventory_sha256(Self) -> String
 pub fn LunaBf16CandidateSet::model_identity(Self) -> @spec.ModelIdentity
-pub fn LunaBf16CandidateSet::operation_count(Self) -> Int
+pub fn LunaBf16CandidateSet::operation_count(Self) -> Int32
 pub fn LunaBf16CandidateSet::profile(Self) -> @launch_contract.PagedKernelProfile
 pub fn LunaBf16CandidateSet::target(Self) -> @catalog.DeviceTarget
-pub fn LunaBf16CandidateSet::total_bytes(Self) -> Int
+pub fn LunaBf16CandidateSet::total_bytes(Self) -> Int32
 
 pub struct LunaBf16CandidateSetLimits {
   // private fields
 }
-pub fn LunaBf16CandidateSetLimits::new(max_operations~ : Int, max_source_bytes~ : Int, max_recipe_bytes~ : Int, max_total_bytes~ : Int) -> Self raise LunaBf16KernelProducerError
+pub fn LunaBf16CandidateSetLimits::new(max_operations~ : Int32, max_source_bytes~ : Int32, max_recipe_bytes~ : Int32, max_total_bytes~ : Int32) -> Self raise LunaBf16KernelProducerError
 
 pub struct LunaBf16EndToEndObservation {
   // private fields
 }
-pub fn LunaBf16EndToEndObservation::new(trial_ordinal~ : Int, workload~ : LunaBf16PromotionDigest, baseline_duration_ns~ : Int64, candidate_duration_ns~ : Int64, correctness~ : LunaBf16PromotionDigest, correctness_passed~ : Bool) -> Self raise LunaBf16PromotionError
+pub fn LunaBf16EndToEndObservation::new(trial_ordinal~ : Int32, workload~ : LunaBf16PromotionDigest, baseline_duration_ns~ : Int64, candidate_duration_ns~ : Int64, correctness~ : LunaBf16PromotionDigest, correctness_passed~ : Bool) -> Self raise LunaBf16PromotionError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaBf16KernelCandidate {
   Pointwise(@luna_cuda_pointwise_aot.PointwiseCudaLowering)
   Projection(@luna_cuda_projection_aot.ProjectionCudaLowering)
   PagedAttention(@luna_cuda_paged_attention_aot.PagedAttentionCudaLowering)
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaBf16KernelCandidate::equal(Self, Self) -> Bool
 pub fn LunaBf16KernelCandidate::family_name(Self) -> String
 pub fn LunaBf16KernelCandidate::not_equal(Self, Self) -> Bool
@@ -98,8 +102,9 @@ pub fn LunaBf16KernelCandidate::to_repr(Self) -> @debug.Repr
 pub struct LunaBf16KernelProducerLimits {
   // private fields
 }
-pub fn LunaBf16KernelProducerLimits::new(max_operations~ : Int, launch_contracts~ : @launch_contract.LaunchContractLimits, bundle~ : @luna_kernel_bundle.LunaKernelBundleLimits) -> Self raise LunaBf16KernelProducerError
+pub fn LunaBf16KernelProducerLimits::new(max_operations~ : Int32, launch_contracts~ : @launch_contract.LaunchContractLimits, bundle~ : @luna_kernel_bundle.LunaKernelBundleLimits) -> Self raise LunaBf16KernelProducerError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaBf16KernelProducerRule {
   Limits
   CompleteGraph
@@ -119,7 +124,7 @@ pub(all) enum LunaBf16KernelProducerRule {
   CandidateSource
   CandidateRecipe
   CandidateInventory
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaBf16KernelProducerRule::equal(Self, Self) -> Bool
 pub fn LunaBf16KernelProducerRule::not_equal(Self, Self) -> Bool
 pub fn LunaBf16KernelProducerRule::to_repr(Self) -> @debug.Repr
@@ -135,7 +140,7 @@ pub fn LunaBf16KernelReleaseInput::has_authenticated_embedded_greedy_sampling(Se
 pub struct LunaBf16MicrobenchmarkObservation {
   // private fields
 }
-pub fn LunaBf16MicrobenchmarkObservation::new(operation~ : @plan.OperationId, shape_ordinal~ : Int, trial_ordinal~ : Int, shape~ : LunaBf16BenchmarkShape, baseline_duration_ns~ : Int64, candidate_duration_ns~ : Int64, correctness~ : LunaBf16PromotionDigest, dispatch_canary~ : LunaBf16PromotionDigest, correctness_passed~ : Bool) -> Self raise LunaBf16PromotionError
+pub fn LunaBf16MicrobenchmarkObservation::new(operation~ : @plan.OperationId, shape_ordinal~ : Int32, trial_ordinal~ : Int32, shape~ : LunaBf16BenchmarkShape, baseline_duration_ns~ : Int64, candidate_duration_ns~ : Int64, correctness~ : LunaBf16PromotionDigest, dispatch_canary~ : LunaBf16PromotionDigest, correctness_passed~ : Bool) -> Self raise LunaBf16PromotionError
 
 pub struct LunaBf16OfflineCompilation {
   // private fields
@@ -148,7 +153,7 @@ pub struct LunaBf16OfflinePromotion {
 pub fn LunaBf16OfflinePromotion::candidate_set_digest(Self) -> String
 pub fn LunaBf16OfflinePromotion::digest(Self) -> LunaBf16PromotionDigest
 pub fn LunaBf16OfflinePromotion::launch_contract_digest(Self) -> LunaBf16PromotionDigest
-pub fn LunaBf16OfflinePromotion::operation_count(Self) -> Int
+pub fn LunaBf16OfflinePromotion::operation_count(Self) -> Int32
 pub fn LunaBf16OfflinePromotion::profiler_evidence_digest(Self) -> LunaBf16PromotionDigest
 pub fn LunaBf16OfflinePromotion::release_manifest_digest(Self) -> String
 
@@ -157,19 +162,20 @@ pub struct LunaBf16ProfilerEvidence {
 }
 pub fn LunaBf16ProfilerEvidence::canonical_bytes(Self) -> Bytes
 pub fn LunaBf16ProfilerEvidence::digest(Self) -> LunaBf16PromotionDigest
-pub fn LunaBf16ProfilerEvidence::end_to_end_count(Self) -> Int
-pub fn LunaBf16ProfilerEvidence::microbenchmark_count(Self) -> Int
+pub fn LunaBf16ProfilerEvidence::end_to_end_count(Self) -> Int32
+pub fn LunaBf16ProfilerEvidence::microbenchmark_count(Self) -> Int32
 
 pub struct LunaBf16ProfilerEvidenceLimits {
   // private fields
 }
-pub fn LunaBf16ProfilerEvidenceLimits::new(maximum_candidates~ : Int, maximum_shapes_per_candidate~ : Int, trials_per_shape~ : Int, end_to_end_trials~ : Int, maximum_end_to_end_regression_ppm~ : Int, maximum_canonical_bytes~ : Int) -> Self raise LunaBf16PromotionError
+pub fn LunaBf16ProfilerEvidenceLimits::new(maximum_candidates~ : Int32, maximum_shapes_per_candidate~ : Int32, trials_per_shape~ : Int32, end_to_end_trials~ : Int32, maximum_end_to_end_regression_ppm~ : Int32, maximum_canonical_bytes~ : Int32) -> Self raise LunaBf16PromotionError
 
-pub struct LunaBf16PromotionDigest(String) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct LunaBf16PromotionDigest(String)
 pub fn LunaBf16PromotionDigest::as_hex(Self) -> String
 pub fn LunaBf16PromotionDigest::equal(Self, Self) -> Bool
 pub fn LunaBf16PromotionDigest::from_sha256(String) -> Self raise LunaBf16PromotionError
-pub fn LunaBf16PromotionDigest::hash(Self) -> Int
+pub fn LunaBf16PromotionDigest::hash(Self) -> Int32
 pub fn LunaBf16PromotionDigest::hash_combine(Self, Hasher) -> Unit
 pub fn LunaBf16PromotionDigest::not_equal(Self, Self) -> Bool
 pub fn LunaBf16PromotionDigest::to_repr(Self) -> @debug.Repr
@@ -177,8 +183,9 @@ pub fn LunaBf16PromotionDigest::to_repr(Self) -> @debug.Repr
 pub struct LunaBf16PromotionLimits {
   // private fields
 }
-pub fn LunaBf16PromotionLimits::new(maximum_canonical_bytes~ : Int) -> Self raise LunaBf16PromotionError
+pub fn LunaBf16PromotionLimits::new(maximum_canonical_bytes~ : Int32) -> Self raise LunaBf16PromotionError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LunaBf16PromotionRule {
   Limits
   Digest
@@ -197,7 +204,7 @@ pub(all) enum LunaBf16PromotionRule {
   LaunchContract
   ReleaseAuthority
   CanonicalBytes
-} derive(Eq, @debug.Debug)
+}
 pub fn LunaBf16PromotionRule::equal(Self, Self) -> Bool
 pub fn LunaBf16PromotionRule::not_equal(Self, Self) -> Bool
 pub fn LunaBf16PromotionRule::to_repr(Self) -> @debug.Repr

@@ -1,11 +1,13 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProcessLimitRule {
   FrameBytes
   IoTimeoutMillis
   ShutdownTimeoutMillis
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ProcessOperation {
   Write
   Read
@@ -13,9 +15,10 @@ pub(all) enum ProcessOperation {
   Wait
   Terminate
   Close
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror ProcessError {
   InvalidLimit(ProcessLimitRule)
   InvalidRange(ProcessOperation)
@@ -24,7 +27,7 @@ pub(all) suberror ProcessError {
   Timeout(ProcessOperation)
   ChannelClosed(ProcessOperation)
   OperationFailed(ProcessOperation)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Validated fixed bounds for one child channel.

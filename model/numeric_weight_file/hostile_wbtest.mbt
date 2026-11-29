@@ -360,7 +360,7 @@ test "copy failure retains cleanup failure and permits deterministic retry" {
       arena,
       DeviceFailed(InvalidArgument(CopyToDevice)),
       Transfer,
-      DriverFailure(AllocationClose)
+      DriverFailure(AllocationClose),
     ) else {
     fail("copy/cleanup compound failure lost authority")
   }

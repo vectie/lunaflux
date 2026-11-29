@@ -10,7 +10,7 @@ import {
 }
 
 // Values
-pub fn parse_attention_bucket_routes(Bytes, scope~ : String, @luna_execution_graph_strategy.ExecutionGraphBucketTable, baseline~ : Int, ArrayView[Int]) -> @luna_execution_graph_strategy.ExecutionGraphMeasuredRoutes raise AttentionTuningError
+pub fn parse_attention_bucket_routes(Bytes, scope~ : String, @luna_execution_graph_strategy.ExecutionGraphBucketTable, baseline~ : Int32, ArrayView[Int32]) -> @luna_execution_graph_strategy.ExecutionGraphMeasuredRoutes raise AttentionTuningError
 
 pub fn parse_attention_resource_budget(Bytes, scope~ : String) -> @luna_attention_tile_compiler.AttentionResourceBudget raise AttentionTuningError
 
@@ -19,9 +19,10 @@ pub fn parse_attention_resource_feedback(Bytes, scope~ : String, ArrayView[@luna
 pub fn parse_attention_tuning_records(Bytes, scope~ : String, backend~ : @luna_attention_strategy.AttentionBackendId, target~ : @luna_attention_strategy.AttentionTargetId, problem~ : @luna_attention_strategy.AttentionCompileProblem, ArrayView[@luna_attention_strategy.AttentionTileCandidate]) -> ReadOnlyArray[@luna_attention_strategy.AttentionAutotuneRecord] raise AttentionTuningError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror AttentionTuningError {
   InvalidTable
-} derive(Eq, @debug.Debug)
+}
 pub fn AttentionTuningError::equal(Self, Self) -> Bool
 pub fn AttentionTuningError::not_equal(Self, Self) -> Bool
 pub fn AttentionTuningError::to_repr(Self) -> @debug.Repr

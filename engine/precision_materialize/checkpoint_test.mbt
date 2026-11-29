@@ -163,7 +163,7 @@ async test "packed checkpoint transfers preserve NVFP4 MXFP4 and BF16 without ex
       )
     catch {
       @precision_materialize.PackedCheckpointError::TensorStorageMismatch(
-        "bias"
+        "bias",
       ) => ()
       _ => fail("wrong rank error")
     } noraise {

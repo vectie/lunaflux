@@ -157,7 +157,7 @@ pub fn lower_scaled_rotary_position_cuda_aot_candidate(
         original_positions,
         factor,
         fast,
-        slow
+        slow,
       ),
       ScaledRotaryPositionAot,
     ) else {

@@ -20,7 +20,7 @@ pub fn lower_moe_grouped_routing_cuda_aot_candidate(
         selected_group_count,
         experts_per_token,
         normalize,
-        scaling
+        scaling,
       ),
       MoeGroupedRoutingAot,
     ) else {

@@ -1,10 +1,11 @@
 ///|
 /// Device-neutral striped ownership of complete vectors. The extent is finite;
 /// the descriptor is constant-sized even for a large transfer domain.
+#derive(Eq, Debug)
 pub struct VectorOwnership {
   priv vectors : Int32
   priv owners : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend VectorOwnership with Eq::{equal, not_equal}

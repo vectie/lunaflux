@@ -321,7 +321,7 @@ async fn run_fp8_probe(args : Array[String]) -> Unit {
     "usage: fp8_v2_cuda_probe run SIMPLE_CUBIN GATED_CUBIN TOOLCHAIN_SHA256 CYCLES sm_120",
   )
   require_fp8_probe(args[6] == "sm_120", "probe target must be exact sm_120")
-  let cycles = @string.parse_int(args[5], base=10) catch {
+  let cycles = @string.parse_int(args[5], radix=10) catch {
     _ => raise Fp8V2CudaProbeError::Rejected("cycles is not an integer")
   }
   require_fp8_probe(cycles > 0 && cycles <= 32, "cycles outside 1..32")

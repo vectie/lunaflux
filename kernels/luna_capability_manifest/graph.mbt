@@ -1,11 +1,12 @@
 ///|
+#derive(Debug, Eq)
 pub struct LunaGraphShapeClass {
   priv phase : @device_profile.ExecutionPhase
   priv batch_rows : Int32
   priv query_tokens_per_row : Int32
   priv context_tokens : Int32
   priv token_rows : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaGraphShapeClass::from_execution_shape(
@@ -50,7 +51,8 @@ pub fn LunaGraphShapeClass::token_rows(self : LunaGraphShapeClass) -> Int64 {
 }
 
 ///|
-pub struct LunaValidatedEagerFallbackDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct LunaValidatedEagerFallbackDigest(String)
 
 ///|
 pub fn LunaValidatedEagerFallbackDigest::from_sha256(
@@ -70,13 +72,14 @@ pub fn LunaValidatedEagerFallbackDigest::as_hex(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct LunaGraphCapabilityMetadata {
   priv shape_class : LunaGraphShapeClass
   priv capture_safe : Bool
   priv graph_memory_bytes : Int64
   priv graph_memory_alignment : Int64
   priv eager_fallback : LunaValidatedEagerFallbackDigest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaGraphCapabilityMetadata::new(
@@ -139,6 +142,7 @@ pub fn LunaGraphCapabilityMetadata::eager_fallback_digest(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaGraphExecutionDisposition {
   LunaValidatedEagerFallback
-} derive(Debug, Eq)
+}

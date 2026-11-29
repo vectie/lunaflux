@@ -7,11 +7,12 @@ pub struct AffineLayerNormCudaSource {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror AffineLayerNormSourceError {
   InvalidGeometry
   InvalidEpsilon
   InvalidSymbol
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend AffineLayerNormSourceError with Eq::{equal, not_equal}

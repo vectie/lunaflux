@@ -29,7 +29,7 @@ pub struct Execution[F] {
 pub fn[F : PreparedFrame] Execution::advance(Self[F]) -> @joint_diffusion_loop.Progress raise
 pub fn[F] Execution::cancel(Self[F]) -> Unit
 pub fn[F : PreparedFrame] Execution::close(Self[F]) -> Unit raise
-pub fn[F] Execution::completed_steps(Self[F]) -> Int
+pub fn[F] Execution::completed_steps(Self[F]) -> Int32
 pub fn[F] Execution::is_closed(Self[F]) -> Bool
 pub fn[F] Execution::new(@joint_diffusion_loop.PreparedPlan, ArrayView[F]) -> Self[F] raise ExecutionError
 pub fn[F] Execution::progress(Self[F]) -> @joint_diffusion_loop.Progress
@@ -40,10 +40,11 @@ pub struct Pipeline[F] {
 pub fn[F : PreparedFrame] Pipeline::advance(Self[F]) -> PipelineStage raise
 pub fn[F] Pipeline::cancel(Self[F]) -> Unit
 pub fn[F : PreparedFrame] Pipeline::close(Self[F]) -> Unit raise
-pub fn[F] Pipeline::completed_frames(Self[F]) -> Int
+pub fn[F] Pipeline::completed_frames(Self[F]) -> Int32
 pub fn[F] Pipeline::new(@joint_diffusion_loop.PreparedPlan, ArrayView[F], ArrayView[F], F, F) -> Self[F] raise PipelineError
 pub fn[F] Pipeline::stage(Self[F]) -> PipelineStage
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PipelineStage {
   Conditioning
   Denoising
@@ -53,7 +54,7 @@ pub(all) enum PipelineStage {
   Cancelled
   Failed
   Closed
-} derive(Eq, @debug.Debug)
+}
 pub fn PipelineStage::equal(Self, Self) -> Bool
 pub fn PipelineStage::not_equal(Self, Self) -> Bool
 pub fn PipelineStage::to_repr(Self) -> @debug.Repr

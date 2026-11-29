@@ -16,24 +16,24 @@ fn blueprint_output_width(
   let width = match operation.shape() {
     EmbeddingShape(width~, ..)
     | NormalizationShape(width~, ..)
-    | ElementwiseShape(width~) => Int64::from_int(width)
-    ProjectionShape(output_width~, ..) => Int64::from_int(output_width)
+    | ElementwiseShape(width~) => width.to_int64()
+    ProjectionShape(output_width~, ..) => output_width.to_int64()
     RotaryShape(query_heads~, kv_heads~, head_dimension~, ..) =>
       checked_blueprint_product(
-        Int64::from_int(query_heads + 2 * kv_heads),
-        Int64::from_int(head_dimension),
+        (query_heads + 2 * kv_heads).to_int64(),
+        head_dimension.to_int64(),
       )
     QkNormalizationShape(query_heads~, kv_heads~, head_dimension~, ..) =>
       checked_blueprint_product(
-        Int64::from_int(query_heads + 2 * kv_heads),
-        Int64::from_int(head_dimension),
+        (query_heads + 2 * kv_heads).to_int64(),
+        head_dimension.to_int64(),
       )
     AttentionShape(query_heads~, head_dimension~, ..) =>
       checked_blueprint_product(
-        Int64::from_int(query_heads),
-        Int64::from_int(head_dimension),
+        query_heads.to_int64(),
+        head_dimension.to_int64(),
       )
-    GatedMlpShape(hidden_size~, ..) => Int64::from_int(hidden_size)
+    GatedMlpShape(hidden_size~, ..) => hidden_size.to_int64()
   }
   if width <= 0L {
     raise blueprint_operation_error(operation.id(), ActivationRegion)

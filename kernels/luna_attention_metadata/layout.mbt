@@ -2,10 +2,11 @@
 /// Device-independent, bounded CSR tile metadata layout. Four query granularities
 /// share one step lifetime. Records are [row, token_begin, row_begin, row_end,
 /// sequence_length, page_begin, page_end, exclusive_key_end].
+#derive(Eq, Debug)
 pub struct AttentionMetadataLayout {
   priv maximum_rows : Int32
   priv maximum_tokens : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend AttentionMetadataLayout with @moonbitlang/core/debug.Debug::{to_repr}

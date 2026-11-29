@@ -1,9 +1,10 @@
 ///|
 /// Limits made effective by admission for one accepted request.
+#derive(Debug, Eq)
 pub struct EffectiveLimits {
   priv max_new_tokens : Int32
   priv context_ceiling : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn EffectiveLimits::new(
@@ -35,10 +36,11 @@ pub fn EffectiveLimits::context_ceiling(self : EffectiveLimits) -> Int32 {
 
 ///|
 /// Accepted stream event payload.
+#derive(Debug, Eq)
 pub struct AcceptedEvent {
   model_identity : @spec.ModelIdentity
   effective_limits : EffectiveLimits
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AcceptedEvent::new(
@@ -62,10 +64,11 @@ pub fn AcceptedEvent::effective_limits(self : AcceptedEvent) -> EffectiveLimits 
 
 ///|
 /// Optional decoded token delta. It deliberately has no `Debug`.
+#derive(Eq)
 pub struct DecodedDelta {
   text : String
   utf8_bytes : Int32
-} derive(Eq)
+}
 
 ///|
 pub fn DecodedDelta::from_utf8(
@@ -140,12 +143,13 @@ pub fn TokenEvent::position(self : TokenEvent) -> Int32 {
 
 ///|
 /// Monotonic token accounting snapshot.
+#derive(Debug, Eq)
 pub struct Usage {
   input_tokens : Int32
   cached_input_tokens : Int32
   output_tokens : Int32
   total_tokens : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Constructs the first usage snapshot before any output token is published.
@@ -214,20 +218,22 @@ pub fn Usage::total_tokens(self : Usage) -> Int32 {
 
 ///|
 /// Terminal successful outcome vocabulary.
+#derive(Debug, Eq)
 pub(all) enum FinishReason {
   StopSequence
   TokenLimit
   Cancelled
-} derive(Debug, Eq)
+}
 
 ///|
 /// Completed stream event payload. It deliberately has no `Debug` because the
 /// optional final decoded tail may contain request output.
+#derive(Eq)
 pub struct CompletedEvent {
   finish_reason : FinishReason
   final_usage : Usage
   final_delta : DecodedDelta?
-} derive(Eq)
+}
 
 ///|
 pub fn CompletedEvent::new(

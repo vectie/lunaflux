@@ -41,13 +41,15 @@ pub fn prefill_query_count(
 }
 
 ///|
+#derive(Debug, Eq)
 pub suberror WorkPlanError {
   InvalidRange
-} derive(Debug, Eq)
+}
 
 ///|
 /// Half-open ranges for one logical row. Pure value semantics; no arrays,
 /// ownership mutation or backend identity. KV writes survive absent logits.
+#derive(Debug, Eq)
 #valtype
 pub struct RowWork {
   priv packed_start : Int32
@@ -55,7 +57,7 @@ pub struct RowWork {
   priv computed : Int32
   priv context_end : Int32
   priv output_demand : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RowWork::new(

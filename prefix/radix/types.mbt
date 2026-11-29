@@ -5,16 +5,19 @@ const ABSOLUTE_MAX_PREFIX_CAPACITY : Int32 = 1_048_576
 const ABSOLUTE_MAX_PREFIX_GENERATION : Int32 = 2_147_483_647
 
 ///|
+#derive(Debug, Eq, Hash)
 #valtype
-pub struct PrefixEntryId(Int32, Int32) derive(Debug, Eq, Hash)
+pub struct PrefixEntryId(Int32, Int32)
 
 ///|
+#derive(Debug, Eq)
 pub struct PrefixLayout {
   version : Int32
   tokens_per_page : Int32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct PrefixIndexLimits {
   entry_capacity : Int32
   node_capacity : Int32
@@ -24,7 +27,7 @@ pub struct PrefixIndexLimits {
   max_scope_bytes : Int32
   max_active_references_per_entry : Int32
   max_generation : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct PrefixLookupBuffer {
@@ -111,22 +114,24 @@ pub struct PrefixEvictionStart {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct PrefixEntrySnapshot {
   id : PrefixEntryId
   token_count : Int32
   page_count : Int32
   active_references : Int32
   recency : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct PrefixIndexSnapshot {
   entry_count : Int32
   retired_entry_count : Int32
   node_count : Int32
   page_count : Int32
   entries : ReadOnlyArray[PrefixEntrySnapshot]
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct PrefixIndex {

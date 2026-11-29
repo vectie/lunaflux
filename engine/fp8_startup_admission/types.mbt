@@ -1,5 +1,6 @@
 ///|
-pub struct Fp8StartupAdmissionVersion(Int32) derive(Debug, Eq)
+#derive(Debug, Eq)
+pub struct Fp8StartupAdmissionVersion(Int32)
 
 ///|
 pub fn Fp8StartupAdmissionVersion::v1() -> Fp8StartupAdmissionVersion {
@@ -14,7 +15,8 @@ pub fn Fp8StartupAdmissionVersion::as_int(
 }
 
 ///|
-pub struct Fp8StartupAdmissionDigest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct Fp8StartupAdmissionDigest(String)
 
 ///|
 pub fn Fp8StartupAdmissionDigest::as_hex(
@@ -24,9 +26,10 @@ pub fn Fp8StartupAdmissionDigest::as_hex(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct Fp8StartupAdmissionLimits {
   priv max_canonical_bytes : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Fp8StartupAdmissionLimits::new(
@@ -39,6 +42,7 @@ pub fn Fp8StartupAdmissionLimits::new(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Fp8StartupAdmissionRule {
   Limit
   ModelPlan
@@ -46,12 +50,13 @@ pub(all) enum Fp8StartupAdmissionRule {
   KernelEvidence
   EntryBinding
   CanonicalBytes
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror Fp8StartupAdmissionError {
   Fp8StartupRejected(Fp8StartupAdmissionRule)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Pure, inert startup evidence for one exact finite-E4M3 execution path.
@@ -69,7 +74,8 @@ pub struct Fp8StartupAdmission {
 }
 
 ///|
-pub struct Fp8StartupAdmissionV2Version(Int32) derive(Debug, Eq)
+#derive(Debug, Eq)
+pub struct Fp8StartupAdmissionV2Version(Int32)
 
 ///|
 pub fn Fp8StartupAdmissionV2Version::v2() -> Fp8StartupAdmissionV2Version {
@@ -84,7 +90,8 @@ pub fn Fp8StartupAdmissionV2Version::as_int(
 }
 
 ///|
-pub struct Fp8StartupAdmissionV2Digest(String) derive(Debug, Eq, Hash)
+#derive(Debug, Eq, Hash)
+pub struct Fp8StartupAdmissionV2Digest(String)
 
 ///|
 pub fn Fp8StartupAdmissionV2Digest::as_hex(

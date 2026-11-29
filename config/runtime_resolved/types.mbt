@@ -1,5 +1,6 @@
 ///|
 /// Cross-component startup relations checked by runtime capacity resolution.
+#derive(Debug, Eq)
 pub(all) enum RuntimeCapacityRule {
   EmergencyReserveWithinPhysicalPages
   ContextFitsBlockTable
@@ -21,17 +22,19 @@ pub(all) enum RuntimeCapacityRule {
   GraphMemoryEvidence
   GraphMemoryCeiling
   DeviceMemoryUpperBound
-} derive(Debug, Eq)
+}
 
 ///|
 /// Payload-safe startup failure. The rule names only bounded configuration
 /// categories; it contains no model path, request data, or device details.
+#derive(Debug, Eq)
 pub(all) suberror RuntimeCapacityError {
   Invalid(RuntimeCapacityRule)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable subjects for derived startup-capacity explanations.
+#derive(Debug, Eq)
 pub(all) enum RuntimeCapacitySubject {
   ContextPagesPerRequest
   TotalRequestSlots
@@ -41,10 +44,11 @@ pub(all) enum RuntimeCapacitySubject {
   PlanBufferCount
   PageGenerationLimit
   BlockTableGenerationLimit
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable reasons for deterministic startup-capacity decisions.
+#derive(Debug, Eq)
 pub(all) enum RuntimeCapacityReason {
   CeilingDivision
   CombinedConfiguredCapacity
@@ -54,14 +58,15 @@ pub(all) enum RuntimeCapacityReason {
   RequestSlotsTimesMaximumGeneratedTokens
   FixedDoubleBuffer
   OwnerMaximumGenerationDefault
-} derive(Debug, Eq)
+}
 
 ///|
 /// One bounded explanation for a derived startup capacity.
+#derive(Debug, Eq)
 pub struct RuntimeCapacityDecision {
   subject : RuntimeCapacitySubject
   reason : RuntimeCapacityReason
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable startup-only materialization of scheduler, cache, model-shape,
@@ -69,6 +74,7 @@ pub struct RuntimeCapacityDecision {
 ///
 /// It deliberately contains no device KV byte count, kernel support claim, or
 /// live mutable runtime state.
+#derive(Debug, Eq)
 pub struct ResolvedRuntimeCapacity {
   priv tokens_per_page : Int32
   priv total_page_count : Int32
@@ -102,15 +108,16 @@ pub struct ResolvedRuntimeCapacity {
   priv prefix_index_limits : @radix.PrefixIndexLimits?
   priv prefix_layout : @radix.PrefixLayout
   priv decisions : ReadOnlyArray[RuntimeCapacityDecision]
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable availability of authenticated CUDA-graph memory accounting.
+#derive(Debug, Eq)
 pub(all) enum RuntimeGraphMemoryAvailability {
   GraphAccountingAbsent
   GraphAccountingUnsupported
   GraphAccountingBounded
-} derive(Debug, Eq)
+}
 
 ///|
 /// Opaque startup resolution of arena reservations and an authenticated
@@ -120,6 +127,7 @@ pub(all) enum RuntimeGraphMemoryAvailability {
 /// exactly once. The graph-aware startup upper bound exists only when capture
 /// metadata and a positive v2 descriptor ceiling were both admitted. An
 /// eager-only v1 descriptor never projects an inert future graph bound.
+#derive(Debug, Eq)
 pub struct ResolvedGraphMemoryCapacity {
   priv availability : RuntimeGraphMemoryAvailability
   priv arena_reserved_total_bytes : Int64
@@ -127,4 +135,4 @@ pub struct ResolvedGraphMemoryCapacity {
   priv declared_alignment_bytes : Int64?
   priv descriptor_ceiling_bytes : Int64?
   priv device_startup_upper_bound_bytes : Int64?
-} derive(Debug, Eq)
+}

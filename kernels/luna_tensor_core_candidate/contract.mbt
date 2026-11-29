@@ -1,24 +1,28 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTileTensorCoreMatrixLayout {
   TensorCoreRowMajor
   TensorCoreColumnMajor
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTileTensorCoreAccumulator {
   TensorCoreAccumulatorF32
   TensorCoreAccumulatorBf16
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTileTensorCoreEpilogue {
   TensorCoreIdentityEpilogue
   TensorCoreBiasEpilogue
   TensorCoreSiluEpilogue
-} derive(Debug, Eq)
+}
 
 ///|
 /// Exact source-only contract for the initial one-warp WMMA candidate.
+#derive(Debug, Eq)
 pub struct LunaTileBf16Mma16x16x16Contract {
   priv compute_major : Int32
   priv compute_minor : Int32
@@ -36,7 +40,7 @@ pub struct LunaTileBf16Mma16x16x16Contract {
   priv epilogue : LunaTileTensorCoreEpilogue
   priv block_threads : Int32
   priv maximum_registers_per_thread : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileBf16Mma16x16x16Contract::new(

@@ -1,9 +1,11 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaModelPreparationPrerequisite {
   DigestPinnedRuntimeDescriptorAdmission
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaModelPhysicalGate {
   UnsupportedPlatform
   DriverLibraryMissing
@@ -13,16 +15,18 @@ pub(all) enum LunaModelPhysicalGate {
   InventoryFailed
   AssignedDeviceMissing
   DeviceTargetMismatch
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaModelPreparationOutcome {
   LunaModelPreflightComplete
   LunaModelNotPrepared(LunaModelPreparationPrerequisite)
   LunaModelPhysicalGate(LunaModelPhysicalGate)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaModelStartupStage {
   ModelRootAdmission
   KernelRootAdmission
@@ -32,24 +36,26 @@ pub(all) enum LunaModelStartupStage {
   RuntimeDescriptorAdmission
   ModelRootClose
   KernelRootClose
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaModelStartupCleanup {
   ModelRoot
   KernelRoot
   BothRoots
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror LunaModelStartupError {
   Failed(LunaModelStartupStage)
   FailedAndClose(
     primary~ : LunaModelStartupStage,
-    cleanup~ : LunaModelStartupCleanup
+    cleanup~ : LunaModelStartupCleanup,
   )
   CloseFailed(LunaModelStartupCleanup)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Result of a fully digest-pinned inert admission and an exact device probe.

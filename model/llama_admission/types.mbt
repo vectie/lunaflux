@@ -4,12 +4,13 @@
 /// This value owns no weight bytes and no device resource. It proves that the
 /// selected configuration, safetensors metadata, semantic plan, and exact
 /// tensor vocabulary agree before materialization begins.
+#derive(Debug, Eq)
 pub struct LlamaAdmission {
   metadata : @spec.LlamaModelMetadata
   safetensors : @safetensors.SafetensorsMetadata
   plan : @plan.ModelPlan
   bindings : @llama_weights.LlamaWeightBindings
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LlamaAdmission::metadata(

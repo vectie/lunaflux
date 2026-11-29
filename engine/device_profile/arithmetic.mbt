@@ -23,8 +23,8 @@ fn exact_shape(
   if query_tokens_per_row <= 0 {
     raise InvalidShape(NonPositiveQueryTokens)
   }
-  let batch = Int64::from_int(batch_rows)
-  let query = Int64::from_int(query_tokens_per_row)
+  let batch = batch_rows.to_int64()
+  let query = query_tokens_per_row.to_int64()
   if query != 0L && batch > MAX_INT64 / query {
     raise InvalidShape(TokenRowOverflow)
   }

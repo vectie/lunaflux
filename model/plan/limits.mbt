@@ -4,6 +4,7 @@
 /// The representation is opaque so callers cannot fabricate a value above the
 /// package's hard ceilings. Limits are checked before numeric-schema mapping,
 /// operation ownership, capability collection, or canonical hashing.
+#derive(Debug, Eq)
 pub struct ModelPlanLimits {
   priv max_operations : Int32
   priv max_numeric_tensors : Int32
@@ -12,7 +13,7 @@ pub struct ModelPlanLimits {
   priv max_runtime_inputs_per_operation : Int32
   priv max_outputs_per_operation : Int32
   priv max_canonical_bytes : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 let model_plan_hard_max_operations : Int32 = 4096

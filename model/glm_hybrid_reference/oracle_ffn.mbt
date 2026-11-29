@@ -131,7 +131,7 @@ fn oracle_feed_forward(
         experts_per_token~,
         score_function~,
         normalize_selected~,
-        route_scale~
+        route_scale~,
       ),
       MoeWeights(router, correction, gate, up, down),
     ) =>

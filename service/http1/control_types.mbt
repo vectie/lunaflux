@@ -20,21 +20,23 @@ const LUNA_HTTP1_CONTROL_VIEW_LEASED : Int32 = 3
 const LUNA_HTTP1_CONTROL_FAILED : Int32 = 4
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaHttp1ControlRoute {
   LunaHttp1Health
   LunaHttp1Readiness
   LunaHttp1Metrics
   LunaHttp1Models
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaHttp1ControlRequestState {
   LunaHttp1ControlReceiving
   LunaHttp1ControlReady
   LunaHttp1ControlFailed
-} derive(Debug, Eq)
+}
 
 ///|
 #valtype
@@ -67,6 +69,7 @@ pub struct LunaHttp1ControlRequestView {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaHttp1ControlResponseKind {
   LunaHttp1ControlHealthy
@@ -74,7 +77,7 @@ pub(all) enum LunaHttp1ControlResponseKind {
   LunaHttp1ControlReadyResponse
   LunaHttp1ControlNotReadyResponse
   LunaHttp1ControlBadRequest
-} derive(Debug, Eq)
+}
 
 ///|
 #valtype

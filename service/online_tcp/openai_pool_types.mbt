@@ -32,22 +32,25 @@ const LUNA_OPENAI_POOL_RETIRING : Int32 = 9
 const LUNA_OPENAI_POOL_CONTROL_WRITE : Int32 = 10
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineOpenAIConnectionPoolState {
   LunaOnlineOpenAIConnectionPoolListening
   LunaOnlineOpenAIConnectionPoolActive
   LunaOnlineOpenAIConnectionPoolDraining
   LunaOnlineOpenAIConnectionPoolClosed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineOpenAIConnectionPoolReadiness {
   LunaOnlineOpenAIConnectionPoolNotReady
   LunaOnlineOpenAIConnectionPoolReady
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub(all) enum LunaOnlineOpenAIConnectionPoolProgress {
   LunaOnlineOpenAIConnectionAccepted
@@ -56,7 +59,7 @@ pub(all) enum LunaOnlineOpenAIConnectionPoolProgress {
   LunaOnlineOpenAIConnectionRetired
   LunaOnlineOpenAIConnectionPoolDrainingProgress
   LunaOnlineOpenAIConnectionPoolClosedProgress
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct LunaOnlineOpenAIConnectionPoolLimits {

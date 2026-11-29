@@ -2,12 +2,13 @@
 /// A model execution boundary, independent of device lowering. A pipeline's
 /// first stage owns embedding, its last stage owns output projection; a local
 /// complete model owns both. Interior stages own neither.
+#derive(Debug, Eq)
 pub(all) enum TextBoundary {
   Ingress
   Egress
   Complete
   Interior
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend TextBoundary with @debug.Debug::{to_repr}

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum LunaTileInstruction {
   LunaTileCopy(LunaTileRegion, LunaTileRegion)
   LunaTileAsyncCopy(LunaTileRegion, LunaTileRegion, LunaTileStageId)
@@ -8,20 +9,20 @@ pub(all) enum LunaTileInstruction {
     destination~ : LunaTileTensorId,
     left~ : LunaTileTensorId,
     right~ : LunaTileTensorId,
-    accumulator~ : LunaTileTensorId
+    accumulator~ : LunaTileTensorId,
   )
   LunaTileReduce(
     LunaTileReductionKind,
     destination~ : LunaTileTensorId,
     source~ : LunaTileTensorId,
-    axis~ : Int32
+    axis~ : Int32,
   )
   LunaTileElementwise(
     LunaTileElementwiseKind,
     destination~ : LunaTileTensorId,
-    inputs~ : ReadOnlyArray[LunaTileTensorId]
+    inputs~ : ReadOnlyArray[LunaTileTensorId],
   )
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LunaTileInstruction::elementwise(

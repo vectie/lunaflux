@@ -64,8 +64,8 @@ fn video_vae_resnet_shape(parts : Array[StringView]) -> Array[Int64]? {
     !bounded_index(parts[4], 2) {
     return None
   }
-  let block = @string.parse_int(parts[2], base=10) catch { _ => return None }
-  let resnet = @string.parse_int(parts[4], base=10) catch { _ => return None }
+  let block = @string.parse_int(parts[2], radix=10) catch { _ => return None }
+  let resnet = @string.parse_int(parts[4], radix=10) catch { _ => return None }
   guard video_vae_channels(block) is Some((block_input, block_output)) else {
     return None
   }
@@ -107,7 +107,7 @@ fn video_vae_downsample_shape(parts : Array[StringView]) -> Array[Int64]? {
     parts[5] != "conv" {
     return None
   }
-  let block = @string.parse_int(parts[2], base=10) catch { _ => return None }
+  let block = @string.parse_int(parts[2], radix=10) catch { _ => return None }
   guard video_vae_channels(block) is Some((_, channels)) else { return None }
   if parts[6] == "weight" {
     Some([channels, channels, 3L, 3L, 3L])

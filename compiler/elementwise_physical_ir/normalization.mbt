@@ -1,10 +1,11 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum NormalizationPrepare {
   LoadInput
   AddResidual
   RoundBf16
   AccumulateSquare
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend NormalizationPrepare with Eq::{equal, not_equal}
@@ -13,6 +14,7 @@ pub extend NormalizationPrepare with Eq::{equal, not_equal}
 pub extend NormalizationPrepare with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ReductionEffect {
   ReduceSubgroup
   PublishPartials
@@ -20,7 +22,7 @@ pub(all) enum ReductionEffect {
   ReducePartials
   PublishTotal
   ReduceOwnerTree(Int32)
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend ReductionEffect with Eq::{equal, not_equal}
@@ -32,13 +34,14 @@ pub extend ReductionEffect with @debug.Debug::{to_repr}
 /// A row's ordered sum-of-squares reduction. Residual addition is rounded to
 /// BF16 before reduction, matching the unfused semantic boundary. The target
 /// supplies subgroup width; no device instruction or fixed lane count lives here.
+#derive(Eq, Debug)
 pub struct NormalizationProgram {
   priv width : Int32
   priv owners : Int32
   priv subgroup_lanes : Int32
   priv residual : Bool
   priv owner_tree : Bool
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend NormalizationProgram with Eq::{equal, not_equal}

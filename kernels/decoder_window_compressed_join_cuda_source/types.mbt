@@ -1,14 +1,17 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderWindowCompressedJoinCudaOperation {
   DeterministicWindowCompressedJoinI32V1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DecoderWindowCompressedJoinNumericalContract {
   BitExactOfficialWindowThenCompressedI32V1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror DecoderWindowCompressedJoinCudaSourceError {
   InvalidWindowSize
   InvalidCompressionRatio
@@ -16,7 +19,7 @@ pub(all) suberror DecoderWindowCompressedJoinCudaSourceError {
   InvalidMaximumRows
   InvalidFunctionSymbol
   SizeOverflow
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct DecoderWindowCompressedJoinCudaSource {

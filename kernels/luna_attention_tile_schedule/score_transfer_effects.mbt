@@ -1,20 +1,23 @@
 ///|
 /// Transport lifetime for shared-score QK/softmax/PV. Immediate transfer uses
 /// asynchronous transport but has no lookahead and no live writer during QK.
+#derive(Debug, Eq)
 pub(all) enum AttentionScoreTransferMode {
   CooperativeTransfer
   ImmediateTransfer
   LookaheadTransfer
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttentionScoreTransferPoint {
   PrimeScoreFold
   AcquireScoreTile
   ReleaseScoreTile
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AttentionScoreTransferEffect {
   ResetValidity
   PublishWorkgroup
@@ -24,7 +27,7 @@ pub(all) enum AttentionScoreTransferEffect {
   ReleaseValidationReaders
   StageNextPairInOtherSlot
   StageFirstPair
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AttentionScoreTransferMode::from_schedule(

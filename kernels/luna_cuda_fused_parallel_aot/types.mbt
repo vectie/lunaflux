@@ -1,15 +1,17 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum FusedParallelFamily {
   QkvPositionedRopePagedKvWrite
   ResidualRmsNorm
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum FusedParallelNumericalPolicy {
   QkvRopeKvWriteOrderedF32TranscendentalToleranceV1
   QkvQkNormRopeKvWriteDeterministicDotTreeToleranceV1
   ResidualRmsNormBlock128F32ReductionToleranceV1
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn FusedParallelNumericalPolicy::name(

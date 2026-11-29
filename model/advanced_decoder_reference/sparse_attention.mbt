@@ -25,10 +25,10 @@ pub fn selected_sparse_attention(
     key_value.length() % head_dimension != 0 ||
     selected_indices.is_empty() ||
     selected_indices.length() > limits.max_width ||
-    Int64::from_int(query.length()) +
-    Int64::from_int(key_value.length()) +
-    Int64::from_int(sink.length()) >
-    Int64::from_int(limits.max_values) {
+    query.length().to_int64() +
+    key_value.length().to_int64() +
+    sink.length().to_int64() >
+    limits.max_values.to_int64() {
     raise InvalidDimension
   }
   validate_values(query, limits)

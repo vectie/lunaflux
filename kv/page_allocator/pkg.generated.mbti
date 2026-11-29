@@ -8,6 +8,7 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror PageAllocatorError {
   InvalidLimit(PageAllocatorLimitRule)
   IdentityOverflow(PageAllocatorIdentity)
@@ -27,7 +28,7 @@ pub(all) suberror PageAllocatorError {
   ReferenceOverflow(PageId, PageReferenceKind)
   ReferenceUnderflow(PageId, PageReferenceKind)
   InvariantViolation(PageAllocatorInvariantRule)
-} derive(Eq, @debug.Debug)
+}
 pub fn PageAllocatorError::equal(Self, Self) -> Bool
 pub fn PageAllocatorError::not_equal(Self, Self) -> Bool
 pub fn PageAllocatorError::to_repr(Self) -> @debug.Repr
@@ -38,34 +39,36 @@ pub struct PageAllocationCheckpoint(PageAllocator, UInt64)
 pub struct PageAllocator {
   // private fields
 }
-pub fn PageAllocator::active_reference_count(Self, PageId) -> Int raise PageAllocatorError
+pub fn PageAllocator::active_reference_count(Self, PageId) -> Int32 raise PageAllocatorError
 pub fn PageAllocator::allocate_one(Self) -> PageId raise PageAllocatorError
-pub fn PageAllocator::allocate_run(Self, Int, PageRunBuffer) -> Unit raise PageAllocatorError
-pub fn PageAllocator::allocated_page_count(Self) -> Int
-pub fn PageAllocator::cached_reference_count(Self, PageId) -> Int raise PageAllocatorError
+pub fn PageAllocator::allocate_run(Self, Int32, PageRunBuffer) -> Unit raise PageAllocatorError
+pub fn PageAllocator::allocated_page_count(Self) -> Int32
+pub fn PageAllocator::cached_reference_count(Self, PageId) -> Int32 raise PageAllocatorError
 pub fn PageAllocator::checkpoint(Self) -> PageAllocationCheckpoint raise PageAllocatorError
 pub fn PageAllocator::commit_checkpoint(Self, PageAllocationCheckpoint) -> Unit raise PageAllocatorError
 pub fn PageAllocator::debug_check_invariants(Self) -> Unit raise PageAllocatorError
 pub fn PageAllocator::debug_snapshot(Self) -> PageAllocatorSnapshot
-pub fn PageAllocator::free_page_count(Self) -> Int
+pub fn PageAllocator::free_page_count(Self) -> Int32
 pub fn PageAllocator::limits(Self) -> PageAllocatorLimits
 pub fn PageAllocator::new(PageAllocatorLimits) -> Self
 pub fn PageAllocator::release_active(Self, PageId) -> Unit raise PageAllocatorError
 pub fn PageAllocator::release_cached(Self, PageId) -> Unit raise PageAllocatorError
 pub fn PageAllocator::retain_active(Self, PageId) -> Unit raise PageAllocatorError
 pub fn PageAllocator::retain_cached(Self, PageId) -> Unit raise PageAllocatorError
-pub fn PageAllocator::retired_page_count(Self) -> Int
+pub fn PageAllocator::retired_page_count(Self) -> Int32
 pub fn PageAllocator::rollback_to(Self, PageAllocationCheckpoint) -> Unit raise PageAllocatorError
 pub fn PageAllocator::validate_active(Self, PageId) -> Unit raise PageAllocatorError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PageAllocatorIdentity {
   AllocationCheckpointEpochIdentity
   PageGenerationIdentity
-} derive(Eq, @debug.Debug)
+}
 pub fn PageAllocatorIdentity::equal(Self, Self) -> Bool
 pub fn PageAllocatorIdentity::not_equal(Self, Self) -> Bool
 pub fn PageAllocatorIdentity::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PageAllocatorInvariantRule {
   CountPartition
   QueueEndpoint
@@ -76,11 +79,12 @@ pub(all) enum PageAllocatorInvariantRule {
   AllocatedReferences
   RetiredReferences
   GenerationRange
-} derive(Eq, @debug.Debug)
+}
 pub fn PageAllocatorInvariantRule::equal(Self, Self) -> Bool
 pub fn PageAllocatorInvariantRule::not_equal(Self, Self) -> Bool
 pub fn PageAllocatorInvariantRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PageAllocatorLimitRule {
   PageCapacity
   StorageCapacity
@@ -88,75 +92,80 @@ pub(all) enum PageAllocatorLimitRule {
   ActiveReferences
   CachedReferences
   Generation
-} derive(Eq, @debug.Debug)
+}
 pub fn PageAllocatorLimitRule::equal(Self, Self) -> Bool
 pub fn PageAllocatorLimitRule::not_equal(Self, Self) -> Bool
 pub fn PageAllocatorLimitRule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct PageAllocatorLimits {
-  page_capacity : Int
-  max_run_pages : Int
-  max_active_references_per_page : Int
-  max_cached_references_per_page : Int
-  max_generation : Int
-} derive(Eq, @debug.Debug)
+  page_capacity : Int32
+  max_run_pages : Int32
+  max_active_references_per_page : Int32
+  max_cached_references_per_page : Int32
+  max_generation : Int32
+}
 pub fn PageAllocatorLimits::equal(Self, Self) -> Bool
-pub fn PageAllocatorLimits::max_active_references_per_page(Self) -> Int
-pub fn PageAllocatorLimits::max_cached_references_per_page(Self) -> Int
-pub fn PageAllocatorLimits::max_generation(Self) -> Int
-pub fn PageAllocatorLimits::max_run_pages(Self) -> Int
-pub fn PageAllocatorLimits::new(page_capacity~ : Int, max_run_pages~ : Int, max_active_references_per_page~ : Int, max_cached_references_per_page~ : Int, max_generation? : Int) -> Self raise PageAllocatorError
+pub fn PageAllocatorLimits::max_active_references_per_page(Self) -> Int32
+pub fn PageAllocatorLimits::max_cached_references_per_page(Self) -> Int32
+pub fn PageAllocatorLimits::max_generation(Self) -> Int32
+pub fn PageAllocatorLimits::max_run_pages(Self) -> Int32
+pub fn PageAllocatorLimits::new(page_capacity~ : Int32, max_run_pages~ : Int32, max_active_references_per_page~ : Int32, max_cached_references_per_page~ : Int32, max_generation? : Int32) -> Self raise PageAllocatorError
 pub fn PageAllocatorLimits::not_equal(Self, Self) -> Bool
-pub fn PageAllocatorLimits::page_capacity(Self) -> Int
+pub fn PageAllocatorLimits::page_capacity(Self) -> Int32
 pub fn PageAllocatorLimits::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct PageAllocatorSnapshot {
-  free_pages : Int
-  allocated_pages : Int
-  retired_pages : Int
+  free_pages : Int32
+  allocated_pages : Int32
+  retired_pages : Int32
   pages : ReadOnlyArray[PageSnapshot]
-} derive(Eq, @debug.Debug)
-pub fn PageAllocatorSnapshot::allocated_page_count(Self) -> Int
+}
+pub fn PageAllocatorSnapshot::allocated_page_count(Self) -> Int32
 pub fn PageAllocatorSnapshot::equal(Self, Self) -> Bool
-pub fn PageAllocatorSnapshot::free_page_count(Self) -> Int
+pub fn PageAllocatorSnapshot::free_page_count(Self) -> Int32
 pub fn PageAllocatorSnapshot::not_equal(Self, Self) -> Bool
-pub fn PageAllocatorSnapshot::page_at(Self, Int) -> PageSnapshot raise PageAllocatorError
-pub fn PageAllocatorSnapshot::page_count(Self) -> Int
-pub fn PageAllocatorSnapshot::retired_page_count(Self) -> Int
+pub fn PageAllocatorSnapshot::page_at(Self, Int32) -> PageSnapshot raise PageAllocatorError
+pub fn PageAllocatorSnapshot::page_count(Self) -> Int32
+pub fn PageAllocatorSnapshot::retired_page_count(Self) -> Int32
 pub fn PageAllocatorSnapshot::to_repr(Self) -> @debug.Repr
 
-pub struct PageId(Int, Int) derive(Eq, Hash, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
+pub struct PageId(Int32, Int32)
 pub fn PageId::equal(Self, Self) -> Bool
-pub fn PageId::generation(Self) -> Int
-pub fn PageId::hash(Self) -> Int
+pub fn PageId::generation(Self) -> Int32
+pub fn PageId::hash(Self) -> Int32
 pub fn PageId::hash_combine(Self, Hasher) -> Unit
-pub fn PageId::index(Self) -> Int
+pub fn PageId::index(Self) -> Int32
 pub fn PageId::not_equal(Self, Self) -> Bool
 pub fn PageId::to_repr(Self) -> @debug.Repr
 
 pub struct PageIdStorage {
   // private fields
 }
-pub fn PageIdStorage::capacity(Self) -> Int
-pub fn PageIdStorage::clear(Self, Int) -> Unit raise PageAllocatorError
-pub fn PageIdStorage::is_occupied(Self, Int) -> Bool raise PageAllocatorError
-pub fn PageIdStorage::new(Int) -> Self raise PageAllocatorError
-pub fn PageIdStorage::read(Self, Int) -> PageId raise PageAllocatorError
-pub fn PageIdStorage::write(Self, Int, PageId) -> Unit raise PageAllocatorError
+pub fn PageIdStorage::capacity(Self) -> Int32
+pub fn PageIdStorage::clear(Self, Int32) -> Unit raise PageAllocatorError
+pub fn PageIdStorage::is_occupied(Self, Int32) -> Bool raise PageAllocatorError
+pub fn PageIdStorage::new(Int32) -> Self raise PageAllocatorError
+pub fn PageIdStorage::read(Self, Int32) -> PageId raise PageAllocatorError
+pub fn PageIdStorage::write(Self, Int32, PageId) -> Unit raise PageAllocatorError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PageReferenceKind {
   Active
   Cached
-} derive(Eq, @debug.Debug)
+}
 pub fn PageReferenceKind::equal(Self, Self) -> Bool
 pub fn PageReferenceKind::not_equal(Self, Self) -> Bool
 pub fn PageReferenceKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PageResidency {
   Free
   Allocated
   Retired
-} derive(Eq, @debug.Debug)
+}
 pub fn PageResidency::equal(Self, Self) -> Bool
 pub fn PageResidency::not_equal(Self, Self) -> Bool
 pub fn PageResidency::to_repr(Self) -> @debug.Repr
@@ -164,19 +173,20 @@ pub fn PageResidency::to_repr(Self) -> @debug.Repr
 pub struct PageRunBuffer {
   // private fields
 }
-pub fn PageRunBuffer::capacity(Self) -> Int
-pub fn PageRunBuffer::length(Self) -> Int
-pub fn PageRunBuffer::new(Int) -> Self raise PageAllocatorError
-pub fn PageRunBuffer::page_at(Self, Int) -> PageId raise PageAllocatorError
+pub fn PageRunBuffer::capacity(Self) -> Int32
+pub fn PageRunBuffer::length(Self) -> Int32
+pub fn PageRunBuffer::new(Int32) -> Self raise PageAllocatorError
+pub fn PageRunBuffer::page_at(Self, Int32) -> PageId raise PageAllocatorError
 
+#derive(Eq, @debug.Debug)
 pub struct PageSnapshot {
   id : PageId
   residency : PageResidency
-  active_references : Int
-  cached_references : Int
-} derive(Eq, @debug.Debug)
-pub fn PageSnapshot::active_references(Self) -> Int
-pub fn PageSnapshot::cached_references(Self) -> Int
+  active_references : Int32
+  cached_references : Int32
+}
+pub fn PageSnapshot::active_references(Self) -> Int32
+pub fn PageSnapshot::cached_references(Self) -> Int32
 pub fn PageSnapshot::equal(Self, Self) -> Bool
 pub fn PageSnapshot::id(Self) -> PageId
 pub fn PageSnapshot::not_equal(Self, Self) -> Bool

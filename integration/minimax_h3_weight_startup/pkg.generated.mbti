@@ -58,21 +58,21 @@ pub struct WeightLease {
   // private fields
 }
 pub fn WeightLease::release(Self) -> Unit
-pub fn[T] WeightLease::with_allocation(Self, Int, (@device.Allocation) -> T raise) -> T raise
+pub fn[T] WeightLease::with_allocation(Self, Int32, (@device.Allocation) -> T raise) -> T raise
 pub fn[T] WeightLease::with_denoiser_weights(Self, @minimax_h3_weights.MiniMaxH3WeightComponent, @joint_diffusion_plan.JointDiffusionPlan, (@minimax_h3_block_program.PredictionWeights, @device.Allocation, ReadOnlyArray[(@minimax_h3_weights.RefinerWeightPacking, @device.Allocation)]) -> T raise) -> T raise
-pub fn[T] WeightLease::with_encoder(Self, Int, (@minimax_h3_text_encoder.EncoderWeights) -> T raise) -> T raise
-pub fn[T] WeightLease::with_reference(Self, Int, (@segmented_device_materialize.SegmentedDeviceWeights, @minimax_h3_media_encode.WeightManifest) -> T raise) -> T raise
-pub fn[T] WeightLease::with_vision(Self, Int, (@minimax_h3_vision_conditioner.VisionWeights) -> T raise) -> T raise
+pub fn[T] WeightLease::with_encoder(Self, Int32, (@minimax_h3_text_encoder.EncoderWeights) -> T raise) -> T raise
+pub fn[T] WeightLease::with_reference(Self, Int32, (@segmented_device_materialize.SegmentedDeviceWeights, @minimax_h3_media_encode.WeightManifest) -> T raise) -> T raise
+pub fn[T] WeightLease::with_vision(Self, Int32, (@minimax_h3_vision_conditioner.VisionWeights) -> T raise) -> T raise
 
 pub struct WeightStartup {
   // private fields
 }
 pub fn WeightStartup::acquire(Self) -> WeightLease raise StartupError
 pub fn WeightStartup::close(Self) -> Unit raise
-pub fn WeightStartup::component(Self, Int) -> @minimax_h3_weights.MiniMaxH3WeightComponent raise StartupError
-pub fn WeightStartup::count(Self) -> Int
+pub fn WeightStartup::component(Self, Int32) -> @minimax_h3_weights.MiniMaxH3WeightComponent raise StartupError
+pub fn WeightStartup::count(Self) -> Int32
 pub fn WeightStartup::new(max_device_bytes~ : Int64) -> Self raise StartupError
-pub fn WeightStartup::prepare_component(Self, @device.Context, @approved_fs.ApprovedRoot, ArrayView[@minimax_h3_host_materialization.MiniMaxH3ShardSource], @minimax_h3_host_materialization.MiniMaxH3HostComponentManifest, ArrayView[Packing], expected_identity~ : @spec.ModelIdentity, expected_manifest_digest~ : @minimax_h3_host_materialization.MiniMaxH3HostManifestDigest, limits~ : @minimax_h3_host_materialization.MiniMaxH3HostMaterializationLimits, chunk_bytes~ : Int) -> Unit raise
+pub fn WeightStartup::prepare_component(Self, @device.Context, @approved_fs.ApprovedRoot, ArrayView[@minimax_h3_host_materialization.MiniMaxH3ShardSource], @minimax_h3_host_materialization.MiniMaxH3HostComponentManifest, ArrayView[Packing], expected_identity~ : @spec.ModelIdentity, expected_manifest_digest~ : @minimax_h3_host_materialization.MiniMaxH3HostManifestDigest, limits~ : @minimax_h3_host_materialization.MiniMaxH3HostMaterializationLimits, chunk_bytes~ : Int32) -> Unit raise
 pub fn WeightStartup::reserved_bytes(Self) -> Int64
 
 // Type aliases
