@@ -1,5 +1,7 @@
 # LunaFlux
 
+[中文文档](README_CN.md)
+
 > The supported single-GPU BF16 path has exact sealed-final30-source physical
 > evidence on `sm120`: authenticated model execution, paged KV, required CUDA
 > graph capture, spawned-worker execution, bounded broad native serving,
