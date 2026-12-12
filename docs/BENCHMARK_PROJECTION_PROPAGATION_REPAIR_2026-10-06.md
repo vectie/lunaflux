@@ -11,14 +11,14 @@ The October 5 long-context experiment inadvertently replaced the previously
 tuned projection policy with defaults while rebuilding an 8192-query AOT
 envelope. Long-context attention improved, but short-context serving regressed.
 Context admission, query-artifact capacity and per-step scheduling budget are
-different quantities; increasing the first does not require increasing all three.
+different quantities. Increasing the first does not require increasing all three.
 
 ## Regression reproduced
 
 Serial old/current/current/old starts on the same GPU, one excluded warmup and
 three measured trials per start/cell: six samples per side. Exact input token
 generator, output count and client are reused. Timings are unprofiled serving
-wall time; tok/s counts only generated output tokens.
+wall time. Tok/s counts only generated output tokens.
 
 | Input/output/concurrency | October 4 ms | Accepted October 5 ms | October 4 tok/s | October 5 tok/s |
 | --- | ---: | ---: | ---: | ---: |
@@ -26,7 +26,7 @@ wall time; tok/s counts only generated output tokens.
 | 4096/64/C16 | 4517.5 | 5370.5 | 226.67 | 190.67 |
 | 32512/64/C1 | 7378.5 | 4336.5 | 8.67 | 14.76 |
 
-C16 completion time increased 18.9%; throughput fell 15.9%. At 32K the newer
+C16 completion time increased 18.9%. Throughput fell 15.9%. At 32K the newer
 attention route reduced completion time 41.2%. A blanket rollback would lose
 that improvement.
 
@@ -56,8 +56,8 @@ is therefore corrected, not retained as the diagnosis.
 
 The generator `benchmarks/gpu_pipeline/ako_query_chunk_serving.mbtx` omitted
 `--compiler-register-limit 255` and the measured `--projection-folds` inputs at
-both candidate export and release bind. The default register envelope is 128;
-the resulting ingress schedule used 16-row rather than 64-row tiles. This was a
+both candidate export and release bind. The default register envelope is 128.
+The resulting ingress schedule used 16-row instead of 64-row tiles. This was a
 failure to propagate earlier optimizations, not evidence that another IR layer
 or a new attention algorithm was required.
 
@@ -72,22 +72,22 @@ Raw trace: `/home/wlc004s/lunaflux-short-trace-20261006.dgDnW3Wf`.
    policy receipt and command hashes. No global register-limit default is changed.
 2. The serving repair reuses the exact qualified projection/reduction release
    and cubins. Only the new page-batched alternate attention is recompiled for
-   the 2048-query envelope. The 32512-token input admission remains available;
-   the per-step budget remains 2048.
+   the 2048-query envelope. The 32512-token input admission remains available.
+   The per-step budget remains 2048.
 3. The original complete fused-bundle arguments are transformed immutably.
    Only the alternate attention module, its geometry/symbol/query tile, output
    path and explicit approximate-exp2 law change. Regression tests check that
    unrelated selected arguments and the input array are preserved.
 4. Attention routes are freshly calibrated for the repaired bundle scope.
    Prefill/mixed coverage includes rows 1/2/4 through 32K, rows 8 through 16K,
-   and rows 16 through 8K; aggregate diagnostic KV stays within 131072 tokens.
+   and rows 16 through 8K. Aggregate diagnostic KV stays within 131072 tokens.
    Old records are not relabeled as measurements of new artifacts.
 5. Deployment admission remains strict. Canonical release and executable paths
    are passed instead of symlink aliases, and driver/subprocess logs have
    distinct names.
 
 Repair root: `/home/wlc004s/lunaflux-propagation-repair-20261006.kKDWuXV4`.
-Calibration passed; 247 probe/sanitizer output records are preserved. The first
+Calibration passed. 247 probe/sanitizer output records are preserved. The first
 rejected calibration used an 8K metadata spec with 2K artifacts and is retained
 as a harness failure, not a valid performance measurement. Alias-rejection and
 log-collision attempts are likewise preserved without weakening admission.
@@ -95,9 +95,9 @@ log-collision attempts are likewise preserved without weakening admission.
 ## Repaired serving verification
 
 The paired validation campaign covers 128/256/C1, 4096/64/C1, 4096/64/C16,
-32512/64/C1 and 32512/64/C2. Accepted October 5 is the control; repaired is the
+32512/64/C1 and 32512/64/C2. Accepted October 5 is the control. Repaired is the
 candidate. ABBA, two starts and six measured samples per side/cell. All token
-vectors and TTFT samples are retained, including differing output vectors; this
+vectors and TTFT samples are retained, including differing output vectors. This
 is not a model-quality or bitwise-generation-equivalence claim.
 
 | Input/output/concurrency | Accepted ms | Repaired ms | Accepted tok/s | Repaired tok/s | Completion change |
@@ -109,9 +109,9 @@ is not a model-quality or bitwise-generation-equivalence claim.
 | 32512/64/C2 | 8389.5 | 7981.0 | 15.26 | 16.04 | −4.9% |
 
 C16 throughput increases 19.7%. Its 4511.5 ms median essentially recovers the
-October 4 4517.5 ms level; this is a regression repair, not a new 20% improvement
+October 4 4517.5 ms level. This is a regression repair, not a new 20% improvement
 over the already optimized October 4 implementation. Long-context improvements
-survive and improve further. The short 128-token control is 19 ms / 1.1% slower;
+survive and improve further. The short 128-token control is 19 ms / 1.1% slower,
 not every cell improved, and this is not dismissed as proven measurement noise.
 
 Mean-per-request TTFT medians fall 172.5 → 120 ms at 4K C1, 1641.28 → 1161.72 ms
@@ -132,7 +132,7 @@ C16 gaps are not claimed to be resolved by this propagation fix.
 
 [Local raw comparison JSON](/tmp/lunaflux-propagation-repair-20261006.RYOD0K3A/comparison.json)
 retains all six samples, TTFT and full output vectors. Repaired repeats have one
-output vector per cell; the accepted control has three C16 and two C2 vectors.
+output vector per cell. The accepted control has three C16 and two C2 vectors.
 That observation is not independent numerical or model-quality qualification.
 
 The fresh replay independently confirms the intended schedules are executed:
@@ -150,7 +150,7 @@ Down totals include 1766 accepted and 1822 repaired calls because tiny bounds
 select different companions. The table is a two-wave Nsight Systems replay,
 not throughput and not a new hardware-stall-counter capture. Restored geometry,
 resources and GPU time verify propagation beyond merely writing flags. QKV
-recovers the October 4 selected schedule; ordinary decode is effectively unchanged.
+recovers the October 4 selected schedule. Ordinary decode is effectively unchanged.
 
 All nine scoped sanitizer runs passed, separately from unprofiled timing:
 
@@ -169,25 +169,25 @@ pass. An earlier missing-cubin harness attempt is retained in `validation/`.
 All probes also pass the independent numerical/KV checks. Maximum observed
 pairwise difference is 0.000488281 and sampled FP64-oracle error 0.000454269,
 within the existing 0.003 contract. The alternate's approximate-exp2 law remains
-explicit; none of this is a claim of bitwise equivalence with strict arithmetic.
-Successful gates: `validation-v3/RESULT.txt`. Peak validation memory was 1.0 GiB;
-zero swap. No production release or source kernel default is promoted.
+explicit. None of this is a claim of bitwise equivalence with strict arithmetic.
+Successful gates: `validation-v3/RESULT.txt`. Peak validation memory was 1.0 GiB.
+Zero swap. No production release or source kernel default is promoted.
 
 Campaign: `/home/wlc004s/lunaflux-propagation-abba-20261006.jqR6QJBw`.
 Selected replay: `/home/wlc004s/lunaflux-propagation-trace-20261006.55URDmhl`.
 
 Memory limits: serving 64 GiB, bridge 2 GiB, controller/probes 8 GiB, zero swap,
 and at least 32 GiB system available-memory reserve checked every 500 ms.
-GPU work is serialized. No new baseline-engine timing is mixed into this A/B;
-comparisons use the explicitly pinned [same-day framework campaign](BENCHMARK_SELECTED_FRAMEWORKS_2026-10-06.md).
+GPU work is serialized. No new baseline-engine timing is mixed into this A/B.
+Comparisons use the explicitly pinned [same-day framework campaign](BENCHMARK_SELECTED_FRAMEWORKS_2026-10-06.md).
 
 Minimum available memory across the four serving starts: 101618760 KiB
 (96.91 GiB). All serving runs completed with empty runtime stderr and drained
 before subsequent GPU work. Fused bundle SHA-256:
-`54753db487c343443226c97937efb0571ef7176212843fac03d8495960b2b726`;
-route table `7b3dda884f123c2eff8b8ab26304fe1bd3a1bf147e079abf003fb2a1c054dbb0`;
-launch `a601ea713669ee2ed9fd6cd6ca69a08c3fce176be04cc4e2252de55403d03555`;
-worker `dd4e8e2b5ddfb66cc6c901cf96b5ca14f12f9138841644c4fc2c4b4480928622`.
+`54753db487c343443226c97937efb0571ef7176212843fac03d8495960b2b726`.
+Route table `7b3dda884f123c2eff8b8ab26304fe1bd3a1bf147e079abf003fb2a1c054dbb0`.
+Launch `a601ea713669ee2ed9fd6cd6ca69a08c3fce176be04cc4e2252de55403d03555`.
+Worker `dd4e8e2b5ddfb66cc6c901cf96b5ca14f12f9138841644c4fc2c4b4480928622`.
 
 Source checkpoint: `5776d2e4`. Six focused automation tests passed, and
 warning-denied native checks passed for the changed automation. This is not a
@@ -199,8 +199,8 @@ The [downloaded archive](/tmp/lunaflux-propagation-repair-20261006.RYOD0K3A/veri
 contains the regression reproduction, original diagnosis trace, repaired ABBA
 and selected replay, compiled attention, scope-bound calibration and all scoped
 sanitizer results. Rejected/interrupted harness attempts are retained alongside
-successful results, not relabeled or overwritten. The archive lists 5009 members;
-its downloaded SHA-256 matches the remote sealed archive:
+successful results, not relabeled or overwritten. The archive lists 5009 members.
+Its downloaded SHA-256 matches the remote sealed archive:
 
 `af50bc042a46007ce2ccf7ce6bc3f7cc783b0d3c89f30b333e68f8b227828dca`.
 

@@ -18,7 +18,7 @@ remain outside the compiler.
   consumer threads with two slots. These are not the old expert launches.
 - Same literal 7,973-input-token request, C1, physical prefill rows 64,
   context capacity 8,192, eight slots. One requested output token bounds the
-  diagnostic; this is not an answer-quality or throughput test.
+  diagnostic. This is not an answer-quality or throughput test.
 - Primary new capture: rank 1, software CUDA/node tracing, device-event
   tracing disabled, 500 ms requested collection timer. Collection command
   overhead extends the observed capture to about 693 ms.
@@ -30,7 +30,7 @@ remain outside the compiler.
   FlashInfer/CUTLASS kernels. Only its first chunk is used below. No new vLLM
   server or full benchmark was launched in this session.
 
-The native long request was stopped by diagnostic memory headroom protection;
+The native long request was stopped by diagnostic memory headroom protection.
 **late-history execution was not captured**. The profiler warns that some
 events might be missing and reports eight incomplete events at collection
 stop. Independent counts support the selected complete first-chunk region,
@@ -66,8 +66,8 @@ The old single-partition scan costs must not be used to describe this path.
 Native down is not uniformly slower in this capture: its 42-call sum is below
 the reference, although the first-layer example below is slower.
 
-Early reference index scoring is bypassed while history is within top-K;
-zero here does not mean no reference index work at long history. This first
+Early reference index scoring is bypassed while history is within top-K.
+Zero here does not mean no reference index work at long history. This first
 chunk cannot establish which sparse-history component dominates near 8K.
 
 ### Overlap and collective accounting
@@ -85,12 +85,12 @@ chunk cannot establish which sparse-history component dominates near 8K.
 | Uncovered by recorded kernels/copies, ms | 6.395712 | 5.330233 |
 
 Shared work is almost entirely overlapped in LunaFlux. Adding 108.4 ms to its
-serial path would be wrong. Overlapped work can still compete for resources;
-this trace does not measure the counterfactual without that competition.
+serial path would be wrong. Overlapped work can still compete for resources.
+This trace does not measure the counterfactual without that competition.
 Neither engine overlaps compute with its recorded collectives in this window.
 
 Native anchors are embedding-to-embedding, 148577104–492766928 ns
-(344.189824 ms); reference anchors are HC-pre-to-next-chunk-HC-pre,
+(344.189824 ms). Reference anchors are HC-pre-to-next-chunk-HC-pre,
 11675257888–11935337792 ns (260.079904 ms). These outer boundaries differ,
 including one additional reference reduction. **Do not subtract these windows
 as an exactly matched end-to-end gap.** MoE-only comparison uses 42 matching
@@ -103,7 +103,7 @@ Uncovered time is not automatically GPU idle, CPU overhead or avoidable delay.
 ## Actual first-MoE graph, with timestamps and fork/join placement
 
 This is layer 3 in the first chunk, physical rows 64. Native timestamps are ms
-from its router/producer start; the reference origin is its preceding FFN
+from its router/producer start. The reference origin is its preceding FFN
 HC-pre kernel, not the same logical router instruction. Clocks are not aligned
 between engines. These envelopes are not exactly matched end-to-end timings.
 Arrows denote producer/consumer dependencies, not drawn-to-scale widths.
@@ -133,11 +133,11 @@ flowchart TB
     end
 ```
 
-The reference activation/down timestamp intervals overlap; preserve this
-observation rather than inventing a fully serial schedule. The graph is a
+The reference activation/down timestamp intervals overlap. Preserve this
+observation instead of inventing a fully serial schedule. The graph is a
 logical dependency graph, not a claim that complete kernel retirement must
-precede every downstream launch. Native graph-node stream IDs are 13/126;
-do not infer branch identity from the old trace's main/auxiliary stream labels.
+precede every downstream launch. Native graph-node stream IDs are 13/126.
+Do not infer branch identity from the old trace's main/auxiliary stream labels.
 
 | First MoE measured operation | LunaFlux ms | vLLM ms |
 |---|---:|---:|
@@ -156,8 +156,8 @@ excess, but are not a causal intervention or extrapolation to the full prompt.
 
 Native `integration/packed_expert_mlp/program.mbt` constructs
 `CoalescedSumPlan(left_width=hidden*selected, right_width=hidden)`.
-`program_prepare.mbt` joins both producers **before packing and reduction**;
-then unpacks and publishes routed/shared results before combining them.
+`program_prepare.mbt` joins both producers **before packing and reduction**.
+Then unpacks and publishes routed/shared results before combining them.
 Current emitted `rank1.cu:8528` uses widths 32768 and 36864:
 
 ```
@@ -174,7 +174,7 @@ is `AllReduce_Sum_bf16_RING_LL`, on the combined hidden output:
 
 Thus this native MoE boundary moves **18× the payload**, not 18× the measured
 time. It also has separate pack/unpack passes and different NCCL entry-point
-naming. The reference symbol explicitly includes `LL`; the native symbol
+naming. The reference symbol explicitly includes `LL`. The native symbol
 does not encode a protocol suffix, so that name alone does not prove its
 protocol selection. The source agreement is checked against installed snapshots, with
 `../vlm/vllm/model_executor/layers/fused_moe/runner/moe_runner.py` as the local
@@ -197,54 +197,54 @@ In the current native window the runtime trace contains 92 `cuGraphLaunch`
 calls and 91 `cuLaunchKernelEx` calls, consistent with those boundaries.
 It also records 273 `cudaStreamWaitEvent` calls with 162.65 ms of summed CPU
 API duration, and 132,498 `cuCtxSetCurrent` calls with 5.66 ms summed duration.
-These are **profiled CPU API spans**, not another 168 ms of GPU idle time;
-they can overlap GPU work, and instrumentation can perturb them. They must not
+These are **profiled CPU API spans**, not another 168 ms of GPU idle time.
+They can overlap GPU work, and instrumentation can perturb them. They must not
 be added to kernel or collective time. The 6.40 ms uncovered GPU region is a
 different measurement, not proof that all submissions are free either.
 
 The collective GPU durations above include peer-arrival waiting and transport.
 The rank-0 process launcher has an explicit environment allowlist in
-`internal/process/process_approved_spawn.c`; Nsight's injection environment is
+`internal/process/process_approved_spawn.c`. Nsight's injection environment is
 not forwarded to its exec child. Its parent trace consequently has no CUDA
 events. **Wire time versus rank skew remains unallocated.** No host API duration
 or blank trace has been substituted for that missing measurement.
 
 ## Failures, memory limits and restoration
 
-All owned GPU units used `MemoryMax=100G`, `MemorySwapMax=0`; planned native
+All owned GPU units used `MemoryMax=100G`, `MemorySwapMax=0`. Planned native
 allocation was 103127137948 bytes/rank. This does not by itself reserve host
 headroom for an external profiler.
 
-1. `combined-hwtrace-v1`: profiler temp-directory permission failure; resolved
+1. `combined-hwtrace-v1`: profiler temp-directory permission failure. Resolved
    with a task-owned TMPDIR, without modifying shared-directory permissions.
-2. `combined-hwtrace-v2`: diagnostic client's warmup omitted Content-Length;
+2. `combined-hwtrace-v2`: diagnostic client's warmup omitted Content-Length.
    HTTP 400, corrected in the external client. Not an inference-kernel failure.
 3. `combined-hwtrace-v3`: platform reports CUDA hardware tracing unsupported
-   and falls back to software; device-event tracing was enabled in that
+   and falls back to software. Device-event tracing was enabled in that
    attempt. **Host reserve briefly fell to 15.56 GiB on .179 during shutdown**
-   despite the early-stop guard. This violated the requested 16 GiB floor;
-   this attempt is not the primary comparison and the violation is retained.
+   despite the early-stop guard. This violated the requested 16 GiB floor.
+   This attempt is not the primary comparison and the violation is retained.
 4. `combined-bounded-v4`: explicit software CUDA/node capture with device-event
    tracing off and a 500 ms timer. Lowest sampled host availability across both
    watcher files/ranks was **17796992 KiB = 16.9725 GiB**. Maximum sampled GPU
-   usage was **96916 MiB = 94.6445 GiB**; owned units had zero swap. The 17 GiB
+   usage was **96916 MiB = 94.6445 GiB**. Owned units had zero swap. The 17 GiB
    diagnostic guard then retired the remaining long request. No late capture
    or other GPU job was started afterward.
 
 The Nsight collection was stopped before report conversion. Reports were
-exported only after diagnostic GPU owners retired; large raw reports remain
+exported only after diagnostic GPU owners retired. Large raw reports remain
 remote and only small SQLite exports were collected. Failed captures remain
-available; no limits were raised or missing data invented to complete a graph.
+available. No limits were raised or missing data invented to complete a graph.
 
-**Production GLM was restored.** Both original user units are active; health
+**Production GLM was restored.** Both original user units are active. Health
 is healthy, and a fresh chat request for 17×19 returned `323`. Post-restoration
 sampled host availability was 18480204 KiB on .178 and 20194184 KiB on .179,
 with zero unit swap. No payload hashing was performed.
 
-External launcher regression tests pass 4/4; the bounded controller and trace
+External launcher regression tests pass 4/4. The bounded controller and trace
 collector pass MoonBit checks, and task-file formatting/diff checks pass. An
-existing launcher `StringView.to_string` deprecation warning remains visible;
-it was not suppressed. No new full native-suite or GPU-sanitizer result is
+existing launcher `StringView.to_string` deprecation warning remains visible.
+It was not suppressed. No new full native-suite or GPU-sanitizer result is
 claimed: production compiler/kernel/ABI code was not changed in this task.
 
 ## Evidence and next measurement boundary
@@ -261,7 +261,7 @@ claimed: production compiler/kernel/ABI code was not changed in this task.
   `analyze-gpu-overlap.mbtx`. No comparison enters numerical or compiler IR.
 
 The proven current differences are payload/order at the MoE TP boundary,
-substantial projection/HC/KDA work, and observable routed-matrix costs—not
+substantial projection/HC/KDA work, and observable routed-matrix costs, not
 the old long scale scans and not an entirely serial shared branch. The next
 missing evidence is a **late-history bounded window plus both-rank collective
 arrival/completion**, using a diagnostic child launcher that preserves the
@@ -279,8 +279,8 @@ sum-allreduce before HC. For 64 rows and 4096 channels this changes the
 collective buffer from 9 MiB to 0.5 MiB and removes concatenation pack/unpack.
 
 This is a different finite-precision program, **not** a bitwise-equivalent
-reassociation. The numerical IR names the choice; the parallel plan joins both
-producers before reduction; the device boundary carries the element type.
+reassociation. The numerical IR names the choice. The parallel plan joins both
+producers before reduction. The device boundary carries the element type.
 Both expert branches must be sharded, never replicated shared contributions.
 Existing serving defaults remain unchanged during testing.
 
@@ -312,18 +312,18 @@ are required in addition to checking that the declared program executes.
 The new typed boundary exposed a startup graph-capture bug: initialization
 still multiplied the element count by four. Commit `07d0ca98` makes validation
 and initialization use the same element-size query. An exact-size BF16 buffer
-regression covers ordinary, padded, and bucketed collective replay; allocating
+regression covers ordinary, padded, and bucketed collective replay. Allocating
 an oversized F32 buffer would have hidden this bug.
 
 ### Qualification evidence before full-model replay
 
-- Full local native suite: **5,327/5,327** passed before the capture-size repair;
-  the exact-size capture regression passed afterward. The workspace contains
+- Full local native suite: **5,327/5,327** passed before the capture-size repair.
+  The exact-size capture regression passed afterward. The workspace contains
   unrelated user changes, so this is not described as a clean-worktree suite.
   Existing migration-warning exclusions are unchanged.
-  The final full rerun passed **5,324/5,327**; three large DeepSeek fixture
+  The final full rerun passed **5,324/5,327**. Three large DeepSeek fixture
   writes failed with `No space left on device`. Only the regenerable
-  `_build/native/debug/test` cache (5.6 GiB) was removed; source, models and
+  `_build/native/debug/test` cache (5.6 GiB) was removed. Source, models and
   evidence were retained. A fresh **135/135** `tests/packed_moe_execution`
   rerun then passed, including all three failed fixtures and BF16 capture.
   The final native check also passed with the existing warning exclusions.
@@ -346,7 +346,7 @@ an oversized F32 buffer would have hidden this bug.
 - NCCL-inclusive memcheck attempts v1/v2 failed during communicator
   initialization with `cudaErrorNoKernelImageForDevice`, 40 reported errors
   and zero leaks. v2 used the same installed NCCL library as serving. These
-  failures are retained; the paired collective is **not claimed sanitizer
+  failures are retained. The paired collective is **not claimed sanitizer
   clean**, and no error was suppressed. This is separate from the passing
   exported-kernel checks and the passing uninstrumented paired collective.
 
@@ -366,11 +366,11 @@ performance benchmark ran.
 - The **7,973-token** retrieval returned **`orchid-70`**, `finish_reason=stop`,
   with a 128-token output budget.
 - All **11 automated** checks in `glm_complete_answers_v1.json` passed. All
-  **15 answers terminated normally** with a 512-token budget, rather than
+  **15 answers terminated normally** with a 512-token budget, instead of
   judging truncated one-token outputs.
 - Manual inspection: translation accurately preserves the cat-under-table
-  sentence; `return sorted(set(values))` implements the requested integer
-  function; the summary preserves all four supplied facts without invention.
+  sentence. `return sorted(set(values))` implements the requested integer
+  function. The summary preserves all four supplied facts without invention.
 - SQL aggregation and tie-breaking are semantically correct, but its Markdown
   fence violates “Return only SQL.” The retained scales+bulk baseline emits
   the identical fenced answer. This remains a **formatting failure**, not a
@@ -390,8 +390,8 @@ the profiler service started. Full answers and raw responses remain in
 External `analyze-glm-moe-reduction.mbtx` follows each observed local combine
 (or old pack/reference routing finalization) to its next same-stream NCCL
 kernel. It rejects intervening unrelated kernels, requires all 42 MoE sites,
-and keeps peer-arrival and transport inseparable rather than inventing wire
-time. Its dependency regression passes; the retained captures independently
+and keeps peer-arrival and transport inseparable instead of inventing wire
+time. Its dependency regression passes. The retained captures independently
 reproduce **35.066048 ms + 4.394656 ms pack/unpack** for the old path and
 **8.260864 ms** for vLLM. New-candidate attribution follows the fresh capture,
 not these historical values.
@@ -405,8 +405,8 @@ software node tracing. The bounded recording contains exactly one complete
 chunk, **185591520–497164480 ns**, followed by a partial chunk which is
 excluded. All 42 routed gate/up, 42 down, 42 local combine and 42 BF16 MoE
 collective sites are observed. The one-output request completed after capture
-stopped; its overall duration is deliberately not used or reported.
-The actual scale launch still has grid32/block256; bulk gate/up still has
+stopped. Its overall duration is deliberately not used or reported.
+The actual scale launch still has grid32/block256. Bulk gate/up still has
 grid48/block288/static shared78,368 bytes. Thus this is the latest scales+bulk
 execution with the new reduction boundary, not an older expert fallback.
 
@@ -423,8 +423,8 @@ execution with the new reduction boundary, not an older expert fallback.
 | Compute–collective overlap | 0 | 0 | 0 |
 
 The observed MoE collective time falls **80.7%**, or **82.9% including removed
-pack/unpack**. In this selected window it is below the retained reference;
-this is not a throughput claim or an assertion that all TP overhead is solved.
+pack/unpack**. In this selected window it is below the retained reference.
+This is not a throughput claim or an assertion that all TP overhead is solved.
 The native kernel is actually `ncclDevKernel_AllReduce_bf16_RING`, **not** the
 reference's `AllReduce_Sum_bf16_RING_LL`: the improvement does not require
 assuming an LL protocol switch.
@@ -434,7 +434,7 @@ The native embedding-to-embedding interval changes 344.189824 → 311.572960 ms
 kernel spans, while non-MoE collective and routed GEMM times remain close.
 That accounting supports the intended mechanism instead of attributing the
 gain to an unmeasured general overlap improvement. These are single profiled
-windows; their difference is not a repeated latency estimate. Reference outer
+windows. Their difference is not a repeated latency estimate. Reference outer
 anchors still differ, so **do not infer a full-request or model-level gap**
 from these intervals.
 
@@ -457,7 +457,7 @@ flowchart LR
 Small overlapping endpoints in same-stream trace records (sub-microsecond to
 a few microseconds) are profiler timestamp artifacts, not permission to omit
 producer joins. The graph's dependency arrows come from the actual effect
-plan; the observed launches verify that selection. Shared publication is now
+plan. The observed launches verify that selection. Shared publication is now
 before the join and remains hidden under routed work. No transport pack/unpack
 symbols execute. The corresponding first old/reference MoE collective spans
 were **0.803072 / 0.160640 ms**, compared with **0.141472 ms** now.
@@ -465,21 +465,21 @@ were **0.803072 / 0.160640 ms**, compared with **0.141472 ms** now.
 What remains visible, not fixed by this change:
 
 - **Other collectives** remain about 24.71 ms in the native region versus
-  9.41 ms in the reference region. Their counts/outer coverage differ slightly;
-  this is a next attribution target, not proof that transport alone explains
+  9.41 ms in the reference region. Their counts/outer coverage differ slightly.
+  This is a next attribution target, not proof that transport alone explains
   that difference. Rank-1 NCCL durations include peer-arrival waits.
 - KDA projections 38.312224 ms, sparse projections 21.786400 ms, HC 9.979424 ms
   and dense FFN 6.500672 ms remain in the native graph. This implementation
   does not optimize those kernels.
-- GPU uncovered time is 6.314784 ms; shared/other overlap is 108.326624 ms.
+- GPU uncovered time is 6.314784 ms. Shared/other overlap is 108.326624 ms.
   Neither means that every blank interval is avoidable CPU time or that shared
   work has no resource contention. No usable paired-rank arrival measurement
   was added, and no late-history conclusion is drawn from this early chunk.
 
-Trace minimum sampled host availability: **17,948,892 KiB = 17.1174 GiB**;
-maximum GPU use: **96,538 MiB = 94.2754 GiB**; owned swap zero. Both diagnostic
+Trace minimum sampled host availability: **17,948,892 KiB = 17.1174 GiB**.
+Maximum GPU use: **96,538 MiB = 94.2754 GiB**. Owned swap zero. Both diagnostic
 units exited successfully and released GPUs before SQLite conversion. The
-8.8 MiB SQLite was collected; raw profiler output remained remote. Evidence:
+8.8 MiB SQLite was collected. Raw profiler output remained remote. Evidence:
 `/tmp/lunaflux-glm-local-moe-window-20261019-v1`,
 `/tmp/lunaflux-glm-local-moe-overlap-20261019-v1`, and
 `/tmp/lunaflux-glm-moe-{old,local,vllm}-20261019-v1.json`.
@@ -487,14 +487,14 @@ units exited successfully and released GPUs before SQLite conversion. The
 ### Restoration and deployment status
 
 The original `lunanexa-glm-lunaflux-rank0/rank1` service configuration was
-restored after trace conversion. Both units are active; authenticated backend
+restored after trace conversion. Both units are active. Authenticated backend
 health returns healthy, and a fresh complete chat answer for 17×19 returns
 **`323`**, `finish_reason=stop`. Post-restoration samples: .178 **96,881 MiB
-GPU / 18,496,068 KiB host available**; .179 **96,909 MiB GPU / 20,103,072 KiB
-host available**; owned swap zero. The original deployed artifact is unchanged.
+GPU / 18,496,068 KiB host available**. .179 **96,909 MiB GPU / 20,103,072 KiB
+host available**. Owned swap zero. The original deployed artifact is unchanged.
 
 The new local-combine law is implemented, wired to HTTP, source-pinned and
 physically tested, but remains **opt-in** (`moe_reduction=local-combined-bf16`)
-rather than silently replacing the service restored at the user's request.
+instead of silently replacing the service restored at the user's request.
 No overall benchmark, payload hashing, new tolerance, reference substitution,
 or unrelated workspace migration was introduced by this task.

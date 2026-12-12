@@ -6,7 +6,7 @@ The earlier roughly 14% c324 microbenchmark advantage is not representative of
 the serving row distribution. Replaying 34 distinct prefill/mixed row vectors
 (100 observed steps, weighted by their recorded frequencies) gives **1.112%
 less isolated attention time**, close to the earlier serving trace's **1.03%**.
-The serving trace's total kernel-time reduction remains **0.20%**; this replay
+The serving trace's total kernel-time reduction remains **0.20%**. This replay
 is not a new end-to-end throughput result.
 
 The replay preserves each row's query count and past length, prefill/decode
@@ -25,7 +25,7 @@ included decode rows in prefill work. The final r4 supports the production
 
 ## Uninstrumented paired medians
 
-Five alternating-order timing trials per shape; microseconds per launch.
+Five alternating-order timing trials per shape. Microseconds per launch.
 
 | Actual work | c322 | c324 | Interpretation |
 | --- | ---: | ---: | --- |
@@ -42,9 +42,9 @@ complete-model execution.
 ## Hardware counters
 
 Separate Nsight Compute captures, one selected launch after three warmups.
-Caches and clocks are not controlled; use the uninstrumented repeated medians
+Caches and clocks are not controlled. Use the uninstrumented repeated medians
 above for timing, not these single profiled launches. L2 bytes are not DRAM
-bytes; the requested DRAM metric was unavailable and is not treated as zero.
+bytes. The requested DRAM metric was unavailable and is not treated as zero.
 
 | Shape | Instructions c322 / c324 | L2 bytes c322 / c324 | Long-scoreboard % c322 / c324 | Barrier % c322 / c324 |
 | --- | ---: | ---: | ---: | ---: |
@@ -58,7 +58,7 @@ but adds roughly 29–31% instructions on the large shapes. With nearly unchange
 L2 traffic and increased synchronization, the benefit is largely offset.
 Source inspection is consistent with more KV-loop iterations when changing
 the tile from 64 to 32. These are KV-tile alternatives, **not** the prior
-corrected async-versus-sync comparison; do not revive the obsolete general
+corrected async-versus-sync comparison. Do not revive the obsolete general
 claim that async always adds 33% instructions.
 
 ## Runtime integration correction
@@ -67,7 +67,7 @@ Physical V6 startup exposed a missing bootstrap classifier branch: bundle
 admission understood V6, but the worker classified only V3–V5 as reusable
 bundles. The fix also includes the hex-encoded observation payload in the
 bounded startup read envelope. Regression tests cover a real exported V6
-bundle and integer-limit boundaries; bootstrap tests pass 25/25.
+bundle and integer-limit boundaries. Bootstrap tests pass 25/25.
 
 After rebuilding both parent and child, V6 completed six workload families,
 C8/C16, one warmup and three measured repetitions: 48 trials, 576 requests,

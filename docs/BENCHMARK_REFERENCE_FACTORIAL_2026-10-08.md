@@ -9,34 +9,34 @@ selected output/down GEMMs with cuBLAS reduces median completion time from
 This is an **offline causal diagnostic**, not a production optimization or
 model-quality admission. No production compiler/runtime source was changed.
 vLLM and SGLang were not rerun in this experiment. The earlier incorrect
-all-row attention rewrite and its withdrawn 2.63% gain are not used here; see
+all-row attention rewrite and its withdrawn 2.63% gain are not used here. See
 [the missing-write diagnosis](MIXED_ATTENTION_ROW_COVERAGE_DIAGNOSIS_2026-10-08.md).
 
 ## Question and controls
 
 The question is whether better attention/projection implementations actually
-reduce LunaFlux serving time, rather than whether isolated counters look better.
+reduce LunaFlux serving time, instead of whether isolated counters look better.
 This follows the [equal-work attribution](BENCHMARK_EXACT_MIXED_WORK_2026-10-07.md)
 and [projection-only substitution](BENCHMARK_REFERENCE_GEMM_SUBSTITUTION_2026-10-07.md).
 
-- Spark .179, GB10 sm121, 48 SMs; Qwen3-0.6B BF16.
+- Spark .179, GB10 sm121, 48 SMs. Qwen3-0.6B BF16.
 - Input vector `[8192,8192,8192,8192,8192,8192,8192,8192]`, output vector
   `[64,64,64,64,64,64,64,64]`, varied prompts, prefix reuse disabled.
 - Same frozen serving artifacts and parent, copied diagnostic worker with only
   a private driver-loader substitution seam. No new scheduler or IR policy.
 - One compiled shim shared by all timing arms. Mode is selected once at
-  startup; no diagnostic comparisons or outlier capture in timed execution.
+  startup. No diagnostic comparisons or outlier capture in timed execution.
 - One discarded warmup and three measured waves per fresh start. Two starts
   per arm, in order: control, attention, projections, both, both, projections,
   attention, control. Every request body is checked equal across arms.
-- One GPU workload at a time. Worker 64 GiB/no swap; controller/compiler
-  8 GiB/no swap; admission floor 32 GiB MemAvailable. Minimum sampled
+- One GPU workload at a time. Worker 64 GiB/no swap. Controller/compiler
+  8 GiB/no swap. Admission floor 32 GiB MemAvailable. Minimum sampled
   MemAvailable in timing was 103,732,576 KiB (about 98.93 GiB).
 
 Raw filenames reuse the earlier runner's arm labels: **`output` means attention
-only; `down` means output and down together; `both` means all replacements**.
+only. `down` means output and down together. `both` means all replacements**.
 The legacy `reference-swap.v1` JSON scope text mentions GEMM only. This table,
-the shim mask, loaded source and trace define the factorial experiment; raw
+the shim mask, loaded source and trace define the factorial experiment. Raw
 receipts are preserved, not rewritten to conceal the inherited names.
 
 ## Unprofiled timing
@@ -49,7 +49,7 @@ receipts are preserved, not rewritten to conceal the inherited names.
 | Both | **4678.5** | **109.44** | **1383.5** | **48.01** | **4.48%** |
 
 These are medians of six waves per arm. TTFT/TPOT are medians over measured
-requests; they cannot be added to reconstruct a wave's completion time.
+requests. They cannot be added to reconstruct a wave's completion time.
 
 | Arm | First start: three wall times, ms | Second start: three wall times, ms |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ requests; they cannot be added to reconstruct a wave's completion time.
 Combined-vs-control fresh-start median reductions are 4.42% and 5.15% on
 the two sides of the order. This is consistent direction across two starts,
 not six independent starts or a broad confidence interval. The two isolated
-effects sum to 208 ms; combined saves 219.5 ms. The small difference is not
+effects sum to 208 ms. Combined saves 219.5 ms. The small difference is not
 enough to claim a separate interaction optimization.
 
 For context only, the previous framework measurements were 4494 ms vLLM and
@@ -91,12 +91,12 @@ This checks unaffected launch work, not bitwise equality of intermediate data.
 Original attention launches disappear in the combined trace, as do the two
 eligible original projection geometries. The replacements are positively
 observed: 2685 calls each to page adapter, mixed attention, decode partial and
-decode combine; 1954 graph calls to the vendor projection kernel. Other
+decode combine. 1954 graph calls to the vendor projection kernel. Other
 projection geometries remain untouched.
 
 The gap between net GPU activity savings and profiled completion savings is
 13.708 ms. Inactive time inside the first-to-last GPU envelope increases from
-92.786 to 104.406 ms; outside that envelope contributes the remaining roughly
+92.786 to 104.406 ms. Outside that envelope contributes the remaining roughly
 2.1 ms. This does **not** indicate a newly discovered large host bubble.
 The separate unprofiled median savings are 219.5 ms, not the single profile's
 190 ms. Do not combine numbers from these different timing populations.
@@ -104,12 +104,12 @@ The separate unprofiled median savings are 219.5 ms, not the single profile's
 Unchanged kernel activity increases 23.315 ms, mostly in the prefill/mixed
 segment. Identical code/geometry does not imply identical timings after a
 different preceding kernel. This capture does not distinguish cache, clock,
-data-dependent behavior or run variability as the cause; it is not another
+data-dependent behavior or run variability as the cause. It is not another
 proven compiler defect.
 
 ### Why reference decode fails to improve the whole decode segment
 
-Steps 0–32 contain prefill/mixed work; steps 33–95 are pure decode. The rotary
+Steps 0–32 contain prefill/mixed work. Steps 33–95 are pure decode. The rotary
 and QKV geometry transition and all unchanged launch signatures are retained
 in `profile/comparison.json` for audit.
 
@@ -148,13 +148,13 @@ causal and covers all live rows, including single-query companions.
 
 This is **not** the byte-identical stock vLLM binary or host ABI. LunaFlux keeps
 its 8-token paged KV layout. A GPU adapter converts the compact CSR page table
-to a padded rectangular table; reference masked lanes can read padded slots.
+to a padded rectangular table. Reference masked lanes can read padded slots.
 The diagnostic launches both phase branches and lets the irrelevant branch
 return. Its mixed grid remains `32×8×16`, including pure-decode no-op calls.
 No adapter or branch cost is subtracted from reported speed.
 
 cuBLAS replaces only base output `grid=512, block=256, dynamic_shared=8192`
-and down `grid=256, block=128, dynamic_shared=0`. Both use M=2048,N=1024;
+and down `grid=256, block=128, dynamic_shared=0`. Both use M=2048,N=1024.
 K=2048/output or 3072/down, BF16 IO and F32 accumulation, with reduced-precision
 reduction disallowed. All other shapes pass through. The observed vendor
 kernel is `nvjet_sm121_tst_mma_128x192x64_2_32x96x64_tmaAB_bz_TNNN`.
@@ -178,8 +178,8 @@ This is a vendor substitution, not a claim to reproduce vLLM's exact GEMM.
    **failed**, its output is preserved, and it is not reclassified as passing.
 5. All 92 outliers' exact Q/K/V inputs were captured, with no truncation, and
    independently evaluated in FP64 on CPU at the same numeric bound, now against
-   FP64 truth. Reference passes **92/92**, original **68/92**; reference is closer
-   for 76/92. Maximum reference error is .00963572165308; original .0202647246809.
+   FP64 truth. Reference passes **92/92**, original **68/92**. Reference is closer
+   for 76/92. Maximum reference error is .00963572165308. Original .0202647246809.
    The independent check supports exploratory timing despite the failed
    cross-original test. It is an outlier-selected audit, not a complete
    FP64 validation of every activation or whole-model quality.
@@ -193,14 +193,14 @@ first same-row result are 11/40 control, 7/40 attention, 8/40 projections,
 error rates or quality scores. **No model-quality/production parity claim.**
 
 Setup failures are preserved and excluded: MoonBit seam/parse and compile
-errors; missing license filename; an unused dropout wrapper; stopped redundant
-shim builds; an initial compact-page-table out-of-bounds read; missing captured
-descriptor state; and a partial-vs-final attention ABI mismatch. The latter
+errors. Missing license filename. An unused dropout wrapper. Stopped redundant
+shim builds. An initial compact-page-table out-of-bounds read. Missing captured
+descriptor state, and a partial-vs-final attention ABI mismatch. The latter
 two were diagnostic adapter bugs, not demonstrated production engine defects.
-The corrected partial ABI is Q,K,V,workspace; the final-writer ABI is Q,O,K,V.
+The corrected partial ABI is Q,K,V,workspace. The final-writer ABI is Q,O,K,V.
 
-The projection-only runner initially hashed factorial `verify.so` rather than
-the separately built and loaded `projection-verify.so`. Raw receipt is retained;
+The projection-only runner initially hashed factorial `verify.so` instead of
+the separately built and loaded `projection-verify.so`. Raw receipt is retained.
 `PROJECTION_SHADOW_IDENTITY_CORRECTION.txt` binds the actual library separately.
 
 ## Architectural conclusion
@@ -218,7 +218,7 @@ layout can be planned once, and not select a full-envelope vendor GEMM merely
 because the base launch geometry matches. Those are concrete, now-measured
 adapter costs, not a warrant for a Qwen-specific runtime branch. Any production
 implementation still needs full-domain correctness and a fresh paired serving
-test; eliminating those costs is not yet an observed additional speedup.
+test. Eliminating those costs is not yet an observed additional speedup.
 
 The AKO measured-loop discipline shaped this work: one bounded four-arm
 experiment, actual-dispatch checks, warmup separated from timing, explicit
@@ -227,7 +227,7 @@ negative results and no automatic promotion based on a kernel-only win.
 ## Evidence identities
 
 - Remote root: `/home/wlc004s/lunaflux-reference-factorial-20261008.aj3VkY62`.
-- GPU UUID: `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`; PCI `0000000F:01:00.0`.
+- GPU UUID: `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`. PCI `0000000F:01:00.0`.
 - nvcc 13.0 SHA-256:
   `fbb111f057786ddd10ba723d993cc7dd43abf978b6baa32fedd3c9d806dc79e1`.
 - Frozen serving bundle SHA-256:
@@ -256,9 +256,9 @@ Archive SHA-256:
 
 Downloaded without overwrite to
 `/tmp/lunaflux-reference-factorial-verified-20261008.RnPCu4hz/measurement.tar.gz`.
-The local archive hash matches; all 2978 extracted `FILES.sha256` entries
+The local archive hash matches. All 2978 extracted `FILES.sha256` entries
 verified in the sibling `evidence/` directory. The GPU was idle after the
 campaign. All seven new MoonBit automation helpers pass warning-denied native
-checks; the three helpers with tests (finish, profile analysis, seal) pass 3/3.
+checks. The three helpers with tests (finish, profile analysis, seal) pass 3/3.
 Formatting is checked on those scripts. This is not a fresh full-project test
 of the unrelated dirty working tree or a production release campaign.

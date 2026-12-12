@@ -7,13 +7,13 @@ Qwen3-0.6B BF16, RTX 5060 Ti, input/output/concurrency = 1528/32/8.
 No kernel modifications or new performance trials were made for this report.
 The comparison is with installed vLLM 0.24.0 and SGLang 0.5.2, not a claim
 about every upstream configuration. Neighboring repository code explains
-implementation structure; it is not assumed identical to those installed versions.
+implementation structure. It is not assumed identical to those installed versions.
 
 ## What the trace actually says
 
 The latest order-balanced end-to-end result remains 159.825 output tokens/s,
 versus vLLM 444.446 and SGLang 419.672 (2.78x and 2.63x throughput gaps).
-The representative profiled LunaFlux window is 1617 ms; profiling and ordinary
+The representative profiled LunaFlux window is 1617 ms. Profiling and ordinary
 timing results must not be substituted for one another.
 
 Reconstructing forwards from groups of 28 QKV launches gives:
@@ -26,8 +26,8 @@ Reconstructing forwards from groups of 28 QKV launches gives:
 
 Thus about 1.32 seconds precedes the pure small-row decode tail. A request can
 receive a token at 1061 ms, then at 1198 and 1331 ms, before settling into roughly
-9 ms spacing. Those early 137 ms gaps include other requests' prefill work;
-they are not measurements of a single pure-decode kernel.
+9 ms spacing. Those early 137 ms gaps include other requests' prefill work.
+They are not measurements of a single pure-decode kernel.
 
 The trace contains 336 large QKV calls (12 x 28 layers), versus 196 large QKV
 equivalents in each baseline (7 x 28). This does **not** establish 12/7 times
@@ -49,7 +49,7 @@ Cumulative kernel duration in the representative long-C8 request windows:
 | Vocabulary head | 33.91 | 28.18 | 28.92 |
 | Sampling | 0.49 | 0.94 | 0.34 |
 
-QKV/output/MLP account for about 611 ms more GPU time than vLLM; attention
+QKV/output/MLP account for about 611 ms more GPU time than vLLM. Attention
 accounts for about 348 ms more. These are accounting differences across whole
 workload windows, not independently measured causal speedups.
 
@@ -81,11 +81,11 @@ multistage block transfer pipeline in this path.
 
 The baseline trace instead contains larger CUTLASS tensor-op schedules, including
 `64x64_32x6` for vLLM and `256x128_32x3`/`64x256_32x4` for SGLang. These names
-describe different physical tiling/staging; they do not alone quantify cache
+describe different physical tiling/staging. They do not alone quantify cache
 misses or prove a particular bandwidth bottleneck.
 
 The functional compiler needs a profitable realization of shared operand reuse,
-larger block tiles, layout selection, and overlapped transfers—not just another
+larger block tiles, layout selection, and overlapped transfers, not only another
 semantic CSE pass. The existing synchronous cooperative alternative adds two
 barriers per K=16 step, so simply enabling it is not an established improvement.
 
@@ -98,7 +98,7 @@ The physical trace confirms block512, 104 registers/thread, and 16 KiB shared
 memory, with 183.94 ms cumulative time for the large-row down kernel.
 
 This mismatch is real. Its precise residency/stall penalty still requires
-hardware counters or a controlled alternative launch; the report does not
+hardware counters or a controlled alternative launch. The report does not
 claim that reducing block size alone yields a fourfold speedup.
 
 ### 3. Prefill attention materializes loop state repeatedly
@@ -108,7 +108,7 @@ shared-key factoring, and `LF_ASYNC_PREFILL=0`.
 
 - QK matrix work is guarded by `warp < LF_KEY_VALUE_TILE / 16`: only two of
   eight warps perform that stage. The others participate in other stages.
-- QK accumulators are written to shared scores; softmax creates shared weights.
+- QK accumulators are written to shared scores. Softmax creates shared weights.
 - The output accumulator is shared FP32 state. Every KV tile rescales it in
   shared memory, then loads it into WMMA and writes it back after PV.
 - For a full Q32/head128 tile, the accumulator is 16 KiB. Rescale read/write
@@ -117,8 +117,8 @@ shared-key factoring, and `LF_ASYNC_PREFILL=0`.
   is source-derived traffic, **not measured DRAM bytes**.
 - The selected synchronous loop has seven CTA barriers per KV tile. A query
   tile reaching position 1527 visits 48 K32 tiles: up to 336 such barriers.
-- Causal upper bounds already stop traversal at the maximum query position;
-  this is not blindly processing the entire future context.
+- Causal upper bounds already stop traversal at the maximum query position.
+  This is not blindly processing the entire future context.
 
 The missing compiler transformation is register-resident attention fold state
 with compatible QK/softmax/PV lane layouts and synchronization scopes. Merely
@@ -128,7 +128,7 @@ reusing an SSA value does not retain it in registers across these stages.
 
 LunaFlux's selected prefill loads both new and previous K/V through page-table
 addressing. SGLang's trace shows a ragged-prefill route as well as paged work.
-Its `flashinfer_backend.py` uses direct K/V for no-prefix prefill; when needed,
+Its `flashinfer_backend.py` uses direct K/V for no-prefix prefill, when needed,
 it computes ragged new-token and paged-prefix attention states and merges them.
 
 A generic compiler can represent these as two memory views of the same logical
@@ -148,7 +148,7 @@ padding, redundant FLOPs, or exactly recoverable wall time.
 
 - Larger tiles, more split-K partitions, or async copy are not automatically
   faster. The existing Qwen attention transfer experiment found c316 slower
-  than c312 on measured paired shapes; see `QWEN_ATTENTION_TRANSFER_2026-09-08.md`.
+  than c312 on measured paired shapes. See `QWEN_ATTENTION_TRANSFER_2026-09-08.md`.
 - Sampling and vocabulary-head improvements will not close this long-prefill
   gap. Their remaining absolute costs are small compared with matrix/attention
   work.
@@ -158,12 +158,12 @@ padding, redundant FLOPs, or exactly recoverable wall time.
 - No fresh Nsight Compute stall/DRAM/Tensor-Core counters were captured in this
   investigation. Code-derived diagnoses are distinguished from measured times.
 - Cross-framework generated sequences are not uniformly identical. Comparisons
-  retain the prior workload/correctness caveat; they are not exact numerical
+  retain the prior workload/correctness caveat. They are not exact numerical
   equivalence claims.
 
 ## Next discriminating measurements, before choosing a fix
 
-1. Record actual M/N/K, valid rows, and issued tiles per forward; replay identical
+1. Record actual M/N/K, valid rows, and issued tiles per forward. Replay identical
    GEMM shapes against the selected baseline libraries. Measure Tensor Core
    utilization, memory traffic, eligible warps, register spills, and barrier stalls.
 2. Isolate MLP-down launch geometry from changes to arithmetic and storage.
@@ -177,7 +177,7 @@ padding, redundant FLOPs, or exactly recoverable wall time.
 - Latest LunaFlux database:
   `/private/tmp/lunaflux-five-ops-profile-results-20260908-r1/trace.sqlite`.
 - Its long-C8 client window is epoch ns
-  `1788862209527147609..1788862211145749905`; session epoch is
+  `1788862209527147609..1788862211145749905`. Session epoch is
   `1788862107178022270`.
 - Latest compact kernel/request tables are in that directory's `compact/`.
 - Baseline complete kernel/family histograms:

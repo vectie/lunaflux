@@ -13,10 +13,10 @@ configuration interfaces and documentation. Model weights and generated
 The complete Linux AArch64 native run passed **5,544 tests with zero failures**
 using the matched MoonBit v0.10.15 toolchain and copied pinned dependencies in
 a container with networking disabled. Existing optional asset/device tests
-print explicit skips; this is a software result, without a new physical CUDA,
+print explicit skips. This is a software result, without a new physical CUDA,
 FPGA, NCCL, full-model or deployment claim.
 
-The preceding macOS run passed 5,552 of 5,554 tests; two actual-shape checkpoint
+The preceding macOS run passed 5,552 of 5,554 tests. Two actual-shape checkpoint
 fixture writes failed because the local disk ran out of space. The full run
 was moved to Linux with enough storage. Fixture sizes and assertions were not
 reduced. Linux then exposed a callback-retirement test race: receiving the
@@ -25,7 +25,7 @@ service readiness and asserts the same exact retirement count within its
 existing timeout. The local three-test service regression and full Linux run
 both pass.
 
-`moon info` and `moon fmt` passed; generated interfaces reflect the explicit
+`moon info` and `moon fmt` passed. Generated interfaces reflect the explicit
 derived-method promotions. The warning-denied native check remains open: its
 last attempt reported 34 diagnostic errors from remaining compiler migration
 warnings. Warning flags were not disabled, and a functional native test pass

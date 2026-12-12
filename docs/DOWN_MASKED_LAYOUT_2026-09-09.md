@@ -6,7 +6,7 @@ that path. The following physical experiment uses the same compact row-XOR
 producer and explicit matrix-load consumer for every multirow input, with
 ceil-divided row tiles, zero-filled invalid input rows and masked output rows.
 Single-token execution retains the register/shuffle path and executes no
-shared-memory instructions. This is an experimental CUDA export; it has not
+shared-memory instructions. This is an experimental CUDA export. It has not
 yet been integrated into the general compiler or deployed.
 
 ## Source-correlated conflicts
@@ -59,20 +59,20 @@ initcheck and synccheck. This is differential correctness, not a new
 independent arithmetic oracle. Single-token code is unchanged, but increased
 static shared allocation affects its launch resources. Padding short batches
 to 64 rows also adds real work. The user explicitly accepts a slowdown to
-eliminate conflicts; these costs must nevertheless remain visible.
+eliminate conflicts. These costs must nevertheless remain visible.
 
 ## Remaining integration
 
 Move the masked row-coverage policy into the immutable compiler schedule and
 the operand/result maps into CUDA lowering, with exhaustive map and boundary
-tests. Remove the conflicting fallback from that schedule rather than leaving
+tests. Remove the conflicting fallback from that schedule instead of leaving
 it reachable on ragged inputs. Re-export and repeat validation on the actual
 integrated compiler output. No production completion is claimed here.
 
 Remote artifacts:
 
-- `/run/user/1000/lunaflux-down-shape-counters-20260909-r1`: single-row profile;
-- `/run/user/1000/lunaflux-down-shape-counters-20260909-r2`: old dispatch;
-- `/run/user/1000/lunaflux-down-shape-counters-20260909-r3`: masked dispatch;
-- `/run/user/1000/lunaflux-down-masked-20260909-r1`: source, binary, paired timing;
+- `/run/user/1000/lunaflux-down-shape-counters-20260909-r1`: single-row profile.
+- `/run/user/1000/lunaflux-down-shape-counters-20260909-r2`: old dispatch.
+- `/run/user/1000/lunaflux-down-shape-counters-20260909-r3`: masked dispatch.
+- `/run/user/1000/lunaflux-down-masked-20260909-r1`: source, binary, paired timing.
 - `/run/user/1000/lunaflux-down-masked-sanitize-20260909-r1`: four sanitizers.

@@ -5,7 +5,7 @@
 Reject this experimental production renderer. Six paired cells on both Sparks
 are effectively flat: median paired reductions range from −0.37% to +0.08%.
 None meets the fixed 3% minimum across every pair. The accepted page-batch
-production source and tests are restored exactly; only offline experiment
+production source and tests are restored exactly. Only offline experiment
 support and this report remain. No serving bundle was rebound, and these are
 kernel measurements, not new end-to-end or framework-comparison results.
 
@@ -31,8 +31,8 @@ production branch or permanent feature flag.
 
 ## Unprofiled paired results
 
-Q2048; runtime envelope rows32, grid63×16×1, block128. Each pair has30 GPU-event
-repeats. Times below are medians in microseconds; reduction is the median of
+Q2048. Runtime envelope rows32, grid63×16×1, block128. Each pair has30 GPU-event
+repeats. Times below are medians in microseconds. Reduction is the median of
 individual paired ratios, not the ratio of medians.
 
 | Host | Rows / history | Page-batch µs | Origin µs | Paired reduction | Worst pair |
@@ -76,7 +76,7 @@ The hottest load-dependent bounds-check PC remains `ISETP.GE.U32.AND`:
 45,641→45,432 not-issued long-scoreboard samples, almost unchanged. The
 candidate still waits for the same page producer before issuing dependent
 copies. Residency and spilling do not explain the flat timing. Source arithmetic
-count alone is insufficient; the next hypothesis must change a proven producer
+count alone is insufficient. The next hypothesis must change a proven producer
 readiness interval or memory-level overlap, and verify the resulting SASS rather
 than merely changing the expression's integer width.
 
@@ -89,10 +89,10 @@ passes, oracle maxabs0.000377474. Candidate reports238 registers, two resident
 blocks and zero local bytes. Affected native tests pass121/121 experimentally
 and120/120 after restoration, using existing warning exclusions20/79/29/25.
 
-GPU178 UUID `GPU-9c3d3cf0-439a-5da2-67e9-20414255879f`;
+GPU178 UUID `GPU-9c3d3cf0-439a-5da2-67e9-20414255879f`.
 GPU179 UUID `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`. Both GB10/sm121.
-GPU job caps16GiB, zero new swap, bounded tasks and600-second deadlines;
-paired before/after MemAvailable readings exceed122,230,856KiB against a32GiB
+GPU job caps16GiB, zero new swap, bounded tasks and600-second deadlines.
+Paired before/after MemAvailable readings exceed122,230,856KiB against a32GiB
 reserve. Both devices are idle at completion. Outer helper unit memory peaks
 are not asserted as whole serving-process peaks.
 
@@ -115,7 +115,7 @@ archives and every manifest entry were verified:
 - .178 `bce64f7c982412bbff9dcccfc98deb7b1ac3a221b577d047879ea9446742c253`
 - .179 `e041f893dc2aa092ac346f125bd97fbe5dc664cc4754c642f16228962d868408`
 
-An initial .178 extraction started before transfer completion; that partial
+An initial .178 extraction started before transfer completion. That partial
 directory was preserved. A second setup used a nonexistent trial binary path
 and failed before GPU execution. After the transfer finished and its hash was
 verified, a fresh extraction and exact copied ARM trial binary completed the

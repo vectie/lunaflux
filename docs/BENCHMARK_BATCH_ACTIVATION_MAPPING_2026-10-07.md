@@ -8,9 +8,9 @@ the V portion of the fused QKV ingress output: two BF16 components differ at
 sample 1, by at most 0.00006103515625. Q and K after normalization and RoPE
 match at that step. Small attention-output and downstream differences appear
 at samples 2 and 3. The first differing output token is sample 6 for request
-row 0; all eight tokens for request row 1 match.
+row 0. All eight tokens for request row 1 match.
 
-This narrows a numerical propagation question; it does not establish a
+This narrows a numerical propagation question. It does not establish a
 numerical-contract violation, a memory race, or the cause of the performance
 gap. The capture includes only the first five sampled positions and the first
 two layers' selected boundaries. Earlier cached KV and all later layers are
@@ -41,7 +41,7 @@ solo row 0, solo row 1 and paired rows 0/1, for four requests and 32 output
 tokens. Both captures produce the same complete token vectors.
 
 The worker is a diagnostic build of that frozen runtime. Its actual selected
-module roots stay pinned to the frozen deployment; synchronous activation and
+module roots stay pinned to the frozen deployment. Synchronous activation and
 logit readbacks require eager execution. Consequently neither elapsed times
 nor graph markers in this capture represent uninstrumented serving performance.
 
@@ -77,7 +77,7 @@ QKV values.
 Request IDs and generations come from the worker trace. Client responses join
 to those identities using complete eight-token vectors within each sequential
 wave, not arrival order or a reused batch-row index. Ambiguous joins fail
-explicitly. Repeated physical launches retain their occurrence counts; a
+explicitly. Repeated physical launches retain their occurrence counts. A
 different number of launches is compared as one input cut only when the input
 words are proven identical across every occurrence on each side. Fused
 operation 3 has no surviving standalone launch in this capture.
@@ -85,7 +85,7 @@ operation 3 has no surviving standalone launch in this capture.
 ## Corrected first layer comparisons
 
 The table compares solo row 0 with the same request in the paired wave. Solo
-decode has one packed token; the paired wave has 2,048 packed tokens while the
+decode has one packed token. The paired wave has 2,048 packed tokens while the
 other request continues prefill. All captured QKV inputs match. At sample 0,
 every captured live boundary matches despite the different prefill-tail sizes
 of 1,792 versus 2,048 tokens.
@@ -129,7 +129,7 @@ Both helpers pass warning-denied native checks and six regression tests pass.
 
 The scalar replay is preserved in `projection-numeric-replay.json` in the
 [serving evidence](BENCHMARK_TYPED_PREFILL_SERVING_2026-10-07.md). Whole-model
-numerical parity remains unresolved; do not force all shapes onto one slower
+numerical parity remains unresolved. Do not force all shapes onto one slower
 schedule merely for bitwise equality. Any production change must satisfy the actual
 numeric contract and preserve the generic schedule/ownership/lowering layers.
 The separate performance priority remains the tensor and fragment dependency
@@ -140,7 +140,7 @@ This readback does not replace that counter diagnosis or demonstrate a speedup.
 
 - Original semantic-arena capture:
   `/home/wlc004s/lunaflux-activation-latest-20261007.txYa7WCh`.
-  Use `activation-comparison-corrected.json`; its operation-5 cut is invalid.
+  Use `activation-comparison-corrected.json`. Its operation-5 cut is invalid.
 - Corrected physical-sidecar capture:
   `/home/wlc004s/lunaflux-activation-latest-20261007.GVxvruur`.
   Use `activation-comparison.json` with `attention_input_physical_sidecar=true`.
@@ -148,7 +148,7 @@ This readback does not replace that counter diagnosis or demonstrate a speedup.
 The original launch failed before GPU execution because the campaign directory
 was missing. Its command and error remain alongside the successful startup
 repair. A later archive-preparation path-flattening error occurred before any
-overlay content was written; the failed finalizers remain preserved alongside
+overlay content was written. The failed finalizers remain preserved alongside
 the corrected finalizer. Neither failure replaces or relabels a GPU result.
 
 Archive SHA-256 values are respectively

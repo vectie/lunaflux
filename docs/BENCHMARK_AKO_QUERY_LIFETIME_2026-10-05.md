@@ -37,21 +37,21 @@ irregular-tail sanitizer checks. All 18 timing cells completed.
 The first export failed **before GPU work**: the complete joint consumer
 emitted an unused `lf_matrix_mma_key` helper, rejected by CUDA's warning-denied
 AOT build. Commit `40db806c` makes helper emission follow reachability in the
-existing immutable lifetime plan. Partial/ordinary consumers retain the helper;
-complete joint consumption does not. Value-consumer emission is unchanged.
+existing immutable lifetime plan. Partial/ordinary consumers retain the helper.
+Complete joint consumption does not. Value-consumer emission is unchanged.
 This is a general lowering fix, not a model branch or a runtime check.
 
-Only the patched exporter was rebuilt in a new source copy; the runtime,
+Only the patched exporter was rebuilt in a new source copy. The runtime,
 original source and baseline cubin remained frozen. The failed attempt was
-preserved separately; the corrected trial used a new non-overwriting directory.
+preserved separately. The corrected trial used a new non-overwriting directory.
 Each corrected candidate compiled twice to identical cubins with CUDA 13.0.88,
 sm121, the unchanged precise arithmetic flags and `--Werror all-warnings`.
 
 ## Unprofiled paired times
 
 Times are median microseconds. The final column is the median paired
-`candidate/baseline - 1`; it is not computed from the two aggregate medians.
-Negative values indicate less time, but are not necessarily a robust win.
+`candidate/baseline - 1`. It is not computed from the two aggregate medians.
+Negative values indicate less time, but are not necessarily a reliable win.
 
 | Host | Alternative | Requests / history | Baseline µs | Candidate µs | Paired time change |
 | --- | --- | --- | ---: | ---: | ---: |
@@ -105,28 +105,28 @@ Joint64 removes that additional IADD3/LOP3 work and limits the total increase
 to 3.81M instructions (+0.41%). Its reuse is real, but it still adds 5.61M
 executed NOPs and about 0.94M MOVs. Joint128 removes more shared loads and
 address additions, yet adds 8.95M total instructions (+0.96%), including
-14.96M additional NOPs. All keep two resident CTAs and report zero local bytes;
-an occupancy collapse or spilling cannot explain these regressions.
+14.96M additional NOPs. All keep two resident CTAs and report zero local bytes.
+An occupancy collapse or spilling cannot explain these regressions.
 
 NOP is an executed opcode, **not** a direct stall-cycle measurement. This
 supports investigating instruction scheduling/live-range interactions, not
 assigning the whole timing gap to NOPs or deleting correctness synchronization.
-The captures also retain significant wait/scoreboard contributions; their
+The captures also retain significant wait/scoreboard contributions. Their
 percentages have changing denominators and cannot be added into a causal time
-decomposition. One instrumented joint64 launch was slightly faster; the
+decomposition. One instrumented joint64 launch was slightly faster. The
 unprofiled five-pair results on both devices remain the selection criterion.
 
 Next bounded experiment should change the epoch-local consumer scheduling
 without retaining more query state across epochs, then compare emitted SASS
 and paired time. Another retention-size sweep is not justified by these results.
-The semantic and lifetime plans remain pure; hardware instruction realization
+The semantic and lifetime plans remain pure. Hardware instruction realization
 belongs in CUDA lowering. No extra IR layer, model-specific rule or hot-path
 validation was added.
 
 ## Correctness, limits and retained results
 
-All 90 timing pairs were bitwise equal to the frozen approximate-law baseline;
-sampled FP64 oracle checks stayed below the fixed 0.003 ceiling. This does not
+All 90 timing pairs were bitwise equal to the frozen approximate-law baseline.
+Sampled FP64 oracle checks stayed below the fixed 0.003 ceiling. This does not
 establish whole-model quality or equivalence to the strict numerical law.
 All three candidates passed memcheck, racecheck and synccheck on Q129/R2/H128
 with zero errors/hazards. Both devices were idle after completion.
@@ -141,7 +141,7 @@ Remote roots:
 - `.178`: `/home/wlc003s/lunaflux-ako-query-lifetime-20261005.oSWSiJcq/experiment-v2`.
 - `.179`: `/home/wlc004s/lunaflux-ako-query-lifetime-20261005.Cn0gTInk/experiment-v2`.
 
-Downloaded archive hashes matched; all 105 `.178` and 3,023 `.179` measurement
+Downloaded archive hashes matched. All 105 `.178` and 3,023 `.179` measurement
 manifest entries verified locally:
 
 - `measurement178.tar.gz`: `ce3962a6fa1e9978ad6f4f7e9e197d166c5c9e2b9f5187746183ce08277e5af7`.
@@ -154,7 +154,7 @@ joint64 `d7c15abe38cc85740e0ffb45dae2bd5e5dd297dd70f7b1d45c2fe3dd28364ef1`,
 joint128 `09a1d7dfa24bf184b099654edb0e2b163f08bd3fe34dd5b4b68461b62ec7004f`.
 
 The emitter package passed 84 native tests and scoped check with existing
-dependency warnings 20/79/29 excluded; the full repository is not claimed
+dependency warnings 20/79/29 excluded. The full repository is not claimed
 warning-clean. Package info produced no public API change. Both `.mbtx`
 adapters passed native warning-denied check and their regression test without
 exclusions. The generalized adapter reuses the two experiment kinds instead

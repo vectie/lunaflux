@@ -8,14 +8,14 @@ below remains the prior-runtime diagnostic, not the latest throughput result.
 Fresh GB10 traces place most of the remaining difference in decode attention
 and small-batch output/down projection. They do not support another blanket
 prefill rewrite, removing split decode, or chasing shared-memory conflicts.
-There are concrete remaining schedule and arithmetic-lowering experiments;
-there is not yet evidence that any one of them guarantees parity.
+There are concrete remaining schedule and arithmetic-lowering experiments.
+There is not yet evidence that any one of them guarantees parity.
 
 The unprofiled [matched serving benchmark](BENCHMARK_FRAMEWORK_COMPARISON_2026-09-30.md)
 remains the throughput result: Qwen3-0.6B BF16, 4096 input / 256 output tokens,
 concurrency 16, LunaFlux **298.8 tok/s**, vLLM **345.5**, SGLang **340.9**.
 LunaFlux completion time is 15.6% / 14.1% longer. The investigation below
-explains where time is spent; profiled replay time is not a replacement
+explains where time is spent. Profiled replay time is not a replacement
 throughput measurement.
 
 ## What was measured
@@ -29,13 +29,13 @@ as extra wall time. No new production kernel or service behavior was changed.
 Nsight Compute collected bounded reference-server invocations and bounded
 LunaFlux replays of the **actual serving cubins**, with synthetic operands and
 the actual launch geometry. LunaFlux's full serving launcher aborted under
-NCU injection, both in a container and a privileged host diagnostic; it
+NCU injection, both in a container and a privileged host diagnostic. It
 succeeded under Nsight Systems. The injection failure is preserved and is
 not diagnosed here as a production-runtime defect. LunaFlux NCU data is
 therefore a selected-cubin diagnostic, **not a counter capture of the live
 serving invocation**. The reference counter workload was 4096/64 C16 with
-KV allocation fraction 0.15 rather than the timed benchmark's 0.5. Geometry
-and code comparisons are useful; replay durations and raw instruction ratios
+KV allocation fraction 0.15 instead of the timed benchmark's 0.5. Geometry
+and code comparisons are useful. Replay durations and raw instruction ratios
 are not controlled cross-framework performance or work-equivalence claims.
 
 ## Fresh service-time attribution
@@ -72,8 +72,8 @@ or client-observed TTFT is faster.
 
 LunaFlux has about 241 ms more internal no-activity time than vLLM and 386 ms
 more than SGLang. It is secondary to kernel execution but not zero. Every
-one of LunaFlux's **65,456** observed kernel launches belongs to a graph;
-graph fallback does not explain this trace. A host/API correlation is still
+one of LunaFlux's **65,456** observed kernel launches belongs to a graph.
+Graph fallback does not explain this trace. A host/API correlation is still
 needed before assigning those gaps to scheduler work, graph submission,
 stream synchronization or transport. They are not automatically fixable
 CPU bubbles, and activity sums cannot substitute for interval unions.
@@ -84,14 +84,14 @@ The selected split partial entry is
 `lunaflux_paged_attention_bf16_decode_split_partial_v3_ep_3903` from c452.
 Its grid is `(32,8,8)`, block `(64,1,1)`, registers 118, dynamic shared memory
 33,040 bytes. At C16 the 32-row grid includes inactive row slots. It accounts
-for **8619.393 ms over 7140 launches**. The merge adds only **44.693 ms**;
-merge duration itself is not the main target.
+for **8619.393 ms over 7140 launches**. The merge adds only **44.693 ms**.
+Merge duration itself is not the main target.
 
 The current implementation already has blockwise state updates, asynchronous
 copy, GQA reuse and consumed page-lookup hoisting. Old claims about per-key
 state recurrence, selected synchronous c318, missing hoisting consumption,
 or all Qwen ingress being restricted to 16 token rows do not describe this
-bundle. Ordinary c452 also executes on tail steps; c454 is not the selected
+bundle. Ordinary c452 also executes on tail steps. C454 is not the selected
 decoder.
 
 ### What the selected counter captures show
@@ -127,9 +127,9 @@ the latency.
 
 The selected LunaFlux SASS executes approximately:
 
-- **8.39M `LDS.U16`** shared loads;
-- **5.57M `SHFL.DOWN`** reductions;
-- **14.19M `FADD` + 9.87M `FMUL`**;
+- **8.39M `LDS.U16`** shared loads.
+- **5.57M `SHFL.DOWN`** reductions.
+- **14.19M `FADD` + 9.87M `FMUL`**.
 - 8.40M `IMAD.U32` and 1.06M 64-bit asynchronous shared transfers.
 
 `kernels/luna_cuda_attention_tile_source/source_blockwise_fold.mbt` walks
@@ -139,7 +139,7 @@ value accumulation. The decoder's 32-key double-buffered K/V tile consumes
 most of its shared allocation. Its 64-thread block has only two query-head
 warps, so this footprint restricts active work without making per-key
 arithmetic especially wide. `source_decode_pipeline.mbt` retains addresses
-and issues **8-byte** asynchronous copies; it does not lack async support.
+and issues **8-byte** asynchronous copies. It does not lack async support.
 
 The pinned SGLang FlashInfer `decode.cuh` instead selects two shared stages,
 vector width eight, 16-lane dot groups, two GQA heads and four independent
@@ -150,7 +150,7 @@ merges local states at the end. The selected SASS uses `LDS.128` and 8.72M
 
 The pinned vLLM FlashAttention `flash_fwd_kernel.h` uses matrix QK and PV,
 KV block width 128, and converts probabilities to BF16 for PV. Its selected
-SASS contains 4.33M tensor MMA instructions. Importantly, the captured
+SASS contains 4.33M tensor MMA instructions. Note that the captured
 specialization has **`Split=false`**, despite the name `splitkv`:
 `compute_attn_splitkv` maps grid Y to batch and Z to head in that case.
 The grid's final eight is not eight KV partitions.
@@ -159,7 +159,7 @@ Our artifact's numeric law is `blockwise-f32-probability-v1`, compiled with
 `--fmad=false`. Separate multiply/add instructions are partly a consequence
 of that explicit arithmetic contract. FMA contraction, fast base-two
 softmax, and BF16 probability fragments must be offered under explicit
-numeric contracts and tested against an independent oracle; silently
+numeric contracts and tested against an independent oracle. Silently
 changing compiler flags is not a semantics-preserving optimization.
 
 ### Causal check: removing split is not the answer
@@ -173,12 +173,12 @@ Five alternating unprofiled exact-cubin replay trials at 16 real rows,
 | Current eight partitions plus merge | 1240.526 |
 
 The current split chain is **24.7% faster** in this synthetic workload. Its
-output is bitwise equal to the ordinary route for these operands; oracle
+output is bitwise equal to the ordinary route for these operands. Oracle
 maximum absolute error is 0.000244121. This is not a broad accuracy proof
 or a serving-route replacement experiment. Copying vLLM's unsplit choice
 without improving our own within-block schedule would regress this case.
 The exporter currently emits eight partitions explicitly in
-`cmd/lunaflux_qwen3_bf16_candidate_export/decode_module.mbt`; a partition
+`cmd/lunaflux_qwen3_bf16_candidate_export/decode_module.mbt`. A partition
 frontier should only be selected after the improved ownership alternatives
 exist and are measured with the actual runtime bucket.
 
@@ -194,17 +194,17 @@ LunaFlux rows16 output has 256 threads, 64 registers and 28,672 combined
 static/dynamic shared bytes. Rows16 down has 128 threads, 72 registers and
 20,480 static shared bytes. The exact resource replays show zero
 source-correlated excessive shared wavefronts. Output's hot sampled point
-is a warp synchronization waiting on loads; down's is pipeline/control
+is a warp synchronization waiting on loads. Down's is pipeline/control
 arithmetic waiting on earlier loads. The primary first experiment is a
 finer column product with smaller cooperative groups, not more occupancy
 inside the same 16 blocks.
 
 Rows16 gate/up launches 192 blocks of 512 threads, 88 registers and 34,816
-shared bytes; both register and shared resource limits permit only one
+shared bytes. Both register and shared resource limits permit only one
 resident block/SM. Its hot PCs are a barrier-stalled loop branch and shared
 stores waiting on global loads. The instruction mix is dominated by branch,
 move, address and predicate operations. Merely widening the CTA is not a
-solution; narrower producer/consumer ownership and fewer transfer/control
+solution. Narrower producer/consumer ownership and fewer transfer/control
 instructions need whole-MLP measurement.
 
 `kernels/luna_projection_tile_compiler/work_domain.mbt` already expresses
@@ -212,7 +212,7 @@ workgroup cardinality as the pure row/column product. The required extension
 is executable small-row column/cooperation alternatives, evaluated using
 actual exported resources. Dynamic storage must be included: the first
 diagnostic replays omitted output's 8192 and gate/up's 16384 dynamic bytes.
-Those replays are retained but **excluded**; the `output-exact` and
+Those replays are retained but **excluded**. The `output-exact` and
 `mlp-exact` reports use the correct allocations.
 
 ## Next experiments, within the functional multi-layer compiler
@@ -251,11 +251,11 @@ The selected decode cubin extracted from serving module eight hashes to
 The ordinary and partitioned replay entries use those same bytes. Source
 and image identities are the ones in the matched benchmark report.
 
-An initial reference `per-launch-config` filter captured many graph nodes;
-that exact diagnostic container was stopped, and its partial readable
+An initial reference `per-launch-config` filter captured many graph nodes.
+That exact diagnostic container was stopped, and its partial readable
 report was preserved. Subsequent captures use a global one-launch bound.
 Two early projection-name matches captured the vocabulary head, not
-output/down; neither is used as output/down evidence. The final steady
+output/down. Neither is used as output/down evidence. The final steady
 projection capture verifies grid `(8,8,1)`. SASS exports can contain aliased
 function entries: they are not summed as additional launches.
 
@@ -265,13 +265,13 @@ zero traffic. Source-correlated excessive wavefronts are not an assertion
 that every hardware aggregate conflict metric is zero.
 
 GPU campaigns were serialized. Serving/trace runs used 64/80 GiB ceilings,
-no additional cgroup swap and a monitored 32 GiB available-memory reserve;
-bounded cubin replays had an 8 GiB ceiling. Profiling was shut down and the
+no additional cgroup swap and a monitored 32 GiB available-memory reserve.
+Bounded cubin replays had an 8 GiB ceiling. Profiling was shut down and the
 GPU released. This report changes documentation only and does not admit or
 deploy a new runtime.
 
 Trace minimum available memory was 98.9 GiB for LunaFlux, 53.3 GiB for vLLM,
-and 50.9 GiB for SGLang. The retained archive contains 1430 files; model
+and 50.9 GiB for SGLang. The retained archive contains 1430 files. Model
 weights, source/build caches and unreadable failed-capture files are listed
 as exclusions, never modified. It was downloaded without overwriting to
 `/private/tmp/lunaflux-final-gap-investigation-20260930.gLcCHdhf/final-gap-investigation.tar.gz`.

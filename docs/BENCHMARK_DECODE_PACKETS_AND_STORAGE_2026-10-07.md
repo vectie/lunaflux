@@ -8,7 +8,7 @@ control improve, so these results must remain shape-specific.
 
 A diagnostic propagation bug is fixed: `String::replace` replaces only the
 first occurrence. The original recipe rewrite changed the ordinary numeric
-law but left the partitioned law unchanged; the extent rewrite likewise left
+law but left the partitioned law unchanged. The extent rewrite likewise left
 the partitioned shared reservation unchanged. Total replacements now update
 both entries, regression tests assert both fields, and fresh full-chain
 captures verify the corrected metadata. Original captures and failed command
@@ -32,7 +32,7 @@ rows 16 with envelope 32. Envelopes are not interchangeable with useful rows.
 
 Five alternating pairs are measured per cell using the same independent
 scalar oracle. The positive-effect decision requires every paired gain to
-exceed 1%; independent medians are not sufficient. Counter replay times are
+exceed 1%. Independent medians are not sufficient. Counter replay times are
 not unprofiled times or serving rates.
 
 ## Wider score packets
@@ -57,7 +57,7 @@ The short split-chain gain is reproducible within these controls, but it does
 not imply that serving should choose eight partitions for short history. The
 long ordinary gain cannot be substituted for a partitioned serving result.
 The original packet-four full chain was also inconclusive at C16 and long
-history; correcting its label does not reveal a hidden serving gain.
+history. Correcting its label does not reveal a hidden serving gain.
 
 A matched C16 packet-four counter capture has identical launch geometry:
 
@@ -75,8 +75,8 @@ A matched C16 packet-four counter capture has identical launch geometry:
 | Profile replay duration us | 1191.55 | 1199.39 |
 
 Instructions fall 7.83%, but short dependency waits rise approximately 53% and
-eligible issue does not improve. Scalar multiply/add counts are unchanged;
-the savings are supporting load and conversion work. No register spilling or
+eligible issue does not improve. Scalar multiply/add counts are unchanged.
+The savings are supporting load and conversion work. No register spilling or
 source-correlated excessive shared wavefronts were recorded. These counters
 support a tradeoff between load issue pressure and consumer dependencies, not
 the claim that all load latency is solved by packing. A sampled waiting PC
@@ -85,8 +85,8 @@ alone does not identify the producer responsible for that wait.
 The corrected packet-four CUBIN is byte-identical to the counter-captured
 packet-four module: `31aa27591a2b57d28613179dae85408beedd740e17900708c0254f48404baf3d`.
 Correcting comments and recipe labels does not invalidate that instruction
-comparison. Diagnostic recipes remain unsuitable for signed serving admission;
-the transformed source does not have a new production functional plan.
+comparison. Diagnostic recipes remain unsuitable for signed serving admission.
+The transformed source does not have a new production functional plan.
 
 ## Shared reservation boundary
 
@@ -141,12 +141,12 @@ The previous exact serving attribution remains authoritative: decode attention
 and merge account for roughly 47% of C16 client completion, while no-GPU time
 is about 2.9%. These experiments target that cost but do not close it.
 The remaining objective is to reduce ordered consumer dependency and shared
-pipeline pressure while retaining enough independent work; maximizing
+pipeline pressure while retaining enough independent work. Maximizing
 occupancy or minimizing instruction count in isolation is insufficient.
 Ordinary, mixed-envelope and partition/merge paths require separate decisions.
 
 The last verified serving result remains 225.600 output tok/s for 4096/64 C16.
-Historical matched-workload vLLM/SGLang results are 243.03/241.85 tok/s;
+Historical matched-workload vLLM/SGLang results are 243.03/241.85 tok/s.
 LunaFlux's completion overhead against those results is roughly 7.7%/7.2%.
 Neither reference nor end-to-end serving was rerun here.
 The token-parity gate in the prior common-route campaign remains open.
@@ -162,7 +162,7 @@ runtime JIT or production numeric law is added.
 
 GPU jobs were serialized. User-systemd diagnostics were capped at 8 GiB,
 zero process swap and 900 seconds. Counter containers also had an 8 GiB limit.
-Paired cells checked a 32 GiB host reserve before and after; packet and counter
+Paired cells checked a 32 GiB host reserve before and after. Packet and counter
 runs additionally sampled reserve every 500 ms. Original failed chain startup
 and corrected-build argument-order failures are retained in journals, not
 silently removed. No soak, deployment or reference server was changed.
@@ -179,7 +179,7 @@ All six archives and every `FILES.sha256` entry were verified locally under
 | Corrected packets | `lunaflux-decode-packet-propagation-20261007.AvW4s47L` | `622e392fec012a1689333d8196a9e9599b6f28ba1e9dd90be9bd9b4b248ffb69` |
 | Corrected extent chain | `lunaflux-decode-extent-chain-20261007.oVAKqwnS` | `5879a559e46a1baaa5304d00f3356983e1ec1fa9f2268b9100895f077ff062a0` |
 
-Remote directories are under `/home/wlc004s/`; archives append
+Remote directories are under `/home/wlc004s/`. Archives append
 `.verified.tar.gz`. Original selected source, module, recipe and probe are
 retained as frozen controls alongside measurements. The packet and extent
 alternatives remain offline experiments, not evidence of universal parity.

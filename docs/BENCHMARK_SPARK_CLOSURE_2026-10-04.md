@@ -16,7 +16,7 @@ It does not assume that implementing an alternative makes it profitable.
 The changes retain the existing semantic → strategy → physical/effect → device
 lowering architecture. Ownership, lifetime, legality and numeric laws are pure
 compiler values. CUDA async instructions, subgroup realization and register
-mapping stay in device lowering. Runtime allocation/binding occurs at startup;
+mapping stay in device lowering. Runtime allocation/binding occurs at startup.
 GPU submission and cache preparation are explicit effects. There is no request-
 path JIT, tuning, filesystem authentication or qualification scan.
 
@@ -31,7 +31,7 @@ and [`startup split binding`](../engine/device_worker/decode_split_runtime.mbt).
 
 The extended decode descriptor now determines both ordinary and partitioned
 entry geometry and symbols. Its selected c468 module exports partial/merge
-`v3_ep_3903`/`v3_ep_3904`; startup must not request the legacy v1 symbols.
+`v3_ep_3903`/`v3_ep_3904`. Startup must not request the legacy v1 symbols.
 The numeric descriptor is preserved through assembly and startup binding.
 
 A real serving startup exposed a second, packaging-level bug: the refreshed
@@ -44,21 +44,21 @@ qualified module correctly exported v3. The worker's exit was not an OOM.
 `prepare_closure_overlay.mbtx --refresh-committed` now merges every eligible
 committed path since the explicit pre-work base with the existing manifest and
 explicit additions. A regression covers the omitted binder. A new 166-file
-source overlay was uploaded and checked byte-for-byte; the failed 164-file
+source overlay was uploaded and checked byte-for-byte. The failed 164-file
 bundle and startup attempts were left intact. The new archive SHA-256 is
 `87805e8af466987727e55aed179e13e180b24f5bfe72635624f37422f90725cf`.
-The final 170-file overlay additionally includes retained page-validity ownership;
-its SHA-256 is `6eeec569f5f905da75751e35162425302f350b5e46e6db6892553b3f133bf3b8`.
+The final 170-file overlay additionally includes retained page-validity ownership.
+Its SHA-256 is `6eeec569f5f905da75751e35162425302f350b5e46e6db6892553b3f133bf3b8`.
 That final source was rebuilt, assembled with fresh route measurements, and
 used in the final matched comparison below. Its worker SHA-256 is
 `ea8d9982c2381cca35210c72aa83918aa9c4f84d1819111001ad5696caecf597`.
 
 ## Isolated kernel results
 
-GB10, sm121, 48 SMs, UUID `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`;
+GB10, sm121, 48 SMs, UUID `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`.
 CUDA 13.0.88. Ordinary timings are five alternating samples, not profiler
 replay durations. All GPU work was serialized. Kernel diagnostic containers
-were limited to 8 GiB without swap; serving to 64 GiB without swap, retaining
+were limited to 8 GiB without swap. Serving to 64 GiB without swap, retaining
 at least 32 GiB MemAvailable.
 
 | Exact qualified path / workload | Before µs | After µs | Less time |
@@ -73,7 +73,7 @@ at least 32 GiB MemAvailable.
 | Partitioned c468, C16/history4096, before/after origin retention | 1171.089 | 1170.374 | 0.06% |
 
 Ingress preparation costs approximately 4.25 µs once per step, outside the
-consumer timing; multiply neither that cost nor its saving by the head count.
+consumer timing. Multiply neither that cost nor its saving by the head count.
 The ingress consumer and strict prefill preserve tested bitwise outputs. The
 new owned-score reduction has an explicit different numeric law: its checks
 use the independent FP64 oracle, not a false bitwise claim against c454.
@@ -84,13 +84,13 @@ pages, tails and histories through 8191. Ingress and each tested prefill
 alternative cover six cells including mixed rows and ragged query tails.
 Memcheck/leak, racecheck and synccheck passed for the selected modules and
 reported alternatives. Matrix decode c480–483, explicit-exp2 prefill and
-KV128/Q64 prefill were also tested; none justified replacing the selected
+KV128/Q64 prefill were also tested. None justified replacing the selected
 schedule. KV128/Q64 was about 54% slower in the long C16 example and used
 255 registers/one resident block. Short-history owned8 decode also regresses.
 These are reasons for workload selection, not hidden results.
 The grouped matrix alternatives pad this workload's two query heads per KV
 head to a 16-row MMA tile. They are executable generic alternatives, but their
-large inactive-row fraction is a structural cost on this shape; merely changing
+large inactive-row fraction is a structural cost on this shape. Merely changing
 SIMT operations into MMA does not guarantee less work.
 
 ### Why the strict prefill rewrite is neutral
@@ -99,17 +99,17 @@ The old pair loop was already unrolled, force-inlined and spill-free, and NVCC
 already factored much of the addressing. The rewrite does not reduce the
 mathematical exponential, conversion, MMA, rescale or synchronization counts.
 Registers increase from 232 to 235. c322 already overlaps future K with current
-PV and future V after reader publication; this was not a wholly missing async
+PV and future V after reader publication. This was not a wholly missing async
 pipeline. It retains two async waits and three CTA publications per epoch.
 Its retained score/output state and repeated Q fragment loads remain costly.
-Wider KV tiles increase live state; simply widening them or enabling exp2 was
+Wider KV tiles increase live state. Simply widening them or enabling exp2 was
 not faster in these probes. This is implementation/resource pressure, not
 evidence that adding another IR layer alone would help.
 
 ## Selected-kernel counters
 
 These are exact C16/history4096 invocations under cold-cache Nsight Compute
-replay. They diagnose supporting work; they are not whole-serving timings or
+replay. They diagnose supporting work. They are not whole-serving timings or
 an additive wall-time budget.
 
 | Metric, ordinary decode c454 → composed c468 | Before | After |
@@ -126,11 +126,11 @@ an additive wall-time budget.
 The independent ring initially reduced global-load/barrier waiting but added
 addressing work and short-scoreboard pressure. Retaining checked page origins
 then reduced instructions about 10.1% versus c454. Short-scoreboard pressure
-still increases; it is not valid to say every stall is eliminated.
+still increases. It is not valid to say every stall is eliminated.
 
 Cached ingress's counter capture reduced warp instructions 62,970,048 →
 56,563,904, with 116 registers unchanged. Strict prefill instructions barely
-changed: 191,119,808 → 190,887,040; its replay was slower. Neither profiler
+changed: 191,119,808 → 190,887,040. Its replay was slower. Neither profiler
 duration replaces the alternating ordinary timings above.
 
 ### Retained page-validity follow-up
@@ -138,14 +138,14 @@ duration replaces the alternating ordinary timings above.
 The next measured dependency was an `LDS` of shared stage validity feeding an
 `ISETP` predicate. A pure page-epoch ownership proof now permits replicated
 subgroup validity registers for aligned, uniformly owned pages. K0/K1 and
-V0/V1 validity have distinct lifetimes; V validity survives early K refill.
+V0/V1 validity have distinct lifetimes. V validity survives early K refill.
 Unproven/unaligned cases retain the checked shared fallback. This does not
 remove required async waits, CTA publications, tail commits or error draining.
 
 Both ordinary and partitioned entries passed all 21 correctness cells and
 memcheck/leak, racecheck and synccheck on their exact composed module. Against
 the preceding origin-retaining c468, ordinary C1/history4096 improved
-175.539 → 171.123 µs; C8 regressed 580.372 → 597.236 µs; C16 was approximately
+175.539 → 171.123 µs. C8 regressed 580.372 → 597.236 µs. C16 was approximately
 neutral, 1180.703 → 1171.851 µs. These are workload-dependent changes, not a
 blanket speedup.
 
@@ -154,16 +154,16 @@ but registers increased 144 → 148 and long-scoreboard stalls 2.50 → 2.77.
 Instructions increased slightly, 41,571,072 → 41,646,848. Replay duration was
 1222.752 → 1224.288 µs: essentially neutral. Both captures had zero spilling
 and zero source-correlated excessive shared wavefronts. Removing the identified
-dependency worked; it did not remove the overall instruction/load bottleneck.
+dependency worked. It did not remove the overall instruction/load bottleneck.
 The new SASS hot short-dependency samples instead include the `FMNMX` max-fold
-chain (2,416 and 1,377 samples at two PCs); the hottest load-dependency PC is
+chain (2,416 and 1,377 samples at two PCs). The hottest load-dependency PC is
 a metadata `SHFL.IDX` (4,096 samples). A sampled instruction is the dependency
 consumer, not necessarily the original memory instruction that caused waiting.
 The [next dependency experiments](BENCHMARK_DECODE_DEPENDENCY_EXPERIMENTS_2026-10-04.md)
 inspect the neighboring SASS and correct the interpretation further: the hot
 `FMNMX` follows a shared score load. Removing that exchange moves the waiting
 sample but does not improve C16 time. Scoped FMA removes 20.56% of instructions
-with neutral C16 time; no new experimental path was enabled in serving.
+with neutral C16 time. No new experimental path was enabled in serving.
 This is why deleting the previous validity reload does not imply deletion of
 the next critical dependency.
 
@@ -190,10 +190,10 @@ outputs agreed across engines and with the control. Minimum MemAvailable was
 The preceding complete-source bundle measured 371/4649/12791 ms. The final
 validity transport is neutral in serving: 371/4635/12819 ms. It is not a large
 new improvement masked by the benchmark. Within the final short-prompt rounds,
-both LunaFlux and vLLM varied at the 624/382 boundary; SGLang also differed
+both LunaFlux and vLLM varied at the 624/382 boundary. SGLang also differed
 from LunaFlux on short outputs. Full all-cell token agreement is therefore
 **false**, despite agreement on both long cells. Fixed output counts are still
-matched; do not present this as universal output reproducibility.
+matched. Do not present this as universal output reproducibility.
 
 ### Actual selection and effect count
 
@@ -238,11 +238,11 @@ tie override or production arithmetic change was introduced to hide it.
 The four requested implementation tracks are implemented, integrated and
 physically exercised. The throughput gap is **not eliminated**. Grouped matrix
 decode, wider KV128 prefill and approximate exp2 were tested and rejected as
-slower/neutral rather than installed merely because they exist. Decode still
-has substantial supporting address/reduction instructions; prefill retains
+slower/neutral instead of installed merely because they exist. Decode still
+has substantial supporting address/reduction instructions. Prefill retains
 large score/output state, repeated fragment loads and required publication
 costs. These are executable schedule/resource constraints, not missing IR names.
-The current workload matrix is three vectors on one GB10/model; it does not
+The current workload matrix is three vectors on one GB10/model. It does not
 prove an optimal schedule for every device/model, production readiness or full
 numerical reproducibility across batching schedules.
 
@@ -250,7 +250,7 @@ numerical reproducibility across batching schedules.
 
 Local native full suite: **4,353/4,353**. `moon info`, formatting check and native
 warning-denied check passed with the existing toolchain migration exemptions
-`-79-20-29-25-92-14`; this is not an unsuppressed warning-denied claim.
+`-79-20-29-25-92-14`. This is not an unsuppressed warning-denied claim.
 The new overlay omission regression and bench-helper checks passed.
 Unrelated dirty worktree changes were not staged into these implementation
 commits or uploaded through the scoped overlay.
@@ -258,12 +258,12 @@ commits or uploaded through the scoped overlay.
 ## Preserved results
 
 The final serving comparison is
-`/home/wlc004s/lunaflux-closure-final-current-20261004.ztDeaWpy`;
-the preceding comparison is
+`/home/wlc004s/lunaflux-closure-final-current-20261004.ztDeaWpy`.
+The preceding comparison is
 `/home/wlc004s/lunaflux-closure-current-20261004.JpGYa6y4`.
 Final isolated qualification/source is
-`/home/wlc004s/lunaflux-closure-validity-20261004.4N0GE4e7`;
-its paired counter capture is
+`/home/wlc004s/lunaflux-closure-validity-20261004.4N0GE4e7`.
+Its paired counter capture is
 `/home/wlc004s/lunaflux-closure-validity-counter-20261004.KgF8YVCx`.
 The launch trace and short diagnostic capture are respectively
 `/home/wlc004s/lunaflux-closure-trace-20261004.Ute9ki6P` and
@@ -283,6 +283,6 @@ That ignored results directory also holds `summary.json`,
 `control-comparison.json` and `short-logits-analysis/analysis-final.json`.
 The complete 32,157-file inventory verified against the original host files.
 Local ordinary extracted files also verified. macOS tar consumes the 126
-AppleDouble `._` sidecars as metadata rather than ordinary files; those bytes
+AppleDouble `._` sidecars as metadata instead of ordinary files. Those bytes
 remain preserved in the byte-verified archive and verified host inventory.
-Original failed runs were preserved; no production deployment was performed.
+Original failed runs were preserved. No production deployment was performed.

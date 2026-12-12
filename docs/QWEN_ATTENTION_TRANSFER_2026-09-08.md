@@ -21,7 +21,7 @@ The full matrix includes per-request query lengths 16, 64, 128, 256, 512,
 contexts 512, 1024, 2048, 4096, and four small/tail/ragged cases. Four kernels
 ran sequentially on the RTX 5060 Ti with CUDA 13.1.115. Each case used ten
 warmups and nine samples of forty launches, measured by CUDA events.
-The source uses the existing ordered attention compiler; no math changed.
+The source uses the existing ordered attention compiler. No math changed.
 
 All 48 paired output files matched bitwise (312/316 and 314/317), all scalar
 oracle checks passed, and both async kernels passed memcheck, racecheck,
@@ -40,8 +40,8 @@ Deep partition selection also now rejects a query frontier larger than the
 partition count. Previously additional query parallelism reduced the context
 threshold and made deep partitioning easier to select, introducing unnecessary
 partials/merge work. The new pure predicate preserves sparse, long-context
-eligibility. Its serving benefit requires the separate end-to-end A/B test;
-the table above measures unpartitioned kernels only.
+eligibility. Its serving benefit requires the separate end-to-end A/B test.
+The table above measures unpartitioned kernels only.
 
 ## Artifacts
 
@@ -54,6 +54,6 @@ the table above measures unpartitioned kernels only.
 
 Earlier disposable harness runs r1/r2 failed because expanding the page-count
 limit did not initially expand both host K/V allocations. Those failed outputs
-were preserved; r3 fixes both allocations. No production kernel fix was needed
+were preserved. R3 fixes both allocations. No production kernel fix was needed
 for those harness failures. The inherited final summary string lists the older
-query vector; individual case lines record the complete actual vector.
+query vector. Individual case lines record the complete actual vector.

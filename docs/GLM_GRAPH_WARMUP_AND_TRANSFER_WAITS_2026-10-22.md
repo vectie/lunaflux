@@ -40,7 +40,7 @@ Unlike the prior five-second graceful-stop tail, the diagnostic owner now
 immediately kills only its two named containers when retiring. The subsequent
 trial uses an18.5GiB early guard, not a lower user floor, with the same immediate
 retirement. Phase observations also refuse further work below that headroom.
-Prepared release-v1 was never launched; corrected immutable release-v2 avoids
+Prepared release-v1 was never launched. Corrected immutable release-v2 avoids
 overwriting snapshots at repeated graph sizes.
 
 ### The retest stopped before graph capture, not inside it
@@ -48,20 +48,20 @@ overwriting snapshots at repeated graph sizes.
 The second launch, `/tmp/lunaflux-reference-bench-glm-warmup-release-20261022-v2`,
 completed all150226 weight entries on both ranks. Installed logs report
 88.46GiB model loading,201.236s/204.773s. The last model logs are HC/TileLang
-dummy-warmup compilation warnings; no graph-observer event was reached.
+dummy-warmup compilation warnings. No graph-observer event was reached.
 Consequently the proposed graph-lifetime release never executed and is
 **unvalidated**, not a demonstrated memory fix.
 
 Installed `v1/worker/gpu_worker.py:478` calls `profile_run()` even with an
 explicit KV-byte budget. V2 `gpu/model_runner.py:782` runs the max-token dummy
 forward before graph capture. The terminal sequence is consistent with this
-earlier profile warmup; the particular allocating operator is not identified
+earlier profile warmup. The particular allocating operator is not identified
 by the current graph-only hooks. A future allocation capture must start at
 this earlier entry, not repeat the graph-only experiment. An HC compilation
 warning alone does not prove HC owns the memory peak.
 
 The external headroom guard retired both exact owned containers immediately.
-At the trigger rank0 had17,395,996KiB available; the independent process sample
+At the trigger rank0 had17,395,996KiB available. The independent process sample
 minimum was17,395,492KiB (16.590GiB). Rank1's independent minimum was
 18,387,144KiB (17.535GiB), lower than its slower owner-watch observation.
 Owner-watch GPU maxima were89.708/90.271GiB. These are sampled bounds, not a
@@ -74,18 +74,18 @@ reader/process/terminal records are in the same root.
 The accepted sparse-output leaf is M64/N4096/K8192, runtime grid1024/block128,
 M32/N64/K64 ownership, ascending K16 F32 accumulation and BF16 publication.
 Installed vLLM dispatch selects
-`nvjet_sm121_tst_mma_128x64x64_4_32x64x64_tmaAB_bz_TNNN`; its SASS, rather than
+`nvjet_sm121_tst_mma_128x64x64_4_32x64x64_tmaAB_bz_TNNN`. Its SASS, instead of
 an invented public kernel implementation, demonstrates tensor-map transfers,
 swizzled matrix loads, fragment reuse and phase-driven sleeping waits.
 
 Both new alternatives preserve the accepted arithmetic and fragment lookahead.
 They combine rectangular tensor-map transfers with the existing128-byte XOR
 swizzle and independent operand epochs. Descriptors are encoded once outside
-timed/graph work. Candidate1 lets consumers wait using phase checks plus sleep;
-candidate2 uses one elected waiter followed by workgroup publication. These
+timed/graph work. Candidate1 lets consumers wait using phase checks plus sleep.
+Candidate2 uses one elected waiter followed by workgroup publication. These
 are different from the earlier unswizzled small-tile WMMA/TMA experiment.
 The temporary pure `FragmentOperandTransfer` plan describes transfer/waiter
-ownership; CUDA descriptors and instruction selection remain private lowering.
+ownership. CUDA descriptors and instruction selection remain private lowering.
 
 All active/inactive bytes match at rows0/1/3/22/36/64/65, with the unchanged
 sampled F64 bound. Five alternating pairs,20 graph replays each, seed713:
@@ -118,7 +118,7 @@ performance candidates.
 Compared with retained accepted-source counters, the first candidate reduces
 scoreboard/barrier shares substantially without a reliable latency win. The
 elected waiter moves most sampled waiting into workgroup publication. Traffic
-remains near6.29M sectors rather than the reference's3.15M. Counter categories
+remains near6.29M sectors instead of the reference's3.15M. Counter categories
 are not additive wall-time allocations, and these observations do not prove
 DRAM bandwidth saturation or an isolated number of milliseconds recoverable.
 Do not repeat buffer-depth or wait-style changes as if their benefit were
@@ -130,8 +130,8 @@ The patch applies to accepted main. Generated sources, paired samples and
 counters remain in `/tmp/lunaflux-glm-projection-staging-swizzled-transfer-20261022-v1`
 and its separate `swizzled-transfer-export` root. No new comparison dependency,
 experimental public IR, descriptor ABI or serving policy remains active.
-Affected tests passed39/39 with the experiment and37/37 after withdrawal;
-warning-denied native check passes with existing migration exclusions unchanged.
+Affected tests passed39/39 with the experiment and37/37 after withdrawal.
+Warning-denied native check passes with existing migration exclusions unchanged.
 
 ## Two-rank trace: complete first chunk, incomplete campaign
 
@@ -144,7 +144,7 @@ The campaign reached its17GiB diagnostic headroom stop on rank0, before the
 16GiB user floor. It therefore did not finish the long request or warm replay.
 Nevertheless both retained cold traces contain the complete **first64-token
 chunk through all45 layers**, including90 paired collectives. The analyzer
-checked that extent before allocation; partial later chunks are excluded.
+checked that extent before allocation. Partial later chunks are excluded.
 There is no new long-request correctness or warm-replay completion claim.
 
 Non-overlapping first-chunk wall allocations,ms:
@@ -165,27 +165,27 @@ Non-overlapping first-chunk wall allocations,ms:
 The reference column is explicitly historical, not a fresh paired result.
 No speedup is attributed to this turn: its serving implementation is unchanged.
 The two projection categories still contribute13.84ms of the historical
-rank1 difference; changing wait counters alone did not remove their work.
+rank1 difference. Changing wait counters alone did not remove their work.
 
 Shared work overlaps other compute for108.345/107.343ms, leaving only
 0.137/0.145ms uncovered on rank0/1. No compute/TP overlap is recorded on either
 rank. It would double-count most of the shared branch to add its full duration
-to decoder wall time; its resource contention remains unisolated.
+to decoder wall time. Its resource contention remains unisolated.
 
 The90 collective pairs constrain clock offset to a0.244ms interval. Rank0's
-first collective is1.790ms, with1.103–1.347ms bounded as early arrival; rank1's
+first collective is1.790ms, with1.103–1.347ms bounded as early arrival. Rank1's
 is0.559ms. The first two dense-FFN collective durations are0.183/0.169ms on
 rank0 and0.162/0.165ms on rank1. The maximum per-site interval after both ranks
 start is bounded0.443–0.687ms on rank0,0.559ms on rank1. These are causal
-intervals, **not network wire times**; producer-CPU launch attribution is not
+intervals, **not network wire times**. Producer-CPU launch attribution is not
 present in the filtered trace.
 
-First-chunk completion to next-chunk start is2.346/2.469ms; respectively
+First-chunk completion to next-chunk start is2.346/2.469ms. Respectively
 2.004/2.134ms has no recorded device work. This is not a diagnosed CPU cause.
 Reports: `rank{0,1}-first/summary.json`, `rank{0,1}-handoff.json`,
 `cold-paired-tp.json`, `cold-allocation.json`. Observed GPU maxima94.241/94.270GiB,
 host minima16.879/19.254GiB,owned swap0. The failed campaign and later partial
-activity are retained; neither a full capture pass nor a fresh vLLM comparison
+activity are retained. Neither a full capture pass nor a fresh vLLM comparison
 is claimed.
 
 ## Restoration and decision
@@ -197,7 +197,7 @@ before/after unit states, the fresh answer, health and the bounded observer's
 terminal completion. GPU maxima94.239/94.268GiB, host minima17.422/19.193GiB,
 owned swap0. The accepted ed6be466/b1788d1d service remains selected.
 The initial test incorrectly used the public-route model alias on the private
-endpoint and received400; the corrected v2 request uses the installed
+endpoint and received400. The corrected v2 request uses the installed
 `glm-5.3` model identifier. This was a test-request mistake, not a model fix.
 
 The three affected diagnostic scripts format/check successfully and their

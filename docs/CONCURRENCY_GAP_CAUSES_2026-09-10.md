@@ -5,7 +5,7 @@
 The short-input concurrency gap is primarily **selected GPU kernels**, not
 failure to batch. At C8, head, MLP down, and gate/up explain **85.8% of the
 steady-decode GPU-time difference from vLLM**. Output projection adds 10.2%.
-QKV adds only 1.5%; decode attention does not explain this short-input gap.
+QKV adds only 1.5%. Decode attention does not explain this short-input gap.
 
 This investigation freezes optimizer changes. It does **not** integrate the
 uncommitted head-lookahead or bounded-grid metadata candidates, nor claim
@@ -19,7 +19,7 @@ that those candidates solve the measured problems.
 - Same Qwen3-0.6B BF16 files, token-ID inputs, greedy selection, ignored EOS,
   disabled prefix reuse, same RTX 5060 Ti 16 GB / 36 SM GPU.
 - GPU UUID: `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`.
-- vLLM 0.24.0; SGLang 0.5.2 with CUDA graph maximum batch 32, so C16 does
+- vLLM 0.24.0. SGLang 0.5.2 with CUDA graph maximum batch 32, so C16 does
   not unfairly fall back to eager. Their benchmark environments are unchanged.
 - Ordinary measurements: four input/output vectors, C1/2/4/8/16, one warmup
   and three measured synchronized bursts per cell. These are finite-burst
@@ -28,7 +28,7 @@ that those candidates solve the measured problems.
   warmup and one measured burst. Profiler timings are used for attribution,
   not substituted for ordinary throughput.
 - LF profiling uses the previously instrumented diagnostic parent to emit
-  submitted-batch markers; the committed worker and AOT kernels stay frozen.
+  submitted-batch markers. The committed worker and AOT kernels stay frozen.
 - NCU: 13 cold-cache selected-kernel replays, clock control disabled, including
   source/SASS, launch, occupancy, DRAM/L2, issue and scoreboard counters.
   Synthetic deterministic operands are used for these replays, not model
@@ -44,17 +44,17 @@ Results, analysis scripts, summaries and raw archive are under:
 `benchmarks/qwen3_comparison/results/gap-diagnosis-f3d57a2-20260910/`
 
 Raw archive `lunaflux-gap-diagnosis-f3d57a2-20260910-r1.tar.gz` was downloaded
-without replacing an existing archive; remote and local SHA-256 agree:
+without replacing an existing archive. Remote and local SHA-256 agree:
 
 `499dea3720315388011d5131555650d1199cab862ad59a30a2a1909634948aab`
 
-Authored orchestration and analysis are MoonBit `.mbtx`; the standalone CUDA
+Authored orchestration and analysis are MoonBit `.mbtx`. The standalone CUDA
 file is a diagnostic library-call replay, not production runtime code.
 
 ## Ordinary throughput: current frozen implementation
 
 Output tokens/s, arithmetic mean of three trials. Baselines are the same-day
-ordinary runs; the LF column is a fresh run after reverting reassociation.
+ordinary runs. The LF column is a fresh run after reverting reassociation.
 
 | Input/output tokens | C | LunaFlux | vLLM | SGLang | vLLM / LF |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -68,7 +68,7 @@ ordinary runs; the LF column is a fresh run after reverting reassociation.
 | 1528 / 32 | 16 | 272.83 | 494.05 | 471.02 | 1.81x |
 
 The full 20-cell vectors and trial values are in the three engine summary
-JSON files. Token counts are checked; this is not an assertion of identical
+JSON files. Token counts are checked. This is not an assertion of identical
 generated sequences or independent model-quality qualification.
 
 ## 1. Separate GPU work from scheduling and gaps
@@ -83,14 +83,14 @@ Short 59/256 C8, fresh profiled burst:
 
 Against vLLM, **1369.349 / 1531.907 = 89.4%** of the observed window difference
 is additional GPU busy time. Against SGLang it is 91.3%. The remaining time
-includes host execution, gaps, transport and profiler effects; it must not
+includes host execution, gaps, transport and profiler effects. It must not
 all be labeled scheduler overhead. LF marker profiling affects host timing
 more than the ordinary run, so these shares are diagnostic, not a universal
 non-profiled latency decomposition.
 
 LF emits 2048 output tokens and 2040 pure-decode row executions in this
 cell. Of those decode rows, **2024 belong to full eight-row steps**
-(253 steps); all 57,937 kernels in those steps have a nonzero graph ID.
+(253 steps). All 57,937 kernels in those steps have a nonzero graph ID.
 There is no evidence for a steady-state failure to combine these requests
 or a wholesale CUDA graph fallback.
 
@@ -100,11 +100,11 @@ Baseline projections are grouped into **complete head-terminated forwards**:
 112 ordered decoder projections (28 layers times QKV/output/gate-up/down),
 followed by one vocabulary head. No global modulo-113 ordinal is carried
 across an incomplete forward. Full-graph classification uses individual
-graph launch correlations, not reusable graph IDs alone; steady comparisons
+graph launch correlations, not reusable graph IDs alone. Steady comparisons
 select the dominant complete graph in each cell.
 
 All vLLM measured forward groups are complete. SGLang long-C16 has one
-101-projection tail without a head at the client window boundary; it stays
+101-projection tail without a head at the client window boundary. It stays
 explicitly unattributed. GPU-busy accounting still includes it. This is why
 request-output counts cannot simply be equated to backend forward counts.
 
@@ -136,7 +136,7 @@ not part of this run.
 
 ## 3. Selected-kernel counters explain what is slow
 
-Cold-cache replay, C8. LF versus the **actual vLLM-selected library kernel**;
+Cold-cache replay, C8. LF versus the **actual vLLM-selected library kernel**.
 SGLang's head/down/gate counters closely reproduce the latter. Replay times
 are not mixed with whole-serving times.
 
@@ -152,7 +152,7 @@ NCU gate/up compares the projection body: LF additionally fuses activation,
 while the library projects into 6144 concatenated channels. Whole-serving
 group accounting above includes baseline activation. SASS shows the extra
 LF instruction volume is dominated by addressing, selection, permutation,
-shared loads and control flow, not just that activation epilogue.
+shared loads and control flow, not only that activation epilogue.
 
 **All five paired kernels execute exactly the same number of
 `HMMA.16816.F32.BF16` warp instructions**:
@@ -170,18 +170,18 @@ order or full numerical equivalence between libraries.
 - Actual DRAM read volume is essentially equal. LF does **not** read three
   times the weights from DRAM. Its achieved read rate is about 125 GB/s,
   versus 418 GB/s for the baseline.
-- LF long-scoreboard stalls are **98.24%**, issue-active **1.53%**; baseline
+- LF long-scoreboard stalls are **98.24%**, issue-active **1.53%**. Baseline
   values are 77.78% and 6.77%.
 - LF active-warps occupancy is **49.91% versus 10.31%**, and LF executes
   **fewer** total instructions. Neither low occupancy nor more total
   instructions explains this kernel's regression.
-- LF SASS uses 4,899,936 scalar `LDG.E` warp instructions; the baseline's
+- LF SASS uses 4,899,936 scalar `LDG.E` warp instructions. The baseline's
   dominant global load is `LDG.E.LTC128B.128` (1,367,424), with only 18,992
   scalar `LDG.E` instructions. The MMA count is identical.
 - The hottest LF sampled PC is the first `HMMA` consuming the newly loaded
   fragments: 242,886 long-scoreboard samples at offset `0x560` from the
   first instruction. The committed inner fold loads one K16 fragment and
-  consumes it before progressing; there is no lookahead window in this
+  consumes it before progressing. There is no lookahead window in this
   frozen source.
 - LF global-load L1 sector requests are 29.210 million versus 14.586 million,
   but DRAM reads remain equal. This is transaction/dependency inefficiency
@@ -195,29 +195,29 @@ not, by itself, a performance objective.
 
 - Both implementations already use 128-bit global loads. Merely asking for
   vectorized loads would not address the observed path.
-- LF long-scoreboard stalls are **79.65%**, versus 55.97%; issue-active is
+- LF long-scoreboard stalls are **79.65%**, versus 55.97%. Issue-active is
   **3.34%**, versus 11.07%. DRAM volume is again equal.
 - The hottest sampled LF instructions are `STS.128` consuming registers from
   preceding `LDG.E.128`: 5160 and 1348 long-scoreboard samples. A stall on
-  this shared-store instruction is waiting for the **global-load result**;
-  it must not be mislabeled a shared-memory bank conflict.
-- LF launches 32 CTAs x 64 threads; baseline 64 x 32. LF active-warps
+  this shared-store instruction is waiting for the **global-load result**.
+  It must not be mislabeled a shared-memory bank conflict.
+- LF launches 32 CTAs x 64 threads. Baseline 64 x 32. LF active-warps
   occupancy is actually slightly higher, 4.17% versus 3.69%, yet bandwidth
   is far lower. CTA distribution and the dependency pipeline both need
-  consideration; CTA count alone does not prove the entire 4x cause.
+  consideration. CTA count alone does not prove the entire 4x cause.
 - LF has 1.48x the instructions and substantial runtime address/loop work.
   The measurements localize the bottleneck but do not apportion exact speedup
   between a distribution change and a producer-pipeline change without A/Bs.
 
 ### Gate/up: expensive staging/control plus weaker work distribution
 
-- Equal matrix instruction count and equal DRAM bytes; **4.28x total warp
+- Equal matrix instruction count and equal DRAM bytes. **4.28x total warp
   instructions** in LF.
 - LF issues 184,704 `PRMT`, 147,456 scalar `LDS`, 178,368 `SEL`, and extensive
   integer/address/branch work. Its hot global-dependency PC is again a
   `STS.128` consuming a preceding load.
 - Barrier contribution: **12.30% versus 0.20%**. Grid/block: **96 x 64 versus
-  384 x 32**; active warps: **11.09% versus 18.91%**.
+  384 x 32**. Active warps: **11.09% versus 18.91%**.
 - LF's long-scoreboard percentage (57.09%) is lower than the baseline's
   74.35%, but it is slower: extra control/staging changes the denominator.
   Stall percentages must be interpreted with instructions, elapsed time,
@@ -262,7 +262,7 @@ than the approximately 0.238 ms steady-decode per-step attention difference.
 Prefill/mixed attention and projection work therefore remain relevant, but
 it is incorrect to attribute this to decode attention alone. Exact
 prefill-only instruction/byte normalization requires per-forward query and
-context metadata; this capture does not contain enough baseline CPU metadata
+context metadata. This capture does not contain enough baseline CPU metadata
 to assert that decomposition. It remains an explicit unresolved item.
 
 ## What this changes about the next optimization
@@ -274,7 +274,7 @@ to assert that decomposition. It remains an explicit unresolved item.
    of consumption, while specializing static address/ownership maps. Do not
    replace this with an occupancy-only or instruction-count-only heuristic.
 3. The functional semantic layer can stay pure. The issue is the generated
-   dependency graph, memory schedule and launch mapping; a count of compiler
+   dependency graph, memory schedule and launch mapping. A count of compiler
    passes is not a diagnosis. Hardware-specific load/MMA choices stay in the
    CUDA lowering boundary.
 4. Do not promise that fixing one counter fixes the total gap. Require an

@@ -4,13 +4,13 @@
 
 Do not enable this experiment in production. It changes executed code and
 removes supporting instructions, but six matched timing cells remain
-inconclusive. Median paired reductions are +0.02% to +1.40%; each cell contains
+inconclusive. Median paired reductions are +0.02% to +1.40%. Each cell contains
 at least one non-improving pair. None meets the unchanged five-pair, 3%-per-pair
 acceptance gate. Restore the owned production IR, lowering, source fixtures and
 generated interface exactly. Preserve the experiment externally for reproduction.
 
 Both Sparks ran timings concurrently. Afterwards .179 collected hardware
-counters while .178 ran sanitizers. One GPU workload per host; CPU builds did
+counters while .178 ran sanitizers. One GPU workload per host. CPU builds did
 not overlap unprofiled timings. No serving rebinding, end-to-end improvement or
 fresh vLLM/SGLang comparison is claimed. The accepted page-batch implementation
 remains the production route.
@@ -19,14 +19,14 @@ remains the production route.
 
 Keep Q64/K64, D128, one pipeline stage, accepted page-batch addressing, CTA
 geometry, ordered sums, BF16 conversion and `approx-base2-f32-v1` fixed. Factor
-probability validity through the already merged row maximum rather than check
+probability validity through the already merged row maximum instead of check
 each score independently.
 
 The experimental pure `OrderedProbabilityPacking` plan deduplicates immutable
 row owners. CUDA terminal lowering uses one finite-maximum mask per owner for
 the same exponential and bit-mask operation. Prepared scores are finite or
 masked negative infinity. A finite merged maximum makes masked scores
-exponentiate to positive zero; an infinite maximum makes admitted probabilities
+exponentiate to positive zero. An infinite maximum makes admitted probabilities
 zero under the existing contract. Scalar tests cover finite and both infinite
 score/max boundaries. No reassociation, fast-math change, model-name branch,
 runtime compilation or token-path validation is introduced.
@@ -56,7 +56,7 @@ were executed in these kernel-only probes.
 
 ## Unprofiled results
 
-Q2048; five alternating pairs per cell and 30 CUDA-event repeats per pair.
+Q2048. Five alternating pairs per cell and 30 CUDA-event repeats per pair.
 Reduction is the median of paired ratios, not the ratio of independent medians.
 
 | Host | Rows / history | Baseline µs | Row mask µs | Paired reduction | Worst pair |
@@ -107,7 +107,7 @@ Highest sampled not-issued dependency sites remain the same kinds of
 instructions: an integer bounds comparison, completion/publication barrier,
 warp synchronization and an integer predicate. Their addresses move in the
 new binary. Samples describe blocked instruction sites, not independently
-additive elapsed-time causes; they do not prove the comparison itself caused
+additive elapsed-time causes. They do not prove the comparison itself caused
 the preceding load wait. Profile durations (7.251/7.149 ms) are excluded from
 the timing decision. Small stall-fraction changes cannot establish a causal
 pipeline improvement.
@@ -116,24 +116,24 @@ pipeline improvement.
 
 All 30 pairs passed bitwise equality to baseline, maxabs zero and sampled BF16
 oracle ceiling0.003. .178 Q129/R2/H128 memcheck, racecheck and synccheck passed
-with zero errors/hazards; oracle maxabs0.000330008. Q2048/R2/H28672 memcheck
-passed with zero errors; oracle maxabs0.000377474. This is kernel correctness,
+with zero errors/hazards. Oracle maxabs0.000330008. Q2048/R2/H28672 memcheck
+passed with zero errors. Oracle maxabs0.000377474. This is kernel correctness,
 not whole-model quality or runtime-leak qualification.
 
 Minimum observed MemAvailable121,658,820 KiB, reserve33,554,432 KiB. GPU units
 used MemoryMax16GiB/no swap/TasksMax64/600s. CPU units used8GiB/no swap/
 TasksMax128/300s. The counter unit ran as root for authorized performance-counter
-access; the other units were user units. An initial user-unit sudo attempt
-failed before any workload because its credential cache was TTY-scoped; its
+access. The other units were user units. An initial user-unit sudo attempt
+failed before any workload because its credential cache was TTY-scoped. Its
 journal is preserved and it was not relabeled as a successful capture. GPUs
 were idle at terminal checks. Unified-memory GPU usage is unavailable in
-nvidia-smi here; no fabricated GPU-memory figure is reported.
+nvidia-smi here. No fabricated GPU-memory figure is reported.
 
 Experimental affected tests passed128/128: attention physical IR33, CUDA
 source88 and lowering7. Restored production passed127/127 (physical IR32).
 Offline schedule/report/executable-identity helpers passed5/5. Scoped native
 checks deny warnings with existing migration exclusions20/79/29/25. Generated
-owned interfaces match after scoped `moon info`; this is not a whole-tree-clean
+owned interfaces match after scoped `moon info`. This is not a whole-tree-clean
 claim. Unrelated working-tree changes were preserved.
 
 ## Reproduction
@@ -152,7 +152,7 @@ GB10/sm121: .178 `GPU-9c3d3cf0-439a-5da2-67e9-20414255879f`,
 - .178 downloaded archive SHA-256: `5e9882728c500638ec5b3c1a868a825bf8ff904379986eace9435da36a66cc3a`.
 - .179 downloaded archive SHA-256: `2ed82fbfcca6429ef6744dcf2ae2cbb1df9951be73cdecde4e130519156d5b56`.
 
-Downloads/extraction use new paths; archive hashes and every measurement
+Downloads/extraction use new paths. Archive hashes and every measurement
 manifest entry verify locally. The local root retains both extracted campaigns,
 raw counters, SASS, paired summaries, executable identity and the full source
 snapshot. The offline `probability-mask-v1` driver mode reproduces the archived
@@ -161,9 +161,9 @@ experiment when used with that snapshot, not restored production source.
 ## Next bounded direction
 
 Do not spend another round merely removing finite-score guards. The measured
-change already removes most of that repeated work without a robust gain.
-Target an unchanged dataflow group—fragment rearrangement, scale arithmetic or
-copy-consumer dependencies—and verify executable propagation before timing.
-Keep numerical law explicit and CTA residency fixed for the first isolation;
-do not change geometry and arithmetic together or infer a serving gap from
+change already removes most of that repeated work without a reliable gain.
+Target an unchanged dataflow group, fragment rearrangement, scale arithmetic or
+copy-consumer dependencies, and verify executable propagation before timing.
+Keep numerical law explicit and CTA residency fixed for the first isolation.
+Do not change geometry and arithmetic together or infer a serving gap from
 instrumented warp-latency percentages.

@@ -2,8 +2,8 @@
 
 ## Result
 
-Both Sparks completed the same nine-cell experiment. **No variant has a robust
-win; none is enabled in serving.** QK pairing regresses consistently, while PV
+Both Sparks completed the same nine-cell experiment. **No variant has a reliable
+win. None is enabled in serving.** QK pairing regresses consistently, while PV
 pairing is within noise. This does not replace the preceding measured 5.47%
 C2 serving improvement or solve its output-trajectory qualification issue.
 
@@ -29,7 +29,7 @@ The diagnostics generate CUDA-only instruction ownership alternatives from the
 immutable selected source. They do not claim to be admitted compiler candidates:
 the original recipe's semantic/schedule digests remain frozen and an explicit
 `experimental_lowering=half-major-product-pair-v1-*` tag identifies the change.
-The source hash is updated; baseline identity is checked before transformation.
+The source hash is updated. Baseline identity is checked before transformation.
 These recipe files are probe inputs, **not production admission receipts**.
 
 Per-output arithmetic, softmax, probability packing, causal masks, shared layout,
@@ -38,7 +38,7 @@ Only independent matrix outputs interleave. No model-family condition or new
 runtime work is introduced. A positive result would require implementation in
 typed physical scheduling and CUDA lowering, followed by serving selection and
 end-to-end validation. This negative experiment is retained only in offline
-benchmark automation; no alternative production engine remains.
+benchmark automation. No alternative production engine remains.
 
 ## Devices and frozen identities
 
@@ -53,9 +53,9 @@ benchmark automation; no alternative production engine remains.
 
 Both devices measure their own paired samples. Do not compare raw cross-machine
 times as though they were a single controlled pair. GPU work is serialized on
-each device; the final sanitizer jobs ran simultaneously across the two devices.
-User-systemd bounds: preparation 8 GiB/300 s; trials 16 GiB/600 s; counter capture
-16 GiB/240 s; sanitizers 16 GiB/180 s. The trial runner checks the existing
+each device. The final sanitizer jobs ran simultaneously across the two devices.
+User-systemd bounds: preparation 8 GiB/300 s. Trials 16 GiB/600 s. Counter capture
+16 GiB/240 s. Sanitizers 16 GiB/180 s. The trial runner checks the existing
 32-GiB MemAvailable reserve before and after each workload. All samples pass
 that reserve. These are host-available snapshots, not continuous GPU peak-memory
 measurements. No large-model or million-token allocation was attempted.
@@ -63,7 +63,7 @@ measurements. No large-model or million-token allocation was attempted.
 ## All workload results
 
 Q=2048 in every cell. H is prior KV history per request. R is active request
-rows; the runtime launch still uses its actual 32-row profile bucket. Negative
+rows. The runtime launch still uses its actual 32-row profile bucket. Negative
 gain means slower. Values are medians of the five **paired** reductions, not
 ratios of independently sorted medians.
 
@@ -110,11 +110,11 @@ timings or a vLLM/SGLang comparison.
 | Barrier contribution | 2.114% | 2.626% |
 | Source-derived excessive shared wavefronts | 0 | 0 |
 
-Total instructions decline only 0.74%; NOPs increase 52.17%, MOVs increase
+Total instructions decline only 0.74%. NOPs increase 52.17%, MOVs increase
 0.92%, eligible warps/issue activity decline, and the matched capture takes
 4.12% longer. The compiler did not turn the proposed independent-product issue
 order into a faster hardware schedule. Occupancy's register limit stays at two
-blocks; the extra registers are **not proof of an occupancy drop**. Likewise,
+blocks. The extra registers are **not proof of an occupancy drop**. Likewise,
 the smaller fixed-wait percentage is not an improvement in completion time:
 the mean latency denominator itself grows about 5.17%.
 
@@ -127,8 +127,8 @@ budget, and must be measured with the same complete query/history/row vector.
 
 ## Validation and saved records
 
-- All eighteen cells: complete-output bitwise equality and maxabs=0; unchanged
-  KV; independent sampled FP64 oracle within the probe's 0.003 contract.
+- All eighteen cells: complete-output bitwise equality and maxabs=0. Unchanged
+  KV. Independent sampled FP64 oracle within the probe's 0.003 contract.
 - .178 and .179 both pass memcheck, racecheck and synccheck at Q129/R2/H128,
   with bitwise equality and zero errors/hazards. This irregular-tail boundary
   is a diagnostic check, **not long-context sanitizer admission**.
@@ -138,7 +138,7 @@ budget, and must be measured with the same complete query/history/row vector.
 - Both GPUs returned idle.
 
 Preparation failures are preserved: the first generated version left an unused
-single-product helper and failed the CUDA warning-denied build; .178 initially
+single-product helper and failed the CUDA warning-denied build. .178 initially
 lacked the baseline source file. The source was copied into a new anchor rather
 than mutating its frozen parent. Final successful directories are:
 

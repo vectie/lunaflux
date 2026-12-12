@@ -3,27 +3,27 @@
 MLP-up and MLP-down are independent ordered maps separated by an explicit
 workspace dependency. Their workgroup geometries need not be equal. The
 compiler retains a companion launch alongside the primary launch, including
-row-bounded variants. The CUDA backend chooses its own subgroup width; model
+row-bounded variants. The CUDA backend chooses its own subgroup width. Model
 plans and the scheduler remain unchanged.
 
 Artifacts optionally bind `companion_dimensions` to the existing `_down`
 entry-point convention. Absence means the historical primary geometry exactly.
 The full-graph serializer, manifest reader, artifact bundle, bootstrap identity,
 and prepared eager/bucketed executor retain the declaration. New metadata
-is rejected by older strict readers rather than silently misexecuted.
+is rejected by older strict readers instead of silently misexecuted.
 
 For the BF16 matrix MLP, down uses up to four subgroups with its own grid and
-shared scratch; its single-token GEMV follows the same declared block. No dot
+shared scratch. Its single-token GEMV follows the same declared block. No dot
 product is reassociated and the existing intermediate BF16 rounding is retained.
 The generic schedule records an independent output-map tile count in its
-canonical identity; CUDA alone maps that count to 32-lane subgroups and scratch
+canonical identity. CUDA alone maps that count to 32-lane subgroups and scratch
 bytes. This is an initial consumer-distribution policy, not a complete
 per-operation autotuner. Scalar/single-kernel MLPs have no companion metadata.
 
 ## Measured on 2026-09-08
 
-RTX 5060 Ti, CUDA 13.1.115, sm120. BF16 MLP widths 1024/3072/1024;
-three paired trials, each timing a graph containing 20 up+down executions.
+RTX 5060 Ti, CUDA 13.1.115, sm120. BF16 MLP widths 1024/3072/1024.
+Three paired trials, each timing a graph containing 20 up+down executions.
 These are **combined MLP kernel times**, not whole-model latency. Median
 microseconds across the three trials:
 
@@ -48,7 +48,7 @@ threads and 16384 shared bytes. Short-input differences are too small to claim
 a useful speedup. The long-input improvement does not resolve the remaining
 prefill-attention gap, and no new vLLM/SGLang or full-Qwen comparison was run.
 
-Raw results: `/private/tmp/lunaflux-companion-results-20260908-r1`; remote
+Raw results: `/private/tmp/lunaflux-companion-results-20260908-r1`. Remote
 original: `/dev/shm/lunaflux-companion-20260908-r1`. Both include source, probe,
 MoonBit runner, timing logs and sanitizer outputs. Source/cubin SHA-256:
 
@@ -63,6 +63,6 @@ legacy bucket behavior and explicit down-bucket geometry. Existing absent-field
 bootstrap digests remain unchanged.
 
 Native warning-denied check and scoped formatting/interface checks passed.
-The full working-tree suite passed 3611/3614 tests inside the sandbox; the
+The full working-tree suite passed 3611/3614 tests inside the sandbox. The
 three failures were denied local TCP listener creation. Rerunning their two
 packages outside the sandbox passed 140/140, including all three failures.

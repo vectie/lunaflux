@@ -19,7 +19,7 @@ merely the number of arithmetic/address instructions.
 | MIO-throttle cycles per issued instruction | 0.379 → 1.146 | 0.456 → 1.894 | 0.576 → 1.945 |
 
 Event timings and profiler counters are separate measurements. GPU clocks were
-not locked; the exact Nsight durations differ from event medians. Stall ratios
+not locked. The exact Nsight durations differ from event medians. Stall ratios
 are not percentages of wall time and must not be summed into a latency budget.
 
 The instruction-count changes are approximately +3.7%, +2.2%, and -1.3%.
@@ -39,7 +39,7 @@ metric from `l1tex__data_bank_conflicts_pipe_lsu_mem_shared.sum`, whose much low
 r5 value previously obscured the producer-side transport cost. These metrics
 must not be added together or treated as interchangeable bank-conflict counts.
 
-The recurring r5 copy instruction is at report PC `0x756907771ab0`; the following
+The recurring r5 copy instruction is at report PC `0x756907771ab0`. The following
 `WARPSYNC.ALL` at `0x756907771f30` carries 21,004 long-scoreboard samples. The
 accepted report's corresponding recurring wait has 666 samples. Raw sample
 counts are corroborating locations, not normalized causal time measurements.
@@ -70,9 +70,9 @@ Layout selection must evaluate the composition of **producer mapping, physical
 layout and consumer mapping**, not only consumer bank separation. A pure layout
 plan can retain logical semantics while estimating/checking:
 
-- global sector utilization and shared destination grouping for copies;
-- consumer matrix-load wavefronts;
-- address and register-rearrangement instruction cost;
+- global sector utilization and shared destination grouping for copies.
+- consumer matrix-load wavefronts.
+- address and register-rearrangement instruction cost.
 - resource occupancy and synchronization dependencies.
 
 CUDA-specific transaction constraints belong in backend lowering. Functional

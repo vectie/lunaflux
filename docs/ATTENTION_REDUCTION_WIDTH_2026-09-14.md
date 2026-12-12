@@ -2,7 +2,7 @@
 
 The compiler search space now includes Q64/K32 with four subgroups and one
 split-readiness stage (324). This uses the existing portable tile, ownership,
-read-view and transfer-readiness semantics; it introduces no separate CUDA
+read-view and transfer-readiness semantics. It introduces no separate CUDA
 implementation and no model-specific selector. It retains the explicit BF16
 alternative-softmax-reduction requirement and async-copy capability filter.
 
@@ -22,8 +22,8 @@ were isolated source experiments, not compiler-selected production paths.
 | 2048 / 8 / 2048 | 1019.17 | 972.13 | 4.6% |
 | 1528 / 8 / 4096 | 1429.76 | 1360.60 | 4.8% |
 
-The two improved schedules were separate campaigns, not interleaved together;
-each campaign alternated against the same original c318 artifact. The full
+The two improved schedules were separate campaigns, not interleaved together.
+Each campaign alternated against the same original c318 artifact. The full
 16-case vector passed the probe's numerical referee and unchanged-KV checks.
 Changing reduction width is **not bitwise equivalent**: maximum absolute BF16
 difference versus c318 was 0.000976562 with no history and 0.000488281 with
@@ -46,7 +46,7 @@ count but improves residency and latency hiding. Counting fewer instructions
 alone is therefore not the objective.
 
 Previously measured vLLM/SGLang paged timings were 1349.84/1271.65 µs for that
-case; the new LF measurement is still approximately 0.8%/7.0% slower. For
+case. The new LF measurement is still approximately 0.8%/7.0% slower. For
 1528/1/0, LF remains approximately 8.4%/13.1% slower than 295.62/283.52 µs.
 These baseline values were **not rerun** in this campaign and retain the
 launch/layout caveats in ATTENTION_THREEWAY_METRICS_2026-09-14.md. No overall
@@ -67,7 +67,7 @@ passed six additional 63/64/65-position boundary cases.
 
 Current-worktree source snapshot SHA-256:
 `959032e9312508b7e2afc4bb78460ccfa866853ee05ee755488e621853cb7ef2`.
-This includes existing worktree changes; it is not a clean commit snapshot.
+This includes existing worktree changes. It is not a clean commit snapshot.
 Linux release builds of the worker, runtime, bridge, supervisor, candidate
 exporter, release binder and fused-bundle exporter passed in
 `/run/lunaflux-toolchain-4896771-20260913/attention-current.vX2pXE`.
@@ -80,7 +80,7 @@ these nearly tied aggregate values must not be presented as a large win for
 either schedule. Both remain available through the common compiler path.
 
 End-to-end measurements are blocked, not passed: the root filesystem has zero
-unprivileged available blocks; `/dev/shm` is also almost full. Moving this
+unprivileged available blocks. `/dev/shm` is also almost full. Moving this
 attempt to `/run` allowed the Linux build, but the existing AOT producer uses
 the hard-coded `/tmp/lunaflux-bf16-producer-input.XXXXXX` scratch path and failed
 twice before kernel compilation. `runtime-tuned/kernel-build*.stderr` preserves
@@ -96,5 +96,5 @@ download caches were removed (12,553,306,112 allocated bytes, about 11.7 GiB).
 Installed environments, uv/model caches, source, runtime artifacts and test
 results were retained. The root filesystem regained about 12 GiB available
 space and an unprivileged `/tmp` creation check passed. Compilation was
-resumed with a new `kernel-build-r3` log; this resolves the storage blocker,
+resumed with a new `kernel-build-r3` log. This resolves the storage blocker,
 not the outstanding end-to-end performance question.

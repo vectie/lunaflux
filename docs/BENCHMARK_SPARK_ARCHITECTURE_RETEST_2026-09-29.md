@@ -6,7 +6,7 @@ This is an end-to-end Qwen3-0.6B BF16 serving retest of committed LunaFlux
 `53deab59`, not a kernel-only timing. The source archive SHA-256 is
 `9998871009155217b6ff26a07e625ea2e75b7526f55705ac65f1dfa979edeef1`.
 An isolated source copy applies the explicit sm120 → sm121 and CUDA
-13.1.115 → 13.0.88 portability changes retained in `setup.mbtx`; no schedule
+13.1.115 → 13.0.88 portability changes retained in `setup.mbtx`. No schedule
 or algorithm is changed by that port. This is still a Spark benchmark port,
 not production target qualification.
 
@@ -22,13 +22,13 @@ These are pinned baselines, not latest-upstream version claims.
 The workload repeats the previous synthetic pre-tokenized request pool:
 input/output pairs **128/32, 512/64, 4096/64 and 4096/256**, now at concurrency
 **1, 2, 4, 8 and 16**. Each cell has one warmup batch and five measured batches.
-Greedy generation ignores EOS; prefix reuse is disabled. Output token counts
+Greedy generation ignores EOS. Prefix reuse is disabled. Output token counts
 are checked. Throughput includes prefill and completion. HTTP/token-ID adapters
 are the same distinct serving adapters used in the previous comparison.
 
 Only one framework runs on the GPU at a time. Compilation/materialization
-finishes before full-route timings. LunaFlux runtime has a 32 GiB systemd limit;
-baseline containers have an 80 GiB RAM limit with no additional swap allowance,
+finishes before full-route timings. LunaFlux runtime has a 32 GiB systemd limit.
+Baseline containers have an 80 GiB RAM limit with no additional swap allowance,
 and retain their prior 0.5 GPU/static-memory fraction. Driver allocations are
 not assumed to be fully charged to cgroups. Available system memory must exceed
 32 GiB before each cell, and before/after memory plus GPU temperature, power,
@@ -41,11 +41,11 @@ However, `scripts/build-qwen3-reusable-fused-runtime.mbtx` re-exports the final
 metadata-aware bundle without forwarding that selection. The final exporter
 therefore chooses `conservative-unmeasured` / `unfused`.
 
-This is not merely removal of QKV fusion: `write_unfused_ingress_bundle` writes
+This is not only removal of QKV fusion: `write_unfused_ingress_bundle` writes
 the residual-only bundle and leaves out the optimized attention modules too.
 The measured default route is therefore distinct from the prior full-ingress
 serving configuration. The initial default-route diagnostic was intentionally
-stopped during the medium-input cells; its partial results are retained and
+stopped during the medium-input cells. Its partial results are retained and
 must not be presented as a completed matrix. The runtime drained with exit 0,
 drain acknowledged and child closed.
 
@@ -84,7 +84,7 @@ LunaFlux **full** route described above. Median aggregate output tokens/second:
 | 4096/256 | 8 | 254.1 | 306.9 | 299.6 |
 | 4096/256 | 16 | 273.0 | 345.6 | 341.9 |
 
-Selected latency measurements (milliseconds; lower is better):
+Selected latency measurements (milliseconds. Lower is better):
 
 | Input/output, C | Metric | LunaFlux full | vLLM | SGLang |
 | --- | --- | ---: | ---: | ---: |
@@ -118,7 +118,7 @@ The default-wrapper diagnostic is materially different:
 | 512/64 | 3903 | 488 | 8.00× |
 
 Both diagnostic cells contain five measured batches. The unfused run was
-stopped during 512/64 C8; no completed long-input default-route result is claimed.
+stopped during 512/64 C8. No completed long-input default-route result is claimed.
 The follow-up source fix is to make the metadata-aware wrapper preserve its
 explicit full-ingress evaluation choice, or expose and deliberately forward a
 route choice. Until then, the wrapper default is not the fast route in the main
@@ -133,15 +133,15 @@ table. This retest does not silently fix or deploy that source change.
 | vLLM / SGLang | 620/620 | 581/620 |
 
 All **310 long-input sequences** agree exactly across all engines. Short-input
-continuations differ in some cases; logits-level numerical equivalence and
+continuations differ in some cases. Logits-level numerical equivalence and
 natural-language quality are not established by this test.
 
 Minimum observed `MemAvailable` across cell-boundary samples was about
 **100.25 GiB LunaFlux**, **54.11 GiB vLLM**, and **53.32 GiB SGLang**.
-Swap use did not grow; there was no observed OOM. These are sampled system-memory
+Swap use did not grow. There was no observed OOM. These are sampled system-memory
 readings, not continuous peak GPU-allocation measurements. LunaFlux runtime
 stderr was empty and its supervisor verified successful drain and child close.
-Both benchmark containers were stopped; the final GPU process list was empty.
+Both benchmark containers were stopped. The final GPU process list was empty.
 
 The compact [60-cell summary](../benchmarks/spark_e2e_retest_20260929/summary.json)
 retains five-batch throughput ranges, batch medians, TTFT and inter-token p50/p95,
@@ -154,7 +154,7 @@ Remote campaign root:
 Local preparation and downloaded results:
 `/tmp/lunaflux-e2e-remeasure.j4nzQUAl`.
 
-Downloaded archive: `results-53deab59.tar.gz`; local and remote SHA-256 both
+Downloaded archive: `results-53deab59.tar.gz`. Local and remote SHA-256 both
 `23204c058ef7e472359dd6cd0d11446516d1669a133be2628773f56bb4109a00`.
 The archive contains raw measurements, the clean source archive, the explicit
 port/setup and benchmark `.mbtx` automation, runtime/bundle identities, full-route
@@ -168,12 +168,12 @@ preserved and excluded from measurements.
 
 ## Interpretation limits
 
-The full-route engine order is LunaFlux → SGLang → vLLM, fixed rather than
+The full-route engine order is LunaFlux → SGLang → vLLM, fixed instead of
 rotated across repetitions. Five batches per cell expose run variation but do
 not constitute confidence intervals. These are homogeneous synthetic batches,
 not mixed-length or natural-language traffic, and this end-to-end retest stops
 at 4096 input tokens. Per-token latency is measured at the streaming client
-with millisecond resolution; event coalescing can produce zero intervals.
+with millisecond resolution. Event coalescing can produce zero intervals.
 It is not a GPU instruction latency or an independent token-level sample.
 
 No new Nsight counters or CUDA timeline were collected here. A remaining

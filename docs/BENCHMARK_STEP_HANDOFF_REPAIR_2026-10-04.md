@@ -47,9 +47,9 @@ Downloaded copy matches the remote hash. The analyzer is
 
 The comparison endpoint uses `lunaflux_qwen3_token_id_bridge`, whose upstream
 is **native-framed**, not the OpenAI connection pool. The selected kernels are
-graph nodes; an eager-fallback explanation does not fit this capture.
+graph nodes. An eager-fallback explanation does not fit this capture.
 
-The host-feedback envelope contains all of the following, not just scheduling:
+The host-feedback envelope contains all of the following, not only scheduling:
 
 1. Child sampling results, descriptor retirement and completion serialization.
 2. Child IPC write and parent nonblocking completion read.
@@ -62,8 +62,8 @@ The host-feedback envelope contains all of the following, not just scheduling:
    descriptor preflight/staging before the first H2D API.
 
 Ownership boundaries remain necessary: a decoded stop/cancellation must take
-effect before its request enters the next plan; the old descriptor cannot be
-overwritten before its graph retires; request/publication generation must
+effect before its request enters the next plan. The old descriptor cannot be
+overwritten before its graph retires. Request/publication generation must
 remain exact. A fix must distinguish these dependencies from the physical
 copy, polling and rendering mechanisms.
 
@@ -147,7 +147,7 @@ native-framed gaps have been repaired, and it has not been promoted.
 
 - All three new `.mbtx` helpers pass warning-denied native script checks.
 - Disposable marker-instrumented child and launcher build successfully on
-  macOS; no GPU execution was attempted.
+  macOS. No GPU execution was attempted.
 - `service/online_tcp`: 57/57 native tests pass, including three new effect
   policy regressions and existing zero-wait socket/deadline checks.
 - Targeted warning-denied check passes using the existing migration warning

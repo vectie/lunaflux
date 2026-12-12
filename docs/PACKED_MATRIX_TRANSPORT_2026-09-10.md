@@ -29,18 +29,18 @@ attention, all shapes, all models, or production promotion.
   All standard and fused artifacts are regenerated from that clean source.
 - Exact tuning input:
   [projection-tuning.v1](../benchmarks/operand_supply_20260910/projection-tuning.v1).
-  Head buckets 8/256 and composite MLP bucket 16 have fresh measured records;
-  the other three entries retain their historical measurements.
+  Head buckets 8/256 and composite MLP bucket 16 have fresh measured records.
+  The other three entries retain their historical measurements.
 - Same Qwen3-0.6B BF16 model, token-ID prompts, greedy selection, ignored EOS,
   prefix reuse disabled, same 5060 Ti 16 GB / 36 SMs.
   GPU UUID `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`,
   PCI `00000000:17:00.0`, CUDA 13.1.115.
 - vLLM 0.24.0 and SGLang 0.5.2 (graph maximum batch 32) retain the existing
   same-day measurements/configuration. They were **not rerun in this iteration**.
-  The installed linear paths execute captured PyTorch/cuBLAS BF16 GEMMs;
-  neighboring source repositories are not assumed to match every installed
+  The installed linear paths execute captured PyTorch/cuBLAS BF16 GEMMs.
+  Neighboring source repositories are not assumed to match every installed
   optional branch. See the [matched diagnosis](CONCURRENCY_GAP_CAUSES_2026-09-10.md).
-- Four input/output vectors x C1/2/4/8/16; one warmup and three timed
+- Four input/output vectors x C1/2/4/8/16. One warmup and three timed
   synchronized finite bursts per cell. No profiler or other GPU workload
   runs concurrently with ordinary throughput measurement.
   This is not a saturation, independent quality, or energy-efficiency test.
@@ -62,20 +62,20 @@ or claim that every compiler operation is now optimal.
    rereads and their synchronization.
 3. Render input and weight copy domains separately. There is no runtime
    input-versus-weight selector inside every copy iteration. The masked input
-   prime is synchronous; subsequent immutable operand transfers overlap the
+   prime is synchronous. Subsequent immutable operand transfers overlap the
    ordered fold through the existing two-slot pipeline.
 4. Measure existing head output-map distributions. Two workgroup tiles use
    shared transport instead of the single-tile register-gather path. Select
    this through the existing offline tuning contract for buckets 8 and 256.
 5. Measure the **complete** bucket-16 MLP, including the dependent down
    consumer. Select the two-group strategy (64-thread launch), not a
-   gate-only winner; the compiler owns the final output-map partition.
+   gate-only winner. The compiler owns the final output-map partition.
 
 Floating-point K16 update order, sparse row addresses and final BF16 rounding
 stay unchanged. There is no reassociation, atomic accumulation, model-name
 branch, runtime JIT, token-step allocation or cryptographic/file-system work.
 CUDA instructions, warp mapping and shared-memory effects stay in the CUDA
-backend; model builders and scheduling acquire no NVIDIA details. Device- and
+backend. Model builders and scheduling acquire no NVIDIA details. Device- and
 shape-specific tuning records are normal backend data, not universal timings.
 
 ### Isolated experiments
@@ -89,7 +89,7 @@ shape-specific tuning records are normal backend data, not universal timings.
   are not a performance goal.
 - Head two/four-tile distributions both measured about 740 us at eight rows.
   Two tiles use less shared storage. The wider envelope was separately
-  measured at 256 tokens/32 selected rows; no C8 time is relabeled as a
+  measured at 256 tokens/32 selected rows. No C8 time is relabeled as a
   measurement of the wider bucket.
 - C16 MLP: gate/up alone changes 32.118 -> 13.566 us, while down changes
   16.229 -> 17.415 us (a small regression). The actual dependent two-kernel
@@ -106,8 +106,8 @@ shape-specific tuning records are normal backend data, not universal timings.
 
 ## Ordinary throughput
 
-Output tokens/s, arithmetic means of three trials. Previous LF is `987db7a`;
-final LF includes the measured C16 MLP selection. Full per-trial data is
+Output tokens/s, arithmetic means of three trials. Previous LF is `987db7a`.
+Final LF includes the measured C16 MLP selection. Full per-trial data is
 preserved. Small C1 fluctuations are not credited as gains.
 
 | Input / output | C | Previous LF | Final LF | Gain | vLLM | SGLang | vLLM / LF |
@@ -151,7 +151,7 @@ it to 2529.45 (+12.7% over the intermediate). C8 remains approximately
 
 The decode portion is close to vLLM and slightly faster than SGLang in these
 long-input cells, while TTFT is more than twice theirs. That localizes the
-remaining serving gap to the pre-first-token phase; it does **not** prove
+remaining serving gap to the pre-first-token phase. It does **not** prove
 which attention/projection/host operation owns every millisecond. A fresh
 phase-aligned prefill trace is needed before attributing the entire TTFT
 difference to one kernel or to scheduling. TTFT is not a pure GPU counter.
@@ -160,7 +160,7 @@ difference to one kernel or to scheduling. TTFT is not a pure GPU counter.
 
 Cold-cache NCU replay at C8, using the actual compiled-set / recipe / release
 joined CUBINs and launch geometry. Time is microseconds. Previous LF and vLLM
-are the matched campaigns; final LF is newly captured.
+are the matched campaigns. Final LF is newly captured.
 
 | Kernel | Previous LF | Final LF | vLLM | Final LF / vLLM |
 | --- | ---: | ---: | ---: | ---: |
@@ -170,7 +170,7 @@ are the matched campaigns; final LF is newly captured.
 | Down | 29.440 | 29.568 | 20.256 | 1.46x |
 | Head | 1279.040 | 744.320 | 744.288 | 1.00x |
 
-Gate/up includes activation; the baseline replay is GEMM only. This is not a
+Gate/up includes activation. The baseline replay is GEMM only. This is not a
 claim that the complete baseline MLP has more work or worse serving latency.
 
 Final C8 DRAM throughput is QKV 83.57%, output 42.25%, gate/up 86.85%,
@@ -185,10 +185,10 @@ cold speedup: its weights benefit from cache reuse. Neither warm replay
 numbers nor NCU timings are substituted for end-to-end throughput.
 
 The final C16 cold times are QKV 22.464, output 19.680, gate/up 33.184,
-down 29.376, head 752.064 us. Final C16 gate/up barrier stalls are 2.10%;
-the new head uses 88 registers with no reported spill instructions.
+down 29.376, head 752.064 us. Final C16 gate/up barrier stalls are 2.10%.
+The new head uses 88 registers with no reported spill instructions.
 Output/down remain priority projection gaps, but changing workgroup size
-  again needs instruction/memory measurements; the one-group down experiment
+  again needs instruction/memory measurements. The one-group down experiment
 already disproves a simple "more blocks must be faster" explanation.
 
 ### Conflict accounting remains explicit
@@ -255,7 +255,7 @@ Remote and local SHA-256 agree:
 
 `a5092506fa9f9c720ba533330c94c8e70f697a528ca8b88aeaf8cee9109692fb`
 
-The archive retains the failed export and rejected experiments, not just the
+The archive retains the failed export and rejected experiments, not only the
 winning paths. The only removed intermediates were this campaign's rebuildable
-debug cache and an unused duplicate numeric-weight file; the matching original
+debug cache and an unused duplicate numeric-weight file. The matching original
 weight artifact, source archives, release binaries, logs and receipts remain.

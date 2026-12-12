@@ -8,7 +8,7 @@ No production kernel was changed for these measurements.
 GPU: RTX 5060 Ti, UUID GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6,
 PCI 00000000:17:00.0. CUDA 13.1. New attention measurements use the clean
 4896771 runtime built with MoonBit v0.10.12. Selected GEMM counters and saved
-service traces use the earlier f9df976 kernel implementation; these are not
+service traces use the earlier f9df976 kernel implementation. These are not
 new end-to-end baseline runs. See TOOLCHAIN_RETEST_2026-09-13.md for the
 same-day old/new LunaFlux runtime comparison and C2 output caveat.
 
@@ -22,15 +22,15 @@ Raw local directories:
 Attention archive downloaded and local/remote SHA-256 matched:
 `48d7557b359536a5db1f7418b26c005653878739db312472b407ce6227bec227`.
 Remote archive: `/run/lunaflux-toolchain-4896771-20260913/attention-details-20260913.tar.gz`.
-Each case retains command, exit status, stdout, stderr and module identity;
-four cases additionally retain NCU reports, raw metrics and SASS samples.
-NCU uses cold-cache replay and uncontrolled clocks; ordinary event timings
+Each case retains command, exit status, stdout, stderr and module identity.
+Four cases additionally retain NCU reports, raw metrics and SASS samples.
+NCU uses cold-cache replay and uncontrolled clocks. Ordinary event timings
 are separate. Profiled and ordinary durations must not be mixed as exact
 end-to-end savings.
 
 ## T0: measured device calibration
 
-Seven-trial medians: 256 MiB read 425.15 GB/s; read+write copy 385.98 GB/s;
+Seven-trial medians: 256 MiB read 425.15 GB/s. Read+write copy 385.98 GB/s.
 4096-cubed BF16 GEMM 51.57 TFLOP/s. L2 capacity is 32 MiB. System cuBLAS
 is version 130201, not necessarily the baseline's bundled library.
 These are empirical reference rates, not mathematical hardware ceilings.
@@ -42,7 +42,7 @@ Repeated weights can fit L2: DRAM-only roofline reasoning is insufficient.
 
 ## T1: selected M=1528 GEMM counters
 
-Times are cold-cache NCU microseconds; tensor percentage is elapsed-cycle
+Times are cold-cache NCU microseconds. Tensor percentage is elapsed-cycle
 activity. Eligible warps are per active scheduler cycle, not occupancy.
 
 | Family | LF / vLLM / SGLang μs | LF / vLLM tensor % | LF / vLLM eligible warps | LF/vLLM instructions |
@@ -52,19 +52,19 @@ activity. Eligible warps are per active scheduler cycle, not occupancy.
 | Gate projection* | 526.24 / 388.96 / 395.58 | 72.46 / 96.58 | 0.56 / 0.20 | 2.44× |
 | Down | 261.34 / 199.39 / 216.80 | 73.68 / 94.58 | 0.36 / 0.18 | 2.53× |
 
-*LunaFlux gate includes activation; baseline GEMM does not. Do not present
+*LunaFlux gate includes activation. Baseline GEMM does not. Do not present
 this row as a fully equivalent operator chain comparison.
 
 LunaFlux has **more** eligible warps and higher instruction issue rate, yet
 lower tensor activity. Increasing occupancy alone is not the demonstrated
-solution. More issue slots are spent on non-matrix work; PC-level dependence
+solution. More issue slots are spent on non-matrix work. PC-level dependence
 and opcode attribution must identify which work can actually be removed.
 
-Actual L2 read sectors (32 bytes/sector): QKV 18,706,636 vs vLLM 12,735,354;
-output 9,420,964 vs 6,442,237; down 14,135,148 vs 9,661,047. DRAM reads are
+Actual L2 read sectors (32 bytes/sector): QKV 18,706,636 vs vLLM 12,735,354.
+Output 9,420,964 vs 6,442,237. Down 14,135,148 vs 9,661,047. DRAM reads are
 similar between engines. Gate is a counterexample to a blanket bandwidth
 explanation: LF has fewer L2 read sectors than vLLM but remains slower.
-Resource block limits are not measured resident-block counts; stall sample
+Resource block limits are not measured resident-block counts. Stall sample
 percentages are not additive wall-clock savings.
 
 ## T2: independent query and history sweep
@@ -84,12 +84,12 @@ KV, but there is **no independent numerical reference** in this probe.
 | 2048 / 1 | 940.67 | — | 4247.66 | — |
 | 1528 / 8 | 161.47 | 481.90 | 2739.55 | — |
 
-Tail cases: q33/past513 = 50.13 μs; q129/past4097 = 403.98 μs.
+Tail cases: q33/past513 = 50.13 μs. Q129/past4097 = 403.98 μs.
 The q128/past4096 to q129/past4097 increase is 57.8%, but **two inputs
 changed**. A fixed-history 128/129 sweep is required before assigning the
 increase to query tiling alone. The subsequent 2×2 control below separates
 these inputs. Multi-row initial attention does less causal
-work than a single long row; its lower time is not an 8-row batching speedup.
+work than a single long row. Its lower time is not an 8-row batching speedup.
 
 Follow-up fixed-history control (five trials, same module):
 
@@ -98,12 +98,12 @@ Follow-up fixed-history control (five trials, same module):
 | 128 | 255.69 μs | 258.11 μs |
 | 129 | 401.10 μs | 403.52 μs |
 
-At fixed history, the extra query token increases time by about **57%**;
-the extra history token adds only about 1%. This isolates the discontinuity
+At fixed history, the extra query token increases time by about **57%**.
+The extra history token adds only about 1%. This isolates the discontinuity
 to the query-count change, though distinguishing extra tile work, CTA waves
 and a different resource/dependency pattern still needs per-case counters.
-Raw follow-up: remote `attention-boundary` under the same scratch root;
-local `/private/tmp/lunaflux-attention-boundary-20260913.tar.gz`.
+Raw follow-up: remote `attention-boundary` under the same scratch root.
+Local `/private/tmp/lunaflux-attention-boundary-20260913.tar.gz`.
 
 | Counter case | NCU μs | Tensor activity | Eligible warps | Instructions |
 | --- | --- | --- | --- | --- |
@@ -116,8 +116,8 @@ Derived local/shared spilling requests report zero in all four cases.
 That does not establish zero total local-memory traffic or zero bank conflicts.
 The profiler's derived shared-nway aggregate is not interpreted as a
 literal per-instruction bank-conflict degree. Source samples are retained
-for instruction-level attribution rather than claiming another conflict fix.
-Short query/long history clearly underutilizes tensor execution; whether
+for instruction-level attribution instead of claiming another conflict fix.
+Short query/long history clearly underutilizes tensor execution. Whether
 split-K pays for its merge must be measured, not assumed.
 
 ## T4 and the half-time budget
@@ -126,19 +126,19 @@ Saved long C8 trace: kernel sum 715.027 ms, busy union 714.881 ms, GPU envelope
 753.184 ms, request timestamp window 769.377 ms. Envelope minus busy is
 38.303 ms (5.09%). Eliminating every external GPU gap gives at most 1.054×
 within that envelope. Existing graph replay and continuous batching are
-present; internal dependency stalls are a separate target.
+present. Internal dependency stalls are a separate target.
 
 The matched saved vLLM GPU envelope is 564.418 ms. Its half is 282.209 ms.
 On this **profiled GPU-envelope** basis, LF must save 470.976 ms, or 62.5%.
 Removing all LF attention (261.009 ms) and all external gaps still leaves
-453.872 ms—well above that target. Thus attention plus host-bubble work
+453.872 ms, well above that target. Thus attention plus host-bubble work
 alone cannot deliver half-time, even under this unrealistic elimination.
 
 The four projection families consume 373.006 ms. An illustrative 25%
-reduction saves 93.252 ms; halving attention saves 130.505 ms; eliminating
+reduction saves 93.252 ms. Halving attention saves 130.505 ms. Eliminating
 all external gaps saves 38.303 ms. Combined, the optimistic scenario leaves
 491.125 ms, **not** 282.209 ms. These are sensitivity calculations, not
-predicted speedups; fusion and overlap savings must not be double-counted.
+predicted speedups. Fusion and overlap savings must not be double-counted.
 
 vLLM's large GEMM performance is already close to this device's measured
 calibration. Twice its same-work GEMM speed is unsupported by these data.
@@ -149,7 +149,7 @@ separate workload/quality contracts, not shortcuts to the identical-BF16 goal.
 
 ## Remaining measurements, in order
 
-1. Per-case counters for the isolated 128/129 query discontinuity; matched baseline
+1. Per-case counters for the isolated 128/129 query discontinuity. Matched baseline
    initial/continuation attention, independent numerical reference, actual
    mixed and pure decode dispatch.
 2. Selected small/tail GEMM counters, complete gate+activation chains, source

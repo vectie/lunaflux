@@ -7,7 +7,7 @@ groups of one to three Unicode numeric scalars. Its policy is selected by the
 actual tokenizer schema, not the model name. The existing immutable BPE tables,
 bounded worker and whole-pretoken `ignore_merges` lookup remain authoritative.
 Added tokens may append outside the base vocabulary and retain their distinct
-`Added` versus `Special` decode behavior; no fixed checkpoint IDs are imposed.
+`Added` versus `Special` decode behavior. No fixed checkpoint IDs are imposed.
 Unsupported normalization/regex behavior is not silently replaced.
 
 `cmd/glm_checkpoint` now exposes `text-frames`, converting already rendered
@@ -21,11 +21,11 @@ no weights and performs no cryptographic payload scans or CUDA calls.
 Local capture root:
 `/private/tmp/lunaflux-glm-tokenizer-live-20261010.eUawaScr`.
 Its `model/tokenizer.json` is the original 20,217,442-byte file downloaded from
-the installed GLM checkpoint; its JSON was not rewritten for these tests.
+the installed GLM checkpoint. Its JSON was not rewritten for these tests.
 The `check.mbtx` automation captures output/error streams under separate,
 non-overwriting names. `template-final` and `multilingual-final` are successful
-runs of the final local release binary;
-the earlier local path probes are preserved too. On macOS `/tmp` is a symlink:
+runs of the final local release binary.
+The earlier local path probes are preserved too. On macOS `/tmp` is a symlink:
 the filesystem reader requires the canonical `/private/tmp` path.
 
 | Check | Observed result |
@@ -60,7 +60,7 @@ not an independent upstream arbitrary-text tokenizer implementation. Multilingua
 roundtrip proves byte preservation, not full upstream token-boundary parity.
 One separate local template run took 0.52 s wall time and 229,654,528 bytes
 maximum RSS under `/usr/bin/time -l`, with zero swap. It includes tokenizer
-JSON parsing/table construction and prompt encoding, not GPU inference; no
+JSON parsing/table construction and prompt encoding, not GPU inference. No
 baseline or speedup claim follows from that single cold run.
 
 ## Remaining model-level work
@@ -78,7 +78,7 @@ GLM template remains unchanged. The other cases cover a 140-token literal
 prompt, English, CJK/kana/Hangul, composed/decomposed Unicode, mixed numeric
 scripts, whitespace/CRLF, emoji, original special tokens, code, multilingual
 text and punctuation. Reference token counts in that order are
-`13,140,20,27,14,38,10,26,8,38,34,31`; all 24 comparisons pass.
+`13,140,20,27,14,38,10,26,8,38,34,31`. All 24 comparisons pass.
 
 The existing reference image's Transformers 5.14.1 does not recognize
 `glm5_next`, so its original-model renderer attempt fails before tokenization.
@@ -91,8 +91,8 @@ automatic special-token insertion. The unrelated API-driver configuration
 does not establish GLM model or chat-template support.
 
 The loopback-only renderer has 4 GiB/no-swap limits, measured memory peak
-2,454,654,976 bytes and swap peak zero. It exits successfully after collection;
-the GPU compute-owner query is empty. The original files remain read-only.
+2,454,654,976 bytes and swap peak zero. It exits successfully after collection.
+The GPU compute-owner query is empty. The original files remain read-only.
 Failed attempts retain their logs: default UID 65532 could not read the GLM
 files, UID 1000 had no passwd entry in the image, and the readable original
 model then exposed the unsupported architecture. The successful isolated

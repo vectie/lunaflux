@@ -18,9 +18,9 @@ frozen control remain unchanged.
 The immutable `NamedSlots` allocator assigns separate K/V readiness and
 reader-release resources to each slot, excluding the initialization barrier.
 Tests cover allocation bounds and disjoint resource identifiers. The CUDA
-renderer publishes readiness only after a producer `cp.async.wait_group 0`;
-consumers wait on the matching named barrier. Consumers arrive at retirement
-after their reads; producers wait for retirement before reusing a slot.
+renderer publishes readiness only after a producer `cp.async.wait_group 0`.
+Consumers wait on the matching named barrier. Consumers arrive at retirement
+after their reads. Producers wait for retirement before reusing a slot.
 An explicit warp synchronization also retires probability reads before the
 next epoch can reuse score storage.
 
@@ -35,8 +35,8 @@ the preceding rendezvous resets. [NVIDIA PTX barriers](https://docs.nvidia.com/c
 
 Five alternating pairs per cell preserve bitwise differential equality, the
 scalar oracle and KV integrity. Acceptance requires at least 1% improvement
-in every pair. All 30 pairs and all 22 boundary cases pass numerical checks;
-no timing cell passes acceptance.
+in every pair. All 30 pairs and all 22 boundary cases pass numerical checks.
+No timing cell passes acceptance.
 
 | Useful rows / envelope / history | Chain | Control median µs | Named median µs | Median paired gain | Decision |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -77,7 +77,7 @@ The explicit retry loop is gone: `BRA` executes 399,616 times, versus
 13,910,761 in the preceding polling candidate. Hardware and source execution
 counts agree in this capture. However, instructions still exceed control by
 about 7.1%. `BAR.SYNC.DEFER_BLOCKING` executes 132,096 times and `BAR.ARV`
-131,072 times; readiness and retirement rendezvous are not free.
+131,072 times. Readiness and retirement rendezvous are not free.
 
 Mathematical work remains identical: `FADD` 9,207,296 and `FMUL` 8,945,408.
 128-bit async copies remain 524,288. Shared excessive wavefronts and spilling
@@ -91,33 +91,33 @@ lowering experiment must specialize the finite barrier-resource domain to
 immediate identifiers and verify actual compiled residency. That would address
 the demonstrated resource limit, but it would not by itself prove that
 serialized producer copy completion is efficient. Those two dependencies need
-separate measurements. Stall ratios cannot be summed into wall-time shares;
+separate measurements. Stall ratios cannot be summed into wall-time shares.
 L2 sector counts are not DRAM byte counts.
 
 ## Bounded sanitizer results
 
 At ordinary histories 0 and 32, memcheck with leak checking, racecheck and
-synccheck pass. History 4096 memcheck passes; racecheck then exceeds the
+synccheck pass. History 4096 memcheck passes. Racecheck then exceeds the
 8 GiB user-unit limit. The systemd result is `oom-kill`, not a correctness
 pass or a GPU memory exhaustion claim. No GPU process remains afterwards.
 
 A fresh qualification directory retains byte-identical CUDA source, recipe
-and cubin. A single-worker racecheck rerun changes worker concurrency only;
-async-copy checking, hazard reporting and the error exit code remain enabled.
+and cubin. A single-worker racecheck rerun changes worker concurrency only.
+Async-copy checking, hazard reporting and the error exit code remain enabled.
 It reaches the same history-4096 racecheck memory limit. Both failed units and
 their preceding completed-case logs are preserved. The remaining split-chain
 sanitizer cases were not run. The candidate remains blocked.
 
 A diagnostic runner initially attempted equality on asynchronous file `Data`,
-which does not implement `Eq`/`Debug`. It was corrected to a byte comparison;
-the failed compile snapshot and unit remain preserved. This does not affect
+which does not implement `Eq`/`Debug`. It was corrected to a byte comparison.
+The failed compile snapshot and unit remain preserved. This does not affect
 the executed candidate or timing inputs.
 
 GPU workloads were serialized, capped at 8 GiB with no swap and a 32 GiB
 available-memory reserve. Instrumentation limits were not raised to force a
 pass. No production artifact, route, compiler default or numerical tolerance
-changed. The broader serving gap and full-model parity gate remain open;
-there is no new end-to-end token/s result from this experiment.
+changed. The broader serving gap and full-model parity gate remain open.
+There is no new end-to-end token/s result from this experiment.
 
 ## Evidence and identities
 
@@ -137,6 +137,6 @@ All 326 manifest members verify locally against the sealed checksums.
 | Repaired probe | `49560803fad1705204bea72b1c71546cd69fcac1d931f92323ad6de74be382cd` |
 
 GPU UUID is `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`, Spark GB10 sm121.
-Compiler remains the pinned NVCC 13.0.88; the frozen control identities are
+Compiler remains the pinned NVCC 13.0.88. The frozen control identities are
 unchanged from the preceding report. The sealed result explicitly records
 `qualification=blocked` and `production_changed=false`.

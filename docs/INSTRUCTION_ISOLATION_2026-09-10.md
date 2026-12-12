@@ -12,7 +12,7 @@ directions without claiming the residual hardware counters are all fixed:
    sufficient explanation for this producer's aggregate count.
 2. Removing the real epilogue while keeping all MMA results live through a
    checksum reduces load totals from about 57,000 to 3,800. This implicates
-   the epilogue or its interaction with other work; it is not an additive
+   the epilogue or its interaction with other work. It is not an additive
    instruction-by-instruction attribution.
 
 ## Controlled scope
@@ -42,14 +42,14 @@ with unfixed clocks, not end-to-end benchmark speedups or confidence intervals.
 | Fixed consumer, warp instead of loop CTA barrier | 11,467–11,671 | 22,921–23,835 | 268.90–269.12 | 52 |
 
 All source-attributed copy and other shared excessive wavefronts are zero.
-Actual equals ideal shared wavefronts: control 12,189,696; no-epilogue
-11,796,480; producer 2,359,296; fixed consumers 9,584,640. This confirms
+Actual equals ideal shared wavefronts: control 12,189,696. No-epilogue
+11,796,480. Producer 2,359,296. Fixed consumers 9,584,640. This confirms
 that r2's consumer shared accesses survived compilation.
 
 Fixed consumers initialize both stages once, retain the initial CTA barrier,
 then reuse read-only shared operands for the original 32 iterations. They do
 not perform the original matrix product. No-MMA consumes all loaded register
-fragments in checksum arithmetic; it is not a zero-cost removal of MMA.
+fragments in checksum arithmetic. It is not a zero-cost removal of MMA.
 The no-epilogue sink adds a small global output and arithmetic. Resource,
 scheduling and dependency changes preclude subtracting durations as exact
 component costs. Warp-only synchronization is safe in this read-only
@@ -76,13 +76,13 @@ The first r1 design removed result use. The compiler eliminated consumer
 work despite inline assembly in the source: no-epilogue showed only
 2,359,296 shared wavefronts, and fixed consumer only 147,456. These r1
 consumer comparisons are invalid for intended attribution and are excluded.
-r2 adds a live checksum sink; no-MMA also consumes every loaded fragment.
+r2 adds a live checksum sink. No-MMA also consumes every loaded fragment.
 
 The 10 valid r2/r3 configurations passed 20 racecheck/synccheck invocations
 and produced 20 NCU reports. These checks establish experiment synchronization
 sanity, not numerical inference correctness. No ablation was deployed or
 admitted as a production kernel. The MoonBit agent workflow was used for the
-`.mbtx` driver; its local warning-denied build-only check passed.
+`.mbtx` driver. Its local warning-denied build-only check passed.
 
 Next experiments should preserve real operand values while separating load
 issue, register staging and shared-store issue, then isolate epilogue

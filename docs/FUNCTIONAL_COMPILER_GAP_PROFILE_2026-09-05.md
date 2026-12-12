@@ -27,7 +27,7 @@ are already much closer to the baseline than attention is.
   come from `lunaflux-vector-requests-4a98f7d-20260904/request-i59-o256.json`.
   Greedy generation, ignore EOS, full 256-token output, loopback streaming.
 - One excluded warmup and three individually timed requests per normal
-  framework. One framework runs on the GPU at a time; no model downloads,
+  framework. One framework runs on the GPU at a time. No model downloads,
   environment upgrades, production deployment changes, or concurrent jobs.
 - LunaFlux uses the committed deterministic-dot-tree kernel from `2564c31`,
   source snapshot `a1cc6a51376db1d364ce28c79a05464e53008474`, and the deployment
@@ -54,7 +54,7 @@ equivalence. Earlier numerical-schedule/token-equality caveats still apply.
 ## Real CUDA timeline decomposition
 
 Nsight Systems 2025.5.2 captured the worker's actual CUDA graph nodes. Exclude
-startup and warmup; use three complete measured requests for LunaFlux/SGLang.
+startup and warmup. Use three complete measured requests for LunaFlux/SGLang.
 vLLM's shutdown trace has an incomplete final request, so use **only the two
 complete measured requests before it**, not the clipped tail.
 
@@ -71,7 +71,7 @@ These are profiled attribution numbers, distinct from the normal speeds above.
 | Kernel-busy fraction of that interval | 59.6% | 96.7% | 94.3% |
 
 For LunaFlux versus vLLM, 65.8% of the extra profiled interval is outside GPU
-kernel execution; 34.2% is additional kernel time. LunaFlux's measured gap from
+kernel execution. 34.2% is additional kernel time. LunaFlux's measured gap from
 one token's final greedy kernel to the next token's embedding kernel averages
 **3.570 ms**, excluding inter-request gaps (765 transitions). Almost all its
 non-kernel interval is therefore **between token steps**, not between graph
@@ -138,14 +138,14 @@ work. Small prefill contributions are included in the request-level totals.
 | Residual/RMSNorm families | 0.267 | ≈0.058 | Noticeable small-kernel/fusion deficit |
 | Greedy/sample reduction core | 0.141 | ≈0.006 | Large ratio, smaller absolute cost |
 
-vLLM's decode matrix operations here include cuBLAS GEMV kernels; its LM head
+vLLM's decode matrix operations here include cuBLAS GEMV kernels. Its LM head
 uses a CUTLASS WMMA kernel. It is incorrect to describe the whole difference
 as “they use Tensor Cores while we do not.” LunaFlux also already uses CUDA
-Graphs: measured `cuGraphLaunch` cost is approximately 0.399 ms/output token;
-vLLM's graph-launch API duration is approximately 0.450 ms/output token. These
+Graphs: measured `cuGraphLaunch` cost is approximately 0.399 ms/output token.
+VLLM's graph-launch API duration is approximately 0.450 ms/output token. These
 API durations can overlap device work and are **not** added to kernel totals.
 Likewise, LunaFlux's approximately 5.28 ms `cuEventSynchronize` duration mostly
-waits for kernels; counting it again as CPU overhead would double-count work.
+waits for kernels. Counting it again as CPU overhead would double-count work.
 
 ### Attention: block-local splitting is not enough
 
@@ -167,24 +167,24 @@ older one-warp direct kernel, or say there is no splitting at all.
 vLLM uses split-KV attention plus a combine kernel, about 6.54 + 3.45 μs/layer
 on this window. SGLang uses FlashInfer paged decode plus a merge kernel,
 approximately 5.80 + 1.38 μs/layer. The compiler needs a **device-wide KV
-partition/merge schedule and an occupancy-aware cost model**, not merely a
+partition/merge schedule and an occupancy-aware cost model**, not only a
 larger block-local tile or more generic optimization passes.
 
 ## Priority and functional-programming implications
 
 1. Separate control-plane waiting from token progress. Preserve control
    responsiveness and cancellation with independent readiness-driven progress
-   and bounded fairness; do not ship the diagnostic omission or replace it
+   and bounded fairness. Do not ship the diagnostic omission or replace it
    with an unbounded busy-spin loop.
 2. Extend the generic attention schedule/cost model to select cross-workgroup
-   KV partitions at low batch size; lower the partition and softmax-summary
+   KV partitions at low batch size. Lower the partition and softmax-summary
    merge through the compiler. Numerical/reduction-order policy stays explicit.
 3. Improve QKV ingress scheduling, residual norms and greedy reduction.
    Do not prioritize another broad MLP/LM-head rewrite for this C1 gap.
 
 This is not evidence that functional programming is slow or that the compiler
 simply needs more passes. The first issue is **effect scheduling on the runtime
-critical path**; the second is an insufficient **physical schedule/cost model**
+critical path**. The second is an insufficient **physical schedule/cost model**
 for an otherwise reusable tile computation. Both fixes can remain general
 across model families, with hardware geometry confined to device lowering.
 
@@ -197,17 +197,17 @@ patches are archived at:
 - Remote: `/dev/shm/lunaflux-gap-final-20260905-r1/results.tar.gz`.
 - Local: `/private/tmp/lunaflux-gap-results-20260905-r1.tar.gz`.
 - SHA-256: `bd793ee738a63002e3f2c7b7b14f151c669e4a4d9b7bb5d3fe87f32cd6b29c57`.
-- Local SQL/CSV output: `/private/tmp/lunaflux-gap-analysis-20260905-r1`;
-  orchestration: `/private/tmp/lunaflux-gap-analysis.mbtx`,
+- Local SQL/CSV output: `/private/tmp/lunaflux-gap-analysis-20260905-r1`.
+  Orchestration: `/private/tmp/lunaflux-gap-analysis.mbtx`,
   `lunaflux-gap-waits-analysis.mbtx`, `lunaflux-gap-output-check.mbtx`.
 
 Selected kernel windows, in Nsight nanoseconds:
 
 - LunaFlux: `[103543911281,105808629870]`, `[105836503226,108101409812]`,
-  `[108132437417,110396301036]` — 768 output tokens.
-- vLLM: `[158650097152,159570544729]`, `[159587994992,160506979105]` — 512 tokens.
+  `[108132437417,110396301036]`: 768 output tokens.
+- vLLM: `[158650097152,159570544729]`, `[159587994992,160506979105]`: 512 tokens.
 - SGLang: `[163273046916,164247979697]`, `[164267714330,165237789474]`,
-  `[165262433708,166224144063]` — 768 tokens.
+  `[165262433708,166224144063]`: 768 tokens.
 
 Initial outer-process LunaFlux captures did not contain CUDA kernel data:
 the worker's startup environment sanitation removed the profiler injection.
@@ -215,7 +215,7 @@ The successful CUDA-only capture used a separate startup-only C patch to pass
 Nsight's variables through the worker exec. The worker/kernel binaries stayed
 unchanged. Profiling reduced LunaFlux throughput to approximately 112.37
 tok/s, versus 118.27 without instrumentation. OS-runtime tracing caused a
-startup abort; CPU perf events were unavailable (`perf_event_paranoid=4`), so
+startup abort. CPU perf events were unavailable (`perf_event_paranoid=4`), so
 no host settings were changed and no CPU-cycle attribution is claimed.
 
 All diagnostic variants were stopped, normal instances drained, and the GPU

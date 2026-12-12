@@ -4,7 +4,7 @@ The typed compiler implementation reaches the actual serving kernel, but it
 does **not** fix all performance or numerical questions. A fresh ABBA serving
 comparison improves 32K completion time by approximately 1%. The short control
 has one losing ABBA half, and C16 output vectors differ. Defaults and production
-selection remain unchanged; the measured configuration is not promoted.
+selection remain unchanged. The measured configuration is not promoted.
 
 ## Workload and complete-request results
 
@@ -12,7 +12,7 @@ Spark .179, GB10 sm121, pinned Qwen3-0.6B BF16. Four arms run old/new/new/old,
 each with two fresh starts. Each start includes a warmup and three measured
 waves per cell: twelve measured waves per side per cell. Input bodies and
 output lengths stay fixed. Reported times are unprofiled complete-wave wall
-times; throughput is output tokens divided by completion time, not input plus
+times. Throughput is output tokens divided by completion time, not input plus
 output throughput. Raw per-request token and timing vectors are retained.
 
 | Input / output / concurrency | Old tok/s | New tok/s | Old completion ms | New completion ms | Reduction |
@@ -38,7 +38,7 @@ nor the kernel-only gains establish general improvement across machines.
 
 The October 6 reference results were **not rerun** in this experiment.
 Relative to those historical vLLM/SGLang rates, new C16 completion time remains
-approximately 7.6%/7.0% higher; 32K/C2 remains 2.8%/10.2% higher. This is a
+approximately 7.6%/7.0% higher. 32K/C2 remains 2.8%/10.2% higher. This is a
 historical comparison, not a fresh interleaved three-framework benchmark.
 
 ## Propagation verified; calibration is a confound
@@ -56,7 +56,7 @@ mixed buckets, no missing old buckets, and 21 changed calibration minima among
 shared buckets. A later audit of the actual startup selector finds **15 changed
 policies**, because an alternative must improve baseline latency by at least
 ceil(1%). Neither count alone proves which dispatch executed. Timings use a new
-content scope; old measurements are not relabeled.
+content scope. Old measurements are not relabeled.
 Consequently the table compares **whole recalibrated configurations**, not an
 isolated causal effect of replacing one cubin. Full calibration and selected
 decode checks pass, including three sanitizer workloads.
@@ -67,8 +67,8 @@ All cells except C16 retain identical complete output vectors within and
 across sides. In C16, 109 of 256 candidate vectors differ from the first
 baseline vector (including warmup vectors). Within-side comparisons also vary:
 5 of 240 baseline vectors and 13 of 240 candidate vectors differ from their
-respective first vectors. This blocks a whole-model bitwise-parity claim;
-the attention probe's bitwise equality does not resolve it.
+respective first vectors. This blocks a whole-model bitwise-parity claim.
+The attention probe's bitwise equality does not resolve it.
 
 The separate corrected activation capture is replayed with the exact first
 layer V weights and matched normalized inputs. All seven changed scalar V
@@ -100,7 +100,7 @@ counters. Candidate prefill appears 896 times in each measured cell, grid
 There are 95 graph steps and 21,850 kernel calls. The earlier final trace's
 prefill sum was 3619.35 ms, decode 2071.62 ms, and other kernels 1728.74 ms.
 This cross-capture comparison suggests approximately 3.44% less prefill time
-and essentially unchanged decode; it is not a paired confidence estimate.
+and essentially unchanged decode. It is not a paired confidence estimate.
 The 4K/C16 trace has 96 graph steps, 503.42 ms prefill, 2103.43 ms decode,
 1781.20 ms other kernels, and 120.72 ms without GPU activity. Host gaps of
 roughly 2–3% do not explain the entire remaining framework gap.
@@ -109,7 +109,7 @@ A trace-analysis bug also inflated the QKV projection grid by including its
 rotary-preparation launch. The corrected analyzer excludes that suffix and
 has a SQLite fixture regression: actual primary projection grid is 32 × 32,
 not 1024 × 1. The latter belongs to rotary preparation. Original reports are
-preserved; corrected files end in `primary-grid.analysis.json`.
+preserved. Corrected files end in `primary-grid.analysis.json`.
 
 The [same-binary instruction counters](BENCHMARK_TYPED_PREFILL_READ_PIPELINE_2026-10-07.md)
 show fewer fragment rearrangements, but unchanged tensor/shared-read/barrier
@@ -117,7 +117,7 @@ counts and additional inserted waiting. They are not new counters from this
 serving campaign. The remaining hypothesis is the selected tensor/fragment
 dependency chain and mixed-route efficiency, not automatically a shortage of
 IR layers or a dominant CPU bubble. A new compiler change requires a matched
-selected-workload dependency experiment rather than attributing every wait to
+selected-workload dependency experiment instead of attributing every wait to
 bank conflicts.
 
 ## Validation, limits and preserved evidence
@@ -125,12 +125,12 @@ bank conflicts.
 The full local native suite passes **4427/4427**, with stripping, two compile
 jobs, and legacy/unrelated warning exclusions `-79-20-29-25-92-14`. This is not
 an unqualified warning-clean claim. The first full compile ran out of local
-disk; only ignored, regenerable native test cache was cleaned before retry.
+disk. Only ignored, regenerable native test cache was cleaned before retry.
 Source, release artifacts and evidence were preserved. The three new offline
 helpers and corrected analyzer pass their focused tests and native
 warning-denied checks without exclusions.
 
-GPU jobs were serialized; workers used a 64 GiB process cap, bridge 2 GiB,
+GPU jobs were serialized. Workers used a 64 GiB process cap, bridge 2 GiB,
 no process swap, a 32 GiB MemAvailable reserve and bounded runtime. All eight
 unprofiled starts and the trace drain and close with exit zero and empty
 runtime stderr. The terminal GPU has no compute process. Production is not
@@ -141,7 +141,7 @@ Sealed remote root:
 Remote `FILES.sha256` verification passes. The non-overwriting local archive
 is `/tmp/lunaflux-typed-serving-verified-20261007.SYjFV3hn/evidence.tar.gz`,
 SHA-256 `0bc693b5dc3a95a276d3244fc542015f503026c503cf5c09998954a0546f3cec`.
-Its local hash verifies; selected metadata is extracted, not the entire
+Its local hash verifies. Selected metadata is extracted, not the entire
 deployment payload. Full local per-file manifest verification is not claimed.
 
 The failed preliminary root ending `08uxNXwZ` remains preserved: its older
@@ -149,7 +149,7 @@ probe lacked mixed ordinary-chain support and failed calibration before
 serving. The completed run uses probe SHA-256
 `821fa177be7e30219dbaf92a58c7337af45529075dca84c9fe162017c7ee1b66`.
 Pre-launch identity-guard and coverage-report failures are retained alongside
-their fixes; neither is mislabeled as GPU correctness failure.
+their fixes. Neither is mislabeled as GPU correctness failure.
 
 Automation: `typed_prefill_serving_20261007.mbtx`,
 `typed_prefill_serving_report_20261007.mbtx`,

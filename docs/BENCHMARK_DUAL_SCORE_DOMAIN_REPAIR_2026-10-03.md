@@ -61,7 +61,7 @@ identity to make a diagnostic start.
 Controlled preparation now reuses the exact native worker and launcher binaries
 between arms. Benchmark unit names incorporate their full campaign path to
 avoid collisions with preserved transient units. Failed units terminate the
-readiness check promptly. The workload vector includes C8 and C16 rather than
+readiness check promptly. The workload vector includes C8 and C16 instead of
 testing only C16.
 
 ## Isolated kernel measurements
@@ -87,7 +87,7 @@ request rows 1/8/16, and histories 126/127/4095/4096/8191.
 Same-law old/new results are bitwise equal
 and pass the independent oracle. Memcheck, racecheck and synccheck pass for
 both variants. Explicit full leak checks report zero leaked bytes. The KV64
-improvement is relative to its own slower previous implementation; it does not
+improvement is relative to its own slower previous implementation. It does not
 prove KV64 is faster than the optimized KV32 schedule or justify selecting it
 universally.
 
@@ -102,11 +102,11 @@ The arms use identical worker binaries and identical AOT modules 0–7. Only the
 decode module and its declared ABI differ. Module-scoped route timings are
 remeasured for each arm, so this is a package-and-selection comparison rather
 than a fixed-route kernel-only intervention. Both arms retain the same forced
-mixed-decode diagnostic dispatch; no production route admission is fabricated.
+mixed-decode diagnostic dispatch. No production route admission is fabricated.
 
 Baseline/treatment/treatment/baseline order gives two fresh starts per arm.
 Each cell has one measured trial after warmup. Inputs are literal matched token
-IDs; all measured requests produce the required output count and identical
+IDs. All measured requests produce the required output count and identical
 output token sequences. Runtime stderr is empty and workers drain successfully.
 
 | Input / output / concurrency | Before samples ms | After samples ms | Before median ms | After median ms | Less time | Output tok/s before → after |
@@ -117,16 +117,16 @@ output token sequences. Runtime stderr is empty and workers drain successfully.
 | 4096 / 256 / 16 | 12965, 12954 | 12941, 12971 | 12959.5 | 12956.0 | 0.03% | 316.06 → 316.15 |
 
 These small sample sets have no confidence interval. The long-output C16 ranges
-overlap; its result is effectively neutral. Minimum sampled MemAvailable is
+overlap. Its result is effectively neutral. Minimum sampled MemAvailable is
 104,514,008 KiB, approximately 99.67 GiB, above the 32 GiB reserve. GPU workloads
-were serialized; diagnostic containers use an 8 GiB limit without swap and
+were serialized. Diagnostic containers use an 8 GiB limit without swap and
 the existing serving harness uses a 64 GiB limit.
 
 The worker SHA-256 is
 `e52e695b8320d4d29d8fce43611e1e6ac3932e31e530dd8cf11c3dbd629a8675`.
 Control decode module SHA-256 is
-`4ac6d5f35ae8003b9eb218a40d528106acd6379d44133fa3a322fa3c4fbcae25`;
-treatment is
+`4ac6d5f35ae8003b9eb218a40d528106acd6379d44133fa3a322fa3c4fbcae25`.
+Treatment is
 `462ebdcff2374a5ccbbb90a6d349601f8b1bce4ba28239319d283305e995aa79`.
 
 ## Executed selection and remaining hardware limits
@@ -137,7 +137,7 @@ contains 224 ordinary dual-score decode calls, 4,368 partitioned partial calls,
 and 4,368 merge calls. The ordinary and partial functions both report 92
 registers per thread and 33,040 bytes dynamic shared memory. The profile drains
 with `child_exit_code=0`, `child_closed=1` and empty worker stderr. The new module
-therefore reaches actual serving execution, not just export or an isolated probe.
+therefore reaches actual serving execution, not only export or an isolated probe.
 
 Those call counts and durations include warmup and measurement. Partitioned
 partial activity totals 4,069.223 ms and merge activity 23.446 ms in that aggregate
@@ -163,7 +163,7 @@ The same-law KV32 C16/history4096 Nsight Compute pair records:
 Instruction count falls 24.29%, but elapsed time falls only 1.63%. The selected
 shared footprint still limits residency and the kernel still has substantial
 load, short-scoreboard and publication waits. Stall ratios change denominators
-when fewer instructions issue; they must not be added as wall-time percentages
+when fewer instructions issue. They must not be added as wall-time percentages
 or interpreted as proof that absolute barrier time quadrupled. Aggregate
 hardware bank metrics remain nonzero despite zero source-correlated excessive
 wavefronts. No DRAM-byte capture was collected for this pair, so it does not
@@ -179,15 +179,15 @@ will necessarily close the whole framework gap.
 Joining K/V readiness into one publication slowed the tested long C8 kernel
 about 4.4%. Retaining a larger page-identity window slowed tested cells roughly
 2–5%. Narrowing proven affine offsets gave mixed timing and increased total
-instructions. Unrolling all single-owner complete folds regressed long C8/C16;
-a PV-only version also regressed them. These experimental lowerings were removed.
-Their logs, sources and counters remain preserved rather than relabeled as wins.
+instructions. Unrolling all single-owner complete folds regressed long C8/C16.
+A PV-only version also regressed them. These experimental lowerings were removed.
+Their logs, sources and counters remain preserved instead of relabeled as wins.
 
 ## Validation and reproduction
 
 The warning-denied native check passes. A clean checkout of compiler commit
 `cfd1f794` passes the affected 308 tests without the unrelated dirty working tree.
-Its first full-suite run passes 3,293/3,294; the unrelated online TCP zero-wait
+Its first full-suite run passes 3,293/3,294. The unrelated online TCP zero-wait
 socket test times out. No socket code or timeout is changed to suppress it.
 The focused socket rerun passes 54/54, and the cached clean full-suite rerun
 passes 3,294/3,294. Formatting passes, including the separate snapshot whitespace
@@ -199,10 +199,10 @@ layer spans, wrong symbols and complete versus tail source generation.
 Implementation commits are `b3973a0d` for serving propagation and `cfd1f794` for
 the fold specialization. Benchmark helpers are committed as `b556c525`.
 All first-party automation remains MoonBit `.mbtx`. The preparation helper's
-self-test covers explicit device targets 12.1 and 8.9; the measurement helper's
+self-test covers explicit device targets 12.1 and 8.9. The measurement helper's
 self-test and the real ABBA summarizer pass.
 Two pre-existing snapshot blank lines are normalized separately for the current
-formatter; the snapshot values and generated CUDA are unchanged.
+formatter. The snapshot values and generated CUDA are unchanged.
 
 Primary remote roots are:
 
@@ -214,11 +214,11 @@ Primary remote roots are:
 
 Earlier target-mismatch starts and a stale-unit collision are retained as failed
 diagnostics, not valid timing trials. The repaired target-specific arms are
-`control-target` and `treatment-target`; their ABBA result is `abba-target`.
+`control-target` and `treatment-target`. Their ABBA result is `abba-target`.
 
 The compact archive preserves successful and failed campaigns, numerical checks,
 sanitizer logs, counters, traces and artifact recipes. Its inventory explicitly
-excludes disposable build/source and large serving materializations; original
+excludes disposable build/source and large serving materializations. Original
 remote roots are preserved. Remote archive:
 `/home/wlc004s/lunaflux-dual-domain-archive-20261003.XSdYyARC/sealed/gap-repairs.tar.gz`.
 Downloaded archive:

@@ -15,10 +15,10 @@ output-demand elimination remain separate workstreams.
 
 RTX 5060 Ti, CUDA 13.1.115, BF16 input/output, FP32 accumulation, 16 query heads,
 8 KV heads, head dimension 128. Old is the previous 32-position asynchronous
-pipeline; new adds query residency, shared address calculation and independent
+pipeline. New adds query residency, shared address calculation and independent
 K-score/V-update readiness. Both retain the 64-position logical partition grain.
 Three paired trials, reversed variant order in trial two, 200 graph launches
-per sample; entries are arithmetic means of the three per-trial timings.
+per sample. Entries are arithmetic means of the three per-trial timings.
 
 | Batch | Context | Direct old → new (µs) | Speedup | Split-8 total old → new (µs) | Speedup |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -34,7 +34,7 @@ per sample; entries are arithmetic means of the three per-trial timings.
 | 8 | 4,096 | 535.01 → 343.58 | 1.56× | 508.94 → 358.73 | 1.42× |
 
 The unchanged merge remains approximately 1.37–2.38 µs. These measurements
-combine three transformations; they do not isolate each one's contribution.
+combine three transformations. They do not isolate each one's contribution.
 
 ## Correctness and reproducibility
 

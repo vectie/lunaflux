@@ -5,11 +5,11 @@
 This campaign tests the physical-IR migration on two DGX Spark GB10 systems.
 It measures generated projection/MLP and query-owned attention kernels, not
 full-model serving throughput. The comparison is committed `aad4e7e578b4e2d7f984ce3c9f448f4e90543121`
-against the working tree. The working tree contains earlier uncommitted work;
-changes against HEAD must not all be attributed to this IR extraction.
+against the working tree. The working tree contains earlier uncommitted work.
+Changes against HEAD must not all be attributed to this IR extraction.
 
 Projection and attention timing is effectively preserved in this sample. This
-is expected: QKV and query-owned attention source remains byte-identical; MLP
+is expected: QKV and query-owned attention source remains byte-identical. MLP
 source differences are formatting-only. A new IR layer makes scheduling and
 storage explicit, but does not itself select a faster schedule. Individual
 median fluctuations with overlapping ranges are not demonstrated speedups.
@@ -37,17 +37,17 @@ at least 32 GiB `MemAvailable`. Jobs use an 8 GiB user-systemd memory limit,
 zero cgroup swap, bounded task count and timeout. GPU-driver allocations need
 not be fully charged to RSS/cgroups: fixed buffer bounds and system memory
 readings are also checked. The largest head harness allocates about 0.94 GB
-of device arrays; the long-attention host/device array envelope is below
+of device arrays. The long-attention host/device array envelope is below
 384 MiB. No model server or full-model profiler replay is launched.
 
-Projection `MemAvailable` was 123,448,428 → 123,449,900 KiB; long attention was
+Projection `MemAvailable` was 123,448,428 → 123,449,900 KiB. Long attention was
 123,435,188 → 123,120,324 KiB. No swap growth or OOM was observed. This does not
 establish a full-model serving memory limit.
 
 ## Projection and MLP timings
 
 Token vector: **1, 8, 32, 128, 129, 1024, 2048**. Five counterbalanced CUDA-event
-trials per point. Values below are medians in microseconds; brackets are the
+trials per point. Values below are medians in microseconds. Brackets are the
 minimum and maximum of the five trials. The head selects up to 32 output rows,
 so its 2048-token point does not mean computing 2048 vocabulary rows.
 
@@ -67,7 +67,7 @@ raw logs and reproduced by `benchmarks/physical_ir_spark/summarize.mbtx`.
 The paired campaign passed 28 standard projection/MLP shape points and eight
 additional QKV/MLP intermediate-down points with stage-3/stage-4 pipelines and
 32-wide transfers. Configurations exceeding the existing 48 KiB static shared
-memory ceiling were rejected before physical execution; rejection is not a
+memory ceiling were rejected before physical execution. Rejection is not a
 hardware pass. Fused ingress additionally passed head dimensions 16/32/64/128
 at tails 1/2/7/8/15/16/17/31/32 for both revisions.
 
@@ -97,12 +97,12 @@ These are tiny synthetic full-ingress fixtures with input width 128, not Qwen se
 long-prefill throughput. The changed pipeline includes work predating this
 physical-IR extraction, so the improvement cannot be credited to IR layering
 alone. Full trial ranges are retained by `ingress_summary.mbtx`. Largest
-observed process RSS was 103,664 KiB; available memory remained above 117 GiB
+observed process RSS was 103,664 KiB. Available memory remained above 117 GiB
 and swap-free was unchanged.
 
 ## Long query-owned attention
 
-Candidate 322, three counterbalanced old/new process pairs; each process uses
+Candidate 322, three counterbalanced old/new process pairs. Each process uses
 nine timing samples of 40 launches. These are independent kernel measurements,
 not complete Qwen layers. Numerical checks include short exhaustive and long
 sampled references, plus ragged/tail geometry. All 26 long-suite cases passed.
@@ -141,10 +141,10 @@ moon check compiler/physical_tile_ir compiler/attention_physical_ir --target nat
 
 The new IR packages pass warning-denied checking. The full-suite command
 explicitly suppresses existing migration warnings 79/25 and does not deny other
-warnings; it is not a warning-clean whole-repository claim. Scoped formatting,
+warnings. It is not a warning-clean whole-repository claim. Scoped formatting,
 generated interfaces and `git diff --check` also passed. An earlier test run
-overlapped an in-progress edit with a reserved `loop` identifier and failed;
-that edit was corrected before the final successful run.
+overlapped an in-progress edit with a reserved `loop` identifier and failed.
+That edit was corrected before the final successful run.
 
 ### Retained files
 
@@ -169,9 +169,9 @@ attention executable hashes match their corresponding remote files.
 Remote long attention: `/home/wlc004s/lunaflux-physical-ir-long.D7WmsH`.
 Remote projection path is recorded in `projection-campaign/remote-path.txt`.
 The earlier long-attention attempt stopped at a missing local export before
-running its GPU comparison; its logs are preserved and excluded from results.
+running its GPU comparison. Its logs are preserved and excluded from results.
 
-The projection fixture declares an sm120/CUDA-13.1 specialization policy; here
+The projection fixture declares an sm120/CUDA-13.1 specialization policy. Here
 its generated source is compiled for sm121/CUDA-13.0. This is a fixed-schedule
 portability/regression diagnostic, not production AOT target admission. No
 vLLM/SGLang comparison, full-model speedup, multi-node inference, deployment,

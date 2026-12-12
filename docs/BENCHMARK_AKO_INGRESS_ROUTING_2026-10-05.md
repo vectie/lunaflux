@@ -12,13 +12,13 @@ Fresh matched serving measurements show a modest benefit, not the earlier
 15.6% kernel-only gain translated to whole-engine throughput. The clearest
 cell is **512 input / 64 output / C8: 721 → 695 ms**, with identical complete
 output vectors in all nine matched samples. Concurrent short cases with token
-vector instability remain diagnostic; this is not a new model-quality or
+vector instability remain diagnostic. This is not a new model-quality or
 production-promotion claim. No fresh vLLM or SGLang measurement was performed
 in this bounded follow-up.
 
 The `lunaflux-ako` skill guided the finite alternating-order measurement loop,
 separate dispatch profiling, retention of losses and explicit stopping point.
-The MoonBit guides kept control and automation in MoonBit; no request-path JIT,
+The MoonBit guides kept control and automation in MoonBit. No request-path JIT,
 benchmark dependency, filesystem check or profiler was added.
 
 ## Hypothesis and architecture
@@ -45,15 +45,15 @@ and launch dimensions. It does **not** implicitly permit approximate softmax:
 strict bundles serialize `allow_approximate_prefill_exponential=0`. Variant
 bytes participate in aggregate module limits and the route identity. Existing
 schemas retain their behavior. The contract is currently closed to the cached
-rotary ingress ABI; it is not advertised as supporting every fused family.
+rotary ingress ABI. It is not advertised as supporting every fused family.
 
 The runtime stores the alternative in existing prepared resources, with
 deterministic release through existing module ownership. No new selector runs
 in the token loop. Shape bounds are supplied at export, not model-name
 branches: this experiment chooses maximum rows 64 and query tile 16.
 Regression tests cover 0/1/2/8/16/17/32/64/65/128/129 rows and all 28 ingress
-spans. C1 deliberately retains the baseline; rows 2–64 select the alternative;
-larger prefill retains the baseline.
+spans. C1 deliberately retains the baseline. Rows 2–64 select the alternative.
+Larger prefill retains the baseline.
 
 ## Exact experiment
 
@@ -132,8 +132,8 @@ kernel throughput. Positive completion reduction means faster.
 | 4096/64 / 16 | 1,169.5 → 1,174 | 41 → 41 |
 
 Raw JSON retains each request's complete token IDs and token-time vector,
-including all samples and startup ordering. The client uses millisecond timing;
-small median shifts are not precise per-kernel effects or statistical proof.
+including all samples and startup ordering. The client uses millisecond timing.
+Small median shifts are not precise per-kernel effects or statistical proof.
 
 ### Numerical qualification
 
@@ -141,34 +141,34 @@ All requests returned the full requested output count. The unchanged control
 is already unstable at 128/32 C8 and C16: respectively 7/9 and 2/9 complete
 group vectors match its first sample. The candidate has 8/9 and 6/9. At
 512/64 C16, control is 9/9 while candidate is 8/9. Every other cell is 9/9
-within each arm. Consequently, concurrency can change output trajectories;
-the paired mismatch is **not** evidence of bitwise serving equivalence or a
+within each arm. Consequently, concurrency can change output trajectories.
+The paired mismatch is **not** evidence of bitwise serving equivalence or a
 new independent quality oracle. Baseline-relative kernel equality from the
 preceding experiment remains a separate, narrower result.
 
 The deterministic 512/64 C8 cell has separated observed ranges: control
-714–725 ms; candidate 688–705 ms. Single-request and long cells overlap or
+714–725 ms. Candidate 688–705 ms. Single-request and long cells overlap or
 move very little. No aggregate percentage is used to hide those differences.
 
 ## Propagation bugs, validation and physical checks
 
 Real materialization found the assembler's supported-schema list lagged the
 new bundle schema. The v13 acceptance and v14 rejection regression fixes that
-seam; materializer and bootstrap classifiers also recognize v13. Earlier
+seam. Materializer and bootstrap classifiers also recognize v13. Earlier
 failed preparation logs and the initial no-CUDA trace remain preserved, not
 relabeled as successful qualification.
 
 Local full native tests: **4,405/4,405**. Affected-package tests:
 **292/292** locally and **290/290** on the frozen-overlay Linux source.
 The native check uses the repository's existing migration warning exclusions
-`-79-29-25-20-92-14`; this is not a claim that default warning-denied checks
+`-79-29-25-20-92-14`. This is not a claim that default warning-denied checks
 are clean. Targeted formatting, generated-interface refresh and whitespace
 checks passed. Assembler and serving-helper `.mbtx` regressions passed.
 
 Production deliberately removes
 profiler injection at worker exec: the initial trace captured no kernels.
-The retry rebuilds **only an isolated parent launcher** retaining injection;
-deployed worker and all AOT cubins stay unchanged. This launcher is never
+The retry rebuilds **only an isolated parent launcher** retaining injection.
+Deployed worker and all AOT cubins stay unchanged. This launcher is never
 deployed or used for timing.
 
 The successful retry recorded **8,736 launches** of the small-query module
@@ -182,15 +182,15 @@ serving propagation. Its profiled aggregate times are not the A/B timing data.
 sanitizer invocation terminated before its first instrumented CUDA API:
 supervisor status 4, child exit `-6` (SIGABRT), no acknowledged drain. It
 produced neither a zero-error summary nor a leak summary. The cause of this
-sanitizer/launch integration failure is unresolved; it must not be called a
+sanitizer/launch integration failure is unresolved. It must not be called a
 passed check, a GPU-kernel fault, or proof of production memory safety. Normal
 serving and the separate dispatch trace drained successfully. The earlier
 kernel-boundary memcheck/racecheck/synccheck results do not substitute for the
 missing serving lifecycle gate. The route therefore stays explicit opt-in.
 
 Implementation commit: `22fdbcdb` on `parallel`. Only the 21 scoped contract,
-preparation, exporter, materializer and regression files were committed;
-unrelated dirty work remained untouched.
+preparation, exporter, materializer and regression files were committed.
+Unrelated dirty work remained untouched.
 
 ## Reproduction and evidence
 
@@ -204,21 +204,21 @@ runtime and a monitored 32-GiB MemAvailable reserve.
 Completed timing and dispatch runs were sealed together with the diagnosed
 sanitizer failure, explicitly labeled
 `outcome=completed-with-validation-blocker`. The minimum sampled MemAvailable
-over completed timing/dispatch runs was **103,110,628 KiB (98.3 GiB)**; the GPU
+over completed timing/dispatch runs was **103,110,628 KiB (98.3 GiB)**. The GPU
 was idle at closure. No measured optimum or framework-wide parity is asserted.
 
 Remote archive: experiment root `/measurement.tar.gz` (12 MiB).
 SHA-256: `bcc9006f711f7d21a109ba66d9f7e346ac280770867ac06c42cd8b6949c3288f`.
 Downloaded without overwrite to
-`benchmarks/qwen3_comparison/results/ako-ingress-route-20261005.GdTFpgBg/measurement.tar.gz`;
-its local hash matches. **All 7,795 inventoried files verified locally.** The
-original inventory had remote absolute paths after its first line; a derived
+`benchmarks/qwen3_comparison/results/ako-ingress-route-20261005.GdTFpgBg/measurement.tar.gz`.
+Its local hash matches. **All 7,795 inventoried files verified locally.** The
+original inventory had remote absolute paths after its first line. A derived
 `FILES.portable.sha256` preserves every digest and rewrites only that prefix.
 The offline writer was fixed with a multiline regression. The original
 inventory and archive remain unchanged.
 
-`serving-comparison.json` retains every timing/token vector;
-`trace-1-candidate/kernels.stdout` records dispatch;
+`serving-comparison.json` retains every timing/token vector.
+`trace-1-candidate/kernels.stdout` records dispatch.
 `memcheck-0-candidate` preserves the unsuccessful sanitizer invocation.
 The companion driver supports `--verify-downloaded LOCAL_ROOT REMOTE_ROOT`
 to perform the portable inventory verification and retain its logs.

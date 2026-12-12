@@ -9,7 +9,7 @@ translate into a comparable serving improvement.
 
 These measurements use Qwen3-0.6B BF16 on the Spark GB10, UUID
 `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`, CUDA 13.0.88. GPU work was serialized.
-Qualification/calibration had an 8 GiB memory ceiling; serving and reference
+Qualification/calibration had an 8 GiB memory ceiling. Serving and reference
 profiling had a 64 GiB ceiling, no swap and a 32 GiB MemAvailable reserve.
 The ordinary paired campaign's minimum MemAvailable was approximately 98.76 GiB.
 
@@ -19,14 +19,14 @@ Commit `654e3269` introduces the opaque immutable `FragmentRowDomain` in
 `compiler/physical_tile_ir/fragment_rows.mbt`. The shared projection pipeline
 carries this domain. CUDA ingress lowering consumes the same active prefix for
 operand staging, fragment loading, MMA and publication. Partial fragment rows
-are still zero-filled; inactive fragment groups do not perform projection work.
+are still zero-filled. Inactive fragment groups do not perform projection work.
 The fixed numerical fold, scalar single-token route and epilogue semantics remain.
 
 The complete projection lifetime is specialized once, outside the reduction
-loop, rather than selecting live row counts on each reduction iteration. An
+loop, instead of selecting live row counts on each reduction iteration. An
 earlier per-iteration version was rejected after a full-tile regression and
 retained separately on the test host. Selection remains a pure physical-domain
-transformation; the CUDA constant specialization is its device lowering.
+transformation. The CUDA constant specialization is its device lowering.
 
 Commit `9e545039` coalesces bounded progress transitions:
 
@@ -61,23 +61,23 @@ the dirty checkout was included in a commit-pinned release.
 | Diagnostic row-marker worker | `da14f8c7f74ef47a5b5704efa00533cd8286e75947efd2ea5267cd019074fab2` |
 
 Deployment module 7 contains the new ingress CUBIN, and its actual kernel root
-points to the new artifact tree. The trace uses a separate row-marker worker;
-its AOT kernels are unchanged. The selected tile schedule digest remains
+points to the new artifact tree. The trace uses a separate row-marker worker.
+Its AOT kernels are unchanged. The selected tile schedule digest remains
 `384524c01d71b50b647db543ebe98bcc913e89b50aa2d548c566f6be87659b4e`.
 
 The ingress vectors `[1,2,8,16,17,32,33,48,49,64,65,2048]` passed two independent
 five-sample comparisons with bitwise-equivalent outputs. Tail-65 memcheck with
 full leak checks, racecheck and synccheck passed. Racecheck uses one analysis
-worker to remain inside the memory ceiling; this does not reduce GPU test work.
+worker to remain inside the memory ceiling. This does not reduce GPU test work.
 
 Local native tests passed 4,401/4,401. The current migrated checkout still needs
-warning exclusions `-79-20-29-25-92-14`; this is not a claim of a globally
+warning exclusions `-79-20-29-25-92-14`. This is not a claim of a globally
 warning-clean migration. `moon info` and formatting checks also passed.
 New automation has focused archive-selection, median and chain-label tests.
-The generated native coalescing helper uses stack result structures; this
+The generated native coalescing helper uses stack result structures. This
 inspection is not a replacement for a full allocation campaign. Native macOS
 socket lifecycle execution remains unsupported, so Linux supplies the process
-regression rather than a claimed macOS process pass.
+regression instead of a claimed macOS process pass.
 
 Changing the ingress CUBIN invalidated the existing aggregate attention-route
 scope. Fresh attention probes and unchanged-attention sanitizers were run and
@@ -102,7 +102,7 @@ gain, and no demonstrated material regression given the observed trial spread.
 Both long-input cells have agreeing output token vectors across both arms and
 all three trials. Short-input outputs vary in the prior arm as well as the new
 arm, including request rows 0 and 12. The aggregate report therefore correctly
-records `token_agreement=false`; the short cell is not a deterministic-output
+records `token_agreement=false`. The short cell is not a deterministic-output
 qualification, and this comparison does not establish its cause.
 
 These are ordinary serving timings. Profiler replay durations below must not
@@ -139,7 +139,7 @@ The source and row markers confirm that step counts carry actual token counts,
 not the graph bucket's upper bound. The new artifact did propagate. However,
 the isolated fixture and live serving differ in operands, row/page distribution
 and surrounding kernels. Their cache/dependency contribution has **not** been
-isolated; no specific cache bottleneck is proven by these results.
+isolated. No specific cache bottleneck is proven by these results.
 
 ## Completion publication and submission boundary
 
@@ -156,7 +156,7 @@ Signed CUDA API timestamps bound to graph GPU envelopes give:
 
 The coalescing removes state-machine yields, but it has not measurably reduced
 the serving boundary. The 312 ms interval includes child/parent transport,
-scheduling, output rendering and unstamped CPU work; it cannot be called pure
+scheduling, output rendering and unstamped CPU work. It cannot be called pure
 IPC or scheduler time. Negative launch tails are retained where launch API
 execution overlaps GPU start.
 
@@ -166,7 +166,7 @@ Each work signature is the sorted vector of `query_tokens:past_tokens`, not
 just a concurrency label. The fresh LunaFlux and vLLM traces have equal totals
 of 69,616 query tokens and 151,484,416 causal query-key pairs per query head.
 They share ten exact work vectors. SGLang packs work differently and has no
-exact-vector intersection in this capture; no matched-invocation SGLang result
+exact-vector intersection in this capture. No matched-invocation SGLang result
 is inferred from an equal-looking grid.
 
 For the exact mixed vector `1:4097,2047:2047`, the following totals cover all
@@ -183,10 +183,10 @@ than assigning output/down from a generic matrix symbol's grid.
 | Down projection | 6.798 | 3.983 | +2.815 |
 
 Our attention chain has 28 prefill calls plus 28 decode partial and 28 merge
-calls; vLLM has 28 combined attention calls. Our prefill portion is 24.954 ms
+calls. VLLM has 28 combined attention calls. Our prefill portion is 24.954 ms
 and the separate decode/merge portion is 2.922 ms. Thus the matched attention
 excess is not all inside the prefill kernel. The source-bound projection
-analysis resolves 286 reference steps; two ambiguous steps are excluded rather
+analysis resolves 286 reference steps. Two ambiguous steps are excluded rather
 than force-labeled.
 
 The complete new trace spends 9,130 ms in attention, 2,543 ms in decoder
@@ -200,7 +200,7 @@ The replay result is therefore **not available** for this mixed serving
 invocation. The empty child diagnostics do not identify an underlying admission
 or profiler-injection cause. Existing isolated counters above are not presented
 as new live mixed-attention counters. Failed attempts and their journals remain
-preserved; diagnostic-only launcher tools were removed from the local tree.
+preserved. Diagnostic-only launcher tools were removed from the local tree.
 
 ## Reproduction artifacts
 
@@ -214,7 +214,7 @@ The completed remote roots under `/home/wlc004s/` are:
 Non-overwriting measurement archives were downloaded to
 `/tmp/lunaflux-domain-results-20261004.Y0NDGtEU/{qualification,serving,paired,trace}`.
 All archive hashes and every extracted `MEASUREMENT.sha256` entry verified
-locally. Model weights and build caches are excluded; relevant CUBINs, reports,
+locally. Model weights and build caches are excluded. Relevant CUBINs, reports,
 recipes, worker binaries, ordinary request records and profiler traces are kept.
 
 | Archive | SHA256 |
@@ -225,7 +225,7 @@ recipes, worker binaries, ordinary request records and profiler traces are kept.
 | Traces | `48915f97b2bb08ecefa7c42bf4c182c93dac44cf5177f02efae21ec80131793a` |
 
 Failed live counter roots are `lunaflux-domain-exact-mixed-20261004.iYvGINz7`
-and `lunaflux-domain-host-mixed-20261004.Y66C6M9Q`; their files were not
+and `lunaflux-domain-host-mixed-20261004.Y66C6M9Q`. Their files were not
 overwritten or replaced. The earlier rejected kernel and failed integration
 roots are also retained. No production promotion, numeric-format serving
 expansion, fleet deployment or performance parity claim follows from this work.

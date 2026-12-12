@@ -11,7 +11,7 @@ is not comparable with an unfused complete-span duration.
 specified estimate (compute, memory traffic, synchronization, launch overhead).
 It rejects mixed measured/estimated comparisons, duplicate alternatives and
 insufficient samples. Resource limits filter alternatives before ranking.
-Equal costs prefer the less fused schedule; input order has no effect.
+Equal costs prefer the less fused schedule. Input order has no effect.
 Estimates are planning inputs, not benchmark results. Hardware-specific cost
 calibration belongs to backend lowering, not this pure selector.
 

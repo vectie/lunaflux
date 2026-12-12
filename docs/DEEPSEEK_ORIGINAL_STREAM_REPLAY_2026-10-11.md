@@ -7,7 +7,7 @@ Latest: [matched mHC control reductions and actual refined lowering](DEEPSEEK_CO
 After attention/inverse become exact, output-A has 324 differing BF16 values.
 The new intervention uses that **identical original inverse input**, unchanged
 weights and the complete 144-row original output-A. Exported production code
-reproduces the retained native output bitwise; separate BF16 dequantization
+reproduces the retained native output bitwise. Separate BF16 dequantization
 also reproduces it. This isolates dot summation order, not input or scale drift.
 
 | Output-A reduction | Different BF16 / 1,179,648 | Relative L2 |
@@ -21,14 +21,14 @@ also reproduces it. This isolates dot summation order, not input or scale drift.
 | Original-library one-row grouped GEMM control | **0** | **0%, bitwise** |
 
 Thus higher accumulator precision alone does not reproduce the original's
-rounding; partition ownership and its join order matter. Root
+rounding. Partition ownership and its join order matter. Root
 `/tmp/lunaflux-deepseek-output-arithmetic-20261012-v1` retains all controls.
 `v2` exports the actual cooperative CUDA lowering: **all 1,179,648 outputs
 match bitwise**, both all-row and incremental one-row execution. Default CUDA
 source remains byte-identical. All arrays are finite.
 
-The existing immutable `DotReductionLaw` gains `StripedTreeFloat32(partitions)`;
-there is no second numerical-policy type. Grouped output owns that law, the
+The existing immutable `DotReductionLaw` gains `StripedTreeFloat32(partitions)`.
+There is no second numerical-policy type. Grouped output owns that law, the
 decoder propagates it through window/compressed paths, and CUDA alone owns
 subgroup/shuffle geometry. Scalar renderers explicitly reject this unsupported
 law instead of substituting another sum. The offline `prepare-striped` route
@@ -37,10 +37,10 @@ and run. Ordinary serving retains its original ordered policy.
 
 The full-144-row actual lowering passes memcheck with zero errors/leaked bytes.
 Racecheck is killed at its 2-GiB then 8-GiB **instrumentation** cap, with zero
-swap; those failures are preserved. Fresh `v3` bounded **one-row/all eight groups
+swap. Those failures are preserved. Fresh `v3` bounded **one-row/all eight groups
 and 1,024 channels per group**, bulk and incremental executions complete
 memcheck/leak, racecheck and synccheck with zero errors/hazards/leaks. Racecheck
-uses an 8-GiB tool allowance; the other tools retain 2 GiB, all with no swap.
+uses an 8-GiB tool allowance. The other tools retain 2 GiB, all with no swap.
 This does not claim racecheck coverage of the full 144-row workload. CUDA owners
 release after each run. Reusing the existing numerical-law type produces
 byte-identical default and candidate CUDA to the physical `v2` exports.
@@ -48,16 +48,16 @@ byte-identical default and candidate CUDA to the physical `v2` exports.
 Affected package tests pass **111/111**, and the two added serial-unsupported
 regressions pass with their package tests **17/17**. Both offline runner suites
 pass. Local warning-denied native check succeeds with the unchanged toolchain
-exclusions; the prior clean full-suite TLS blocker is not waived. Complete-layer
-propagation and full-model correctness remain pending; local bitwise agreement
+exclusions. The prior clean full-suite TLS blocker is not waived. Complete-layer
+propagation and full-model correctness remain pending. Local bitwise agreement
 is not a media-quality or throughput result. No reference or tolerance changes.
 
 The commit-pinned `b99d3de2` ARM executable completes the same **144 original
-one-row layer-0 submissions** with `prepare-striped`; application stderr is
+one-row layer-0 submissions** with `prepare-striped`. Application stderr is
 empty, exit zero, no swap and CUDA closed. The runtime log explicitly records
 the selected tiled/complex/striped laws. Native root:
-`/tmp/lunaflux-deepseek-production-layer-0-striped-rows1-20261012-v1`;
-reports: `/tmp/lunaflux-deepseek-layer-0-striped-frontiers-20261012-v1`.
+`/tmp/lunaflux-deepseek-production-layer-0-striped-rows1-20261012-v1`.
+Reports: `/tmp/lunaflux-deepseek-layer-0-striped-frontiers-20261012-v1`.
 
 | Propagated frontier | Before striped output-A | After striped output-A |
 | --- | ---: | ---: |
@@ -72,11 +72,11 @@ reports: `/tmp/lunaflux-deepseek-layer-0-striped-frontiers-20261012-v1`.
 Output-A is genuinely corrected in the complete executable, not only the
 component probe. But full-layer error falls only **1.24%**: eleven output-B
 values differ, while 2,386 residual and 2,131 FFN-input values differ, followed
-by larger FFN amplification. These counts locate the next interventions;
-they do not by themselves assign residual error to a specific local kernel.
+by larger FFN amplification. These counts locate the next interventions.
+They do not by themselves assign residual error to a specific local kernel.
 Matched controls/branch-input publication and matched FFN input are still
-required. Whole-model 18–21% drift and MiniMax media quality remain unresolved;
-ordinary serving is unchanged. This is numerical error, not elapsed-time gain.
+required. Whole-model 18–21% drift and MiniMax media quality remain unresolved.
+Ordinary serving is unchanged. This is numerical error, not elapsed-time gain.
 
 ### Residual publication attribution on matched controls and branch
 
@@ -85,8 +85,8 @@ not a 144-row substitute. Actual I32 token IDs and complete original predecessor
 streams are retained. In
 `/tmp/lunaflux-deepseek-original-hyper-layer0-rows1-20261012-v1`, collapsed and
 normalized inputs match all 589,824 BF16 values. F32 post-control error is
-0.000590706%; combination error is 0.000014289%. All four component/sanitizer
-units exit zero and release CUDA; installed-original warnings are retained.
+0.000590706%. Combination error is 0.000014289%. All four component/sanitizer
+units exit zero and release CUDA. Installed-original warnings are retained.
 
 The actual exported residual publisher then receives four independently
 matched combinations. Root:
@@ -105,8 +105,8 @@ arithmetic is **not** the next bug in this capture: almost all residual drift
 comes from control generation. The next isolation must distinguish control
 projection/reduction, inverse RMS arithmetic, nonlinear controls and Sinkhorn.
 It must not change the publisher or infer correctness from a global norm.
-The original/native component runner tests pass 5/5 and publication runner 1/1;
-no production arithmetic, reference, tolerance, or serving policy changes.
+The original/native component runner tests pass 5/5 and publication runner 1/1.
+No production arithmetic, reference, tolerance, or serving policy changes.
 
 ## Matched rotary arithmetic isolation — 2026-10-12
 
@@ -129,7 +129,7 @@ The measured product is `real=fma(left,cosine,-round(right*sine))`,
 rotation. Fusing the opposite products is **not equivalent** and can increase
 error. The generated-frequency contracted path reduces local inverse error
 about **76.0%**, but retains eleven differing values. The exact literal-frequency
-control proves two distinct contributions; it does not mean runtime frequency
+control proves two distinct contributions. It does not mean runtime frequency
 generation is already corrected or that full-model parity is achieved.
 
 `RotaryProductLaw` now owns the explicit device-neutral rounding choice in
@@ -138,7 +138,7 @@ compact-cache lowering consume that immutable law through one private CUDA
 renderer. Separate products remain the default and the exported default
 inverse source is byte-identical to its previous source. The actual
 `ComplexFloat32Fma` renderer matches the measured generated-frequency FMA
-intervention exactly. Ordinary model builders retain the default; generated
+intervention exactly. Ordinary model builders retain the default. Generated
 frequency correction, forward/YaRN physical coverage and full-model comparison
 remain required.
 
@@ -147,7 +147,7 @@ attention envelope, main query/KV rotation, pooled attention-cache rotation
 and learned-output inverse rotation. A regression initially found only six of
 the ten expected product consumers: grouped output had a duplicated inline
 inverse implementation which **ignored the IR law**. It now reuses
-`rotary_tensor_source`, removing the duplicate lowering rather than changing
+`rotary_tensor_source`, removing the duplicate lowering instead of changing
 the test expectation. The test covers two window and two compressed layers,
 all ten main-attention product consumers, unchanged default policy and
 unchanged expert-bank bytes. Indexer/Hadamard numerical policy is separate
@@ -190,20 +190,20 @@ A separate physical default-policy replay at
 remains bitwise equal to the retained complete-layer default output from
 `production-layer-0-components-20261012-v1`. Sharing the output inverse renderer
 therefore preserves observed ordinary-policy arithmetic. All arrays are finite.
-Clean commit-pinned ARM decoder regressions pass 15/15; local query/KV, grouped
+Clean commit-pinned ARM decoder regressions pass 15/15. Local query/KV, grouped
 source, checkpoint command and replay runner tests pass 18/18, 3/3, 4/4 and 2/2.
-The main-attention law is not applied to indexer/Hadamard arithmetic; an explicit
+The main-attention law is not applied to indexer/Hadamard arithmetic. An explicit
 complex-product request for an indexer cache is rejected instead of ignored.
 Ordinary serving remains unchanged. Compressed-path and full-model numerical
 corrections, remaining output-A drift and MiniMax media quality are unfinished.
 
 Root: `/tmp/lunaflux-deepseek-rotary-arithmetic-20261012-v3` on `.179` and
-locally; runner: `scripts/probe-deepseek-rotary-arithmetic.mbtx`.
+locally. Runner: `scripts/probe-deepseek-rotary-arithmetic.mbtx`.
 Ordinary execution, full memcheck/leak, racecheck and synccheck all finish with
 zero errors/hazards/leaks and released CUDA ownership. Controls are bounded
-to 2 GiB, except racecheck's 8-GiB tool allowance; all disable swap. Precision
+to 2 GiB, except racecheck's 8-GiB tool allowance. All disable swap. Precision
 tests pass 51/51, rotary source tests 6/6 and runner regression 1/1. Local
-warning-denied native check succeeds; generated interfaces are reviewed.
+warning-denied native check succeeds. Generated interfaces are reviewed.
 The previous clean whole-module TLS compilation blocker is not waived.
 
 ## Complete-layer tiled-accumulation intervention — 2026-10-12
@@ -211,7 +211,7 @@ The previous clean whole-module TLS compilation blocker is not waived.
 Commit `1d509053` adds an explicit backend-neutral `TiledFloat32` accumulation
 law, consumed by the window/compressed CUDA lowerings and diagnostic decoder
 route. Ordered accumulation remains the ordinary serving default. The clean
-commit-pinned ARM build succeeds; the physical replay uses the same original
+commit-pinned ARM build succeeds. The physical replay uses the same original
 144 four-stream predecessors, one-row submissions, literal IDs and weights
 as the earlier ordered layer-0 replay. It completes, exits zero, has empty
 application stderr and releases its CUDA context.
@@ -232,7 +232,7 @@ The complete-layer error norm falls about **53.1%**, and the attention branch
 about **80.0%**. This establishes propagation of the local attention correction,
 not full correctness or a performance result. All arrays are finite, but only
 2,128,390 of 2,359,296 complete-layer BF16 outputs are exact. Rotary queries
-still have the same 151 differences as before; low-rank queries and simulated
+still have the same 151 differences as before. Low-rank queries and simulated
 KV are exact. Downstream FFN differences therefore include input drift.
 Neither a relaxed tolerance nor an altered reference was used.
 
@@ -250,7 +250,7 @@ at existing `runtime/remote_tls/channel.mbt:174`: `Tls::server` is marked
 assertion failure and does not justify suppressing warning 14 or claiming the
 full suite passed. The unrelated local TLS/toolchain migration is preserved.
 Exact failed user unit: `lunaflux-checkpoint-native-suite-tiled-20261012-v1.service`
-on `.178`; its memory peak is 7.5 GiB and swap peak is zero.
+on `.178`. Its memory peak is 7.5 GiB and swap peak is zero.
 
 The same commit also completes a matched **layer-3 compressed** one-row control.
 Its ordered relative L2 is **0.231644100%**, versus **0.232746659%** tiled:
@@ -263,11 +263,11 @@ not justify blanket replacement of every attention path.
 Roots: `/tmp/lunaflux-deepseek-production-layer-3-ordered-rows1-20261012-v2`
 and `/tmp/lunaflux-deepseek-production-layer-3-tiled-rows1-20261012-v1`.
 Both user units terminate successfully and release CUDA. Desktop disk exhaustion
-prevented writing the tiled run's console transaction after remote completion;
-separate `terminal-recovery` systemd properties/journal and the untouched
+prevented writing the tiled run's console transaction after remote completion.
+Separate `terminal-recovery` systemd properties/journal and the untouched
 captured tensors are preserved. Empty application stderr is **not** claimed
 for that missing console capture. An earlier ordered preparation failed on
-desktop disk space before execution; its partial root is preserved as v1.
+desktop disk space before execution. Its partial root is preserved as v1.
 
 The bounded offline bridge calls unmodified original `Block.forward`, loading
 one complete layer at a time. It retains that layer's real KV state, all four
@@ -286,7 +286,7 @@ OOM, and released CUDA owners:
 The initial embedding agrees bitwise with the earlier original four-stream
 capture. Full hidden tensors are 4,718,592 bytes per boundary. Captured means
 refer to the final literal prompt position (143), not padded rows or generated
-token frontiers. The two runs preserve both original submission modes; the
+token frontiers. The two runs preserve both original submission modes. The
 compressor only supports a full initial prefill or later one-row increments,
 so the bridge does not pretend it supports six-row continuation chunks.
 
@@ -307,19 +307,19 @@ fixed. The older TP2 sampler reference also submits one logical row at a time:
 the incremental TP1-versus-TP2 comparison controls submission shape. Comparing
 TP1 full prefill to that TP2 reference changes both topology and submission
 shape, and must not be described as an isolated topology comparison. Actual original
-arithmetic also varies considerably across these configurations; a single
+arithmetic also varies considerably across these configurations. A single
 retained-state norm cannot identify a production bug by itself.
 
 Neither replay runs the prediction heads or proves generation quality.
 The two earlier agreeing greedy tokens remain a separate, narrow observation.
-Docker/unit limits are 16 GiB with no swap; they are not a measured complete
+Docker/unit limits are 16 GiB with no swap. They are not a measured complete
 CUDA-residency peak. Compiler ThreadSync warnings are retained separately.
 
 ## Later-layer matched hyper-connection control
 
 The component runner now accepts a literal predecessor and its actual layer
 index. Layer 40 receives `hidden-40.bf16` from the original incremental replay,
-including four **different** streams; it does not substitute repeated embeddings.
+including four **different** streams. It does not substitute repeated embeddings.
 The original `Block.hc_pre`/RMSNorm and production native renderer consume
 identical original checkpoint weights and input bytes.
 
@@ -331,7 +331,7 @@ identical original checkpoint weights and input bytes.
 | F32 Sinkhorn combination | not a BF16 comparison | 0.0000675411% |
 
 These small local differences do not explain or eliminate the accumulated
-18–21% state gap. The original and native runs terminate; memcheck/leak,
+18–21% state gap. The original and native runs terminate. Memcheck/leak,
 racecheck and synccheck all report zero errors, with no leaked allocations.
 Root: `/tmp/lunaflux-deepseek-original-hyper-layer40-20261011-v1`.
 
@@ -351,7 +351,7 @@ incremental predecessor tensors and production native six-row batches:
 | 40 | 0.0037391% | 0.547154% |
 
 Both runs exit zero and release CUDA owners. Layer 40's small global norm is
-dominated by unusually large early-row features; it is not evidence of equally
+dominated by unusually large early-row features. It is not evidence of equally
 small error on every row. Layer 3 includes individual rows exceeding 4%.
 These controls separate local complete-layer error from the accumulated gap,
 but do not isolate submission geometry or prove full-model parity.
@@ -362,8 +362,8 @@ First-three-layer replay now accepts literal original I32 token IDs and loads
 the actual checkpoint token-to-expert tables through the production index-table
 uploader. It does not substitute learned routing for token-hash routing. Its
 committed ARM executable now completes the first layer using one-row submissions
-and all 144 original IDs. Layer 0 aggregate relative L2 is **0.3749400%**;
-row 47 is **1.6313947%**. This is the first matched complete-layer discrepancy,
+and all 144 original IDs. Layer 0 aggregate relative L2 is **0.3749400%**.
+Row 47 is **1.6313947%**. This is the first matched complete-layer discrepancy,
 not only a late-layer accumulated effect. Root:
 `/tmp/lunaflux-deepseek-production-layer-0-rows1-20261011-v1`.
 
@@ -385,7 +385,7 @@ now completes, with all 144 actual token IDs:
 
 Original root: `/tmp/lunaflux-deepseek-original-layer-stream-boundaries-20261011-v1`.
 Native root: `/tmp/lunaflux-deepseek-production-layer-0-boundaries-20261011-v1`.
-The first normalized branch input is bitwise identical; divergence first
+The first normalized branch input is bitwise identical. Divergence first
 appears inside attention. The larger FFN discrepancy includes a different
 input, so it cannot yet be attributed solely to routed experts. A matched FFN
 input intervention is required. The full-model numerical difference is **not
@@ -396,7 +396,7 @@ fixed** by adding an observer.
 The layer-0 row with the largest complete-layer relative error is replayed using
 the original `ffn-input.bf16` row **47** and its actual original token **45948**.
 It does not use the changed native FFN input or substitute BOS routing.
-All six original hash-selected routed experts complete on `.179`; both native
+All six original hash-selected routed experts complete on `.179`. Both native
 matched-down-input and propagated gate/up/down modes agree **bitwise** at every
 weighted activation and output (12,288 activation values and 24,576 output values
 per mode). Original/native runs exit zero and release CUDA owners.
@@ -429,8 +429,8 @@ Root: `/tmp/lunaflux-deepseek-one-row-components-20261012-v1`.
 This locates the first bitwise difference at query normalization/rotary and
 larger amplification across the output projection chain. Downstream inputs
 are not identical, so the table alone does not prove an output-B arithmetic
-bug. The active window path already selects `OnlineBf16(block_tokens=64)`;
-the unused F32-only selected-sparse source is not the executed cause. No
+bug. The active window path already selects `OnlineBf16(block_tokens=64)`.
+The unused F32-only selected-sparse source is not the executed cause. No
 production numerical change is justified by inspecting that unused renderer.
 
 The output projection chain was then replayed with **literal native row 47
@@ -440,14 +440,14 @@ propagated modes have **8,190/8,192** exact output-A values (relative L2
 production output-B difference in this row is propagated from attention,
 not a demonstrated local output-B kernel bug. This does not establish other
 rows or full-model parity. Original unsharded versus serialized two-shard
-output-B differs by 0.28165656%; topology remains part of the comparison.
+output-B differs by 0.28165656%. Topology remains part of the comparison.
 Root: `/tmp/lunaflux-deepseek-original-output-native-row47-20261012-v1`.
 
 The previously untested **shared expert** now consumes the identical original
-row-47 FFN input. Its actual production precision plan is exported unchanged;
-the offline original calls the installed `Expert` and FP8 linears with the
+row-47 FFN input. Its actual production precision plan is exported unchanged.
+The offline original calls the installed `Expert` and FP8 linears with the
 literal checkpoint payloads/scales. All **2,048** activation values are bitwise
-identical; both matched and propagated down modes have **4,095/4,096** exact
+identical. Both matched and propagated down modes have **4,095/4,096** exact
 outputs, relative L2 **0.0003934733%**, maximum difference **0.0000610352**.
 Both original and native complete under bounded no-swap execution and release
 CUDA owners. Combined with the six exact routed experts, this rules out a large
@@ -462,11 +462,11 @@ production arithmetic is changed merely to force a bitwise diagnostic match.
 The complete original layer-0 FFN was then evaluated on **all 144 literal native
 FFN inputs**, with one-row submissions and the actual token IDs. Original
 routing, all routed/shared experts and their final combination are unchanged.
-**587,809/589,824** BF16 outputs are exact; relative L2 is **0.00750338%**,
+**587,809/589,824** BF16 outputs are exact. Relative L2 is **0.00750338%**,
 maximum absolute difference **0.00390625**, with no nonfinite outputs. This is
 substantially smaller than the **0.5006931%** propagated FFN branch difference
 above. It isolates upstream input drift as the dominant contributor in this
-layer; it is not a full-model correctness pass or a justification for changing
+layer. It is not a full-model correctness pass or a justification for changing
 the reference tolerance. Original execution exits zero and releases CUDA.
 
 Root: `/tmp/lunaflux-deepseek-original-layer-stream-native-ffn-20261012-v1`.
@@ -494,7 +494,7 @@ replacement 144-row prefill, and uses the unchanged grouped einsum/FP8 linear.
 
 Root: `/tmp/lunaflux-deepseek-original-output-native-all144-20261012-v1`.
 These isolate local output-B arithmetic from amplification of earlier input
-differences; they do not establish full-model parity. The optional serialized
+differences. They do not establish full-model parity. The optional serialized
 two-shard control remains explicitly batched and is not a TP2/NCCL reference.
 The earlier 18–21% full-model difference remains unresolved. No altered
 reference or relaxed tolerance is substituted for a faithful comparison.
@@ -516,10 +516,10 @@ Offline reference bridges compile with `-Wall -Wextra -Werror` on ARM.
 The previous production observation skipped the inverse rotation between
 sparse attention and grouped output-A. The offline original observer now
 captures the complete caller-owned attention row after the original in-place
-inverse return, not merely its rotated suffix. Original math, token IDs and
+inverse return, not only its rotated suffix. Original math, token IDs and
 one-row submission geometry remain unchanged. A fresh layer-0 replay at
 `/tmp/lunaflux-deepseek-original-layer-stream-inverse-20261012-v1` exits zero
-and releases CUDA; all 2,359,296 final four-stream values remain **bitwise
+and releases CUDA. All 2,359,296 final four-stream values remain **bitwise
 identical** to the earlier original observation.
 
 | Propagated frontier | Exact BF16 / values | Relative L2 |
@@ -529,7 +529,7 @@ identical** to the earlier original observation.
 | Grouped output-A | 1,163,683 / 1,179,648 | 0.031320318% |
 | Output-B / attention branch | 491,296 / 589,824 | 0.138442652% |
 
-These frontiers still carry differing upstream operands; they are **not**
+These frontiers still carry differing upstream operands. They are **not**
 local matched-input inverse-rotation errors. The added observation excludes a
 large missing aggregate jump at this boundary in layer 0, but does not prove
 the inverse implementation bitwise or resolve the accumulated full-model gap.
@@ -545,12 +545,12 @@ the original inverse therefore begin from identical attention operands.
 
 Root: `/tmp/lunaflux-deepseek-original-inverse-native-all144-20261012-v1`.
 Both computations retain the complete 64×512 row, including the 448 channels
-outside the rotary suffix. **4,718,570/4,718,592** BF16 values agree; relative
+outside the rotary suffix. **4,718,570/4,718,592** BF16 values agree. Relative
 L2 is **0.0003599874%**, maximum difference **0.00390625**, all values finite.
 Original execution exits zero, releases CUDA and uses a 4-GiB/no-swap limit.
-The ARM bridge compiles with `-Wall -Wextra -Werror`; its runner regression passes.
+The ARM bridge compiles with `-Wall -Wextra -Werror`. Its runner regression passes.
 
-This isolates a small local inverse difference, not merely the propagated
+This isolates a small local inverse difference, not only the propagated
 comparison above. It does not eliminate or explain the accumulated 18–21%
 full-model gap. The earlier matched output projection input is also verified
 byte-identical to the native inverse capture, so those output-chain reports
@@ -563,14 +563,14 @@ No production kernel or arithmetic law was changed by this observation.
 The offline original adapter now has an optional `source` observation. Its
 ordinary three-argument numerical replay is unchanged. Observation obtains
 the generated CUDA from the same installed `sparse_attn_kernel(16,512,scale)`
-factory used by the original wrapper's four sixteen-head calls; it does not
+factory used by the original wrapper's four sixteen-head calls. It does not
 substitute another attention implementation or alter the original inputs.
 
 The bounded source run completes in
 `/tmp/lunaflux-deepseek-window-source-20261012-v5` on `.179`. All
 **4,718,592 original BF16 outputs are bitwise identical** to the earlier
 literal-native-operand original replay. CUDA owners retire. The C++ bridge
-compiles with `-Wall -Wextra -Werror`; the MoonBit runner regression passes.
+compiles with `-Wall -Wextra -Werror`. The MoonBit runner regression passes.
 Limits are 8 GiB/no swap. The tiny user-unit peak is the Docker client, not
 complete GPU/container residency. Installed ThreadSync warnings are retained.
 
@@ -578,11 +578,11 @@ The retained `original-window.cu` shows:
 
 - QK: BF16/F32 `mma_sync` with 16×8×16 instructions, iterating 32 sixteen-wide
   reduction slices across the 512-channel head.
-- Softmax: 64-key online blocks; per-thread two-value partial sums, then
+- Softmax: 64-key online blocks. Per-thread two-value partial sums, then
   explicit cross-warp and four-lane `AllReduce` stages. Its denominator
   update is expressed as `old_sum * rescale + tile_sum`.
 - P is cast to BF16 before PV. PV uses four sixteen-key MMA slices per tile,
-  rather than the current native per-key scalar FMA loop.
+  instead of the current native per-key scalar FMA loop.
 - The generated original source uses **`expf`**, not an explicit `exp2`
   algorithm. The existing unsuccessful intrinsic-exp experiment therefore
   does not establish exponent choice as the full-model cause.
@@ -590,7 +590,7 @@ The retained `original-window.cu` shows:
 The current native online64 source uses ordered scalar QK accumulation and a
 serial probability sum. Thus agreement on BF16 probability storage and tile
 length does not mean agreement on QK/PV accumulation or denominator reduction
-order. These are concrete source differences to isolate; this source audit
+order. These are concrete source differences to isolate. This source audit
 does not measure their individual error contributions, prove the compiler's
 final FMA contraction, or resolve the accumulated 18–21% gap. Generated CUDA
 is **not** selected-kernel SASS or a hardware-counter capture.
@@ -599,7 +599,7 @@ Earlier `v2`–`v4` attempts to retain the loaded binary fail only at metadata
 export: the installed TVM-FFI adapter has no Cython `libpath`, its CUDA module
 does not support object-file writes, and it has no Python `save_to_bytes`
 method. Those outputs/logs remain preserved. No rebuilt binary is mislabeled
-as the originally loaded kernel; unsupported binary extraction is removed
+as the originally loaded kernel. Unsupported binary extraction is removed
 from the committed diagnostic. Production arithmetic and selection remain
 unchanged. This observation runs independently of the active MiniMax
 complete-stack experiment on `.178`.
@@ -613,14 +613,14 @@ moon run scripts/inspect-deepseek-window-source.mbtx collect NEW_SOURCE_ROOT RET
 ## Explicit tiled F32 candidate — local attention difference eliminated
 
 The precision IR now records `AttentionAccumulationLaw` independently of P
-storage. The ordered default stays unchanged; `TiledFloat32` explicitly permits
+storage. The ordered default stays unchanged. `TiledFloat32` explicitly permits
 F32 reassociation for QK/PV and softmax sums. CUDA-only physical lowering uses
 matrix-MMA, shared KV operand reuse, parallel reduction and row-owned F32
 fragment rescaling. It does not infer opaque fragment register ownership.
 The policy flows through the complete decoder constructor chain and both
 window/compressed source launch metadata. No NVIDIA type enters the semantic
 policy or scheduler. The diagnostic `replay-layer-tiled` explicitly selects it
-for both export and execution; ordinary serving remains ordered/default.
+for both export and execution. Ordinary serving remains ordered/default.
 
 Fresh root `/tmp/lunaflux-deepseek-matrix-window-20261012-v3` consumes the
 identical captured native post-rotary Q, simulated KV and original sink bias.
@@ -637,18 +637,18 @@ An 18-head/80-column shape control checks both physical tail dimensions and
 prefill/incremental equality. That tail control is not an independently
 reconstructed original-model mathematical oracle.
 
-Memcheck/full leak check reports zero errors and zero leaked bytes; racecheck
-zero errors/warnings/hazards; synccheck zero errors. These cover the ordinary
+Memcheck/full leak check reports zero errors and zero leaked bytes. Racecheck
+zero errors/warnings/hazards. Synccheck zero errors. These cover the ordinary
 and incremental candidate paths and the tail control, not every possible
 geometry. All owners release. The failed `v1` C++ mixed-`auto` compile is
 preserved, then corrected. `v2` ordinary execution and memcheck pass, but
 racecheck is killed at its 2-GiB instrumentation cap. `v3` repeats in fresh
-directories with an **8-GiB racecheck-only cap**, no swap; ordinary, memcheck
+directories with an **8-GiB racecheck-only cap**, no swap. Ordinary, memcheck
 and synccheck retain 2-GiB caps. This is not a higher inference memory budget.
 Reported small wrapper peaks are not complete CUDA/tool residency.
 
-The higher-level default and explicit ordered exports remain byte-identical;
-regressions verify policy propagation into window and compressed source and
+The higher-level default and explicit ordered exports remain byte-identical.
+Regressions verify policy propagation into window and compressed source and
 grouped launch geometry. Complete-layer, compressed-read-set physical parity
 and the accumulated 18–21% discrepancy remain pending. This local match alone
 does not select the candidate for production or establish generation quality.
@@ -658,7 +658,7 @@ exclusions, and source propagation tests cover four layers including a
 compressed layer. The attempted full local native suite reports
 **5,035/5,040**, with five failures explicitly `No space left on device` while
 writing checkpoint fixtures, not failed numerical assertions. This desktop
-has less than 1 GiB available; concurrent large fixtures exhaust it. A complete
+has less than 1 GiB available. Concurrent large fixtures exhaust it. A complete
 clean-host rerun is still required. No exclusions, fixture shapes or numerical
 tolerances are changed to hide those failures, and unrelated dirty toolchain
 files remain untouched by the task commits.
@@ -668,8 +668,8 @@ files remain untouched by the task commits.
 The source-pinned **a6e2ad1a** explicit hierarchical-control candidate fixes the
 captured layer-3 control/frontend boundary without vendor calls or original
 output substitutions. Attention input is bitwise on all 589,824 BF16 values.
-Complete compressed layer-3 relative L2 falls from 0.156252161% to 0.031195749%;
-layer 0 changes 0.015280325% to 0.015244816%. Remaining projection/rotary,
+Complete compressed layer-3 relative L2 falls from 0.156252161% to 0.031195749%.
+Layer 0 changes 0.015280325% to 0.015244816%. Remaining projection/rotary,
 Sinkhorn and propagated FFN differences are not full-model parity. The previous
 18–21% full-model drift is **not remeasured or declared fixed**. Ordinary
 serving policy remains unchanged. See

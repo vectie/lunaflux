@@ -5,7 +5,7 @@ dependency costs. Its merge is small. However, pure C16 serving attention is muc
 closer to the references than its large share of LunaFlux's request window
 suggested. Partitioned decode is an optimization opportunity, not an explanation
 of the entire remaining framework gap. This investigation changes diagnostic
-tools only; it does not implement or deploy a faster kernel.
+tools only. It does not implement or deploy a faster kernel.
 
 ## Workload and selected execution
 
@@ -24,7 +24,7 @@ head reuse is already present: two query heads share one KV head.
 The exact selected cubin SHA-256 is
 `bf663e1055588f47ff62c733714df00baae8e9999b281ef052a243c25f5bbd5e`.
 The trace names the partial and merge entry points ending in `ep_3903` and
-`ep_3904`; the diagnostic verifies this recipe and module before replay.
+`ep_3904`. The diagnostic verifies this recipe and module before replay.
 
 The first pure C16 step is not identical across engines. Sorted past lengths are:
 
@@ -57,7 +57,7 @@ of CUDA kernel durations, not a reconstructed critical path.
 | Main plus merge mean | 1,198.558 us | 1,157.115 us | 1,179.065 us |
 
 SGLang has three main calls and four merge calls clipped by the measured window
-boundary, rather than the complete 28 calls per layer family per step. Histories
+boundary, instead of the complete 28 calls per layer family per step. Histories
 and step ranges differ. The arithmetic sum of means is descriptive, not a
 matched-shape speedup estimate. It is about 3.6% higher than vLLM and 1.7% higher
 than SGLang, much smaller than the ordinary long-64 completion gap of 17.3% and
@@ -67,13 +67,13 @@ Across the whole LunaFlux window, the partitioned partial consumes 1,847.957 ms
 and merge 10.358 ms. The merge is only about 0.56% of this attention chain. The
 partial's approximately 37% share of our window does **not** mean a 37% excess
 over the references. Other pure-C16 kernel activity averages approximately
-7.43 ms per LunaFlux step, versus 6.38 ms for vLLM and 6.72 ms for SGLang; those
+7.43 ms per LunaFlux step, versus 6.38 ms for vLLM and 6.72 ms for SGLang. Those
 different-work traces motivate further attribution, not a claim of causality.
 
 ## Selected kernel hardware counters
 
 These are single cold-cache NCU captures, not repeated unprofiled timings.
-LunaFlux uses its traced vector and synthetic operands; references use live
+LunaFlux uses its traced vector and synthetic operands. References use live
 near-envelope serving operands. Raw duration exports are normalized from
 nanoseconds to microseconds.
 
@@ -97,14 +97,14 @@ nanoseconds to microseconds.
 
 The stall contributions are cycles per issued instruction. For example,
 LunaFlux's short-scoreboard share is 3.16 / 9.85, about 32%, and long-scoreboard
-share about 29%; these are not percentages of end-to-end time. NCU sampling can
+share about 29%. These are not percentages of end-to-end time. NCU sampling can
 attribute a dependency to an instruction immediately after its producer.
 
 The LunaFlux partial executes 3.46 times vLLM's warp instructions and 1.46 times
 SGLang's, but its captured time is only 5.5% and 6.1% higher. All engines have
 load waits. High occupancy and low conflict counts alone do not predict speed.
 No spill instructions were recorded. Source-local allocation is zero for LunaFlux
-and SGLang; the vLLM source-local sector field is unavailable. DRAM byte and
+and SGLang. The vLLM source-local sector field is unavailable. DRAM byte and
 bandwidth counters are unavailable in these GB10 exports, so this run cannot
 establish equal DRAM traffic or a bandwidth ceiling. Hardware aggregate shared
 conflict metrics remain nonzero even where LunaFlux source excess is zero.
@@ -122,7 +122,7 @@ keys serially. Its selected arithmetic does not contract multiply-add.
 
 The captured partial executes 14.219 M FADD, 9.885 M FMUL, 6.576 M IMAD.U32,
 5.585 M SHFL.DOWN and 4.203 M LDS.U16 instructions. vLLM instead executes
-4.325 M BF16 tensor MMA instructions; SGLang executes 8.723 M FFMA.FTZ and
+4.325 M BF16 tensor MMA instructions. SGLang executes 8.723 M FFMA.FTZ and
 uses a different lane decomposition. These are different numerical schedules,
 not freely interchangeable bitwise-equivalent implementations.
 
@@ -141,7 +141,7 @@ not proof that increasing occupancy will accelerate the chain.
 
 The hottest LunaFlux sampled PCs include a barrier after asynchronous-copy
 completion waits and bounds predicates dependent on page-index global loads.
-Inspection of the preceding SASS shows the dependency, rather than evidence
+Inspection of the preceding SASS shows the dependency, instead of evidence
 that the barrier opcode itself performs the global load. The current address
 program shares an address among vector consumers but retains page lookup and
 validity dependencies in successive key-row copy slots.
@@ -155,7 +155,7 @@ as our fixed eight partitions per active row. It still uses block synchronizatio
 and still exhibits substantial barrier and memory waits.
 
 Our current plan prefetches the next K/V tile after QK, softmax and current-V
-readiness, before PV. It overlaps the next copy principally with PV, rather than
+readiness, before PV. It overlaps the next copy principally with PV, instead of
 independently advancing K and V stage lifetimes. This source fact plus the sampled
 copy-readiness waits supports an experiment, not a promised speedup.
 
@@ -167,15 +167,15 @@ and [grouped effects](../kernels/luna_attention_tile_schedule/grouped_decode_eff
 
 ## Next experiments in the functional compiler
 
-1. Represent page-epoch and future-offset reuse as an immutable address plan;
-   lower it to retained offsets so page-index latency is amortized across key
+1. Represent page-epoch and future-offset reuse as an immutable address plan.
+   Lower it to retained offsets so page-index latency is amortized across key
    rows and stages. Compare a same-law A/B before combining it with other changes.
 2. Give K and V independent explicit stage lifetimes. Schedule K refill after
-   its readers finish and V refill after PV. Derive waits from the effect graph;
-   do not remove synchronization required for shared ownership.
+   its readers finish and V refill after PV. Derive waits from the effect graph.
+   Do not remove synchronization required for shared ownership.
 3. Search key-parallel and grouped matrix decode alternatives under explicit
    arithmetic contracts. Carry ownership, tile shape, resource estimates and
-   partition cost through IR; select using whole partial-plus-merge timing.
+   partition cost through IR. Select using whole partial-plus-merge timing.
 4. Attribute output, down, head and sampling on the same actual pure-step vectors.
    A decode-only improvement cannot be assumed to close the remaining serving gap.
 
@@ -193,7 +193,7 @@ Pure-step attribution and complete raw metric parsing are in
 and [decode_counter_metrics.mbtx](../benchmarks/gpu_pipeline/decode_counter_metrics.mbtx).
 All three pass strict native warning-denied checks and their `--self-test` cases.
 The reference helper argument must expose the expected launch-filter and cache
-seams; an incompatible helper fails instead of silently profiling different work.
+seams. An incompatible helper fails instead of silently profiling different work.
 
 The terminal campaign is
 `/home/wlc004s/lunaflux-partition-trace-20261003.nUNqLRpo`.
@@ -201,7 +201,7 @@ It retains three history-vector replays, both selected LunaFlux entry-point
 counters, pinned reference counters and SASS, exact commands, numerical probe
 results, memory samples and source snapshots. The identical-module replay is a
 repeatability/correctness check, not an optimization A/B. An earlier setup failed
-on a CreateNew header-copy collision before GPU execution; that directory is
+on a CreateNew header-copy collision before GPU execution. That directory is
 preserved separately and contributes no measurement.
 
 GPU runs were serialized with a monitored 32 GiB available-memory floor and

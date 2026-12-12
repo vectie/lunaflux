@@ -15,9 +15,9 @@ fold, not a reassociation of its reduction.
 CUDA lowering retains the output accumulator fragments across KV tiles, applies
 each row's previous-scale factor in registers, and stores only at termination.
 The opaque WMMA element-to-row mapping is obtained once using the documented
-fragment load operation on row tags; no architecture-specific lane map is
+fragment load operation on row tags. No architecture-specific lane map is
 assumed. Shared scratch remains necessary for initialization and terminal output.
-Longer register lifetimes must be measured; lower shared traffic alone does not
+Longer register lifetimes must be measured. Lower shared traffic alone does not
 prove lower latency.
 
 ## Rejected independent projection map packing
@@ -25,15 +25,15 @@ prove lower latency.
 A prototype factored independent output groups over existing workgroup
 subgroups, filling subgroups that previously returned immediately. Each output
 retained one owner and its complete ordered dot product. All token-vector output
-and workspace comparisons were bit-exact; all four sanitizers passed.
+and workspace comparisons were bit-exact. All four sanitizers passed.
 
 However, three paired trials on the Qwen-shaped 1024/3072 MLP showed nearly
 2x worse short-prefill latency: 8-token combined gate/up+down took about 56.5 us
 before versus 106.8 us after. At 256 tokens it improved only from 371.6 to
-359.2 us; at 1024 tokens it slightly regressed from 1357.2 to 1363.0 us.
+359.2 us. At 1024 tokens it slightly regressed from 1357.2 to 1363.0 us.
 Packing reduces useful CTA count and does not solve the block-occupancy problem.
 The prototype and its unused planning API were removed. Independent stage launch
-metadata remains necessary; it cannot be silently applied to older artifacts
+metadata remains necessary. It cannot be silently applied to older artifacts
 whose down entry point explicitly requires the original block size.
 
 The rejected experiment is preserved at
@@ -67,12 +67,12 @@ compare the prior shared fold with the new resident fold.
 
 All 24 output captures match bit-for-bit, including single and ragged cases.
 Memcheck, racecheck, initcheck, and synccheck pass. Registers increase from 126
-to 128; both builds report zero spills and the same 32-byte stack frame. Shared
+to 128. Both builds report zero spills and the same 32-byte stack frame. Shared
 allocation remains 45,056 bytes. This is one paired microbenchmark campaign,
 not a repeated end-to-end serving comparison against vLLM or SGLang.
 
 Raw source, probes and results are preserved at
 `/dev/shm/lunaflux-resident-fold-20260908-r1` on the test host and downloaded to
 `/private/tmp/lunaflux-resident-fold-20260908-results-r1` locally. Directory
-`c316` contains the **new realization of schedule 312**, not async schedule 316;
-the numeric directory name is only a paired-run harness slot.
+`c316` contains the **new realization of schedule 312**, not async schedule 316.
+The numeric directory name is only a paired-run harness slot.

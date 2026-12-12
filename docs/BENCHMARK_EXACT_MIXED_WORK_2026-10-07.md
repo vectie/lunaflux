@@ -18,7 +18,7 @@ There is **no new serving speedup or production promotion** in this report.
 - Same frozen model, runtime, kernel bundle and repaired route table from
   [mixed calibration repair](BENCHMARK_MIXED_CALIBRATION_REPAIR_2026-10-07.md).
 - LunaFlux and vLLM both execute 66,040 query tokens: 65,536 in multi-query
-  rows and 504 in one-query rows; both have 272,613,120 causal QK pairs per
+  rows and 504 in one-query rows. Both have 272,613,120 causal QK pairs per
   query head. All 96 sorted query/history vectors match. No orphan kernels.
 - SGLang uses a different prefill chunk policy: 72 steps, 66,048 query
   tokens, 272,679,168 QK pairs. Its capture is retained, but individual steps
@@ -70,7 +70,7 @@ are compared as chains, not omitted from the reference:
 | Down projection | 210.45 | 130.86 | +79.60 |
 
 These are nested subsets, not extra contributions to add to the table above.
-The order validator accepts 92 steps; four final C1 steps use GEMV symbols
+The order validator accepts 92 steps. Four final C1 steps use GEMV symbols
 outside its supported matrix-cycle matcher and remain explicitly unresolved.
 All multi-query steps used in this table pass the source-order check.
 
@@ -80,7 +80,7 @@ All multi-query steps used in this table pass the source-order check.
 from the **query-token bucket**. The actual graph uses the **request-row
 bucket**. A three-row mixed step must replay a four-row split grid, not a
 32-row grid derived from its 2048-token prefill budget. Ordinary companions
-retain their admitted envelope; this is not an across-the-board grid shrink.
+retain their admitted envelope. This is not an across-the-board grid shrink.
 
 The probe now accepts exact per-row query/history vectors, validates them
 before CUDA allocation, and supports split-to-split replacement comparisons.
@@ -90,7 +90,7 @@ logical phase from `flash_fwd`/`BatchPrefill` names.
 
 All 29 observed mixed vectors were replayed with whole attention-chain timing,
 full output comparison, a sampled FP64 oracle and unchanged KV checks. The
-ordinary-versus-split choices vary by row/history distribution; another global
+ordinary-versus-split choices vary by row/history distribution. Another global
 switch is not supported by these measurements.
 
 ## Score-register experiment: resource limit improved, target time did not
@@ -110,7 +110,7 @@ Removing the score scratch reduces the live reservation from 33,040 to
 three. The first emitter accidentally omitted the complete-tile fast path:
 it increased instructions 15.2% and was rejected. Restoring full/ragged domain
 specialization and calculating fragments before exchanging them fixes that
-regression, but does not produce a robust 8K/C8 win.
+regression, but does not produce a reliable 8K/C8 win.
 
 Fresh ordinary-C8 hardware replay, identical grid 8 × 8 and block 64:
 
@@ -132,9 +132,9 @@ not create extra independent work, and the extra indexed shuffles still
 increase executed instructions by 2.37%. L1TEX dependency waits remain the
 largest reported stall class, 32.8% versus 30.5% of average warp issue latency.
 These stall shares are not percentages of request wall time. Clocks were not
-locked; paired unprofiled samples, not profiler timing, decide acceptance.
+locked. Paired unprofiled samples, not profiler timing, decide acceptance.
 
-Selected examples from five-pair trials (independent medians shown; acceptance
+Selected examples from five-pair trials (independent medians shown. Acceptance
 uses the minimum paired gain, requiring 2% in every pair):
 
 | Work / chain | Control µs | Compact experiment µs | Decision |
@@ -152,30 +152,30 @@ also shows no consistent chain gain. For example, the eight-row/two-prefill
 step is 1402.94 → 1416.96 µs. All replacement outputs are bitwise equal.
 The retained raw log's fixed `old_launches=2` label is stale for this mode:
 both sides execute three launches (prefill, split decode, merge). The probe's
-label now derives counts from the loaded chains; measured dispatch was correct.
+label now derives counts from the loaded chains. Measured dispatch was correct.
 No new serving bundle or end-to-end claim is justified by these results.
 
 ## Validation, retained code and next target
 
 - Experimental physical-IR/source tests: 128/128 with the existing toolchain
-  compatibility warning exclusions `-79-20-29-25`; no full-repository pass claimed.
+  compatibility warning exclusions `-79-20-29-25`. No full-repository pass claimed.
 - Both experimental versions: 24 workload/reservation cells each, five paired
   trials, mandatory bitwise equality, unchanged 0.003 sampled-oracle tolerance.
 - Final mixed replacement: 29 vectors × five pairs, bitwise equality.
 - Compact ragged split memcheck: zero errors and zero leaked bytes.
 - Geometry/parser tests pass Clang warnings-as-errors and ASan/UBSan.
-- GPU work serialized; probe/compiler/controller caps 8 GiB, serving 64 GiB,
+- GPU work serialized. Probe/compiler/controller caps 8 GiB, serving 64 GiB,
   bridge 2 GiB, zero process swap, at least 32 GiB host-memory reserve.
 
 The rejected compiler patch is
 `benchmarks/gpu_pipeline/experiments/register_score_residency_20261007.patch`.
-Apply only in a disposable checkout for reproduction; the export helper
+Apply only in a disposable checkout for reproduction. The export helper
 requires it. Production compiler files and serving defaults are unchanged.
 Removing the experiment from the active source does not delete its evidence.
 
 The next implementation targets supported by this capture are the complete
 mixed-attention chain and multi-query down/output schedules. Any proposal
-must reduce their exact traced work time, not merely raise a residency ceiling,
+must reduce their exact traced work time, not only raise a residency ceiling,
 remove shared accesses or accelerate an unselected C1 path. A causal fraction
 of end-to-end improvement still requires a fresh alternating serving test.
 

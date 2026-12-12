@@ -10,7 +10,7 @@ does not deploy the dirty local checkout, change kernels, or claim 1M serving.
 The primary input vector is 4096, 8192, 16384 and 32512 tokens. Output lengths
 are 64 and 256, so every request remains within the model's advertised 32768
 total-context envelope. The serving artifacts already cover 40960 context and
-2048-token prefill chunks; only the benchmark deployment's input admission and
+2048-token prefill chunks. Only the benchmark deployment's input admission and
 host token-storage budget are enlarged. A chunk limit is not a context limit.
 
 | Prompt tokens | Concurrent requests | Maximum aggregate KV with 256 output tokens |
@@ -21,7 +21,7 @@ host token-storage budget are enlarged. A chunk limit is not a context limit.
 | 32512 | 1, 2 | 7 GiB |
 
 The Qwen3-0.6B BF16 KV layout uses 112 KiB per token. The unchanged
-131072-token physical pool occupies 14 GiB; table entries are live demand,
+131072-token physical pool occupies 14 GiB. Table entries are live demand,
 not the size of that startup allocation. Mixed-length C4 uses the exact input
 vector `[4096,8192,16384,32512]`, again with both output lengths. C1 periodic
 controls at 4096 and 32512 distinguish prompt-pattern sensitivity from context
@@ -34,7 +34,7 @@ engine. It tests a broader vocabulary while retaining the same adapter bound.
 
 Low-ID tokens deliberately fit the existing diagnostic token-ID bridge's
 128 KiB JSON-body ceiling. A first high-ID 32K request exceeded that adapter
-ceiling and was rejected before inference; its failed capture is retained.
+ceiling and was rejected before inference. Its failed capture is retained.
 The experiment does not silently enlarge the adapter or shorten token counts.
 
 ## Execution and measurements
@@ -46,15 +46,15 @@ All engines use the same weight files, BF16, greedy decoding, disabled prefix
 caching, exact token vectors and output counts. Reference image digests and
 complete arguments are retained. Only their KV allocation fraction changes
 from 0.5 to 0.4 to fit a 64 GiB no-swap process ceiling.
-The actual logs record 2048-token chunks for LunaFlux and vLLM; SGLang uses
+The actual logs record 2048-token chunks for LunaFlux and vLLM. SGLang uses
 its native 8192-token chunks with `max_prefill_tokens=16384` and FlashInfer.
 Thus this is a native-serving-strategy comparison, not identical scheduler
 parameters across all three engines. Reference KV reserves also differ from
-LunaFlux's fixed 14 GiB arena; exact live input/output work is matched.
+LunaFlux's fixed 14 GiB arena. Exact live input/output work is matched.
 
 The launcher maintains at least 32 GiB host MemAvailable, records it every
 500 ms and stops its own engine if the reserve is breached. LunaFlux's serving
-unit is capped at 64 GiB with no swap; its bridge is separately capped at 2 GiB.
+unit is capped at 64 GiB with no swap. Its bridge is separately capped at 2 GiB.
 Reference containers have 64 GiB memory and combined memory-plus-swap limits.
 GPU-idle checks bookend each engine. Startup, request timeout, incomplete SSE,
 drain failure and nonempty LunaFlux stderr are failures, not usable trials.
@@ -63,15 +63,15 @@ Report per-cell median/min/max completion time, output token throughput,
 request TTFT p50/p95, mean post-first-token interval and p95 token-arrival gap.
 Retain every input/output token and timestamp vector. Token agreement and
 within-engine repeatability are separate from performance: disagreement must
-be reported rather than discarded. Client timestamps have millisecond
-resolution; arrival intervals include transport, scheduling and overlapping
+be reported instead of discarded. Client timestamps have millisecond
+resolution. Arrival intervals include transport, scheduling and overlapping
 prefill, and must not be called isolated GPU decode time.
 
 After ordinary timing, targeted GPU traces should distinguish long-history
 attention, projections and host gaps. Profiler timings are not substituted for
 the unprofiled timing matrix. Long-history microbenchmarks beyond 32K are a
 separate kernel-only experiment and cannot prove this model's supported context.
-A full 1048576-token request would require 112 GiB BF16 KV alone; it is excluded
+A full 1048576-token request would require 112 GiB BF16 KV alone. It is excluded
 on this Spark under the required memory reserve.
 
 ## Reproducibility
@@ -98,7 +98,7 @@ calculation and token-divergence detection have focused regression tests.
 ## Results
 
 Both the 32-cell matrix and the additional diversity cell completed on
-2026-10-04. All engines returned the exact requested token counts; both
+2026-10-04. All engines returned the exact requested token counts. Both
 LunaFlux starts drained normally with empty runtime stderr. Reference
 containers stopped without OOM, and the GPU was idle afterwards.
 
@@ -128,12 +128,12 @@ while post-first-token mean-interval medians are **23.41 / 23.95 / 24.75 ms**.
 Thus the C1 long-context gap is concentrated before the first token, not in
 its subsequent token cadence. At 16K the corresponding first-token times are
 1.530 / 0.788 / 0.732 seconds. TTFT includes ingress, scheduling and model
-execution; this observation does not isolate attention from the rest of prefill.
+execution. This observation does not isolate attention from the rest of prefill.
 
 ### Context/concurrency ladder
 
 Each row has approximately 64K aggregate prompt tokens and 64 output tokens
-per request. The number of output tokens is different across rows; this is
+per request. The number of output tokens is different across rows. This is
 not a constant-work scaling test. Exact work matches between engines in each
 row. Median completion times are seconds.
 
@@ -145,7 +145,7 @@ row. Median completion times are seconds.
 | 32512 / 2 | 15.100 | 7.359 | 6.806 |
 
 The 32512/64 C2 completion gap grows to **105.2%/121.9%**. Its per-request
-LunaFlux TTFT medians are 5.969 and 12.078 seconds; mean post-first intervals
+LunaFlux TTFT medians are 5.969 and 12.078 seconds. Mean post-first intervals
 are 144.29 and 47.78 ms. The early request overlaps the other request's prefill,
 so neither interval is an isolated decode-kernel measurement.
 
@@ -163,7 +163,7 @@ per-request TTFT medians expose latency hidden by aggregate throughput:
 
 These are measured arrival/scheduling outcomes, not a fixed request execution
 order. Some reference short requests also finish generation while long
-requests are still prefilling; raw token-time vectors retain that overlap.
+requests are still prefilling. Raw token-time vectors retain that overlap.
 
 ### Prompt diversity and output agreement
 
@@ -194,7 +194,7 @@ index 9, with the remaining positions matching in that captured pair.
 
 Do not discard those samples or call them numerical-equivalence passes.
 Greedy vector differences alone also do not identify a numerical error or
-prove it acceptable; logits/error-contract and meaningful-text checks remain
+prove it acceptable. Logits/error-contract and meaningful-text checks remain
 separate work. These are synthetic performance results, not production promotion.
 
 ### Memory and saved captures
@@ -202,7 +202,7 @@ separate work. These are synthetic performance results, not production promotion
 Minimum sampled host MemAvailable across main and diversity runs was
 **99.8 GiB for LunaFlux, 65.8 GiB for vLLM and 63.7 GiB for SGLang**,
 all above the 32 GiB reserve. No engine OOM was observed. Full 1M-context
-serving was not attempted; this model's 112 GiB BF16 KV demand alone would
+serving was not attempted. This model's 112 GiB BF16 KV demand alone would
 violate the reserve on this machine.
 
 The remote root is `/home/wlc004s/lunaflux-long-context-20261004.SqjTBeqG`.
@@ -213,12 +213,12 @@ and its SHA-256 and all 5231 manifest entries verified locally:
 `1042418e554621a0716c136f6f4c66693b617681b15c4b8b30dabe29d33ac749`
 
 Extracted `comparison.json` retains all 32 cells, raw timing samples, p50/p95,
-per-row metrics and divergences; `diversity-comparison.json` retains the extra
+per-row metrics and divergences. `diversity-comparison.json` retains the extra
 cell. Every request body, output token/timestamp vector and raw SSE stream is
 included. The archive also retains capacity bindings, exact runtime/kernel
 identities, reference image/configuration/logs, memory samples and scripts.
 Unsuccessful preparation attempts remain in distinct remote roots ending
-`tI3pkObK` and `PPrpIDqh`; the adapter rejection is retained under `smoke`.
+`tI3pkObK` and `PPrpIDqh`. The adapter rejection is retained under `smoke`.
 No production kernel or serving-source change was made for this campaign.
 
 ## Source-level follow-up
@@ -229,7 +229,7 @@ observations are 1,850,931 ns for route 1 and 8,196,388 ns for route 2 (five
 samples each). These are old route measurements, not this campaign's timings.
 
 `kernels/luna_execution_graph_strategy/measured_routes.mbt` leaves unmeasured
-buckets at `-1`; `engine/device_step/graph_bucket.mbt` then selects using
+buckets at `-1`. `engine/device_step/graph_bucket.mbt` then selects using
 partition/wide heuristics. Therefore 16K/32K runs exercise selection outside
 the measured context coverage. This is a concrete coverage gap, not proof that
 one kernel or one memory dependency causes the entire elapsed-time gap.

@@ -2,7 +2,7 @@
 
 ## Outcome and scope
 
-**The fresh paired vLLM trace remains blocked by loading memory; the projection
+**The fresh paired vLLM trace remains blocked by loading memory. The projection
 candidate was rejected for a measured regression. Neither gap is claimed fixed.**
 The accepted GLM compiler/runtime and serving projection selection are unchanged.
 This campaign contains no overall benchmark, payload hashing, lower-reserve
@@ -10,7 +10,7 @@ retry, tolerance change, or substitution of a smaller model/workload.
 
 The finite budget was two loading configurations and at most two projection
 candidates. Both loading configurations were tried. One coherent projection
-candidate was tested; no second candidate was invented simply to consume the
+candidate was tested. No second candidate was invented simply to consume the
 budget. The previously tested M64 and failed TMA/split-K alternatives were not
 repeated. Numerical comparison and measurement remain outside the compiler.
 
@@ -23,14 +23,14 @@ eight sequences, batch64, KV256MiB, graph maximum8, and language-model-only
 are unchanged. Both ranks have96GiB container memory and equal memory+swap
 caps. The requested device ceiling remains100GiB/Spark and host floor16GiB.
 The existing diagnostic guard remains18GiB to allow retirement headroom.
-Activity collection is not enabled until readiness; neither attempt reached it.
+Activity collection is not enabled until readiness. Neither attempt reached it.
 
-Inspection of **installed** source, rather than a guessed loader option, found:
+Inspection of **installed** source, instead of a guessed loader option, found:
 
-- Default safetensors loading is lazy; eager whole-file loading is not a
+- Default safetensors loading is lazy. Eager whole-file loading is not a
   justified memory reduction. Checkpoint181.30GiB exceeds available host RAM.
 - The installed Runai loader accepts `distributed`, `concurrency` and
-  `memory_limit`. Its library default is40,000,000,000bytes; `-1` is unbounded,
+  `memory_limit`. Its library default is40,000,000,000bytes. `-1` is unbounded,
   while `0` uses a buffer large enough for the largest tensor.
 - The vLLM iterator yields a tensor clone. Consequently the stream buffer limit
   is **not** a limit on all transient tensors or the whole worker process.
@@ -50,7 +50,7 @@ allocator retention without changing inference arithmetic or graph mode.
 
 Roots are `/tmp/lunaflux-reference-bench-glm-stream-load-20261021-v1` and
 `/tmp/lunaflux-reference-bench-glm-stream-load-compact-20261021-v1`.
-No observed sample breaches16GiB; these are sampled envelopes, **not continuous
+No observed sample breaches16GiB. These are sampled envelopes, **not continuous
 physical minima**. The second run's drop between observations shows why the
 18GiB early guard must not be lowered. No global cache drop, swap clear, or
 unrelated process termination was used. Existing system swap is not attributed
@@ -71,8 +71,8 @@ retirement is not by itself an OOM diagnosis. Parallel five-second retirement
 replaces sequential thirty-second stops for the two task-owned containers.
 
 There is no fresh vLLM rank0/rank1 execution graph, overlap allocation or TP wait
-bound from these failed loads. The October19 rank1 reference remains historical;
-the valid latest native cold/warm paired trace is described in
+bound from these failed loads. The October19 rank1 reference remains historical.
+The valid latest native cold/warm paired trace is described in
 [the filtered trace report](GLM_FILTERED_TWO_RANK_TRACE_2026-10-21.md).
 Its approximately13.45ms projection excess versus that retained reference is
 not re-labelled as a fresh matched result.
@@ -83,7 +83,7 @@ Evidence preceding the experiment was the actual accepted
 `glm_sparse_3_output` BF16 leaf and matched M64/N4096/K8192 counters. It has
 much more per-thread transport/addressing work than the installed reference
 `nvjet_sm121_tst_mma_128x64x64_4_32x64x64_tmaAB_bz_TNNN`.
-The reference uses TMA; its implementation is a library kernel, not available
+The reference uses TMA. Its implementation is a library kernel, not available
 as readable implementation in `../vlm`. Installed dispatch/SASS is the evidence.
 Reference counters are retained historical measurements, not collected anew.
 
@@ -95,7 +95,7 @@ does not reduce repeated weight bytes, use TMA, or introduce split-K reduction.
 
 Implementation was expressed through immutable `MatrixFragmentPipeline` and
 `MatrixRowReuse`, propagated to actual source metadata and the explicit service
-policy, with CUDA details private to lowering. Defaults retained K64; unsupported
+policy, with CUDA details private to lowering. Defaults retained K64. Unsupported
 tile/launch combinations were rejected. The generated baseline leaf was directly
 compared with the qualified serving BF16 export and was unchanged. No digest.
 
@@ -105,7 +105,7 @@ Variant0 is the accepted M32/K64 leaf, variant1 M32/K128, on Spark.179.
 Runtime grid1024/block128 is preserved, including inactive capacity/decode CTAs.
 Seed713, five alternating graph-timing pairs,20 replays per pair. No HTTP timing.
 
-All active/inactive output bytes match at live rows0,1,3,22,36,64,65; the existing
+All active/inactive output bytes match at live rows0,1,3,22,36,64,65. The existing
 sampled F64 oracle threshold is unchanged. Invalid row counts perform no stores.
 This is bounded fixture correctness, not all-input proof or model-quality parity.
 
@@ -117,7 +117,7 @@ This is bounded fixture correctness, not all-input proof or model-quality parity
 | 36 | 305.042 | 427.390 | Regression |
 | 64 | 314.517 | 444.914 | Regression |
 
-The target64-row median duration increases41.46%; median paired increase41.34%.
+The target64-row median duration increases41.46%. Median paired increase41.34%.
 These are different statistics. The candidate is not selected for long prefill.
 
 ### Same-campaign hardware counters
@@ -137,15 +137,15 @@ These are different statistics. The candidate is not selected for long prefill.
 | Short-scoreboard contribution, % | 1.148 | 3.244 |
 
 Profiled times are not unprofiled graph times. Stall percentages use active-cycle
-denominators; they are not additive wall-time allocations. The candidate removes
+denominators. They are not additive wall-time allocations. The candidate removes
 about21.2% of instructions but leaves L2 traffic essentially unchanged. The
 shared-memory residency limit halves, active warps fall, and load stalls persist.
-This supports a resource/latency-hiding explanation for the regression; there is
+This supports a resource/latency-hiding explanation for the regression. There is
 no separate residency-only intervention proving an exclusive causal percentage.
 Lowering the count of barriers alone did not solve the projection gap.
 
 Following the AKO gate, the candidate was **removed from compiled production
-packages**, not merely left disabled in a new runtime switch. Its complete
+packages**, not only left disabled in a new runtime switch. Its complete
 14-file immutable-plan/lowering/test patch is retained as
 `benchmarks/experiments/glm_wide_operand_epochs_20261021.patch` against
 `ad4cc85b`, for disposable offline reproduction. No new projection artifact was
@@ -159,8 +159,8 @@ is claimed for this rejected candidate. Its device allocations were released.
    failed to establish safe readiness. A GPU memory-utilization setting alone
    does not remove the fixed checkpoint plus host process footprint.
 2. Projection: reduce redundant data movement/addressing without doubling the
-   resident tile footprint. Actual reference L2 reads are about half native's;
-   native K128 did not reduce them. Existing M64 and earlier TMA failures must
+   resident tile footprint. Actual reference L2 reads are about half native's.
+   Native K128 did not reduce them. Existing M64 and earlier TMA failures must
    inform the next design, not be silently repeated or promoted.
 3. Only a component winner with correctness/resource qualification can justify
    new AOT deployment and both-rank trace attribution. Fresh vLLM readiness is a
@@ -169,10 +169,10 @@ is claimed for this rejected candidate. Its device allocations were released.
 ## Validation and restoration
 
 Only the external launcher/observer changes are retained executable changes.
-Launcher tests10/10 and memory-parser test1/1 pass; native check passes with the
+Launcher tests10/10 and memory-parser test1/1 pass. Native check passes with the
 repository's existing migration-warning exclusions. Script formatting is clean.
 The experimental plan/source tests passed during development, but that code is
-now archived rather than active. Full strict repository validation remains
+now archived instead of active. Full strict repository validation remains
 distinct: both warning-denied full check and test were attempted and fail on
 pre-existing migration warnings, starting with deprecated `try?` in
 `compiler/parallel_ir/collective_windows.mbt:85`. Logs are retained in
@@ -183,12 +183,12 @@ or unrelated migration edit was made. The archived patch also passes
 GLM restoration is monitored at
 `/tmp/lunaflux-glm-streamload-restoration-20261021-v1` using the previously
 accepted `ed6be466` units and qualified `b1788d1d` AOT. Final health, complete
-answer and memory observations are complete. Both units are active/successful;
-private `/health` is healthy. The complete arithmetic response is`323`, with
+answer and memory observations are complete. Both units are active/successful.
+Private `/health` is healthy. The complete arithmetic response is`323`, with
 `finish_reason=stop`. This is restoration verification, not broader model-quality
 requalification or a new customer-key public-route test.
 
-Sampled restoration GPU maxima are94.239/94.268GiB; host availability minima
+Sampled restoration GPU maxima are94.239/94.268GiB. Host availability minima
 are17.105/19.211GiB for ranks0/1. Owned swap remains zero. The observer has
 retired after recording terminal unit states, health and answer. Both failed
-reference owners and the component probe have retired; GLM is left serving.
+reference owners and the component probe have retired. GLM is left serving.

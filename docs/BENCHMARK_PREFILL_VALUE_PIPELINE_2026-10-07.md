@@ -35,7 +35,7 @@ The two alternatives change only PV operand lifetime and terminal emission:
 Both retain ascending product order, exact published XOR addresses, transposed
 BF16 fragment mapping and accumulator semantics. QK, softmax, output rescaling,
 shared layout and publications are not changed. The pure schedule expresses
-`Read(column, slot)` and `Product(column, slot)`; ownership tests cover two
+`Read(column, slot)` and `Product(column, slot)`. Ownership tests cover two
 through eight columns. CUDA is only the terminal renderer. This is an offline
 prototype, not another model-specific production path or runtime JIT.
 
@@ -46,7 +46,7 @@ bytes and zero stack. The matched capture still permits two resident CTAs/SM.
 
 ## Paired measurements
 
-Five alternating pairs per cell; each member averages 30 CUDA-event
+Five alternating pairs per cell. Each member averages 30 CUDA-event
 repetitions. Positive paired gain means faster. The admission rule was at
 least 3% gain in every pair in every cell. Median paired gain is not the ratio
 of latency medians. No failed pair is dropped.
@@ -95,16 +95,16 @@ are not used as paired performance measurements.
 | Barrier wait per active issue | 0.17 | 0.30 |
 | Fixed wait per active issue | 2.19 | 2.19 |
 
-Total instructions increase by 8,531,968 (0.96%); dynamic NOPs increase by
+Total instructions increase by 8,531,968 (0.96%). Dynamic NOPs increase by
 6,544,384 (25.9%). Unchanged barrier counts do not imply unchanged barrier
 waiting: arrival timing can differ. The capture records zero source-correlated
 excessive shared wavefronts. Local-sector metrics are not collected in these
-source reports; the compiled resource record shows no local allocation.
+source reports. The compiled resource record shows no local allocation.
 
 Not-issued fixed-wait samples shift from HMMA 106,322 / NOP 42,043 to HMMA
 92,307 / NOP 53,086. Retained instruction windows show LDSM, fragment MOVs,
-HMMA and NOPs. Samples name waiting consumers, not proven producer edges;
-they cannot be added into elapsed-time attribution. This capture also does
+HMMA and NOPs. Samples name waiting consumers, not proven producer edges.
+They cannot be added into elapsed-time attribution. This capture also does
 not isolate QK from PV at every hot PC. The PV-only source perturbation can
 change allocation and scheduling elsewhere in the compiled kernel.
 
@@ -119,7 +119,7 @@ raising occupancy, buffer count or IR layer count is not justified.
 
 The [October 6 serving report](BENCHMARK_DECODE_ROUTE_AND_FAIRNESS_FIX_2026-10-06.md)
 remains the latest end-to-end result: 4096/64/C16 is 225.13 tok/s versus
-243.03/241.85; 32512/64/C2 is 16.95 versus 17.58/18.85. Those reference
+243.03/241.85. 32512/64/C2 is 16.95 versus 17.58/18.85. Those reference
 measurements are earlier same-session runs, not new interleaved comparisons
 for these prototypes. No serving benchmark is repeated for rejected variants.
 
@@ -139,10 +139,10 @@ regression is installed to make an isolated counter look better.
 `benchmarks/gpu_pipeline/prefill_value_pipeline_20261007.mbtx` accepts
 `FROZEN_OPERAND_ROOT PROBE_ROOT NEW_ROOT prepare|qualify|profile|finish`.
 The existing AKO trial executes the prepared contracts. Profile requires the
-administrator's existing profiler permission; the controller itself runs as
+administrator's existing profiler permission. The controller itself runs as
 the ordinary user. Running it as root creates a different MoonBit dependency
-cache and is not required. Failed administration/cache attempts are retained;
-no existing evidence or build cache was deleted or broadly re-permissioned.
+cache and is not required. Failed administration/cache attempts are retained.
+No existing evidence or build cache was deleted or broadly re-permissioned.
 
 `summarize_value_pipeline_20261007.mbtx` extracts aligned CSV metrics and keeps
 the raw SASS summaries. The finalizer preserves regressions. Five helper tests
@@ -162,7 +162,7 @@ sealed under `/home/wlc004s/lunaflux-prefill-value-20261007.GiRKnpIO`.
 Archive SHA-256:
 `97fa71a00b452925149068d4b90cad69779f9c80d1cd50abc1536a84eebb7c02`.
 The non-overwriting local download is
-`/tmp/lunaflux-pv-final-20261007.DcPviFZj/lunaflux-prefill-value-20261007.GiRKnpIO.verified.tar.gz`;
-its hash and all 226 extracted `FILES.sha256` entries verify locally.
-Build/dependency caches are excluded; original failed
+`/tmp/lunaflux-pv-final-20261007.DcPviFZj/lunaflux-prefill-value-20261007.GiRKnpIO.verified.tar.gz`.
+Its hash and all 226 extracted `FILES.sha256` entries verify locally.
+Build/dependency caches are excluded. Original failed
 attempts, kernels, counters and commands remain preserved.

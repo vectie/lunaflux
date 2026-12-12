@@ -1,14 +1,14 @@
 # Register epilogue and completion effects
 
-This change removes unnecessary materialization rather than preserving the old
+This change removes unnecessary materialization instead of preserving the old
 generated source. The direct sibling register epilogue has unique global-store
-owners and no shared readers; its trailing warp fence was removed. The finite
+owners and no shared readers. Its trailing warp fence was removed. The finite
 ownership regression covers partial rows. The generated kernel passes eight
 row extents (2/7/17/33/63/65/127/1024), sentinel checks, sampled scalar reference,
 and memcheck/racecheck/synccheck in `/tmp/lunaflux-register.KMPF7z`.
 
 The common fold effect plan now distinguishes completed prefetch from pending
-asynchronous prefetch. Both issue before consumption; only pending transfers
+asynchronous prefetch. Both issue before consumption. Only pending transfers
 need completion waits. Narrow synchronous copies no longer emit empty async
 commit/wait groups. Ring-model tests cover all three modes and 2/3/4 slots.
 No arithmetic reassociation or model-family condition is introduced.
@@ -20,7 +20,7 @@ exchanges the packed register values, and writes contiguous 32-bit output pairs.
 It replaces shared-result stores, reads, address permutation and two warp
 fences. The pointwise rounding and ordered dot products do not change. Dynamic
 result scratch is no longer used and the companion launch now requests zero
-dynamic shared memory; the resource planner accounts for that same contract.
+dynamic shared memory. The resource planner accounts for that same contract.
 
 RTX 5060 Ti, pinned CUDA 13.1.115, isolated MLP probe, five alternating timing
 trials, median microseconds (not serving throughput):
@@ -51,7 +51,7 @@ The first `a73c7bb1` release binding failed because the execution layer still
 required companion scratch to equal `block_x * 32`. Commit `3b2f25d4` fixes that
 obsolete inference. Its clean native suite passes 3108/3108, all seven release
 entries build, and release binding/materialization pass. The kernel tree is
-unchanged from a73c7bb1, whose compiled modules were reused and rebound; the
+unchanged from a73c7bb1, whose compiled modules were reused and rebound. The
 runtime executables are freshly built from 3b2f25d4.
 
 Uninstrumented Qwen3-0.6B BF16 serving, one warmup and five trials per cell:
@@ -71,7 +71,7 @@ so current completion time is still approximately 15.0%/12.6% higher.
 
 All response lengths pass and the runner stops its owned service, leaving the
 GPU idle. 3072/32 C8/C16 still show differences at token index 31 relative to
-their first measured response; the other ten cells do not. This is not an
+their first measured response. The other ten cells do not. This is not an
 independent reference accuracy check, and it does not close numerical acceptance.
 
 Remote source: `/tmp/lunaflux-integrated-3b2f25d4.XHVR7g`.

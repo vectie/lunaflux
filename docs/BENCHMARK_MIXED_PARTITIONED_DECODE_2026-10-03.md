@@ -14,7 +14,7 @@ Qwen-specific kernel or a change to model semantics.
 The pure startup transformation narrows prefill to its row domain, then inserts
 either the ordinary decode writer or the ordered split partial/merge sequence.
 Upstream KV writes and downstream consumers remain once in the original order.
-Decode scratch and existing AOT functions are reused; no new KV arena is added.
+Decode scratch and existing AOT functions are reused. No new KV arena is added.
 
 Measured route 7 identifies the complete mixed graph. It is legal only for mixed
 buckets, requires the companions, and consumes the existing capture-memory
@@ -24,10 +24,10 @@ owner. Token steps use retained scalar owner indices: no tuning, filesystem
 work, graph construction, or new host allocation was introduced in that path.
 
 Unmeasured production buckets retain their previous policy. Route 7 requires
-real per-bucket **whole-graph** measurements; isolated decode timings are not
+real per-bucket **whole-graph** measurements. Isolated decode timings are not
 those records. The A/B forces the treatment only in a disposable diagnostic
 source copy, without manufacturing measurements or deploying it to production.
-Both arms rebuild the runtime with the new implementation; AOT artifacts,
+Both arms rebuild the runtime with the new implementation. AOT artifacts,
 frozen model, workload and capacity configuration are held fixed.
 
 ## Ordinary end-to-end A/B
@@ -63,7 +63,7 @@ function:
 
 For the single decode row in the mixed vector q2047/p0 + q1/p4096, partitioning
 exposes 8 KV heads × 8 partitions = 64 useful CTAs instead of 8. The launch
-envelope remains capacity-sized; this is not a claim that all launched CTAs
+envelope remains capacity-sized. This is not a claim that all launched CTAs
 perform useful work.
 
 Across its 28-layer attention chain:
@@ -76,23 +76,23 @@ Across its 28-layer attention chain:
 | Projection and postops | 40.637056 | 40.836256 |
 
 The new decode consists of 3.140000 ms partial activity and 0.088192 ms merge.
-Its activity falls 82.2%; the complete attention chain falls 54.2%. For the
+Its activity falls 82.2%. The complete attention chain falls 54.2%. For the
 second mixed vector q2047/p2047 + q1/p4097, complete attention activity falls
 42.463424 → 29.149280 ms.
 
 These are sums of CUDA activity in separate profiled sessions, not an exclusive
 wall-time attribution or a new instruction-level counter diagnosis. Nsight
-Systems confirms selected execution and timing; no fresh Nsight Compute stall
+Systems confirms selected execution and timing. No fresh Nsight Compute stall
 counter comparison is claimed here.
 
 ## Why the whole-serving gain is smaller
 
 The previous and new measured windows match **all 96 actual query/history
-vectors and their occurrences**, not just padded launch dimensions:
+vectors and their occurrences**, not only padded launch dimensions:
 
 - 66,544 query tokens: 65,536 in multi-query rows, 1,008 in one-query rows.
 - 138,411,520 causal query-key pairs per query head.
-- 44 pure C16 steps; zero orphan or unmapped kernel calls in the treatment.
+- 44 pure C16 steps. Zero orphan or unmapped kernel calls in the treatment.
 
 Only 19 steps contain both one-query and multi-query rows. Fourteen are
 multi-query-only and 63 are one-query-only. Query length alone does not prove
@@ -109,7 +109,7 @@ The mixed attention activity savings are about 158 ms, consistent in scale with
 the ordinary 64-output median improvement of 145 ms. This is not an additive
 causal decomposition of client wall time. Most attention activity and projection
 activity are unchanged. Dilution by unchanged work is a plausible explanation
-for the smaller 256-output gain; that longer cell did not receive this detailed
+for the smaller 256-output gain. That longer cell did not receive this detailed
 activity capture.
 
 ## Reference scope and remaining work
@@ -118,7 +118,7 @@ No fresh vLLM or SGLang end-to-end campaign was run in this change. Against the
 retained exact-work vLLM trace, first mixed attention is now 12.524 ms versus
 10.450 ms, while projection/postops remain 40.836 ms versus 32.423 ms. The second
 mixed attention vector is 29.149 ms versus 22.967 ms. These retained references
-show remaining optimization targets; they are not a fresh three-way serving
+show remaining optimization targets. They are not a fresh three-way serving
 speed claim. See the [equal-work report](BENCHMARK_EQUAL_WORK_PROOF_2026-10-03.md)
 for reference work and attribution limits.
 
@@ -145,8 +145,8 @@ Archive: `evidence.tar.gz`, SHA-256
 Remote archive directory:
 `/home/wlc004s/lunaflux-mixed-decode-archive-20261003.Xt2TtJHn`.
 The archive retains ordinary timing, request tokens, memory samples, trace,
-qualification logs, diagnostic overlays and failed preliminary attempts;
-disposable source/build copies are excluded. Failed attempts remain failures.
+qualification logs, diagnostic overlays and failed preliminary attempts.
+Disposable source/build copies are excluded. Failed attempts remain failures.
 
 Reproduction tools are MoonBit `.mbtx` programs under `benchmarks/gpu_pipeline`:
 `prepare_mixed_decode_serving`, `run_mixed_decode_ab`, `summarize_mixed_decode_ab`,

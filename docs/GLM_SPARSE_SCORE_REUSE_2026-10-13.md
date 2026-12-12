@@ -27,21 +27,21 @@ comparison remains outside the compiler.
 3. CUDA lowering implements publication barriers and device indexing. The
    actual frame consumes generated launch metadata and owns/account/releases
    scratch at preparation. No allocation, comparison or hashing in execution.
-4. Retain the serial leaf only as the existing offline diagnostic/reference;
-   the generic indexed-attention execution source selects the new plan.
+4. Retain the serial leaf only as the existing offline diagnostic/reference.
+   The generic indexed-attention execution source selects the new plan.
 
 Scratch capacity is `min(selected_width, maximum_history)` per query/head,
 with four bytes for each retained key and score. Valid rows have unique keys,
 so this bound cannot truncate legal work. Rows failing validation publish zero.
 Scores are overwritten by exactly represented BF16 probabilities only after
-all score consumers retire; no additional model weights or KV allocation.
+all score consumers retire. No additional model weights or KV allocation.
 
 Validation budget: deterministic varied/tail/GQA/invalid fixtures, up to five
 paired timing trials per representative short/long kernel shape, changed-source
 sanitizer/leak checks, and the existing six-prompt GLM corpus against the frozen
 vLLM results. No new full-model GPU run until both hosts are reachable and idle.
 Keep 96 GiB process caps, no process swap and 16 GiB host reserve for full-model
-runs; kernel probes use 2 GiB/no swap. New results go to non-overwriting paths.
+runs. Kernel probes use 2 GiB/no swap. New results go to non-overwriting paths.
 No payload hashes or integrity scans. The unavailable .179 is an infrastructure
 blocker for two-Spark timing, not a reason to fabricate or reuse unmatched times.
 
@@ -51,11 +51,11 @@ Read-only inspection of the actual retained GLM image's FlashInfer source
 (`flashinfer/mla/_sparse_mla_sm120.py` and
 `data/csrc/sparse_mla_sm120_decode_dsv3_2.cu`) shows:
 
-- At most 64 query tokens dispatch to decode; larger query batches use prefill.
+- At most 64 query tokens dispatch to decode. Larger query batches use prefill.
 - Decode distributes tokens, head groups and KV splits across the launch grid.
   Top-k 2048 creates 32 splits of 64 selected keys before a separate merge.
 - Each block has 288 threads: one IO warp and eight math warps. Two shared
-  buffers overlap TMA KV gathers with computation; FP8/BF16 matrix operations
+  buffers overlap TMA KV gathers with computation. FP8/BF16 matrix operations
   implement the score work. The block uses approximately 98 KiB of shared memory.
 - Online block softmax and a split merge have a different arithmetic topology
   from LunaFlux's ordered scalar folds. Its compressed FP8 KV is also a different
@@ -69,7 +69,7 @@ and materialization principle. It does not claim to implement all of FlashInfer.
 
 Paired root: `/tmp/lunaflux-glm-sparse-retained-20261013-v4`, on .178 GB10.
 Generated old and new leaves share the same varied BF16 inputs, dimensions and
-numeric expressions; five alternating-order CUDA-event trials follow warmup.
+numeric expressions. Five alternating-order CUDA-event trials follow warmup.
 New-kernel events average 20 launches, old-kernel events one launch. These are
 isolated GPU times, not request latency or throughput.
 This repeat uses production CUDA flags (`-O3`, default FMA setting, sm121).
@@ -91,16 +91,16 @@ inactive-query fixtures are bitwise identical to the retained serial leaf.
 This establishes preservation of that numerical program, not independent proof
 that the model/reference is correct. The full new-kernel fixture matrix passes
 memcheck/full leak, racecheck and synccheck: zero errors/hazards/leaks. Probe
-v2 paired unit memory peak was 69.1 MiB, zero swap; every run was capped at
+v2 paired unit memory peak was 69.1 MiB, zero swap. Every run was capped at
 2 GiB. This is process-accounting data, not a claim that systemd accounts for
-all unified GPU memory; the host reserve is checked separately.
+all unified GPU memory. The host reserve is checked separately.
 An independent single-key identity test at the fresh v3/v4 roots passes all six
 geometries: probability is one and output copies the corresponding value,
 including grouped-query head mapping. This does not use the serial kernel as
 an oracle. Invalid-row zero-output assertions are also independent.
 
-The maximum selected-width case exposes remaining selection-validation cost;
-this change does not claim optimal long-context scaling. Ordered denominator
+The maximum selected-width case exposes remaining selection-validation cost.
+This change does not claim optimal long-context scaling. Ordered denominator
 and per-column PV folds are deliberately retained. Pooling/index and hyper
 connection schedules, projections, and one-row prefill are not fixed here.
 
@@ -112,14 +112,14 @@ allocation when the budget is insufficient, including IndexShare consumers.
 There is no steady-state allocation or runtime benchmark dependency.
 
 Affected native tests pass: physical IR 36, generated selected source 3,
-indexed source 2, sparse runtime fixtures 6, GLM integration 17; benchmark
+indexed source 2, sparse runtime fixtures 6, GLM integration 17. Benchmark
 runner tests 2. The GLM checkpoint native check passes using the repository's
 existing migration warning exclusions (`-20-25-29-35-79-92`). The unexcluded
-full check still reports unrelated toolchain migration warnings; this is not a
+full check still reports unrelated toolchain migration warnings. This is not a
 new clean full-suite claim. Unrelated dirty toolchain/TLS files are preserved.
 
 The failed v1 probe compilation (missing newline between generated leaves) is
-retained; source concatenation was corrected before the successful v2 run.
+retained. Source concatenation was corrected before the successful v2 run.
 The AKO loop is retained, but its older `ako_trial.mbtx` wrapper performs
 mandatory `sha256sum` scans. This task deliberately uses the bounded,
 no-hashing paired runner instead, honoring the user's explicit instruction.
@@ -132,7 +132,7 @@ process peak, zero swap, 2 GiB cap). Runtime/artifact root:
 `/tmp/lunaflux-checkpoint-build-glm-sparse-retained-20261013-v1`.
 
 The committed executable exported the real 45-layer GLM placement at physical
-rows1/history64. Startup explicitly reports `payload_hashing=false`; existing
+rows1/history64. Startup explicitly reports `payload_hashing=false`. Existing
 shard labels are reused, no payload digest is computed. Planned stage bytes are
 102064287736 and 91516690644, both under the existing 103079215104-byte limit.
 The actual stage sources contain six and five new
@@ -140,7 +140,7 @@ The actual stage sources contain six and five new
 compile for sm121 under independent 2 GiB/no-swap CPU units and are downloaded
 along with the binary and source without overwriting previous artifacts.
 Existing CUDA unused-variable warnings remain visible. No full model was
-loaded for these checks; this proves export/build propagation, not execution
+loaded for these checks. This proves export/build propagation, not execution
 of all 45 layers or end-to-end correctness.
 
 ## End-to-end comparison status
@@ -164,8 +164,8 @@ for the recovered run, preserving the exact six prompts/EOS/output cap.
 
 On the subsequent requested retry, .179 accepted a fresh SSH login. Both hosts
 had no GPU owners or running containers and approximately 117 GiB available.
-The committed executable and fresh AOT above were staged on both machines;
-no payload hashing or integrity scan was performed.
+The committed executable and fresh AOT above were staged on both machines.
+No payload hashing or integrity scan was performed.
 
 Native root `/tmp/lunaflux-model-bench-glm-retained-20261013-v1` completed all
 six requests on the full 45-layer model, with source commit `015722c7`, fresh
@@ -184,7 +184,7 @@ retained the 16 GiB host reserve throughout. No profiler overlapped the run.
 
 Total measured request time is 323.475 seconds, excluding checkpoint loading.
 These are resident CLI completion times, including single-row prefill,
-generation, diagnostic completion-file output and request retirement—not
+generation, diagnostic completion-file output and request retirement, not
 decode-only throughput. The native
 first request has no excluded warmup. The 179 serial model steps recorded by
 transport epochs imply 1.806–1.808 seconds of request time per step, including
@@ -193,7 +193,7 @@ independently measured per-kernel or decode latency.
 
 The sparse fix demonstrably reaches full-model execution, but does not remove
 the remaining slow decoder implementations or one-row prefill. Historical
-643/671-second requests used different prompts and EOS settings; they still
+643/671-second requests used different prompts and EOS settings. They still
 cannot support an exact before/after speedup claim. The fresh vLLM comparison,
 including all strategy, timing and output caveats, is recorded in
 `BENCHMARK_SPARK_MODEL_COMPARISON_2026-10-12.md`.

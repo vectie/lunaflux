@@ -7,7 +7,7 @@ No production kernel, routing policy, or deployment changed.
 ## Conclusion
 
 The current decode kernel has a concrete **synchronous K/V staging bottleneck**.
-Its split companion partitions the same expensive inner loop; it does not
+Its split companion partitions the same expensive inner loop. It does not
 replace that loop with a better load/compute pipeline. Splitting helps B1
 substantially but barely helps B8 at long context. Merge is not the main cost.
 
@@ -23,21 +23,21 @@ partitions, more graphs, or more compiler passes is not supported as a fix.
 
 ## 1. Controlled experiment
 
-- RTX 5060 Ti only; runtime UUID
+- RTX 5060 Ti only. Runtime UUID
   `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`, PCI `00000000:17:00.0`.
 - Unchanged current attention CUBIN from
   `/dev/shm/lunaflux-decode-qwen-55c0650-r1/attention.cubin`, SHA-256
   `258cbe310c5e6a7a8702c0fd858e68363efec7d8891a1fb93b4185682f885f04`.
-  Matches module 8's digest in that runtime bundle; the module contains both
+  Matches module 8's digest in that runtime bundle. The module contains both
   direct decode and split8 partial/merge entry points.
 - BF16, 16 query heads, 8 KV heads, head dimension 128, page size 8.
   Fixed context vector `[59,128,256,512,1528,4096]`, batch vector `[1,8]`.
-  Each row has one decode query; no prefill/mixed-row work is measured here.
+  Each row has one decode query. No prefill/mixed-row work is measured here.
 - Deterministic synthetic Q/K/V and noncontiguous physical pages. Allocations,
   input uploads, double-precision CPU oracle and output checks are outside timing.
 - 200 identical launches captured in a CUDA Graph, three warm replays, one
   event-timed replay per measurement. Split total captures partial then merge.
-  Three independent process runs per shape/grid; context/grid order reversed
+  Three independent process runs per shape/grid. Context/grid order reversed
   in the middle trial. Direct precedes split within each process: this is not
   a fully randomized trial. Clocks were not locked.
 - Two grids: compact `grid.x=batch` and capacity `grid.x=32`. All other launch
@@ -69,7 +69,7 @@ B1 gains 6.87× at L1528 and 7.25× at L4096. B8 gains only 1.014× and
 is consistent across these three trials, but not an end-to-end improvement.
 
 The current compiler-readonly selection already restricts split to batch <=4
-and uses context bucket threshold 256; see
+and uses context bucket threshold 256. See
 `engine/device_step/paged_decode_split_prepare.mbt:102` and `:123`.
 Thus the big B1 direct→split number is **not a newly available serving gain**.
 These measurements do not justify simply removing the B8 restriction.
@@ -86,12 +86,12 @@ These measurements do not justify simply removing the B8 restriction.
 Compacting split grids removes measurable overhead, especially for B1, but
 does not fix B8's inner-loop cost. At B8/L1528, removing all isolated merge
 time would save only about 0.6% of split total. The direct B8 path already
-uses a compact grid in the serving trace; do not credit that saving twice.
+uses a compact grid in the serving trace. Do not credit that saving twice.
 
 ## 3. Counters distinguish insufficient parallelism from latency hiding
 
-Separate Nsight Compute collection: B8, compact grid, L128 then L1528;
-direct/partial/merge once per context. Kernel replay, 40 passes per kernel,
+Separate Nsight Compute collection: B8, compact grid, L128 then L1528.
+Direct/partial/merge once per context. Kernel replay, 40 passes per kernel,
 `--cache-control all --clock-control none`. These are cold-cache replay
 counters, **not** warm Graph timings or full-serving counters. Six kernels
 completed with the numerical oracle intact. Privileged profiling did not
@@ -113,7 +113,7 @@ Both direct and partial reserve 34076 dynamic shared bytes per block.
 Nsight reports a two-block/SM shared-memory limit, versus four blocks from
 registers. More blocks increase waves, not resident resources beyond this
 limit. At B1, direct has only eight blocks for 36 SMs, so split can fill idle
-SMs; B8 already has 64 direct blocks. This explains why additional partition
+SMs. B8 already has 64 direct blocks. This explains why additional partition
 parallelism has much less headroom there.
 
 L1528 direct reads 50.126 MB from DRAM and partial 50.130 MB in this collection.
@@ -138,7 +138,7 @@ in direct L1528 (addresses from this specific process):
 
 The corresponding split-partial sites account for 20367 / 22597 = 90.13%.
 Their producer chain contains `LDG.E.U16` K/V loads followed by shared stores.
-The shared-store PC is where the warp waits for global-load results; it is
+The shared-store PC is where the warp waits for global-load results. It is
 **not evidence that shared-memory bank conflicts caused that long-scoreboard
 stall**. Nor is 90% a predicted removable fraction of wall time.
 
@@ -147,7 +147,7 @@ shared tile, waits, computes, waits, then stages the next tile. It does not
 overlap the next K/V tile with current computation. The same structure exists
 in `kernels/luna_cuda_attention_tile_source/source_grouped_split.mbt:204`.
 This connects measured stalls to a specific compiler-emitted memory schedule,
-rather than a generic assertion that attention is slow.
+instead of a generic assertion that attention is slow.
 
 ## 5. What is concretely different in SGLang / vLLM?
 
@@ -162,8 +162,8 @@ over the first and last 32 decode forwards was:
 | SGLang, decode + merge | 0.279 | 0.806 | 0.527 |
 
 These are approximately aligned context windows, not identical per-token
-alignment: vLLM/LunaFlux have 255 decode forwards, SGLang 256. They also grow;
-their incremental cost is smaller. No new baseline throughput run was needed
+alignment: vLLM/LunaFlux have 255 decode forwards, SGLang 256. They also grow.
+Their incremental cost is smaller. No new baseline throughput run was needed
 or claimed for the isolated LunaFlux experiment.
 
 For SGLang, we additionally inspected the **installed FlashInfer header from
@@ -183,23 +183,23 @@ This directly contrasts with the synchronous scalar staging at LunaFlux's
 measured stall sites. It is a strong optimization hypothesis, **not an isolated
 proof that this single difference explains the complete framework ratio**.
 We have not collected identical-input instruction counters for the baseline
-kernels. The vLLM trace selects `flash_fwd_splitkv_kernel`; no claim about its
+kernels. The vLLM trace selects `flash_fwd_splitkv_kernel`. No claim about its
 exact instruction-level stall distribution is made here.
 
 ## 6. Compiler work implied by the diagnosis
 
-Keep attention as a pure mathematical fold/merge with explicit memory effects;
-improve its physical schedule rather than adding model-specific branches.
+Keep attention as a pure mathematical fold/merge with explicit memory effects.
+Improve its physical schedule instead of adding model-specific branches.
 
 1. **Vectorized tile transfer lowering:** prove alignment/contiguity and form
-   wider loads; handle partial tiles with predicates. First compare this alone
+   wider loads. Handle partial tiles with predicates. First compare this alone
    against the measured scalar staging, without changing softmax arithmetic.
 2. **Software pipeline scheduling:** represent load readiness and buffer
-   lifetimes explicitly; overlap next-tile transfer with the current fold.
+   lifetimes explicitly. Overlap next-tile transfer with the current fold.
    CUDA asynchronous-copy details remain in device lowering.
 3. **Resource-aware storage selection:** jointly choose tile size, stages,
    register/shared residency and work distribution. Blindly doubling this
-   34 KB buffer may reduce occupancy further; larger tiles are not always better.
+   34 KB buffer may reduce occupancy further. Larger tiles are not always better.
 4. **Shape-conditioned direct/partition choice:** benchmark batch, live context,
    head geometry and device. B1's win must not become a global split8 rule.
 5. Afterwards measure Q residency, address reuse and alternative reduction
@@ -208,24 +208,24 @@ improve its physical schedule rather than adding model-specific branches.
 
 The immediate next A/B is vectorized staging, then pipelining, then their
 combination with explicit resource measurements. This turn diagnoses the
-existing compiler kernels; it does not implement or claim those improvements.
+existing compiler kernels. It does not implement or claim those improvements.
 
 ## Reproduction artifacts
 
 - Remote/local raw results:
-  `/dev/shm/lunaflux-attention-crossover-20260906-r1` on the NVIDIA host;
+  `/dev/shm/lunaflux-attention-crossover-20260906-r1` on the NVIDIA host.
   `/private/tmp/lunaflux-attention-crossover-20260906-r1` locally.
-- `summary.csv`: 3-repeat means/min/max; `counter-summary-v3.csv`: units retained;
+- `summary.csv`: 3-repeat means/min/max. `counter-summary-v3.csv`: units retained.
   `counters-sass.csv` and `sass-top-stalls.txt`: exact instruction attribution.
 - `harness-timing.cu` and `harness-counter.cu` preserve the two diagnostic
   harness versions. `flashinfer-decode.cuh` is the inspected installed header.
-  Script orchestration/analysis is `.mbtx`; the installed async package lacks
+  Script orchestration/analysis is `.mbtx`. The installed async package lacks
   the skill's newer shell API, so scripts use its shell-free process API.
 - Local archive: `/private/tmp/lunaflux-attention-deep-diagnosis-20260906-r1.tar.gz`.
   SHA-256: `faac84228d882ea567a78a68ea86151411c23b10863616796ddf9d18b855596a`.
 - Nsight report SHA-256:
-  `f8bdb84e095e3a5d3268fe54d74ffe5a068479e1a7a1603e8bcd968b3330fb59`;
-  downloaded local hash matches. Final GPU process query is empty.
+  `f8bdb84e095e3a5d3268fe54d74ffe5a068479e1a7a1603e8bcd968b3330fb59`.
+  Downloaded local hash matches. Final GPU process query is empty.
 - No production files were rebuilt/replaced, no persistent profiling permission
   changed, and no production rollout performed. Numerical checks are specific
   to this fixture, not complete model-output equivalence or a new sanitizer run.

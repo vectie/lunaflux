@@ -36,8 +36,8 @@ does not establish equal cache behavior, scheduling or physically padded work.
 One-query rows are not classified as decode solely from their query length.
 
 The SGLang window includes sixteen additional one-query tokens and four orphan
-kernel calls totaling 15.040 us. Its chunking differs; this ledger is not an
-exact SGLang work match. The analyzer retains these differences rather than
+kernel calls totaling 15.040 us. Its chunking differs. This ledger is not an
+exact SGLang work match. The analyzer retains these differences instead of
 subtracting them by assumption.
 
 ## Equal work chains are slower
@@ -68,8 +68,8 @@ projection chain gives 34.502 ms, still below LunaFlux's 41.480 ms. This
 conservative comparison does not depend on pretending unknown GEMM symbols
 identify output or down.
 
-The first q2048 p0 step has only 109 observed LunaFlux projection/postop calls;
-it is not used for a complete projection-chain conclusion. The final single-row
+The first q2048 p0 step has only 109 observed LunaFlux projection/postop calls.
+It is not used for a complete projection-chain conclusion. The final single-row
 match also contains substantial unmapped reference activity. All raw groups and
 call counts remain in the output instead of silently treating missing calls as
 equivalent full chains.
@@ -100,15 +100,15 @@ The startup mixed graph inserts a disjoint decode companion after prefill in
 [attention_phase_prepare.mbt](../engine/device_step/attention_phase_prepare.mbt).
 The route admission in
 [measured_attention_routes.mbt](../engine/device_step/measured_attention_routes.mbt)
-restricts ordinary and partitioned decode route IDs to pure DecodeGraph buckets;
-those IDs are not automatically usable as mixed graph alternatives.
+restricts ordinary and partitioned decode route IDs to pure DecodeGraph buckets.
+Those IDs are not automatically usable as mixed graph alternatives.
 
 Across the seven exact common mixed vectors, LunaFlux attention activity exceeds
 vLLM by 16.092 to 20.120 ms per step. This directly locates substantial activity
 in mixed execution. It does not prove that replacing the companion with a
 partitioned implementation will recover the complete excess: that requires a
 same-work, same-law full mixed-graph A/B. Prefill and decode have disjoint output
-row domains; two kernel families alone are not proof of duplicate computation.
+row domains. Two kernel families alone are not proof of duplicate computation.
 
 This is an execution decomposition and selection issue as well as a kernel
 implementation issue. It is not evidence that functional compiler architecture
@@ -118,13 +118,13 @@ is inherently slower or that another IR layer alone will solve it.
 
 The previous paired affine-position experiment removed a redundant dependent
 position equality load. It preserved arithmetic, operands, launch geometry and
-allocated register residency. Six correctness cases were bitwise identical;
-memory, race and synchronization checks passed.
+allocated register residency. Six correctness cases were bitwise identical.
+Memory, race and synchronization checks passed.
 
 Unprofiled median event time fell from 935.664 to 853.285 us, an 8.8% reduction.
 Allocated registers remained 232 and residency remained two blocks per SM.
 This is a concrete intervention proving that implementation-level load dependency
-removal can accelerate the kernel; it is stronger than inferring speed from
+removal can accelerate the kernel. It is stronger than inferring speed from
 instruction count or occupancy. Details and limitations are in the
 [affine repair report](BENCHMARK_AFFINE_POSITION_REPAIR_2026-10-03.md).
 

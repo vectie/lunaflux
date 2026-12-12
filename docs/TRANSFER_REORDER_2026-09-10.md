@@ -23,14 +23,14 @@ Production lowering remains unchanged in this experiment.
 All variants pass the existing paired 11-length bitwise comparison and
 T1024 racecheck/synccheck. Source-attributed excessive shared wavefronts are
 also zero. Only T1024 has fresh hardware-counter coverage for these reordered
-variants; other lengths require counters before replacing the prior
+variants. Other lengths require counters before replacing the prior
 ten-length-tested production lowering.
 
 ## Transformation
 
 The successful variant retains the barrier between global reads and shared
 publishing. It removes only the stage lambda's final CTA barrier. The existing
-initial barrier still precedes the first consumption; the existing loop-end
+initial barrier still precedes the first consumption. The existing loop-end
 barrier completes publication before the next iteration consumes that stage.
 Next-stage publishing and current-stage consumption address different slots.
 The original reduction order, operands, output epilogue and launch geometry
@@ -40,9 +40,9 @@ lifetime across the read/publish barrier.
 The single-batch variant doubles the number of phase boundaries and is slower.
 These results support synchronization placement as a useful lever, but do not
 quantify independent register/occupancy costs. The approximately 390 us older
-nonzero-conflict path has not been recovered; 490 us is still roughly 26%
+nonzero-conflict path has not been recovered. 490 us is still roughly 26%
 above that historical number. The probe's `old_us` near 499 us denotes its
-older r5 reference binary, not the 390 us path; do not mix those baselines.
+older r5 reference binary, not the 390 us path. Do not mix those baselines.
 
 ## Reproduction
 
@@ -60,7 +60,7 @@ Device: RTX 5060 Ti, sm120, UUID
 `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`. Compilation uses CUDA 13.1,
 `-O3 --fmad=false --maxrregcount=128`. NCU uses SourceCounters and SpeedOfLight,
 explicit shared load/store hardware totals, cache-control all and
-clock-control none. Normal timings above are not NCU durations; three trials
+clock-control none. Normal timings above are not NCU durations. Three trials
 are descriptive measurements, not a statistical confidence interval.
 
 ## Attempt to recover 390 us
@@ -74,12 +74,12 @@ MMA and lowering the compiler register budget. No production code was changed.
 | Prior 490-us schedule, register budget 64 | 394.33–394.44 | 79,045; 80,132 | 585,952; 593,029 |
 | Deferred transfer, register budget 64 | 371.32–371.50 | 74,035; 75,836 | 696,343; 698,862 |
 
-The low-budget prior schedule actually uses 60 registers rather than the
+The low-budget prior schedule actually uses 60 registers instead of the
 default schedule's 80, with zero stack or spill bytes in ptxas output. It is
 numerically correct but fails the user's hardware-zero constraint. The faster
 371-us combination fails that constraint too. All four r3 configurations
 (including the repeated default control) pass paired numerical comparison,
-racecheck and synccheck; source-attributed excessive wavefronts remain zero.
+racecheck and synccheck. Source-attributed excessive wavefronts remain zero.
 
 This sharp tradeoff strengthens the need to isolate occupancy/concurrent CTA
 effects from source bank-address collisions. Register allocation changes

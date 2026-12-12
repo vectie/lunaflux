@@ -3,21 +3,21 @@
 The installed original MiniMax H3 pipeline calls VideoVAE decoding inside an
 FP16 autocast region. LunaFlux previously emitted BF16 transformer kernels.
 The formats have equal storage width but different rounding and exponent
-ranges; this was a real numerical-contract mismatch, not a media quality pass.
+ranges. This was a real numerical-contract mismatch, not a media quality pass.
 
 The model plan now selects an explicit `AutocastFloat::Float16` law in precision
-IR. Backend-private rendering refines operand/publication primitives; model
+IR. Backend-private rendering refines operand/publication primitives. Model
 planning does not contain CUDA types or instructions. Generic renderers retain
 their existing BF16/F32 defaults for unrelated consumers. The correction is:
 
-- post-quant convolution: FP16 operands/bias, F32 accumulation, FP16 result;
+- post-quant convolution: FP16 operands/bias, F32 accumulation, FP16 result.
 - embedding: original F32 module arithmetic, then FP16 publication, followed
-  by F32 register concatenation;
+  by F32 register concatenation.
 - transformer: FP16 QKV, attention/projection and gated-MLP intermediates,
-  retaining F32 normalization arithmetic, scales and residual storage;
+  retaining F32 normalization arithmetic, scales and residual storage.
 - rotary: FP16 rounding after each normalized-coordinate operation and the
-  angle-scale multiplication; F32 frequency multiplication and trigonometry,
-  then FP16 cosine/sine and rotary products;
+  angle-scale multiplication. F32 frequency multiplication and trigonometry,
+  then FP16 cosine/sine and rotary products.
 - final normalization/output projection: existing F32 behavior unchanged.
 
 The original component sources were read from
@@ -32,14 +32,14 @@ not modified.
 from the affected package test, compiles it for GB10, and checks independent
 FP16 boundaries for convolution, embedding, normalization, QKV, rotary tables,
 value passthrough and down projection. Remaining tail stages have finite-output
-checks; this is not a complete independent oracle for their mathematical chain.
+checks. This is not a complete independent oracle for their mathematical chain.
 On Spark `.179`, `/tmp/lunaflux-minimax-video-fp16-20261011-v2` passes correctness,
 memcheck (zero errors/leaked bytes), racecheck and synccheck. The first probe's
-compile errors remain separately in `v1`; no GPU result is attributed to it.
+compile errors remain separately in `v1`. No GPU result is attributed to it.
 
 Local native check and the complete suite pass with the existing migration
 warning settings (`-20-25-29-35-79-92`): **4,994/4,994**. An earlier run had one
-zero-wait socket polling failure; the affected 57-test package passes separately
+zero-wait socket polling failure. The affected 57-test package passes separately
 and the full rerun passes. No warning setting or production hardening changed.
 
 Checkpoint-weight decoder execution and visually/aurally meaningful joint media

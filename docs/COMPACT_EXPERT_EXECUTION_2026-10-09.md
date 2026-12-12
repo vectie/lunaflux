@@ -2,7 +2,7 @@
 
 Feature work resumes with TLS-provider and broad warning-migration work paused.
 This implementation connects packed checkpoint storage to actual expert
-computation; it is not another admission/evidence abstraction.
+computation. It is not another admission/evidence abstraction.
 
 The functional path is:
 
@@ -13,7 +13,7 @@ The functional path is:
 5. The generic integration prepares reusable launches for OrderedKernelExecutor.
 
 Weights stay compact. There is no whole-bank BF16 expansion or token-path JIT.
-Projection work is computed once per selected expert, rather than recomputing
+Projection work is computed once per selected expert, instead of recomputing
 the entire gate/up dot inside each down-output loop. Device resources remain
 caller-owned and use the existing deterministic-release API.
 
@@ -30,11 +30,11 @@ caller-owned and use the existing deterministic-release API.
   CPU reference comparison uses absolute tolerance 0.002.
 - Compute Sanitizer memcheck: zero errors and zero leaked allocations.
   Racecheck: zero hazards. Synccheck: zero errors.
-- GPU fixture data is below 32 KiB; no full model was loaded and trial workloads
+- GPU fixture data is below 32 KiB. No full model was loaded and trial workloads
   were untouched. Raw remote outputs are in /tmp/lunaflux-packed-expert.CTnuyg.
 
 moon info completed with zero errors. Warning-denied checks still encounter
-pre-existing toolchain deprecation warnings; their broad migration is not part
+pre-existing toolchain deprecation warnings. Their broad migration is not part
 of this feature change.
 
 ## Remaining real features

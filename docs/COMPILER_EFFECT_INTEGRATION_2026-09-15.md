@@ -37,10 +37,10 @@ It rejected the new zero-scratch companion during release publication. Commit
 workspace and launch-geometry checks. The executor preserves the explicit
 bounded launch dimensions from the admitted artifact through bucket dispatch.
 Regressions exercise both zero-scratch and prior scratch-bearing companions.
-This is startup validation only; no token-step check was added.
+This is startup validation only. No token-step check was added.
 
 Clean Linux source `3b2f25d4` passes 3108/3108 native tests. Its kernel tree is
-unchanged from `a73c7bb1`; current release binding can therefore reuse those
+unchanged from `a73c7bb1`. Current release binding can therefore reuse those
 compiled modules while independently regenerating their expected identities.
 This does not reuse an old runtime executable or relabel an old benchmark.
 

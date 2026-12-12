@@ -11,7 +11,7 @@ union for complete historical tiles. When `kb + key_tile <= first_position`,
 K addresses come exclusively from the paged view. Mixed boundary tiles retain
 the original selection, and V consumes the previously computed address product.
 No model identity or Qwen shape check is involved. The helper is shared by
-the specialized and general branches, rather than maintaining two kernels.
+the specialized and general branches, instead of maintaining two kernels.
 
 The softmax rescaling alpha uses the existing bit-masked exact `expf` selection,
 preserving positive zero for an infinite previous maximum. Approximate `__expf`
@@ -44,10 +44,10 @@ from the preceding report still apply.
 Remote measurement directory:
 `/tmp/lunaflux-instruction-compiler3-timing-20260914-r1`.
 Generated source: `/tmp/lunaflux-instruction-compiler3-20260914.cu`.
-The runtime selection and full-model benchmark must be verified independently;
-emitting an improved c322 does not prove the deployed graph selects it.
+The runtime selection and full-model benchmark must be verified independently.
+Emitting an improved c322 does not prove the deployed graph selects it.
 
 Validation: warning-denied native check, source tests 32/32, parallel AOT tests
 4/4, full native suite 3739/3739, and all nine memcheck/racecheck/synccheck runs
 across the three representative workloads passed. The full native build emits
-existing Clang allocation-probe attribute warnings; MoonBit checks passed.
+existing Clang allocation-probe attribute warnings. MoonBit checks passed.

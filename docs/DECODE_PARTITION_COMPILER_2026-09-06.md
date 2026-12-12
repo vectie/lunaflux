@@ -3,13 +3,13 @@
 The portable attention optimizer now rewrites a decode online-softmax fold
 into a partition map, local folds, and stable ascending softmax-state merge
 when the query/batch/head map lacks parallelism. This reuses the prefill
-functional representation; model builders do not contain CUDA or model-name
+functional representation. Model builders do not contain CUDA or model-name
 dispatch. Floating-point reduction order changes and is checked numerically,
 not assumed bit-identical by an associativity claim.
 
 CUDA lowering implements both direct register and grouped/shared-KV partials.
-Decode workspace is indexed by sequence row rather than packed token index.
-Empty partitions contribute the identity; the merge touches only decode rows.
+Decode workspace is indexed by sequence row instead of packed token index.
+Empty partitions contribute the identity. The merge touches only decode rows.
 The runtime reuses its two-launch executor and deterministic workspace release.
 V7 explicitly distinguishes the read-only compiler pair from legacy V3 KV-writing
 split kernels. Both partial and merge geometry come from the same portable
@@ -29,7 +29,7 @@ same compiler. The old one-CTA grouped schedule is the comparison baseline.
 | 1528 / 8 | 428.95 | 922.96 | 442.47 |
 
 These are initial 200-iteration CUDA-event means, not full-model throughput.
-The shared-KV path is selected for small decode batches; short contexts and
+The shared-KV path is selected for small decode batches. Short contexts and
 larger batches retain the one-kernel path. All nine cases, including context 1
 (empty partitions) and mixed prefill/decode rows, matched a stable FP64 CPU
 oracle within 0.000477 absolute error, preserved prefill rows and KV bytes,
@@ -41,8 +41,8 @@ Completed on the same RTX 5060 Ti, Qwen3-0.6B BF16, identical input token IDs,
 fixed output lengths, greedy sampling, c32 deployment capacity and eager
 execution. No other GPU workload ran concurrently. Each table value is the
 median of three trials: four sequential requests for C1, eight requests for
-C8, with warmup before each trial. Rate includes prefill and streaming overhead;
-it is not isolated decode throughput. Only LunaFlux was rerun, not competing
+C8, with warmup before each trial. Rate includes prefill and streaming overhead.
+It is not isolated decode throughput. Only LunaFlux was rerun, not competing
 frameworks. The baseline already includes the control-reactor progress fix.
 
 | Input / output / concurrency | Baseline token/s | New token/s | Change |
@@ -57,7 +57,7 @@ frameworks. The baseline already includes the control-reactor progress fix.
 | 1528 / 32 / 8 | 92.23 | 108.74 | +17.89% |
 
 The first three C8 differences are approximately noise-level. The split path
-is disabled above four active decode rows; a C8 run can still benefit during
+is disabled above four active decode rows. A C8 run can still benefit during
 its smaller-batch tail. Neither constant batch size nor split usage for every
 request is implied by the client concurrency setting.
 
@@ -86,8 +86,8 @@ The final combined CUBIN, including the unchanged baseline entry point, was
 also tested directly with the actual eight-token page geometry. The same
 FP64 oracle, mixed-row preservation, empty-partition, KV-immutability and
 deterministic cleanup checks pass. Maximum observed absolute error was
-0.00024142. Compute Sanitizer memcheck reports **0 errors and 0 bytes leaked**;
-stderr is empty. The oracle exercises the attention operator, not full-model
+0.00024142. Compute Sanitizer memcheck reports **0 errors and 0 bytes leaked**.
+Stderr is empty. The oracle exercises the attention operator, not full-model
 quality equivalence.
 
 | Context / batch | Baseline µs | Compiler shared-KV split-8 µs | Speedup |
@@ -108,8 +108,8 @@ uses a conservative measured crossover (context bucket ≥256, batch bucket ≤4
 
 ## Reproduction and validation
 
-- Implementation: `4cfae98`; compiler-only symbol/dead-binding fixes:
-  `55c0650`, `f0ed43f`. Runtime and worker were built from `4cfae98`; their
+- Implementation: `4cfae98`. Compiler-only symbol/dead-binding fixes:
+  `55c0650`, `f0ed43f`. Runtime and worker were built from `4cfae98`. Their
   source is unchanged by these compiler-only fixes. Final regression additions
   are in `fe25ddf`.
 - Final compiler source archive SHA-256:
@@ -120,20 +120,20 @@ uses a conservative measured crossover (context bucket ≥256, batch bucket ≤4
   used by the serving A/B. The latter's unused binding warning is fixed, not
   suppressed.
 - GPU UUID `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`, PCI
-  `00000000:17:00.0`; CUDA 13.1.115. NVCC SHA-256
-  `6ce80365abc2f14ff5f9e069fe687a93d4eaacc555dbf1d1696ee899d39df52a`;
+  `00000000:17:00.0`. CUDA 13.1.115. NVCC SHA-256
+  `6ce80365abc2f14ff5f9e069fe687a93d4eaacc555dbf1d1696ee899d39df52a`.
   Compute Sanitizer SHA-256
   `5cba659e1cd603aa2370e103425f184368e6ed405da90ce85743c4399c324dbc`.
 - Focused packages: **241/241 passed**. Clean committed-source formatting and
-  warning-denied native check passed. Linux release binaries built; an existing
+  warning-denied native check passed. Linux release binaries built. An existing
   third-party async C-stub declaration warning remains.
 - Full native suite is **not green**: it aborts in
   `kernels/luna_cuda_fp8_projection_aot/lowering_test.mbt:164`, inside
   `derive_fp8_projection_operands` through the fixture's `try!`. The same test
   independently aborts in a clean pre-change `41cb17f` checkout. This unrelated
   FP8 issue was not changed as part of decode optimization.
-- Both isolated serving runs report `drain_acknowledged=1`, with empty stderr;
-  the GPU has no remaining benchmark compute processes. Production was untouched.
+- Both isolated serving runs report `drain_acknowledged=1`, with empty stderr.
+  The GPU has no remaining benchmark compute processes. Production was untouched.
 - Remote results: `/dev/shm/lunaflux-decode-qwen-55c0650-r1` and
   `/dev/shm/lunaflux-decode-probe-20260906-r1`. The local archive is
   `/private/tmp/lunaflux-decode-results-f0ed43f-20260906-r1.tar.gz`, SHA-256

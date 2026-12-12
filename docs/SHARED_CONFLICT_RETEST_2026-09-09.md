@@ -3,8 +3,8 @@
 ## Result
 
 The counters are **not all zero**. Across 75 fresh profiled launches, measured
-ordinary shared instructions have zero source-attributed excessive wavefronts;
-remaining source-attributed excess is in LDGSTS copy instructions. Aggregate
+ordinary shared instructions have zero source-attributed excessive wavefronts.
+Remaining source-attributed excess is in LDGSTS copy instructions. Aggregate
 hardware load/store conflict counters remain nonzero on several kernels,
 including kernels with zero source-attributed excess. These are different
 measurements, not interchangeable definitions of completion.
@@ -14,20 +14,20 @@ No production compiler or kernel changes were made during this retest.
 ## Source and method
 
 - Source HEAD: `0e9aed6d8265ec4ddafafbd5ba9a6322782c0a3a`.
-- Projection artifacts: `lunaflux-unified-fold-20260909-r5`; their generated
+- Projection artifacts: `lunaflux-unified-fold-20260909-r5`. Their generated
   sources were previously compared byte-for-byte against the final exporter.
 - Attention was freshly exported from current HEAD, selected prefill schedule
   313: query tile 32, KV tile 64, head width 128, block 256, shared 49,152 bytes.
 - GPU: RTX 5060 Ti, UUID `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`, PCI 17:00.0.
 - CUDA/NCU: `/usr/local/cuda-13.1/bin`.
-- NCU: SourceCounters; explicit shared load/store bank-conflict sum metrics;
-  cache-control all, clock-control none, one selected launch per report.
+- NCU: SourceCounters. Explicit shared load/store bank-conflict sum metrics.
+  Cache-control all, clock-control none, one selected launch per report.
 - Source totals sum SASS `L1 Wavefronts Shared Excessive`, partitioning LDGSTS
   from other shared instructions. Hardware totals come from the raw metric CSV.
 - This is a counter replay, not a fresh latency or end-to-end benchmark.
 
 NVIDIA explains that the aggregate hardware metric can include other shared
-arbitration replays; source excessive-wavefront counts better isolate address
+arbitration replays. Source excessive-wavefront counts better isolate address
 bank conflicts. This does **not** prove the cause of every residual hardware
 count in this run. See [NVIDIA's metric explanation](https://forums.developer.nvidia.com/t/shared-memory-bank-conflicts-and-nsight-metric/115731/15/).
 
@@ -43,7 +43,7 @@ count in this run. See [NVIDIA's metric explanation](https://forums.developer.nv
 
 ## Projection token vector
 
-QKV K=1024/N=4096; output K=2048/N=1024; MLP hidden=1024,
+QKV K=1024/N=4096. Output K=2048/N=1024. MLP hidden=1024,
 intermediate=3072. All measured other-source excess is zero.
 
 | Tokens | QKV copy | Output copy | Gate/up copy | Down copy |
@@ -69,7 +69,7 @@ having no measured shared instructions.
 Attention: tokens `[1,7,17,31,32,33,65,504,1024]`, fixed total context 1528,
 query positions `1528-T..1527`, 16 query heads, 8 KV heads, page size 8.
 Every source copy/other excess is zero. These all replay the **prefill**
-schedule, including T=1; they do not test selected decode attention.
+schedule, including T=1. They do not test selected decode attention.
 
 Default vocabulary head: K=1024/N=151936, input T=33.
 
@@ -109,15 +109,15 @@ partial-row vocabulary head, and small-group MLP copies. Ordinary consumer
 source excess is already zero in this matrix. Residual aggregate hardware
 counts require instruction/replay isolation before attributing them solely to
 address bank conflicts. Any subsequent implementation should jointly plan
-producer, shared layout and consumer in the generic compiler; this retest
+producer, shared layout and consumer in the generic compiler. This retest
 does not introduce a model-specific workaround.
 
 ## Raw reports
 
 Remote directories:
 
-- `/run/user/1000/lunaflux-recount-0e9aed6-r1` — 44 projection reports.
-- `/run/user/1000/lunaflux-recount-0e9aed6-r2` — 31 extended reports.
+- `/run/user/1000/lunaflux-recount-0e9aed6-r1`: 44 projection reports.
+- `/run/user/1000/lunaflux-recount-0e9aed6-r2`: 31 extended reports.
 
 Each contains NCU reports, source-summary logs and raw metric CSVs. The archive
 also includes the diagnostic drivers and fresh attention source:

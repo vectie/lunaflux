@@ -7,9 +7,9 @@ This is a complete attention-chain experiment, not an end-to-end token/s result.
 
 ## Exact experiment
 
-- Spark .179, GB10 sm121; UUID `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`,
+- Spark .179, GB10 sm121. UUID `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`,
   PCI `0000000F:01:00.0`.
-- Source base `b27f45ea` plus this binding increment; the archived overlay and
+- Source base `b27f45ea` plus this binding increment. The archived overlay and
   executable/source digests identify the tested code independently of its commit.
 - Qwen3-0.6B BF16 attention geometry: 16 query heads, 8 KV heads, head dimension
   128, page size 8. Inputs are deterministic synthetic values and physical pages
@@ -21,7 +21,7 @@ This is a complete attention-chain experiment, not an end-to-end token/s result.
   repetitions per timing. CUDA events cover the complete partial-plus-merge
   chain. These launches are not a captured production graph.
 - Serialized GPU work, systemd user units limited to 8 GiB with no swap and a
-  30-minute timeout; every trial requires 32 GiB MemAvailable reserve. Observed
+  30-minute timeout. Every trial requires 32 GiB MemAvailable reserve. Observed
   control-trial availability stayed above 115 GiB.
 
 Tool hashes:
@@ -47,8 +47,8 @@ The measured workload was C8 with 8,192 previous tokens, hence compiler context
 
 All twelve passed the probe's numerical checks. c468/two partitions had the
 lowest median and 532,480 bytes of scratch at the 32-row compiled envelope,
-versus 1,064,960/four and 2,129,920/eight. The nearby SIMT timings overlap;
-this does not establish that two partitions are universally faster than four.
+versus 1,064,960/four and 2,129,920/eight. The nearby SIMT timings overlap.
+This does not establish that two partitions are universally faster than four.
 The synchronous matrix alternative c480 was substantially slower in this sweep.
 
 ## Same module attribution
@@ -57,14 +57,14 @@ The first retest measured 1,159.64 µs for the composed split chain versus
 1,233.91 µs for the frozen unsplit kernel, about 6% improvement. However, the
 new module's **unsplit** entry also beat that frozen kernel by about 6.5%.
 Source comparison found different score handling: the frozen source retained
-scores/probabilities in registers and used shuffles; committed code materialized
+scores/probabilities in registers and used shuffles. Committed code materialized
 them in shared memory with separate full-tile/tail loops. Candidate ID 468 and
 the arithmetic-law name alone did not establish identical implementations.
 Compiler flags matched. The old-baseline comparison therefore cannot isolate
 the contribution of partitioning.
 
 The decisive control uses the same CUBIN and compiler configuration for both
-entries. Lower is better; percentage change is the median of paired changes.
+entries. Lower is better. Percentage change is the median of paired changes.
 History below excludes the current token.
 
 | Workload | Unsplit median µs | Two-partition chain median µs | Paired time change |
@@ -78,7 +78,7 @@ by 48.4–50.7%. The long single-row result is consistent with greater parallel
 work, but no new counters were collected to apportion latency hiding, instruction
 count or memory effects. It must not be called a 50% serving throughput gain.
 
-Standalone-selected versus composed-selected output is bitwise equal; paired
+Standalone-selected versus composed-selected output is bitwise equal. Paired
 timing changes lie within roughly ±1%, with median change 0.74% slower. The
 ordinary entry also remains bitwise equal to the frozen reference on the tested
 C8/8K fixture, despite different generated score handling.
@@ -92,7 +92,7 @@ These checks are not a model-quality or exhaustive all-shape proof.
 An initially stronger bitwise requirement stopped the short-context partition
 control: difference 0.000244141, sampled oracle error 0.000242642. Its logs remain
 preserved. Partition changes are alternative softmax reductions, explicitly
-allowed in this offline search; they are not bitwise-preserving layout changes.
+allowed in this offline search. They are not bitwise-preserving layout changes.
 The continued controls retain the existing numerical bound for partition changes
 and require bitwise equality for symbol-only adaptation and the ordinary-entry
 identity control. No source or binary changed between these checks.
@@ -104,20 +104,20 @@ absent after the campaign.
 
 One earlier CPU-only build failed because a macOS tar overlay contained AppleDouble
 `._*.mbt` metadata. A new overlay excluding extended metadata and a fresh source
-directory fixed packaging; the failed directory and logs were retained.
+directory fixed packaging. The failed directory and logs were retained.
 
 ## Architecture and validation
 
 `--bind-decode-chain` requires explicit measured chain inputs. It preserves the
 selected lowering/ABI/workspace while adapting stable runtime symbols. Binding
 rejects incompatible ordinary/split arithmetic laws, KV tiles and pipeline stages
-before publishing artifacts. Selection and composition are immutable operations;
-there is no request-time tuning or new token-step validation.
+before publishing artifacts. Selection and composition are immutable operations.
+There is no request-time tuning or new token-step validation.
 
 The runtime builder now forwards all supported typed decode descriptors instead
 of recognizing only two legacy laws. It no longer appends an incompatible older
 split implementation to a module that already contains its own partial/merge
-pair. Bundle v15 authenticates the exact partition count; startup prepares launch
+pair. Bundle v15 authenticates the exact partition count. Startup prepares launch
 grids and scratch from that count, replacing a hardcoded eight. Legacy bundles
 keep their existing format and eight-partition interpretation.
 
@@ -148,10 +148,10 @@ Remote evidence root:
 `/home/wlc004s/lunaflux-joint-decode-20261008.mdBKwhrO`.
 It preserves the sweep, selected module, timing records, commands, failed controls,
 same-module retest, sanitizer output, source audit and validation logs. `FILES.sha256`
-seals the exported evidence; the compressed archive is also verified after download.
+seals the exported evidence. The compressed archive is also verified after download.
 
 Archive SHA-256:
 `638e9e79e72054c705f4f212b5ccd0f76a9019c781d10bb817ac5115655765a8`.
 Downloaded without overwrite to
-`/tmp/lunaflux-joint-decode-evidence-20261008.2pjL2dbi/evidence-v1.tar.gz`;
-the local SHA-256 matches the remote archive.
+`/tmp/lunaflux-joint-decode-evidence-20261008.2pjL2dbi/evidence-v1.tar.gz`.
+The local SHA-256 matches the remote archive.

@@ -7,7 +7,7 @@ The metadata-clean portable source archive SHA-256 is
 On the Linux NVIDIA host it passes the warning-denied 506-task native check and
 2,297/2,297 tests, including platform-specific tests skipped on macOS. The only
 compiler warning is the known vendored MoonBit async C declaration warning for
-`posix_spawn_file_actions_addchdir_np`; first-party MoonBit warnings remain
+`posix_spawn_file_actions_addchdir_np`. First-party MoonBit warnings remain
 denied.
 
 The sealed current-source physical evidence is
@@ -47,12 +47,12 @@ On the Linux NVIDIA host it passes the warning-denied 503-task native check,
 2,291/2,291 tests, the pinned worker-executable and child-control sanitizer
 gates, activation-allocation audit, process ABI boundary, and worker authority
 boundary. The only compiler warning is the known vendored MoonBit async C
-declaration warning for `posix_spawn_file_actions_addchdir_np`; first-party
+declaration warning for `posix_spawn_file_actions_addchdir_np`. First-party
 MoonBit warnings remain denied.
 
 The sealed current-source physical evidence is
 `/tmp/lunaflux-final29-current-source-physical-20260828`. `RESULT.txt` records
-`outcome=passed`, `exit_status=0`, and `terminal_stage=complete`; source-file,
+`outcome=passed`, `exit_status=0`, and `terminal_stage=complete`. Source-file,
 worker, baseline launch, prefix launch, and evidence-manifest SHA-256 values are
 `96c196e18e39383a9962ba91cb66a633abba925c4eb8686ff90f17aae127e9e1`,
 `cd6560ce9a4f638b452d8ca1cd084e999cc845d89f414a21974e7129cf262547`,
@@ -79,7 +79,7 @@ The final29 Phase 2/3 v3 fast and timer diagnostics each pass 2,300 waves and
 balanced accepts/disconnects, positive batching/backpressure/cancellation
 counters, `kv_free8`, and closed child authority. The final29 24-hour soak also
 passes. `RESULT.txt` records `outcome=passed`, `exit_status=0`, and
-`elapsed_millis=86400012`; the worker's single terminal line measures
+`elapsed_millis=86400012`. The worker's single terminal line measures
 86,400,002 milliseconds across 43,200 cycles and 86,400 requests, with every
 required wave counter positive, 833 balanced accepts/disconnects, and final
 resources `queue0,active0,kv_used0,kv_free8,pending0,child_closed`. Runtime
@@ -87,8 +87,8 @@ stderr is empty. Every entry in `FILES.sha256` rehashes successfully and the
 manifest SHA-256 is
 `a49609d819e143adf1e63d99f0ee97014a58d095baaffd0f9a3c2eb43ff8788f`.
 The immutable remote archive is
-`/home/jiaanguo/lunaflux-final29-phase23-soak-24h-20260828-pass.tar.gz`;
-the independently downloaded local copy is
+`/home/jiaanguo/lunaflux-final29-phase23-soak-24h-20260828-pass.tar.gz`.
+The independently downloaded local copy is
 `/private/tmp/lunaflux-final29-phase23-soak-24h-20260828-pass.tar.gz`.
 Both are 2,064,860 bytes with SHA-256
 `3a105bb7ef9665c86e8dabec1808ef61da838c3579bcb4929e05948e623d4fb0`.
@@ -107,7 +107,7 @@ The exact portable source archive has SHA-256
 It passes `moon info`, `moon fmt --check`, warning-denied native check, and
 2,065/2,065 native tests on the Linux NVIDIA host. The only test-build stderr
 is the known declaration warning in the vendored MoonBit async C runtime for
-`posix_spawn_file_actions_addchdir_np`; first-party MoonBit warnings remain
+`posix_spawn_file_actions_addchdir_np`. First-party MoonBit warnings remain
 denied. The native-gate evidence archive is retained locally at
 `/private/tmp/lunaflux-native-gate-evidence-20260828-final7-bd1c9a275435-rerun1-pass.tar.gz`
 with SHA-256
@@ -151,8 +151,8 @@ eight BF16 kernel families, paged attention with maximum absolute error
 160-launch shape matrix, and two byte-identical approved-model runs. Those
 model runs authenticated weights and artifacts, produced greedy tokens
 `1031,2185,688,2844`, and closed resources. The sweep manifest SHA-256 is
-`72f6a42ce7d0ae3d8f9c5c70eb8a8091a38c0026ea681cb90540fa29477e1229`;
-the local archive SHA-256 is
+`72f6a42ce7d0ae3d8f9c5c70eb8a8091a38c0026ea681cb90540fa29477e1229`.
+The local archive SHA-256 is
 `8bb86a6cce09fc299bc5c6461b09cd3626cac850e420015fda2ad991afa27cb0`.
 GPU 0 returned exactly to 15 MiB and no compute process remained.
 
@@ -160,7 +160,7 @@ The final7 Phase 7 topology diagnostic is retained locally with archive
 SHA-256
 `855e253214b5d9ed727811dac66a3548f541a2a261d03fac30f37428f6fcdd90`.
 It reports the exact heterogeneous `sm120`/`sm75` inventory, no peer access in
-either direction, and missing `libnccl.so.2`; admission rejects before context,
+either direction, and missing `libnccl.so.2`. Admission rejects before context,
 allocation, communicator, or rank authority. The final7 Phase 8 archive
 SHA-256 is
 `d31bed457d6fd8a08f417def68581b3ea443e31911b4eaedf729d3b424386bb8`.
@@ -191,7 +191,7 @@ tested source.
 
 The local phase boundary passed `moon info`, `moon fmt`, warning-denied native
 check, and 2,065/2,065 native tests. The Phase 2/3 v3 real-worker smoke passed
-three waves and six requests; its fast diagnostic passed 2,300 waves and 4,600
+three waves and six requests. Its fast diagnostic passed 2,300 waves and 4,600
 requests with 4,465 completions, 135 cancellations, 16 typed rejections, 41
 accepts/disconnects, balanced queue/active/KV/pending resources, and a closed
 child. The canonical v3 policy digest is
@@ -206,7 +206,7 @@ an explicit approved fixture root. Portable final7 source archive
 `bd1c9a275435ab25a0fb11ce539fde1745945bf542e6389250d4383a50c6e313`
 passes 2,065/2,065 local tests and a cold Linux real-worker v3 smoke. Its
 24-hour run is active as
-`lunaflux-phase23-soak-v3-final7-20260828.service`; evidence is
+`lunaflux-phase23-soak-v3-final7-20260828.service`. Evidence is
 `/home/jiaanguo/lunaflux-phase23-soak-v3-evidence-20260828-final7-bd1c9a275435`.
 The frozen worker-service and worker-echo SHA-256 values are
 `f90ff634f4229b5e76835419e9f42848924fa94c46124808f089092e3abff5a3`
@@ -230,7 +230,7 @@ and
 `49a8e479e0fde9b02ad6ff741bff8996b6b50e7cf0f91b908a6141c967193d24`.
 The source inventory remained stable, compiler authority remained offline-only,
 and the request path used no JIT. The sealed result is `outcome=passed`,
-`exit_status=0`, `terminal_stage=complete`; its source inventory and evidence
+`exit_status=0`, `terminal_stage=complete`. Its source inventory and evidence
 manifest SHA-256 values are
 `88a680c2994541f851961940705153978244a83e76728b995bdcdda214ad76a6`
 and
@@ -251,10 +251,10 @@ The caller-authorized loopback Responses qualification again rejected missing
 and wrong bearer credentials with 401, returned 200 for the correct credential,
 emitted the five canonical Responses events, drained, refused post-drain
 admission, and restored all resources. Its record SHA-256 is
-`e9baa415eabe202328909d1ab6eee10530b0c20cbb3a71a3ddc84c86b9049505`;
-it explicitly records `qualification_provenance=non_routable` and
+`e9baa415eabe202328909d1ab6eee10530b0c20cbb3a71a3ddc84c86b9049505`.
+It explicitly records `qualification_provenance=non_routable` and
 `production_readiness=not_ready`. The physical prefix campaign reused eight
-tokens and produced independently fixed outputs `1355,1240`; its record
+tokens and produced independently fixed outputs `1355,1240`. Its record
 SHA-256 is
 `e51b09a15a124b9f81f8235e5b2dbfb65f385708620dd2ff4e1434bae18f1109`.
 The one-request benchmark measured queue 41 ms, first token 62 ms, service 74
@@ -263,8 +263,8 @@ not the full counterbalanced LunaFlux/vLLM/SGLang comparison.
 
 GPU framebuffer use returned exactly to its initial 15 MiB on GPU 0 and 16 MiB
 on GPU 1, with no compute process. A preceding final5 archive failed only at a
-stale static spelling guard after the Linux warning-denied listener cleanup;
-no CUDA stage ran. Its sealed failure archive is retained locally at
+stale static spelling guard after the Linux warning-denied listener cleanup.
+No CUDA stage ran. Its sealed failure archive is retained locally at
 `/private/tmp/lunaflux-physical-evidence-20260828-final5-7747f8311105-failure.tar.gz`
 with SHA-256
 `e0efeb9091d9ab228ab431371f0a75ac8f1859042961883b9d8a3b7fde9d0543`.
@@ -300,7 +300,7 @@ homogeneous tensor-parallel/NCCL evidence.
 The final portable source archive has SHA-256
 `847c8493a4d43faf8517969be8780eace00380b69fa9c6b7894d3fd9e45b36ac`.
 It is retained at
-`/home/jiaanguo/lunaflux-current-20260828-openai-prefix-r2.tar.gz`; the two
+`/home/jiaanguo/lunaflux-current-20260828-openai-prefix-r2.tar.gz`. The two
 fresh extracted source trees and evidence are beneath
 `/home/jiaanguo/lunaflux-validation-20260828-openai-prefix-r2-847c8493a4d4`.
 The locally reverified pass-evidence archive is
@@ -310,10 +310,10 @@ SHA-256
 Its physical and full-suite manifest SHA-256 values are
 `79835c8ab1c177a3c0b930367a61f96baa8e5aae50f6ec039648ae1366082b0e`
 and
-`0ff43d00fef9a618435d2f7e833a601156872fa1133b11de1f6a5ce06d4671d7`;
-all 209 physical entries and all seven full-suite entries were independently
+`0ff43d00fef9a618435d2f7e833a601156872fa1133b11de1f6a5ce06d4671d7`.
+All 209 physical entries and all seven full-suite entries were independently
 verified after download. This result section is post-campaign documentation and
-is not itself part of the tested archive; the executable source is byte-exact.
+is not itself part of the tested archive. The executable source is byte-exact.
 
 The exact archive passed the warning-denied Linux native check and 2,038 of
 2,038 native tests. The fresh physical tree rebuilt the canonical child from
@@ -358,7 +358,7 @@ An earlier source archive,
 failed closed twice at the benchmark listener bind after the OpenAI 401 paths
 left server-side port 8080 sockets in `TIME_WAIT`. Those results were not
 promoted. LunaFlux now centralizes all five TCP listener constructors with
-`SO_REUSEADDR` while never enabling `SO_REUSEPORT`; an independent live probe
+`SO_REUSEADDR` while never enabling `SO_REUSEPORT`. An independent live probe
 confirmed that a concurrent exact-address listener still receives
 `EADDRINUSE`, while immediate same-address restart succeeds. The rejected
 evidence is retained locally at
@@ -370,7 +370,7 @@ The final GPU inventory returned exactly to 15 MiB on the RTX 5060 Ti and
 16 MiB on the RTX 2080, with no compute process. Runtime, compiler, verifier,
 serving, OpenAI, benchmark, and prefix stderr are empty. The native compiler
 still reports the known vendored `moonbitlang/async` C declaration warning for
-`posix_spawn_file_actions_addchdir_np`; LunaFlux MoonBit warnings remain
+`posix_spawn_file_actions_addchdir_np`. LunaFlux MoonBit warnings remain
 denied. Positive I8, homogeneous tensor-parallel/NCCL, OCI/SBOM/signing, TLS,
 production health/readiness/drain approval, and external vLLM/SGLang comparison
 remain separate open gates.
@@ -380,7 +380,7 @@ remain separate open gates.
 The final portable source archive has SHA-256
 `99887e5f4687889fd30f3927508a4adc49ff0b1f052117f87bca9b8c069d9e83`.
 It is retained on the NVIDIA host at
-`/home/jiaanguo/lunaflux-current-source-99887e5f4687.tar.gz`; its extracted
+`/home/jiaanguo/lunaflux-current-source-99887e5f4687.tar.gz`. Its extracted
 campaign root is
 `/home/jiaanguo/lunaflux-validation-20260828-current-99887e5f4687`.
 The sealed 222-file evidence archive has SHA-256
@@ -397,10 +397,10 @@ and 2,010/2,010 native tests. Ten sanitizer/native-ABI gates passed, including
 the CUDA ordered executor, CUDA peer boundary, NCCL ABI, process maintenance,
 approved filesystem, TCP alias, and monotonic-clock checks. The Linux compiler
 emitted only the known vendored async-runtime C declaration warning for
-`posix_spawn_file_actions_addchdir_np`; MoonBit warnings remained denied.
+`posix_spawn_file_actions_addchdir_np`. MoonBit warnings remained denied.
 Three schema/materialization gates and three tensor-parallel static gates could
 not run their positive controls with Ubuntu's ripgrep 13 build because it lacks
-PCRE2. The exact scripts passed locally with PCRE2; this is recorded as a host
+PCRE2. The exact scripts passed locally with PCRE2. This is recorded as a host
 tooling limitation, not silently counted as a remote pass.
 
 GPU 0, an RTX 5060 Ti with exact `sm120`, passed the 128-cycle CUDA primitive,
@@ -423,16 +423,16 @@ Phase 2/3 balance campaign, and the soak diagnostic also passed.
 The campaign ended with no LunaFlux or GPU compute process. GPU framebuffer
 use returned exactly to the initial 15 MiB on GPU 0 and 16 MiB on GPU 1.
 Positive I8 remains untested because production I8 v1 accepts exact `sm89` or
-`sm90`, while this host is `sm120`; its probe rejected before resource
+`sm90`, while this host is `sm120`. Its probe rejected before resource
 authority as required. Positive tensor parallel/NCCL remains untested because
 the two GPUs are heterogeneous (`sm120`/`sm75`), peer access is unavailable in
-both directions, and the NCCL runtime is absent; the product diagnostic
+both directions, and the NCCL runtime is absent. The product diagnostic
 rejected before context, allocation, communicator, or rank-process creation.
 Physical prefix reuse remains open because the preserved authenticated launch
 has prefix reuse disabled and an eight-token input ceiling. Performance remains
 open because the new canonical benchmark collector has no physical
-protocol/process adapter yet. The prior two 24-hour soak passes remain valid;
-this exact-source campaign ran the finite 10,000-request balance proof rather
+protocol/process adapter yet. The prior two 24-hour soak passes remain valid.
+This exact-source campaign ran the finite 10,000-request balance proof rather
 than another 24-hour soak.
 
 The host exposes `nvidia-ctk` but no Docker, Podman, Buildah, Syft, Cosign, or
@@ -457,8 +457,8 @@ AOT artifacts, matched eleven selected logits with maximum absolute error
 same-page KV state, required graph capture, and closed resources. No compute
 process remained and framebuffer use returned to the 15 MiB baseline. The
 result SHA-256 is
-`e155ca692e99c50f4bf855f38886657af5eb2fd520160fdefb91036b7f7b1a55`;
-the local evidence-only archive SHA-256 is
+`e155ca692e99c50f4bf855f38886657af5eb2fd520160fdefb91036b7f7b1a55`.
+The local evidence-only archive SHA-256 is
 `e0775796c3a095a223e0592e05375f364a3c1f8fa93c228c7ec0ab9aeb37207e`.
 
 A separate fresh listener requalification retained at
@@ -472,11 +472,11 @@ The approved physical campaign is explicitly cache-disabled and single-request,
 so this is not cached-prefix execution evidence.
 
 The fresh capability campaign is retained at
-`/home/jiaanguo/lunaflux-validation-20260828-capability-gates-r1`; its local
+`/home/jiaanguo/lunaflux-validation-20260828-capability-gates-r1`. Its local
 evidence archive SHA-256 is
 `aaca5f609ba0ca57115812d57918557db036beb53f0da6744233dbcdb9a5d27a`.
 The product topology diagnostic rejected the heterogeneous sm120/sm75 pair
-before creating a context, allocation, communicator, or rank process; peer
+before creating a context, allocation, communicator, or rank process. Peer
 access is unavailable in both directions and `libnccl.so.2` is absent. The I8
 probe built its exact sm89 CUBIN and the sm120 runtime rejected it before
 resource creation under the exact sm89/sm90 policy. These are fail-closed
@@ -497,7 +497,7 @@ Its SHA-256 is
 `08b0139de9d5c2b9e70da27e3f8de2cc4fc2f91571458bdab889b4b824f65a9b`.
 The Linux warning-denied targeted check completed 117 tasks and the targeted
 runtime/campaign suite passed 34/34 tests before execution. The campaign reused
-the unchanged r14 launch and canonical child digests recorded below; it did not
+the unchanged r14 launch and canonical child digests recorded below. It did not
 recompile or rematerialize the approved model or kernel set.
 
 The r3 campaign bound the real production native TCP pipeline listener on
@@ -508,8 +508,8 @@ completion, one network accept and disconnect, zero failures/rejections/
 cancellations/deadlines, zero queued or active requests, zero used KV pages,
 all 32 pages free, closed listener and child ownership, empty stderr, and no
 remaining GPU compute process. The canonical stdout SHA-256 is
-`4a045cd5a9c95cb81b94339c12213993a6bca819a1b92038321b63476984b8c3`;
-its self-bound serving record is
+`4a045cd5a9c95cb81b94339c12213993a6bca819a1b92038321b63476984b8c3`.
+Its self-bound serving record is
 `093d4ce83c108af62e2dca9c02ba03af394fce65551f5d164f588d5fb2ce3bb1`.
 
 The preserved r1 and r2 attempts failed closed at the event-read diagnostic
@@ -567,7 +567,7 @@ This is physical spawned-worker token correctness for one pinned tiny BF16
 model before listener publication. `traffic_readiness=0`, selected-logit
 correctness is not observed by this campaign, and it does not promote TLS,
 general serving, performance, positive I8, tensor parallelism, or a production
-release. Positive I8 remains unavailable on sm120; the heterogeneous sm120/
+release. Positive I8 remains unavailable on sm120. The heterogeneous sm120/
 sm75 pair still has no peer access or NCCL runtime.
 
 ## 2026-08-28 integrated-snapshot addendum
@@ -584,24 +584,24 @@ On the Linux/CUDA host, `moon check --target native --deny-warn` exited zero
 and `moon test --target native --deny-warn` passed 1,957/1,957 tests. The test
 compiler emitted only the retained vendored
 `moonbitlang/async` C warning for
-`posix_spawn_file_actions_addchdir_np`; LunaFlux MoonBit warnings remained
+`posix_spawn_file_actions_addchdir_np`. LunaFlux MoonBit warnings remained
 denied. The OCI packaging, deterministic deployment-bundle assembly, atomic
 release materialization, deployment-boundary, and spawned-execution static
 contract gates all exited zero with empty stderr.
 
 The same r9 source repeated the approved tiny-model physical campaign on the
 sm120 RTX 5060 Ti. CUDA 13.1.115 compiled the authenticated 21-operation AOT
-set; required graph capture executed the authenticated weights and artifacts;
-eleven selected logits matched with maximum absolute error
-`0.0005459412999999982`; greedy tokens were `1031,2185,688,2844`; same-page
-KV persistence passed; and resources closed. The final device-process inventory
+set. Required graph capture executed the authenticated weights and artifacts.
+Eleven selected logits matched with maximum absolute error
+`0.0005459412999999982`. Greedy tokens were `1031,2185,688,2844`. Same-page
+KV persistence passed, and resources closed. The final device-process inventory
 was empty. The root-bound concurrent OpenAI pool also passed its slow-client,
 fast-client, connection-reuse, retirement, and drain campaign with empty
 runtime stderr.
 
 This r9 addendum predates the r14 spawned-worker completion recorded above.
 Positive I8 is still unavailable on sm120, and the heterogeneous sm120/sm75
-node has neither peer access nor `libnccl.so.2`; those paths continue to fail
+node has neither peer access nor `libnccl.so.2`. Those paths continue to fail
 closed.
 
 ## Decision
@@ -629,7 +629,7 @@ The clean approved-model source and evidence are retained at:
 The source archive SHA-256 is
 `d3d2a556651eefaf872e72a703a4afbb9bf54145c3f8ae9e698009fa5137064e`.
 It contains 2,356 repository entries and no AppleDouble sidecars. Runtime,
-compiler, and verifier stderr are empty; the runtime stdout SHA-256 is
+compiler, and verifier stderr are empty. The runtime stdout SHA-256 is
 `92b1247b137345b74043a4e7ad30f9ce4001c8e5a2c6953c32044c8e7b7732ff`.
 The same Linux work tree passed the final warning-free native check and
 1,936/1,936 native tests. Its full-validation manifest SHA-256 is
@@ -645,11 +645,11 @@ Its five-case BF16 shape matrix passed 40 capture-required launches with zero
 error and closed resources. The I8 probe compiled its exact sm89 CUBIN but the
 runtime correctly rejected GPU 0 as sm120 before artifact/resource admission.
 The CUDA peer, device-topology, NCCL ABI, and NCCL lifecycle sanitizer gates
-passed; physical inventory reports P2P read/write `NS` in both directions
+passed. Physical inventory reports P2P read/write `NS` in both directions
 between the sm120 RTX 5060 Ti and sm75 RTX 2080. `libnccl.so.2` and nccl-tests
 are unavailable, so no physical NCCL collective is claimed. The 100-file
 read-only sweep manifest SHA-256 is
-`71a095d507ce4a04f1d2f9ff75ef4e6d1a3ca3b638eea751d9715604372ee806`;
+`71a095d507ce4a04f1d2f9ff75ef4e6d1a3ca3b638eea751d9715604372ee806`.
 GPU inventory was unchanged and the final compute-process file is empty.
 
 The earlier `/home/jiaanguo/lunaflux-validation` tree was externally removed
@@ -735,7 +735,7 @@ campaign is the reported final evidence.
 
 Earlier `paged-attention-20260827` and `-rerun1` attempts stopped at CUDA 13
 probe-compilation compatibility, while `-rerun2` passed numerically but
-retained a compiler warning on stderr. Their evidence was preserved; only
+retained a compiler warning on stderr. Their evidence was preserved. Only
 `-rerun3` is the clean pass reported below.
 
 ## Host inventory
@@ -752,7 +752,7 @@ retained a compiler warning on stderr. Their evidence was preserved; only
 
 - `moon check --target native --warn-list -73-92 --deny-warn`: 351 tasks,
   exit 0. The two disabled diagnostics are compatibility warnings introduced
-  by the host's newer MoonBit compiler; every other warning remains denied.
+  by the host's newer MoonBit compiler. Every other warning remains denied.
 - `moon test --target native --warn-list -73-92 --deny-warn`: 1,835/1,835
   tests passed, exit 0.
 - The final integrated `993e9fd0...131e` snapshot passed 405-task native check
@@ -775,7 +775,7 @@ retained a compiler warning on stderr. Their evidence was preserved; only
 - That same snapshot repeated the complete paged-BF16 graph for 128
   capture-required cycles with token `7`, maximum absolute error `0`, closed
   resources, and empty stderr. An exact `sm89` CUBIN was then supplied to the
-  physical I8 probe on GPU 0; it exited nonzero with
+  physical I8 probe on GPU 0. It exited nonzero with
   `production I8 v1 requires exact sm89 or sm90 device 0` before opening
   resources. This is positive fail-closed hardware-policy evidence, not I8
   numerical execution evidence.
@@ -799,7 +799,7 @@ retained a compiler warning on stderr. Their evidence was preserved; only
   differential probe for one mixed batch containing prefill and decode rows.
   It exercised the exact ten-pointer ABI, stable FP32 softmax, current-chunk
   reads, and fused split K/V cache writes. Maximum absolute BF16 error against
-  the independent CPU referee was `0.0104694`; stderr was empty. This is one
+  the independent CPU referee was `0.0104694`. Stderr was empty. This is one
   small correctness fixture, not leak, shape-matrix, or performance evidence.
 - The current digest-pinned embedding, RMSNorm, positioned-RoPE, residual,
   QKV, dense-output, gated-MLP, and LM-head sources all compiled for sm120 and
@@ -809,7 +809,7 @@ retained a compiler warning on stderr. Their evidence was preserved; only
   not full-model or performance promotion.
 - The capture-required ordered-executor path passed 128 physical cycles on GPU
   0. Each cycle instantiated the exact startup-prepared add-one graph, selected
-  captured mode rather than eager fallback, launched the reusable graph exec,
+  captured mode instead of eager fallback, launched the reusable graph exec,
   polled its completion event, checked output bytes, and closed every retained
   resource. The separately executed residual specialization remained the eager
   control. This proves the private primitive graph lifecycle, not a complete
@@ -832,7 +832,7 @@ retained a compiler warning on stderr. Their evidence was preserved; only
   NCCL, process child control, approved filesystem, TCP buffer alias,
   monotonic clock, and process maintenance. On this Linux/Clang 14 combination
   the probes use `setarch -R` to avoid nondeterministic ASan shadow-map
-  collisions; the probe code is instrumented, but the MoonBit runtime is not.
+  collisions. The probe code is instrumented, but the MoonBit runtime is not.
 - The numeric/I8 admission, loader/materializer, execution/bootstrap, release,
   runtime-instance, topology, rank, tensor-parallel, and sharded-materialization
   host gates passed.
@@ -897,7 +897,7 @@ No physical rerun is claimed for the refreshed recipe.
 - The aggregate `validate-boundaries.sh`, runtime-instance static wrapper, and
   tokenizer allocation wrapper could not complete their PCRE2 source scans on
   the remote host because its installed `ripgrep` lacks PCRE2 support. The
-  identical final tree passed all three gates locally; the tokenizer wrapper's
+  identical final tree passed all three gates locally. The tokenizer wrapper's
   19 executable tests passed remotely before its source scan, and compatible
   CUDA, sanitizer, allocation, I8, and release subgates were rerun separately
   with strict failure propagation and passed.

@@ -23,7 +23,7 @@ records and preallocated resources.
   reductions, and capabilities. Exhaustive matching makes a newly added
   operation visible to every compiler pass.
 - Compiler phases have distinct types. For attention these are Request,
-  Selected, Semantic, Optimized, and Scheduled; a backend cannot lower an
+  Selected, Semantic, Optimized, and Scheduled. A backend cannot lower an
   unelaborated, unoptimized, or unscheduled program.
 - Ordered recurrence is explicit. Attention uses a sequential online-softmax
   fold over paged K/V tiles, surrounded by parallel maps over query tiles,
@@ -55,7 +55,7 @@ name. Backend-specific peepholes run only after generic extraction.
 
 Partial evaluation specializes static shapes, dtypes, page geometry, and
 capabilities at AOT time. Content digests memoize pure pass outputs and form
-cache keys; a cache miss changes compilation cost, never program meaning.
+cache keys. A cache miss changes compilation cost, never program meaning.
 
 ## Effect boundary
 
@@ -73,16 +73,16 @@ compiler functions.
 
 The implemented path is:
 
-- luna_attention_strategy: pure candidate generation and autotune selection;
-- luna_attention_tile_ir: immutable attention semantic value graph;
+- luna_attention_strategy: pure candidate generation and autotune selection.
+- luna_attention_tile_ir: immutable attention semantic value graph.
 - luna_attention_tile_optimizer: bounded pure equational pass pipeline and
-  immutable rewrite-region extraction;
+  immutable rewrite-region extraction.
 - luna_attention_tile_schedule: backend-neutral parallel maps and ordered K/V
-  fold;
-- luna_attention_tile_compiler: phase-typed pure pass composition;
-- luna_cuda_attention_tile_lowering: CUDA instruction and launch mapping;
-- luna_cuda_attention_tile_source: deterministic matrix-tiled source;
-- luna_cuda_attention_autotune: immutable device-profile measurements;
+  fold.
+- luna_attention_tile_compiler: phase-typed pure pass composition.
+- luna_cuda_attention_tile_lowering: CUDA instruction and launch mapping.
+- luna_cuda_attention_tile_source: deterministic matrix-tiled source.
+- luna_cuda_attention_autotune: immutable device-profile measurements.
 - luna_cuda_attention_tile_aot: pure end-to-end CUDA AOT composition.
 
 The current CUDA lowering uses matrix tiles for both QK and probability-value
@@ -95,7 +95,7 @@ backends may lower the same schedule to MFMA, XMX, SIMD, or library calls.
   into the same semantic/value/schedule split.
 - Add equality-saturation or an equivalent bounded persistent rewrite engine
   for fusion and layout alternatives.
-- Represent execution-graph buckets as a pure schedule algebra; CUDA Graph and
+- Represent execution-graph buckets as a pure schedule algebra. CUDA Graph and
   HIP Graph remain backend interpreters.
 - Keep quantization as typed numeric/layout contracts in generic IR, with
   packing and instruction selection confined to device lowering.

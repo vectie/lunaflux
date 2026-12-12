@@ -3,7 +3,7 @@
 Five alternatives were tested against the final qualified owned8 c468 decode
 from the [preceding serving campaign](BENCHMARK_SPARK_CLOSURE_2026-10-04.md).
 There is **no demonstrated new C16 serving speedup**. Experimental compiler
-changes were removed; sources and results remain preserved. The existing
+changes were removed. Sources and results remain preserved. The existing
 optional FMA capability was neither removed nor promoted.
 
 ## Corrected diagnosis
@@ -31,10 +31,10 @@ DRAM by dividing nominal tensor sizes by time.
 
 ## Alternating unprofiled timings
 
-GB10/sm121, CUDA 13.0.88, 48 SMs; the same frozen model shape, fragmented
+GB10/sm121, CUDA 13.0.88, 48 SMs. The same frozen model shape, fragmented
 page mapping and traced 32-row launch bucket. Five alternating before/after
 samples per cell. C1/C8/C16 are real active rows, not the launch bucket.
-Medians are microseconds; positive percentages mean **slower**.
+Medians are microseconds. Positive percentages mean **slower**.
 
 | Experiment | C1, H4096 before → after | C16, H4096 before → after | C16, H8191 before → after |
 | --- | ---: | ---: | ---: |
@@ -51,7 +51,7 @@ faster partitioned entry. None justified replacing the C16 path.
 
 ## Exact selected-kernel counters
 
-Cold-cache paired Nsight Compute replay of C16/H4096; not ordinary timing,
+Cold-cache paired Nsight Compute replay of C16/H4096, not ordinary timing,
 service latency or a cross-framework run.
 
 | Experiment | Warp instructions before → after | Registers/thread | Replay µs before → after |
@@ -70,9 +70,9 @@ not prove that every hardware bank counter is zero.
   establishes neither a C16 gain nor a register-pressure causal attribution.
 - Register score exchange lowers long-scoreboard/active-issue ratio
   2.79 → 2.13, but adds shuffle/selection work. Short-scoreboard is approximately
-  unchanged, 3.42 → 3.45; time regresses.
+  unchanged, 3.42 → 3.45. Time regresses.
 - FMA saves **20.56%** of instructions with essentially unchanged replay time.
-  Eligible warps/cycle fall 0.15 → 0.12; issue activity falls 12.72% → 10.28%.
+  Eligible warps/cycle fall 0.15 → 0.12. Issue activity falls 12.72% → 10.28%.
   Waiting ratios are normalized per active issue: their increases are not
   equivalent increases in absolute waiting time. Arithmetic compression did
   not shorten the overall critical path.
@@ -80,7 +80,7 @@ not prove that every hardware bank counter is zero.
   This is consistent with the device compiler already exploiting much of that
   freedom, not proof of byte-identical SASS.
 - Existing epoch reuse loads an epoch when first needed. The successor cache
-  moves that load earlier; long-scoreboard ratio falls 2.74 → 2.45. Eligible
+  moves that load earlier. Long-scoreboard ratio falls 2.74 → 2.45. Eligible
   warps stay 0.15, registers rise by six, and C16 time is neutral. The exposed
   lookup is real, but moving it alone does not eliminate the serving gap.
 
@@ -88,14 +88,14 @@ not prove that every hardware bank counter is zero.
 
 Experiments used immutable ownership/domain plans and explicit terminal CUDA
 realization. The four same-law transformations preserve tested bitwise outputs.
-FMA retains a separate explicit numerical law and independent FP64 oracle;
-these fixtures do not make contraction universally bitwise-equivalent.
+FMA retains a separate explicit numerical law and independent FP64 oracle.
+These fixtures do not make contraction universally bitwise-equivalent.
 
 No model/scheduler CUDA branching, request-path JIT/authentication, global
 mutable state or production dependency was introduced. Rejected plans,
-renderers and tests were removed rather than kept as unused compiler branches.
+renderers and tests were removed instead of kept as unused compiler branches.
 Only the offline diagnostic improvements and report are retained. Further
-changes need a demonstrated critical-path/whole-chain benefit, not merely fewer
+changes need a demonstrated critical-path/whole-chain benefit, not only fewer
 instructions or a relocation of sampled stalls.
 
 Latest verified serving rates remain **220.93 tok/s** at 4096/64 C16 and
@@ -108,16 +108,16 @@ cross-framework serving campaign was run.
 
 Each qualified experiment passed deterministic double compilation, the
 21-cell C1/C8/C16 history matrix through 8191, the independent oracle,
-memcheck/leak, racecheck and synccheck. GPU work was serialized; counter
+memcheck/leak, racecheck and synccheck. GPU work was serialized. Counter
 containers were limited to 8 GiB without swap, retaining 32 GiB host memory.
-An initial vector-offset compile failed unused-variable Werror; it was corrected
+An initial vector-offset compile failed unused-variable Werror. It was corrected
 and qualified in a new directory. Failed sources/logs remain preserved.
 
 The complete experimental native suite passed **4,355/4,355** using existing
 toolchain-migration exemptions `-79-20-29-25-92-14`. An earlier run hit the
-unrelated zero-wait TCP timing test; its focused rerun passed 54/54 and the full
+unrelated zero-wait TCP timing test. Its focused rerun passed 54/54 and the full
 rerun passed. This is not an unsuppressed warning-denied claim.
-After cleanup, retained-source native check and formatting check pass; the
+After cleanup, retained-source native check and formatting check pass. The
 full suite passes **4,353/4,353**, affected packages pass **115/115**, and both
 offline diagnostic helpers pass their regression test. The same warning
 exemptions apply. Rejected compiler implementations leave no local source diff.
@@ -140,4 +140,4 @@ Counter roots under `/home/wlc004s/`:
 `lunaflux-owned8-fma-counter-20261004.74jPKPdI`,
 `lunaflux-interleave-counter-20261004.s3sLYyEq`,
 `lunaflux-metadata-prefetch-counter-20261004.DQTv6tXV`.
-Original evidence remains intact; no serving artifacts were overwritten.
+Original evidence remains intact. No serving artifacts were overwritten.

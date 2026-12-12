@@ -26,8 +26,8 @@ none. Profiled durations are not used as the benchmark headline.
 ## Instruction-level correction
 
 The old WMMA loads lowered to generic-address `LD.E` instructions with two-way
-shared bank conflicts. Its accumulator `STS.64` stores had four-way conflicts;
-the scalar epilogue loads were already conflict-free.
+shared bank conflicts. Its accumulator `STS.64` stores had four-way conflicts.
+The scalar epilogue loads were already conflict-free.
 
 The immutable backend layout now partitions operands into 8x8 BF16 subtiles.
 Producer vector ownership is its inverse permutation, so adjacent producer
@@ -56,11 +56,11 @@ Three interleaved trials, 30 repetitions/trial, CUDA-event timings (median):
 
 Conflict elimination is not a proportional throughput gain: remaining work
 and synchronization still dominate. The tail-case regression is retained
-explicitly; no claim of improvement for every shape is made.
+explicitly. No claim of improvement for every shape is made.
 
 - Gate/up and unchanged down output/workspace buffers compare bitwise over
   rows `1,7,17,63,64,65,255,256,257,504,1024`, including padded tails.
-- Projection package: 32/32 tests; generic projection compiler: 35/35 tests.
+- Projection package: 32/32 tests. Generic projection compiler: 35/35 tests.
 - Native warning-denied check, `moon fmt`, `moon info`, `git diff --check` pass.
 - Memcheck, racecheck, initcheck and synccheck: zero errors/hazards.
 - Regression tests cover vector-preserving bijection, inverse producer

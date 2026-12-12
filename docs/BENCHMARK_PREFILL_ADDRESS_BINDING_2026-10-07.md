@@ -39,7 +39,7 @@ The budget was one candidate, three cells and matched counters after a non-win.
 The repaired contract uses the new root for every spec, baseline, candidate
 and hashed artifact path. Five alternating pairs per cell, 30 CUDA-event
 repetitions per member. Admission requires at least 3% gain in every pair in
-every cell. Positive gain means faster; paired medians are not ratios of
+every cell. Positive gain means faster. Paired medians are not ratios of
 latency medians. These are synthetic operands with real runtime bucket launch
 geometry, not whole-model token/s measurements.
 
@@ -64,7 +64,7 @@ and no stack.
 ## Matched counters and generated code
 
 Fresh Nsight Compute captures use Q2048/R2/H28672, grid 63×16, block 128.
-Both artifacts execute exactly the same per-opcode counts, not merely the same
+Both artifacts execute exactly the same per-opcode counts, not only the same
 total instruction count.
 
 | Counter | Baseline | Candidate |
@@ -84,7 +84,7 @@ total instruction count.
 | Short scoreboard wait per active issue | 0.45 | 0.44 |
 | Fixed wait per active issue | 2.19 | 2.19 |
 
-Source-correlated excessive shared wavefronts are zero for both; local-sector
+Source-correlated excessive shared wavefronts are zero for both. Local-sector
 metrics were not collected. Fixed-wait not-issued samples on HMMA are
 106,597/107,290 and on NOP 42,527/42,364. These samples cannot be added into
 elapsed-time attribution.
@@ -101,7 +101,7 @@ algebra fundamentally costs 2.48% more on all machines or shapes.
 
 The latest serving result remains the
 [October 6 report](BENCHMARK_DECODE_ROUTE_AND_FAIRNESS_FIX_2026-10-06.md):
-4096/64/C16 is 225.13 tok/s versus vLLM/SGLang 243.03/241.85;
+4096/64/C16 is 225.13 tok/s versus vLLM/SGLang 243.03/241.85.
 32512/64/C2 is 16.95 versus 17.58/18.85. These references are earlier
 same-session measurements, not newly interleaved baselines for this prototype.
 No rejected candidate is installed or advertised as a serving improvement.
@@ -109,7 +109,7 @@ No rejected candidate is installed or advertised as a serving improvement.
 The separate solo/paired numerical question also remains open. The next
 performance change must alter an executed dependency or reduce actual work,
 not repeat algebra already handled by the device compiler. The one-candidate
-budget is exhausted; no additional speculative variant was tested in this
+budget is exhausted. No additional speculative variant was tested in this
 round.
 
 ## Reproduction and verified evidence
@@ -118,7 +118,7 @@ round.
 executes, validates and profiles the candidate. Its stale-path invalidation
 mode preserves a bad timing attempt without promotion. Three regression
 tests pass. `summarize_address_basis_20261007.mbtx` retains the metric/opcode
-comparison and verifies the SASS suffix; two tests pass. Both helpers pass
+comparison and verifies the SASS suffix. Two tests pass. Both helpers pass
 warning-denied native checks.
 
 Baseline CUBIN SHA-256:
@@ -137,5 +137,5 @@ Both archives are downloaded without overwrite to
 `/tmp/lunaflux-address-final-20261007.L4kX2kNV`. Their hashes and all
 138 valid-run / 82 invalid-run manifest entries verify locally. Raw timings,
 contracts, command arguments, SASS, counters, sanitizers and executed controller
-revisions are retained. Build caches are excluded; no original evidence was
+revisions are retained. Build caches are excluded. No original evidence was
 deleted.

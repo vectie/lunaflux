@@ -9,14 +9,14 @@ claim against vLLM/SGLang.
 
 ## Measured shape and schedule
 
-- RTX 5060 Ti, CUDA 13.1.115, sm_120; fixed UUID
+- RTX 5060 Ti, CUDA 13.1.115, sm_120. Fixed UUID
   `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`.
 - BF16 QKV projection: input 1024, output 4096, Q 2048, K/V 1024 each.
-- Rows 2 and 8; output-group counts 1, 2, and 4 versus existing 8.
+- Rows 2 and 8. Output-group counts 1, 2, and 4 versus existing 8.
 - Same ordered K16 WMMA accumulation and separate Q/K/V weight ABI.
 - Single resident weight versus 28 distinct 8-MiB weights (224 MiB total).
 - CUDA Graph timing, eight iterations per layer, three warm graphs, nine
-  event samples per trial; three trials with alternating baseline/candidate order.
+  event samples per trial. Three trials with alternating baseline/candidate order.
 
 Table values are median trial times in microseconds for rows 8 and 28 layers.
 
@@ -26,9 +26,9 @@ Table values are median trial times in microseconds for rows 8 and 28 layers.
 | 2 | 56.113 | 53.199 | 5.2% |
 | 4 | 56.274 | 55.766 | 0.9% |
 
-The one-tile schedule uses 256 CTAs rather than 32 at this shape. Rows 2 also
+The one-tile schedule uses 256 CTAs instead of 32 at this shape. Rows 2 also
 improved, from 56.292 to 49.302 microseconds. Paired outputs matched bitwise,
-including untouched output tails; the timing probe released allocations.
+including untouched output tails. The timing probe released allocations.
 These checks do not replace a full serving or sanitizer campaign.
 
 ## Bounded integration

@@ -6,14 +6,14 @@ Explicit coownership at 64 token rows / 16 consumers preserves the selected
 primary grid (1536 CTAs at 2048 tokens) and 512 threads per CTA. Each consumer
 owns one row tile of both products instead of two row tiles of one product.
 The ordered reductions, strict numerical map and down kernel are unchanged.
-The shared epilogue handoff disappears; dynamic shared storage falls from
+The shared epilogue handoff disappears. Dynamic shared storage falls from
 16384 bytes to zero. Static shared storage remains 24576 bytes.
 
 This is an offline alternative, **not selected serving code**. No new serving
 or reference-framework throughput measurement is claimed.
 
-The existing generic `CoownedSiblingValues` physical plan generates the source;
-there is no model-name branch or source-text substitution. The AKO exporter and
+The existing generic `CoownedSiblingValues` physical plan generates the source.
+There is no model-name branch or source-text substitution. The AKO exporter and
 runner now support the two-record experiment and reuse the frozen probe/control
 instead of rebuilding either. Other experiment modes retain their original
 four-record exports. See the preceding
@@ -25,7 +25,7 @@ Baseline source remains `c6b7f77a4f6c5e6bcd47d0f2c7a24ffcfa947c8d40d36a5217dc197
 
 ### Complete-chain paired time reductions
 
-Positive is faster; these are medians of paired reductions, not ratios of
+Positive is faster. These are medians of paired reductions, not ratios of
 independent medians. Every workload regresses. Token vector is
 `[32,129,512,2048]`, row count 32, cached or 28 distinct layer-weight addresses.
 
@@ -43,7 +43,7 @@ Thus the initial regression is confirmed, not promoted as a noisy win.
 ### Fresh selected-primary hardware counters
 
 Separate Nsight replay, 2048 tokens. Replay time is not unprofiled benchmark
-time; normalized stalls cannot be added as end-to-end milliseconds.
+time. Normalized stalls cannot be added as end-to-end milliseconds.
 
 | Metric | Baseline | Coowned C16 |
 | --- | ---: | ---: |
@@ -59,7 +59,7 @@ time; normalized stalls cannot be added as end-to-end milliseconds.
 | Local spilling requests | 0 | 0 |
 
 Instructions fall 22.8%, but the launched geometry does not preserve residency.
-Registers cross the 64-register budget for two 512-thread blocks on this GPU;
+Registers cross the 64-register budget for two 512-thread blocks on this GPU.
 Nsight's waves double and active warps halve. Long-load waits increase.
 This is not spilling and not evidence that the removed epilogue was free.
 
@@ -74,15 +74,15 @@ After preserving this rejected experiment, test exactly one follow-up: extend
 that existing CUDA resource policy to the fully occupied coowned topology,
 while retaining the caller-budget check, small-workgroup exclusions and
 unmodified down entry point. Verify actual register use, spilling, timing and
-sanitizers. A qualifier is a compiler target, not a residency guarantee; do not
+sanitizers. A qualifier is a compiler target, not a residency guarantee. Do not
 assume it improves performance. Keep production selection unchanged pending a
-robust complete-chain result and serving propagation test.
+reliable complete-chain result and serving propagation test.
 
 ### Validation and retained results
 
 All 8 initial workloads and 5 confirmation processes pass full bitwise
 output/workspace comparison and the sampled scalar oracle (reported error 0).
-Tail 129 passes memcheck, racecheck and synccheck; zero leaks. Projection tests
+Tail 129 passes memcheck, racecheck and synccheck. Zero leaks. Projection tests
 106/106, warning-denied affected-package check and AKO trial tests 3/3 pass
 using the preexisting migration warning exclusions. This does not resolve the
 earlier serving-worker sanitizer startup blocker.
@@ -90,9 +90,9 @@ earlier serving-worker sanitizer startup blocker.
 Remote: `/home/wlc004s/lunaflux-ako-coowned-20261005.q88Z7MyE`.
 Local: `benchmarks/qwen3_comparison/results/ako-coowned-20261005.HTjzGFAd/measurement.tar.gz`.
 Archive SHA-256: `76cdf9f9784fd46005fbf86464c92649fd396f719c135f60e74ce202dc5356ce`.
-All **164 manifest files** verified after download. GPU work serialized;
-systemd units configured MemoryMax=8G, MemorySwapMax=0 and finite runtime limits;
-timing probes preserve the 32 GiB MemAvailable reserve.
+All **164 manifest files** verified after download. GPU work serialized.
+Systemd units configured MemoryMax=8G, MemorySwapMax=0 and finite runtime limits.
+Timing probes preserve the 32 GiB MemAvailable reserve.
 
 ## Follow-up: resource target restored, no robust selection win
 
@@ -113,7 +113,7 @@ The selected baseline's source hash remains unchanged.
 
 The emitted target propagates to the compiled artifact: registers drop from 72
 to 60 with zero stack/spill loads/stores, and static shared storage stays 24576
-bytes. Fresh paired counters confirm restored residency; this is not inferred
+bytes. Fresh paired counters confirm restored residency. This is not inferred
 solely from `__launch_bounds__`.
 
 ### All follow-up whole-chain paired reductions
@@ -158,16 +158,16 @@ No new end-to-end or vLLM/SGLang claim follows from these measurements.
 Instructions fall **25.15%**, but issue-active falls **23.94%** and eligible
 warps fall **31.17%** despite matching residency. Tensor activity is effectively
 unchanged. These counters explain why instruction removal does not translate
-into a robust latency win. The increased normalized stall ratios are not proof
+into a reliable latency win. The increased normalized stall ratios are not proof
 that absolute barrier time increased by the same percentage: their issue-active
 denominator changed substantially.
 
-The split renderer consumes one weight fragment across two row folds; the
+The split renderer consumes one weight fragment across two row folds. The
 coowned renderer consumes two weight products in one row fold, through the same
 packed-fragment lowering. Both retain the ordered reductions and shared operand
 ring. After correcting residency, remaining differences concern ready-work and
 operand/fragment dependency scheduling, not the removed epilogue alone. The
-counter capture does **not** pinpoint an individual load instruction; a next
+counter capture does **not** pinpoint an individual load instruction. A next
 experiment needs source-correlated dependency/SASS isolation before changing
 that pipeline. Neither occupancy nor instruction count alone should select it.
 
@@ -178,7 +178,7 @@ comparison and the sampled scalar oracle (reported error 0). Tail 129 again
 passes memcheck/racecheck/synccheck with zero leaks. Projection tests **107/107**
 and warning-denied affected-package check pass with the existing migration
 warning exclusions. `moon info --target native` completes with zero errors and
-4250 preexisting whole-tree migration warnings; this is not a warning-clean
+4250 preexisting whole-tree migration warnings. This is not a warning-clean
 whole-tree release claim. No unrelated dirty files were staged.
 
 Remote: `/home/wlc004s/lunaflux-ako-coowned-bound-20261005.3aI9tQz8`.
@@ -187,4 +187,4 @@ Archive SHA-256: `06b39ad8c19a00f0a9094e4ca3976708248b3dd7fc52a329f819302ecfd788
 All **164 manifest files** verified locally. Same serialized GPU, memory reserve
 and configured finite systemd bounds as the first experiment. The finite budget
 of one ownership candidate plus one counter-driven resource follow-up is
-complete; no production selector change or additional blind sweep is made.
+complete. No production selector change or additional blind sweep is made.

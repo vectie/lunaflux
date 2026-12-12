@@ -4,7 +4,7 @@
 
 Retain the existing c30322 implementation. Moving value-independent softmax
 work before the V wait lost all six paired timing cells. The experimental
-production-source changes and their temporary public API were removed; no
+production-source changes and their temporary public API were removed. No
 unused compiler pass, default-route change or slower serving path remains.
 The diagnostic driver, source input archive and measurements are retained.
 
@@ -19,26 +19,26 @@ prefix before V readiness is ScoreProduct → PrepareScores → MergeMaximum →
 RescaleOutput. Only the remaining AccumulateProbabilityValue →
 UpdateDenominator needs V. An experimental pure dependency cut derived that
 prefix without reassociation or changing the admitted approximate exponential
-law. CUDA lowering carried `next`, `alpha` and `sum` across the uniform V wait;
-all transfer/publication/release effects remained in their original order.
+law. CUDA lowering carried `next`, `alpha` and `sum` across the uniform V wait.
+All transfer/publication/release effects remained in their original order.
 There were no model-name branches, request-time checks or JIT.
 
-One alternative, Q2048 with R1/H28672, R2/H28672 and R2/H8192; five alternating
+One alternative, Q2048 with R1/H28672, R2/H28672 and R2/H8192. Five alternating
 pairs per cell, 30 GPU-event repeats per member. Frozen baseline cubin reused,
 experimental source AOT compiled twice with identical hashes. Both are c30322
-schedule geometry; **their source/cubin hashes, not candidate number alone,
+schedule geometry. **their source/cubin hashes, not candidate number alone,
 distinguish compiler implementations**. This diagnostic does not add a catalog
 candidate or permit runtime mixing of two identities.
 
-CPU build capped at 8 GiB; GPU jobs at 16 GiB, zero swap, runtime 600 seconds
+CPU build capped at 8 GiB. GPU jobs at 16 GiB, zero swap, runtime 600 seconds
 and 32 GiB MemAvailable reserve. No CPU compilation during GPU timing. One
 initial preparation invocation used a wrong helper executable path and exited
-127 before creating experiment inputs or running GPU work; a fresh unit used
+127 before creating experiment inputs or running GPU work. A fresh unit used
 the actual `.mbtx` build path. Preserve the failed unit status.
 
 ## Unprofiled results
 
-Times are median microseconds; paired change is median(candidate/baseline−1),
+Times are median microseconds. Paired change is median(candidate/baseline−1),
 not the ratio of the two medians. Positive changes are regressions.
 
 | Host | Requests/history | Baseline µs | Dependency-cut µs | Paired change |
@@ -71,7 +71,7 @@ Both timing jobs finished in about eight seconds. The earlier progress update's
 
 The new ordering does not remove physical work. It extends live state, adds
 8.46M MOVs and 4.67M NOPs, and consumes nine more registers without changing
-CTA residency. Average warp latency grows 6.44→7.08; barrier contribution
+CTA residency. Average warp latency grows 6.44→7.08. Barrier contribution
 2.24%→4.60%, long-scoreboard contribution 14.06%→12.93%. These are one matched
 instrumented capture, not a complete causal allocation of the timing loss.
 NOP counts are not stall cycles, and percent reductions are not speedups.
@@ -81,7 +81,7 @@ softmax/rescaling before that boundary delays next-K issue as well: this is
 not free overlap. The experiment rules out this phase cut as an improvement,
 but does not prove that V waiting accounts for the main framework gap. A
 future alternative must account for producer issue timing and carried-register
-cost jointly, rather than just placing more arithmetic before a wait.
+cost jointly, instead of just placing more arithmetic before a wait.
 
 ## Checks and retained artifacts
 
@@ -92,7 +92,7 @@ Minimum recorded MemAvailable: 122,398,892 KiB (`.178`), 121,736,112 KiB
 (`.179`). Both GPUs idle at completion.
 
 The experimental source passed 119 affected native tests after intended source
-snapshot updates; after removing it, the original 117 tests pass and package
+snapshot updates. After removing it, the original 117 tests pass and package
 interfaces/source snapshots are unchanged. Existing warnings 20/79/29/25 were
 excluded in affected-package tests. Both diagnostic `.mbtx` helpers pass
 warning-denied tests without exclusions. Unrelated dirty work was untouched.

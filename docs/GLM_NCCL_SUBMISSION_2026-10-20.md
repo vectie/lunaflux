@@ -11,7 +11,7 @@ stopped for the experiments and must be restored after GPU owners retire.
 The retained paired capture is
 `/tmp/lunaflux-glm-http-dense-pair-20261020-v6`.
 At ordinal 8 (recurrent layer 4 output), NCCL spans 3.442528/3.379264 ms.
-Both launches were submitted approximately 17 ms earlier; causal rank-start
+Both launches were submitted approximately 17 ms earlier. Causal rank-start
 bounds exclude more than 0.19 ms of arrival skew. But rank 0 also has a
 **5.538768 ms CUDA profiling memory allocation** at 212730640--218269408 ns,
 overlapping 3.160704 ms of that NCCL span. Across the capture it records 90
@@ -22,7 +22,7 @@ Native `internal/nccl/communicator.c` explicitly sets nonblocking submission.
 NCCL 2.31.2 `src/group.cc:1019--1049` launches a fresh async host thread per
 nonblocking group. The retained trace has 64 distinct runtime launch threads
 for its first 64 NCCL calls. Installed vLLM's `pynccl.py` uses caller-thread
-`ncclCommInitRank`/`ncclAllReduce`; fresh startup reports NCCL 2.30.7 versus
+`ncclCommInitRank`/`ncclAllReduce`. Fresh startup reports NCCL 2.30.7 versus
 native 2.31.2. These are separate submission/version differences, not proof
 that either library is inherently faster.
 
@@ -39,7 +39,7 @@ must be file-directed through the offline worker bridge: an initial attempt
 put diagnostics on the worker's framed stdout and failed startup. That failed
 root is retained. A hardware-trace attempt at
 `/tmp/lunaflux-glm-http-nccl-hw-20261020-v2` stopped at the 17 GiB early guard
-before reaching the 16 GiB reserve; it is not a completed trace.
+before reaching the 16 GiB reserve. It is not a completed trace.
 
 ## Compiler candidate (explicit, not a promoted default)
 
@@ -58,17 +58,17 @@ the same kernels, branches and ordered collectives once at startup, then
 replays without per-collective NCCL submission calls. No NCCL blocking-mode
 override, arithmetic change, comparison logic, runtime capture, hashing or
 steady-state allocation is added. The HTTP manifest opts in with
-`collective_replay: "exact-capacity"`; omitted configuration remains decode-only.
+`collective_replay: "exact-capacity"`. Omitted configuration remains decode-only.
 
 Local gates: 32 parallel-IR tests, 15 HTTP command tests and 136 packed execution
 tests pass with existing migration-warning exclusions. Alternating exact and
 partial rows, cancellation at all three row counts, BF16 storage, branch
 ownership and zero steady-state allocation are covered. The fake graph counts
-primary descriptors only; actual auxiliary-node execution requires GPU proof.
+primary descriptors only. Actual auxiliary-node execution requires GPU proof.
 Existing native capture lease/replay/cancellation ASan+UBSan and explicit
 ownership-balance gate passes. No new CUDA arithmetic or NCCL ABI is introduced.
-Actual-source physical trace selection and its limitations are recorded below;
-the candidate has not passed a net performance-promotion gate.
+Actual-source physical trace selection and its limitations are recorded below.
+The candidate has not passed a net performance-promotion gate.
 
 ## Fresh reference safety boundary
 
@@ -90,19 +90,19 @@ artifacts as the retained serving path. The explicit candidate capture is
 
 Both ranks completed the literal 7,973-token prompt, with one output token,
 zero cached prompt tokens and a terminal stream marker. This also exercises
-64-row exact frames and a 37-row tail (7,973 = 124 * 64 + 37); no padded
+64-row exact frames and a 37-row tail (7,973 = 124 * 64 + 37). No padded
 collective operands are introduced for that tail. The post-capture request
 then completed with **323** for **17 * 19**, finish reason `stop`, 26 prompt
 and six completion tokens. This is a request-retirement/arithmetic smoke,
 not broad model-quality qualification.
 
-The capture contains 60/59 collective nodes on ranks 0/1; only the common
+The capture contains 60/59 collective nodes on ranks 0/1. Only the common
 first 59 are paired. Their graph IDs match in order. All 59 correlate with
 **one `cuGraphLaunch` per rank**, not 59 separately submitted NCCL calls.
 The previous eager control used one runtime launch thread per collective.
 The same NCCL geometry is retained: 32 CTAs, 640 threads, 96 registers/thread,
 61,760 dynamic shared bytes. This demonstrates actual IR-to-device selection,
-not just a manifest setting. It does not by itself establish unchanged NCCL
+not only a manifest setting. It does not by itself establish unchanged NCCL
 transport/protocol internals.
 
 Auxiliary work is also present. For layer 3 on rank 0, shared gate/up runs on
@@ -119,15 +119,15 @@ not dropped the auxiliary branch or restored separate routed/shared TP.
 | New graph outlier, recurrent layer 1 output, ordinal 2 | See retained paired report | See retained paired report | **3.194368 / 3.148288** |
 
 There is **no profiler-allocation overlap** on the new graph's collective
-spans. Rank 0 has no profiler memory allocation inside the selected window;
-rank 1 has one 0.016896 ms allocation between collectives. This removes the
+spans. Rank 0 has no profiler memory allocation inside the selected window.
+Rank 1 has one 0.016896 ms allocation between collectives. This removes the
 measured short-lived-thread/profiler-allocation amplification, but **does not
 prove that amplification caused every old long GPU span**: an unchanged
 lighter control already moved the old outlier, and a new multi-ms outlier
 survives without such allocation overlap.
 
 The new ordinal 2 still has at most 0.170816/0.089824 ms of early arrival on
-ranks 0/1; therefore approximately **3 ms remains after both kernels start**.
+ranks 0/1. Therefore approximately **3 ms remains after both kernels start**.
 It cannot be explained as millisecond rank-start skew. There is no proxy/NIC
 progress or device-stall trace in this capture to identify that remaining
 cause. Do not label it wire transfer, a confirmed proxy starvation bug, or
@@ -146,18 +146,18 @@ submission timestamp.
 Crucially, the **sum of the same first 59 recorded collective spans increased**
 from 17.301760/17.020832 ms in the retained eager trace to
 **23.928608/18.978048 ms** in the graph trace. These are selected GPU spans,
-not request latency or throughput; neither rank is a net latency win in this
+not request latency or throughput. Neither rank is a net latency win in this
 cold capture. No subtraction of CPU overhead, exclusion of the first three
 collectives, or overall speedup claim is justified. **Keep the candidate
-explicit and nondefault; do not promote it as a completed NCCL performance
+explicit and nondefault. Do not promote it as a completed NCCL performance
 fix.** The executable submission change is real, but the remaining multi-ms
 progress delay is unresolved.
 
 The retained vLLM first two dense-FFN reductions are 0.239808/0.174592 ms on
-rank 1; the new candidate's matching sites are 2.010144/0.181120 ms. That
+rank 1. The new candidate's matching sites are 2.010144/0.181120 ms. That
 reference remains the older successful capture, not the failed fresh attempt
 above. Its NCCL is 2.30.7, native is 2.31.2, and its maximum output count differs
-(two versus one); only matching first-chunk operator sites are compared.
+(two versus one). Only matching first-chunk operator sites are compared.
 
 Next discriminating measurement, **not run in this campaign**: paired first
 versus warmed replay of this same exact-row graph, with matched explicit
@@ -165,8 +165,8 @@ row-count evidence and NCCL proxy/NIC progress observation. Separate (a)
 rank arrival, (b) graph preparation, (c) proxy/transport progress and (d)
 device execution. A startup graph-upload or polling-policy change should not
 be made just because the remaining trace resembles one of these hypotheses.
-Fresh full-model vLLM profiling must first fit the existing memory floor;
-do not change checkpoint precision or waive the reserve to obtain a trace.
+Fresh full-model vLLM profiling must first fit the existing memory floor.
+Do not change checkpoint precision or waive the reserve to obtain a trace.
 
 Evidence (all external to compiler legality):
 
@@ -179,11 +179,11 @@ Evidence (all external to compiler legality):
 - `correctness.response`, `memory-watch.txt`, `bounded-memory.txt` in that
   root: request answer, owned memory and early-reserve observations.
 
-Candidate memory observations: maximum GPU usage **94.2432/94.2695 GiB**;
-minimum host availability across the two watchers **17.2982/18.3428 GiB**;
-owned swap zero. Both diagnostic GPU owners retired before restoration.
+Candidate memory observations: maximum GPU usage **94.2432/94.2695 GiB**.
+Minimum host availability across the two watchers **17.2982/18.3428 GiB**.
+Owned swap zero. Both diagnostic GPU owners retired before restoration.
 The full native suite completed **5,333/5,333**, using the same existing
-migration-warning exclusions; targeted phase checks and the native ownership
+migration-warning exclusions. Targeted phase checks and the native ownership
 sanitizer gate above also passed. The final analyzer changes pass 2+1 tests.
 
 ## Restoration
@@ -192,8 +192,8 @@ The previously qualified `eb152338` GLM service was restored on both Sparks,
 not replaced by this unproven performance candidate. `/health` returned
 `{"status":"healthy"}`. A backend HTTP chat request returned **323** for
 **17 * 19**, finish reason `stop`, 26 prompt/six completion tokens. Both user
-units are active; owned swap remains zero. Maximum observed GPU use during
-restoration is **94.1904/94.2188 GiB**; minimum observed host availability is
+units are active. Owned swap remains zero. Maximum observed GPU use during
+restoration is **94.1904/94.2188 GiB**. Minimum observed host availability is
 **17.9160/19.6070 GiB**. Observation covers startup through the answer check.
 Evidence: `/tmp/lunaflux-glm-nccl-restoration-20261020-v1`, including the
 unmodified answer, per-rank unit state/journals and sampled memory. The

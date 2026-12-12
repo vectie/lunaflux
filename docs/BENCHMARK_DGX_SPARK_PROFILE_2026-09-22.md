@@ -4,8 +4,8 @@
 
 Paired ordinary measurements and Nsight Systems kernel traces are collected.
 Nsight Compute hardware-counter collection is **not complete**. Its vLLM kernel
-replay exhausted available unified memory; this failed diagnostic is excluded
-from all performance results. Recovery commands have been issued; host recovery
+replay exhausted available unified memory. This failed diagnostic is excluded
+from all performance results. Recovery commands have been issued. Host recovery
 and restoration of the paused GLM container still require confirmation.
 
 Same Qwen3-0.6B BF16 model and frozen runtime as
@@ -36,7 +36,7 @@ derive batch wall time.
 Separate Nsight Systems captures use CUDA graph-node tracing. Profiled LF
 4096/C16 takes 6965 ms, versus 6934 ms without tracing. Selected kernel durations
 sum to 6832.18 ms over a 6946.68 ms first-to-last-kernel span. This strongly
-points toward GPU work rather than a large host-idle bubble; a precise idle
+points toward GPU work instead of a large host-idle bubble. A precise idle
 percentage still requires interval-union accounting.
 
 | LF selected family, 4096/C16 | Calls | Summed GPU ms |
@@ -60,7 +60,7 @@ In the final vLLM 4096/C16 trace batch, FlashAttention kernels sum to 2617.96 ms
 Its 896 QKV projection launches with grid 128x2 average 227.68 us (204.01 ms).
 The projection alone is **not equivalent work** to LF's full ingress fusion:
 QKNorm, RoPE and KV-write must be added before claiming a chain-level speedup.
-The first forward's kernel order identifies this projection; the generic
+The first forward's kernel order identifies this projection. The generic
 `Kernel2` name must not be used to classify every launch as QKV.
 
 The immediate targets are therefore the **selected full-ingress prefill
@@ -90,7 +90,7 @@ ownership/hand-off semantics, not silently accepting malformed credentials.
 
 Administrator authentication succeeded. No global driver profiling permission
 was changed. vLLM Compute ran in a separate diagnostic container with
-SYS_ADMIN; its original 0.5 memory-utilization configuration plus profiler
+SYS_ADMIN. Its original 0.5 memory-utilization configuration plus profiler
 replay exhausted Spark's unified memory (121 GiB used, 274 MiB available,
 3.6 GiB swap used). Subsequent counters must use a bounded, single-request KV
 budget and must not be confused with the original end-to-end configuration.
@@ -103,14 +103,14 @@ Remote directory: `/home/wlc004s/lunaflux-spark-profile.MDNOHx`.
 - `profile-lunaflux-marked`: capture requests with epoch-nanosecond boundaries.
 - `fixed3-trace.nsys-rep`, `fixed3-trace.sqlite`: successful LF capture.
 - `vllm-trace.nsys-rep`, `vllm-trace.sqlite`: successful vLLM capture.
-- `lunaflux-telemetry.csv`, `vllm-telemetry.csv`: 100 ms NVML samples; not
+- `lunaflux-telemetry.csv`, `vllm-telemetry.csv`: 100 ms NVML samples, not
   per-instruction hardware counters.
 - `enable-profile-parent.mbtx`: disposable-parent modifications, no production
   source mutation.
 
 LF final measured batch bounds relative to its trace epoch:
 87946489789–94917161251 ns. vLLM's final batch was located from the last request
-group and the preceding >100 ms kernel gap near 99.253 seconds; it lacks the
+group and the preceding >100 ms kernel gap near 99.253 seconds. It lacks the
 explicit per-batch epoch markers added to the subsequent LF capture. Recollect
 marked vLLM boundaries before fine-grained cross-engine step attribution.
 

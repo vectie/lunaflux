@@ -4,7 +4,7 @@ Permuting QK shared-read ownership removes 94.18% of executed register moves
 without changing any tensor arithmetic or output bits. On its own, this gives
 inconsistent gains and does not pass the frozen performance gate. Additional
 device-compiler NOPs absorb part of the instruction savings. The problem is
-therefore not merely excess source instructions: physical operand ownership
+therefore not only excess source instructions: physical operand ownership
 and the read-to-product dependency schedule must be optimized together.
 
 Production sources and selection remain unchanged. This is an offline
@@ -29,13 +29,13 @@ belongs to terminal device ownership realization, not model semantics.
 Pure MoonBit tests check the address permutation at dimensions 64, 128 and
 256, every reduction fragment, four row origins, all 32 providers, and both
 packed BF16 components. They also reject ambiguous source sites. Generated
-source alone is not accepted as evidence of fewer physical moves; the
+source alone is not accepted as evidence of fewer physical moves. The
 selected cubin and dynamic SASS counters below establish that change.
 
 ## Paired timing for ownership alone
 
 Each workload uses five alternating baseline/candidate pairs and 30 CUDA
-event repetitions per measurement. Queries count new tokens; history counts
+event repetitions per measurement. Queries count new tokens. History counts
 prior KV positions. Runtime launch capacity remains 2048 queries and 32 rows,
 with grid `63 × 16`, block 128 and Q64/K64/D128.
 
@@ -70,7 +70,7 @@ history 28672. Unprofiled timing above remains the timing authority.
 
 The ownership change removes 91,595,776 MOVs and 11.88% of total executed
 instructions, but NOPs grow by 15,893,504. These counts confirm the specific
-register-pairing inefficiency; they do not show that all moves were unnecessary
+register-pairing inefficiency. They do not show that all moves were unnecessary
 or that their removed issue slots must translate proportionally into time.
 
 | Resource or issue metric | Baseline | Ownership candidate |
@@ -106,10 +106,10 @@ kernel coverage, not whole-model numerical admission.
 
 Jobs are serialized, limited to 8 GiB with swap disabled, and require a
 32 GiB MemAvailable reserve. The lowest observed trial value is
-121,301,480 KiB; the GPU is idle at the terminal check. The current automation
+121,301,480 KiB. The GPU is idle at the terminal check. The current automation
 passes warning-denied native check and five focused tests, including read-ahead
 lifetime and exact source-replacement coverage. The first frozen archive
-retains its three-test driver; the follow-up retains its four-test driver.
+retains its three-test driver. The follow-up retains its four-test driver.
 
 ## Frozen identities and retained results
 
@@ -132,7 +132,7 @@ Implementation is
 `benchmarks/gpu_pipeline/prefill_key_read_ownership_20261007.mbtx`.
 The frozen first experiment uses its default ownership-only mode. Optional
 `read-ahead` selects a distinct experiment in a fresh directory. The generic
-profiling and counter comparison helpers are reused unchanged; the historical
+profiling and counter comparison helpers are reused unchanged. The historical
 filename `identity-comparison.json` does not mean identity rescaling was
 enabled here. Both original and transformed artifacts, raw timing pairs,
 sanitizer logs and Nsight reports are retained.
@@ -145,7 +145,7 @@ consuming the current one, retires a slot only after its ordered products,
 and preserves ascending reduction order. A single assembly region contains
 the four column products. No global copy, publication, barrier or numerical
 law changes. Its frozen baseline is still the original artifact, not the
-ownership-only candidate; the two experiments are not a direct paired
+ownership-only candidate. The two experiments are not a direct paired
 comparison with each other.
 
 | Queries | Active rows | History | Baseline median µs | Read ahead median µs | Median paired gain | Worst pair |
@@ -175,11 +175,11 @@ Fresh selected Q2048/R2/H28672 counters:
 | CTA barrier | 2,808,832 | 2,808,832 |
 | Warp synchronization | 3,739,648 | 3,739,648 |
 
-Total instructions decrease 14.50%; MOVs decrease 95.07%. The schedule still
+Total instructions decrease 14.50%. MOVs decrease 95.07%. The schedule still
 introduces additional NOPs, and matrix work remains unchanged. Registers are
 236, allocated registers 240, resident blocks two, dynamic shared memory
 49,168 bytes, and local/stack usage zero. Tensor activity is 65.08% versus
-66.14%; active warps are 16.03% versus 16.00%.
+66.14%. Active warps are 16.03% versus 16.00%.
 
 Average issue-normalized warp latency is 6.64 versus 7.53, fixed wait 2.19
 versus 2.61, long scoreboard 0.72 versus 0.93, short scoreboard 0.44 versus
@@ -187,7 +187,7 @@ versus 2.61, long scoreboard 0.72 versus 0.93, short scoreboard 0.44 versus
 not negate the unprofiled long-history gains and cannot be interpreted as
 elapsed time added by the change. They also do not establish that the
 remaining dependency chain is resolved. Further work must demonstrate
-robust whole-chain and serving gains rather than simply fewer MOVs.
+reliable whole-chain and serving gains instead of simply fewer MOVs.
 
 Read-ahead source SHA-256:
 `76f21ee7a1159b122b3cf3f9da4fd0d5306d8f88affe0b57d7c54ed822900119`.
@@ -198,5 +198,5 @@ Remote results are sealed at
 Downloaded archive SHA-256:
 `d3d4d9582a57648c4a978b71ca8e037d62c866e759bfa142d6eea5d55a46876a`.
 The local verified copy is
-`/tmp/lunaflux-key-lookahead-result-20261007.owN92qSY/verified`;
-all 143 file-manifest entries verify locally.
+`/tmp/lunaflux-key-lookahead-result-20261007.owN92qSY/verified`.
+All 143 file-manifest entries verify locally.

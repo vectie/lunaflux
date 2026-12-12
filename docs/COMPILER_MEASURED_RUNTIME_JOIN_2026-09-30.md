@@ -15,7 +15,7 @@ exercised on Qwen3-0.6B BF16. It is not a claim that every new schedule wins.
 | Machine feedback | Version-3 records carry actual instruction/local-sector observations and explicit unknown barrier counts. The typed selector consumes resource and machine constraints before measured latency. |
 
 There is no request-path compilation, measurement, filesystem validation or
-cryptography. Compiler plans remain immutable; scratch reuse, copy readiness,
+cryptography. Compiler plans remain immutable. Scratch reuse, copy readiness,
 reader retirement and merge writes are explicit effects. NVIDIA implementation
 details remain in the CUDA backend, not model semantics or request scheduling.
 
@@ -28,9 +28,9 @@ implemented.
 
 - Runtime startup reduced an AOT eight-way partition to four at a shorter
   context, disagreeing with generated source/workspace. Explicit AOT split
-  counts now survive binding; the legacy heuristic remains separate.
+  counts now survive binding. The legacy heuristic remains separate.
 - The builder appended old V7 split source to the complete V8 module. Modules
-  now retain their numerical family rather than mixing incompatible entries.
+  now retain their numerical family instead of mixing incompatible entries.
 - Graph measurements used alternate ID 3 without the required matching ID-1
   baseline. Records now include an actual baseline for every measured cell.
 - Register compiler flags were missing from ingress tuning identity. Different
@@ -39,7 +39,7 @@ implemented.
   experiment. Records now preserve the actual budget.
 - Measured attention selection collapsed the frontier to one candidate, making
   explicit evaluation of another legal candidate impossible. Evaluation now
-  retains alternatives without inventing observations; regression coverage
+  retains alternatives without inventing observations. Regression coverage
   checks that the measured winner is unchanged.
 - The opposite decode phase silently used the static winner although real
   decode measurements existed. The serving selection helper now supplies that
@@ -51,13 +51,13 @@ implemented.
 - Pure-prefill calibration omitted mixed-phase slots and intervening history
   buckets. Those slots silently took the slower wide heuristic. The offline
   probe now represents mixed descriptor counts and measures each context bucket
-  separately; a regression confirms that pure-prefill records do not cover
+  separately. A regression confirms that pure-prefill records do not cover
   mixed slots. No production token-step scan or online timing was added.
 
 ## Hardware-counter ablation
 
 Spark GB10, 48 SMs, UUID `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`,
-CUDA 13.0.88. Query2048/rows8/history2048; five paired unprofiled samples.
+CUDA 13.0.88. Query2048/rows8/history2048. Five paired unprofiled samples.
 The 128- and 255-register campaigns retain separate compiler identities.
 Local sector traffic is **not physical DRAM bytes**. Profiled durations are not
 substituted for the unprofiled selection objective.
@@ -82,7 +82,7 @@ large isolated gains, but does not beat the row64 winner. All twelve profiled
 
 Less instruction work and lower stall percentages do not imply a faster
 kernel: the wider schedules have substantially less active tensor execution
-and one resident block rather than three. This supports a remaining
+and one resident block instead of three. This supports a remaining
 resource/work-distribution limitation after spill removal, not a claim that
 occupancy alone explains every cycle. Three/four stages also lower some waits
 without improving the two-stage winner. Barrier instruction counts are
@@ -108,13 +108,13 @@ normal shutdown and empty runtime stderr. At input4096/output256/C16:
 | Pinned vLLM, preceding same-day measurement | 11,840 |
 | Pinned SGLang, preceding same-day measurement | 11,980 |
 
-The 0.6% full/separated difference is small; it is not convincing evidence
+The 0.6% full/separated difference is small. It is not convincing evidence
 that maximum fusion always wins. The V8 experiment regresses versus the prior
 package and cannot be promoted as a speedup.
 
 V3 partial+merge improves ordinary blockwise C1/history4095 from approximately
 726 to 104 µs, but production already had a partitioned route at small batch.
-At C16/history4095 it is approximately 1294 µs; the measured existing c441
+At C16/history4095 it is approximately 1294 µs. The measured existing c441
 ordinary kernel is approximately 1263 µs. At C8 the existing c441 is also
 faster than the blockwise partition alternative. Comparing only with unsplit
 blockwise decode would therefore exaggerate a serving gain.
@@ -122,7 +122,7 @@ blockwise decode would therefore exaggerate a serving gain.
 The final v6 run consumes actual v3 machine feedback, retains independent
 ordinary/wide prefill modules, and measures 45 prefill buckets before binding
 their graphs. The first v6 export exposed the opposite-phase selection issue
-and is retained separately; the corrected export selects measured c441.
+and is retained separately. The corrected export selects measured c441.
 
 ### Actual serving exposed a second selection defect
 
@@ -130,7 +130,7 @@ The initial corrected export completed input4096/output256/C16 in **14,797 ms**.
 Its serving trace revealed 504 launches of c2001, totaling **1,009.582 ms** in
 that diagnostic capture. The earlier paired normal-prefill counters had not
 captured this variant. Pure and mixed phases occupy different immutable graph
-slots; sparse pure-prefill measurements were not sufficient coverage.
+slots. Sparse pure-prefill measurements were not sufficient coverage.
 
 An exact mixed query2048/rows16/history2048 counter pair quantified the cause:
 
@@ -150,8 +150,8 @@ The wide kernel executes 30.4% more instructions and approximately **114.7 MB
 of local-sector traffic** despite a 255-register ceiling. Its lower dependency
 and barrier percentages are not a speedup: replay takes 3.37 times as long.
 This is a concrete spill/resource/work-distribution defect in this alternative,
-not an absence of functional IR. The selector must reject it for these shapes;
-expanding a legal KV tile is not proof that its lowering is profitable.
+not an absence of functional IR. The selector must reject it for these shapes.
+Expanding a legal KV tile is not proof that its lowering is profitable.
 GB10 DRAM-byte counters were unavailable in this capture and are not invented.
 
 Calibration now covers **183 pure/mixed prefill cells**, with five paired
@@ -166,7 +166,7 @@ serving throughput result.
 
 ## Final matched serving comparison
 
-Qwen3-0.6B BF16 on the same GB10; exact input token IDs, greedy, ignore-EOS,
+Qwen3-0.6B BF16 on the same GB10. Exact input token IDs, greedy, ignore-EOS,
 prefix reuse disabled. Three measured trials after warmup. Pinned NVIDIA26.01
 vLLM and SGLang containers were rerun serially after the initial v6 serving.
 The final route-only retest uses the same source kernels, with the expanded
@@ -185,24 +185,24 @@ startup graph table. Lower completion time is better.
 | 4096/256 | 16 | 14,083 | 14,081 | 11,861 | 12,003 |
 
 The route repair removes the regression, not the remaining framework gap.
-Final long-C16 throughput is **290.89 token/s**, versus **345.33/341.25**;
-completion time remains **18.7%/17.3% higher**. Long-C16 TTFT p50/p95 is
+Final long-C16 throughput is **290.89 token/s**, versus **345.33/341.25**.
+Completion time remains **18.7%/17.3% higher**. Long-C16 TTFT p50/p95 is
 1495/2630 ms, versus 1147/2259 and 970/1707. ITL p50/p95 is 46/48 ms,
-versus 39/61 and 40/42. Short/single-request results have different tradeoffs;
-there is no universal speedup.
+versus 39/61 and 40/42. Short/single-request results have different tradeoffs.
+There is no universal speedup.
 
 All 150 long-input output sequences match each reference exactly. Across all
 225 sequences, exact agreement is 220 with previous LunaFlux, 219 with vLLM,
-and 221 with SGLang; all 225 first tokens agree. Remaining differences occur
+and 221 with SGLang. All 225 first tokens agree. Remaining differences occur
 on the short-input cases. This is not a bitwise identity or broad quality claim.
 
 Normal selected kernel counter pairs versus the previous package show nearly
 identical instructions and replay time: ingress 67.59M→67.46M instructions,
-prefill 95.08M→95.08M, decode 120.70M→120.70M; all have zero local-sector
+prefill 95.08M→95.08M, decode 120.70M→120.70M. All have zero local-sector
 traffic in those cells. Thus integrating search/feedback/dispatch does not
 itself reduce mathematical or supporting work in the winning existing kernels.
 The larger head/row alternatives remove spills but still lose on tensor
-utilization and resource/work distribution; forcing them is not a remedy.
+utilization and resource/work distribution. Forcing them is not a remedy.
 The remaining end-to-end gap is not fully apportioned by these isolated probes,
 and old baseline stall percentages are not claimed as fresh measurements.
 
@@ -216,7 +216,7 @@ The v6 kernel/runtime source is committed `730378cc`, archive SHA-256
 `61420f9f21bd1cfd24c68fb6ae1e59767c19ec4b7bbf452d0c17b3125672b906`.
 The final benchmark overlays are mixed-descriptor probe `8b6f57ac`, complete
 context/phase calibration `31ca9fce`, and resumed-serving mixed sanitizers
-`287795a4`. These are offline benchmark changes; the kernel/worker binaries
+`287795a4`. These are offline benchmark changes. The kernel/worker binaries
 remain those of the v6 source. Formatting/finalization do not alter their code.
 
 The final v6 subdirectories are `serving-phase-complete`, `fresh-baselines`,
@@ -224,22 +224,22 @@ The final v6 subdirectories are `serving-phase-complete`, `fresh-baselines`,
 Failed setup runs and slower completed ablations remain separately labeled.
 The three-root results archive also retains v3 blockwise/full-versus-partial
 campaigns and v5 register/resource/machine-feedback experiments. Source builds,
-toolchains and model payload copies are excluded; generated sources, AOT
+toolchains and model payload copies are excluded. Generated sources, AOT
 artifacts, probes, recipes, raw counters, traces and serving results are kept.
 
 Downloaded without overwriting to
-`/private/tmp/lunaflux-integrated-final.XtIrSY/integrated-results.tar.gz`;
-local and remote SHA-256 both verify as
+`/private/tmp/lunaflux-integrated-final.XtIrSY/integrated-results.tar.gz`.
+Local and remote SHA-256 both verify as
 `915ed2279e5a0aeb20416abcc6ad953861fd596e9d433fc8374ab70928af1d59`.
 
 ## Validation
 
 - Full local native suite: 4,213/4,213 pass.
-- Affected warning-denied package suite: 314/314 pass; final frontier/export/
+- Affected warning-denied package suite: 314/314 pass. Final frontier/export/
   executor regression subset: 220/220 pass.
-- The final mixed-route regression passes; attention/graph/device-step subset
+- The final mixed-route regression passes. Attention/graph/device-step subset
   passes 212/212. A redundant full-tree rerun was stopped during compilation
-  of unrelated working-tree packages; it is not reported as an additional pass.
+  of unrelated working-tree packages. It is not reported as an additional pass.
 - `moon info`, formatting and diff whitespace checks complete.
 - The global warning-denied check encounters unrelated warning 92 and warning
   14 in existing uncommitted remote-TLS work. Those files are not modified for

@@ -8,7 +8,7 @@ The useful component is its profile → hypothesis → change → paired measure
 → record loop, not its Python KernelBench evaluator or Claude-specific setup.
 Upstream speedup claims have not been reproduced here.
 
-The Codex skill is `.agents/skills/lunaflux-ako/SKILL.md`; the upstream license
+The Codex skill is `.agents/skills/lunaflux-ako/SKILL.md`. The upstream license
 is retained alongside it. A local symlink at
 `/Users/kq/.codex/skills/lunaflux-ako` makes it discoverable outside this checkout.
 Skill metadata follows the [Codex skill format](https://learn.chatgpt.com/docs/build-skills).
@@ -32,7 +32,7 @@ Existing functional multi-layer compiler boundaries remain unchanged.
 - `benchmarks/gpu_pipeline/ako_trial.mbtx`: JSON-driven paired BF16 probe runner.
   Records commands, raw output, all five paired samples, memory observations and
   artifact identities. Rejects partial captures, invalid/errorful measurements
-  and a supposed robust win containing a paired regression. Correctness is
+  and a supposed reliable win containing a paired regression. Correctness is
   owned by the probe and additionally checked against its 0.003 error contract.
   A successful result means a completed experiment, not release promotion.
 - `ako_long_prefill.mbtx`: stages frozen artifacts, measures exact query/row/
@@ -44,11 +44,11 @@ Existing functional multi-layer compiler boundaries remain unchanged.
   measured trials per cell/start. Reference engines are not remeasured by this
   route-only A/B adapter.
 - `ako_report.mbtx` retains completion/TTFT samples and full per-request token
-  vectors; `ako_finish.mbtx` runs scoped sanitizer/counter gates and seals the
+  vectors. `ako_finish.mbtx` runs scoped sanitizer/counter gates and seals the
   completed experiment without overwriting an archive.
 - `selected_policy_probe.cu`: the diagnostic history bound now follows declared
   page capacity instead of the old hardcoded 8K experiment ceiling. Checks use
-  64-bit arithmetic before allocation; aggregate pages remain checked as well.
+  64-bit arithmetic before allocation. Aggregate pages remain checked as well.
 
 The trial JSON has schema `lunaflux-ako-trial-v1`, explicit absolute executable
 and artifact paths, GPU UUID, `reserve_kib`, `minimum_gain`, and an array of
@@ -65,7 +65,7 @@ selected because its measured slots are absent. This is a selection experiment,
 not a new kernel algorithm or proof that all long-context cost comes from it.
 
 Machine: Spark GB10, sm121, GPU
-`GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`; Qwen3-0.6B BF16 for serving.
+`GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`. Qwen3-0.6B BF16 for serving.
 Frozen source/runtime:
 `/home/wlc004s/lunaflux-domain-serving-v4-20261004.QmE9WZ7s`.
 Pilot output:
@@ -73,9 +73,9 @@ Pilot output:
 
 Probe comparison: frozen wide kernel versus frozen compiler c322, using actual
 runtime launch geometry. Query count 2,048, rows 1/2/4, final per-row contexts
-8,192/16,384/32,768; plus the 1,792-query final partial chunk at context 32,512.
+8,192/16,384/32,768, plus the 1,792-query final partial chunk at context 32,512.
 Five alternating-order paired trials with 30 CUDA-event-timed repeats each.
-Timing uses warmed/reused input buffers; this is **not** Ako's fresh-random-input
+Timing uses warmed/reused input buffers. This is **not** Ako's fresh-random-input
 timing regime. Deterministic varied BF16 inputs, shuffled physical page mapping,
 sampled independent FP64 softmax oracle, output comparison and unchanged KV
 checks are performed before timing.
@@ -88,7 +88,7 @@ The first attempt at
 `/home/wlc004s/lunaflux-ako-pilot-20261004.2gC2yByx` stopped before GPU work:
 the wide recipe directory did not contain its cubin. The adapter now stages
 the exact frozen recipe and binary together. Additional materialization attempts
-preserve their logs; canonical release/executable paths fixed symlink rejection
+preserve their logs. Canonical release/executable paths fixed symlink rejection
 without weakening deployment validation.
 
 ## Results
@@ -107,20 +107,20 @@ Representative median timings:
 | 1, partial query | 32,512 | 30.770 | 7.331 | 76.2% |
 
 No new arithmetic or kernel source was introduced. Only the missing measured
-16K/32K route slots are added; measured controls below that remain intact and
+16K/32K route slots are added. Measured controls below that remain intact and
 there is no cross-bucket extrapolation. The frozen exporter successfully bound
 the table to the runtime's exact route scope. Table SHA-256:
 `a2a4e87c05bfd70636fc4f50cc34563d339a6b327bb4ede98e5dc6628e6a77b0`.
 The new launch is
-`1dfcc2e09f96ee603d2bc9d9ac381c2a08d2b43d328bbe8e654454cd7725fbc5`;
-its worker remains
+`1dfcc2e09f96ee603d2bc9d9ac381c2a08d2b43d328bbe8e654454cd7725fbc5`.
+Its worker remains
 `d3b4d60d1eacb6698209fc14f88061b3a47c1fa9ac0db3c306eee454f9cc77b2`.
 
 Serving A/B completed: two fresh starts per side, three measured trials after
 one warmup per cell/start, 64 requested output tokens. All control runs preceded
-the tuned runs; this is **not** a counterbalanced serving campaign. The unchanged
+the tuned runs. This is **not** a counterbalanced serving campaign. The unchanged
 4K/8K controls show less than 1% timing movement. Every request produced all
-64 tokens; prefix reuse was disabled, as in the frozen baseline.
+64 tokens. Prefix reuse was disabled, as in the frozen baseline.
 
 | Input / concurrency | Baseline completion s | Tuned completion s | Reduction | Matched output vectors |
 | --- | ---: | ---: | ---: | ---: |
@@ -147,21 +147,21 @@ used to promote a numerically equivalent concurrent deployment. No vLLM/SGLang
 reference was remeasured in this A/B, and no cross-framework victory is claimed.
 
 The experiment demonstrates a real selection-coverage gain using existing
-compiler kernels—not that AKO itself creates a 4× algorithmic speedup, that new
+compiler kernels, not that AKO itself creates a 4× algorithmic speedup, that new
 IR layers caused this gain, or that the compiler is now optimal.
 
 Local warning-denied native checks passed for the adapter scripts. Trial parser
 tests passed, including partial/duplicate/nonfinite captures, correctness error
 and paired-regression rejection. Eleven existing route/strategy tests passed
-with known unrelated migration warnings 79/29/25 disabled; unmodified dependent
+with known unrelated migration warnings 79/29/25 disabled. Unmodified dependent
 packages prevent the warning-denied default command from passing. No broad
 toolchain cleanup is included here. Skill frontmatter passed Ruby safe-YAML
-validation. The official validator's system Python lacks PyYAML; no dependency
+validation. The official validator's system Python lacks PyYAML. No dependency
 was installed solely for that check.
 
 The full 32K partial-chunk pair passed Compute Sanitizer memcheck, racecheck and
 synccheck, with zero errors/hazards. Non-admin Nsight initially returned
-`ERR_NVGPUCTRPERM`; that failed capture is preserved. A separately bounded
+`ERR_NVGPUCTRPERM`. That failed capture is preserved. A separately bounded
 administrator replay completed successfully without changing driver settings.
 Profiled durations are diagnostic, not substituted for unprofiled timing.
 
@@ -179,12 +179,12 @@ their actual launch/resource differences:
 | Profiled duration | 31.015 ms | 7.137 ms |
 
 Shared-memory values are Nsight's decimal kB. The wide schedule's larger
-shared-memory reservation limits resident CTAs; c322 reports two resident blocks
+shared-memory reservation limits resident CTAs. C322 reports two resident blocks
 and no local allocation in the probe. This corroborates the replay difference
 but is not a universal claim that higher occupancy always wins. A server-side
-per-step trace was not collected in this pilot; propagation is established by
+per-step trace was not collected in this pilot. Propagation is established by
 the exact source-bound route table/deployment, unchanged worker/AOT hashes and
-serving A/B—not a new full serving hardware timeline.
+serving A/B, not a new full serving hardware timeline.
 
 ## Saved experiment and disposition
 
@@ -199,9 +199,9 @@ memory samples, counters, sanitizer output, recipes/cubins and bound route data.
 
 Minimum serving MemAvailable was **99.52 GiB**, comfortably above the 32 GiB
 reserve. All four serving instances acknowledged drain, exited zero and closed
-their children; GPU returned idle. No production release or driver setting was
+their children. GPU returned idle. No production release or driver setting was
 changed. This is a completed offline pilot with a reproducible C1 performance
-win; concurrent numerical stability remains an explicit follow-up, not a pass.
+win. Concurrent numerical stability remains an explicit follow-up, not a pass.
 
 ## Dual-Spark follow-up: serving attribution before another kernel rewrite
 
@@ -210,27 +210,27 @@ uses both Sparks independently. Kernel symbols correct the earlier owner-ID
 interpretation: pure C2 was ordinary, not partitioned. Reproducing its actual
 eight-row graph envelope gives a 21.0% decode-chain gain on .179 and 19.7% on
 .178. A device-local startup table propagates the route to real serving:
-C2 completion improves 5.47% (9467.5 → 8949.5 ms); C1 is unchanged within noise.
+C2 completion improves 5.47% (9467.5 → 8949.5 ms). C1 is unchanged within noise.
 The independent timeline's decode reduction agrees with the full-request delta.
 Token trajectories are not equivalent and some C2 repeats vary, so this stays
 experimental, not a default or release claim. Selected c322 counters identify
-fixed instruction dependencies as the leading warp-latency contribution;
-global-load stalls and barriers alone are no longer the complete hypothesis.
+fixed instruction dependencies as the leading warp-latency contribution.
+Global-load stalls and barriers alone are no longer the complete hypothesis.
 
 The [dual-Spark independent-product experiment](BENCHMARK_AKO_ATTENTION_PRODUCT_PAIR_2026-10-05.md)
 tests a concrete instruction-scheduling alternative on both devices. All eighteen
 cells remain bitwise-equal, but QK pairing regresses and PV pairing is inconclusive.
 The matched counter pair shows unchanged MMA/copy work, 52% more NOPs and poorer
-issue activity. It remains offline-only; no production lowering or serving route
+issue activity. It remains offline-only. No production lowering or serving route
 is changed. Both archives and all 233 manifest members verify locally.
 
 The [dual-Spark long-history exponential sweep](BENCHMARK_AKO_LONG_EXPONENTIAL_2026-10-05.md)
 runs six host/workload cells concurrently across the two Sparks. Existing c30322
-explicit approximate arithmetic gives 4.4–5.4% median paired kernel-time gains;
-three cells pass the conservative all-pairs criterion. Matched counters show
+explicit approximate arithmetic gives 4.4–5.4% median paired kernel-time gains.
+Three cells pass the conservative all-pairs criterion. Matched counters show
 about 17% fewer instructions but unchanged MMA/copy work and substantial
 remaining dependency waits. It is non-bitwise and not serving-selected by this
-experiment; strict numerical policy and production routes remain unchanged.
+experiment. Strict numerical policy and production routes remain unchanged.
 
 ## Capacity experiments must preserve selected projection policy
 
@@ -248,9 +248,9 @@ For subsequent experiments:
 - Pass `--projection-policy EXPORT_COMMAND_JSON BIND_COMMAND_JSON` to
   `ako_query_chunk_serving.mbtx`, preserving matching projection options at
   both ends. Its receipt pins command hashes across phases. Defaults require
-  an explicit `--unmeasured-projection`; absence is not an implicit downgrade.
+  an explicit `--unmeasured-projection`. Absence is not an implicit downgrade.
 - Reuse unchanged qualified artifacts where possible. A changed kernel requires
-  new scope-bound calibration; never retag old records as measurements of it.
+  new scope-bound calibration. Never retag old records as measurements of it.
 - Test an attention improvement with **the full tuned projection chain**, not
   only a fresh-default bundle. Include short controls and long C1/C2 inputs.
 - Check executed grid, symbol and resources after selection. A generated

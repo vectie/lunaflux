@@ -3,7 +3,7 @@
 Skipping identity output rescaling removes real executed instructions, but does
 not give a reliable performance win on the frozen workload vector. Production
 selection remains unchanged. The long-history paired median gains are 1.43%
-and 1.07%, with losing pairs; the short control gains 0.46% at the paired
+and 1.07%, with losing pairs. The short control gains 0.46% at the paired
 median and also has losing pairs. No cell meets the existing admission rule
 of at least 3% gain in every pair.
 
@@ -42,7 +42,7 @@ history, not a total-context label. All use the runtime bucket launch,
 | 2048 | 16 | 2048 | 936.68 | 934.36 | 0.46% | −4.42% |
 
 Median paired gain is the median of `1 − candidate / baseline` for paired
-samples; it is not calculated from the two independent median times. All
+samples. It is not calculated from the two independent median times. All
 15 pairs preserve full baseline output equality, `bitwise=true, maxabs=0`.
 The largest sampled scalar-oracle absolute error is 0.000420981, below the
 unchanged 0.003 ceiling. This is kernel correctness, not model-quality parity.
@@ -50,7 +50,7 @@ unchanged 0.003 ceiling. This is kernel correctness, not model-quality parity.
 ## Exact selected kernel counters
 
 Fresh Nsight captures compare both pinned artifacts at queries 2048, rows 2,
-history 28672. Timing above is unprofiled; counter replay duration is not
+history 28672. Timing above is unprofiled. Counter replay duration is not
 substituted for paired timing.
 
 | Executed instruction | Baseline | Candidate |
@@ -92,12 +92,12 @@ of kernel completion time. More barrier waiting with unchanged barrier count
 does not prove a new barrier was inserted. It is consistent with less uniform
 warp arrival after conditional work, but that causal edge has not been isolated.
 Fixed-wait samples remain concentrated at HMMA and NOP: HMMA not-issued wait
-samples are 106,221 versus 103,839; NOP samples are 42,243 versus 46,053.
+samples are 106,221 versus 103,839. NOP samples are 42,243 versus 46,053.
 These sampled consumers do not identify every preceding dependency.
 
 The measured conclusion is limited: identity rescaling is not the main remedy
 for this selected loop. The next hypothesis must change dependency scheduling
-or matrix/copy work rather than merely remove an algebraic operation. No new
+or matrix/copy work instead of merely remove an algebraic operation. No new
 vLLM/SGLang capture or end-to-end speedup is implied, and the independent
 batched projection numerical question remains open.
 
@@ -105,8 +105,8 @@ batched projection numerical question remains open.
 
 Memcheck, racecheck, and synccheck pass with zero errors or hazards and empty
 stderr at queries 129, rows 2, history 128. Those bounds do not constitute a
-whole-model or long-context sanitizer campaign. GPU jobs are serialized;
-memory is limited to 8 GiB with swap disabled and a 32 GiB MemAvailable reserve.
+whole-model or long-context sanitizer campaign. GPU jobs are serialized.
+Memory is limited to 8 GiB with swap disabled and a 32 GiB MemAvailable reserve.
 The lowest before/after trial observation is 121,338,572 KiB. The GPU is idle
 after completion. The two new MoonBit automation files pass warning-denied
 native checks and all five focused tests.

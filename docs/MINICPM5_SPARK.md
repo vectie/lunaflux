@@ -1,12 +1,12 @@
 # MiniCPM5-2B compatibility fixture (not the deployment model)
 
-The user selected the strongest MiniCPM robot model; deployment now targets
+The user selected the strongest MiniCPM robot model. Deployment now targets
 [MiniCPM-V 4.7 35B-A3B](MINICPM_V47_SPARK.md). The small model below is retained
 as a tested compatibility fixture and does not satisfy that selected-model gate.
 
 The text-only compatibility fixture is `openbmb/MiniCPM5-2B`, pinned to
 revision `42433e90dad95123ab87729fd7011e7110629556`. This pin identifies an upstream
-revision; existing LunaFlux content-label fields do not verify downloaded bytes.
+revision. Existing LunaFlux content-label fields do not verify downloaded bytes.
 Deployment owns artifact acquisition and immutability.
 
 The [upstream configuration](https://huggingface.co/openbmb/MiniCPM5-2B/blob/42433e90dad95123ab87729fd7011e7110629556/config.json)
@@ -18,12 +18,12 @@ Llama spec/plan owns these semantics. No second decoder implementation is added.
 Software implemented:
 
 - Config admission accepts the EOS metadata array `[1,130073]` and rejects invalid
-  ID arrays; EOS policy is still explicit at serving admission.
+  ID arrays. EOS policy is still explicit at serving admission.
 - Tokenizer admission recognizes the exact ordered numeric/word/ByteLevel splits,
   identity normalization, added tokens, complete byte alphabet, and BOS-zero
   TemplateProcessing. The numeric pre-split plus word split reuses digit-triplet
   execution. A declared unknown token is unreachable with the complete byte
-  alphabet; unsupported fallback/merge behavior remains rejected.
+  alphabet. Unsupported fallback/merge behavior remains rejected.
 - `integration/minicpm5.chat_template` supplies the bounded text-only, no-tools,
   no-thinking-history chat template. The tokenizer inserts BOS once, so the chat
   document prefix is empty. The assistant generation cue closes an empty think
@@ -54,14 +54,14 @@ moon test --target native --warn-list '-79' model/config_reader tokenizer tokeni
 
 The local compiler reports existing implicit-method warnings (79) in dependencies.
 Focused warning-denied check additionally needs existing warning exclusions
-`-79-29-25-20`; none are global module configuration changes. New code is formatted
+`-79-29-25-20`. None are global module configuration changes. New code is formatted
 and generated interfaces are refreshed. Unrelated working-tree changes are retained.
 
 Remaining Spark integration: acquire the pinned weights on the target, bind the
 existing Llama tensor/materialization and kernel preparation paths to this actual
 model shape, select the text chat profile at instance startup, and qualify exact
 GB10 `sm121` execution. Start with a bounded 4096-token service context and 256 new
-tokens for proposals; the model's 131072 context ceiling is not a KV allocation
+tokens for proposals. The model's 131072 context ceiling is not a KV allocation
 recommendation. Verify upstream tokenizer IDs, teacher-forced logits, greedy
 continuation, both EOS stops, cancellation, resource balance and JSON skill quality.
 Do not transfer earlier `sm120` or other-model evidence to MiniCPM on Spark.

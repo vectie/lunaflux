@@ -19,8 +19,8 @@ Ordinary intermediate, matrix, sibling, and sibling-reuse pipelined folds use
 the typed binding. Fused ingress uses the same fragment scheduling descriptor
 and lifetime renderer, with WMMA instruction realization. No model-family
 condition or NVIDIA instruction is introduced into the physical IR package.
-Arithmetic ordering and selected scheduling policy are intentionally retained;
-this is not a performance claim or a new autotuning result.
+Arithmetic ordering and selected scheduling policy are intentionally retained.
+This is not a performance claim or a new autotuning result.
 
 Regression coverage includes shared operand identities, independent accumulators,
 register-slot liveness across one/two-slot schedules, tail reads, integer
@@ -54,7 +54,7 @@ The physical program is now mandatory for every supported terminal family in
 `luna_cuda_attention_tile_source`. A closed schedule-owned sum type composes direct
 key folds, grouped/split-key folds, shared-score folds, and query-fragment
 folds with their existing numeric and effect laws. CUDA lowering refines target
-transport capability once; source emission consumes the selected program
+transport capability once. Source emission consumes the selected program
 instead of reconstructing generic plans from CUDA primitives. Unsupported
 combinations remain explicit errors, never a fallback to a different family.
 
@@ -74,8 +74,8 @@ Attention semantics -> selected schedule -> AttentionPhysicalProgram
 The shared-score program owns query offsets, shared-key factoring, numerical
 probability representation, output/statistic residency, bootstrap and terminal
 plans. Immediate-copy capability and matrix fragment geometry are explicit
-backend inputs. Scalar programs preserve their F32 probability/denominator law;
-matrix programs preserve BF16-rounded PV operands and unrounded sums. An
+backend inputs. Scalar programs preserve their F32 probability/denominator law.
+Matrix programs preserve BF16-rounded PV operands and unrounded sums. An
 unsupported schedule can still be inspected as a lowering, but its retained
 typed error prevents source emission. This preserves the prior rejection
 boundary without an alternate legacy generator.
@@ -83,12 +83,12 @@ boundary without an alternate legacy generator.
 The redundant CUDA `direct_prefill_staging` and optional `physical_online_fold`
 APIs have been removed. Single-launch and partitioned paths now use one closed
 physical-program dispatch. All of this work runs during AOT compilation, not
-token-step execution; no request-path interpreter or JIT has been added.
+token-step execution. No request-path interpreter or JIT has been added.
 
 Regression coverage freezes 19 pre-merge source digests across all five terminal
 families and partitioned decode, in addition to the existing query-owned source
 snapshots. Capability refinement tests check that changing transport does not
-change numerical/fold laws; geometry tests check factoring and invalid inputs.
+change numerical/fold laws. Geometry tests check factoring and invalid inputs.
 These snapshots were captured before migration and pass without updates after
 migration. The merge intentionally changes the compiler structure, not generated
 kernel instructions, and has no new performance claim.
@@ -96,7 +96,7 @@ kernel instructions, and has no new performance claim.
 Validation of the merged working tree on 2026-09-29:
 
 - Full native suite: **4,134/4,134 passed** with legacy warning categories 79
-  and 25 disabled; remaining pre-existing unused-import warnings are reported,
+  and 25 disabled. Remaining pre-existing unused-import warnings are reported,
   not treated as a warning-clean repository claim.
 - `compiler/physical_tile_ir` and `compiler/attention_physical_ir`: native
   `moon check --deny-warn` passes without warning suppression.
@@ -107,13 +107,13 @@ Validation of the merged working tree on 2026-09-29:
 Before pushing compiler commit `685f55df`, its exact staged source (excluding
 the unrelated dirty model/distributed-runtime work) was exported into a clean
 directory. The full native type check passed with the same legacy-warning
-exclusions; **307/307 affected tests** and affected-package formatting passed.
+exclusions. **307/307 affected tests** and affected-package formatting passed.
 This clean-subset result is distinct from the 4,134-test working-tree result.
 
 ## Follow-up work identified after the attention merge
 
-The four workstreams below are the audit that initiated the next increment;
-they are retained as historical scope, not the current outstanding task list.
+The four workstreams below are the audit that initiated the next increment.
+They are retained as historical scope, not the current outstanding task list.
 See [compiler architecture completion](COMPILER_ARCHITECTURE_COMPLETION_2026-09-29.md)
 for their implementation and validation, including remaining hardware scope.
 
@@ -123,7 +123,7 @@ Source audit after the attention merge identifies four architectural workstreams
    descriptors are shared, but `source_dot_fold.mbt` still constructs a scalar
    fold and several projection/ingress renderers construct storage, layout and
    transfer plans. Move these into an explicit retained physical compilation
-   stage; leave device buffer/instruction binding in the terminal backend.
+   stage. Leave device buffer/instruction binding in the terminal backend.
 2. **Extend coverage beyond projection and attention.** Pointwise and sampling
    source packages still use their own terminal generators. They need suitable
    domain semantics and common physical/effect interfaces, not forced conversion
@@ -135,11 +135,11 @@ Source audit after the attention merge identifies four architectural workstreams
    region costs. The exporter still chooses `FullyFused` as its explicitly
    labelled compatibility default when no comparison is supplied.
 4. **Complete target/resource-driven policy selection.** For example, ingress
-   binds four consumers and two live accumulators; pipeline defaults use two
+   binds four consumers and two live accumulators. Pipeline defaults use two
    operand stages and one fragment stage. These are explicit static choices,
    not necessarily measured winners. CUDA's 48 KiB static-memory ceiling is a
    current backend/launch constraint, not a universal IR limit. Offline fold
-   records and attention resource feedback already exist; in particular,
+   records and attention resource feedback already exist. In particular,
    `cmd/lunaflux_qwen3_bf16_candidate_export/attention_resources.mbt` parses and
    applies register observations for both ordinary and partitioned frontiers.
    Calling that exporter connection missing would be incorrect. Remaining work
@@ -154,7 +154,7 @@ not established by this structural migration.
 The new dialects close these opaque-body/storage and attention dispatch seams,
 not every policy in the compiler or every other kernel family. The earlier Spark
 campaign compares generated kernels against committed
-`aad4e7e`; current source also contains earlier uncommitted fixes. Any difference
+`aad4e7e`. Current source also contains earlier uncommitted fixes. Any difference
 against that commit cannot be attributed solely to this architectural extraction.
 The query-owned source snapshots deliberately remain byte-identical: a new IR
 layer alone is not a new schedule or a speedup. Hardware tests here are bounded

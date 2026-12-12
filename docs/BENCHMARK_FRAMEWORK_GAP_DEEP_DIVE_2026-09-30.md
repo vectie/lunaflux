@@ -14,13 +14,13 @@ which were preserved.
 
 ## Workload and measurement boundaries
 
-- One GB10/sm121, 48 SMs, CUDA 13.0.88; GPU UUID
+- One GB10/sm121, 48 SMs, CUDA 13.0.88. GPU UUID
   `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`.
 - Qwen3-0.6B BF16, identical token-ID requests, greedy decoding, ignore EOS,
   prefix reuse disabled. Fresh service traces: input4096/output64/concurrency16.
 - LunaFlux uses the frozen final v6 selected worker/AOT package described in
   [the current-source reproduction](COMPILER_MEASURED_RUNTIME_JOIN_2026-09-30.md).
-  Kernel source commit is `730378cc`; source archive SHA-256 is
+  Kernel source commit is `730378cc`. Source archive SHA-256 is
   `61420f9f21bd1cfd24c68fb6ae1e59767c19ec4b7bbf452d0c17b3125672b906`.
 - References use the saved, image-ID-pinned NVIDIA 26.01 containers, serially,
   with their original serving configurations. These are not assumed identical
@@ -29,7 +29,7 @@ which were preserved.
   Luna's measured batch is selected using client epoch timestamps against the
   Nsight session epoch. Tables describe the retained finite trace window.
 - Kernel replay is separate from serving timing. Reference replay KV allocation
-  fraction was reduced from 0.5 to 0.15 to preserve memory headroom; shape limits
+  fraction was reduced from 0.5 to 0.15 to preserve memory headroom. Shape limits
   and prefill chunk settings were retained. Replay durations are **not** serving
   results, and allocator/cache/clock effects prevent treating them as speedup
   estimates.
@@ -42,7 +42,7 @@ or performance improvement is claimed in this investigation.
 
 ## 1. Whole-request GPU attribution
 
-Sum of kernel durations, milliseconds; equivalent request batches, not identical
+Sum of kernel durations, milliseconds. Equivalent request batches, not identical
 per-launch shapes. Output/down includes the references' combined decode GEMM
 family. Ingress includes QKV, QKNorm, rotary, and KV-cache writes. Gate/up
 includes activation. Attention includes partial/merge kernels.
@@ -86,7 +86,7 @@ All observed Luna kernel calls in this window are graph nodes. Its excess
 no-activity interval is about **14.29 ms versus vLLM**, or **72.28 ms versus
 SGLang**, much smaller than the completion gap. Zeroing those gaps cannot
 remove the measured kernel deficit. These intervals are not proof of a
-particular CPU cause; CPU scheduling and CUDA API correlation would be needed
+particular CPU cause. CPU scheduling and CUDA API correlation would be needed
 to attribute each gap. They exclude activity outside the selected window.
 
 ## 2. Output/down: too little useful reuse per physical tile
@@ -102,8 +102,8 @@ Actual dominant prefill configurations in the service traces:
 
 More CTAs are not automatically bad. Here they demonstrate that Luna decomposes
 the same large projection into many smaller reuse regions. More output tiles
-repeat input staging; more row tiles repeat weight staging. Both also repeat
-address/control/publication work. This is a source-supported mechanism; the
+repeat input staging. More row tiles repeat weight staging. Both also repeat
+address/control/publication work. This is a source-supported mechanism. The
 fresh trace establishes the total cost, not a fresh Luna DRAM amplification
 counter.
 
@@ -117,7 +117,7 @@ Fresh vLLM prefill replays show the selected output/down kernels:
 | Gate/up, same CUTLASS family | 20812800 | 55.92 | 16.63 | 4.13 | 3.39 |
 
 Actual NVJET SASS contains **UTMALDG.3D**, LDSM, and HMMA. Down has 3.24M HMMA
-instructions out of 6.71M total; output has 2.13M out of 4.31M. Its instruction
+instructions out of 6.71M total. Output has 2.13M out of 4.31M. Its instruction
 mix spends much more of its work on tensor computation than a pipeline that
 must explicitly distribute every vector copy. The low barrier/long-scoreboard
 ratios show that the reference output/down pipeline is not predominantly
@@ -129,10 +129,10 @@ accumulator stores already. The remaining limitation is the executable
 transport/reuse schedule:
 
 - [source_matrix_pipeline.mbt](../kernels/luna_cuda_projection_aot/source_matrix_pipeline.mbt):
-  lines46–69 distribute vector input/weight transfers and calculate addresses;
-  lines89–103 repeat that program per row/output tile.
+  lines46–69 distribute vector input/weight transfers and calculate addresses.
+  Lines89–103 repeat that program per row/output tile.
 - [source_fold_lifetime.mbt](../kernels/luna_cuda_projection_aot/source_fold_lifetime.mbt):
-  lines36–57 realize the two-slot ring; lines119–138 lower typed publication to
+  lines36–57 realize the two-slot ring. Lines119–138 lower typed publication to
   CTA-wide synchronization. Asynchrony overlaps copies, but does not remove
   their address/control work or change the reuse geometry.
 - [source_sibling_reuse.mbt](../kernels/luna_cuda_projection_aot/source_sibling_reuse.mbt):
@@ -149,15 +149,15 @@ occupancy or removing bank conflicts alone is not the solution.
 CUDA kernel. Thus this turn does not provide fresh Luna output/down/gate opcode
 or DRAM counts. The attribution above combines actual service timings, fresh
 reference counters/SASS, and Luna source/launch geometry. A precise quantitative
-breakdown of Luna's extra copy/address instructions remains unmeasured—not
+breakdown of Luna's extra copy/address instructions remains unmeasured, not
 something to invent from tile size.
 
 ## 3. Decode: expensive scalar state transitions, not an absent feature
 
 The selected current c441 report has 16 tokens/16 rows/history4095, grid16x8,
 256 threads, 71 registers, two resident CTAs/SM, zero measured local-load/store
-sectors. The retained selected replay executes **120696064 warp instructions**;
-long-scoreboard contributes 31.23% and barriers 17.82% of active-warp stall
+sectors. The retained selected replay executes **120696064 warp instructions**.
+Long-scoreboard contributes 31.23% and barriers 17.82% of active-warp stall
 accounting in its selected observation.
 
 Fresh reference serving replays include:
@@ -213,7 +213,7 @@ current-code probe counters, not a new same-shape reference pair.
 The reference prefill/mixed launches have different query/history distributions.
 Do **not** divide that 95.08M count by vLLM's first causal-prefill count and
 call the result supporting-instruction overhead. Useful attention work differs.
-The fresh complete-attention deficit is real; exact prefill instruction
+The fresh complete-attention deficit is real. Exact prefill instruction
 amplification requires a matched position/mask/history replay.
 
 Source-supported targets remain query-fragment lifetime/reloads, score/PV
@@ -229,13 +229,13 @@ alternative was already measured and rejected after mixed-phase spilling.
 
 The old hard16-row/4096-CTA claim is stale. The 16x16x16 guard in
 [qwen_source.mbt](../kernels/luna_cuda_fused_parallel_aot/qwen_source.mbt)
-describes a matrix microtile; the executable physical row tile is64, with
+describes a matrix microtile. The executable physical row tile is64, with
 one head/CTA and1024 CTAs in the dominant prefill launch.
 
 That still constrains the reuse domain. Projected accumulators cross shared
 storage for the headwise epilogue, and mapping/rotary preparation is repeated
 across head groups. Larger row/multi-head choices are legal and measured, but
-lose after their increased live state/resource demand; merely enlarging them
+lose after their increased live state/resource demand. Merely enlarging them
 is not enough. The selected ingress probe executes67.46M instructions versus
 13.88M for the reference **projection alone**. This is not a whole-chain ratio:
 normalization, rotary, and cache-write work is also inside ours.
@@ -243,7 +243,7 @@ normalization, rotary, and cache-write work is also inside ours.
 Pinned reference Qwen source retains an independently scheduled QKV projection
 followed by QKNorm/rotary/attention. The observed whole chain costs454.64ms
 for vLLM,577.23ms for SGLang, and545.27ms for Luna. Fusion is therefore not
-universally bad—or universally beneficial.
+universally bad, or universally beneficial.
 
 ## 5. General functional-compiler remedies and falsifiable tests
 
@@ -257,8 +257,8 @@ universally bad—or universally beneficial.
 
 The architecture remains **pure semantic plan → immutable ownership/layout/
 pipeline plan → explicit effect schedule → device lowering**. Tensor-memory
-accelerator descriptors and warp instructions belong only to CUDA lowering;
-bulk transfer capability and producer/consumer dependencies can be general IR.
+accelerator descriptors and warp instructions belong only to CUDA lowering.
+Bulk transfer capability and producer/consumer dependencies can be general IR.
 More IR layers alone cannot improve a winning kernel whose executable work
 remains unchanged.
 
@@ -270,21 +270,21 @@ changes can preserve the existing ordered fold and should be tested separately.
 
 The prior compiler integration did not materially accelerate these winners:
 the retained instruction pairs are ingress67.59M→67.46M,
-prefill95.08M→95.08M, decode120.70M→120.70M. It correctly avoids bad choices;
-it does not yet provide a better physical program for every dominant shape.
+prefill95.08M→95.08M, decode120.70M→120.70M. It correctly avoids bad choices.
+It does not yet provide a better physical program for every dominant shape.
 
 ## 6. Is the test workload too uniform?
 
 It is sufficiently revealing to establish the long-C16 GPU deficit, but not
 sufficient for a universal policy. References have different chunk/mixed-phase
-decompositions: Luna/vLLM use a2048 token budget; SGLang's retained configuration
-uses8192. Compare both their native-best policies and separately matched work;
-do not degrade a reference simply to obtain a favorable number.
+decompositions: Luna/vLLM use a2048 token budget. SGLang's retained configuration
+uses8192. Compare both their native-best policies and separately matched work.
+Do not degrade a reference simply to obtain a favorable number.
 
 The next diagnostic vector should vary input length1024/4096/8192/16384,
 output32/64/256, concurrency1/2/4/8/16, staggered arrivals, ragged history and
 chunk-boundary remainders. Replays must record actual Q/K lengths, causal offsets,
-KV layout, GQA, padding and partial/merge scope—not just the launch grid.
+KV layout, GQA, padding and partial/merge scope, not only the launch grid.
 Memory admission must use model/precision/KV bytes plus profiler replay reserve.
 Do not run the entire Cartesian product simultaneously.
 
@@ -298,18 +298,18 @@ Local download root:
 Downloaded archive: `framework-gap-v3.tar.gz`, verified local SHA-256
 `13b669559185e8710bbc6ef607be396bc5744f003d6230c44460d34be62d4919`.
 The archive contains `FILES.v3.sha256`. It excludes source/build/runtime copies
-and unreadable files; stopped-container logs/inspection retain failed-capture
-state. Original remote files remain preserved. It includes the scripts as run;
-subsequent local formatting and missing-metric handling do not alter that
+and unreadable files. Stopped-container logs/inspection retain failed-capture
+state. Original remote files remain preserved. It includes the scripts as run.
+Subsequent local formatting and missing-metric handling do not alter that
 immutable snapshot.
 
 Relevant retained files: each trace's `trace.sqlite`, `gap-summary-v3.json`,
-`gap-configs.json`, `gap-activity.json`, request bodies/results; reference
-`counter.ncu-rep` and raw metrics; `existing-selected-counters-v2.json`;
-pinned reference model/FlashInfer sources; memory samples; commands and failed
+`gap-configs.json`, `gap-activity.json`, request bodies/results. Reference
+`counter.ncu-rep` and raw metrics. `existing-selected-counters-v2.json`.
+Pinned reference model/FlashInfer sources. Memory samples. Commands and failed
 capture logs. Offline automation lives under `benchmarks/gpu_pipeline/*.mbtx`.
 Raw units distinguish percentage-of-active-warps from cycles-per-issued-
-instruction; they must not be compared as interchangeable percentages.
+instruction. They must not be compared as interchangeable percentages.
 
 Pinned source SHA-256:
 
@@ -319,19 +319,19 @@ Pinned source SHA-256:
 
 Successful reference campaigns retained at least49.75GiB available system
 memory (trace) and76.59GiB (counter replay), above the32GiB reserve. An initial
-broad vLLM replay hit the reserve guard and was stopped; it is not a performance
+broad vLLM replay hit the reserve guard and was stopped. It is not a performance
 result. Three isolated Luna serving-replay attempts exited6 before CUDA work,
-without observed OOM; their cause remains unresolved. Thus Luna's existing
+without observed OOM. Their cause remains unresolved. Thus Luna's existing
 current selected counters are reused transparently, not relabelled fresh.
-Those older reports did not collect per-PC execution metrics; their static
+Those older reports did not collect per-PC execution metrics. Their static
 SASS exports cannot establish executed opcode counts. GB10 did not provide
-usable DRAM byte metrics in these captures; use recorded L2/source metrics and
+usable DRAM byte metrics in these captures. Use recorded L2/source metrics and
 do not fabricate bandwidth utilization.
 
 The NVJET implementation is not inferred from an unavailable proprietary source:
 its observed geometry/counters and disassembled transport instructions support
 the statements here. The current diagnosis identifies executable scheduling
-deficits and next isolating experiments; it does not claim every stall or the
+deficits and next isolating experiments. It does not claim every stall or the
 entire throughput gap is already causally explained.
 
 ## 8. Fresh blockwise decode counter correction and scalar-copy ablation
@@ -366,7 +366,7 @@ c454-p8 partial kernel. The partial duration below excludes its separate merge:
 The algorithmic reduction is real: executed SHFL.DOWN decreases5.243M→2.425M,
 SHFL.IDX4.719M→1.638M and EX2 instructions2.101M→0.096M. Nevertheless the same
 shared allocation with four times fewer threads permits only four resident
-warps rather than sixteen. Extra grid partitions add waves, not resident warps.
+warps instead of sixteen. Extra grid partitions add waves, not resident warps.
 Register count is not the measured residency limiter: the register limits are
 three versus eight CTAs, both above the two-CTA shared-memory limit.
 
@@ -389,11 +389,11 @@ does not justify returning to a bank-conflict-only diagnosis.
 
 The isolated scalar-copy ablation keeps numerical law, score ownership, CTA geometry,
 shared size, and key/value commit ordering fixed. A pure `RetainedCopyOwnership`
-program derives finite vector/owner/slot bindings; CUDA lowering emits named
+program derives finite vector/owner/slot bindings. CUDA lowering emits named
 scalar address/size values instead of indexed arrays. It applies to async
 decode generically, not to Qwen or this GPU by model/shape special case. Compare
 old and new **c454-p8**, not old c454 against a newly modified c441. The scalar
-representation may increase registers or compiler spills; the fresh results
+representation may increase registers or compiler spills. The fresh results
 below separately establish its effect. Consumer-geometry changes are excluded.
 
 Paired downloaded raw/source CSVs are under
@@ -418,22 +418,22 @@ the entire partial-plus-merge chain are:
 | C16 | 1319.347µs | 1256.525µs | 4.76% |
 
 The fresh old/new C16 partial-only Nsight replay confirms the specific cause:
-duration1.377216→1.288512ms; registers115→120; executed warp instructions
-79.890M→78.447M. Executed local load/store instructions fall 131,072→0;
-the old source CSV's theoretical local sector sum is 786,432. The new source
+duration1.377216→1.288512ms. Registers115→120. Executed warp instructions
+79.890M→78.447M. Executed local load/store instructions fall 131,072→0.
+The old source CSV's theoretical local sector sum is 786,432. The new source
 CSV omits the local-sector column and has no executed Local-addressed access
-rows; therefore no new aggregate local-sector counter is asserted. The zero
+rows. Therefore no new aggregate local-sector counter is asserted. The zero
 executed LDL/STL counts confirm elimination of those accesses. The new compiled
 kernel has zero stack/spill bytes. Long-scoreboard cycles per issued instruction
 fall 1.738→1.230. The producer's indexed lifetime was therefore a real, fixed
 source-level problem, despite zero register-spill counters in the old version.
 
 This does **not** fix all decode constraints. Shared arena,1024 CTAs and64
-threads per CTA are unchanged; occupancy remains8.26%→8.23%. Short-scoreboard
+threads per CTA are unchanged. Occupancy remains8.26%→8.23%. Short-scoreboard
 cycles per issued instruction remain2.361→2.464 and fixed waits2.226→2.228.
 Both paths still execute8,388,608 LDS.U16 and have zero excessive shared
-wavefronts. The remaining problem is not a local-array or bank-conflict claim;
-it is the measured shared-load dependency/consumer-residency schedule.
+wavefronts. The remaining problem is not a local-array or bank-conflict claim.
+It is the measured shared-load dependency/consumer-residency schedule.
 
 A useful next resource hypothesis is storage plus ownership, not another blind
 stage-count change. The allocated34,176 bytes per CTA leaves three such CTAs
@@ -442,7 +442,7 @@ register-owned score exchange or different cooperative consumer geometry may
 improve residency, but must account for its added register/shuffle/lifetime
 costs. Neither is part of this measured scalarization, and neither is yet
 claimed faster. Earlier c441 timings are not a concurrently paired baseline
-for the new source; no full-service or framework-parity gain is inferred.
+for the new source. No full-service or framework-parity gain is inferred.
 
 The confirming paired captures are
 `/private/tmp/lunaflux-gap-fix-sources.JCW6KUwk/scalar-copy-isa-{0,1}-{raw,source}.stdout`.
@@ -457,7 +457,7 @@ The bounded joint-consumer campaign completed at
 **72 timing runs, 18 sanitizer runs and six counter captures**. It compares
 baseline c322 against c20644/c20645 using the actual Q16/KV8/D128/page8 ABI,
 128 threads and 49,168 shared bytes. Twenty-four pure/mixed/ragged cells cover
-129/512/2048 query tokens, one/16 rows and history0/4096; 32-row cells use
+129/512/2048 query tokens, one/16 rows and history0/4096. 32-row cells use
 history0 only to stay inside the actual 16,384 page-entry bound. The independent
 oracle, same-law bitwise checks, memcheck, racecheck and synccheck pass. These
 are isolated AOT replay results, not new serving or matched framework results.
@@ -465,13 +465,13 @@ are isolated AOT replay results, not new serving or matched framework results.
 c10644/c10645 retain respectively 64/128 query dimensions across KV epochs.
 c20644/c20645 preserve those lifetimes but consume each retained Q fragment's
 four independent right-column products in one PTX region. The generic
-`QueryOperandLifetime` records that consumption choice; IR, schedule and CUDA
+`QueryOperandLifetime` records that consumption choice. IR, schedule and CUDA
 lowering carry its canonical identity. Baseline and previous retained source
 bytes remain unchanged for A/B comparison. No model-name branch, approximate
 exponential, changed reduction order or forced production selection was added.
 
 The long mixed2048-query/16-row/history4096 timing cell is near-neutral. Each
-candidate below has its own paired baseline; do not treat the two baseline
+candidate below has its own paired baseline. Do not treat the two baseline
 samples as one common denominator.
 
 | Candidate | Paired c322, microseconds | Candidate, microseconds | Change |
@@ -485,7 +485,7 @@ traffic, long-scoreboard accounting39.34% versus39.92%, and barrier
 accounting18.28% versus18.89%. These fractions describe the captured active-warp
 stall accounting, not directly additive portions of elapsed time. A sub-1%
 timing difference here is not evidence of an end-to-end improvement or of a
-general winning schedule. **Keep c322 selected; do not promote either joint
+general winning schedule. **Keep c322 selected. Do not promote either joint
 variant on this result.**
 
 ### Why the shared PTX binding barely helps
@@ -493,7 +493,7 @@ variant on this result.**
 The previous matched old-half capture already corrected the aggregate-copy
 hypothesis: of6.556M additional warp instructions, register-source MOV accounts
 for only0.306M. NOP, IMAD and LOP3 increases were approximately1.715M,1.565M
-and1.296M respectively; HMMA and asynchronous global-copy counts were unchanged.
+and1.296M respectively. HMMA and asynchronous global-copy counts were unchanged.
 Named retained operands are bootstrapped once, and the existing matrix helper
 takes its Q operand by const reference. Thus a returned C++ Q aggregate copied
 on every key product was not an established dominant cause. The source-level
@@ -508,7 +508,7 @@ Concrete unchanged source mechanisms:
   shares the consumer address/input region but cannot shorten that lifetime.
 - [source_query_stage.mbt](../kernels/luna_cuda_attention_tile_source/source_query_stage.mbt)
   retains eight future-V 64-bit pointer values per thread for this geometry.
-  The next K producer creates them before current softmax/PV; the V producer
+  The next K producer creates them before current softmax/PV. The V producer
   consumes them after current V readers retire. This is executable source
   lifetime evidence, not a claim that every pointer maps to a separate hardware
   register in the compiler's final allocation.
@@ -521,13 +521,13 @@ Concrete unchanged source mechanisms:
   fragment at this D128/KV64 geometry. Probability conversion is per key fragment,
   so later score fragments remain live while earlier PV products execute.
   Strict `expf`, BF16 probability rounding, output rescaling and denominator
-  updates are unchanged. Retained Q adds16/32 representation words, rather than
+  updates are unchanged. Retained Q adds16/32 representation words, instead of
   removing these costs.
 
 No spilling is necessary for this to lose: longer live ranges can induce
 rematerialization/issue-spacing overhead even below the register limit. The
 new counters do not identify the exact new per-PC cause without a joint-source
-SASS comparison; they do show that joint binding has not eliminated the measured
+SASS comparison. They do show that joint binding has not eliminated the measured
 supporting work or waits. The previous KV128 spilling result therefore cannot
 be remedied simply by keeping more Q state or increasing the KV width.
 
@@ -538,42 +538,42 @@ The next executable alternative should plan Q/KV/score/probability/PV together:
 1. Explicitly convert and retire the complete epoch-local F32 score into compact
    BF16 probability ownership before PV, preserving ascending exp/sum and each
    accumulator's MMA order. Compare that lower-live-state schedule with today's
-   interleaving; extra materialization is not assumed free.
+   interleaving. Extra materialization is not assumed free.
 2. Represent future-KV addressing as compact page/segment affine products or
    producer-private state, instead of retaining full vector pointers in every
-   compute thread. Preserve ragged, causal and mixed-history mapping; measure
+   compute thread. Preserve ragged, causal and mixed-history mapping. Measure
    any recomputation/metadata-load tradeoff.
 3. Choose producer/consumer roles, storage slots, issue/readiness/retirement and
-   layout together. Derive barriers from the actual readers before reuse;
-   deleting a barrier without changing ownership is invalid. Hardware descriptor
+   layout together. Derive barriers from the actual readers before reuse.
+   Deleting a barrier without changing ownership is invalid. Hardware descriptor
    transfers or warp-specialization belong to capability-gated CUDA lowering,
    not model semantics or a universal NVIDIA-only requirement.
 
 This is a pure lifetime/transport refinement followed by explicit effects and
 device lowering, not a request-path compiler or a model-specific optimization.
 The current fragment-only peak estimate explicitly excludes address/control
-temporaries; a usable resource model must include those live products and the
+temporaries. A usable resource model must include those live products and the
 real ownership phases, then consume measured compiler resources. Only after
 that should larger KV epochs be retested to amortize loops without spilling.
 The pinned reference's selected transport/ownership must be compared on the
-same useful-QK/PV workload; sibling source examples are architectural evidence,
+same useful-QK/PV workload. Sibling source examples are architectural evidence,
 not proof that the container used that exact implementation. No vLLM/SGLang
 speedup, restored parity, or full-service performance gain is claimed here.
 
 Offline reproducibility: `benchmarks/gpu_pipeline/run_prefill_lifetime.mbtx`
-has separate `prepare-joint`/`run-joint` modes; the old modes remain unchanged.
+has separate `prepare-joint`/`run-joint` modes. The old modes remain unchanged.
 The actual joint export is `/tmp/lunaflux-query-joint-export.fp7DQC`, and prepared
 local inputs are `/tmp/lunaflux-prefill-joint-prepare.WrAaGqE7/prepared`.
-`summarize_query_retention_sass.mbtx` parses executed per-PC counts, rather than
+`summarize_query_retention_sass.mbtx` parses executed per-PC counts, instead of
 counting static assembly text. Nine affected attention package suites pass
-183/183; physical results above are separate from those software tests.
+183/183. Physical results above are separate from those software tests.
 
 ## 10. Four-agent implementation and isolated GPU outcomes
 
-The four workstreams now provide executable compiler alternatives, rather than
+The four workstreams now provide executable compiler alternatives, instead of
 only selector scaffolding: projection producer/reuse geometry, prefill query
 lifetime/consumer binding, blockwise decode/copy lifetime, and sibling MLP
-ownership/transport. Plans remain immutable and backend-neutral; instruction
+ownership/transport. Plans remain immutable and backend-neutral. Instruction
 realization remains in CUDA lowering. No model-family branch, request-path JIT,
 or token-step identity check was added by these workstreams.
 
@@ -595,7 +595,7 @@ and the percentages must not be added to predict whole-model speed.
 Each listed campaign passed its deterministic probe/oracle checks and bounded
 memcheck/racecheck/synccheck checks. The attention workload matrix includes
 ragged/mixed histories and obeys the real ABI's page capacity. Tests are
-serialized; the attention probe budget is below512MiB with32GiB system reserve.
+serialized. The attention probe budget is below512MiB with32GiB system reserve.
 These are not full-model numerical or full-serving qualification claims.
 
 Winning projection source-probe arguments:
@@ -608,7 +608,7 @@ gate-shared intermediate 2 4 1 8 1 255
 The actual recipe-derived launch envelopes are used, not a probe override.
 Compilation is nvcc13.0.88, sm_121, `-O3 --fmad=false --maxrregcount=255
 -lineinfo -Xptxas=-v -cubin`. The production candidate-set API can select the
-geometry through source-bound offline fold records; a diagnostic regression
+geometry through source-bound offline fold records. A diagnostic regression
 checks that actual primary/companion launches and bounded row variants inherit
 it. Its fixture latencies are explicitly synthetic, not physical observations.
 The candidate export CLI forwards those fold records. The subsequent
@@ -622,8 +622,8 @@ for the measured full-service results in that report.
 Final combined affected compiler/kernel/export suites passed415/415 native tests
 with warning73 enabled and existing migration warnings79/20/29/25 excluded.
 Scoped native check passed. Scoped `moon info` regenerated interfaces but reports
-1179 existing dependency migration warnings; this is not a repository-wide
-warning-clean claim. Formatting is restricted to affected source files; the
+1179 existing dependency migration warnings. This is not a repository-wide
+warning-clean claim. Formatting is restricted to affected source files. The
 unrelated dirty working tree is preserved.
 
 Remote repair roots are
@@ -633,11 +633,11 @@ The snapshot archive is
 `/home/wlc004s/lunaflux-gap-repairs-export-20260930.FDD2PLpd/snapshot/gap-repairs.tar.gz`,
 SHA-256 `2e67b7b894bdfbdf305f6705ebfe11a084569ff593bec64ccfb4aa6d28f1bf1c`.
 It contains1864 readable artifact/log/source files, per-file hashes and an
-explicit exclusion list; source/build/toolchain trees and unreadable failed
+explicit exclusion list. Source/build/toolchain trees and unreadable failed
 privileged-capture files are excluded without modifying originals.
 The downloaded archive at
 `/private/tmp/lunaflux-gap-repairs-download.9s7iA8Ag/gap-repairs.tar.gz`
-has the same locally verified SHA-256; it does not overwrite an earlier download.
+has the same locally verified SHA-256. It does not overwrite an earlier download.
 
 The gate/up remaining counter analysis is in
 [the ownership/transport report](BENCHMARK_GATE_OWNERSHIP_TRANSPORT_2026-09-30.md).

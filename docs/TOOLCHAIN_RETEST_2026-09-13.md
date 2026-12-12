@@ -49,7 +49,7 @@ same-day controls for this experiment.
 All requests completed with the requested token counts. Across the 620 measured
 request pairs (same cell/trial/ordinal), 617 token sequences matched exactly.
 Two mismatches occurred at 59/256 C2 and one at 128/128 C2. At 59/256 C2 both
-old and new runs independently contained two distinct output sequences; at
+old and new runs independently contained two distinct output sequences. At
 128/128 C2 only the new run did. All other cells matched. Thus this is not a
 blanket deterministic-output qualification. Batch-arrival/schedule sensitivity
 is a hypothesis to investigate, not an established cause or an excuse to waive
@@ -64,14 +64,14 @@ launch identities, GPU snapshots, exit status, and shutdown confirmation.
 Both servers stopped and the GPU was idle afterwards.
 
 The host disk and `/dev/shm` were almost full, so an isolated directory on
-`/run` was used. Its bind mount alone was remounted executable; the rest of
+`/run` was used. Its bind mount alone was remounted executable. The rest of
 `/run` remains noexec. The initial noexec export attempt is preserved under
-`runtime-noexec-attempt`; the subsequent export/build/setup succeeded.
+`runtime-noexec-attempt`. The subsequent export/build/setup succeeded.
 
 Local archive: `/private/tmp/lunaflux-toolchain-retest-results-20260913/results.tar.gz`.
 Local and remote SHA-256 both equal
 `101f94d9ef79b14400ba7ee233f26e867f04bfc21c7a3a72e4ebbaa9cb26c8fe`.
-It excludes reproducible script build caches. Raw results are preserved; the
+It excludes reproducible script build caches. Raw results are preserved. The
 initial summary script in the archive rejects cross-request output differences.
-The revised analysis explicitly counts those differences rather than treating
+The revised analysis explicitly counts those differences instead of treating
 them as a pass.

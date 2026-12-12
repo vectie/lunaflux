@@ -11,8 +11,8 @@ Both steps are prepared at startup and participate in the existing ordered
 execution graph. For vocabulary 151,936 and a 32-row capacity, 38 segments of
 4,096 values require 19,456 bytes of startup-owned scratch, in addition to the
 unchanged 256-byte result buffer. This allocation uses the existing sampling
-workspace lifecycle and must be included when accounting for runtime memory;
-it does not change model activation-arena bytes. No token-step allocation is
+workspace lifecycle and must be included when accounting for runtime memory.
+It does not change model activation-arena bytes. No token-step allocation is
 introduced.
 
 Accounting limitation: `resolve_graph_memory` currently totals the principal
@@ -20,7 +20,7 @@ arenas and declared graph storage, not separately allocated ancillary buffers.
 The new 19,456-byte sampling scratch, like the pre-existing greedy result and
 descriptor buffers, is not automatically included in that reported total.
 It must not be interpreted as a complete process-wide device-memory ceiling.
-Execution does allocate and deterministically release the scratch; this caveat
+Execution does allocate and deterministically release the scratch. This caveat
 concerns capacity reporting, not a token-step allocation or a leaked buffer.
 
 A version suffix on the admitted head entrypoint selects the two-step ABI.
@@ -32,7 +32,7 @@ is needed.
 
 Exact emitted source was compiled and compared on the approved RTX 5060 Ti.
 Numbers below are medians of three trials, with graph-replayed launches and
-hot logits. New timings include both kernels; these are not end-to-end serving
+hot logits. New timings include both kernels. These are not end-to-end serving
 results or a comparison to another framework.
 
 | Active rows | Old reducer µs | Segmented reducer µs |
@@ -49,6 +49,6 @@ probe and raw results are under
 `/dev/shm/lunaflux-sampling-segments-20260908-r1` on the test host.
 
 Memcheck passed. The initial racecheck including all timing graph replays
-terminated unsuccessfully with no reported hazards; its logs are retained.
+terminated unsuccessfully with no reported hazards. Its logs are retained.
 A separate correctness-only rerun passed racecheck with zero errors and
 warnings. The exact kernel source was unchanged for that bounded rerun.

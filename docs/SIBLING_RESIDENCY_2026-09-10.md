@@ -14,7 +14,7 @@ The paired reference in the r5 timing probe is a separate older binary
 (approximately 500 us at T1024). Eleven token lengths match that reference
 bitwise. Two T1024 SourceCounters samples each report 3,538,944 executed shared
 instructions and zero excessive wavefronts. Hardware load/store totals remain
-nonzero; they are no longer an optimization acceptance target by themselves.
+nonzero. They are no longer an optimization acceptance target by themselves.
 
 The implementation is now expressed in the normal compiler-to-CUDA lowering:
 
@@ -22,7 +22,7 @@ The implementation is now expressed in the normal compiler-to-CUDA lowering:
   live register range across global reads.
 - Consume the current operand slot before preparing the next slot.
 - Remove empty async commit/wait instructions from synchronous transfers.
-- Remove internal read/publish CTA fences; preserve initial publication,
+- Remove internal read/publish CTA fences. Preserve initial publication,
   every loop-end publication/reuse fence, result publication and the final
   work-item ownership fence. The final K iteration still fences before
   operand storage is reused for gate results.
@@ -49,7 +49,7 @@ elimination pass to LunaTile IR.
 
 The selected r5 source uses 58 gate registers and 112 down registers, with no
 stack frame or register spills. The earlier global register-cap experiment
-also reduced down's budget; the kernel-local policy avoids that side effect.
+also reduced down's budget. The kernel-local policy avoids that side effect.
 The approximately 0.3% r4 global-cache-policy variant was not selected.
 
 The r9 paired timing vector below reports medians of three trials, each timing
@@ -80,8 +80,8 @@ attribute a new down regression to this gate-only change.
 ## Same-binary residency isolation
 
 A separate experiment used the **same** r3 `deferred64.cubin` at all three
-points. It changed only the host-requested dynamic shared-memory reservation;
-the extra bytes are unused. NCU reported the same actual shared-memory
+points. It changed only the host-requested dynamic shared-memory reservation.
+The extra bytes are unused. NCU reported the same actual shared-memory
 configuration (102,400 bytes/SM), 60 registers/thread, 512 threads/block and
 768 blocks at all points.
 
@@ -94,16 +94,16 @@ configuration (102,400 bytes/SM), 60 registers/thread, 512 threads/block and
 Static shared storage (24,576 bytes), the middle dynamic reservation (25,600)
 and driver reservation (1,024) sum to 51,200 bytes/block: two blocks exactly
 fit 102,400 bytes. Adding 256 bytes prevents two-block residency. Achieved
-occupancy falls from about 65% to 33.24%; tensor activity falls from about 67%
-to 46%. The profiler does not directly provide an active-CTA count here;
-the block resource limit and measured active warps support this interpretation.
+occupancy falls from about 65% to 33.24%. Tensor activity falls from about 67%
+to 46%. The profiler does not directly provide an active-CTA count here.
+The block resource limit and measured active warps support this interpretation.
 
 The residency threshold makes latency **35.16% worse while making hardware
 conflicts zero**. All six Source reports still have zero excessive shared
 wavefronts with positive shared-instruction coverage. No recompilation,
 register-allocation change or actual shared/L1 partition change explains this
 comparison. This strongly supports lost concurrency and latency hiding as a
-cause of the earlier zero-count slowdown, rather than a corrected address
+cause of the earlier zero-count slowdown, instead of a corrected address
 layout. It does not identify every physical arbitration event on sm120.
 
 Even the two-block points differ in hardware totals, so CTA count alone does
@@ -123,8 +123,8 @@ Existing remote results, preserved without replacement:
 - `/run/user/1000/lunaflux-small-reuse-20260910-r8`
 - `/run/user/1000/lunaflux-gate-paired-20260910-r9`
 
-Device UUID: `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`; PCI
-`00000000:17:00.0`; CUDA 13.1, `sm_120`, `-O3 --fmad=false`.
+Device UUID: `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`. PCI
+`00000000:17:00.0`. CUDA 13.1, `sm_120`, `-O3 --fmad=false`.
 NCU uses SourceCounters, SpeedOfLight, LaunchStats, Occupancy and explicit
 hardware shared load/store totals. Its single-launch cold-cache durations are
 not interchangeable with ordinary graph-replayed timing. Clocks were not
@@ -149,7 +149,7 @@ Gate/up SourceCounters have positive shared-instruction coverage and zero
 excess at `[7,17,63,64,65,255,256,257,504,1024]`. Memcheck, initcheck, racecheck
 and synccheck pass at `[7,65,1024]`. Hardware totals are not required to be zero.
 
-The r7 supplement uses the same r6 CUBIN with a smaller grid (192 rather than
+The r7 supplement uses the same r6 CUBIN with a smaller grid (192 instead of
 768) to force four work-items per CTA at T1024. Its 18-length fixture
 `[1,2,3,7,15,16,17,31,32,33,63,64,65,255,256,257,504,1024]` matches bitwise.
 Racecheck/synccheck pass at `[2,3,15,16,17,31,32,33,63,64,65,1024]` and
@@ -163,9 +163,9 @@ workgroups (128/256 threads). Both use the new transfer lowering without the
 deterministic fixture. At `[7,65,256]`, both pass all four sanitizers and two
 SourceCounter samples per length: 24 sanitizer checks and 12 positive-coverage,
 zero-excess profiles in total. The companion down entry is compiled but not
-launched in r8; down execution coverage comes from r6/r9. The small-topology
+launched in r8. Down execution coverage comes from r6/r9. The small-topology
 T1 export requests an ordered scalar fold while the reference requests a
-tree; the dyadic fixture passes bitwise, which is not a claim that different
+tree. The dyadic fixture passes bitwise, which is not a claim that different
 reduction orders are bitwise equivalent for arbitrary inputs. These small
 topologies are coverage tests, not new autotune winners.
 
@@ -176,9 +176,9 @@ Local regression coverage checks transfer ownership and tail initialization,
 gate-isolated synchronization assertions, register budgets 32/63/64/128,
 non-sibling and smaller-group exclusions, companion isolation, and primary /
 row-variant propagation. `moon info`, formatting and warning-denied native
-check pass; affected-package tests pass **46/46** and the full native suite
+check pass. Affected-package tests pass **46/46** and the full native suite
 passes **3,660/3,660**. The first sandboxed full run had three loopback socket
-permission failures; the approved rerun with local socket access passed the
+permission failures. The approved rerun with local socket access passed the
 entire suite without a code change.
 
 Implementation commit: `38f72cb`. The r6/r7/r8/r9 and same-CUBIN occupancy

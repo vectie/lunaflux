@@ -1,8 +1,8 @@
 # Bounded streaming and cold-prefix residency
 
 Status: software integration implemented on branch `stream`, based on
-`aad4e7e578b4e2d7f984ce3c9f448f4e90543121`. The branch has an isolated worktree;
-uncommitted compiler and two-Spark work on `main` is not included.
+`aad4e7e578b4e2d7f984ce3c9f448f4e90543121`. The branch has an isolated worktree.
+Uncommitted compiler and two-Spark work on `main` is not included.
 
 ## Motivation and evidence
 
@@ -12,7 +12,7 @@ for the approximately 3 TB PDS-H suite. This is a dataframe benchmark, not an
 LLM inference result. The useful mechanisms are bounded working sets,
 backpressure, explicit residency and overlapping transfers with computation.
 [RapidsMPF](https://docs.rapids.ai/api/rapidsmpf/stable/background/streaming-engine/)
-is a design reference; LunaFlux retains its MoonBit control path and private
+is a design reference. LunaFlux retains its MoonBit control path and private
 CUDA ABI.
 
 Host spilling still consumes bandwidth and host capacity. DGX Spark's CPU and
@@ -36,7 +36,7 @@ There is no global mutable runtime or environment-driven token policy.
    spill, restore, cancellation, transfer failure and terminal reclamation.
    Cold entries have no active readers. Host slots and device reservations
    remain leased while any transfer can access them. Generation exhaustion
-   retires a slot; a stale completion can never publish a new occupant.
+   retires a slot. A stale completion can never publish a new occupant.
 2. **Asynchronous transfer ABI.** Preallocate pinned host buffers and reusable
    transfer executors. A native owner retains the exact context and allocation
    leases, issues bounded copies on its own stream, polls one completion event,
@@ -48,7 +48,7 @@ There is no global mutable runtime or environment-driven token policy.
    boundary. Reserve restore destinations before transfer and publish pages
    only after the complete copy batch succeeds.
 4. **Execution integration.** Restore into the existing stable device arena.
-   The owner prevents graph execution with incomplete destinations; cancellation
+   The owner prevents graph execution with incomplete destinations. Cancellation
    suppresses publication but cannot release DMA leases early. Scheduler policy
    consumes neutral readiness and budget values and imports no device package.
    The existing resident path remains the default until the new capability has
@@ -58,7 +58,7 @@ There is no global mutable runtime or environment-driven token policy.
    Run native sanitizers and compare physical cached/recomputed logits and
    tokens. Measure restore latency, bytes moved, queue pressure, TTFT and decode
    interference. Choose restore only from measured costs under the admitted
-   latency budget; never invent bandwidth or speedup evidence.
+   latency budget. Never invent bandwidth or speedup evidence.
 
 Startup weight loading can reuse the transfer machinery for bounded read/copy
 overlap after these ownership gates. Workspace-aware prefill chunk planning is
@@ -68,7 +68,7 @@ and require segmented execution plans and their own numerical/performance gate.
 
 ## Ownership and failure rules
 
-- A spill retains the source until all copies complete; a restore retains the
+- A spill retains the source until all copies complete. A restore retains the
   host source and device destination until all copies complete.
 - An enqueue failure may leave earlier copies live. The owner becomes poisoned
   and only a successful drain allows reclamation.
@@ -124,13 +124,13 @@ dense-weight offloading remain separately scoped follow-on capabilities.
 
 ## Implemented worker transaction design
 
-The parent owns logical prefix identity and allocator page generations; the
+The parent owns logical prefix identity and allocator page generations. The
 child owns the actual payload bytes, pinned allocation, streams and events.
 Neither an `Entry` nor an `Operation` containing a MoonBit owner reference may
 be serialized. A versioned scalar transaction protocol must carry the admitted
 worker epoch, transaction sequence, host slot/generation and
 device page index/generation. Every reply binds the same transaction. Startup
-binds model/tokenizer/KV-layout/security-scope identities once; token execution
+binds model/tokenizer/KV-layout/security-scope identities once. Token execution
 uses the resulting scalar authorities.
 
 1. Select a complete immutable prefix with no active request references. Hold
@@ -152,21 +152,21 @@ uses the resulting scalar authorities.
    or late reply can cross a worker-generation boundary. Backpressure selects
    bounded waiting or recomputation, never an unbounded transfer queue.
 
-Wire control operations must be serviced without blocking on CUDA completion;
-normal graph plans are accepted only after their destinations are ready. The
+Wire control operations must be serviced without blocking on CUDA completion.
+Normal graph plans are accepted only after their destinations are ready. The
 first integration is conservative: graph work and transfers are fenced rather
 than overlapped. Permitting independent-page compute/transfer overlap requires
 a later hazard proof and a measured decode-interference budget.
 
 The neutral `engine/streaming_ir` owns pure protocol decisions and scalar value
-results; the interpreter owns effects. The 64-byte transfer frame rejects
+results. The interpreter owns effects. The 64-byte transfer frame rejects
 noncanonical tags/padding and binds each response to the exact command. The
-1024-byte startup v5 frame carries at most 32 shapes and a separate child epoch;
-legacy v4 stays exactly 408 bytes. See [the architecture decision](STREAMING_ARCHITECTURE.md).
+1024-byte startup v5 frame carries at most 32 shapes and a separate child epoch.
+Legacy v4 stays exactly 408 bytes. See [the architecture decision](STREAMING_ARCHITECTURE.md).
 
 The service counts a live transfer as outstanding work, including after logical
 cancellation. It refreshes the monotonic deadline before interpreting a reply.
-Timeouts retain reservations until child cleanup; replacement binds a strictly
+Timeouts retain reservations until child cleanup. Replacement binds a strictly
 newer epoch. Spill candidate selection visits at most 64 radix anchors per turn.
 
 ## Activation contract
@@ -190,8 +190,8 @@ Page bytes are derived from the authenticated KV layout across every layer and
 both K/V components. Shapes must fit the scheduler/worker token envelope and
 the policy budget cannot exceed the allocated activation arena. Selection
 debits the workspace budget across selected rows and preserves the decode page
-reserve. Costs and shapes must come from qualification of the pinned deployment;
-the implementation does not fabricate calibration values.
+reserve. Costs and shapes must come from qualification of the pinned deployment.
+The implementation does not fabricate calibration values.
 
 ### Additional worker routes
 
@@ -206,10 +206,10 @@ The same `streaming` object is required by these additive descriptor versions:
 | Mistral BF16 | `lunaflux.runtime.mistral_bf16.v3` |
 | Local tensor parallel | `lunaflux.runtime.tensor-parallel.v2` |
 
-The existing loaders and launch routes select these versions; no new launch
+The existing loaders and launch routes select these versions. No new launch
 schema or scheduler family branch is needed. Prior descriptor versions reject
 the streaming object. Single-device versions require the graph-memory ceiling.
-Tensor-parallel workspace budgets and prefill shapes apply per rank; host-budget
+Tensor-parallel workspace budgets and prefill shapes apply per rank. Host-budget
 bytes cover the entire group and are divided before each rank's shard is admitted.
 Replication cannot silently multiply the declared pinned-memory budget.
 
@@ -219,7 +219,7 @@ is immutable value-type IR: it rejects duplicate/stale/divergent rank results,
 retains a completion mask, and publishes only when every shard is terminal.
 Completed ranks are skipped during later polls. Restore cancellation may race
 with completed shards and still suppresses publication for the entire group.
-Maintenance spills finish normally; abandoning them uses whole-group recovery.
+Maintenance spills finish normally. Abandoning them uses whole-group recovery.
 Any transfer timeout or protocol/device failure preserves page ownership until
 all ranks have been reaped. Replacement uses a fresh group epoch.
 
@@ -232,11 +232,11 @@ all ranks have been reaped. Replacement uses a fresh group epoch.
   inherited dependency warning exclusions.
 - The real scheduler/IR allocation gate passes 10,000 complete spill/restore/
   eviction cycles. It caught and removed optional-value boxing and temporary
-  prefix-key allocation; both request keys and effect results are value types.
+  prefix-key allocation. Both request keys and effect results are value types.
 - Tests cover atomic multi-page restoration, shared ancestors, scope isolation,
   cancellation, deadline expiry, timeout ownership, stale replies, replacement
   epochs, host eviction, and workspace selection across multiple rows.
-- ASan/UBSan still passes 16,384 deferred-DMA scenarios; every cycle also checks
+- ASan/UBSan still passes 16,384 deferred-DMA scenarios. Every cycle also checks
   live discrete/shared-memory detection and balances native leases.
 - `moon info` and `moon fmt` complete. The full warning-denied native check
   reports the same 144 inherited diagnostics. No clean full-repository result
@@ -244,8 +244,8 @@ all ranks have been reaped. Replacement uses a fresh group epoch.
 - Native Linux ARM64 passes the streaming process fixture (startup, cooperative
   copies, cancellation, replacement epochs), 19 worker-process tests, and the
   complete service fixture (cold reuse before activation, equal fixture output,
-  cancellation and close). The broader legacy process E2E driver also passes;
-  its fixture now consumes parent attestation, follows graph telemetry sampling,
+  cancellation and close). The broader legacy process E2E driver also passes.
+  Its fixture now consumes parent attestation, follows graph telemetry sampling,
   and checks the rooted supervisor's existing single-flight backpressure.
 - Native Linux ASan/UBSan/LeakSanitizer passes all 16,384 deferred-DMA scenarios
   with leak detection enabled. An earlier x86-emulated container was unsuitable
@@ -270,12 +270,12 @@ all ranks have been reaped. Replacement uses a fresh group epoch.
 - ASan/UBSan again passes all 16,384 deferred-DMA scenarios with exact native
   lease balance. The extension changes no native ABI implementation.
 - The final unfiltered native check reports 161 errors in 21 files. Every
-  diagnostic file is byte-for-byte unchanged from the original branch base;
-  the earlier 144-error report above is historical. The unfiltered native test
+  diagnostic file is byte-for-byte unchanged from the original branch base.
+  The earlier 144-error report above is historical. The unfiltered native test
   command also stops on inherited warnings. No full-repository pass is claimed.
   Checking the entire repository with the four warning exclusions reaches an
   additional compiler parser-consistency diagnostic (16) in the unchanged
-  `benchmarks/qwen3_token_id_bridge/detokenize.mbt`; the affected-package native
+  `benchmarks/qwen3_token_id_bridge/detokenize.mbt`. The affected-package native
   check passes with those exclusions.
 - Physical cached/recomputed model-output parity, discrete-GPU transfer
   measurements, NCCL execution and production performance qualification remain
@@ -306,13 +306,13 @@ For the rank-group extension on native Linux, build `tests/streaming_rank_echo`
 and run `tests/streaming_rank_group_e2e` with its absolute executable path. Run
 the latter again with `--failure` after the executable path to exercise failure
 during an active transfer and post-reap cleanup. These packages contain only
-synthetic metadata and protocol fixtures; they confer no deployment authority.
+synthetic metadata and protocol fixtures. They confer no deployment authority.
 
 The warning exclusions above apply to inherited dependency diagnostics from
-the base revision; repository warning configuration is unchanged. The new pure
+the base revision. Repository warning configuration is unchanged. The new pure
 packages run with warnings denied and no exclusions. The sanitizer runner uses
-ASan/UBSan and explicit native host/stream/event/lease balance checks; macOS does
-not supply LeakSanitizer; the separate native Linux run above supplies that gate.
+ASan/UBSan and explicit native host/stream/event/lease balance checks. MacOS does
+not supply LeakSanitizer. The separate native Linux run above supplies that gate.
 
 ## Completion criteria
 

@@ -16,7 +16,7 @@ schedule therefore could not reach that selected implementation.
 The correction is an immutable effect refinement, not a new model special case:
 
 1. Retain the requested transfer lifetime independently of segmented storage.
-2. Refine only sibling effects; preserve numerical order, operand ownership,
+2. Refine only sibling effects. Preserve numerical order, operand ownership,
    fragments, epilogue, intermediate/down schedule and launch dimensions.
 3. Lower pending segmented transfers to direct global-to-shared `cp.async`,
    retaining tail masks, zero fill, commit/wait and CTA publication.
@@ -30,14 +30,14 @@ Qwen. CUDA instructions remain in CUDA lowering.
 
 The isolated serving exporter and normal release binder consumed the same real
 v4 observations, target and register ceiling. Source **and recipe** identities
-matched for all 283 operations. Only the 28 MLP modules changed; other candidate
+matched for all 283 operations. Only the 28 MLP modules changed. Other candidate
 modules and the selected fused attention/ingress modules were retained. The
 full MLP's down schedule and bounded launch descriptors were unchanged.
 
 Two preparation failures were preserved: the first cloned an outdated small-row
-test assertion; the second compiled selected sources but asked the release binder
+test assertion. The second compiled selected sources but asked the release binder
 to regenerate defaults. The final preparation uses the actual compiler selector
-and normal binder, rather than weakening identity checks or inventing timings.
+and normal binder, instead of weakening identity checks or inventing timings.
 
 ## Exact installed MLP chain
 
@@ -58,7 +58,7 @@ racecheck and synccheck pass on the 129-token tail case.
 
 The selector's separate default-versus-selected campaign measured 869.155 →
 719.619 µs at 2048 tokens. That comparison also includes the previously selected
-down/bounded schedules; it must not be reported as the isolated async gain above.
+down/bounded schedules. It must not be reported as the isolated async gain above.
 Its real medians, five samples and exact source identities supplied the v4 MLP
 record. Previously measured dense projection records were retained unchanged.
 
@@ -66,7 +66,7 @@ record. Previously measured dense projection records were retained unchanged.
 
 A separate serialized NCU capture of the same primary geometry/transport
 alternative recorded the following. This diagnostic fixture had a different
-down companion; its primary counters are not a serving-wide measurement.
+down companion. Its primary counters are not a serving-wide measurement.
 
 | Metric | Serial | Async |
 | --- | ---: | ---: |
@@ -82,7 +82,7 @@ down companion; its primary counters are not a serving-wide measurement.
 The direct transfer eliminates register staging, reduces instructions by 4.65%
 and lowers load/barrier latency contributions. These contributions are not
 additive percentages of wall time. Cold NCU replay is not warm event time or
-end-to-end throughput. Barriers and memory dependencies remain; they did not
+end-to-end throughput. Barriers and memory dependencies remain. They did not
 become zero.
 
 ## Host handoff attribution and bounded-copy fix
@@ -108,36 +108,36 @@ validation. Across 287 adjacent measured transitions:
 These are instrumented transition spans, not separate CPU profiles or an
 uninstrumented throughput result. Concurrent boundaries stay signed and
 telescope exactly. The terminal measured graph-step count selects the final
-marker window; this assumes no later workload after the measured trial/drain.
+marker window. This assumes no later workload after the measured trial/drain.
 The IPC span cannot be attributed entirely to CPU validation or scheduling.
 
 Validated plan/completion ownership copies now use bounded native bulk moves
 instead of scalar byte loops. Source/destination bounds, structural validation,
-epochs, deterministic ownership and failure behavior are retained; there is no
+epochs, deterministic ownership and failure behavior are retained. There is no
 new allocation or token-path authentication. Unaligned envelope, sentinel,
 roundtrip, invalid-offset and failed-load epoch regressions pass. This change
 does not claim to remove the entire 39.682 ms validation/copy span, the 100.283 ms
 IPC span or the 96.457 ms publication/scheduling span.
 
 Profiler-only marker logging and descriptor relocation are confined to disposable
-diagnostic builds; they are not in the serving binary.
+diagnostic builds. They are not in the serving binary.
 
 ## Software and physical scope
 
 Local warning-denied native check and full suite pass: **4361/4361**. Affected
 packages pass **287/287** locally and **285/285** in the narrower cloned Linux
 source. Existing toolchain migration exemptions are
-`-79-20-29-25-92-14`; these are not unsuppressed warning-denied claims.
+`-79-20-29-25-92-14`. These are not unsuppressed warning-denied claims.
 
-Standalone GPU campaigns used 8 GiB limits; servers use 64 GiB and no swap.
+Standalone GPU campaigns used 8 GiB limits. Servers use 64 GiB and no swap.
 Every physical campaign requires an idle GPU and at least 32 GiB available
 memory. Frameworks run sequentially. The serving comparison combines the MLP
-and host-copy changes; it cannot causally assign the entire speedup to either.
+and host-copy changes. It cannot causally assign the entire speedup to either.
 
 ## Fresh end-to-end comparison
 
 Three unprofiled fresh starts per framework, counterbalanced framework order,
-one warm-up per cell. BF16 Qwen3-0.6B, C16; generated-token throughput is the
+one warm-up per cell. BF16 Qwen3-0.6B, C16. Generated-token throughput is the
 total requested output tokens divided by batch completion time.
 
 | Input/output tokens | LunaFlux, ms / tok/s | vLLM, ms / tok/s | SGLang, ms / tok/s | Luna completion gap, V / S |
@@ -146,16 +146,16 @@ total requested output tokens divided by batch completion time.
 | 4096/64 | 4564 / 224.4 | 4197 / 244.0 | 4203 / 243.6 | 8.7% / 8.6% |
 | 4096/256 | 12734 / 321.7 | 11833 / 346.2 | 11972 / 342.1 | 7.6% / 6.4% |
 
-Luna's 4096/256 trials were 12727, 12734 and 12782 ms; 4096/64 trials were
+Luna's 4096/256 trials were 12727, 12734 and 12782 ms. 4096/64 trials were
 4564, 4559 and 4570 ms. Relative to the earlier same-day Luna medians,
 completion time decreased by 0.66% and 1.53%, respectively. These small changes
 are not the isolated 9.2% MLP-chain gain. A later unchanged-runtime control is
-reported separately below; the old and new campaigns were not interleaved.
+reported separately below. The old and new campaigns were not interleaved.
 
 The fresh unchanged-runtime medians were 368, 4633 and 12821 ms, respectively.
 Against this control, new completion time decreases by 0.27%, 1.49% and 0.68%.
 All three long-cell new trials were below their corresponding fresh-control
-trial ranges: 4559–4570 versus 4608–4658 ms; 12727–12782 versus
+trial ranges: 4559–4570 versus 4608–4658 ms. 12727–12782 versus
 12796–12863 ms. This supports a small observed benefit but is only three starts,
 not a randomized/interleaved statistical proof of a sub-percent gain. The
 short-cell improvement is within observed timing variation.
@@ -175,7 +175,7 @@ The MLP transport change reaches the actual serving package and has a positive
 isolated chain measurement. It does not eliminate attention's dominant cost,
 the remaining projection work or IPC/scheduling spans. The earlier full-step
 attribution remains the explanation for why a 9.2% gain in one chain produces
-only a small end-to-end change; this round did not capture a new full-serving
+only a small end-to-end change. This round did not capture a new full-serving
 hardware trace, so it cannot assign that small delta to individual components.
 
 ## Artifacts

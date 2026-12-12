@@ -23,8 +23,8 @@ accepted inputs after rejection, then commits before publishing target tokens.
 The ordinary reference uses the same checkpoint, binary, placement, six-row
 all-position AOT and predictor Prime callbacks, but no draft/verification loop.
 It is an internal differential reference, not vLLM/SGLang or independent
-upstream numerical validation. AOT launch schedules are correctness-first;
-these are not the previously tuned Qwen serving kernels.
+upstream numerical validation. AOT launch schedules are correctness-first.
+These are not the previously tuned Qwen serving kernels.
 
 ## Results
 
@@ -50,8 +50,8 @@ the exact vector:
 Speculative receipts report nine verified blocks, 48 submitted input rows,
 15 committed input rows and eight accepted-prefix replays. Ordinary generation
 reports zero prediction blocks. Thus this is real target-controlled
-accept/reject generation, not just a successful draft predictor invocation.
-Repeated speculative work and low acceptance are observable; a complete
+accept/reject generation, not only a successful draft predictor invocation.
+Repeated speculative work and low acceptance are observable. A complete
 latency attribution between prediction, target, backup/replay and transport
 has **not** been measured. Do not assign all 30.3% to one of those components.
 
@@ -62,7 +62,7 @@ planning includes persistent-state backup plus a 4-GiB reserve: stage estimates
 are 102,097,982,664 and 74,634,052,636 bytes against 103,079,215,104-byte
 ceilings. Those estimates are not measured resident peaks or proof of maximum
 context capacity. Whole-model sanitizer and independent model parity remain
-open; existing component sanitizer results do not cover the whole checkpoint.
+open. Existing component sanitizer results do not cover the whole checkpoint.
 
 ## Saved raw results and harness correction
 
@@ -81,12 +81,12 @@ and `reference-started.txt` remain in the original root. No old output was
 overwritten. The successful reference uses a new local root and the same
 prepared remote artifacts. The runner now namespaces both admission and
 terminal GPU receipts by mode, with a standalone regression proving all eight
-run/reference role names are disjoint. This fixes campaign orchestration only;
-the successful model binary remains the exact committed source above.
+run/reference role names are disjoint. This fixes campaign orchestration only.
+The successful model binary remains the exact committed source above.
 
 ## Remaining actual work
 
-1. Establish independent checkpoint numerical/token parity; BOS agreement
+1. Establish independent checkpoint numerical/token parity. BOS agreement
    between two LunaFlux routes does not validate the common kernels or tokenizer.
 2. Exercise real prompt chunks, more than 128 committed positions/ring wrap,
    cancellation and exhaustion on the composed two-rank checkpoint.

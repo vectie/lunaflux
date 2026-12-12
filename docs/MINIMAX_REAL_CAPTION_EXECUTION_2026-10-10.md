@@ -18,7 +18,7 @@ and all 13 execution frames.
 
 These are caller-supplied tokenizer labels, not computed checksums. No weight
 inventory, shard payload authentication or CUDA work is performed by `text-ids`.
-Related native tests passed 47/47; expanded tokenizer/frontend tests passed
+Related native tests passed 47/47. Expanded tokenizer/frontend tests passed
 98/98. The 26-script no-hashing regression passed.
 
 ### Independent original-tokenizer corpus — 2026-10-11
@@ -29,21 +29,21 @@ decoded text. The actual `A red cat` caption still emits `32,2518,8251`.
 The remaining cases cover a 140-token literal prompt, English, CJK/kana/Hangul,
 NFC/decomposed Unicode, mixed numeric scripts, whitespace/CRLF, emoji, original
 text special tokens, source code, multilingual scripts and punctuation.
-Reference counts in that order are `3,140,20,28,13,56,10,24,10,38,35,31`;
-all 24 comparisons pass. Both sides disable implicit special-token insertion.
+Reference counts in that order are `3,140,20,28,13,56,10,24,10,38,35,31`.
+All 24 comparisons pass. Both sides disable implicit special-token insertion.
 Image/video placeholder placement is deliberately not part of this text-only
 corpus and remains owned by the multimodal presentation path.
 
 The existing H3 ARM image uses Transformers 5.14.1 and tokenizers 0.22.2.
 `vllm launch render` reads the original, unmodified Qwen3-VL text-encoder
 configuration/tokenizer, not denoiser weights. Its loopback-only container has
-4 GiB/no-swap limits; measured memory peak is 2,452,099,072 bytes and swap peak
+4 GiB/no-swap limits. Measured memory peak is 2,452,099,072 bytes and swap peak
 zero. It exits successfully after collection, and its GPU compute-owner query
 is empty. This is independent frontend parity on the stated corpus, not hidden
 state/logit equivalence, encoder throughput or media quality.
 
-Evidence: `/private/tmp/lunaflux-reference-minimax-corpus-20261011-v1`;
-startup: `/private/tmp/lunaflux-reference-minimax-20261011-v1`.
+Evidence: `/private/tmp/lunaflux-reference-minimax-corpus-20261011-v1`.
+Startup: `/private/tmp/lunaflux-reference-minimax-20261011-v1`.
 Native outputs, original text, raw reference responses and terminal/resource
 observations are retained without payload hashing or overwriting older runs.
 
@@ -66,11 +66,11 @@ the existing three-row request `text.cubin`:
 | Host/cgroup accounting | Journal reports peak 8.6 GiB, swap peak 0 |
 | External limits | `MemoryMax=80G`, `MemorySwapMax=0` |
 
-Host/cgroup accounting is not the same as driver-reported GPU allocation;
-the unified-memory device budget remains independently bounded at
+Host/cgroup accounting is not the same as driver-reported GPU allocation.
+The unified-memory device budget remains independently bounded at
 64,424,509,440 bytes. The output was downloaded without overwrite and has the
-expected byte count. Finite output alone does not establish numerical parity;
-the maximum absolute value is reported rather than hidden or interpreted as
+expected byte count. Finite output alone does not establish numerical parity.
+The maximum absolute value is reported instead of hidden or interpreted as
 proof of quality.
 
 Local evidence:
@@ -82,10 +82,10 @@ Original frontend evidence:
 ### Independent original-weight encoder comparison — 2026-10-11
 
 The actual caption now has an independent original-weight arithmetic reference,
-not just finite output or an internal component oracle. A separate test-only
+not only finite output or an internal component oracle. A separate test-only
 MoonBit module in `benchmarks/checkpoint_aten_reference` reads the original
 safetensors metadata and selected weight regions directly. It owns layer order
-and explicit tensor scopes; a private native bridge calls the ATen library
+and explicit tensor scopes. A private native bridge calls the ATen library
 already installed in the H3 reference image. The production module imports
 neither this diagnostic nor PyTorch. No Python automation, payload hash, or new
 startup prerequisite was added.
@@ -116,7 +116,7 @@ Compared with the previously executed native `b07c0313` caption encoder:
 | Maximum absolute value on both sides | 15,168 |
 
 Global cosine similarity is 0.9999999422, but large-magnitude channels dominate
-that aggregate. Report the actual token-row differences rather than using it
+that aggregate. Report the actual token-row differences instead of using it
 alone as an equivalence claim:
 
 | Caption row | RMSE | Relative L2 | Cosine |
@@ -127,7 +127,7 @@ alone as an equivalence claim:
 
 There is no invented model-specific tolerance or automatic pass based on these
 numbers. They establish a reproducible text-encoder differential for this
-caption; broader inputs, exact reduction-level attribution, joint-denoiser/VAE
+caption. Broader inputs, exact reduction-level attribution, joint-denoiser/VAE
 reference comparisons and perceptual caption fidelity remain open.
 
 The native checkpoint CLI now has an explicit `encode-text-layers` diagnostic
@@ -136,11 +136,11 @@ AOT launch recipe. It uses a pure launch-boundary partition, a separately named
 observed preparation/execution path, and a caller-supplied aggregate host capture
 budget checked before CUDA. The three-row capture requires exactly 1,566,720
 bytes for all 51 BF16 snapshots. Normal execution still submits its one complete
-queue and waits once; no per-layer observer or readback is added to production.
+queue and waits once. No per-layer observer or readback is added to production.
 The exact-source `fc061c8a268925507e6ad118506bffaabcde6f6c` ARM build then
 passes (184 tasks, 624.3 MiB peak, zero swap). Physical capture on .179 succeeds
 after the GLM resident queue has closed both GPUs. All 51 snapshots are
-downloaded; the observed final tensor is bitwise identical to the prior normal,
+downloaded. The observed final tensor is bitwise identical to the prior normal,
 unobserved `b07c0313` execution (15,360/15,360 values, RMSE zero). Therefore the
 observation boundary itself does not account for the reference difference.
 
@@ -154,7 +154,7 @@ observation boundary itself does not account for the reference difference.
 | Layer 50 | 4,073 | 0.042012108 | 0.033991% | 1 |
 
 The first bitwise difference is **layer 1**, not embedding or a late-layer-only
-failure. Absolute error generally grows thereafter; the abrupt drop in global
+failure. Absolute error generally grows thereafter. The abrupt drop in global
 relative L2 at layer 7 reflects larger reference magnitudes, not a reduction in
 absolute error. Token-row metrics remain necessary. These observations locate
 the first differing layer, not its first operator or an incorrect implementation:
@@ -163,12 +163,12 @@ arithmetic schedules. QKV, normalization, rotary, attention and MLP must next
 be compared at internal operator boundaries with matched inputs. No arbitrary
 tolerance, automatic model-parity pass or claimed attention fix is inferred.
 
-The diagnostic user unit exits 0 with `Result=success`; runtime is 48.500 s,
+The diagnostic user unit exits 0 with `Result=success`. Runtime is 48.500 s,
 including loading and observations, not serving/kernel latency. Journal reports
-12.2 GiB cgroup peak and zero swap peak; the separate device budget remains
+12.2 GiB cgroup peak and zero swap peak. The separate device budget remains
 64,424,509,440 bytes and packed weights 51,506,191,840 bytes. Terminal GPU-owner
 query is empty. It used `MemoryMax=80G`, `MemorySwapMax=0` and exactly 1,566,720
-bytes of bounded host snapshot storage; no other GPU model ran concurrently.
+bytes of bounded host snapshot storage. No other GPU model ran concurrently.
 
 Native capture: `/tmp/lunaflux-minimax-text-encoder-layers-20261011-v1-179`.
 Full numerical series: `/tmp/lunaflux-minimax-text-layer-comparison-20261011-v1`,
@@ -188,13 +188,13 @@ reference unit lifetimes include loading, are two diagnostic samples, and are
 not a matched serving or vLLM performance comparison.
 
 Validation: standalone native warning-denied check and three tests pass without
-warning exclusions; two ARM CPU smokes pass BF16 normalization, short-read and
+warning exclusions. Two ARM CPU smokes pass BF16 normalization, short-read and
 oversized-allocation rollback, closed operand and deterministic release. The
 final CPU smoke also checks metadata-read recovery after a native error. The
-ATen C++ ownership probe passes Linux ASan/LSan with empty stderr; its native
+ATen C++ ownership probe passes Linux ASan/LSan with empty stderr. Its native
 loader/metadata tests also pass macOS ASan (macOS leak detection disabled).
 The supplied skill's older ASan helper could not patch the current `moon.pkg`
-syntax; its changes were restored and the loader tests were rerun from a
+syntax. Its changes were restored and the loader tests were rerun from a
 separate instrumented scratch module instead. No production toolchain or
 package flags were changed.
 
@@ -202,14 +202,14 @@ Final evidence: `/tmp/lunaflux-minimax-aten-reference-20261011-v3`, including
 `encode/hidden-0.bf16` through `hidden-50.bf16`,
 `hidden-50-comparison.txt`, `reference-repeat-comparison.txt`, terminal receipts
 and actual cgroup samples. Earlier reference/ASan evidence is preserved in
-`/tmp/lunaflux-minimax-aten-reference-20261011-v2`; the first source archive's
+`/tmp/lunaflux-minimax-aten-reference-20261011-v2`. The first source archive's
 macOS AppleDouble build failure remains under `v1`. All outputs are retained
 without payload hashes or overwriting previous experiments.
 
 ### First-layer matched-input attribution — 2026-10-11
 
 The `e704acf5` ARM native build and original-weight first-layer operator capture
-complete successfully. Sixteen BF16 tensors are finite; the captured final
+complete successfully. Sixteen BF16 tensors are finite. The captured final
 first-layer residual is bitwise identical to the previous complete-layer-1
 snapshot. This diagnostic has a separately typed prefix-complete state and
 cannot publish a fifty-layer result. Its collector now uses one pure output
@@ -220,8 +220,8 @@ reference replay routes.
 
 The independent ordinary first-layer run first differs at **Q projection**,
 not embedding, input normalization or attention. A matched-input replay then
-substitutes each corresponding native operand into the independent operator;
-this separates propagated input differences from that operator's own output.
+substitutes each corresponding native operand into the independent operator.
+This separates propagated input differences from that operator's own output.
 It is an attribution trace, **not** an end-to-end hidden state. Gate/up/SiLU is
 one complete chain because the native operation has no exposed internal BF16
 gate/up outputs.
@@ -243,7 +243,7 @@ gate/up outputs.
 
 The separately labeled matched-input full-reduction replay disables the
 reference library's reduced-precision BF16 projection reductions. Q/K/V exact
-counts become 24,536/24,576, 3,070/3,072 and 3,070/3,072; relative L2 becomes
+counts become 24,536/24,576, 3,070/3,072 and 3,070/3,072. Relative L2 becomes
 0.007900%, 0.004882% and 0.000010926%. Every other row above is unchanged.
 Therefore this flag explains much of the first Q/K/V mismatch but does not
 explain the remaining attention/output/down operator differences.
@@ -251,15 +251,15 @@ explain the remaining attention/output/down operator differences.
 The flag is confined to the single-threaded diagnostic's scoped ATen lowering.
 Both success and failure restore the prior reduced-precision **and split-K**
 settings under all three library modes. Its CPU ownership probe passes Linux
-ASan/LSan with empty stderr; projection CPU self-tests and standalone native
+ASan/LSan with empty stderr. Projection CPU self-tests and standalone native
 tests pass. Production owns neither this library setting nor the ATen module.
 
 Evidence: native operators
-`/tmp/lunaflux-minimax-text-encoder-operators-20261011-v1-179/operators`;
-ordinary and matched comparisons
+`/tmp/lunaflux-minimax-text-encoder-operators-20261011-v1-179/operators`.
+Ordinary and matched comparisons
 `/tmp/lunaflux-minimax-operator-comparison-20261011-v2` and
-`/tmp/lunaflux-minimax-operator-matched-comparison-20261011-v1`;
-full-reduction replay
+`/tmp/lunaflux-minimax-operator-matched-comparison-20261011-v1`.
+Full-reduction replay
 `/tmp/lunaflux-minimax-aten-reference-full-replay-20261011-v1` and
 `/tmp/lunaflux-minimax-operator-full-matched-comparison-20261011-v1`.
 Each comparison contains all sixteen per-tensor reports, not only its summary.
@@ -268,7 +268,7 @@ Each comparison contains all sixteen per-tensor reports, not only its summary.
 
 Original first-layer Q/K/V/output/down weights and identical native input
 operands were independently projected using default BF16, full-reduction BF16,
-F32 and F64 accumulation; every result is rounded to BF16 at the same output
+F32 and F64 accumulation. Every result is rounded to BF16 at the same output
 boundary. Twenty outputs and all thirty-five pair comparisons are collected.
 This is a numerical probe, not a production F64 backend or performance test.
 
@@ -285,22 +285,22 @@ of an output-projection implementation defect. Down's largest difference is
 native 4.25 versus F64-rounded 4.28125 at flat index 1,496. F32 and F64 reference
 down outputs differ at just one value, maximum 2.384185791e-7. Down native source
 uses 25,600 ascending separately rounded F32 multiply/add steps before its BF16
-output; Q/K/V/output use the same ordered arithmetic at shorter reduction lengths.
+output. Q/K/V/output use the same ordered arithmetic at shorter reduction lengths.
 The separate CPU replay below now reproduces these down differences from the
-two arithmetic orders; this is not a reason to silently change the numerical
+two arithmetic orders. This is not a reason to silently change the numerical
 contract. These measurements do not
 establish an acceptance tolerance or make default-library byte equality a goal.
 
 Final probe and comparisons:
 `/tmp/lunaflux-minimax-aten-reference-all-projection-20261011-v1` and
 `/tmp/lunaflux-minimax-all-projection-precision-comparison-20261011-v1`.
-The GPU container exits 0, `OOMKilled=false`, retained tensors zero; both
+The GPU container exits 0, `OOMKilled=false`, retained tensors zero. Both
 post-execution/collection GPU-owner queries are empty. It is limited to 8 GiB
 with swap disabled and a 2-GiB retained/converted-tensor preallocation budget.
-Actual container memory peak was not captured for this probe; the systemd
+Actual container memory peak was not captured for this probe. The systemd
 Docker-client wrapper's tiny peak must not be substituted. No GPU model ran
-concurrently. The earlier precision `v2` invalid-input-mount exit is preserved;
-it occurred before projection and is not a numerical/GPU failure. The corrected
+concurrently. The earlier precision `v2` invalid-input-mount exit is preserved.
+It occurred before projection and is not a numerical/GPU failure. The corrected
 `v3` Q/K/V probe and this extended probe succeed without overwriting that run.
 
 ### Full-chain reduction-policy correction
@@ -309,12 +309,12 @@ The separately labeled `encode-full-reduction` reference completes all fifty
 layers and saves 51 outputs with the same original caption and unchanged
 norm/rotary/SDPA/residual semantics. Native embedding remains bitwise exact and
 the first difference remains layer 1. Final native-versus-reference RMSE changes
-from 0.042012108 to **0.037376341**, only **11.0% lower**; layer-1 RMSE changes
+from 0.042012108 to **0.037376341**, only **11.0% lower**. Layer-1 RMSE changes
 from 0.000962043 to 0.000703706. This disproves an explanation that reduced-
 precision BF16 projections alone account for the complete encoder difference.
 
 Final full-reduction exact count is 4,445/15,360, maximum absolute error 0.5,
-nonfinite zero. Row-relative L2 is 0.007463%, 0.763246% and 1.016136%; global
+nonfinite zero. Row-relative L2 is 0.007463%, 0.763246% and 1.016136%. Global
 relative L2 0.030240% is still dominated by large channels. Full-reduction and
 default **references themselves** have final RMSE 0.039574775. Numerical policy
 changes cannot be treated as automatic improvements or substituted references.
@@ -337,7 +337,7 @@ The CPU-only `replay-down-reduction` reads only the original first-layer weight
 rows corresponding to all fifteen native-versus-F64 down differences. It uses
 the identical native activation input, explicit separately rounded F32 product
 and sum steps, and an independent F64 sum. All **15/15** ordered-F32 BF16 outputs
-match native; all **15/15** F64-rounded results match the wider reference.
+match native. All **15/15** F64-rounded results match the wider reference.
 There are zero unexplained outputs in this selected set, not a claim that every
 down output, layer, shape or complete model has been independently verified.
 
@@ -346,18 +346,18 @@ The largest case is now explained numerically: ordered F32 gives
 4.265625. The two sums differ by approximately 0.00001448 but round to 4.25 and
 4.28125 respectively. Thus a 0.03125 **output** difference is not evidence of a
 0.03125 accumulation error or an incorrect weight/layout. This test proves
-agreement with the declared ordered arithmetic for those fifteen cases; it
+agreement with the declared ordered arithmetic for those fifteen cases. It
 does not declare that arithmetic optimal or introduce a model tolerance.
 
 Replay evidence: `/tmp/lunaflux-minimax-aten-reference-down-reduction-20261011-v1`.
 The process exits 0, `OOMKilled=false`, retained tensor bytes zero. It does not
 request GPU access, reads 51,200 bytes per selected original weight row, and runs
 within the existing 8-GiB/no-swap external limit. Native tests cover separate
-F32 rounding and BF16 ties; no native ABI or production code changed.
+F32 rounding and BF16 ties. No native ABI or production code changed.
 
 A separate local MoonBit diagnostic independently computes complete causal GQA
 scores and two-pass softmax/PV in F64, then rounds to BF16. It consumes the same
-three-row native Q-rotary/K-rotary/V operands; it does not call native CUDA or
+three-row native Q-rotary/K-rotary/V operands. It does not call native CUDA or
 ATen attention or reuse an online-softmax implementation.
 
 | Result against this F64 attention | Exact BF16 / 24,576 | RMSE | Relative L2 | Maximum error |
@@ -371,7 +371,7 @@ This confirms native is much closer to the wider mathematical reference in
 this exact invocation. It does not identify the selected library's internal
 rounding instruction, qualify all attention shapes, or justify bypassing wider
 model/quality tests. The diagnostic has causal/GQA and BF16-rounding/nonfinite
-tests (2/2); output is retained at
+tests (2/2). Output is retained at
 `/tmp/lunaflux-minimax-attention-precision-comparison-20261011-v1`.
 
 ## Joint request
@@ -379,23 +379,23 @@ tests (2/2); output is retained at
 The actual caption hidden state is now the input for the separate .178 joint
 request. It uses the existing AOT geometry (32×32, 120 frames, 5 denoising
 evaluations), not a realistic-resolution quality or performance test. The
-encoder weight owner has exited before denoiser preparation; its 51.5 GB
+encoder weight owner has exited before denoiser preparation. Its 51.5 GB
 allocation is not kept alongside the denoiser weights.
 
 The exact user unit is
-`lunaflux-minimax-joint-caption-20261010-v1.service`; local/remote evidence root
+`lunaflux-minimax-joint-caption-20261010-v1.service`. Local/remote evidence root
 is `/tmp/lunaflux-minimax-joint-caption-20261010-v1`. The request terminated
 successfully at 23:54:40 CST after starting at 23:24:58 CST: 1,782 seconds
 including preparation/loading and execution, not steady-state GPU-only latency.
 The retained unit reports `Result=success`, `ExecMainStatus=0`, `MainPID=0` and
 `SubState=exited`. Its peak host/cgroup memory is 51,214,577,664 bytes. Observed
-running samples reported zero cgroup swap; a terminal swap peak is unavailable
+running samples reported zero cgroup swap. A terminal swap peak is unavailable
 and is not inferred from those samples.
 
 Terminal stdout reports five completed denoising evaluations, 50 denoiser
 layers, both decoded outputs, 165,600 audio samples and zero nonfinite values.
 Stderr is empty. The terminal collector observed an empty GPU compute-owner
-query before dispatching the subsequent DeepSeek test; no encoder or joint
+query before dispatching the subsequent DeepSeek test. No encoder or joint
 owner was kept alive alongside that model.
 
 Both raw F32 files were downloaded without overwrite to
@@ -422,7 +422,7 @@ duration, not accidental trailing output to crop away.
 
 An integration mismatch remained: generic result metadata and reference output
 budgets still used the nominal frame-duration count, 165,333. The shared pure
-shape contract now explicitly chooses `FrameDuration` or `LatentStride(stride)`;
+shape contract now explicitly chooses `FrameDuration` or `LatentStride(stride)`.
 MiniMax selects the latter. `audio_samples()` remains nominal timing, whereas
 `audio_output_samples()` determines publication length. Canonical results,
 reference output budgets and prepared decoder joins use the actual extent.
@@ -436,7 +436,7 @@ claim follows from changing their result contract.
 The affected nineteen-package native regression matrix passes 235/235, including
 the default duration law, rounded output counts, invalid strides, exact stereo
 output-budget boundary, terminal metadata and prepared decoder joins. Existing
-CUDA source-byte snapshots remain unchanged; plan-dependent recipe snapshots
+CUDA source-byte snapshots remain unchanged. Plan-dependent recipe snapshots
 were intentionally refreshed for the new output law. Whole-repository native
 check and affected formatting/interfaces pass with the existing migration
 warning exclusions `-20-25-29-35-79-92`, not an unfiltered warning-clean claim.
@@ -456,5 +456,5 @@ denoising evaluations**. It cannot establish caption fidelity or usable media
 quality. The WAV is a viewable artifact, not an independent audio-quality pass.
 Artifacts are retained at `/tmp/lunaflux-minimax-media-preview-20261011-v1`.
 The previous finite-array result remains an execution smoke test only. Meaningful
-resolution/step-count tests and an independent full-media comparison remain open;
-these have not been substituted with a tiny successful byte-count test.
+resolution/step-count tests and an independent full-media comparison remain open.
+These have not been substituted with a tiny successful byte-count test.

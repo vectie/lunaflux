@@ -35,8 +35,8 @@ inventory is not serving evidence.
 OCI labels are diagnostic inventory only. They cannot approve a base, binary,
 model, kernel artifact, descriptor, or rollout. Runtime authority remains the
 two deployment-approved immutable roots and the descriptor SHA-256 supplied as
-a CLI argument. The model mount marker in the image is also non-authoritative;
-it only documents the required mount point.
+a CLI argument. The model mount marker in the image is also non-authoritative.
+It only documents the required mount point.
 
 The base reference is an independent deployment input. It must be an untagged
 reference ending in `@sha256:` and exactly 64 lowercase hexadecimal characters.
@@ -48,7 +48,7 @@ perform that independent comparison.
 
 ## Exact build context
 
-The context contains exactly `rootfs/` and `metadata/`; symlinks, special
+The context contains exactly `rootfs/` and `metadata/`. Symlinks, special
 files, unlisted files, writable content, and unexpected paths are rejected.
 All directories are mode `0555`, executables are `0555`, and other files are
 `0444`.
@@ -74,7 +74,7 @@ Linux payloads for the declared `x86_64` or `aarch64` architecture.
 `runtime-libraries.list` is one comma-separated, sorted list of rootfs-relative
 library paths, or the literal `none`. `artifacts.sha256` is the sorted exact
 rootfs inventory in `sha256sum` format. The kernel locator is relative to
-`/opt/lunaflux/kernels`; its digest must match, at least one `.cubin`,
+`/opt/lunaflux/kernels`. Its digest must match, at least one `.cubin`,
 `.fatbin`, or `.bin` module must exist, and the manifest must bind every staged
 module digest and name its exact strict-relative path. This host check is only
 packaging-presence evidence. LunaFlux's typed execution-manifest admission
@@ -91,7 +91,7 @@ come from the base image, so the final rootfs scan remains mandatory.
 First assemble and independently inventory the context on the approved Linux
 release system. Do not construct it from a mutable live installation. Produce
 one host-native `lunaflux` release tool with an independently approved digest,
-then use the atomic materializer rather than publishing the packaging-only
+then use the atomic materializer instead of publishing the packaging-only
 assembler output. Invoking `docker buildx` directly is not the approved flow.
 
 ~~~sh
@@ -123,10 +123,10 @@ only the canonical current-user-owned output with the exact mode-400 v2 claim,
 an exact prefix of the six publication entries, and claim-bound prepared and
 bundle inventories. It resumes and verifies that transaction. Symlinks, special
 files, hard-linked metadata, unknown entries, non-prefix splits, or substituted
-inventories are refusal-only. Recovery never recursively deletes the output;
+inventories are refusal-only. Recovery never recursively deletes the output.
 CLAIMED cleanup unlinks only the authenticated regular claim and `rmdir`s the
 proven-empty directory. This proves neither the tool's build provenance nor the
-target image; both remain external release evidence.
+target image. Both remain external release evidence.
 
 The wrapper runs `verify-oci-context.sh` before buildx, confirms that the CLI
 base reference exactly equals `metadata/base-image.ref`, matches the verified
@@ -148,7 +148,7 @@ assembler preserves the OCI digest, SBOM, license inventory, provenance, kernel
 manifest, complete-rootfs scan, runtime contracts, exact source identity, and
 tool identities in one deterministic no-overwrite output. Re-run its verifier
 with the same independently supplied authenticator before publication. This
-join records and reauthenticates external authority; it does not create or
+join records and reauthenticates external authority. It does not create or
 approve any of those inputs.
 
 ## Install and start
@@ -169,10 +169,10 @@ approve any of those inputs.
    worker executable, device assignment, and listener configuration selected
    for this rollout.
 6. Start only with the digest-suffixed one-argument `run` form. Route traffic
-   only after that live owner reports readiness; a successful preflight alone
+   only after that live owner reports readiness. A successful preflight alone
    is insufficient.
 
-Conceptually, the runtime invocation has this shape; the deployment system
+Conceptually, the runtime invocation has this shape. The deployment system
 must substitute independently approved absolute values:
 
 ~~~sh
@@ -186,7 +186,7 @@ docker run --rm --read-only --user 65532:65532 \
 The five-argument diagnostic forms return `LunaModelPreflightComplete` after a
 complete physical preflight without attempting activation. The production
 one-argument form is
-`run ABSOLUTE_DEPLOYMENT_ROOT#sha256=<64-lowercase-hex>`; it composes the live
+`run ABSOLUTE_DEPLOYMENT_ROOT#sha256=<64-lowercase-hex>`. It composes the live
 worker, service, and listener owners and can publish readiness only after the
 exact physical target and bound listener are live. This packaging contract
 alone does not claim that CUDA execution or readiness has passed.
@@ -213,15 +213,15 @@ descriptor, model root, or mutable tag.
 - `BASE_IMAGE is not digest pinned`, mutable-tag, digest-format, or metadata
   mismatch: reject the build and repair the independently inventoried input.
 - Unexpected path, mode, symlink, checksum, library-list, or ELF architecture:
-  rebuild the context from approved Linux artifacts; do not relax the gate.
+  rebuild the context from approved Linux artifacts. Do not relax the gate.
 - Missing or mismatched kernel manifest/module digest: republish one complete
   AOT kernel root and a new exact inventory.
 - Compiler, PTX, NVRTC, Python, or shell rejection: remove the runtime toolchain
-  dependency; JIT and developer fallbacks are not production paths.
+  dependency. JIT and developer fallbacks are not production paths.
 - Final-image scan finds a forbidden base payload: select and approve a
   different digest-pinned runtime base. Passing context verification is not a
   waiver for base-image contents.
-- Read-only or UID failures: correct ownership and the deployment mount policy;
-  do not make the image, model root, or kernel root writable.
+- Read-only or UID failures: correct ownership and the deployment mount policy.
+  Do not make the image, model root, or kernel root writable.
 - CUDA inventory, target, driver, descriptor, or readiness failure: follow
-  `docs/OPERATIONS.md`; do not select a different artifact implicitly.
+  `docs/OPERATIONS.md`. Do not select a different artifact implicitly.

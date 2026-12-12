@@ -3,7 +3,7 @@
 The new compiler-generated single-token ingress improves measured Qwen3-0.6B
 single-request throughput by **13.7–38.1%**, not the 6.17× observed in the hot
 single-layer microbenchmark. Concurrency 8/32 is essentially unchanged. Long
-generation is **not token-identical** to the previous numerical schedule; this
+generation is **not token-identical** to the previous numerical schedule. This
 is a performance result, not completed model-quality qualification.
 
 ## What actually ran
@@ -22,13 +22,13 @@ is a performance result, not completed model-quality qualification.
 - Loopback token-ID SSE endpoint, native-framed c32 benchmark profile,
   concurrency 1/8/32. Both instances started separately, published readiness,
   served requests, acknowledged drain, and exited zero with `child_closed=1`.
-  Both server stderr logs are empty; the GPU has no test processes afterward.
+  Both server stderr logs are empty. The GPU has no test processes afterward.
   Production deployment was not changed.
 
 ## Token-vector measurements
 
 Each cell is the median of three trials. Per trial there are 4 measured requests
-at C1, 8 at C8, and 32 at C32; one excluded reference-learning request and one
+at C1, 8 at C8, and 32 at C32. One excluded reference-learning request and one
 excluded warmup precede each trial. Fixed output lengths use `ignore_eos=true`.
 There are **1,056 measured requests and 126,720 generated output tokens** across
 both variants, excluding warmups, raw sequence samples and the independent
@@ -51,8 +51,8 @@ reference checks below. Every cell returns its full requested token total.
 
 These are complete-response latencies, **not TTFT or inter-token latency**.
 The existing quick client reads the entire SSE response. Throughput includes
-prefill, decode and client/bridge overhead; it is not a standalone decode kernel
-rate. Old and new run in separate blocks, old first, rather than randomized
+prefill, decode and client/bridge overhead. It is not a standalone decode kernel
+rate. Old and new run in separate blocks, old first, instead of randomized
 alternation. No other GPU workload overlaps either block. CPU-only preparation
 of the new test deployment overlaps part of the old block. No confidence
 interval or broader sustained-load claim is inferred from three small trials.
@@ -65,7 +65,7 @@ trends, not a new component-level profiler breakdown.
 
 ## Real-weight numerical observations
 
-All C1 measured requests match their own learned reference; the learned C1
+All C1 measured requests match their own learned reference. The learned C1
 hash is also stable across all nine trials/concurrency settings for each
 variant and token vector. That is repeatability, not independent correctness.
 
@@ -79,7 +79,7 @@ Full raw old/new C1 sequences are retained. Zero-based first divergence:
 | 1528/32 | None | Yes, all 32 tokens |
 
 Changing the explicit FP32 reduction tree changes rounding and can change greedy
-decisions; autoregressive continuation can then diverge. These results do not
+decisions. Autoregressive continuation can then diverge. These results do not
 establish whether the changed long outputs are equally good or degraded.
 Teacher-forced/logit comparison against an independent implementation and a
 broader quality corpus remain necessary to resolve that question. In
@@ -97,9 +97,9 @@ its self-learned C1 output, not a task-quality score):
 | 512/64 | 21/21 | 78/81 |
 | 1528/32 | 0/0 | 0/0 |
 
-Those mismatch cells retain the client's nonzero exit code rather than being
+Those mismatch cells retain the client's nonzero exit code instead of being
 relabeled as correctness passes. Detailed mismatch records are capped at eight
-by the existing client; full raw SSE is retained for the separate C1 samples.
+by the existing client. Full raw SSE is retained for the separate C1 samples.
 
 An additional existing independent Transformers reference uses a 23-token
 prompt and expected greedy IDs `[92648, 4532]`. The new runtime matches **44/44
@@ -112,8 +112,8 @@ validation. No vLLM, SGLang or llama.cpp performance rerun was performed here.
 Remote results: `/tmp/lunaflux-dot-tree-real-20260905-r1`.
 New measured deployment:
 `/dev/shm/lunaflux-dot-tree-real-deployment-20260905-r2`.
-The first unused bundle draft had different combined-attention launch metadata;
-it was caught before new-kernel serving, preserved, and replaced by the
+The first unused bundle draft had different combined-attention launch metadata.
+It was caught before new-kernel serving, preserved, and replaced by the
 metadata-identical r2 bundle. Initial setup also required correcting the test
 driver's PATH/cwd and moving the final deployment to memory-backed storage when
 the host's disk lacked space. Neither draft produced new-kernel timing rows.
@@ -126,7 +126,7 @@ copies. Hash verification runs outside the measured request path.
 Downloaded result archive:
 `/private/tmp/lunaflux-dot-tree-real-results-20260905-r1.tar.gz`, SHA-256
 `18d58704923c97f2684565b8622c793d616d8619ec5672b96e122a842267a7c8`.
-Its checksum matches the remote archive; `FILES.sha256` records the individual
+Its checksum matches the remote archive. `FILES.sha256` records the individual
 result files.
 
 Key identities:
@@ -146,5 +146,5 @@ Key identities:
 
 The compiler architecture remains unchanged by this testing work: a pure,
 explicit numerical policy and deterministic reduction schedule, with hardware
-operations confined to CUDA lowering. The strategy is general; the measured
+operations confined to CUDA lowering. The strategy is general. The measured
 benefit here is specifically its single-token fused-Qwen ingress consumer.

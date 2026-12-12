@@ -10,7 +10,7 @@ layer. This is an explicit AOT alternative, not an implicit ABI change.
 token/pair domain and F32 storage size. CUDA lowering emits the preparation
 entry point and cached consumer in the same translation unit and CUBIN.
 Preparation retains the existing `sincosf(__fmul_rn(position, inverse_frequency))`
-law; consumers load the exact resulting F32 pair. No approximate exponential or
+law. Consumers load the exact resulting F32 pair. No approximate exponential or
 rotary law is introduced by this change.
 
 The runtime appends `maximum_tokens * (head_dimension / 2) * 8` bytes to the
@@ -44,5 +44,5 @@ single rotary preparation site in generated source. A physical differential
 test must verify cached versus uncached values, include one preparation per
 whole layer chain in timing, and verify actual selected symbols before a
 production selection change. Default CLI selection remains uncached pending
-that qualification; source construction alone is not a speed or deployment
+that qualification. Source construction alone is not a speed or deployment
 claim.

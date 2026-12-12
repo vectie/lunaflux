@@ -9,19 +9,19 @@ No payload hashes, tolerance changes or production promotion are introduced.
 
 The canonical GLM HTTP worker, device sampling and identified request retirement
 are implemented and exercised on both Sparks. Pinned71061272 completes the nine
-HTTP groups (v25); the coordinator-owned shutdown recipe passes active-stop
+HTTP groups (v25). The coordinator-owned shutdown recipe passes active-stop
 (v27) and abrupt-peer-loss cleanup (v28). Both GPUs are free after the tests.
 Memory stays below100GiB/rank with more than16GiB host availability and zero
 unit swap. These are private acceptance results, not a public deployment or a
 claim of every vLLM feature. The remaining public-route choice/integration is
 described in "Public cutover is not the private acceptance listener" below.
-The later chronological sections retain failed attempts and the exact repairs;
-earlier "pending" statements describe their historical point in the campaign.
+The later chronological sections retain failed attempts and the exact repairs.
+Earlier "pending" statements describe their historical point in the campaign.
 
 ## First campaign
 
 Use both GB10 Sparks as TP2, 64-row prefill capacity, context1024 and at most512
-new tokens. Re-export the actual AOT for that context rather than relabel the
+new tokens. Re-export the actual AOT for that context instead of relabel the
 old64-context artifact. Plan under100GiB per rank with its existing2GiB internal
 reserve, externally cap each process at100GiB/no swap, and stop both ranks if
 either host falls below16GiB MemAvailable. No overlapping GPU workloads.
@@ -30,16 +30,16 @@ Freeze a broader corpus before inference: factual short answers, multi-step
 arithmetic, JSON/array formatting, code, multilingual translation, supplied-text
 retrieval, longer distractor context, and reasoning. Retain complete raw tokens,
 reasoning and final text, finish reason, input length and runtime selection.
-An exhausted output budget is inconclusive; increase the admitted envelope and
-rerun that case rather than count a truncated answer as correct. Do not silently
+An exhausted output budget is inconclusive. Increase the admitted envelope and
+rerun that case instead of count a truncated answer as correct. Do not silently
 strip malformed framing or count reasoning-only text as the final answer.
 
 Begin with the retained ordered-branch control, then the overlap candidate on
 the identical corpus and envelope. Repeat relevant failures and isolate model
 errors from request-state or decoder presentation errors. Stable wrong answers
-are not fixed by copying another engine; semantic/state violations require a
+are not fixed by copying another engine. Semantic/state violations require a
 source fix with regression tests. Code execution must be separately sandboxed
-and bounded; never execute generated code inside the serving runtime.
+and bounded. Never execute generated code inside the serving runtime.
 
 ## Service gate (not the CLI gate)
 
@@ -51,8 +51,8 @@ prefill and decode, seeded sampling, cancellation/disconnect and slot reuse,
 capacity rejection/recovery, and failed-rank drain. Echo-worker transport tests
 and CPU tests do not establish this real-model acceptance.
 
-The memory envelope must be measured for the actual context/concurrency plan;
-the first1024-context diagnostic is not a declared production capacity limit.
+The memory envelope must be measured for the actual context/concurrency plan.
+The first1024-context diagnostic is not a declared production capacity limit.
 Do not restore the old GLM containers or publish an incomplete replacement.
 
 ## Generation-control correction before running
@@ -66,8 +66,8 @@ from its raw tokens. This is a generation-control fix, not a numerical-policy
 change or evidence that earlier answers actually crossed an ignored EOS.
 
 Local warning-denied native check passes with existing migration exclusions.
-The command package's3 tests and serial-generation package's11 tests pass;
-the extended offline runner passes5 tests. Interface generation reports1096
+The command package's3 tests and serial-generation package's11 tests pass.
+The extended offline runner passes5 tests. Interface generation reports1096
 pre-existing migration warnings and zero errors. These are preflight checks,
 not physical-model or full-service acceptance.
 
@@ -76,12 +76,12 @@ not physical-model or full-service acceptance.
 The executable/AOT for the first complete-answer run is pinned to598cf66c.
 The first clean ARM build at82482cdc failed because the newer local formatter
 rewrote `Int` to `Int32`, which the pinned Spark toolchain does not support.
-598cf66c restores compatible source syntax; the fresh ARM build succeeds.
+598cf66c restores compatible source syntax. The fresh ARM build succeeds.
 This was a build failure, not a GPU numerical failure. The failed build is
 retained at`/tmp/lunaflux-checkpoint-build-glm-complete-answers-20261018-v1`.
 
-The new AOT is at`/tmp/lunaflux-glm-expert-tp-complete-answers-20261018-v1`;
-export and both CPU-only compilers complete. Planned device bytes per rank are
+The new AOT is at`/tmp/lunaflux-glm-expert-tp-complete-answers-20261018-v1`.
+Export and both CPU-only compilers complete. Planned device bytes per rank are
 100898667632 (including the plan's reserve), below107374182400. Runtime process
 and available-host-memory measurements are separate and remain required.
 
@@ -91,7 +91,7 @@ does not turn length truncation into a pass, and checks JSON/integer and
 supplied-context tasks independently of another engine. Facts, translation,
 summary, code and SQL require semantic/manual review in addition to framing.
 Its2 tests pass. The command package's4 tests now include every declared EOS
-as both the final-prefill token and a later decode token; all terminate without
+as both the final-prefill token and a later decode token. All terminate without
 another submission. The offline watcher retires both owned ranks on peer
 failure or expiry, not only on a host-reserve violation.
 
@@ -132,7 +132,7 @@ their CUDA contexts and reported zero cgroup swap. Warmup is excluded below.
 | Longer supplied-context retrieval | lilac-81, correct | lilac-81, correct |
 | One-sentence library summary | All four required facts, no invented fact | Different wording, all four facts |
 
-Semantic/manual assessment is14/15 passing the full task instruction per run;
+Semantic/manual assessment is14/15 passing the full task instruction per run.
 SQL is not counted as a pass simply because the query itself is correct.
 This repeatable formatting error is observed model behavior, not a demonstrated
 compiler arithmetic defect. No output sanitization, prompt rewrite or numerical
@@ -145,7 +145,7 @@ The ordered run produced212 measured tokens,3–37 per answer. Minimum sampled
 host MemAvailable was22459732KiB (21.42GiB), overlap22518976KiB (21.48GiB).
 Both stay above16GiB. A live overlap observation showed94676MiB resident GPU
 memory on each Spark (92.46GiB). That single observation is **not** a measured
-peak; the early watcher recorded cgroup and host memory, not GPU residency.
+peak. The early watcher recorded cgroup and host memory, not GPU residency.
 The extended campaign adds five-second GPU-residency observations and a100GiB
 stop check. Cgroup peaks must not be substituted for unified GPU-memory peaks.
 
@@ -157,7 +157,7 @@ Retained roots:
 The additional frozen corpus `glm_complete_answers_extended_v1.json` asks for
 a16-object JSON array,220–260-word explanation, a complete interval-merging
 function and the identical SQL prompt again. It addresses the first corpus's
-short *actual* answers, not just its large permitted budget. Its run cancels
+short *actual* answers, not only its large permitted budget. Its run cancels
 the unmeasured warmup after preparing its first step, drains that actual step
 and releases both request owners before the four measured requests reuse
 state. This is a resident TP-owner check, not an HTTP-disconnect test.
@@ -167,7 +167,7 @@ state. This is a resident TP-owner check, not an HTTP-disconnect test.
 `/tmp/lunaflux-model-bench-glm-complete-answers-extended-20261018-r1` completed
 on both Sparks using the overlap path and the same source-pinned runtime.
 The unmeasured warmup's real prepared step retired with
-`request_cancelled=true`; all four following requests completed naturally.
+`request_cancelled=true`. All four following requests completed naturally.
 The pipeline does not cancel a partially executed kernel: it drains the step,
 suppresses its sampled token, releases both request owners, then accepts reuse.
 
@@ -180,9 +180,9 @@ suppresses its sampled token, releases both request owners, then accepts reuse.
 
 All four finish with EOS, not the512-token limit. The generated SQL query was
 also executed separately against an in-memory SQLite fixture, yielding
-`B|10, C|10, A|8, D|-2` in the expected order. That checks SQL semantics only;
-it does not turn the fenced response into compliance with the output format.
-Python functions were manually reviewed, not executed; do not label them as
+`B|10, C|10, A|8, D|-2` in the expected order. That checks SQL semantics only.
+It does not turn the fenced response into compliance with the output format.
+Python functions were manually reviewed, not executed. Do not label them as
 interpreter-tested. The explanation's inaccurate generalization is retained,
 not edited into a passing answer. These answer-level issues are not yet
 causally attributed to a LunaFlux execution defect or excluded as such by a
@@ -190,7 +190,7 @@ matched implementation control. Rewriting kernels to force these particular
 answers would not be a correctness fix.
 
 Observed maximum resident GPU memory was94676MiB (92.46GiB) on the extended
-watch; minimum host MemAvailable was22430616KiB (21.39GiB). Both rank units
+watch. Minimum host MemAvailable was22430616KiB (21.39GiB). Both rank units
 exit0, explicitly release CUDA, and have zero swap. The watcher samples every
 five seconds, so this is the sampled peak, not a claim of continuous capture.
 The runtime's100GiB allocation envelope and the16GiB host-floor checks remain
@@ -199,7 +199,7 @@ in force. No payload hashing or numerical-tolerance changes were performed.
 Across the three runs,34 measured requests produced complete answers, plus
 two completed warmups and one cancelled warmup. This proves neither arbitrary
 prompt correctness nor concurrent HTTP service readiness. The canonical
-batched frame/rank tests pass12/12; four focused transfer-double tests for
+batched frame/rank tests pass12/12. Four focused transfer-double tests for
 batched rank/control/TP retirement also pass. They are explicitly **not** GPU
 model tests or network-client acceptance.
 
@@ -208,9 +208,9 @@ prefill/decode, seeded GPU sampling, HTTP disconnect/cancellation, capacity
 rejection/recovery and rank-loss handling are still unvalidated on the full
 GLM service. The canonical worker bootstrap currently lists dense-model
 recipes, not a GLM53 packed-model worker binding. Its GLM adapter must consume
-the real model plan rather than masquerading as a Llama recipe. Together with
+the real model plan instead of masquerading as a Llama recipe. Together with
 the missing GPU full-logit sampler and request-retirement wiring, this is
-unfinished implementation—not a benchmark waiting for a switch to be flipped.
+unfinished implementation, not a benchmark waiting for a switch to be flipped.
 
 ## Canonical HTTP integration, 18 October afternoon
 
@@ -225,11 +225,11 @@ This is not a serial CLI subprocess per request.
 Sampling qualification root `/tmp/lunaflux-full-sampling-20261018-v4` contains
 both-Spark correctness and memcheck/full-leak results for vocabulary513 and
 the large synthetic155648 vocabulary. The loaded GLM checkpoint declares
-154880; exact-checkpoint sampling qualification is recorded separately below.
+154880. Exact-checkpoint sampling qualification is recorded separately below.
 Each normal probe covers24 cases twice. Tail
-synccheck and init-kernel-only racecheck pass; **full-vocabulary racecheck was
+synccheck and init-kernel-only racecheck pass. **full-vocabulary racecheck was
 not run**. Earlier capped racecheck OOM attempts are preserved, not converted
-to passes. Sampling remains on GPU; only selected token/position results are
+to passes. Sampling remains on GPU. Only selected token/position results are
 downloaded, not the vocabulary logits.
 
 The first private HTTP integration attempts exposed two startup defects:
@@ -250,7 +250,7 @@ The first private HTTP integration attempts exposed two startup defects:
 `52b80899` preserves preparation failure causes and applies the checkpoint
 chat template to Responses string input. Required model EOS tokens remain
 unioned with user stop tokens. The broader external HTTP acceptance runner is
-`scripts/validate-glm-http-spark.mbtx`; its own parser regression is not a
+`scripts/validate-glm-http-spark.mbtx`. Its own parser regression is not a
 full-model acceptance result.
 
 Latest focused native tests pass264/264. Full native-suite execution is still
@@ -269,7 +269,7 @@ offline until complete HTTP behavior and answer-level acceptance pass.
 
 The full native suite completed5252/5252, with the existing migration warning
 exclusions unchanged. The subsequent worker/sampler changes also have focused
-checks; this does not substitute for the two-GPU HTTP campaign.
+checks. This does not substitute for the two-GPU HTTP campaign.
 
 Private v4 reached full checkpoint materialization but failed before HTTP
 startup. Both owned units retired, unit swap stayed0, and no public endpoint
@@ -307,27 +307,27 @@ telemetry owners wrongly treated selected graph path/shape as lifetime fixed.
 The worker legitimately reports eager prefill(0hits,1miss), then captured
 decode(1hit,1miss). Its cumulative telemetry was rejected as an invalid
 completion. The corrected contract reports the latest step's path/shape and
-monotonic cumulative counters across paths; sparse intervals may contain both.
+monotonic cumulative counters across paths. Sparse intervals may contain both.
 Rollback, selected-counter progress and saturation behavior remain tested.
 Rank-group telemetry now also permits path/shape changes between completions,
 while requiring peer reports for the same completion to agree.
 
 Observed v5 residency was95988MiB per GPU, with host available memory above
 the16GiB reserve and unit swap0. Host swap already existed before this run.
-The failed-peer parent drain exceeded its90second unit stop timeout; that
+The failed-peer parent drain exceeded its90second unit stop timeout. That
 failure remains unresolved, not a clean retirement pass. The incomplete v6
 trace run was deliberately stopped during loading because its syscall filter
-missed send/receive transport; it is not an inference result.
+missed send/receive transport. It is not an inference result.
 
 The checkpoint chat template also requires `<think></think>` before historical
-assistant content; the command now preserves that formatting. No arithmetic,
+assistant content. The command now preserves that formatting. No arithmetic,
 compiler comparison, hashing, or public route was added. Physical HTTP
 acceptance must be rerun with these fixes before readiness promotion.
 
 ### Private HTTP v7: execution works; answer framing repaired next
 
 Pinned48e7825e starts successfully and completes real two-Spark HTTP inference.
-JSON/SSE return the same arithmetic result; Responses returns Paris. Four
+JSON/SSE return the same arithmetic result. Responses returns Paris. Four
 concurrent requests return coherent photosynthesis answers. Three GPU-sampled
 temperature0.7/top-k32/top-p0.9/seed12345 requests return the same sentence.
 Six disconnect/reuse cycles complete, each followed by a correct2+2 response.
@@ -350,7 +350,7 @@ An additional replacement-worker telemetry regression accounts for a first
 sample arriving after multiple unsampled steps: counters start at the child's
 startup predecessor, not necessarily at global sequence1.
 
-The full native suite run completed5259/5259; final framing changes additionally
+The full native suite run completed5259/5259. Final framing changes additionally
 pass129 focused tests and native check. No post-framing physical pass is claimed
 yet. Capacity-only exports (no GPU execution) estimate106650380908 bytes per
 rank at4096context/four slots;8192/16384 exceed100GiB and are rejected before
@@ -358,16 +358,16 @@ allocation. Host-reserve qualification is still required for any larger plan.
 
 ### Overload exposes missing recompute eviction
 
-The first nine-client attempt exhausted SSH multiplexed sessions; it is not a
+The first nine-client attempt exhausted SSH multiplexed sessions. It is not a
 service capacity result. The second used a private local TCP forward and reached
 the server: all clients lost their replies when the rank0 worker raised
 `CapacityExceeded`. The watcher stopped both ranks. Memory remained within the
-specified limits; this was not an OOM. Evidence:
+specified limits. This was not an OOM. Evidence:
 `/tmp/lunaflux-glm-http-capacity-20261018-v7b`.
 
 The scheduler preempts an aged waiter after two steps. Its recompute transition
 released scheduler KV pages and active credit but returned only a boolean-like
-`BuildPreempted`; the service discarded that result. The recurrent device frame
+`BuildPreempted`. The service discarded that result. The recurrent device frame
 retained the victim's slot indefinitely. With four retained requests, the next
 admitted replacement cannot reserve a slot. A focused frame regression
 reproduces the failure and proves that eviction admits the waiter and permits
@@ -376,16 +376,16 @@ state, without touching live neighbors.
 
 The scheduler now emits an immutable request/generation eviction effect. The
 service holds an explicit non-plan flight until the existing two-rank release
-protocol acknowledges it; no successor plan is built in that interval. A
+protocol acknowledges it. No successor plan is built in that interval. A
 closed-child recovery consumes this device-only obligation without inventing a
 submitted scheduler plan. Terminal device state is also retired before the next
 plan, independent of slow HTTP terminal-event acknowledgment. Scheduling remains
-backend-neutral; no model or CUDA detail enters the scheduler. The focused
+backend-neutral. No model or CUDA detail enters the scheduler. The focused
 native suite passes275/275. Physical overload retesting is still required.
 
 The pinned ARM v9 build also caught a formatter-introduced range-pattern spelling
 unsupported by its older compiler. The equivalent guarded byte comparison is
-used instead; no toolchain migration or warning suppression was added.
+used instead. No toolchain migration or warning suppression was added.
 
 ### Recompute must make forward progress
 
@@ -395,11 +395,11 @@ attempts emit only4 of the required8 tokens: each replay finishes, then is
 immediately preempted before its next decode. The scheduler now retains one
 preallocated decode-progress credit after completed replay. A request consumes
 that credit on its next successful decode and is eligible for eviction again.
-The policy changes no numerical computation, output-token budget or capacity;
-it prevents fairness preemption from endlessly undoing useful replay work.
+The policy changes no numerical computation, output-token budget or capacity.
+It prevents fairness preemption from endlessly undoing useful replay work.
 The previously failing test now finishes both requests and the213 affected
 scheduler/worker tests pass. The preceding eviction revision's full native
-suite passed5265/5265; this newer liveness change still needs physical overload
+suite passed5265/5265. This newer liveness change still needs physical overload
 acceptance before publication.
 
 ### Filtered SSE tokens are not transport termination
@@ -407,11 +407,11 @@ acceptance before publication.
 Private v8 returns the exact JSON answer `323`, but the equivalent SSE closes
 after its role event without `[DONE]`. The model and both ranks stay healthy.
 The compatibility renderer correctly emits zero visible bytes for a reasoning
-token; both TCP owners previously allowed such silent events only in buffered
+token. Both TCP owners previously allowed such silent events only in buffered
 mode and treated the SSE case as an invalid empty write. Both owners now
 acknowledge silent nonterminal events without a socket write or connection cut.
 Terminal events still require terminal framing. The failed raw SSE is retained
-at `/tmp/lunaflux-glm-http-smoke-20261018-v8`; unit renderer success was not an
+at `/tmp/lunaflux-glm-http-smoke-20261018-v8`. Unit renderer success was not an
 end-to-end transport pass. No public endpoint has been promoted.
 
 The same v8 run correctly recalls `ORCHID-37` across a multi-turn prompt but
@@ -441,7 +441,7 @@ systemd kill timeout, and clean paired shutdown remains unqualified.
 
 The pool previously discarded underlying coordinator/listener errors while
 beginning drain. It now retains the first failure and its stage outside normal
-token processing; the GLM command reports it after cleanup instead of calling
+token processing. The GLM command reports it after cleanup instead of calling
 an error-triggered clean exit success. No speculative numerical fix, payload
 hashing or public-route change was made. Physical reproduction with that
 diagnostic build is still required.
@@ -456,7 +456,7 @@ successful length-limited request or a memory failure. A taken rejection was
 still reported as RejectionReady when a nonblocking error-response write had
 not finished. The pool consequently attempted a second take. Both coordinator
 drivers now report Waiting until the exact rejection credit is acknowledged.
-The new regression fails before this change; the116 session/TCP tests pass
+The new regression fails before this change. The116 session/TCP tests pass
 afterwards. Evidence roots retain the v10 smoke, controls and failed capacity
 clients. The two-rank watcher now also retires a survivor after a clean peer exit.
 
@@ -469,7 +469,7 @@ already has the correct discard-graphs/abort-communication/drain-stream order.
 The stage now exposes execution-only abort through that owner before worker
 DMA leases and model storage are released. No CUDA/NCCL ABI or kernel math
 changes are required. Idle-captured and pending-execution teardown regressions
-remain separate; real two-Spark shutdown must still confirm this repair.
+remain separate. Real two-Spark shutdown must still confirm this repair.
 
 Public GLM remains offline. This is a demonstrated lifecycle repair, not a
 full-service acceptance pass or a throughput result. No payload hashes are used.
@@ -480,7 +480,7 @@ Pinned70a5afe7 passes JSON/SSE/Responses smoke and remains healthy during the
 nine-client overload. Four requests are rejected, but as503/service_error,
 not429/capacity. Subsequent JSON/SSE/Responses and protocol checks pass. This
 confirms the rejection-credit crash repair without calling overload accepted.
-The client runner cancels its other clients on the first unexpected503; their
+The client runner cancels its other clients on the first unexpected503. Their
 incomplete output is not a model correctness failure or a successful campaign.
 
 The worker has eight publication lanes while the scheduler has four waiting
@@ -494,7 +494,7 @@ then successful retry after the scheduler activates the waiting requests.
 Gateway compatibility now includes startup-owned `/v1/models` metadata and
 the `/health` alias. The listing reports the admitted alias/context, not a
 hard-coded model or an untested context promise. The embedded metrics endpoint
-refreshes retained scheduler/graph counters on demand rather than exposing
+refreshes retained scheduler/graph counters on demand instead of exposing
 stale zero gauges. None of these operations reads GPU data or hashes payloads.
 The new changes still require their source-pinned two-Spark acceptance run.
 
@@ -504,7 +504,7 @@ Reviewed answers include correct probability3/10, six chickens/four rabbits,
 complete merge code and complexity, Chinese transaction examples, translation,
 two-sentence summary, classifier limitations, concurrency and sort stability.
 This is not twelve unqualified correctness passes: the JSON-only answer has
-Markdown fences; the SQL answer's primary query is correct but its unsolicited
+Markdown fences. The SQL answer's primary query is correct but its unsolicited
 DENSE_RANK alternative includes customer_id in the ranking and thus does not
 preserve equal-total ties as claimed. The floating-point answer also overstates
 "never" using equality. These are retained answer-quality findings, not proven
@@ -513,41 +513,41 @@ execution defects. No response rewriting conceals them.
 Paired v11 stop at18:40:54 CST completes on both ranks by18:40:57, exit0,
 Result=success, no forced kill and zero owned-unit swap. Both GPU-owner queries
 are empty afterwards. This physically confirms the captured-graph teardown
-ordering repair; the preceding90-second shutdown hangs were real defects.
+ordering repair. The preceding90-second shutdown hangs were real defects.
 Latest local native suite:5273/5273 with the existing warning exclusions.
 
 ### v13: real queue pressure exposes a fixture-only fairness cadence
 
 Pinned18fb1269 passes smoke, controls, model discovery and idle KV/request
 retirement. The first observation client incorrectly expected HTTP200 for
-private metrics; the existing control contract explicitly returns503 with
+private metrics. The existing control contract explicitly returns503 with
 readiness=false while retaining its metrics body. The client now tests this
-contract (including `/readyz`) rather than changing server readiness to pass.
+contract (including `/readyz`) instead of changing server readiness to pass.
 The initial failed client output is retained.
 
-Nine concurrent clients now produce four429 capacity responses, not503; four
+Nine concurrent clients now produce four429 capacity responses, not503. Four
 requests run and one waits. The worker no longer exits. However, the GLM service
 blueprint copied the scheduler fixture's two-step fairness threshold. With a
 fifth request waiting it continually evicts/replays resident recurrent state.
 At18:48:49 CST, prefix_tokens_computed reaches5330, graph misses321, and none
 of these five512-token requests has completed. The live counters expose this
-cost; the previously stale zero counters concealed it. This is a scheduling
+cost. The previously stale zero counters concealed it. This is a scheduling
 policy error, not a numerical-kernel diagnosis.
 
 The service now derives the age-only eviction window from the admitted context
 (bounded by the existing scheduler validation ceiling). Existing bounded
-waiting, page-pressure and deadline mechanisms remain in the generic scheduler;
-no device/model numerical rule changes. A pure two-request regression proves
+waiting, page-pressure and deadline mechanisms remain in the generic scheduler.
+No device/model numerical rule changes. A pure two-request regression proves
 both policies finish, while the context-sized window avoids replay eviction.
 The147 affected tests pass. The old-capacity experiment is deliberately stopped
-after recording its counters; it is not a completed capacity pass. The new
+after recording its counters. It is not a completed capacity pass. The new
 policy requires a fresh physical replay of the unchanged clients.
 
 ### Active shutdown is distinct from the passing idle shutdown
 
 Stopping v13 with five retained requests at18:49:21 releases both GPUs, but
-rank0's HTTP parent remains in its reactor until the90-second stop timeout;
-rank1 exits successfully. A scoped GDB capture of the owned rank0 parent shows
+rank0's HTTP parent remains in its reactor until the90-second stop timeout.
+Rank1 exits successfully. A scoped GDB capture of the owned rank0 parent shows
 epoll/event-loop polling, not an NCCL wait. Three replacement attempts during
 shutdown are also visible. This is a failed active-drain gate, not an idle-stop
 regression or successful request retirement.
@@ -561,7 +561,7 @@ waiting forever on an invalid route query. No GPU math or compiler comparison
 policy changes. The191 affected native tests pass, including forbidden-restart
 multi-lane retirement and early drain intent. The new active/failed-drain
 process fixtures build locally but cannot start the native child on this Mac
-(PhysicalUnavailable); this is not an end-to-end pass. The physical Spark
+(PhysicalUnavailable). This is not an end-to-end pass. The physical Spark
 replay remains required before promotion.
 
 The full local native suite subsequently passes5278/5278. Pinnedee79c390 ARM
@@ -569,7 +569,7 @@ build succeeds on178 under2GiB/no-swap. Both actual child-process fixtures,
 `--openai-active-drain` and`--openai-failed-drain`, pass on that Spark, close
 their HTTP pool with zero worker restarts and zero swap. Evidence is retained
 in`/tmp/lunaflux-checkpoint-build-glm-http-20261018-v17/{active,failed}-drain.txt`.
-These deterministic protocol children are not GPU-model acceptance; the next
+These deterministic protocol children are not GPU-model acceptance. The next
 GLM run must independently verify active shutdown with both TP ranks.
 
 ### v14: canonical HTTP, GPU sampling and retirement physical acceptance
@@ -603,7 +603,7 @@ The context-sized fairness correction resolves the observed saturation replay
 loop. The unchanged nine-client probe completes its first four512-token
 requests in about73.2seconds and its queued request in112.9seconds, while
 four clients receive429. During four-active/one-waiting execution, computed
-prefix tokens stay284 and graph misses9 rather than continually replaying
+prefix tokens stay284 and graph misses9 instead of continually replaying
 prefixes. The v13 probe never completed, so no matched speedup factor is claimed.
 
 The twelve sequential answers take321.034seconds in total, including HTTP and
@@ -611,23 +611,23 @@ prefill, or12.48output tokens/second. This is not isolated decode throughput or
 a new comparison against vLLM. Manual review retains the JSON-only Markdown
 failure, the incorrect unsolicited SQL tie-ranking alternative, and the
 overbroad floating-point equality advice. The main SQL query, arithmetic,
-translation, two-sentence summary and merge function are correct by inspection;
-the generated Python has not been interpreter-tested. The concurrency example
+translation, two-sentence summary and merge function are correct by inspection.
+The generated Python has not been interpreter-tested. The concurrency example
 also overstates that four tiny process-pool tasks must execute simultaneously.
 Model-quality findings are not erased by service acceptance or attributed to
 compiler arithmetic without a causal experiment.
 
-Across249samples per Spark, maximum observed GPU residency is97654/97669MiB;
-minimum host MemAvailable is18209088/19540112KiB (17.37/18.64GiB), above the
+Across249samples per Spark, maximum observed GPU residency is97654/97669MiB.
+Minimum host MemAvailable is18209088/19540112KiB (17.37/18.64GiB), above the
 16GiB reserve. Both owned units report zero swap. Sampling is not a proof of
-an unobserved instantaneous peak; the100GiB process cap and paired memory
+an unobserved instantaneous peak. The100GiB process cap and paired memory
 watch remain in effect.
 
 At19:13:52CST both units receive stop with four active and one waiting request.
 Their actual journals record successful stop at19:13:54, with no timeout,
 forced kill or replacement process. Both GPU-owner queries are empty. A
 garbage-collected transient unit's default `ExecMainStatus=0` alone is not used
-as proof; the journal and GPU release are checked separately. Interrupted
+as proof. The journal and GPU release are checked separately. Interrupted
 clients are retained as interrupted, not counted as successful answers. This
 repairs the real v13 active-drain hang. Unexpected peer death is a separate
 remaining physical gate, not implied by this cooperative stop.
@@ -635,7 +635,7 @@ remaining physical gate, not implied by this cooperative stop.
 Evidence roots are `/tmp/lunaflux-glm-http-{MODE}-20261018-v14`, with modes
 `smoke`, `controls`, `capacity`, `concurrent`, `routing`, `sampling`, `cancel`,
 `protocol`, `answers`, and `active-stop`. Group observations use
-`/tmp/lunaflux-glm-http-{MODE}-20261018-v14-retired`; the separately added routing
+`/tmp/lunaflux-glm-http-{MODE}-20261018-v14-retired`. The separately added routing
 observation uses `/tmp/lunaflux-glm-http-observation-routing-20261018-v14`.
 Service/memory evidence
 is `/tmp/lunaflux-glm-http-acceptance-20261018-v14`.
@@ -643,7 +643,7 @@ is `/tmp/lunaflux-glm-http-acceptance-20261018-v14`.
 ### Public cutover is not the private acceptance listener
 
 Read-only inspection finds the LunaNexa route still names the old EXL3 runtime
-and forwards to `glm53-exl3.lunanexa.svc.cluster.local:8899`; its endpoint is
+and forwards to `glm53-exl3.lunanexa.svc.cluster.local:8899`. Its endpoint is
 absent. It does not yet own this NVFP4 TP2 process pair or supply its bearer
 credential. Existing external-route metadata cannot truthfully be reused for
 a different checkpoint/runtime. The current loopback listener, acceptance
@@ -658,22 +658,22 @@ The same `ee79c390` executable passes a fresh three-route smoke on both GPUs.
 With four active requests and one queued, the test kills only the exact owned
 rank-1 main process at 19:18:09 CST. The paired watcher detects the failure and
 starts rank-0 stop at 19:18:10. Both GPU allocations are released, but the HTTP
-parent does not finish retirement; systemd kills it at its 90-second timeout.
+parent does not finish retirement. Systemd kills it at its 90-second timeout.
 This is a failed physical gate, not a pass because GPU memory was reclaimed.
 
 A scoped administrator GDB attachment to that exact parent, PID548705, shows
-`epoll_pwait(timeout=0) -> EventLoop -> run_forever`; its other threads wait
+`epoll_pwait(timeout=0) -> EventLoop -> run_forever`. Its other threads wait
 for async-pool signals. No child or GPU owner remains. The single-request
 failed-worker process fixture did not cover this multi-request failure timing.
 The private run is retained at
-`/tmp/lunaflux-glm-http-peer-failure-20261018-v15`; no successful completion
+`/tmp/lunaflux-glm-http-peer-failure-20261018-v15`. No successful completion
 marker is written. The watcher reports the intentional peer failure rather
 than hiding it as a successful service exit.
 
 Cold teardown diagnostics now report retained request/event ownership once
 after prolonged drain. They do not execute on normal token progress, inspect
 GPU data, or include prompts/credentials. The 121 affected session/TCP tests
-pass; the diagnostic is evidence collection, not a claimed repair. Public
+pass. The diagnostic is evidence collection, not a claimed repair. Public
 cutover remains blocked by this failure independently of the route choice.
 
 ### Fault-fixture correction and repeated physical failure
@@ -684,16 +684,16 @@ the first plan. It now consumes that frame before Ready and decodes a real
 plan before injecting loss. The corrected two-admitted-request ARM run at
 `/tmp/lunaflux-checkpoint-build-glm-http-20261018-v18/multi-drain-v2.txt`
 exits zero in 30 ms, closes the pool and reports zero restarts. The failed
-earlier fixture is retained; this CPU result does not cover the TP timing.
+earlier fixture is retained. This CPU result does not cover the TP timing.
 
 The v16 physical run passes smoke, then fails peer-loss cleanup with SIGABRT
-instead of v15's timeout. Both GPU owners retire; the HTTP parent does not
+instead of v15's timeout. Both GPU owners retire. The HTTP parent does not
 exit successfully. A separate v17 attempt fails before inference because the
 control listener address remains in TIME_WAIT after the failed pair. It is
 not an additional numerical or GPU failure. The new listener binding enables
 address reuse without port-sharing/load-balancing, and closes the first
 listener if binding the second fails. Both cases have native socket tests.
-The repeated peer-loss failure remains under investigation; no public route
+The repeated peer-loss failure remains under investigation. No public route
 or production-ready flag is changed.
 
 The session regression now reproduces a distinct ordering defect: in
@@ -703,13 +703,13 @@ active lane. The regression fails before the repair. Disconnect now consumes
 the pinned event first, assigns retirement to that event's route (not whichever
 ticket was last polled), and distinguishes terminal events from accepted/token
 events. All 123 session/TCP tests pass. This is not yet proof that the physical
-peer-loss failure is resolved; the source-pinned replay remains required.
+peer-loss failure is resolved. The source-pinned replay remains required.
 
 The v19 live snapshot confirms this ordering is the actual stalled state:
 five tickets, maintenance kind 4, no outstanding semantic credit/ACK or
 observation, recovery already complete, and `FailureUsageEvent` pinned to
 lane 6 while lanes 3/4/5/7 remain active. No GPU owner survives. The scoped
-parent GDB trace captures the later abort in the async event loop; it is not
+parent GDB trace captures the later abort in the async event loop. It is not
 a CUDA/NCCL wait. Evidence is under the v19 acceptance and peer-failure roots.
 The complete local native suite after the route repair passes 5,283/5,283
 with the existing migration-warning exclusions unchanged. No physical repair
@@ -719,31 +719,31 @@ pass is claimed before the new `64f144c8` build/replay.
 
 The desktop interruption ended v20 before its smoke or peer-loss campaign.
 Actual journals show both units received stop at19:47:12CST while loading.
-Rank1 stops successfully; rank0 exits with SIGABRT at19:47:14. Both GPUs are
+Rank1 stops successfully. Rank0 exits with SIGABRT at19:47:14. Both GPUs are
 released and both unit swap peaks are zero. This is a retained startup-stop
 failure, not a peer-loss replay or a memory-limit breach. The saved watcher
 ends before final startup and must not be presented as uninterrupted coverage.
 No v20 smoke/peer-failure completion marker exists. Direct desktop SSH was
-subsequently unavailable; both Sparks were reachable through the management
+subsequently unavailable. Both Sparks were reachable through the management
 node, so this is not evidence that either Spark crashed.
 
-Fresh v21 uses the same pinned64f144c8 executable. JSON and SSE return323;
+Fresh v21 uses the same pinned64f144c8 executable. JSON and SSE return323.
 Responses returns Paris. The external fault client observes four active
 requests and one queued, then kills only the owned rank1 main at20:00:07.
-The worker reports peer disconnection; paired stop starts at20:00:09 and the
+The worker reports peer disconnection. Paired stop starts at20:00:09 and the
 rank0 journal records successful stop at20:00:11. There is no parent abort,
 stop timeout or forced kill of the surviving rank. Both GPU-owner queries are
-empty. A scoped debugger on the HTTP parent does not hit `moonbit_panic`;
-it observes ordinary SIGTERM termination. One attempted child replacement
+empty. A scoped debugger on the HTTP parent does not hit `moonbit_panic`.
+It observes ordinary SIGTERM termination. One attempted child replacement
 before the watcher's drain is visible, so this is not a zero-restart claim.
 
 Evidence: `/tmp/lunaflux-glm-http-peer-failure-20261018-v21/COMPLETE.txt`,
 the adjacent rank journals and empty GPU-owner observations, and the v21
 acceptance memory log. Interrupted clients are not successful model answers.
 The watcher deliberately reports rank failure for the injected kill. This
-physically verifies the cross-request terminal-retirement repair; it does
+physically verifies the cross-request terminal-retirement repair. It does
 not resolve the separate v20 startup-stop abort. A fresh full HTTP/answer
-campaign is required after this fault test, rather than reusing a failed pair.
+campaign is required after this fault test, instead of reusing a failed pair.
 
 ### Startup-stop isolation without a model or GPU
 
@@ -753,13 +753,13 @@ SIGTERM sent during that preparation reaches the async runtime's deadlock
 check, with the main coroutine still alive. Evidence is
 `/tmp/lunaflux-glm-startup-cancel-cpu-20261018-v1/journal.txt`. No checkpoint,
 CUDA/NCCL, HTTP request or numerical kernel participates in this reproduction.
-The probe is bounded to64MiB with no swap; it is not a production busy loop.
+The probe is bounded to64MiB with no swap. It is not a production busy loop.
 
 Adding one cancellation checkpoint before the socket job makes the otherwise
 identical v2 probe stop normally, with no deadlock/abort. The canonical listener
 now has that checkpoint. The OpenAI pool also claims the prepared worker before
 this boundary and retains protected cleanup until listener ownership transfers
-successfully; cancellation or binding failure must not abandon a loaded worker.
+successfully. Cancellation or binding failure must not abandon a loaded worker.
 Neither operation enters token-step scheduling or compiler numerical selection.
 The63 TCP tests pass, including cancelled and ordinary listener startup. The
 actual owned-worker startup-stop fixture and full-model replay remain required
@@ -777,26 +777,26 @@ answer includes Markdown fences, and several otherwise useful answers contain
 overstatements. The unsolicited SQL tie-handling alternative is incorrect.
 
 The306 paired memory samples remain within the envelope: rank0 minimum host
-available17,958,696KiB, rank1 minimum19,516,496KiB; maximum observed GPU
+available17,958,696KiB, rank1 minimum19,516,496KiB. Maximum observed GPU
 residency97,654/97,669MiB. Unit swap peaks remain zero. Evidence roots are
 `/tmp/lunaflux-glm-http-acceptance-20261018-v22` and the adjacent per-mode v22
-roots; no payload hashes are computed.
+roots. No payload hashes are computed.
 
 The subsequent active-stop test observes four active requests plus one queued,
 then stops both owned units at20:14:43CST. Rank1 stops normally and both GPUs
 release, but rank0 exits with SIGABRT at20:14:44. No successful active-stop
 marker is written. This remains a real lifecycle failure despite the earlier
-v14 active-stop and v21 peer-loss successes. It must be isolated rather than
+v14 active-stop and v21 peer-loss successes. It must be isolated instead of
 declared fixed by the separate startup-cancellation change. The public route
 remains offline. Evidence: `/tmp/lunaflux-glm-http-active-stop-20261018-v22`.
 
 Pinned9f5682b1 builds cleanly on ARM (1.3GiB peak, no swap). The real owned-worker
-startup fixture passes three parent-only SIGTERM attempts; no listener is
+startup fixture passes three parent-only SIGTERM attempts. No listener is
 published and no child is forcibly killed. Evidence:
 `/tmp/lunaflux-glm-owned-startup-stop-20261018-v1`. Full-model v23 then stops
 at observed rank0 residency95,016MiB, before the HTTP port accepts connections.
 Both journals report successful stop after11seconds and both GPU-owner lists
-are empty; zero unit swap. This verifies the late-loading startup boundary on
+are empty. Zero unit swap. This verifies the late-loading startup boundary on
 the actual pair, not the separate active-stop boundary. Evidence:
 `/tmp/lunaflux-glm-http-startup-stop-20261018-v23/COMPLETE.txt`.
 
@@ -804,40 +804,40 @@ the actual pair, not the separate active-stop boundary. Evidence:
 
 Fresh9f5682b1 v24 passes real JSON/SSE/Responses smoke, then repeats the active-stop
 abort. The scoped parent debugger catches `moonbit_panic` directly under
-`EventLoop::run_forever`; worker threads are idle in their wait loop. Both GPU
+`EventLoop::run_forever`. Worker threads are idle in their wait loop. Both GPU
 owners release. Evidence: v24 active-stop root and `parent-gdb.txt`. The startup
 checkpoint alone therefore does not fix active shutdown.
 
 The CPU-only v4 probe waits for SIGTERM, then opens/closes a TCP listener inside
 protected cleanup. It prints `cleanup starts`, followed by the async runtime's
 deadlock diagnostic and SIGABRT, without any model, CUDA, NCCL or child worker.
-In async0.20.3, signal waiting subtracts one blocked task; that subtraction is
+In async0.20.3, signal waiting subtracts one blocked task. That subtraction is
 restored only when the main coroutine terminates. If the signal task finishes
 first, protected cleanup can wait for real I/O while the effective count is
-zero. The v5 diagnostic moves restoration to the signal task's own defer; the
+zero. The v5 diagnostic moves restoration to the signal task's own defer. The
 identical probe then completes. That dependency patch is experimental evidence
 only and is not vendored or selected for production.
 
 Published async0.22.4 uses the dedicated native signal-handler lifecycle instead
 of this signal-task exclusion. Its unmodified release passes the same ARM probe
 three times at `/tmp/lunaflux-glm-startup-cancel-cpu-20261018-v7`,64MiB/no swap.
-The v6 packaging failure (macOS AppleDouble files in a tar archive) is retained;
-v7 excludes host metadata and does not change library source. The runtime
+The v6 packaging failure (macOS AppleDouble files in a tar archive) is retained.
+V7 excludes host metadata and does not change library source. The runtime
 dependency is now explicitly pinned to0.22.4. Three obsolete `pause` error catches
 are removed because cancellation is no longer an ordinary catchable error.
 The fixture is retained as `worker_service_e2e --async-signal-cleanup`.
 
 This correction stays at the async runtime boundary. It introduces no compiler
 comparison, GPU numerical change, recurring keepalive/poll workaround, payload
-hash or vendored fork. Clean-tree warning-denied checking passes; the full native
+hash or vendored fork. Clean-tree warning-denied checking passes. The full native
 suite and source-pinned full-model lifecycle retests are still running/pending.
 
 Pinned71061272 ARM buildv21 confirms the resolved dependency is0.22.4, builds
 successfully under2GiB/no swap and peaks at1.3GiB. The upstream C compiler warns
-about an ignored `write` result in its signal handler; this is retained, not
+about an ignored `write` result in its signal handler. This is retained, not
 reported as empty stderr or suppressed. No MoonBit warning exclusions change.
 Three actual committed `--async-signal-cleanup` runs pass at
-`/tmp/lunaflux-glm-signal-cleanup-pinned-20261018-v1`; three owned-worker
+`/tmp/lunaflux-glm-signal-cleanup-pinned-20261018-v1`. Three owned-worker
 startup-stop runs also pass at `/tmp/lunaflux-glm-owned-startup-stop-20261018-v2`.
 The optional build dependency snapshot supplies the declared updated package
 without reusing the old snapshot silently. It performs no payload hashing.
@@ -851,14 +851,14 @@ disconnect/reuse, protocol errors and broad answers. Every final observation
 has zero active requests, queue depth and KV occupancy. All twelve broad answers
 end naturally, totaling4,007 output tokens over319.579367 summed sequential
 request seconds (12.5384 output tokens per request-wall-second, including
-prefill/HTTP; not decode-only or a matched vLLM throughput comparison).
+prefill/HTTP, not decode-only or a matched vLLM throughput comparison).
 
 Content review retains the previous findings: the JSON-only response contains
-Markdown fences; the unsolicited SQL tie-handling alternative includes a
+Markdown fences. The unsolicited SQL tie-handling alternative includes a
 tie-breaking ID in its DENSE_RANK order and does not implement the stated tie
 semantics. The floating-point, transaction and multiprocessing explanations
 contain overstatements. Arithmetic, supplied-text summary, translation and
-the main merge/SQL tasks are coherent; generated code was manually reviewed,
+the main merge/SQL tasks are coherent. Generated code was manually reviewed,
 not executed. Twelve completed responses are not twelve unconditional quality
 passes, and none is rewritten to match a reference engine.
 
@@ -870,7 +870,7 @@ Active-stop with four active requests and one queued no longer aborts rank0:
 its journal reports successful stop at20:42:42CST. Rank1 instead reports
 `RemoteChannelError.Disconnected` and exits1. Both GPUs release, but this is a
 failed lifecycle test, retained at
-`/tmp/lunaflux-glm-http-active-stop-20261018-v25`; there is no completion marker.
+`/tmp/lunaflux-glm-http-active-stop-20261018-v25`. There is no completion marker.
 
 The unit recipe used systemd's default control-group SIGTERM and stopped both
 ranks concurrently. This interrupts the owned worker and peer while the HTTP
@@ -882,18 +882,18 @@ ownership/lifecycle rules, not a waiver of the Disconnected result. Fresh v26
 tests the same71061272 executable with that recipe. Rank0 stops cleanly and
 rank1 exits naturally with no reported failure, but the checker requires a
 literal systemd `Stopped` line that natural exit does not emit. Its missing
-completion marker is retained; unloaded-unit default status alone is not a pass.
+completion marker is retained. Unloaded-unit default status alone is not a pass.
 The independent cancellation/EOF unit test passes16 scheduling interleavings
 without a transport-code change, so no speculative exception suppression is
 introduced into RemoteChannel.
 
 Stable isolated-tree phase validation completes at
 `/tmp/lunaflux-native-phase-record-20261018-v1`: moon info reports4,433 existing
-migration warnings and zero errors; warning-denied native check passes with
-the existing exclusions unchanged; the full native suite passes5,275/5,275.
+migration warnings and zero errors. Warning-denied native check passes with
+the existing exclusions unchanged. The full native suite passes5,275/5,275.
 The additional cancellation/EOF case passes in the8/8 affected transport suite.
 An earlier full-test attempt captured its file list before the new fixture was
-added and failed with an unbound fixture; it is not counted as a pass.
+added and failed with an unbound fixture. It is not counted as a pass.
 
 ### v27: verified coordinator-first active drain
 
@@ -906,7 +906,7 @@ runner regression tests pass. The earlier v26 observation is not rewritten.
 
 Fresh v27 passes JSON/SSE/Responses smoke, then observes four active requests,
 one queued and eight KV pages before stop. Rank0 begins stop at20:54:20CST and
-finishes at20:54:23 with `result=success code=killed status=TERM`; rank1's
+finishes at20:54:23 with `result=success code=killed status=TERM`. Rank1's
 manager receipt is `result=success code=exited status=0`. Both GPU-owner lists
 are empty. There is no abort, stop timeout or forced kill. The paired watcher
 also exits zero. This verifies active cancellation/drain, not successful
@@ -915,7 +915,7 @@ completion of the interrupted clients. Evidence:
 
 The66 paired memory samples record minimum host availability18,277,928 and
 19,569,372KiB, maximum GPU residency97,654/97,669MiB and zero unit swap. The
-same71061272 executable and unchanged AOT are used; the corrected unit ownership
+same71061272 executable and unchanged AOT are used. The corrected unit ownership
 and stop sequencing are the changed variables relative to v25. Fresh-pair
 peer-loss testing remains required before the final service handoff.
 
@@ -932,7 +932,7 @@ of the surviving rank, and both GPU-owner queries are empty.
 
 The fault test passes at
 `/tmp/lunaflux-glm-http-peer-failure-20261018-v28/COMPLETE.txt`. The watcher exits
-nonzero because it deliberately reports the injected rank failure; that is not
+nonzero because it deliberately reports the injected rank failure. That is not
 hidden as a successful inference run. Interrupted clients are not successful
 answers. The65 paired samples retain minimum host availability18,345,316 and
 19,589,856KiB, peak GPU residency97,654/97,669MiB and zero unit swap. No other GPU
@@ -942,9 +942,9 @@ Final acceptance scope is HTTP generation/control, concurrency/routing,
 device sampling, request retirement/reuse, normal active drain and failed-peer
 cleanup on the measured2048-context/four-resident-slot plan. Startup cleanup has
 the earlier full-model v23 evidence plus three current pinned-ARM owned-worker
-fixtures; it is not relabeled as a new full-model startup-stop on v28. The
+fixtures. It is not relabeled as a new full-model startup-stop on v28. The
 full-vocabulary sampler retains its documented sanitizer coverage limits.
 The12-answer review retains format/factual caveats and makes no blanket model
 quality or reference-engine parity claim. Public rollout still needs the
-selected deployment integration and a real forwarding credential, rather than
+selected deployment integration and a real forwarding credential, instead of
 publishing the acceptance process or its fixture credential.

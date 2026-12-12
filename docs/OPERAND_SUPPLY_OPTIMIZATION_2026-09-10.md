@@ -33,7 +33,7 @@ workspace, selected symbols, launch geometry and library versions from the
 The useful lesson is how to supply operands: keep independent loads ahead of
 their consumers, overlap transfers with the ordered computation, and eliminate
 runtime layout selection. Adding resident warps alone did not hide the head's
-latency; vectorizing down alone could not remove its already-vectorized
+latency. Vectorizing down alone could not remove its already-vectorized
 LDG-to-STS dependency. We did not replace LunaTile with a library call.
 
 ## Functional compiler changes
@@ -41,7 +41,7 @@ LDG-to-STS dependency. We did not replace LunaTile with a library call.
 ### 1. Head: bounded immutable operand lookahead
 
 `ProjectionSelectedRowGather` now carries `min(K / 16, 8)` future fragments.
-The selected-row map is invariant; the compiler evaluates immutable input and
+The selected-row map is invariant. The compiler evaluates immutable input and
 weight fragments ahead of use. CUDA renders statically named register slots,
 primes them, evaluates the next operand, consumes the current operand, then
 reuses its slot. Tail guards prohibit out-of-range loads and extra reductions.
@@ -51,7 +51,7 @@ evaluation scheduling, not floating-point reassociation. The single-token
 route retains its previous numerical behavior. The lookahead participates in
 canonical schedule identity.
 
-The four-fragment intermediate was faster than the old code; eight fragments
+The four-fragment intermediate was faster than the old code. Eight fragments
 improved it further. A weights-only lookahead with just-in-time input loads
 was also physically tested: it was bitwise equal but approximately 16% slower
 than the selected eight-fragment implementation at C8, so it was discarded.
@@ -59,8 +59,8 @@ than the selected eight-fragment implementation at C8, so it was discarded.
 The selected head still has **128 registers and a 24-byte spill stack**, verified
 in the original uninstrumented CUBIN as well as the profile. It reaches 55.84%,
 not the baseline's 95.98%, of peak DRAM throughput. It is not fully optimized.
-NCU's spill-instruction metric counts compiler-generated spill loads/stores;
-it is not a byte count ([NVIDIA metric definition](https://docs.nvidia.com/nsight-compute/ReleaseNotes/topics/updates-2025-1.html)).
+NCU's spill-instruction metric counts compiler-generated spill loads/stores.
+It is not a byte count ([NVIDIA metric definition](https://docs.nvidia.com/nsight-compute/ReleaseNotes/topics/updates-2025-1.html)).
 
 ### 2. Down: overlap the next transfer with the current fold
 
@@ -69,7 +69,7 @@ before consuming the current slot, now also for small workgroups. The old
 `groups >= 4` restriction excluded the diagnosed C8 path. Transfer width stays
 64, reductions stay ordered K16, and the shared layout and BF16 boundary are
 unchanged. This removes the direct global-load-result -> shared-store wait
-from the producer sequence; it is not a bank-conflict workaround.
+from the producer sequence. It is not a bank-conflict workaround.
 
 The C8 down grid remains 32 CTAs in the actual old/new pair. Its gain therefore
 does not come from pretending that twice as many blocks were launched.
@@ -91,22 +91,22 @@ wavefronts observed in the intermediate asynchronous-prime version.
 
 Pure `workgroup_count` planning is now carried through optional
 `bounded_work_grid_x` artifact metadata into startup-prepared launch records.
-The old launch heuristic reduced the selected C8 gate/up executable to 96 CTAs;
-the new launch preserves its 192 independent CTAs. The value is checked and
+The old launch heuristic reduced the selected C8 gate/up executable to 96 CTAs.
+The new launch preserves its 192 independent CTAs. The value is checked and
 clamped against the published maximum at startup. Missing metadata retains
-legacy behavior; companion down geometry is separate.
+legacy behavior. Companion down geometry is separate.
 
 No model-name conditional, production Python dependency, runtime JIT,
 token-step allocation, filesystem scan or cryptography was added. Semantic
-graphs and ordered folds remain pure; CUDA instructions and storage effects
+graphs and ordered folds remain pure. CUDA instructions and storage effects
 remain in CUDA lowering. This is reusable planning for supported projection
 families, not arbitrary-DAG lowering or a universal autotuner.
 
 ## Selected-kernel counters
 
-RTX 5060 Ti 16 GB, 36 SMs; C8 selected immutable CUBINs; cold-cache NCU replay
+RTX 5060 Ti 16 GB, 36 SMs. C8 selected immutable CUBINs. Cold-cache NCU replay
 with deterministic synthetic operands. Time is microseconds. The old and
-baseline columns are the matched-counter campaign; the new column is fresh.
+baseline columns are the matched-counter campaign. The new column is fresh.
 These are not ordinary-serving per-step timings.
 
 | Kernel | Old LF us | New LF us | vLLM us | Old/new speedup | New LF / vLLM |
@@ -119,7 +119,7 @@ These are not ordinary-serving per-step timings.
 
 QKV/output are controls, not claimed optimizations from this change. Small
 differences on their unchanged paths should not be credited as compiler gains.
-LF gate/up also fuses activation; the library replay here is GEMM only.
+LF gate/up also fuses activation. The library replay here is GEMM only.
 
 | Counter | Head old -> new | Down old -> new | Gate/up old -> new |
 | --- | ---: | ---: | ---: |
@@ -144,8 +144,8 @@ This does **not** mean every hardware aggregate bank-conflict counter is zero:
 | Down | 0 | 0 |
 | Head | 0 | 0 |
 
-Source/SASS derived and hardware aggregate counters have different accounting;
-they are retained separately, not substituted for one another
+Source/SASS derived and hardware aggregate counters have different accounting.
+They are retained separately, not substituted for one another
 ([NVIDIA profiling guide](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html)).
 
 ### Warm-weight same-process A/B
@@ -167,7 +167,7 @@ from the cold-cache library comparison.
 Same model files, BF16, token-ID inputs, greedy decoding, ignored EOS, prefix
 reuse disabled, one warmup and three measured synchronized finite bursts per
 cell. No profiler or competing GPU workload during ordinary measurement.
-vLLM 0.24.0 and SGLang 0.5.2 are the same-day baseline runs; SGLang's graph
+vLLM 0.24.0 and SGLang 0.5.2 are the same-day baseline runs. SGLang's graph
 maximum is 32, avoiding an unfair eager fallback at C16. These are finite-burst
 output-token rates, not a saturation benchmark or quality-equivalence claim.
 
@@ -195,16 +195,16 @@ output-token rates, not a saturation benchmark or quality-equivalence claim.
 | 1528 / 32 | 16 | 272.83 | 288.83 | 494.05 | 471.02 |
 
 Single-request performance is essentially unchanged. Short C2 improves 66.9%
-and C16 38.7%. Long C8 improves only 12.4%; vLLM/SGLang remain 1.66x/1.57x
+and C16 38.7%. Long C8 improves only 12.4%. VLLM/SGLang remain 1.66x/1.57x
 faster there. The three fixes do not solve all long-prefill or output-projection
 costs. No fresh full-model profiler decomposition is inferred from these
-throughput values; the new NCU measurements concern the five selected kernels.
+throughput values. The new NCU measurements concern the five selected kernels.
 
 ## Correctness and limits
 
 - Clean Linux source: `moon info`, `moon fmt --check`, warning-denied native
   check and **2,974/2,974 tests passed**. Local affected compiler/backend tests:
-  **105/105**; earlier affected engine/artifact tests also passed.
+  **105/105**. Earlier affected engine/artifact tests also passed.
 - **55/55** old/new actual-CUBIN cases agree bitwise, including untouched tails,
   finite observed outputs and deterministic resource release.
 - Another **55/55** agree bitwise with varied signed BF16 exponents/mantissas,
@@ -217,7 +217,7 @@ throughput values; the new NCU measurements concern the five selected kernels.
   racecheck and synccheck, five families at token bounds 1/8/16/17/1024.
 - Ordinary generated sequences match the same named old request in
   **365/372 measured comparisons**. Seven C4 sequences differ (one 128/128,
-  six 512/64); this must not be described as full end-to-end bitwise identity.
+  six 512/64). This must not be described as full end-to-end bitwise identity.
 - Including warmups, **all 496 new sequences occur in the old version's
   same-input sequence pool**. The old version already emits different
   sequences across row/concurrency configurations, and sometimes within C4.
@@ -244,5 +244,5 @@ Remote result roots are `/dev/shm/lunaflux-supply-final-{pair,sanitize,counters}
 `/run/user/1000/lunaflux-concurrency-supply-benchmark-r4`.
 The runtime is `/dev/shm/lunaflux-concurrency-supply-integrated-r4/runtime`.
 The benchmark-owned process group was stopped and the GPU left idle. Only a
-reproducible debug build cache was removed to reclaim RAM; results and release
+reproducible debug build cache was removed to reclaim RAM. Results and release
 binaries were preserved. No production cutover was performed.

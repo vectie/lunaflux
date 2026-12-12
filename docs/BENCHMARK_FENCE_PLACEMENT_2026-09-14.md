@@ -6,7 +6,7 @@ three per-iteration CTA barriers to two without changing QK/softmax/PV order.
 The final outer-tile barrier remains for empty partitions and tile reuse.
 
 Five actual-row shapes passed independent sampled scalar checks, unchanged KV
-and bitwise output comparison. Memcheck passed; racecheck and synccheck passed
+and bitwise output comparison. Memcheck passed. Racecheck and synccheck passed
 on four target launches of the long-history case. An initial unbounded
 racecheck timing-loop run was intentionally terminated and is not a pass.
 
@@ -26,17 +26,17 @@ Five alternating timing trials, median microseconds:
 | C16 final prefill tail | 264.76 | 265.21 |
 
 There is no consistent win. The compiler source experiment was removed from
-the production generator; the generic dependency-plan description remains for
+the production generator. The generic dependency-plan description remains for
 future measured schedule search. Fewer barriers alone do not establish lower
 latency. This is not a full-model benchmark, a new source-export campaign, or
 a measured instruction-counter comparison.
 
 Local/remote archive: `/tmp/lunaflux-fence-experiment-20260914.tar.gz`.
 Raw results are under `/tmp/lunaflux-barrier-control-20260914` and
-`/tmp/lunaflux-barrier-trial-20260914-r2`; the archive includes diagnostic
+`/tmp/lunaflux-barrier-trial-20260914-r2`. The archive includes diagnostic
 transformation drivers and compiled modules.
 
 The complete local native suite passed 3762/3762 with the experimental
-generator before reverting it. The retained production generator is unchanged;
-affected-package checks are rerun after that revert. Cost decomposition is
+generator before reverting it. The retained production generator is unchanged.
+Affected-package checks are rerun after that revert. Cost decomposition is
 behavior-preserving, not a newly calibrated cost model.

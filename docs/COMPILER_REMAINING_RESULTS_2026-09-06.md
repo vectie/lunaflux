@@ -14,7 +14,7 @@
   all row/mask cases but avoids repeatedly instrumenting full-vocabulary GEMM.
 
 Selection remains an immutable, backend-neutral compiler calculation. File
-access and tuning inputs are offline; descriptor storage is allocated at
+access and tuning inputs are offline. Descriptor storage is allocated at
 startup. No request-time tuning, cryptography, filesystem access or additional
 allocation/transfer call was introduced by these changes. CUDA details remain
 in device lowering and diagnostics.
@@ -46,10 +46,10 @@ All requests produced the requested token count and terminal response. The
 59/256 C8 case has three distinct complete sequences across its 24 requests
 (warmup included) in both versions. Every current sequence already occurs in
 the previous run, but their assignment to request ordinals differs. Identical
-concurrent prompts already varied within the previous run; the first observed
+concurrent prompts already varied within the previous run. The first observed
 differences are at zero-based token 24 or 66. This is not proof of per-request
 equivalence or a diagnosis of the cause. Batch/row-dependent numerical behavior
-remains to be isolated; the throughput observation must not hide that caveat.
+remains to be isolated. The throughput observation must not hide that caveat.
 
 The measured selected-input-residency head record is now installed through
 the persisted-record path in both artifact generation and binding. Its source
@@ -67,7 +67,7 @@ Real captured descriptor replay passed mixed, one-output, empty and full
 output views with stable pointers. Full-vocabulary standalone head checks
 passed 24 cases per schedule: rows 1, 2, 8, 17, 32 and 64, ragged token lengths,
 and all/none/last/alternating output masks. Retained logits were bitwise equal
-to the unprojected view; unobserved output memory remained untouched.
+to the unprojected view. Unobserved output memory remained untouched.
 
 | Full-vocabulary head case | Unprojected → compact (µs, approximate) | Interpretation |
 | --- | ---: | --- |
@@ -86,17 +86,17 @@ schedules and the real captured executor. The head sanitizer mode limits the
 vocabulary grid to four column blocks and skips timing repetitions, while
 retaining all row/mask cases. Full-vocabulary memcheck also passed in the
 earlier `5e5da56` run. Its full-vocabulary baseline racecheck was deliberately
-interrupted after approximately 11 minutes (exit 15); that run is not a full
+interrupted after approximately 11 minutes (exit 15). That run is not a full
 sanitizer pass and its original logs are preserved.
 
 Focused software tests and the warning-denied native compile passed. A prior
 full-suite attempt remains blocked by the separately reproduced, pre-existing
-FP8 lowering-test abort; this report does not claim a full-suite pass.
+FP8 lowering-test abort. This report does not claim a full-suite pass.
 
 ## Reproduction
 
 - Device: RTX 5060 Ti, UUID `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`,
-  PCI `00000000:17:00.0`; CUDA 13.1.115.
+  PCI `00000000:17:00.0`. CUDA 13.1.115.
 - Source archive SHA-256:
   `d9c690d520ab91e485dabdaff41776e88432f7260e92479f57299e9f7459ac7f`.
 - Runtime executable SHA-256:
@@ -114,13 +114,13 @@ FP8 lowering-test abort; this report does not claim a full-suite pass.
   `256cfe255e0cccdbe97d7ece56a6acceaaec0c7a610a304fd6861cd4fe80f0cd`.
   It retains the deliberately interrupted racecheck with exit 15.
 
-The temporary benchmark server drained and stopped; the GPU was idle after
+The temporary benchmark server drained and stopped. The GPU was idle after
 the campaign. No production deployment or baseline-engine replacement occurred.
 
 ## Still open
 
-1. Install distinct measured projection/ingress artifacts per graph bucket;
-   whole-profile selection does not implement this.
+1. Install distinct measured projection/ingress artifacts per graph bucket.
+   Whole-profile selection does not implement this.
 2. Measure and install a complete-span full/partial/unfused ingress choice.
 3. Integrate and compare the measured asynchronous attention schedule in serving.
 4. Prune captured upstream pure suffixes, beyond the compact head/sampler view.

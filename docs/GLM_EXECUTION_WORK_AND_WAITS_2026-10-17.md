@@ -15,7 +15,7 @@ or new production numerical policy is involved.
 
 Native implementation is `9e3b009e`, runtime
 `/tmp/lunaflux-glm-expert-tp-shared-vector-20261017-v1`. The local vLLM checkout
-is `../vlm` at `10f9b5d74fb4110adfc310278e029af4faea0565`; the installed
+is `../vlm` at `10f9b5d74fb4110adfc310278e029af4faea0565`. The installed
 reference image reports `0.1.dev20051+g487ecf187`. They are **not the same
 source version**. Installed source snapshots are retained in
 `/tmp/lunaflux-glm-installed-trace-sources-20261017-v2`.
@@ -30,13 +30,13 @@ Three earlier interpretations need correction:
    **barrier-status dependency at publication/retirement wait loops**.
 3. A higher tensor-active percentage is not automatically more useful work.
    This CUTLASS component executes exactly eight times our tensor instructions
-   because it computes 128-row rather than 16-row tiles for sparse expert groups.
+   because it computes 128-row instead of 16-row tiles for sparse expert groups.
 
 ## Unprofiled full-model result
 
 Same six literal prompts, input lengths `[22,23,22,23,24,36]`, C1, one excluded
 warmup, TP2, no prefix reuse/speculation. Native output lengths are
-`[8,4,8,8,8,3]`; vLLM lengths are `[4,4,8,8,8,3]`. All native input/output ID
+`[8,4,8,8,8,3]`. VLLM lengths are `[4,4,8,8,8,3]`. All native input/output ID
 arrays remain unchanged across the old/new/graph ablations. Their agreement
 does not establish model quality or agreement with the reference.
 
@@ -50,26 +50,26 @@ does not establish model quality or agreement with the reference.
 | Retrieval | 509 / 504 | 493 / 493 | 485 | 379.882 |
 
 Mean native totals: **4206 → 4122.5 ms, 1.99% less time**. Mean TTFT sums:
-1693 → 1636.5 ms; post-first-token sums: 2513 → 2486 ms. The shared BF16
-transport component win primarily targets prefill; the small decode movement
+1693 → 1636.5 ms. Post-first-token sums: 2513 → 2486 ms. The shared BF16
+transport component win primarily targets prefill. The small decode movement
 must not be attributed to a changed decode kernel (its component was unchanged).
 
-Retain the previously reported Chinese/code/retrieval cohort rather than
+Retain the previously reported Chinese/code/retrieval cohort instead of
 selecting a new favorable subset: 19 output tokens, native new totals
 2057/2062 ms versus retained reference 1718.073 ms, **19.73–20.02% longer**.
 That corresponds to 9.24/9.21 versus 11.06 output tokens/s including prefill.
 These are matched input/output-count workloads, not identical generated-token
-streams. Native timing is internal resident completion; reference timing is
+streams. Native timing is internal resident completion. Reference timing is
 buffered HTTP wall time. They are not identical timer boundaries.
 
-Including **all five** equal-output-count prompts, not just the historical
+Including **all five** equal-output-count prompts, not only the historical
 three, gives 3335/3353 ms versus 2781.475 ms: **19.90–20.55% longer**.
 The fact prompt is excluded only from that ratio because it emits twice as
-many native output tokens; its raw result remains in the table.
+many native output tokens. Its raw result remains in the table.
 
 The new collective-inclusive graph totals 4177 ms, versus new interval runs
 4115/4130 ms. It is **not a demonstrated end-to-end winner**. There is only one
-new whole-graph run; do not invent a confidence interval. No long-context or
+new whole-graph run. Do not invent a confidence interval. No long-context or
 concurrent-serving conclusion follows from this short-input cohort.
 
 Raw native roots are under `/tmp/lunaflux-model-bench-`:
@@ -77,15 +77,15 @@ Raw native roots are under `/tmp/lunaflux-model-bench-`:
 `glm-shared-vector-next-20261017-v1`, `glm-shared-vector-next-20261017-v2`,
 `glm-shared-vector-next-graph-20261017-v1`. Reference is
 `/tmp/lunaflux-reference-bench-vllm-glm-bulk-tiles-20261017-v1`.
-Reproducible ID/timing checks: `scripts/summarize-glm-replay-ablation.mbtx`;
-saved analysis: `/tmp/lunaflux-glm-vector-ablation-20261017-v1/runs.jsonl`.
+Reproducible ID/timing checks: `scripts/summarize-glm-replay-ablation.mbtx`.
+Saved analysis: `/tmp/lunaflux-glm-vector-ablation-20261017-v1/runs.jsonl`.
 
 ## Fresh selected native serving trace
 
 Root `/tmp/lunaflux-model-bench-glm-selected-node-20261017-v1`, both ranks,
 `--cuda-graph-trace=node` without all-API tracing. A literal 16-input/2-output
-request follows an excluded warmup. Steps 3/4 are the measured prefill/decode;
-steps 1/2 are warmup. This is **not** the six-prompt unprofiled timing run.
+request follows an excluded warmup. Steps 3/4 are the measured prefill/decode.
+Steps 1/2 are warmup. This is **not** the six-prompt unprofiled timing run.
 Both ranks report selected collective-inclusive replay and explicit release.
 
 | Egress GPU accounting | Prefill step 3, ms | Decode step 4, ms |
@@ -104,7 +104,7 @@ window. GPU kernel coverage is not evidence that those kernels issue useful
 instructions while resident.
 
 Node tracing perturbs prefill: warmup prefill is 235.019 ms, measured prefill
-291.601 ms; kernel-free time is 21.295 versus 58.978 ms. Earlier graph-level
+291.601 ms. Kernel-free time is 21.295 versus 58.978 ms. Earlier graph-level
 interval tracing also inflated decode to 181.98 ms despite unprofiled decode
 being around 74–80 ms. Do not advertise the profiled 59 ms prefill gap as a
 removable production budget.
@@ -132,26 +132,26 @@ More specific attribution:
 - Prefill routed gate/up: **56.470 ms**, down: **26.800 ms** (42 calls each).
   They are the largest compute component, not necessarily the largest *gap*.
 - Prefill activation-global-quantization reduction: **8.364 ms**, 42 one-CTA
-  calls; input-global reduction another **1.739 ms**. Packing and grouping are
+  calls. Input-global reduction another **1.739 ms**. Packing and grouping are
   smaller but are included, not hidden behind a GEMM-only number.
-- Decode recurrent input projections: **16.212 ms**; recurrent output role
+- Decode recurrent input projections: **16.212 ms**. Recurrent output role
   `15`: **5.731 ms**. Their combined 21.944 ms is ~29.8% of the step span.
   The recurrent delta itself is only **0.600 ms**.
 - Decode retained-score sparse attention itself: **0.219 ms**, whereas sparse
   output projection is **3.549 ms**. Calling the entire 11.149 ms sparse family
   an attention-core bottleneck would be wrong on this short history.
-- All HC-containing leaves total 450 calls, 5.738/4.796 ms; this includes HC
+- All HC-containing leaves total 450 calls, 5.738/4.796 ms. This includes HC
   leaves classified inside sparse above. **Do not add this overlapping total.**
 
 Ingress decode has 8.463 ms in collective kernels versus egress 3.749 ms.
 Its first collective alone lasts 3.111 ms, while the longest egress decode
 collective is 0.256 ms. These are rank-local elapsed durations, including
 arrival/dependency waiting, not pure network transfer times. Cross-host clocks
-have no calibrated error bound here; do not subtract absolute timestamps to
+have no calibrated error bound here. Do not subtract absolute timestamps to
 invent rank-arrival skew. The decoder head runs only on egress.
 
 Analysis: `scripts/analyze-glm-selected-trace.mbtx` and
-`scripts/analyze-gpu-overlap.mbtx`; roots
+`scripts/analyze-gpu-overlap.mbtx`. Roots
 `/tmp/lunaflux-glm-selected-node-{,ingress-}analysis-20261017-v1` and
 `/tmp/lunaflux-glm-selected-{prefill,decode}-overlap-20261017-v1`.
 
@@ -162,19 +162,19 @@ The successful run is
 Only the egress rank is instrumented, avoiding the failed dual-profiler
 startup footprint. Both ranks still execute the same model. TP2, literal
 16-token input, two output tokens, excluded warmup, no prefix reuse or draft
-model. Profiled HTTP time is 227.441 ms; this is **not** a replacement for the
+model. Profiled HTTP time is 227.441 ms. This is **not** a replacement for the
 six-prompt unprofiled acceptance numbers above. Different generated tokens
 remain a limitation, especially for routed-expert distributions.
 
 The selected serving trace contains the actual SM120 block-scaled CUTLASS
-128x128x256, two-stage, 384-thread, 48-CTA grouped kernel, not just a similar
+128x128x256, two-stage, 384-thread, 48-CTA grouped kernel, not only a similar
 component. Its full instantiated symbol matches the mechanism examined above.
 BF16 GEMV and WMMA projections, fused HC and auxiliary shared-expert execution
 are also observed. The local newer checkout is still not the installed version.
 
 GPU windows are bounded by the observed embedding and sampled-token tail:
 prefill `[106340416,256886080]` ns, decode `[257052896,325154400]` ns.
-CPU NVTX `execute_context` returns before GPU completion; using its end time
+CPU NVTX `execute_context` returns before GPU completion. Using its end time
 would silently truncate the model. The trace has one GPU context/process.
 
 | Egress timeline, ms | LunaFlux prefill | vLLM prefill | LunaFlux decode | vLLM decode |
@@ -195,11 +195,11 @@ sample, not the six-request distribution or a long-context/C16 result.
 
 ### Complete accounting of the observed decode gap
 
-Every kernel is attributed exactly once; HC leaves inside the native sparse
-family are moved into HC rather than counted twice. The vLLM attribution uses
+Every kernel is attributed exactly once. HC leaves inside the native sparse
+family are moved into HC instead of counted twice. The vLLM attribution uses
 90 observed alternating attention/FFN HC boundaries, three dense FFNs, 42 MoEs,
 34 KDA and 11 sparse layers, and the actual auxiliary stream per region.
-Unsupported boundary counts are rejected rather than silently classified.
+Unsupported boundary counts are rejected instead of silently classified.
 
 | Exclusive category, summed kernel ms | LunaFlux | vLLM | Native minus reference |
 | --- | ---: | ---: | ---: |
@@ -236,7 +236,7 @@ Important revisions to the earlier priorities:
   smaller control projections (roles4/9, 0.703 ms) are included here as well as
   the 21.944 ms merged-input/output subset quoted earlier. They consume much native
   time but are **not a demonstrated decode deficit**. The short-history KDA
-  core is 0.600 ms native versus 0.460 ms reference; rewriting the recurrence
+  core is 0.600 ms native versus 0.460 ms reference. Rewriting the recurrence
   cannot recover the multi-millisecond head/HC costs.
 - Native routed gate/up/down total **10.871 vs 12.333 ms**. Their component
   publication waits are real, but they are not the observed largest decode
@@ -244,7 +244,7 @@ Important revisions to the earlier priorities:
 - vLLM shared compute totals 6.340 ms, of which **3.500 ms overlaps** and
   2.840 ms has no other kernel active. Ours serializes all 6.560 ms.
 - HC is **450 native launches vs 181 reference launches** and 4.796 vs
-  1.366 ms. This is measured boundary materialization/fusion cost, not simply
+  1.366 ms. This is measured boundary materialization/fusion cost, not only
   CPU launch overhead: both are executing replayed device work.
 - vLLM's selected BF16 vocabulary shard takes **3.396544 ms**, followed by a
   **0.059552 ms all-gather**. Native's unsharded head takes **5.652384 ms**.
@@ -278,7 +278,7 @@ reference (different fusion/rounding scopes, not identical individual ops).
 Two one-CTA global-max scans account for **10.103 ms** natively, including
 8.364 ms for activation scales. The selected source scans all
 `rows * 8 * 1024` values in one 256-thread block before packing. A hierarchical
-finite-absolute-max reduction can preserve the scale/error contract; replacing
+finite-absolute-max reduction can preserve the scale/error contract. Replacing
 it with the reference's checkpoint/global-scale convention would instead be a
 numerical change and is not justified by timing alone.
 
@@ -288,13 +288,13 @@ only **16 useful gate/up CTAs** for N1024 at N-tile64, on a 48-SM GB10. It
 launches 1024 CTAs, but the other groups return. Gate/up folds K4096 in K32
 chunks with two CTA barriers/chunk and synchronous vector staging. The
 reference's actual first shared gate projection launches **128 CTAs**, with
-the observed WMMA `16x16_128x2` symbol; the first native/reference calls take
+the observed WMMA `16x16_128x2` symbol. The first native/reference calls take
 0.362/0.152 ms, with different fused epilogues. The native down has 64 useful
 CTAs (4096 launched) and the analogous K32 loop. Vectorizing its copies was a
 real improvement, but did not change this available parallelism or staging.
 
 The fused KDA input launch similarly reserves decode geometry (3144 CTAs),
-while a 16-row prefill has 197 useful physical tiles; inactive row tiles return
+while a 16-row prefill has 197 useful physical tiles. Inactive row tiles return
 before MMA. This is **launch-domain overhead**, not 16x excess matrix FLOPs.
 Its prefill K32 two-slot pipeline waits/publishes every K32 chunk. Its decode
 branch is a different SIMT schedule and already wins the matched projection
@@ -318,9 +318,9 @@ the older scalar-copy implementation by mistake.
 
 Component geometry: R22, H4096, local I1024, top8, 288 distinct expert banks,
 identical route-index formula `(row*7+slot)%288`, 155 live groups. Both use the
-installed GB10, one GPU at a time. Payload values are synthetic and differ;
-these are not literal model-operand correctness comparisons. Native keeps F32
-TP partials and fuses activation; the reference component has its own BF16
+installed GB10, one GPU at a time. Payload values are synthetic and differ.
+These are not literal model-operand correctness comparisons. Native keeps F32
+TP partials and fuses activation. The reference component has its own BF16
 epilogue and surrounding chain. Full-chain semantics and launch scopes differ.
 
 | NCU metric | Native gate/up | CUTLASS gate/up | Native down | CUTLASS down |
@@ -344,7 +344,7 @@ epilogue and surrounding chain. Full-chain semantics and launch scopes differ.
 | Registers/thread | 64 | 168 | 56 | 168 |
 | Static/dynamic shared bytes | 78368 / 0 | 0 / 89088 | 41504 / 0 | 0 / 89088 |
 
-Both use 48 persistent CTAs and two stages; CUTLASS uses 384 threads. Its
+Both use 48 persistent CTAs and two stages. CUTLASS uses 384 threads. Its
 128-row tile executes **8x** the tensor work of our 16-row tile here. Useful
 row utilization from this routing is about 7.10% versus 0.887%. Our smaller
 tile is an advantage for this distribution, but support/wait work consumes
@@ -359,19 +359,19 @@ the number of wait-loop iterations. Therefore neither counter total should be
 promoted to a universal implementation ratio. Do not mix samples and aggregate
 instructions from different passes as if collected simultaneously.
 
-The address/control pipe totals include waiting-related support instructions;
-they are not proof that address calculation alone consumes that much time.
+The address/control pipe totals include waiting-related support instructions.
+They are not proof that address calculation alone consumes that much time.
 
-The individual profiled kernel times are close; they do **not** demonstrate
+The individual profiled kernel times are close. They do **not** demonstrate
 that native expert matrix kernels explain the remaining end-to-end 20% gap.
 NCU timing is not an unprofiled speed benchmark. DRAM metrics were unavailable
-in this GB10 capture; L2 sectors/hit rate are not measured DRAM bandwidth.
+in this GB10 capture. L2 sectors/hit rate are not measured DRAM bandwidth.
 
 Converting read sectors to bytes (32 bytes/sector) gives native/reference
 gate reads of 780.235/1465.274 MB and down reads of 413.964/734.681 MB.
 Dividing by this capture's kernel time gives L2 read traffic rates of about
 246.8/448.0 GB/s and 257.2/422.4 GB/s. These are **L2 traffic**, not useful
-weight bytes or DRAM rates. The hit-rate difference is substantial; the reported
+weight bytes or DRAM rates. The hit-rate difference is substantial. The reported
 aggregate hit rate is not read-miss sectors, so multiplying it by read bytes
 would not establish external-memory traffic. Read-hit/read-miss counts remain
 a needed discriminant.
@@ -385,15 +385,15 @@ replacing our tile16 with tile128 solely to increase tensor-active percentage
 would remove an existing useful-work advantage without proving a latency gain.
 
 Raw reports: `/tmp/lunaflux-glm-work-stalls-{native,reference}-20261017-v1`.
-Fixture: `/tmp/lunaflux-glm-fp4-performance-selected-clamp-20261017-v1`;
-reference: `/tmp/lunaflux-glm-cutlass-component-r22-20261017-v3`.
+Fixture: `/tmp/lunaflux-glm-fp4-performance-selected-clamp-20261017-v1`.
+Reference: `/tmp/lunaflux-glm-cutlass-component-r22-20261017-v3`.
 Native packed-payload/scale oracle and bitwise old/new complete chain pass,
 zero nonfinite/device-error values. Reference replay success has no independent
 expected-output oracle and is **not** a correctness pass.
 
 The installed full-model loader also warns that `w1_weight_scale_2` must match
-`w3_weight_scale_2` and that accuracy may be affected. The warning is retained;
-we neither changed its checkpoint nor waived our numerical contracts. Reference
+`w3_weight_scale_2` and that accuracy may be affected. The warning is retained.
+We neither changed its checkpoint nor waived our numerical contracts. Reference
 speed, reference correctness and native/reference token agreement are separate
 questions throughout this report.
 
@@ -422,29 +422,29 @@ construction separates the two sides of the handoff:
 | Down consumers waiting for `bulk_ready`, four unrolled K epochs | 68,663 | 68.4% |
 | Down producer waiting for `bulk_retired` | 2,787 | 2.8% |
 
-Gate/up consumer branch `0x325b84320` enters retry `0x325b87810`; it is in
+Gate/up consumer branch `0x325b84320` enters retry `0x325b87810`. It is in
 the `threadIdx.x >= 32` path and addresses shared base + `0x13200` (`ready`).
 The producer path starts at `0x325b849f0`, checks epoch >= 2, and addresses
 base + `0x13210` (`retired`), entering retry `0x325b87850`. Down's analogous
 addresses are base + `0xa200` / `0xa210`. Its first four retry PCs are
-`0x325b929c0`, `0x325b929f0`, `0x325b92a20`, `0x325b92a50`; producer retry is
+`0x325b929c0`, `0x325b929f0`, `0x325b92a20`, `0x325b92a50`. Producer retry is
 `0x325b92a90`. These are identities in the retained capture, not stable ABI.
 Consumer/producer initial-check counts also match the launched work: gate/up
-158,720 = 155 groups × 8 column tiles × 8 consumer warps × 16 K epochs;
+158,720 = 155 groups × 8 column tiles × 8 consumer warps × 16 K epochs.
 17,360 = 155 × 8 × 14 producer reuse epochs.
 
 Thus the sampled waiting is predominantly **consumers awaiting publication**,
 not producer buffer-reuse stalls. This still does not distinguish transfer
 service time from late producer issue or barrier polling itself. Eight consumer
-warps versus one producer warp also weights sample counts; these percentages
+warps versus one producer warp also weights sample counts. These percentages
 are not fractions of kernel elapsed time. A ready-stage latency/progress
-ablation, not simply adding stages, is needed to resolve that final cause.
+ablation, not only adding stages, is needed to resolve that final cause.
 
 The reference's wait slow path includes `NANOSLEEP.SYNCS` and a blocking
 `SYNCS.PHASECHK.TRANS64`, not only a tight TRYWAIT loop. Its hottest executed
-instructions are fragment loads and MMA, rather than the native retry loops.
+instructions are fragment loads and MMA, instead of the native retry loops.
 Some source instruction counters are zero while PC samples are nonzero
-(different collection passes); zero there is not proof that an instruction
+(different collection passes). Zero there is not proof that an instruction
 never executes. No percentage of sampled stalls is a percentage of wall time.
 
 Native source-correlated excessive shared wavefronts also remain: 634,880 for
@@ -454,7 +454,7 @@ goal. The reference also has excessive wavefronts. Measure complete chain time.
 
 ## Why graph replay does not remove the gap
 
-1. `CaptureDecodeCollectives` explicitly captures one-row decode; prefill
+1. `CaptureDecodeCollectives` explicitly captures one-row decode. Prefill
    remains interval replay (`compiler/parallel_ir/submission.mbt`). It cannot
    directly improve the prefill computation described above.
 2. It replays the same ordered effects. Capturing 90 collective sites neither
@@ -486,22 +486,22 @@ For the collective row widths, native currently transports 147456 bytes/row
 at a coalesced MoE boundary. A 4096-wide BF16 late sum would be 8192 bytes/row,
 an 18x arithmetic payload difference, **conditional on that reference route**.
 This is not measured 18x network time and not automatically a legal numerical
-rewrite. Native reduces each F32 expert partial before its publication/rounding;
-moving a local sum across that boundary changes floating-point semantics.
+rewrite. Native reduces each F32 expert partial before its publication/rounding.
+Moving a local sum across that boundary changes floating-point semantics.
 
 Vocabulary is a distinct, more directly visible partitioning gap. The selected
 native `glm_text_io_head` iterates all 154880 columns × 4096 BF16 weights on
 egress only. That is 1,268,776,960 logical weight bytes per output row, with
 5.652384 ms observed decode head time. `bind_text_io_weights` in
-`integration/glm53_packed_expert_upload/text_io.mbt` binds the full table;
-the installed model constructs `ParallelLMHead` at lines 934–939. The actual
+`integration/glm53_packed_expert_upload/text_io.mbt` binds the full table.
+The installed model constructs `ParallelLMHead` at lines 934–939. The actual
 trace confirms a BF16 GEMV shard (grid9680, block16x8, 164 registers/thread)
 and subsequent all-gather. Passing quantization configuration alone would not
-have proved that physical storage format; the executed instantiation does.
+have proved that physical storage format. The executed instantiation does.
 
 An ideal two-way split of the native head alone would save at most about
-2.83 ms before communication and imbalance, about 3.8% of this decode span;
-it cannot explain the entire completion gap. Unlike moving an expert sum
+2.83 ms before communication and imbalance, about 3.8% of this decode span.
+It cannot explain the entire completion gap. Unlike moving an expert sum
 across a rounding boundary, splitting independent output columns need not
 change their dot arithmetic. A generic physical output-domain partition and
 stable `(score, global_token_id)` selection/join can express greedy execution
@@ -512,30 +512,30 @@ measured speedup or an already implemented fix.
 Installed shared-expert source sets the auxiliary dependency before routing but
 submits shared computation after routed submission. Newer `../vlm` calls
 `maybe_forward_async` before routing and joins via output events. Either may
-overlap on the GPU; the new trace measures the installed version's overlap.
+overlap on the GPU. The new trace measures the installed version's overlap.
 Do not credit it with a newer checkout's submission order.
 
 Concrete source anchors, separate from observed execution:
 
 - `../vlm/vllm/model_executor/layers/fused_moe/runner/moe_runner.py:848`
-  enqueues the newer checkout's shared branch; `shared_experts.py:135` and
+  enqueues the newer checkout's shared branch. `shared_experts.py:135` and
   `:156` describe input/output event ownership and the join.
 - The installed snapshot `model_executor-layers-fused_moe-runner-moe_runner.py`
   has the different order at lines 583–617 and 853, and a local shared+routed
   sum before `_maybe_reduce_final_output` at lines 765–775.
-- Installed `models-glm5next-nvidia-model.py:443` defers/fuses HC boundaries;
+- Installed `models-glm5next-nvidia-model.py:443` defers/fuses HC boundaries.
   `models-glm5next-nvidia-kda.py:202` merges six projection outputs, including
   two replicated TP shards. These are algorithms/schedules to evaluate, not
   justification to copy model-specific Python into the compiler.
 - Native `integration/packed_expert_mlp/program.mbt:91` builds the coalesced
-  F32 partial region; `integration/glm53_packed_expert_upload/tensor_boundary.mbt`
+  F32 partial region. `integration/glm53_packed_expert_upload/tensor_boundary.mbt`
   specifies the F32 reduction effects. `compiler/parallel_ir/submission.mbt`
   owns the immutable ordered capture policy.
 
 ## Revised optimization order and evidence still missing
 
 1. **Prefill BF16 shared/projection geometry and reduction staging:** distinguish
-   useful CTA count from launched/early-exit CTAs; represent narrower output
+   useful CTA count from launched/early-exit CTAs. Represent narrower output
    tiles and hierarchical max as physical-domain/reduction plans. Preserve
    accumulator and quantization laws. Measure complete shared chain, not only
    its fused gate leaf. This targets the demonstrated prefill losses without
@@ -545,10 +545,10 @@ Concrete source anchors, separate from observed execution:
    independent compute streams before capturing it. Replay alone cannot invent
    those dependencies or change an ordered plan into a parallel one.
 3. **HC producer/consumer fusion:** fuse legal post/pre boundaries and retain
-   numerical publication points; measure removed materialization/bytes, not
+   numerical publication points. Measure removed materialization/bytes, not
    just fewer API launches. Native's remaining cost is device work in replay.
 4. **Vocabulary output-domain TP partition:** keep each column's reduction
-   unchanged and join selection globally; account for gather/argmax and rank
+   unchanged and join selection globally. Account for gather/argmax and rank
    imbalance. This is independent from reducing expert communication payload.
 5. **Collective placement:** the actual BF16/F32 path difference is now observed,
    but moving expert sums across rounding boundaries needs an explicit legal
@@ -566,9 +566,9 @@ model-name tuning rule. No unproved policy was enabled during this tracing
 phase. The tested vector transport improvement remains the earlier ~2% win.
 
 Still missing: repeated **unprofiled** operator timing for these same complete
-regions; measured read-miss/DRAM traffic; publication issue/completion latency;
-full-model selected SASS counters rather than the geometry-matched component;
-both reference ranks with calibrated clocks; long-context/concurrent traces.
+regions. Measured read-miss/DRAM traffic. Publication issue/completion latency.
+Full-model selected SASS counters instead of the geometry-matched component.
+Both reference ranks with calibrated clocks. Long-context/concurrent traces.
 Therefore the new exact short-decode accounting does **not** claim a complete
 causal decomposition of the six-prompt ~20% production completion gap.
 
@@ -582,18 +582,18 @@ Exit 137 after the requested stop is not proof of an OOM. No valid request
 trace was collected. The previous node/eager attempts also remain retained.
 We did not relax the 16 GiB reserve or repeat an unchanged failed attempt.
 The v6 capture changed only instrumentation to egress-only and succeeded.
-Benchmark containers stayed capped at 96 GiB with no swap; sampled minimum
+Benchmark containers stayed capped at 96 GiB with no swap. Sampled minimum
 MemAvailable was 18,422,284 / 17,772,120 KiB on .178/.179, both above 16 GiB.
-The profiler's unsupported unified-memory tracing warning remains recorded;
-no DRAM/unified-memory traffic claim is inferred from absent counters.
+The profiler's unsupported unified-memory tracing warning remains recorded.
+No DRAM/unified-memory traffic claim is inferred from absent counters.
 
 Both benchmark ranks exited successfully and were removed. Original
-`glm53-exl3-worker` and `glm53-exl3-head` were restarted unchanged; the NFS
+`glm53-exl3-worker` and `glm53-exl3-head` were restarted unchanged. The NFS
 container was never stopped. Restore root
 `/tmp/lunaflux-glm-egress-trace-restore-20261017-v1` records HTTP `/health` 200
 and `/v1/models` returning `GLM-5.3-Flash-EXL3`, max_model_len850000.
 This restored service has its original larger memory footprint (host available
-about 9.0/11.1 GiB at the final snapshot); it is **not** inside the benchmark
+about 9.0/11.1 GiB at the final snapshot). It is **not** inside the benchmark
 envelope. No new test workload was launched alongside it.
 
 The earlier source change passed 5187/5187 native tests and its targeted
@@ -601,5 +601,5 @@ correctness/sanitizer gates. The subsequent tracing/analysis additions are
 external diagnostics only: selected/native analyzer1/1, reference analyzer1/1,
 overlap1/1, replay ablation1/1, reference runner8/8, model runner4/4, stalls
 runner1/1 and matrix-counter parser1/1. No new full-suite claim is made for an
-unchanged production implementation; unrelated toolchain/TLS work remains
+unchanged production implementation. Unrelated toolchain/TLS work remains
 unstaged. No payload hashes were calculated.

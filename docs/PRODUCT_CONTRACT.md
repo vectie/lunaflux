@@ -24,29 +24,29 @@ repositories, or product-specific authority.
 
 LunaFlux owns:
 
-- model and tokenizer compatibility validation;
-- model-plan construction and safetensors materialization;
-- device discovery within the process allocation;
-- kernel capability validation and selection;
-- request tokenization, admission, scheduling, cancellation, and streaming;
-- prefill, decode, KV page allocation, prefix reuse, and sampling;
+- model and tokenizer compatibility validation.
+- model-plan construction and safetensors materialization.
+- device discovery within the process allocation.
+- kernel capability validation and selection.
+- request tokenization, admission, scheduling, cancellation, and streaming.
+- prefill, decode, KV page allocation, prefix reuse, and sampling.
 - worker health, request-level accounting, and bounded runtime telemetry.
 
 The deployment environment owns:
 
-- which machine, container, devices, model mount, and network policy are used;
-- artifact acquisition, signature verification, and immutable image selection;
-- external authentication, tenant policy, quota, billing, and fleet routing;
+- which machine, container, devices, model mount, and network policy are used.
+- artifact acquisition, signature verification, and immutable image selection.
+- external authentication, tenant policy, quota, billing, and fleet routing.
 - process restart, container lifecycle, and long-term telemetry storage.
 
 ## 4. Trust boundary
 
 LunaFlux accepts only:
 
-- read-only approved model and tokenizer files;
-- validated configuration;
-- bounded inference requests;
-- local device handles assigned to its process;
+- read-only approved model and tokenizer files.
+- validated configuration.
+- bounded inference requests.
+- local device handles assigned to its process.
 - cancellation and drain controls.
 
 The model directory must not contain executable Python or loadable arbitrary
@@ -61,28 +61,28 @@ MoonBit contract types.
 
 The canonical request carries:
 
-- protocol version and request identifier;
-- selected loaded model identity;
-- token IDs or normalized text input;
-- maximum new tokens and context ceiling;
-- sampling parameters;
-- stop token IDs and stop strings;
-- stream preference and deadline;
-- cache-scope identity and cache permission;
+- protocol version and request identifier.
+- selected loaded model identity.
+- token IDs or normalized text input.
+- maximum new tokens and context ceiling.
+- sampling parameters.
+- stop token IDs and stop strings.
+- stream preference and deadline.
+- cache-scope identity and cache permission.
 - opaque trace correlation without tenant semantics.
 
 Compatibility endpoints translate into the canonical request before outer
 admission. At the tokenizer boundary, normalized text becomes an immutable
 token buffer. The scheduler accepts only a `TokenizedRequest` carrying that
-buffer and already-bounded immutable limits; it never parses or tokenizes text.
+buffer and already-bounded immutable limits. It never parses or tokenizes text.
 
 Streaming events are typed:
 
-- Accepted: effective limits and model digest;
-- Token: token ID, optional decoded delta, and position;
-- Usage: input, cached-input, output, and total token counts;
+- Accepted: effective limits and model digest.
+- Token: token ID, optional decoded delta, and position.
+- Usage: input, cached-input, output, and total token counts.
 - Completed: finish reason, final usage, and an optional bounded UTF-8 delta
-  flushed from an unmatched incremental stop prefix;
+  flushed from an unmatched incremental stop prefix.
 - Failed: bounded public error and retryability.
 
 Internal filesystem paths, device pointers, CUDA error text, worker endpoints,
@@ -96,11 +96,11 @@ Workers accept immutable schedule plans and return typed completion records.
 
 A schedule plan contains:
 
-- plan sequence and model-plan generation;
-- prefill and decode row descriptors;
-- token and page-table views;
-- selected kernel capability IDs;
-- sampling descriptors;
+- plan sequence and model-plan generation.
+- prefill and decode row descriptors.
+- token and page-table views.
+- selected kernel capability IDs.
+- sampling descriptors.
 - completion slots and cancellation generation.
 
 Workers do not choose admission policy, prefix eviction, or fairness. The
@@ -111,15 +111,15 @@ branch on CUDA architecture.
 
 The first release supports:
 
-- one loaded model per engine instance;
-- one CUDA GPU;
-- one validated dense Llama-style decoder plan;
-- BF16 weights and BF16 KV;
-- BPE tokenization from tokenizer.json;
-- paged full attention;
-- continuous batching and chunked prefill;
-- greedy, temperature, top-k, and top-p sampling;
-- streaming generation and deterministic cancellation;
+- one loaded model per engine instance.
+- one CUDA GPU.
+- one validated dense Llama-style decoder plan.
+- BF16 weights and BF16 KV.
+- BPE tokenization from tokenizer.json.
+- paged full attention.
+- continuous batching and chunked prefill.
+- greedy, temperature, top-k, and top-p sampling.
+- streaming generation and deterministic cancellation.
 - OpenAI-compatible text generation at the outer API boundary.
 
 Every other capability is unsupported unless it has a named phase gate and a
@@ -129,12 +129,12 @@ positive startup capability check.
 
 Configuration is versioned and divided into focused records:
 
-- service: listen addresses, request-size limits, graceful drain;
-- model: immutable artifact identity and architecture policy;
-- device: assigned devices and memory ceiling;
-- scheduler: token budget, prefill chunk, fairness policy;
-- cache: page size, memory fraction, prefix policy;
-- kernels: manifest path and allowed developer overrides;
+- service: listen addresses, request-size limits, graceful drain.
+- model: immutable artifact identity and architecture policy.
+- device: assigned devices and memory ceiling.
+- scheduler: token budget, prefill chunk, fairness policy.
+- cache: page size, memory fraction, prefix policy.
+- kernels: manifest path and allowed developer overrides.
 - telemetry: endpoint, cardinality limits, and payload-redaction policy.
 
 The CLI exposes only common operator choices. It does not mirror every
@@ -157,7 +157,7 @@ reinterpreted.
 - Raw prompts and generated text are absent from logs by default.
 - Prefix-cache identity includes model, tokenizer, adapter, RoPE, layout, and
   relevant input digests.
-- Cache sharing is opt-in and scoped; unrelated security scopes never share.
+- Cache sharing is opt-in and scoped. Unrelated security scopes never share.
 - Model files are read-only after validation.
 - Runtime JIT and arbitrary executable model extensions are disabled in
   production.
@@ -179,14 +179,14 @@ reinterpreted.
 
 The first usable release must:
 
-1. load the declared model without Python;
-2. match reference logits and greedy tokens within the declared tolerance;
-3. stream bounded requests and cancel them without leaked pages;
-4. maintain deterministic page accounting under saturation;
-5. continuously batch mixed prefill and decode requests;
-6. survive malformed requests without worker corruption;
-7. expose truthful TTFT, inter-token latency, queue, cache, and memory metrics;
-8. pass native sanitizer and long-running leak tests;
-9. produce reproducible comparisons against pinned vLLM and SGLang baselines;
+1. load the declared model without Python.
+2. match reference logits and greedy tokens within the declared tolerance.
+3. stream bounded requests and cancel them without leaked pages.
+4. maintain deterministic page accounting under saturation.
+5. continuously batch mixed prefill and decode requests.
+6. survive malformed requests without worker corruption.
+7. expose truthful TTFT, inter-token latency, queue, cache, and memory metrics.
+8. pass native sanitizer and long-running leak tests.
+9. produce reproducible comparisons against pinned vLLM and SGLang baselines.
 10. run behind LunaNexa as an opaque runtime without either repository importing
     the other.

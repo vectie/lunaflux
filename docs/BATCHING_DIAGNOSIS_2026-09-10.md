@@ -17,8 +17,8 @@ finite bursts, not a steady-state arrival-rate or saturation test.
 ## Ordinary measurements
 
 All numbers below are means of three measurements without a profiler or
-concurrent compilation. Output lengths and generated-token accounting passed;
-failure, cancellation, worker-failure, and worker-restart counters did not
+concurrent compilation. Output lengths and generated-token accounting passed.
+Failure, cancellation, worker-failure, and worker-restart counters did not
 increase. Client post-first spacing is not a GPU timer.
 
 | Input / output tokens | Concurrency | Aggregate output tok/s | Mean TTFT ms | Client post-first ms/token |
@@ -64,10 +64,10 @@ token-step logging or a compiler optimization.
 NVTX-enabled startup attempts failed in optional inherited-credential
 preparation. CUDA-only startup succeeded. The replacement marker uses a
 realtime timestamp and the parent's existing stdout descriptor, avoiding an
-additional diagnostic descriptor. Raw startup failures are retained; they
+additional diagnostic descriptor. Raw startup failures are retained. They
 are not counted as model or kernel benchmark failures. A further attempt
 reached readiness but the diagnostic controller did not resolve the
-profiler's descendant process tree; that controller was corrected before
+profiler's descendant process tree. That controller was corrected before
 the full capture retry.
 
 The first full request capture (`profile-v5`) lost its GPU tail: the stop
@@ -80,16 +80,16 @@ ports closed and the GPU was idle afterward.
 ## Complete trace: batching works, small-batch kernels dominate
 
 The final capture has 2,978 submitted-plan markers and 719,422 kernel calls.
-Every marker has GPU work; no kernel crosses its assigned next-plan boundary.
+Every marker has GPU work. No kernel crosses its assigned next-plan boundary.
 All 719,422 calls have a nonzero CUDA graph ID. Each measured cell accounts
 for exactly `concurrency × output_tokens` output-producing rows and
 `concurrency × (output_tokens − 1)` decode rows. No graph fallback was observed.
 
-One warmed diagnostic trial is analyzed per cell; it is not an ordinary
+One warmed diagnostic trial is analyzed per cell. It is not an ordinary
 throughput sample. Profiling lowers measured throughput approximately 1–8%
 relative to the ordinary means. GPU durations below are trace measurements,
-not inferred from SSE timing. Kernel sums can include overlapping execution;
-busy time uses the union of kernel and memcpy intervals.
+not inferred from SSE timing. Kernel sums can include overlapping execution.
+Busy time uses the union of kernel and memcpy intervals.
 
 | Input / output | C | Full-size pure-decode steps / all pure-decode steps | Kernel time per full-size decode step, ms | GPU span per full-size step, ms | Total between-step GPU gaps, ms |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -107,14 +107,14 @@ busy time uses the union of kernel and memcpy intervals.
 The last column sums gaps between adjacent submitted steps' GPU activity
 within that cell. It is not the duration of one step, and does not include
 intra-step gaps. A full-size step means the submitted plan actually has C
-decode rows, not merely that a C-sized kernel bucket was selected.
+decode rows, not only that a C-sized kernel bucket was selected.
 
 For short C2, 508 of 510 pure-decode output rows belong to two-row steps.
 For short C8, 2,024 of 2,040 belong to eight-row steps. The scheduler is
 therefore effectively batching the steady portion of these bursts.
 
 Short C2 spends 2,806.36 ms busy on the GPU within a 2,957.73 ms GPU activity
-envelope (94.9%); only 60.46 ms is between steps. C1 spends 985.78 ms busy
+envelope (94.9%). Only 60.46 ms is between steps. C1 spends 985.78 ms busy
 within 1,110.60 ms. The approximately 1,821 ms additional GPU work dominates
 the C1-to-C2 slowdown. Eliminating host gaps alone cannot recover it.
 Short C16 still has 229.36 ms between-step gaps (8.1% of its activity
@@ -138,7 +138,7 @@ applicable), in milliseconds, restricted to actual full-size decode plans.
 | Sampling | 0.009 | 0.009 | 0.015 | 0.022 | ~0 |
 
 Down, head, and gate/up account for about 75% of the 7.137 ms per-step
-increase; adding output and QKV accounts for about 99%. Sampling and
+increase. Adding output and QKV accounts for about 99%. Sampling and
 residual normalization are not the cause of this cliff.
 
 The selected launch records identify an actual schedule discontinuity:
@@ -154,7 +154,7 @@ Doing eight times as many rows can be faster in these families because it
 selects a different schedule. This is measured evidence for prioritizing
 the compiler's small-row strategy and bucket dispatch. It does not, by
 itself, attribute the difference to a particular instruction, bank conflict,
-or exact number of padded FLOPs; those require selected-kernel counters or
+or exact number of padded FLOPs. Those require selected-kernel counters or
 a controlled schedule substitution.
 
 ## Long inputs: prefill/mixed work and decode attention both matter
@@ -179,8 +179,8 @@ controlled experiment, not an automatic increase.
 The long-context decode attention family costs 1.220 / 1.697 / 3.883 /
 7.729 ms per full-size step at C1 / C2 / C8 / C16. It contributes 47.3% of
 the long C16 decode kernel sum. The selected C16 decode-attention kernel
-uses grid `(16,8)`, block 256, 71 registers/thread and 33,820 shared bytes;
-its mean call is 276.03 µs. Long-context attention remains a distinct target.
+uses grid `(16,8)`, block 256, 71 registers/thread and 33,820 shared bytes.
+Its mean call is 276.03 µs. Long-context attention remains a distinct target.
 
 At long C8, a pure-prefill 1,024-token step averages about 11.61 ms QKV,
 10.77 ms attention, 10.11 ms gate/up, 5.19 ms output projection, 4.99 ms
@@ -191,7 +191,7 @@ attention will not remove the entire prefill cost.
 
 1. Fix the backend-neutral small-row strategy/cost model and its CUDA
    lowering choices for down, head, gate/up, QKV and output projection.
-   Keep one semantic compiler path; compare schedules at actual rows
+   Keep one semantic compiler path. Compare schedules at actual rows
    1/2/4/8/16, including padding and launch geometry.
 2. Optimize long-context decode attention separately from prefill attention.
 3. Evaluate the 1,024-token budget and mixed-phase planning using matched
@@ -199,7 +199,7 @@ attention will not remove the entire prefill cost.
 4. Reduce host/transport and intra-graph gaps after the dominant GPU work.
 
 No optimization is implemented by this report. No fresh vLLM/SGLang C2/C4/C16
-results were collected; the prior same-hardware C1/C8 comparison remains the
+results were collected. The prior same-hardware C1/C8 comparison remains the
 only baseline comparison and should not be extrapolated to unmatched cells.
 
 ## Reproducibility
@@ -217,7 +217,7 @@ Final `.nsys-rep` SHA-256:
 `37b2d01f3eb04d9b0d9ec86e9e3ce6c60dc91d6805bdda81f1eaa2809935b7bd`.
 Local analysis in the same directory includes `trace-audit.json`, per-cell
 step/family/kernel JSON, `compact.json`, and `ANALYSIS_RESULT.txt`. Analysis
-uses MoonBit `.mbtx` orchestration and SQLite window queries; no production
+uses MoonBit `.mbtx` orchestration and SQLite window queries. No production
 runtime dependency or authentication policy was changed.
 
 The derived JSON and analysis scripts are also archived as

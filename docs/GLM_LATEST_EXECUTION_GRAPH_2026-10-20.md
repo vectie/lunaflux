@@ -15,12 +15,12 @@ The previous repeated 3 ms early-TP stall does not reproduce in this latest
 windowed path. A separate inter-chunk host/submission boundary remains visible.
 
 No production code, numerical contract or default policy was changed. Two
-external MoonBit trace analyzers were added; comparisons do not enter the
+external MoonBit trace analyzers were added. Comparisons do not enter the
 compiler. No payload hashes or integrity scans were performed.
 
 ## What actually executed
 
-The latest committed runtime implementation is `6c10bf37`; HEAD before this
+The latest committed runtime implementation is `6c10bf37`. HEAD before this
 capture was `0b0ccfe4`. Intervening commits add tests, external observation and
 documentation, not a newer executable implementation. The traced ARM executable
 is `/tmp/lunaflux-glm-service-arm-windows-20261020-v1/glm_service.exe`.
@@ -42,14 +42,14 @@ Qualified projection-TP artifacts were reused, without recompilation or hashing.
 
 `service-0.json`, `service-1.json` and the actual startup journals in the raw
 root record these selections. Six graph-launch correlations contain the 90
-decoder collective nodes, proving windowed execution rather than mere policy
-presence. Selected `glm_routed_3_gate_up` and `_down` use 48 CTAs of 288 threads;
-the scale scan uses 32 CTAs. The sparse score matrix symbol and retained-score
-attention symbol execute, rather than the old serial score route.
+decoder collective nodes, proving windowed execution instead of mere policy
+presence. Selected `glm_routed_3_gate_up` and `_down` use 48 CTAs of 288 threads.
+The scale scan uses 32 CTAs. The sparse score matrix symbol and retained-score
+attention symbol execute, instead of the old serial score route.
 
 “All optimizations” cannot mean enabling unqualified alternatives together.
 Chunk-triangular KDA at this eight-slot/8K capacity requires another
-2,709,520,384 planned bytes; the documented base reserve forecast becomes
+2,709,520,384 planned bytes. The documented base reserve forecast becomes
 15.05 GiB, below the required 16 GiB. It remains excluded. Buffered projection
 and latent-cache experiments are not silently promoted either. Thus this is
 the newest compatible selected path, **not every experimental path**. Eight
@@ -65,24 +65,24 @@ unchanged load would not establish a safe comparison.
 
 The comparison uses the same NVFP4 checkpoint, TP2, 7,973 input tokens, first
 64-token chunk and 8192 context limit. vLLM uses `487ecf187`, the selected
-FLASHINFER_CUTLASS expert backend and NCCL 2.30.7; native uses NCCL 2.31.2.
+FLASHINFER_CUTLASS expert backend and NCCL 2.30.7. Native uses NCCL 2.31.2.
 The reference output cap is two tokens versus one in this diagnostic, so no
-whole-request comparison is made. Reference rank 0 was not captured; its
+whole-request comparison is made. Reference rank 0 was not captured. Its
 peer-arrival contribution cannot be reconstructed from rank 1 alone.
 
 “Cold” means the first long request after startup and short decode warmup.
 “Warm” is the same long request repeated in the same resident process. Both
-report zero cached prompt tokens; this is not a cold-start latency experiment.
+report zero cached prompt tokens. This is not a cold-start latency experiment.
 
 The decoder starts at native `glm_hyper_attn_0_square_tree_tiles_v1` or vLLM
 `sm120_tf32_hc_prenorm_gemm_impl`, **including** the latter's initial prenorm
 GEMM, and ends after the final HC post. The corrected reference analysis is
-`...reference-first-20261020-v2`; the earlier v1 omitted that initial GEMM.
+`...reference-first-20261020-v2`. The earlier v1 omitted that initial GEMM.
 
 ## Execution and overlap graph
 
 These are repeated layer templates, not one long concatenation of all attention
-then all FFN work. There are 34 KDA and 11 sparse layers; the first three FFNs
+then all FFN work. There are 34 KDA and 11 sparse layers. The first three FFNs
 are dense and the remaining 42 are MoE. Times below the graphs are aggregates
 over the complete first chunk, not timings of one representative layer.
 
@@ -121,21 +121,21 @@ Source verification uses the **installed** reference snapshot at
 the different `../vlm` revision:
 
 - `models-glm5next-nvidia-kda.py:571–581` selects chunk-KDA for prefill.
-- `models-glm5next-nvidia-model.py:222` leaves shared output unreduced;
+- `models-glm5next-nvidia-model.py:222` leaves shared output unreduced.
   `model_executor-layers-fused_moe-runner-moe_runner.py:410–487` describes
   the late combined reduction. The captured 90 collective sites verify the
-  selected execution, rather than assuming every source branch runs.
+  selected execution, instead of assuming every source branch runs.
 - `model_executor-layers-fused_moe-runner-shared_experts.py:121–150` owns
   auxiliary-stream start/join. Actual timestamps determine overlap.
 
 The corresponding native bulk source is retained at
-`/tmp/lunaflux-glm-http-policy-combined-20261019-v1/rank1.cu`; selected symbols,
+`/tmp/lunaflux-glm-http-policy-combined-20261019-v1/rank1.cu`. Selected symbols,
 launch geometry and graph correlations connect it to this fresh capture.
 
 ## Non-overlapping decoder time allocation
 
 Each row is **disjoint wall time**. Concurrent shared/routed intervals count
-once in MoE; tiny cross-family overlaps are retained separately. This table
+once in MoE. Tiny cross-family overlaps are retained separately. This table
 adds to decoder wall time, unlike a sum of kernel durations.
 
 | First chunk, rank 1, ms | Latest cold | Retained vLLM | Native minus reference |
@@ -154,7 +154,7 @@ adds to decoder wall time, unlike a sum of kernel durations.
 
 These categories are explicit selected-symbol classifications, not new IR
 legality rules. KDA non-projection includes recurrence, gates, convolution and
-other surrounding work; sparse metadata includes pooling/selection work.
+other surrounding work. Sparse metadata includes pooling/selection work.
 Raw per-symbol and per-sublayer records accompany the summary.
 
 | Raw MoE GPU spans, ms; do not add to the table above | Latest cold R1 | vLLM R1 |
@@ -174,7 +174,7 @@ contention could lengthen the routed branch. That requires a controlled
 ablation or selected-kernel counters, not inference from overlap alone.
 
 Neither trace shows decoder compute kernels overlapping NCCL kernels in this
-first chunk. Shared/routed overlap is present; compute/TP overlap is not.
+first chunk. Shared/routed overlap is present. Compute/TP overlap is not.
 Graphs reduce host submissions but do not remove the inter-layer TP dependency.
 
 ## Cold/warm and both-rank TP accounting
@@ -206,7 +206,7 @@ R0 span is largely peer arrival, **not** that much wire transfer. No synchronize
 host clock or identical collective-finish assumption is used.
 
 The largest non-first cold collective is 0.621920/0.618464 ms. Warm R1 has
-one 1.775520 ms collective at ordinal 86, layer 43 sparse output; R0 takes
+one 1.775520 ms collective at ordinal 86, layer 43 sparse output. R0 takes
 0.140832 ms. R1's early-arrival bound is **1.514208–1.772448 ms**. Several
 preceding R0 projections are slower in this capture (for example output
 1.029440 versus 0.567264 ms). That is measured producer asymmetry, not evidence
@@ -215,7 +215,7 @@ by this timing capture alone.
 
 No observed NIC error/retry/congestion counter increased. Those counters span
 whole diagnostic requests and do not isolate per-collective wire latency.
-This run has no custom proxy profiler; the earlier proxy-ingestion experiment
+This run has no custom proxy profiler. The earlier proxy-ingestion experiment
 and its instrumentation limits remain in `GLM_NCCL_COLD_WARM_2026-10-20.md`.
 
 ## Do not hide the head / inter-chunk handoff
@@ -240,18 +240,18 @@ No CPU scheduling/transport trace in this capture identifies the entire cause.
 “No recorded device activity” is not a claim that both GPUs are globally idle.
 
 The native head kernel takes only 0.011456 ms here because this intermediate
-prefill chunk has no active output rows; vLLM executes a 3.442560 ms head.
+prefill chunk has no active output rows. VLLM executes a 3.442560 ms head.
 This is a work-selection difference, **not** a claim that the native full
 vocabulary head is hundreds of times faster. The reference tail also contains
 its next embedding reduction. First-HC-to-next-first-HC is consequently
-298.382112 ms native cold R1 versus 260.081920 ms retained reference R1;
-this remains one step boundary, not overall latency or throughput.
+298.382112 ms native cold R1 versus 260.081920 ms retained reference R1.
+This remains one step boundary, not overall latency or throughput.
 
 ## What this establishes, and what it does not
 
 1. The latest combined MoE/TP/window path actually executes. The old repeated
    early 3 ms TP stall is not the explanation for this complete-chunk gap.
-2. Attention projections are the largest measured excess in this first chunk;
+2. Attention projections are the largest measured excess in this first chunk.
    HC, KDA non-projection and the first dense FFNs follow. MoE is the largest
    absolute cost, but its overlapped union is almost equal in this comparison.
 3. Another visible gap sits **between** chunks. It must be traced through
@@ -267,9 +267,9 @@ report itself does not implement another speculative optimization.
 
 ## Resource limits, correctness smoke and restoration
 
-Diagnostic maximum GPU allocation was **94.242188 / 94.270508 GiB**;
-minimum sampled host availability **17.355957 / 17.457642 GiB**. All available
-owned-unit swap readings were zero; three startup/retirement readings were
+Diagnostic maximum GPU allocation was **94.242188 / 94.270508 GiB**.
+Minimum sampled host availability **17.355957 / 17.457642 GiB**. All available
+owned-unit swap readings were zero. Three startup/retirement readings were
 unavailable. No memory-floor waiver was made.
 
 Both long requests completed: 7,973 input, zero cached, one output token and
@@ -277,11 +277,11 @@ Both long requests completed: 7,973 input, zero cached, one output token and
 are retirement/answer smokes, not broad model-quality qualification.
 
 Both diagnostic owners retired successfully. The previously qualified GLM
-service was restored unchanged and `/health` returned healthy; another real
+service was restored unchanged and `/health` returned healthy. Another real
 answer returned `323`, `stop` (26 input/four output tokens). Restoration
-maxima were **94.190430 / 94.218750 GiB**; host minima
+maxima were **94.190430 / 94.218750 GiB**. Host minima
 **17.806335 / 19.462208 GiB**. Available swap readings and both final unit
-swap peaks are zero; five startup pairs of readings were unavailable. The
+swap peaks are zero. Five startup pairs of readings were unavailable. The
 windowed experiment was **not** silently promoted to the public service.
 
 ## Evidence and reproducibility
@@ -311,4 +311,4 @@ from interval unions/disjoint allocation. Optional absent Nsight activity tables
 are reported explicitly. Warning-denied script tests pass **3/3**, covering
 overlap, clipping, gaps and lossless timestamp reading. Formatting and scoped
 whitespace checks pass. No compiler/ABI boundary changed and no new full-suite
-or sanitizer result is claimed; unrelated workspace edits remain untouched.
+or sanitizer result is claimed. Unrelated workspace edits remain untouched.

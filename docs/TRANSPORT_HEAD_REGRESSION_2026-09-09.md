@@ -3,7 +3,7 @@
 Update: the original regression below is resolved by jointly changing the
 bounded selected-row transfer width to 64, using compact row-XOR operand
 storage, and loading explicit fragments with `ldmatrix`. The original K32
-experiments remain useful negative controls; their regressions are not hidden.
+experiments remain useful negative controls. Their regressions are not hidden.
 
 ## Joint selected-row solution
 
@@ -29,21 +29,21 @@ shared instructions, zero copy excess and zero other shared excess.
 The K32 `ldmatrix` control still regressed (about 1528 us at 1024 tokens).
 Matrix-load substitution alone was insufficient: transfer geometry and layout
 must change together. The pure compiler schedule uses four ordered microtiles
-per transfer for bounded selected-row products with up to eight output tiles;
-wider output products retain two, and the backend retains their existing
+per transfer for bounded selected-row products with up to eight output tiles.
+Wider output products retain two, and the backend retains their existing
 consumer. There is no model-name or vocabulary-size special case.
 
 After renewed upload approval, the integrated generator export was rebuilt on
 the test GPU. Three paired graph trials at 1024 tokens measured baseline median
 1410.58 us versus integrated median 826.58 us (41.4% less kernel time). All
 eight input lengths passed bitwise, sampled arithmetic and untouched-tail
-checks; all four integrated sanitizer runs passed. The integrated source
+checks. All four integrated sanitizer runs passed. The integrated source
 profile independently reports 4,102,272 executed shared instructions with zero
 copy and other source excess. This completes the previously blocked rebuild,
 not an end-to-end serving benchmark. Production deployment is unchanged.
 
-Integrated logs use the `integrated-` prefix in the physical result directory;
-the new profile is
+Integrated logs use the `integrated-` prefix in the physical result directory.
+The new profile is
 `/run/user/1000/lunaflux-counter-coverage-20260909-r1/head-integrated.ncu-rep`.
 
 Physical results and report:
@@ -77,7 +77,7 @@ Three paired trials, twenty CUDA-graph launches per timing, median microseconds:
 
 Every trial passed bitwise comparison, sampled independent arithmetic checks,
 and untouched-tail checks. Memcheck completed with zero errors. Racecheck was
-canceled after the regression was established; it is **not** a pass. Subsequent
+canceled after the regression was established. It is **not** a pass. Subsequent
 sanitizer stages have not been claimed.
 
 The approximately 2.6–5.1% regression at 32 selected rows prevents production
@@ -94,12 +94,12 @@ cases and three trials, but still regressed: at 1024 tokens its median was
 1464.67 us against paired baseline 1410.71 us. Padding removal alone does not
 explain or fix the regression. The r1 scratch transformation changed only the
 first producer offset occurrence, failed bitwise comparison at two tokens,
-and was rejected; r2 changes both producer and consumer offsets.
+and was rejected. R2 changes both producer and consumer offsets.
 
 At that checkpoint the integrated generator retained the original WMMA implementation
 for `QueryRowEnds` demand. This is a demand-based lowering decision, not a
 model-name special case. Its exported head source differs from the pinned
-baseline only by one blank line; QKV is byte-identical to the previously
+baseline only by one blank line. QKV is byte-identical to the previously
 measured swizzle. The projection package now passes 34 native tests, including
 producer-vector, fragment-read, and result-write/read bank-map checks.
 
@@ -123,8 +123,8 @@ Three paired trials of thirty launches passed bitwise checks at
 | 504 | 114.20 | 106.80 |
 | 1024 | 186.47 | 180.30 |
 
-Registers increase from 116 to 128; static shared storage stays 24,576 bytes.
-Counter and sanitizer validation remain outstanding; down is not integrated.
+Registers increase from 116 to 128. Static shared storage stays 24,576 bytes.
+Counter and sanitizer validation remain outstanding. Down is not integrated.
 Remote artifacts: `/run/user/1000/lunaflux-down-transport-20260909-r1`.
 No all-kernel or all-shape conflict-zero claim is made.
 
@@ -142,12 +142,12 @@ lengths. They remain experiments, not default compiler selections.
 | Row64/K64, single stage, matrix loads | 5.74 | 51.90 | 165.07 |
 | Row32/K128, single stage, matrix loads (three-trial median) | 5.73 | 53.49 | 175.76 |
 
-Rows come from separate paired runs; the baseline row is not a shared timing
+Rows come from separate paired runs. The baseline row is not a shared timing
 denominator. Increasing K to 128 did not resolve the 256-token regression and
 also regressed 7/17-token cases. Reducing the shared arena restores single-token
 performance, but does not by itself restore all prefill shapes. Therefore none
 of these substitutions is promoted wholesale. The remaining issue is joint
-resource/transfer scheduling, not merely eliminating bank conflicts.
+resource/transfer scheduling, not only eliminating bank conflicts.
 
 Graph harness: `/run/user/1000/lunaflux-down-graph-20260909-r1`.
 Single-stage results: `/run/user/1000/lunaflux-down-single-stage-20260909-r1`.

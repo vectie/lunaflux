@@ -1,6 +1,6 @@
 # GLM HTTP execution-path qualification
 
-Status: HTTP integration and finite qualification campaign complete; original
+Status: HTTP integration and finite qualification campaign complete. Original
 production restored and functionally checked. Chunk KDA remains memory-blocked. No new
 production promotion or claim of full-gap attribution.
 
@@ -9,7 +9,7 @@ started at 20:31:09 CST on 19 October. `/health` returns healthy, and the privat
 chat route returns `323` for 17 times 19, with `finish_reason: stop` (26 input,
 6 output tokens). This is a restoration check, not another latency benchmark.
 Post-load samples show 96,881 / 96,909 MiB GPU memory and 18,658,424 /
-20,319,492 KiB host MemAvailable on .178 / .179, respectively; both owned
+20,319,492 KiB host MemAvailable on .178 / .179, respectively. Both owned
 units report zero swap. No candidate replaced the validated production bundle.
 Restoration response: `/tmp/lunaflux-glm-http-policy-restoration-20261019-v1.json.reply`.
 
@@ -41,7 +41,7 @@ component/state/ownership checks, then use the same 64-row/8192-context HTTP
 envelope and literal prompts. Preserve 165/2085/6181/7973-input one-output C1
 timings separately from complete-answer, retrieval, concurrent-request and
 cancellation tests. Compare against the matched vLLM configuration externally.
-Repeat unprofiled timings; do not extrapolate the aborted native trace.
+Repeat unprofiled timings. Do not extrapolate the aborted native trace.
 
 The scale and bulk paths have historical overlap-instability observations.
 Component equality does not clear that whole-model boundary. Conversely,
@@ -49,30 +49,30 @@ different valid answer wording is not a correctness failure. Evaluate answers,
 determinism, state isolation and actual memory behavior, retaining failures.
 No tolerance or reference changes are permitted.
 
-Stop the current GLM pair only for the qualification campaign; restore the
+Stop the current GLM pair only for the qualification campaign. Restore the
 validated service after all candidate owners retire, including on failure.
 Every run is capped at 100 GiB per Spark with no swap and a separate 16 GiB
 host MemAvailable reserve. Do not repeat full-resident Nsight captures that
-already exceeded this reserve; use bounded selected-source probes instead.
+already exceeded this reserve. Use bounded selected-source probes instead.
 
 ## Startup integration
 
 `84dd08a1` connects four explicit startup fields to `ServicePlan.stage`, shared
 by export and resident execution. `72ce7bd1` preserves the pinned ARM compiler's
-`Int` spelling: the first build rejected a formatter-induced `Int32` migration;
-that failed build is retained, not counted as qualification. The second clean
+`Int` spelling: the first build rejected a formatter-induced `Int32` migration.
+That failed build is retained, not counted as qualification. The second clean
 commit-pinned build completes (336 tasks, 1.4 GiB peak, zero swap).
 
 The default bundle directly matches the previous index-only AOT sources on
-both ranks; it reuses those binaries without payload hashing. Native service
+both ranks. It reuses those binaries without payload hashing. Native service
 tests: 14/14. The external finite HTTP runner performs two latency sweeps,
-complete task answers, request-identity concurrency and cancellation/reuse;
-its memory watcher retires both owned ranks on a resource or rank failure.
+complete task answers, request-identity concurrency and cancellation/reuse.
+Its memory watcher retires both owned ranks on a resource or rank failure.
 It does not insert comparisons or selection into the compiler.
 
 The startup boundary is `JSON -> ExecutionPolicy -> ServicePlan.stage ->
 existing numerical/physical IR -> private CUDA lowering`. Export and live
-execution invoke that same stage builder; actual export and rank execution
+execution invoke that same stage builder. Actual export and rank execution
 logs identify the choices. No reference engine is linked into these layers.
 
 | HTTP startup field | Existing IR value passed to the stage |
@@ -83,13 +83,13 @@ logs identify the choices. No reference engine is linked into these layers.
 | `recurrent_evaluation: "chunk-triangular-f32"` | `RecurrentEvaluationLaw::ChunkTriangularFloat32` |
 
 These are deliberate startup choices, not permission for a numerical rewrite
-based on agreement with vLLM. Missing settings retain the validated defaults;
-unknown settings reject instead of silently selecting another implementation.
+based on agreement with vLLM. Missing settings retain the validated defaults.
+Unknown settings reject instead of silently selecting another implementation.
 
 At 8192 context / 64 physical rows / 8 slots / 513 history pages, export plans
 102,829,853,884 bytes per rank for base/buffered, 102,829,864,636 for scales,
 103,127,127,196 for bulk experts and 105,539,374,268 for chunk KDA. A plan below
-100 GiB does not establish the separate 16 GiB host reserve; validate both.
+100 GiB does not establish the separate 16 GiB host reserve. Validate both.
 Eight slots do **not** mean eight simultaneous full-8192 histories: the shared
 page budget permits one full-context history, as the capacity log reports.
 
@@ -99,8 +99,8 @@ The resident base run's minimum sampled MemAvailable is 17.57 GiB across
 the two ranks. The chunk candidate's additional 2,709,520,384 planned bytes
 would leave approximately 15.05 GiB at that observed base footprint. This is a
 projection, **not** a measured chunk-run memory violation. Do not launch the
-same 8-slot/8K chunk configuration under a known insufficient host margin;
-its AOT build passed, but this HTTP envelope is not qualified and has no timing
+same 8-slot/8K chunk configuration under a known insufficient host margin.
+Its AOT build passed, but this HTTP envelope is not qualified and has no timing
 result. Fix workspace lifetimes or qualify a separately labelled capacity
 before enabling it. Do not silently reduce context/concurrency for a favorable
 entry in the matched table.
@@ -112,10 +112,10 @@ Here R=64, K=V=128, TP-local heads=32 and sequences=8: 76 MiB per
 recurrent layer, times 34 layers = exactly the 2,709,520,384-byte delta.
 It reserves a full 64-row triangular workspace for every slot, despite the
 frame having only 64 total token rows. Packed per-sequence workspace or
-cross-layer transient reuse is a separate physical-plan improvement; neither
+cross-layer transient reuse is a separate physical-plan improvement. Neither
 is implemented or qualified by merely exposing the HTTP selector.
 `RecurrentDeltaProgram::append_delta_launches` allocates that workspace and
-retains it in the layer's owned intermediates until close; it is not a
+retains it in the layer's owned intermediates until close. It is not a
 startup-only repacking buffer that can be assumed released before serving.
 
 ## Completed HTTP results
@@ -134,43 +134,43 @@ C1, no cached prompt tokens. Startup and the excluded warmup are not timed.
 | Combined scales + bulk experts | 1.120 / 0.985 | 8.852 / 8.947 | 25.209 / 25.040 | 32.461 / 32.352 |
 | Fresh vLLM reference | 0.794 / 0.832 | 6.818 / 5.963 | 14.303 / 14.144 | 18.451 / 18.145 |
 
-At 7973 tokens the scale-only two-sweep mean improves 12.78%; this is HTTP
+At 7973 tokens the scale-only two-sweep mean improves 12.78%. This is HTTP
 latency, not an extrapolation from a selected kernel. Its 34.156 s is still
-1.867x the fresh reference's 18.298 s; the integration has not closed the gap.
+1.867x the fresh reference's 18.298 s. The integration has not closed the gap.
 The scale path preserves the observed 11/11 automatic task checks,
 four concurrent distinct identifiers and six cancellation/reuse cycles.
 A separately labelled mixed-load full-context request finishes `orchid-70`
-exactly, with 7973 input / 10 output tokens and normal stop; its 36.188 s group
+exactly, with 7973 input / 10 output tokens and normal stop. Its 36.188 s group
 time is **not** mixed into the isolated latency table. Manual translation,
-function, SQL and summary semantics are correct; both control and scale SQL
+function, SQL and summary semantics are correct. Both control and scale SQL
 answers add an unwanted Markdown fence to the SQL-only request.
 
 Raw roots: `/tmp/lunaflux-glm-http-policy-{base,scales}-20261019-v1`,
 `/tmp/lunaflux-glm-service-benchmark-policy-{base,scales}-20261019-v1-r{1,2}`,
 `/tmp/lunaflux-glm-broad-policy-{base,scales}-20261019-v1`.
-Control sampled host minimum: 18,423,984 KiB; scales: 18,439,456 KiB.
-Both peak GPU samples: 96,905 MiB; process swap: zero.
+Control sampled host minimum: 18,423,984 KiB. Scales: 18,439,456 KiB.
+Both peak GPU samples: 96,905 MiB. Process swap: zero.
 
 The scale harness verdict is retained as **FAILED**, not overwritten: its
 watcher interpreted the deliberate coordinator drain as unexpected rank loss
 after all request checks completed. The journal records the requested stop,
-successful coordinator retirement and peer exit 0; both GPUs were verified
+successful coordinator retirement and peer exit 0. Both GPUs were verified
 empty before the next run. Fix the external watcher by publishing stop intent
-before either stop request; only the partial-pair-loss check consults it.
+before either stop request. Only the partial-pair-loss check consults it.
 Memory-limit and failed-rank checks remain active. Three watcher regression
-tests pass. Requalify final selected combinations with the corrected runner;
-do not misrepresent this old verdict as a clean harness completion.
+tests pass. Requalify final selected combinations with the corrected runner.
+Do not misrepresent this old verdict as a clean harness completion.
 
 The bulk cohort was already running the old watcher when that fix landed and
 retains the same requested-drain false failure. Its request checks nevertheless
 complete: 11 automatic cases, full-context `orchid-70` with normal stop,
 distinct concurrent identifiers and all six cancellation/reuse cycles. Both
 terminal rank journals show successful retirement and no GPU owners remain.
-A stop-intent marker belongs to one immutable run root; starting a new owner
+A stop-intent marker belongs to one immutable run root. Starting a new owner
 in a retired root is rejected before launch, so stale intent cannot hide an
 unexpected rank loss in a later test.
-Bulk's sampled host minimum is 18,401,588 KiB; maximum GPU sample 96,907 MiB;
-process swap remains zero. Its 7973-token two-sweep mean improves 6.94%, not
+Bulk's sampled host minimum is 18,401,588 KiB. Maximum GPU sample 96,907 MiB.
+Process swap remains zero. Its 7973-token two-sweep mean improves 6.94%, not
 the scale-only 12.78%. These gains must not be added without a combined run.
 
 Buffered K32 is not selected for the combined profile: its near-8K mean is
@@ -185,7 +185,7 @@ synchronous and KDA ordered.
 
 Buffered's corrected external runner exits 0. The 11 automatic checks,
 full-context retrieval, distinct-request concurrency and six cancellation/reuse
-cycles pass; the four manual answers retain correct semantics and the same SQL
+cycles pass. The four manual answers retain correct semantics and the same SQL
 fence weakness. Both rank units retire successfully and both GPUs are verified
 empty. Actual rank-1 execution logs select `projection_staging=buffered-k32`.
 Its watcher records 342 rank samples, minimum host 17,949,588 KiB,
@@ -196,13 +196,13 @@ qualification of the tested profile, not a reason to choose a slower schedule.
 
 Combined 7973-token latency averages **32.4065 s**, versus control 39.1625 s:
 **17.25% less time**, or 1.209x speedup. It remains **1.771x vLLM's 18.298 s**.
-Do not add the two individual percentage gains; the combined run establishes
+Do not add the two individual percentage gains. The combined run establishes
 its own result. At 165/2085/6181 tokens the combined means are
 1.0525/8.8995/25.1245 s, versus reference 0.813/6.3905/14.2235 s. These are
 C1 one-output HTTP measurements, not decode throughput or C8 saturation tests.
 All comparison reports verify literal prompts, input counts and output budgets.
 
-The source-pinned binary is still `72ce7bd1`; combined artifact root is
+The source-pinned binary is still `72ce7bd1`. Combined artifact root is
 `/tmp/lunaflux-glm-http-policy-combined-20261019-v1`. Both export logs and the
 terminal rank execution log select `PackedBulkTiles(128,2,48)` and 32 scale
 partitions, with synchronous projections and ordered KDA. Planned total per
@@ -215,7 +215,7 @@ Corrected qualifier exits 0 at
 `/tmp/lunaflux-glm-http-qualification-combined-20261019-v1`. All 11 automatic
 task checks, HTTP JSON/SSE/Responses smoke, four distinct concurrent identifiers
 and six cancellation/reuse cycles pass. Four open-ended outputs were inspected
-for semantics; SQL still has the same unwanted fence seen in control/vLLM.
+for semantics. SQL still has the same unwanted fence seen in control/vLLM.
 The full-context answer is exactly `orchid-70`, normal stop, 7973 input /
 6 output tokens. Its 32.848 s is kept separate from the reference's 10-output
 answer and from the one-output latency comparison. This is finite corpus and
@@ -224,7 +224,7 @@ lifecycle qualification, not universal correctness or token-by-token parity.
 No CUDA/kernel numerical implementation changes were made in this serving
 integration. Existing bounded component gates are retained in
 `GLM_PREFILL_PROJECTIONS_AND_SCALES_2026-10-18.md` and
-`GLM_BULK_EXPERT_2026-10-17.md`; their stated row/sanitizer scopes are not
+`GLM_BULK_EXPERT_2026-10-17.md`. Their stated row/sanitizer scopes are not
 expanded by this report. The current native service tests pass 14/14, targeted
 warning-denied check passes with the unchanged warning exclusions, and external
 runner/comparison/memory-summary regressions pass. No new full-repository suite
@@ -235,11 +235,11 @@ pass is claimed: unrelated migration changes and disk-limited fixtures remain.
 `/tmp/lunaflux-reference-bench-glm-http-policies-20261019-v1` uses the same
 NVFP4 checkpoint, TP2, 8192 context, maximum eight sequences, 64 batched tokens,
 no speculation and no prefix caching. Actual vLLM version is
-`v0.1.dev20051+g487ecf187`; the selected expert backend is
+`v0.1.dev20051+g487ecf187`. The selected expert backend is
 `FLASHINFER_CUTLASS`. The cached container tag contains `exl3`, but its runtime
-configuration explicitly loads the NVFP4 checkpoint with `modelopt_fp4`;
-do not infer checkpoint precision from the image tag. KV allocation is
-256 MiB in the reference; storage representations and cache allocation sizes
+configuration explicitly loads the NVFP4 checkpoint with `modelopt_fp4`.
+Do not infer checkpoint precision from the image tag. KV allocation is
+256 MiB in the reference. Storage representations and cache allocation sizes
 are not forced to be identical. This is a matched-capacity/step-envelope
 comparison, not either engine's independently tuned maximum throughput.
 
@@ -249,16 +249,16 @@ counts and one-output budgets for every timing row. Repeat roots are
 The separate `-answers` root requests up to 128 output tokens and returns
 `orchid-70`, normal stop, 7973 input / 10 output, in 19.449 s. Broad root
 `/tmp/lunaflux-glm-broad-policy-vllm-20261019-v1` passes the same 11 automatic
-checks. Translation, Python function, SQL semantics and summary were inspected;
-the reference also adds an unwanted SQL Markdown fence. Agreement is comparison
+checks. Translation, Python function, SQL semantics and summary were inspected.
+The reference also adds an unwanted SQL Markdown fence. Agreement is comparison
 evidence, not a proof that either engine is correct on arbitrary requests.
 
 The reference watcher records 350 rank samples, minimum host MemAvailable
 17,187,732 KiB (16.39 GiB), maximum GPU sample 94,546 MiB. Containers enforce
-96 GiB memory with swap disabled; the independent watcher enforces the 100 GiB
+96 GiB memory with swap disabled. The independent watcher enforces the 100 GiB
 GPU ceiling and 16 GiB host floor. Both reference units exit 0 and both GPUs
 are verified empty before starting the next native owner. The installed Python
-resource tracker warns about two shared-memory objects at shutdown; retain
+resource tracker warns about two shared-memory objects at shutdown. Retain
 that warning, not an "empty stderr" claim. No profiling overhead is included
 in these unprofiled HTTP timings.
 
@@ -267,14 +267,14 @@ in these unprofiled HTTP timings.
 Do not turn a source difference or component speedup into a claimed explanation
 of the entire HTTP gap. The user's objection is valid: that requires matching
 the source, selected artifact, actual work domain and measured execution.
-The existing full vLLM trace and partial native trace have different coverage;
-neither their kernel sums nor old native ratios decompose the new profile.
+The existing full vLLM trace and partial native trace have different coverage.
+Neither their kernel sums nor old native ratios decompose the new profile.
 
 This campaign rechecks local `../vlm` at `10f9b5d74` against the installed
 `487ecf187` source snapshots. Direct `cmp` (not hashing) proves the local
 `vllm/model_executor/layers/fused_moe/experts/flashinfer_cutlass_moe.py` identical
 to the installed snapshot. Local GLM model files are not the installed
-`glm5next` implementation; use the captured installed model/backend for those
+`glm5next` implementation. Use the captured installed model/backend for those
 branches. The reference runtime explicitly selects `FLASHINFER_CUTLASS`, not
 the also-installed B12x expert backend.
 
@@ -289,20 +289,20 @@ the also-installed B12x expert backend.
 Source snapshots and actual kernel records are the roots linked in
 `GLM_QUANTIZED_INDEX_CACHE_2026-10-19.md`. Current native source is
 `/tmp/lunaflux-glm-http-policy-combined-20261019-v1/rank1.cu`.
-The sparse difference is an ownership/dataflow issue, not just a smaller tile:
+The sparse difference is an ownership/dataflow issue, not only a smaller tile:
 native `kernels/selected_sparse_attention_cuda_source/query_reuse.mbt:58`
-groups 16 query rows for one head; its line 89 walks the history and line 103
+groups 16 query rows for one head. Its line 89 walks the history and line 103
 applies membership after the MMA. Those query rows can have different selected
 lists. The executed reference assigns a query token to `blockIdx.x`, a group
-of heads to `blockIdx.y`, and a selected-key split to `blockIdx.z`; all heads
+of heads to `blockIdx.y`, and a selected-key split to `blockIdx.z`. All heads
 in that block use that query's same selected list. These two reuse directions
 are explicit in source. Neither "both use matrices" nor "both use async copy"
 establishes equivalent work. A selected-domain plan must account for ownership,
-gather, online softmax and publication together, preserving its numerical law;
-merely changing the storage label or adding another IR layer does not do that.
+gather, online softmax and publication together, preserving its numerical law.
+Merely changing the storage label or adding another IR layer does not do that.
 The reference's recorded 0.605 s uncovered GPU intervals and native early
 shared-expert overlap do not prove a current submission/overlap bottleneck.
-Current full-gap attribution remains unmeasured; no fresh hardware-counter
+Current full-gap attribution remains unmeasured. No fresh hardware-counter
 capture is claimed by this HTTP campaign. Further compiler changes require a
 bounded matched-chain experiment of the selected source, not another guess
 based on an isolated source difference or extrapolation of an interrupted trace.

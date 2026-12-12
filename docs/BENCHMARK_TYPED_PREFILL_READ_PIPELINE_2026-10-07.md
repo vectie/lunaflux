@@ -3,8 +3,8 @@
 The measured read-ahead experiment now has a typed compiler implementation in
 commit `6d1a8644`. The production exporter reproduces both frozen GPU binaries
 byte-for-byte. Fresh kernel trials show long-history gains, but inconsistent
-pairwise margins and a short-control regression. Defaults remain unchanged;
-this does not establish a new serving throughput or close the framework gap.
+pairwise margins and a short-control regression. Defaults remain unchanged.
+This does not establish a new serving throughput or close the framework gap.
 
 ## Compiler change and propagation repair
 
@@ -15,13 +15,13 @@ The implementation preserves the functional layering:
 `FragmentReadOwnership` is an immutable provider permutation preserving the
 source-word identity. `OrderedOperandReads` is a pure, bounded read/consume
 plan: prime slots, consume in ascending order, and refill only after retirement.
-Compilation constructs these plans; token-step execution does not allocate or
+Compilation constructs these plans. Token-step execution does not allocate or
 perform evidence checks. CUDA-specific lane interpretation and PTX remain in
 terminal lowering.
 
 Two optional alternatives are enumerated without removing historical routes:
 consumer-contiguous reads and consumer-contiguous two-slot read-ahead. The
-measured candidate is `330322`; its historical baseline is `30322`. Old IDs,
+measured candidate is `330322`. Its historical baseline is `30322`. Old IDs,
 static defaults, arithmetic order, numerical law, copy publication and barriers
 are preserved. Candidate identity includes the read plan, preventing a tuning
 record from silently selecting a different implementation.
@@ -35,9 +35,9 @@ artifacts.
 
 ## Fresh paired GPU results
 
-Spark GB10, sm121; Q64/K64/D128, block 128, 49,168 shared bytes. The AOT envelope
+Spark GB10, sm121. Q64/K64/D128, block 128, 49,168 shared bytes. The AOT envelope
 is 2,048 queries and 32 rows. Each cell uses five alternating pairs, with 30
-CUDA-event repetitions per measurement. History is prior KV length; these
+CUDA-event repetitions per measurement. History is prior KV length. These
 are kernel workloads, not complete requests. Median paired gain is the median
 of paired ratios, not the ratio of independent median times.
 
@@ -50,8 +50,8 @@ of paired ratios, not the ratio of independent median times.
 The unchanged gate requires at least 3% gain in every pair of every cell.
 Neither long cell clears that gate, and the short cell regresses. The terminal
 result is `contains-regression`, with selection unchanged. The earlier
-one-row experiment cleared its gate, but this independent retest did not;
-both results remain preserved. No global enablement is justified.
+one-row experiment cleared its gate, but this independent retest did not.
+Both results remain preserved. No global enablement is justified.
 
 All 15 pairs retain full bitwise output equality (`maxabs=0`). Sampled scalar
 oracle error remains below the unchanged 0.003 ceiling. Memcheck, racecheck
@@ -68,7 +68,7 @@ The generated candidate is identical to the previously profiled binary in
 Those earlier matched Q2048/R2/H28672 counters showed total instructions
 falling from 891,530,112 to 762,274,496 (14.50%) and register MOVs from
 97,258,496 to 4,792,320 (95.07%). Tensor arithmetic, shared matrix reads and
-barrier counts were unchanged; NOPs increased from 25,242,624 to 49,550,336.
+barrier counts were unchanged. NOPs increased from 25,242,624 to 49,550,336.
 Allocated registers and resident-block limits were unchanged.
 
 These are earlier counters for the same binary, not a fresh Nsight capture.
@@ -89,10 +89,10 @@ numerical investigation without resolving whole-model parity.
 - 241 affected-package tests plus eight CUDA attention AOT tests passed.
 - The benchmark driver's contract-rebinding regression passed.
 - The full local native suite subsequently passed 4427/4427 with stripping and
-  warning exclusions `-79-20-29-25-92-14`; unrelated dirty packages remain
+  warning exclusions `-79-20-29-25-92-14`. Unrelated dirty packages remain
   excluded from an unqualified warning-clean claim.
 - Affected native checks passed with legacy warning exclusions
-  `-79-20-29-25`; this is not an unqualified warning-clean claim.
+  `-79-20-29-25`. This is not an unqualified warning-clean claim.
 - The full warning-denied check with those exclusions found warning 92 in
   unrelated `engine/joint_diffusion_execution/pipeline.mbt` and warning 14 in
   unrelated `runtime/remote_tls/channel.mbt` working-tree changes. Those
@@ -112,8 +112,8 @@ numerical investigation without resolving whole-model parity.
 Remote evidence is sealed at
 `/home/wlc004s/lunaflux-typed-key-read-20261007.eUbyLAa5`.
 The non-overwriting local copy is
-`/tmp/lunaflux-typed-read-verified-20261007.aASGNzvr/verified`;
-all 2,398 manifest entries verify. The archive includes generated export
+`/tmp/lunaflux-typed-read-verified-20261007.aASGNzvr/verified`.
+All 2,398 manifest entries verify. The archive includes generated export
 artifacts and the clean source archive, but excludes build/dependency trees.
 
 Two pre-GPU setup failures are preserved separately at roots ending

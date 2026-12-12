@@ -6,12 +6,12 @@ Do not select this experimental renderer. Against the accepted page-batch
 baseline, median paired kernel reductions are 1.15–2.98%, but none of the six
 cells clears the predeclared 3% minimum across every pair. One .178/C1 pair
 regresses 0.43%. Production source and its tests are restored exactly to the
-accepted page-batch version; only offline experiment support and this report
+accepted page-batch version. Only offline experiment support and this report
 remain. This is not an additional serving gain or a refreshed framework comparison.
 
 Both Sparks ran concurrently, one GPU workload per device. The finite budget
 was one variant, three cells per host, five alternating pairs per cell. The
-experiment finished; no additional candidates were searched after seeing results.
+experiment finished. No additional candidates were searched after seeing results.
 
 ## Hypothesis and implementation
 
@@ -35,7 +35,7 @@ than leaving an unselected implementation or feature flag in production.
 ## Paired unprofiled results
 
 Q2048, actual runtime envelope Q2048/rows32, grid63×16×1, block128. Each pair
-contains 30 GPU-event repeats. Times are medians in microseconds; gains are
+contains 30 GPU-event repeats. Times are medians in microseconds. Gains are
 medians of individual `1-new/old`, not ratios of medians. All30 pairs match the
 baseline output bitwise and pass the sampled BF16 oracle ceiling0.003.
 
@@ -56,7 +56,7 @@ rule. No serving bundle was rebound to this non-winner.
 
 .179, Q2048/R2/H28672, baseline then candidate. NCU profiled duration is not used
 as the unprofiled timing decision. Executed counts are warp instructions, not
-DRAM byte counts; warp-latency fractions and PC samples are not additive elapsed
+DRAM byte counts. Warp-latency fractions and PC samples are not additive elapsed
 time allocations.
 
 | Metric | Page-batch | Lookahead |
@@ -85,7 +85,7 @@ The desired dependency was reduced, but supporting instructions rise2.62%.
 Residency and spill behavior do not worsen, so blaming occupancy alone would be
 incorrect. The new epoch refresh test, bounded owner selection and extra shuffle
 are visible in generated source and executed SASS. Their additional work is a
-plausible counterweight to the removed load dependency; this is not a complete
+plausible counterweight to the removed load dependency. This is not a complete
 causal allocation of each microsecond.
 
 The baseline hottest metadata PC is `0x325b6dfd0`, a load-dependent
@@ -93,25 +93,25 @@ The baseline hottest metadata PC is `0x325b6dfd0`, a load-dependent
 top sites are `BAR.SYNC` at`0x325b88470` (30,035), the epoch-ID `SHFL.IDX`
 at`0x325b81c40` (11,821), and `WARPSYNC.ALL` at`0x325b812b0` (11,070).
 Total not-issued long-scoreboard samples are67,590→62,627. Moving the dependency
-does not eliminate it; do not claim that every wait or synchronization is fixed.
+does not eliminate it. Do not claim that every wait or synchronization is fixed.
 
 The next metadata hypothesis should remove per-tile epoch-selection arithmetic
-or place producers earlier in a proven effect interval, rather than blindly
+or place producers earlier in a proven effect interval, instead of blindly
 increasing the prefetch horizon. A new experiment requires its own finite budget.
 
 ## Correctness, limits and preservation
 
-.178 Q129/R2/H128 memcheck, racecheck and synccheck all pass, zero errors/hazards;
-bitwise=true, oracle maxabs0.000330008. Candidate uses238 registers, two resident
+.178 Q129/R2/H128 memcheck, racecheck and synccheck all pass, zero errors/hazards.
+Bitwise=true, oracle maxabs0.000330008. Candidate uses238 registers, two resident
 blocks and zero local bytes. Native affected tests pass121/121 before restoration
 and120/120 afterward, with existing repository warning exclusions20/79/29/25.
 Offline helpers pass warning-denied checks and tests. Unrelated dirty work remains
-untouched; no aggregate clean-repository validation claim is made.
+untouched. No aggregate clean-repository validation claim is made.
 
-GPU178 UUID`GPU-9c3d3cf0-439a-5da2-67e9-20414255879f`;
+GPU178 UUID`GPU-9c3d3cf0-439a-5da2-67e9-20414255879f`.
 GPU179 UUID`GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`. Both GB10/sm121.
 CPU build caps8GiB, GPU jobs16GiB, zero new swap, bounded tasks and600-second
-GPU deadlines. The paired helper checks32GiB MemAvailable reserve; observed
+GPU deadlines. The paired helper checks32GiB MemAvailable reserve. Observed
 before/after readings exceed121,914,872KiB. No compilation runs during timing.
 Both devices are idle after completion.
 
@@ -137,4 +137,4 @@ Sealed archive hashes, verified after download and against every manifest entry:
 
 An initial helper invocation selected a copied old default-target binary and
 rejected the experiment before creating its output. Explicit native rebuilding
-resolved it; no failed invocation is reported as a completed GPU result.
+resolved it. No failed invocation is reported as a completed GPU result.

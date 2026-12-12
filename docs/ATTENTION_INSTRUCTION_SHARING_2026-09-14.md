@@ -2,7 +2,7 @@
 
 This is a measured reduction, **not closure of the instruction-count gap**.
 The subsequent [exact numeric if-conversion](ATTENTION_IF_CONVERSION_2026-09-14.md)
-reduces the gap further; the tables below preserve this first correction's results.
+reduces the gap further. The tables below preserve this first correction's results.
 The generated split-readiness attention kernel previously recomputed the same
 K/V read-view address map at both transfer points. Its CUDA lowering now
 materializes the value-address product at the K transfer, consumes it at the V
@@ -14,7 +14,7 @@ The retained product is valid only for the existing single-slot split-readiness
 schedule: each K producer is followed by its V consumer before the next K
 producer. Other schedules retain their existing lowering. Tail elements retain
 a null sentinel and issue zero-filled transfers. Register usage rises from 173
-to 239, but still permits two blocks/SM; both ptxas and measured local-memory
+to 239, but still permits two blocks/SM. Both ptxas and measured local-memory
 sectors report zero spills.
 
 ## Physical measurements
@@ -24,7 +24,7 @@ RTX 5060 Ti, sm120, CUDA 13.1, same metadata ABI and inputs as
 Query count is total across rows, not per row. History is the fixture's base
 history argument. Each timing is the median of 30 observations from six fresh
 processes, alternating old/new measurements. All 480 comparisons were bitwise
-equal, with maximum absolute difference zero; KV mutation checks passed.
+equal, with maximum absolute difference zero. KV mutation checks passed.
 
 | Total queries | Rows | History | Old synchronous c318 µs | New shared-map c322 µs |
 |---:|---:|---:|---:|---:|
@@ -45,8 +45,8 @@ equal, with maximum absolute difference zero; KV mutation checks passed.
 | 2048 | 8 | 4096 | 3157.95 | 2379.24 |
 | 2048 | 16 | 2048 | 1608.35 | 1223.13 |
 
-For 1528/8/4096, the previously measured async c322 was 2366.24 µs;
-the new c322 is 24.3% lower latency. Versus the contemporaneously rerun
+For 1528/8/4096, the previously measured async c322 was 2366.24 µs.
+The new c322 is 24.3% lower latency. Versus the contemporaneously rerun
 synchronous reference, it is 30.8% lower latency.
 
 | 1528/8/4096 | Old async c322 | Shared-map c322 | vLLM previous run | SGLang paged previous run |
@@ -60,7 +60,7 @@ The instruction reduction is 25.0%. The remaining instruction ratio is
 These are standalone warm-cache attention comparisons, **not new end-to-end
 serving measurements**. Baseline timings are reused, not rerun in this change.
 Their cache-control and API/layout differences remain documented in the
-three-way report; don't present these as perfectly identical execution routes.
+three-way report. Don't present these as perfectly identical execution routes.
 
 ## Remaining instruction work, before other tuning
 
@@ -79,7 +79,7 @@ an extra attention matrix multiplication. Representative opcode counts:
 Follow-up must isolate remaining move/control sequences and numeric lowering,
 then repeated address arithmetic. Opcode totals alone do not attribute every
 move or branch to a source expression. Baselines use packed BF16 conversion
-and FTZ arithmetic; LunaFlux currently preserves its existing precise numeric
+and FTZ arithmetic. LunaFlux currently preserves its existing precise numeric
 contract. Do not silently replace that contract merely to match their counts.
 
 Two isolated experiments were deliberately not integrated:
@@ -103,7 +103,7 @@ Flags: `-O3 -arch=sm_120 --fmad=false -lineinfo -Xptxas=-v -cubin`.
 Remote results are under `/tmp/lunaflux-instruction-compiler-{timing,counters,sanitizer}-20260914-r1`.
 Memcheck, racecheck, and synccheck passed for 1528/1/0, 2048/8/2048,
 and 1528/8/4096. Affected-package tests: 32/32. Warning-denied native
-check and scoped formatting passed; moon info completed.
-Full native suite: 3738/3739; the unrelated zero-wait TCP poll test returned
+check and scoped formatting passed. Moon info completed.
+Full native suite: 3738/3739. The unrelated zero-wait TCP poll test returned
 None instead of Some(8). Its package rerun passed 54/54. This is not recorded
 as a clean full-suite pass. Production deployment is unchanged.

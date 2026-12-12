@@ -19,7 +19,7 @@ source hashes.
 
 The corrected three schedule alternatives and one query-width alternative all
 regressed. None is selected. Production inference source and serving artifacts
-remain unchanged; this round fixes experiment consistency, not the remaining
+remain unchanged. This round fixes experiment consistency, not the remaining
 performance gap or concurrent numerical-parity concerns.
 
 ## Fixed workload and selected artifacts
@@ -68,20 +68,20 @@ duration is not an unprofiled latency or end-to-end tok/s measurement.
 | Fixed dependency wait share percent | 32.76 | 33.28 |
 | Local load and store sectors | 0 / 0 | 0 / 0 |
 
-GB10 DRAM-byte/throughput metrics requested in this capture are unavailable;
-the report does not substitute L2 sectors or async instruction counts for DRAM
+GB10 DRAM-byte/throughput metrics requested in this capture are unavailable.
+The report does not substitute L2 sectors or async instruction counts for DRAM
 bytes. There is no new matched reference counter capture in this round.
 
 ## Corrected paired timing decisions
 
 Five alternating unprofiled pairs per cell, 30 event repetitions per member,
 full-output error checks and sampled FP64 oracle. The fixed maximum error is
-0.003; differing KV fold boundaries need not be bitwise equal. The performance
+0.003. Differing KV fold boundaries need not be bitwise equal. The performance
 gate requires every pair to improve by at least 3%. All samples are retained.
 
 Positive paired time change below means slower. Percentages are medians of
 paired ratios, not ratios of the two latency medians. The short control has
-Q2048/R16/H2048, rather than changing the long inputs to find a win.
+Q2048/R16/H2048, instead of changing the long inputs to find a win.
 
 | Alternative | Tail baseline / candidate µs | Tail change | R2 baseline / candidate µs | R2 change | Short control change |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -93,7 +93,7 @@ Q2048/R16/H2048, rather than changing the long inputs to find a win.
 The Q128 extension uses the existing pure frontier, subgroup query ownership,
 metadata bucket and ordered physical fold. It introduces no CUDA renderer or
 model-specific rule. Its production edits and fixtures were removed after the
-loss; the exact two-file experimental overlay is preserved with its evidence.
+loss. The exact two-file experimental overlay is preserved with its evidence.
 The [earlier Q128 experiment](BENCHMARK_AKO_QUERY_REUSE128_2026-10-05.md) already
 found the same tradeoff. This exact-envelope recheck is confirmation, not a new
 successful optimization.
@@ -101,8 +101,8 @@ successful optimization.
 No new alternative counters were collected here. The earlier counter results
 show why merely widening is not sufficient: Q128 halves async copies but
 retains almost all tensor work, moves to one resident CTA, and increases
-collective/math-pipeline waiting. The current timings confirm the regression;
-they do not prove that each earlier counter contribution is unchanged.
+collective/math-pipeline waiting. The current timings confirm the regression.
+They do not prove that each earlier counter contribution is unchanged.
 
 ## Remaining work
 
@@ -112,17 +112,17 @@ and 32512/64/C2 is 16.95 versus 17.58/18.85. Completion gaps are respectively
 8.0%/7.4% and 3.7%/11.3%. They are not replaced by these kernel-event timings.
 
 Against SGLang the last traced long-C2 deficit is mainly aggregate prefill
-attention; against vLLM it includes decode and other kernels, with faster Luna
+attention. Against vLLM it includes decode and other kernels, with faster Luna
 prefill offsetting part of them. A new experiment must compare exact executed
 operator chains and independently quantify the ordered fragment/softmax
 dependency path. Repeating bigger tiles, query retention or more pipeline
 stages alone is unsupported by these rejected results. Reference chunking and
-current/history decomposition also differ; isolated tail timing cannot assign
+current/history decomposition also differ. Isolated tail timing cannot assign
 all aggregate prefill cost to one instruction.
 
 Functional layering remains semantic/numerical contract → pure ownership and
 schedule → explicit effects and storage lifetime → device lowering. The new
-checks are offline measurement orchestration; no model/backend details enter
+checks are offline measurement orchestration. No model/backend details enter
 the scheduler or token path. No additional IR layer is justified by this round.
 
 ## Checks and preserved evidence
@@ -136,10 +136,10 @@ production sanitizer admission is claimed.
 Experimental native tests passed 31 strategy and 89 source tests. Restored
 production passed 189 affected native tests: 30 strategy, 88 source, 39 tile
 schedule and 32 attention physical IR. All four offline helpers passed
-warning-denied native checks; their two regressions passed. They cover CSV grids
+warning-denied native checks. Their two regressions passed. They cover CSV grids
 with commas and rejection of a stale lowering behind an unchanged candidate ID.
 Existing MoonBit migration warnings are excluded only at affected-package
-command boundaries; no clean whole-tree claim is made.
+command boundaries. No clean whole-tree claim is made.
 
 Remote roots, including all rejected/confounded attempts:
 

@@ -5,8 +5,8 @@
 One semantic program owns `Dot`, selected rows, sibling products, activation
 rounding, and stores. Pure scheduling transforms partition independent maps
 and ordered folds. Device lowering owns matrix instructions, lane movement,
-operand transport, and physical storage. Different schedules are legitimate;
-parallel legacy generators and silent precision fallbacks are not.
+operand transport, and physical storage. Different schedules are legitimate.
+Parallel legacy generators and silent precision fallbacks are not.
 
 Removal is complete only when the shared framework covers the corresponding
 shape, row demand, numeric order, and target capability. Reducing supported
@@ -27,16 +27,16 @@ inputs or merely renaming an old renderer does not satisfy this criterion.
   and output permutation for both narrow and wide transfer groups.
 - Added regressions for QKV, dense, and selected-row head with K =
   16, 32, 48, 64, 128, 256, 384, 512, 1024 and output width 80. These explicitly
-  exercise partial output tiles rather than only large aligned matrices.
+  exercise partial output tiles instead of only large aligned matrices.
 
 ## Validation
 
-The native projection AOT tests pass 35/35; the functional projection compiler
+The native projection AOT tests pass 35/35. The functional projection compiler
 tests pass 36/36. The warning-denied native check and generated-interface
 check pass. No public interface changes were needed.
 
 Physical target: RTX 5060 Ti, CUDA 13.1, sm120. The isolated campaign is
-`/run/user/1000/lunaflux-unified-fold-20260909-r2`; downloaded results are in
+`/run/user/1000/lunaflux-unified-fold-20260909-r2`. Downloaded results are in
 `/private/tmp/lunaflux-unified-fold-results-20260909-r2`.
 
 - All 27 generated shape/family combinations compile and match an independent
@@ -50,7 +50,7 @@ Physical target: RTX 5060 Ti, CUDA 13.1, sm120. The isolated campaign is
   and down at 1, 7, 17, 63, 64, 65, 255, 256, 257, 504, 1024 tokens, with
   three paired trials and bitwise agreement throughout.
 
-Representative graph replay medians, microseconds; baseline is `2bca035`:
+Representative graph replay medians, microseconds. Baseline is `2bca035`:
 
 | Kernel | Tokens | Baseline | This increment |
 |---|---:|---:|---:|
@@ -66,13 +66,13 @@ increment expands compiler coverage and removes duplication, not a claimed
 end-to-end acceleration. Gate/up and down are unchanged controls. No fresh
 bank-conflict-counter or full-model serving result is claimed here. The first
 campaign directory retains a probe compilation failure caused by using an
-obsolete CUDA context API; r2 uses the primary-context API and releases it.
+obsolete CUDA context API. R2 uses the primary-context API and releases it.
 
 ## Completion increment (`f65963c`): remaining projection generators removed
 
 - Deleted the independent selected-row strip and resident source generators.
-  Both now use the same masked matrix map and immutable transport layout;
-  strip and whole-row residency remain selectable storage strategies.
+  Both now use the same masked matrix map and immutable transport layout.
+  Strip and whole-row residency remain selectable storage strategies.
 - Consolidated scalar QKV/dense/head and single-row subgroup arithmetic into
   one product-of-dot-fold lowerer. Ordered accumulation and explicitly allowed
   strided trees remain distinct numerical schedules, not silent fallbacks.
@@ -90,7 +90,7 @@ RTX 5060 Ti, CUDA 13.1. This campaign checks generated kernels, not serving:
 
 Native validation passes: `moon info`, `moon fmt`, warning-denied `moon check`,
 and the full suite **3653/3653**. Loopback listener tests require the normal
-unsandboxed test environment. The projection package has 39 tests; the pure
+unsandboxed test environment. The projection package has 39 tests. The pure
 projection compiler has 36. The final regeneration matches the GPU-tested
 sources byte-for-byte (the additional inline scalar MLP was tested separately).
 
@@ -107,7 +107,7 @@ SHA-256 `0d51f335fda06c5feb83e0674370670878ed0cf27482c8e8a0b0b8161a30f409`.
   tokens1/2/3/4 match CPU results,
   including scalar head's existing packed selected-row output ABI.
 - 20 sanitizer invocations passed: the previous 12 plus all four tools for
-  the small group1 MLP and group8 resident head. Zero errors/hazards; these
+  the small group1 MLP and group8 resident head. Zero errors/hazards. These
   checks are not bank-conflict-counter measurements.
 - 44 large-shape paired cases, three trials each, remain bitwise identical.
 

@@ -18,7 +18,7 @@ The immutable numeric plan must distinguish:
 For example, FP8 weights with BF16 activation and KV boundaries are not an
 FP8-cache implementation. FP32 accumulation is not FP32 weight storage.
 The reference FlashInfer wrapper's `f32` numerical-law suffix describes its
-probabilities; its Q/K/V/output pointers are BF16.
+probabilities. Its Q/K/V/output pointers are BF16.
 
 `model/numeric_contract` remains the owner of backend-neutral tensor and
 operation representations. `kernels/luna_cuda_reference_attention` now uses
@@ -55,10 +55,10 @@ effects, not hidden pointer casts or request-time library planning.
 
 The current reference experiment translates the engine's existing CSR page
 metadata to native device-library views without gathering KV. Original
-headers are retained; an inference-only FlashAttention copy removes unused
+headers are retained. An inference-only FlashAttention copy removes unused
 ATen RNG dependencies and makes unused LSE stores nullable. The core attention
 arithmetic remains upstream. FlashAttention decode groups adjacent GQA query
-heads as query rows to reuse a KV tile; this is CUDA lowering, not a model
+heads as query rows to reuse a KV tile. This is CUDA lowering, not a model
 special case.
 
 The pinned FlashInfer decode header SHA-256 is
@@ -73,14 +73,14 @@ On the NVIDIA GB10, native BF16 wrappers compile for sm121 and are tested
 against an independent scalar oracle, deterministic replay, inactive-output
 preservation and read-only Q/K/V checks. GPU work is serialized inside an
 8-GiB/no-swap scope with a 32-GiB host-memory reserve. Memcheck includes leak
-checking; racecheck and synccheck cover the reference device pipelines.
+checking. Racecheck and synccheck cover the reference device pipelines.
 
 The earlier prototype's head-by-head FlashAttention decode is retained as
 an experiment, not promoted. The grouped-head revision passed all seven
 numerical cases and memcheck/leak, racecheck and synccheck for each of the
 three modules. Paired measurements use the actual compiler module symbol
 from the existing serving artifact, not the similarly named unbound
-candidate symbol. Five local reference-package tests pass; the complete
+candidate symbol. Five local reference-package tests pass. The complete
 native suite passes 4,367/4,367 with the GQA regression included.
 
 At 16 rows, one query per row and history 4096 with the same fragmented pages,
@@ -92,8 +92,8 @@ five alternating warm event-time trials gave these medians:
 | Compiler / FlashInfer | 1188.646 | 1172.176 | 1.4% |
 
 Every pair uses identical BF16 Q/K/V and independent scalar checking.
-Maximum pairwise absolute differences were 0.000488281 and 0.000244141;
-the numerical law is not claimed bitwise-identical. These are unpartitioned
+Maximum pairwise absolute differences were 0.000488281 and 0.000244141.
+The numerical law is not claimed bitwise-identical. These are unpartitioned
 decode kernel probes, not reference servers, prefill-chain results or output
 token-rate measurements. They do not establish that simply replacing
 attention with a library will eliminate the serving gap.

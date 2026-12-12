@@ -28,13 +28,13 @@ which one before making a performance claim.
 The history establishes ten practical rules:
 
 1. **Verify execution before diagnosing it.** Async attention existed while the
-   serving bundle selected sync; optimized checkpoint paths existed while HTTP
+   serving bundle selected sync. Optimized checkpoint paths existed while HTTP
    still selected older policies. Export, binding, and execution all matter.
 2. **A workload change can expose a different algorithmic problem.** The roughly
    10% short-prompt GLM gap and 5.90× long-prefill gap were not the same test.
 3. **Find avoidable critical-path cost.** A large shared-expert span may overlap
-   almost entirely; a smaller projection difference may dominate the excess.
-4. **Source suggests mechanisms; interventions establish causes.** Neither a
+   almost entirely. A smaller projection difference may dominate the excess.
+4. **Source suggests mechanisms. Interventions establish causes.** Neither a
    counter label nor a nearby source difference is sufficient by itself.
 5. **Count supporting work.** Addressing, operand conversions, fragment moves,
    duplicate scoring, metadata, waits, and publication can dominate the math.
@@ -43,7 +43,7 @@ The history establishes ten practical rules:
 7. **Parallelism has several levels.** Threads, warps, CTAs, expert rows,
    independent branches, ranks, and requests solve different bottlenecks.
 8. **Numerics and state are contracts.** Matching vLLM is not a proof of
-   correctness; changing arithmetic is not an exact scheduling rewrite.
+   correctness. Changing arithmetic is not an exact scheduling rewrite.
 9. **Startup and observation must fit too.** A model that fits in steady state
    may fail during unpacking, dummy profiling, graph warmup, or tracing.
 10. **An optimization is finished only at its intended boundary.** A passing
@@ -53,7 +53,7 @@ The history establishes ten practical rules:
 For matched work, define latency ratio `r = T_LunaFlux / T_reference` and excess
 latency `(r - 1) * 100%`. Throughput ratio is `1/r` only when completed work is
 equal. A 20% throughput increase needs time `T/1.2`, not `0.8*T`. For a serial
-fraction `f` accelerated by `s`, the ideal time ratio is `(1-f)+f/s`; use the
+fraction `f` accelerated by `s`, the ideal time ratio is `(1-f)+f/s`. Use the
 actual dependency graph when work overlaps. Potential savings do not add when
 they remove the same work or alter each other's bottleneck.
 
@@ -62,7 +62,7 @@ they remove the same work or alter each other's bottleneck.
 The historical compute pair is `.178` and `.179`, each a GB10/sm121 Spark,
 connected through ConnectX-7. The management node and public routing are not
 GPU workers. Addresses and controller state must be rechecked before a future
-campaign; old SSH sockets and temporary run roots are not durable configuration.
+campaign. Old SSH sockets and temporary run roots are not durable configuration.
 
 Two devices are **two separately bounded memory domains**, not one transparent
 242 GiB allocation and not an assumed NVLink connection. ConnectX-7 hardware
@@ -86,9 +86,9 @@ compiler and scheduler. LunaFlux owns one inference instance, not the fleet.
 
 For the current large-model campaigns: **at most 100 GiB per Spark, at least
 16 GiB host `MemAvailable`, and no owned swap**. Both limits apply independently.
-The operating system reported roughly 121 GiB usable in this history; advertised
+The operating system reported roughly 121 GiB usable in this history. Advertised
 memory is not entirely available for model data. Older small-model campaigns
-used stricter 64 GiB/32 GiB envelopes; preserve those historical distinctions.
+used stricter 64 GiB/32 GiB envelopes. Preserve those historical distinctions.
 
 Spark's CPU and GPU allocations compete for unified physical memory. Do not
 blindly add GPU-reported bytes to process RSS: some accounting overlaps. Also
@@ -106,7 +106,7 @@ latency. Record it separately. A stop at 18.5 or 19 GiB is **not an OOM** and
 does not establish that the engine cannot fit at the user's 16 GiB floor.
 Sampled maxima/minima are not proofs of continuous physical extrema.
 
-Budget every phase, not just inference:
+Budget every phase, not only inference:
 
 ```text
 process startup → checkpoint maps/read buffers → rank-local repacking/upload
@@ -118,7 +118,7 @@ Weights include low-bit payloads, scales, padding, repacking copies and alignmen
 KV includes actual representation and page rounding. Workspaces include all
 simultaneously live layers/slots, not only one kernel's scratch. Graph objects,
 drivers, pinned buffers, model loaders, compilers and observers need headroom.
-Take the maximum live set over phases; do not sum non-overlapping allocations
+Take the maximum live set over phases. Do not sum non-overlapping allocations
 or omit allocations that overlap while one phase hands off to another.
 
 For ordinary dense KV, a first estimate is
@@ -126,7 +126,7 @@ For ordinary dense KV, a first estimate is
 This is not the GLM/DeepSeek capacity formula: hybrid recurrent state, compressed
 latent caches, pooled index keys and scales require their own terms. TP only
 divides tensors actually sharded. In the Qwen long-context campaign, 112 KiB
-per token meant 1,048,576 tokens needed 112 GiB for BF16 KV alone; “support 1M”
+per token meant 1,048,576 tokens needed 112 GiB for BF16 KV alone. “support 1M”
 could not be inferred from a long-loop kernel.
 
 Eight admitted slots also do not mean eight full-context resident histories.
@@ -140,9 +140,9 @@ capacity accounting, retirement and correctness all implement the representation
 One TP2 model experiment reserves **both** Sparks until its controller and
 children retire, even if a GPU is briefly idle between steps. Independent
 single-GPU leaf trials may use both machines only when each fits and resources
-are otherwise isolated; this is not permission to overlap full-model owners.
+are otherwise isolated. This is not permission to overlap full-model owners.
 Stop only specifically authorized services. A Kubernetes-managed process may
-restart if only its container is stopped; change its owning controller when
+restart if only its container is stopped. Change its owning controller when
 authorized, and record the restoration state. Query user units with
 `systemctl --user`, not the system manager.
 
@@ -181,7 +181,7 @@ flowchart TD
 Pure immutable plans may describe massively parallel execution. Generated CUDA
 can use mutable shared memory, barriers and async copies without making the
 compiler impure. The essential property is explicit semantics, dependencies,
-lifetimes and ownership—not serial execution or elimination of all synchronization.
+lifetimes and ownership, not serial execution or elimination of all synchronization.
 
 Share this foundation across model families without flattening their semantics:
 GLM's KDA/sparse/HC composition, DeepSeek's compressed/window attention and
@@ -197,7 +197,7 @@ that all three full serving products have the same qualification status.
   softmax approximation and quantized index operands are numerical choices.
 - Local MoE combine before TP, buffer read/write ranges, collective cuts,
   auxiliary-stream joins and graph-window retirement are effect/ownership
-  choices; changes in rounding order also need an explicit numerical program.
+  choices. Changes in rounding order also need an explicit numerical program.
 - Register/shared-memory forecasts, workspace lifetimes, wave count and
   workload-conditioned timing are feasibility/selection inputs.
 - CUDA barriers, fragment register mapping, MMA ABI, copy instructions and
@@ -210,8 +210,8 @@ reduce instructions or waiting.
 
 ### Avoid magic numbers without pretending every number is derivable
 
-Classify constants: model semantics; device capability; ABI/alignment; legal
-candidate parameter; measured policy; or temporary experiment setting. Give
+Classify constants: model semantics. Device capability. ABI/alignment. Legal
+candidate parameter. Measured policy, or temporary experiment setting. Give
 each an owner and validity domain. KV tile64, stage2, graph horizon16 and scale
 partitions32 are not universal optima. Explain their resources and observed
 workloads, preserve alternatives, and reject unsupported lowering explicitly.
@@ -222,7 +222,7 @@ records may be shared only across a declared performance-compatibility class
 covering resources, memory/cache class and power/clock configuration, with
 compatible toolchain, program, numerical/layout contracts and workload. ISA
 compatibility alone is insufficient. Bounded calibration tests performance
-portability; it does not authorize an arithmetic change. Runtime JIT or an
+portability. It does not authorize an arithmetic change. Runtime JIT or an
 unbounded request-time tuner is not part of the current AOT contract.
 
 ### Prove propagation end to end
@@ -237,12 +237,12 @@ startup selection → ServicePlan.stage → numerical + physical + effect plans
 
 Record the selected law, geometry, scratch, symbol and both rank bindings. Test
 that a larger envelope or tail bucket does not silently reconstruct an older
-default. Prove the actual invocation, not merely that a file contains new code.
+default. Prove the actual invocation, not only that a file contains new code.
 An available, compiled, selected, GPU-correct, service-qualified and deployed
 alternative must have distinct status in the report.
 
 The old/new compiler ablation found identical selections in eight measured
-workloads and 64 budget/order queries; an old generator could emit the winner
+workloads and 64 budget/order queries. An old generator could emit the winner
 after a four-line backport. The architecture's demonstrated benefit there was
 consistent representation and selection plumbing, **not an intrinsic speedup**.
 To prove additional optimizer value, compare connected producer–consumer plans
@@ -261,11 +261,11 @@ Separate these questions:
 | Is it faster? | Matched unprofiled timing and a separately collected execution/counter explanation |
 
 Original code, vLLM and SGLang are independent implementation evidence, not
-mathematical oracles; they can also share kernels and bugs. Higher precision is
+mathematical oracles. They can also share kernels and bugs. Higher precision is
 useful for a primitive's mathematical error but does not automatically reproduce
 the model's specified quantization, routing or finite-precision boundaries.
-Bitwise equality is powerful for an exact-rewrite claim and causal localization;
-it is neither necessary nor sufficient for complete-answer correctness.
+Bitwise equality is powerful for an exact-rewrite claim and causal localization.
+It is neither necessary nor sufficient for complete-answer correctness.
 
 Distinguish **exact rewrites**, **bounded rewrites with explicit assumptions**,
 and **different numerical programs requiring external qualification**. Never
@@ -278,7 +278,7 @@ history, dtype, row geometry and state. Compare `native(original input)` with
 the original operator on native versus original inputs to measure propagation.
 Offline substitutions of observed intermediate tensors are diagnostic only,
 never production correction tables. Norms of local and propagated errors do
-not add; a global norm can hide bad rows behind unusually large entries.
+not add. A global norm can hide bad rows behind unusually large entries.
 
 The DeepSeek history demonstrated why this matters: tiny F32 router-weight
 differences crossed BF16/FP8 boundaries and changed expert output. Matched
@@ -290,12 +290,12 @@ For language models, preserve complete prompts/templates and exact tokenization.
 Use task-based answer checks plus externally captured teacher-forced full-vocab
 logits where needed: prediction-position mapping, NLL, entropy, top-k/margins,
 TV/JS and directed KL, per-token tails and both macro/token-weighted summaries.
-Within-engine variation helps interpret differences; it is not an automatic
+Within-engine variation helps interpret differences. It is not an automatic
 acceptance tolerance. Compare complete stops and truncations separately.
 
 For MiniMax, preserve conditioning, original noise, geometry, scheduler/sigma
 points and step count. Inspect video content, motion, duration and caption
-alignment; assess audio separately. Finite latent arrays and a 128×128 smoke
+alignment. Assess audio separately. Finite latent arrays and a 128×128 smoke
 do not establish media quality. Model and state qualification remains separate
 from any kernel-performance success.
 
@@ -303,14 +303,14 @@ from any kernel-performance success.
 
 Maintain separate fixed-work performance and complete-answer tracks. Preserve
 exact tokenization, capacities, selected execution, cold/warm/cache state and
-machine conditions; include short, long, mixed, tail and concurrent requests.
+machine conditions. Include short, long, mixed, tail and concurrent requests.
 The [detailed workload protocol](TWO_SPARK_KERNEL_PLAYBOOK.md#4-define-the-workload-before-comparing-frameworks)
 explains matching, metrics, reference limitations and validation trials.
 
 ## 6. Trace the dependency graph, not a sum of kernel durations
 
 The selected GLM chunk contains 45 layers: 34 recurrent/KDA and 11 sparse
-attention layers; the first three FFNs are dense and the remaining 42 are MoE.
+attention layers. The first three FFNs are dense and the remaining 42 are MoE.
 The recurring dependencies are:
 
 ```mermaid
@@ -330,13 +330,13 @@ flowchart TD
 ```
 
 Dense and MoE branches occur at different layers, not simultaneously. The
-shared/routed fork is compute/compute overlap; it does not imply compute/NCCL
+shared/routed fork is compute/compute overlap. It does not imply compute/NCCL
 overlap. First/final HC boundaries and deferred fusion must be classified by
 their actual execution, not counted twice from conceptual names.
 
 For interval `I`, calculate kernel union, same-category union, cross-category
 overlap and uncovered time. A shared branch's hidden time is
-`|shared ∩ other work|`; uncovered time is `|shared \ other work|`. Define a
+`|shared ∩ other work|`. Uncovered time is `|shared \ other work|`. Define a
 consistent disjoint allocation rule and retain cross-family intersections so
 the wall-time reconciliation is auditable. Raw kernel sums remain useful for
 resource demand but are not additive critical-path cost.
@@ -354,7 +354,7 @@ Do not subtract timestamps from unsynchronized hosts. If rank1 local time maps
 to rank0 time by offset `d`, a matched collective with intervals `[s0,e0]` and
 `[s1,e1]` gives causal bounds `s0-e1 ≤ d ≤ e0-s1` for that protocol. Intersect
 valid constraints, report the uncertainty, and investigate incompatible bounds
-rather than forcing an alignment.
+instead of forcing an alignment.
 
 Within that interval, bound rank0 early arrival by `max(0, s1+d-s0)` and rank1
 early arrival symmetrically. The remainder after both starts still includes
@@ -363,8 +363,8 @@ Use NIC error/retry/congestion deltas and proxy events as complementary evidence
 Whole-request NIC deltas cannot assign bytes or latency to a specific kernel.
 
 Graph-created virtual streams may begin with a collective and have no visible
-same-stream producer. Use actual graph edges or report collective-only bounds;
-never invent producer timestamps from stream adjacency. A roughly 0.24 ms
+same-stream producer. Use actual graph edges or report collective-only bounds.
+Never invent producer timestamps from stream adjacency. A roughly 0.24 ms
 clock-offset interval cannot precisely divide a 0.18 ms collective into parts.
 
 ### Low-memory observation
@@ -372,9 +372,9 @@ clock-offset interval cannot precisely divide a 0.18 ms collective into parts.
 Use bounded, phase-gated capture with fixed host/device buffers and explicit
 terminal sealing. Record dropped, invalid, refused and error counts. Filter
 high-volume polling API events **before allocation**, preserving relevant GPU
-launches, kernels, transfers and waits; disclose lost CPU-poll visibility.
+launches, kernels, transfers and waits. Disclose lost CPU-poll visibility.
 The qualified October21 external collector used 8 MiB fixed host storage and
-four 1 MiB device buffers; those numbers did not cover all driver memory.
+four 1 MiB device buffers. Those numbers did not cover all driver memory.
 
 Prefer full-model bounded activity traces plus small isolated hardware-counter
 replays on identical saved operands. NCU may replay kernels, serialize work,
@@ -404,7 +404,7 @@ not when it generates an endless list of variants. Use this sequence:
 3. State one falsifiable mechanism, expected counter change, risks and exit gate.
 4. Change the immutable plan at its owning layer and implement private lowering.
    Keep defaults stable while the candidate is unqualified.
-5. Run focused checks; export actual source/launch metadata and verify both-rank
+5. Run focused checks. Export actual source/launch metadata and verify both-rank
    propagation. Test full/tail/zero domains and unsupported-policy rejection.
 6. Check independent numeric behavior, state ownership, deterministic rerun,
    memory/synchronization/init/leak gates required by the changed boundary.
@@ -412,7 +412,7 @@ not when it generates an endless list of variants. Use this sequence:
    Preserve losers and observer failures. Stop if a predicted cause is falsified.
 8. Measure the complete affected chain, including conversions, packing, joins
    and consumers. Repeat in serving or retrace if that is the requested boundary.
-9. Promote only qualified workload domains with executable evidence; otherwise
+9. Promote only qualified workload domains with executable evidence. Otherwise
    retain a nondefault experiment or withdraw it. Recheck actual HTTP selection.
 10. Retire all diagnostic owners, restore the accepted service, and verify both
     ranks, health, an actual answer, memory and cancellation/reuse as applicable.
@@ -420,7 +420,7 @@ not when it generates an endless list of variants. Use this sequence:
 Evidence bundle: source/revision labels, effective configuration, exact inputs
 and live shapes, selected symbols/geometry, correctness outputs, raw traces and
 counter reports, per-trial timing, memory/exit logs, limitations, decision and
-restoration record. Use fresh roots; do not overwrite failed runs. Do **not**
+restoration record. Use fresh roots. Do not overwrite failed runs. Do **not**
 compute payload hashes or run integrity scans for this workflow. Historical
 reports containing digests are provenance, not instructions to repeat scans.
 Reading declared metadata and direct numerical/source comparisons are distinct
@@ -443,11 +443,11 @@ entry points, not permission to start all campaigns or reuse retired run roots.
 The [latest ledger](TWO_SPARK_PERFORMANCE_HISTORY.md#latest-verified-two-rank-glm-state)
 shows one native 64-token/45-layer chunk at 275.017 ms on rank1 versus a retained
 October19 vLLM 256.071 ms. The 18.946 ms historical difference is not a fresh
-overall service gap. Projections account for 14.366 ms of that allocation; the
+overall service gap. Projections account for 14.366 ms of that allocation. The
 old first-two-dense-TP 3 ms stall is absent. Prioritize accordingly:
 
 1. **Restore a valid reference observation boundary.** Isolate the remaining
-   layer7 dummy-profile allocation under unchanged capacities; do not repeat
+   layer7 dummy-profile allocation under unchanged capacities. Do not repeat
    blind reloads. Fresh reference readiness and two-rank capture remain open.
 2. **Projection issue/dependency efficiency.** Use the actual installed leaf
    and identical operands to separate supporting instructions, useful MMA
@@ -455,9 +455,9 @@ old first-two-dense-TP 3 ms stall is absent. Prioritize accordingly:
    matched reference L2 reads without winning: traffic alone is insufficient.
 3. **KDA non-projection and dense FFN excess.** Reinspect their selected kernels
    and lifetimes. Make chunk-KDA workspace feasible before qualifying its
-   service use; do not count an unlaunched candidate as a performance solution.
+   service use. Do not count an unlaunched candidate as a performance solution.
 4. **HC and handoff.** Inspect actual fusion/rounding boundaries and CPU/device
-   events; do not relabel uncovered handoff as network time.
+   events. Do not relabel uncovered handoff as network time.
 5. **Shared-branch contention.** Its uncovered time is tiny, but a controlled
    schedule/resource ablation can test whether it lengthens routed work.
 6. **Requalify the workload surface.** Short/tail, long, mixed, concurrency,
@@ -466,8 +466,8 @@ old first-two-dense-TP 3 ms stall is absent. Prioritize accordingly:
 
 This plan deliberately has no claim that one more IR, larger tile, library swap
 or barrier deletion guarantees parity or a 20% lead. The compiler should make
-the legal choices expressible, selectable, memory-feasible and observable;
-the measured execution and model behavior decide which choices are useful.
+the legal choices expressible, selectable, memory-feasible and observable.
+The measured execution and model behavior decide which choices are useful.
 
 ## 11. Governing references
 

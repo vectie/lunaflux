@@ -9,23 +9,23 @@ No overall benchmark, payload hashing, reserve relaxation, changed reference,
 numerical tolerance waiver or unproven production selection was performed.
 
 This round's declared budget was two loading trials and two projection
-candidates. All four are preserved. The negative results narrow the diagnosis;
-they are not relabelled as a performance improvement.
+candidates. All four are preserved. The negative results narrow the diagnosis.
+They are not relabelled as a performance improvement.
 
 ## Installed source, not a presumed implementation
 
 The generic loader in `../vlm/vllm/model_executor/model_loader/weight_utils.py`
 and the installed source both yield a clone from the local Runai iterator.
 The streamer's `memory_limit=0` allocates a buffer for the largest tensor across
-the requested files; it does not bound clones, driver memory or other processes.
+the requested files. It does not bound clones, driver memory or other processes.
 
 The deployed image also contains `vllm/models/glm5next/nvidia/model.py`, which
 is absent from the local checkout. Its FP8 indexer/projection helpers can retain
 weight/scale pairs until both arrive. Blindly deleting the clone would therefore
 be unsafe for tensors backed by a reusable reader buffer. These helpers' presence
 does **not** establish that they caused this NVFP4 run's memory failure.
-The language-only vision wrapper uses the generic meta-device/no-init context;
-its vision-attention initialization log is not proof of resident vision weights.
+The language-only vision wrapper uses the generic meta-device/no-init context.
+Its vision-attention initialization log is not proof of resident vision weights.
 
 Installed model snapshot:
 `/tmp/lunaflux-glm-installed-trace-sources-20261017-v2/models-glm5next-nvidia-model.py`.
@@ -79,8 +79,8 @@ In the first trial, anonymous PSS rises from1,612,684KiB at index0 to
 those large cloned tensor **objects**. The weak-reference observation does not
 cover smaller tensors, unobserved intervals, storage aliases, reader buffers or
 allocator-retained pages. It is not a complete allocation attribution.
-Shared-memory PSS is not assumed to be POSIX `/dev/shm` or added to GPU usage;
-mapping-level ownership remains to be measured. Do not sum overlapping RSS/PSS
+Shared-memory PSS is not assumed to be POSIX `/dev/shm` or added to GPU usage.
+Mapping-level ownership remains to be measured. Do not sum overlapping RSS/PSS
 and device accounting into a purported physical total.
 
 The deferred control performs no CUPTI activity initialization before `start`.
@@ -91,7 +91,7 @@ Both full-model trials fail **before readiness**, so this control does not
 provide a full-model execution trace or prove zero observer overhead. It does
 show that deferring initialization is insufficient to clear the loading failure.
 The unsuccessful tracer change is archived in
-`benchmarks/experiments/glm_deferred_activity_20261021.patch`; the accepted
+`benchmarks/experiments/glm_deferred_activity_20261021.patch`. The accepted
 collector remains unchanged.
 
 ## Projection experiment: reduce reads without a larger shared allocation
@@ -99,10 +99,10 @@ collector remains unchanged.
 Target: actual sparse-output geometry M64/N4096/K8192, BF16 operands/publication,
 unchanged ascending K16 F32 matrix fold, runtime grid1024/block128. The baseline
 is the accepted M32/N64/K64 two-slot swizzled fragment pipeline. Candidate1 uses
-M32/N128/K32; candidate2 uses M64/N128/K32. There is no split-K or partial-output
-reduction. The pure `MatrixFragmentPipeline` owns geometry/resource requirements;
-private lowering consumes them. Explicit offline export exercises the plans;
-neither is selected by the serving compiler.
+M32/N128/K32. Candidate2 uses M64/N128/K32. There is no split-K or partial-output
+reduction. The pure `MatrixFragmentPipeline` owns geometry/resource requirements.
+Private lowering consumes them. Explicit offline export exercises the plans.
+Neither is selected by the serving compiler.
 
 For these full rows, logical operand traffic is
 `2*K*(M*ceil(N/tile_N) + N*ceil(M/tile_M))` bytes:
@@ -131,7 +131,7 @@ these rejected candidates.
 | 64 | 323.224→381.856 | 314.294→389.150 |
 
 At64 rows, ratios of medians regress18.14% and23.82%. Median paired regressions
-are20.50% and18.32%, respectively; these are different statistics. Row1 uses the
+are20.50% and18.32%, respectively. These are different statistics. Row1 uses the
 unchanged decode branch, so its differences do not establish a decode mechanism.
 
 ### Same-campaign counters
@@ -154,7 +154,7 @@ ratios, not additive wall-time allocations. The measured traffic reductions agre
 with the ownership calculation, but neither buys lower completion time.
 Candidate2 halves L2 reads and removes40.2% of instructions, while the active-warp
 measure falls and dependency/barrier costs remain substantial. This experiment
-changes ownership and epoch size together; it does not assign an exclusive
+changes ownership and epoch size together. It does not assign an exclusive
 causal percentage to occupancy, registers, barriers or underfilled SMs.
 
 The retained installed vLLM entry
@@ -162,11 +162,11 @@ The retained installed vLLM entry
 operands has3,149,645 L2 read sectors and2,293,848 warp instructions. Candidate2
 therefore reaches essentially the same traffic but still executes4.46× the
 instructions. Its47.12% load-dependency/24.49% barrier shares are not comparable
-to a wall-time budget; the reference's retained shares are1.316%/.061%.
+to a wall-time budget. The reference's retained shares are1.316%/.061%.
 This is a historical matched **leaf** comparison, not a fresh full-model trace.
 
 Installed dispatch routes unquantized linear through PyTorch/cuBLAS. The actual
-nvjet implementation is not readable source in `../vlm`; retained SASS shows
+nvjet implementation is not readable source in `../vlm`. Retained SASS shows
 uniform TMA coordinate handling, swizzled matrix loads, reused fragments,
 load/MMA interleaving and phase waits. Our candidate still uses per-thread
 `cp.async` address/copy work and workgroup retirement. Matching traffic does not
@@ -177,7 +177,7 @@ Both unsuccessful compiler/lowering changes have been removed from executable
 packages, with their patch preserved in
 `benchmarks/experiments/glm_column_reuse_20261021.patch` against`aab5a489`.
 No new artifact or slower path was deployed. The AKO budget ends this physical
-campaign rather than allowing an unbounded sequence of unqualified variants.
+campaign instead of allowing an unbounded sequence of unqualified variants.
 
 ## Validation, restoration and remaining blocker
 
@@ -185,7 +185,7 @@ Retained changes are external loader observability only. Launcher tests10/10,
 observer test1/1 and reserve-parser test1/1 pass. After withdrawing the projection
 candidates, grouped-matrix tests21/21 and tiled-source tests16/16 pass with the
 existing migration-warning exclusions. Native check also passes with those same
-exclusions; this is not a new warning-free full-release-suite claim. Both archived patches pass a read-only
+exclusions. This is not a new warning-free full-release-suite claim. Both archived patches pass a read-only
 `git apply --check`. No unrelated dirty migration files were staged or changed.
 
 Restoration evidence:
@@ -200,6 +200,6 @@ restoration observer has retired after saving terminal units, health and answer.
 Still required: identify actual allocation/mapping ownership behind the loader's
 resident reader/host footprint, establish safe vLLM readiness, and capture both
 reference ranks. For projection, a successful transfer/issue schedule must reduce
-per-thread transport overhead without losing useful parallelism; reduced traffic
+per-thread transport overhead without losing useful parallelism. Reduced traffic
 alone has now been directly falsified as a sufficient fix. There is **no new
 full-model time/overlap/TP-wait graph** to substitute for the retained reports.

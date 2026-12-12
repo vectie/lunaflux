@@ -3,7 +3,7 @@
 Compiled 2026-10-24 from the conversation and repository reports. Latest
 measurement used here: 2026-10-22. No machines were tested or services changed
 while writing this document. Use the [engineering guide](TWO_SPARK_PERFORMANCE_GUIDE.md)
-for the repeatable workflow; this file preserves what actually happened.
+for the repeatable workflow. This file preserves what actually happened.
 
 The tables are a history of **different experiments**, not a single continuous
 speedup curve. Within every row, distinguish component/chain/decoder/request,
@@ -84,8 +84,8 @@ isolated four-line backport in the old generator emitted the same winning
 schedule. Therefore that speedup did not prove a benefit from extra IR layers.
 
 The architectural purpose remains useful: preserve compatible producer/consumer
-alternatives until actual layout and memory requirements are known; model
-resources and effects explicitly; apply the same decision during export and
+alternatives until actual layout and memory requirements are known. Model
+resources and effects explicitly. Apply the same decision during export and
 serving. The stronger performance claim requires a connected chain that the
 old locally greedy selection misses, with equal information and held-out timing.
 [Ablation](BENCHMARK_COMPILER_SELECTION_ABLATION_2026-10-09.md),
@@ -94,7 +94,7 @@ old locally greedy selection misses, with equal information and held-out timing.
 
 ## 3. October 10–12: DeepSeek/MiniMax and the correctness rethink
 
-These investigations explain the numerical architecture; they are not GLM
+These investigations explain the numerical architecture. They are not GLM
 throughput results. Original code was used for matched-input localization, not
 as an infallible correctness definition.
 
@@ -118,18 +118,18 @@ finite-precision legality, causal comparison and task/distribution evaluation.
 
 MiniMax required a different validation ladder: encoder/refiner, joint denoiser,
 heads and scheduler updates, then video/audio VAEs and actual media. Packing,
-head geometry and arithmetic fixes improved scoped comparisons; finite arrays
+head geometry and arithmetic fixes improved scoped comparisons. Finite arrays
 did not prove recognizable video. Earlier 128×128 native and original smokes
 failed the desired cat visual quality. The user described an earlier native
-audio clip as natural/coherent but did not understand it; that was not caption
+audio clip as natural/coherent but did not understand it. That was not caption
 alignment or approval of a later run. The long 256×256 experiment was later
 authorized to stop to free both Sparks. Do not convert an unfinished experiment
 into a quality pass. [Media geometry/quality](MINIMAX_QUALITY_GEOMETRY_2026-10-11.md).
 
 Full-model support also required HTTP workers, GPU sampling, cancellation,
 retirement, request isolation and route integration, not only decoder kernels.
-SGLang image/model support and loading availability constrained the comparison;
-a failed launch or an unresponsive machine yielded no valid reference score.
+SGLang image/model support and loading availability constrained the comparison.
+A failed launch or an unresponsive machine yielded no valid reference score.
 [Broader model comparison](BENCHMARK_SPARK_MODEL_COMPARISON_2026-10-12.md),
 [numerical migration](DECODER_NUMERICAL_MIGRATION_2026-10-12.md).
 
@@ -137,7 +137,7 @@ a failed launch or an unresponsive machine yielded no valid reference score.
 
 The early short-prompt cohorts below used six prompts, typically 22–36 input
 tokens. They are not the later 7,973-token HTTP test. Some early native runs
-used PP2/TP1 and different interface/warmup boundaries from vLLM; the cited
+used PP2/TP1 and different interface/warmup boundaries from vLLM. The cited
 reports retain those limitations. Do not treat every row as one controlled
 architectural ablation.
 
@@ -161,7 +161,7 @@ architectural ablation.
 
 The scope expanded from resident CLI to a GPU-backed HTTP worker with sampling,
 request retirement, cancellation, complete answers, wider context/concurrency
-and LunaNexa routing. “Full service” required these lifecycle/API checks; a
+and LunaNexa routing. “Full service” required these lifecycle/API checks. A
 kernel smoke returning one token did not complete the product boundary.
 [Complete answers](GLM_COMPLETE_ANSWERS_AND_SERVICE_2026-10-18.md),
 [service wiring](GLM_FULL_SERVICE_WIRING_2026-10-18.md).
@@ -192,12 +192,12 @@ fell from 103.887 to 55.779 s. These are two separate proof levels.
 A full model can therefore be slow even when the desired kernels exist. Actual
 HTTP selection originally retained single-partition maxima, packed-row expert
 transport, ordered KDA and synchronous projections. Startup selection was
-connected through the same `ServicePlan.stage` used by export and preparation;
-tests then verified real symbols, resources and execution.
+connected through the same `ServicePlan.stage` used by export and preparation.
+Tests then verified real symbols, resources and execution.
 
 The reference profiler once silently substituted a short-context envelope.
 That harness defect was corrected and retained in the record. Failed full
-resident Nsight captures breached the host reserve; later work used lower-memory
+resident Nsight captures breached the host reserve. Later work used lower-memory
 observers and bounded leaf counters instead of repeating the unsafe setup.
 
 ## 6. October 19–22: TP causality, projection pipelines and observer cost
@@ -238,7 +238,7 @@ or deployed policy must be disclosed before attributing a changed result.
 
 Evidence: [October22 complete campaign](GLM_DUMMY_PROFILE_AND_FRAGMENT_TRAFFIC_2026-10-22.md).
 Native root: `/tmp/lunaflux-glm-http-dummy-traffic-20261022-v2`.
-Accepted runtime `ed6be466`, projection AOT `b1788d1d`; **not** the rejected
+Accepted runtime `ed6be466`, projection AOT `b1788d1d`. **not** the rejected
 wide-fragment experiment. Configuration retained scales+bulk experts, local MoE
 combine, BF16 projection TP, 16-site collective graph windows, matrix index,
 expanded BF16 cache and ordered KDA. The preceding filtered trace documents
@@ -253,7 +253,7 @@ not the whole prompt and not an overall benchmark.
 
 ### Disjoint wall-time allocation
 
-Milliseconds; raw shared work is not added twice. The reference is explicitly
+Milliseconds. Raw shared work is not added twice. The reference is explicitly
 the retained **October19 rank1** database, not a fresh October22 run.
 
 | Stage | Native cold R0 | Native cold R1 | Retained vLLM R1 | R1 difference |
@@ -290,21 +290,21 @@ complete-request tok/s follows from this table.
 | Handoff with no recorded device activity | 1.861595 | 2.230807 | 2.127929 | 2.523773 |
 
 Retained vLLM shared span was 7.273535 ms, overlap 3.212895 ms, uncovered
-4.060640 ms. Native shared work is much heavier but mostly overlapped; resource
+4.060640 ms. Native shared work is much heavier but mostly overlapped. Resource
 contention remains a separate question. Reference handoff was 4.011232 ms with
-0.224352 ms uncovered; its intermediate head work differs, so this is not an
+0.224352 ms uncovered. Its intermediate head work differs, so this is not an
 isolated scheduler comparison.
 
 All 90 collectives matched across native ranks. Causal clock-offset uncertainty
 was 0.224261 ms cold / 0.238429 ms warm. First cold collective R0/R1 durations
-were 1.247420/0.630896 ms; R0 early arrival was bounded 0.492560–0.716821 ms.
+were 1.247420/0.630896 ms. R0 early arrival was bounded 0.492560–0.716821 ms.
 Warm first durations were 0.314303/0.205797 ms. The first two cold dense-FFN
 reductions on R1 were **0.181509/0.163364 ms**, not the old 3 ms stall.
 
 The largest post-both-start remainder was bounded 0.530599–0.754860 ms cold
-on R0 and 0.630896 ms on R1; warm bounds were smaller. These are not wire-time
+on R0 and 0.630896 ms on R1. Warm bounds were smaller. These are not wire-time
 measurements. Same-stream producer analysis rejected graph-created streams
-without visible producers; collective-only analysis was used rather than
+without visible producers. Collective-only analysis was used instead of
 inventing dependencies.
 
 ### Latest projection experiment: traffic fixed, timing not fixed
@@ -314,7 +314,7 @@ M64/N128/K32 candidate**, not the accepted serving path. The accepted leaf's
 17,119,232 versus reference 2,293,848 warp instructions is about **7.46×**.
 Neither ratio is a latency multiplier. [Correction and selected source](GLM_LOADER_ALLOCATIONS_AND_INSTRUCTIONS_2026-10-21.md).
 
-Matched leaf: M64/N4096/K8192. Accepted ownership M32/N64; experimental M64/N128
+Matched leaf: M64/N4096/K8192. Accepted ownership M32/N64. Experimental M64/N128
 retained the ascending K16 F32 fold and BF16 publication. The common counter-only
 capture reported L2 read sectors **6,294,081 / 3,149,648 / 3,149,632** for accepted,
 wide and installed reference. Requested DRAM metrics were absent: no DRAM claim.
@@ -322,7 +322,7 @@ wide and installed reference. Requested DRAM metrics were absent: no DRAM claim.
 The wider candidate's main capture reduced warp instructions from retained
 17,119,232 to 8,271,232, still about 3.61× the reference's 2,293,848. It used
 124 registers/thread, 49,152 shared bytes, 8.6% active warps and 14.548% tensor
-activity; long-scoreboard/barrier shares were 52.824%/16.843%. These metrics do
+activity. Long-scoreboard/barrier shares were 52.824%/16.843%. These metrics do
 not assign causal milliseconds to a resource.
 
 Five alternating pairs, 20 graph replays per trial, yielded median paired
@@ -344,7 +344,7 @@ a fresh reference request trace. Remaining inner layer7 attention allocation
 was not isolated. The campaign exhausted its retry budget.
 
 Native retrace sampled GPU maxima 94.241/94.270 GiB and host minima
-17.601/18.647 GiB; owned swap was zero. After diagnostics retired, both accepted
+17.601/18.647 GiB. Owned swap was zero. After diagnostics retired, both accepted
 GLM user units were restored, health passed and `323` completed normally.
 Restoration sampled GPU maxima 94.239/94.268 GiB and host minima
 17.563/19.099 GiB, zero owned swap. This describes **October22**, not a new
@@ -353,8 +353,8 @@ live check on October24.
 ## 8. Evidence map for further investigation
 
 Use reports as entry points to their exact raw roots and command variants.
-Many `/tmp` roots are historical evidence locations and may not remain present;
-do not claim fresh reproducibility without checking their availability.
+Many `/tmp` roots are historical evidence locations and may not remain present.
+Do not claim fresh reproducibility without checking their availability.
 
 | Topic | Primary additional reports |
 | --- | --- |
@@ -371,5 +371,5 @@ The historical sequence is not “all optimizations failed.” Large serial and
 repeated-work defects were removed, selected paths were connected, memory and
 TP causes were isolated, and many scoped measurements improved. The repeated
 mistake was allowing that evidence to imply a broader result than it measured.
-Future work should retain the successful methods and narrow the claims—not
+Future work should retain the successful methods and narrow the claims, not
 reset the diagnosis to an old bottleneck or promise parity from one counter.

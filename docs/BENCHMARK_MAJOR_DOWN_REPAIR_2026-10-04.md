@@ -22,7 +22,7 @@ CPU scheduling time: copies, overlap and profiler overhead must be separated.
 Source-ordered attribution of vLLM's complete decoder cycles identified down
 as the largest individual projection contributor: approximately 558 ms here,
 versus 377 ms in vLLM. Attribution requires attention and SiLU anchors and
-28 × 4 projection calls; two incomplete tail cycles remain unresolved rather
+28 × 4 projection calls. Two incomplete tail cycles remain unresolved rather
 than being assigned from grid dimensions. The request is identical, but batch
 and history step vectors are not identical, so this is a prioritization ledger,
 not an exact isolated-operation speed ratio.
@@ -36,7 +36,7 @@ the reduction-window iterations. It does not change ordered dot products,
 BF16 conversions, the gate/up producer or the large-row schedule.
 
 The existing generic `ProjectionFoldChoice` expresses this as a bounded
-`IntermediateFold`; the immutable compiler refines layout/effects and CUDA
+`IntermediateFold`. The immutable compiler refines layout/effects and CUDA
 lowering spells the result. No Qwen branch, new runtime validation, online
 JIT, cryptography or tuning is added to the token path.
 
@@ -49,8 +49,8 @@ JIT, cryptography or tuning is added to the token path.
 | 2048-token down | 227.826 | 227.810 |
 
 Five alternating event trials per part, median shown. Producer timing is
-unchanged within noise. The down weight working set is 176,160,768 bytes;
-the timed interval contains no host weight upload. These are not full-serving
+unchanged within noise. The down weight working set is 176,160,768 bytes.
+The timed interval contains no host weight upload. These are not full-serving
 throughput numbers. Bitwise whole-chain equality and the scalar checker passed
 at 8, 16 and 2048 tokens. Compute Sanitizer memcheck reported zero errors and
 zero leaked bytes on the exact compiled 16-row modules.
@@ -73,19 +73,19 @@ zero leaked bytes on the exact compiled 16-row modules.
 Stall ratios are **not percentages**. Replay uses cold-cache control and is
 not interchangeable with the rotating-weight event medians. The win despite
 more instructions/registers and lower occupancy supports the work-distribution
-and dependency diagnosis; it does not prove each change's independent share.
+and dependency diagnosis. It does not prove each change's independent share.
 DRAM-byte metrics were unavailable in this capture and are not fabricated.
 
 ## Propagation and rejected experiments
 
 The normal model exporter reproduces the measured source digest
 `c6b7f77a4f6c5e6bcd47d0f2c7a24ffcfa947c8d40d36a5217dc1971d2b96397`.
-All 28 MLP sources change; other operation sources remain byte-identical.
+All 28 MLP sources change. Other operation sources remain byte-identical.
 Normal deterministic compilation and release binding produce module
 `bf10e22f8213f89a8a99f4530e1928051111f670101b84b0785201918ab949fe`.
 The scoped snapshot is
-`benchmarks/gpu_pipeline/profiles/gb10-sm121-20261004.fold-v4`;
-it is an explicit measured profile, not a universal device recommendation.
+`benchmarks/gpu_pipeline/profiles/gb10-sm121-20261004.fold-v4`.
+It is an explicit measured profile, not a universal device recommendation.
 Its MLP record objective is the measured 2048-token whole module versus the
 untuned default, not a fabricated small-row number substituted for that objective.
 Small-row qualification supplies the incremental comparison to the previously
@@ -93,14 +93,14 @@ selected module. Dense records retain their previous measured provenance.
 
 The row-retirement experiment reduced large-down registers 218 → 180 but
 increased rotating-weight down time by about 2.6%. It was removed from the
-local production compiler; its captured source and measurements remain remote.
+local production compiler. Its captured source and measurements remain remote.
 Likewise, smaller large-row tiles did not consistently improve the complete
 chain. They are not installed as production winners.
 
 Early harness runs omitted gate/up's required 16 KiB dynamic shared allocation.
 Those runs are invalid and excluded. Corrected probes record static and dynamic
-shared memory separately. Failed preparations and their logs were preserved;
-continuations use new log names and do not overwrite captures.
+shared memory separately. Failed preparations and their logs were preserved.
+Continuations use new log names and do not overwrite captures.
 
 ## Campaign locations
 
@@ -110,15 +110,15 @@ continuations use new log names and do not overwrite captures.
 - Exact AOT package and counters: `/home/wlc004s/lunaflux-major-down-serving-v2-20261004.vhI1rFLD`.
 - Ordinary fresh-start comparison: `/home/wlc004s/lunaflux-major-down-bench-20261004.BxBWDY2e`.
 
-GPU workloads are serialized. Preparation/qualification uses 8 GiB/no swap;
-serving uses bounded 64 GiB/no swap and a monitored 32 GiB host-available reserve.
+GPU workloads are serialized. Preparation/qualification uses 8 GiB/no swap.
+Serving uses bounded 64 GiB/no swap and a monitored 32 GiB host-available reserve.
 ## Ordinary fresh-start serving result
 
 Three Latin-square fresh starts per framework, identical synthetic token
 inputs, greedy generation, the same pinned BF16 model and C16. No profiler is
 running in these trials. The long-input outputs agree across every framework
 and round. The existing short-input 382/624 divergence occurs again, including
-one within-LunaFlux repeatability difference; short output equivalence is not
+one within-LunaFlux repeatability difference. Short output equivalence is not
 claimed. Three trials do not establish statistical significance.
 
 | Input / output / C | Previous LunaFlux ms | New LunaFlux ms | New tok/s | vLLM ms | SGLang ms |
@@ -129,11 +129,11 @@ claimed. Three trials do not establish statistical significance.
 
 The long-256 median completion time improves **0.97%** relative to the previous
 campaign, not 26.5%. The current remaining time gaps are **6.49% vs vLLM** and
-**5.10% vs SGLang**; long-64 gaps are **8.20% / 8.07%**. This repairs a measured
+**5.10% vs SGLang**. Long-64 gaps are **8.20% / 8.07%**. This repairs a measured
 kernel/selection problem without closing the entire framework gap. The old and
 new framework medians come from successive campaigns, not a formal paired
-runtime A/B significance test. Long-256 trials are 12,566 / 12,695 / 12,611 ms;
-the previous median is 12,734 ms.
+runtime A/B significance test. Long-256 trials are 12,566 / 12,695 / 12,611 ms.
+The previous median is 12,734 ms.
 
 The minimum monitored `MemAvailable` is 55,597,024 KiB, above the 32 GiB reserve.
 All runtime workers drain and close without stderr. Local native checks and
@@ -145,12 +145,12 @@ warning exclusions `-79-20-29-25-92-14`. Affected compiler/AOT tests pass
 
 The subsequent trace at
 `/home/wlc004s/lunaflux-major-down-trace-20261004.bUbmb4lY` completes successfully.
-Restricting attribution to the timed client window, rather than including
+Restricting attribution to the timed client window, instead of including
 warmup, confirms 6,916 rows16-down calls use **64 CTAs × 32 threads**, 130
 registers/thread and 16 KiB shared memory. Their summed duration is
 **242.395 ms**, versus **336.744 ms** for the same call count in the preceding
-selected trace: a 28.0% reduction. The rows8-down entry also uses 64 × 32;
-the primary large-down entry remains 256 × 128, 218 registers and 48 KiB.
+selected trace: a 28.0% reduction. The rows8-down entry also uses 64 × 32.
+The primary large-down entry remains 256 × 128, 218 registers and 48 KiB.
 All 59,248 observed kernel calls are graph kernel calls. This proves selection
 and execution propagation, not a profiler-free latency result.
 
@@ -161,8 +161,8 @@ still approximately 322 ms versus vLLM, attention excess 253 ms, and idle
 excess 199 ms. Against SGLang, idle excess is approximately 371 ms and exceeds
 projection excess of 208 ms. These separate captures are a remaining-work
 prioritization ledger, not an exact causal decomposition of ordinary latency.
-The down repair is therefore complete for the qualified bounded schedules;
-the entire framework performance gap is **not** complete.
+The down repair is therefore complete for the qualified bounded schedules.
+The entire framework performance gap is **not** complete.
 
 ## Downloaded measurements
 
@@ -176,4 +176,4 @@ Local download directory: `/tmp/lunaflux-major-down-20261004.5aM0Zs5b`.
 
 The bounded profile, AOT propagation regression and qualification tooling are
 committed as `e1657059`. The measured profile remains explicitly opt-in and
-device-scoped; it is not installed as a universal static default.
+device-scoped. It is not installed as a universal static default.

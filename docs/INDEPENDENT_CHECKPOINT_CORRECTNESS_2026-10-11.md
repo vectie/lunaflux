@@ -14,19 +14,19 @@ the generic F64 training-floor grid ending at `1/1000`, appended zero, and ran
 executions, even when all outputs are finite.
 
 The family-neutral shape contract now declares its sigma-grid law. MiniMax
-selects inclusive-zero F32; other plans retain their existing training-floor
-law. Pure startup planning computes the scalar grid and interval cardinality;
-device lowering consumes the prepared flow table without model branching.
+selects inclusive-zero F32. Other plans retain their existing training-floor
+law. Pure startup planning computes the scalar grid and interval cardinality.
+Device lowering consumes the prepared flow table without model branching.
 The AOT request helper no longer assumes every grid has `N` intervals. Existing
-plan associations distinguish the changed law; no new payload scan, runtime
+plan associations distinguish the changed law. No new payload scan, runtime
 cryptography or serving validation is introduced.
 
 The pure planner matches **2,174 actual original CPU sigma outputs bitwise**
 at counts 2, 5, 10, 20, 50 and 1,000 with shifts 3 and 12. The non-exact linspace
-points require one final F32 multiply-add rounding; the subsequent shift
+points require one final F32 multiply-add rounding. The subsequent shift
 operations round separately. Original outputs and comparison are preserved at
 `/tmp/lunaflux-minimax-original-sigma-20261011-v5`. The test-only bridge imports
-the installed original routine; it does not substitute a new reference formula.
+the installed original routine. It does not substitute a new reference formula.
 
 The selected-conditioning captured-latent run completed on Spark `.178` at
 `/tmp/lunaflux-minimax-joint-latents-selected-20261011-v1`: five old-schedule
@@ -38,7 +38,7 @@ An initial audio comparison incorrectly paired the older standalone native
 **destandardized zero** with the original adapter's **standardized zero**.
 Its 97.5% waveform relative L2 is an input-mismatch result, not attribution of
 an AudioVAE defect. The original replay now has an explicit destandardized-input
-mode for that standalone fixture; joint generated latents continue through the
+mode for that standalone fixture. Joint generated latents continue through the
 original adapter's normal standardization conversion. Identical-input replay
 must precede decoder-error and media-quality claims.
 
@@ -55,8 +55,8 @@ Neither numerical replay establishes intelligibility or semantic media quality.
 
 Identical generated-latent VideoVAE replay is also complete: **0.044344%**
 relative L2, RMSE 0.000157752 and maximum error 0.001491547 over 380,928 finite
-pixels. The original FP16 decoder/processor ran on `.179` and released its GPU;
-the separate comparison is at
+pixels. The original FP16 decoder/processor ran on `.179` and released its GPU.
+The separate comparison is at
 `/tmp/lunaflux-minimax-upstream-video-generated-20261011-v1`.
 
 ### Direct installed-original text-encoder replay
@@ -72,10 +72,10 @@ The three literal caption IDs completed all fifty original layers on Spark
 `.179`, under an 8-GiB/no-swap limit with no OOM. **All 51 hidden tensors match
 the earlier reconstructed original reference bitwise**. Native final hidden
 has **0.029421% overall relative L2**, RMSE 0.0363636 and maximum absolute
-error 0.5; the worst row remains **0.955769%**. The unusually large first-row
+error 0.5. The worst row remains **0.955769%**. The unusually large first-row
 hidden magnitude dominates the global norm: global and worst-row error must
 both be reported. Direct invocation rules out an inaccurate reference
-reconstruction for this input; it does not prove all encoder inputs equivalent.
+reconstruction for this input. It does not prove all encoder inputs equivalent.
 Evidence is at `/tmp/lunaflux-minimax-upstream-encoder-caption-20261011-v1`,
 including `vs-reconstructed-caption/layers.tsv` and `NATIVE_VS_ORIGINAL.txt`.
 The literal digit, long-input and English cases now complete separately too.
@@ -92,7 +92,7 @@ reconstructed references bitwise. The source-selected native differences are:
 Roots are `/tmp/lunaflux-minimax-upstream-encoder-{caption,digits,long,english}-20261011-v1`.
 These verify the original-reference route, not uniform native parity. The
 earlier compensation ablations still improve eight corpus worst-row results
-and worsen four; neither global averaging nor direct reference verification
+and worsen four. Neither global averaging nor direct reference verification
 closes those propagated differences.
 
 ### Corrected schedule on real hardware
@@ -101,7 +101,7 @@ The committed inclusive-zero F32 schedule completes on Spark `.178` at
 `/tmp/lunaflux-minimax-joint-sigma-20261011-v1`, from 17:33:19 to 17:57:21 CST:
 **four** model evaluations, all fifty layers, 380,928 finite video values and
 331,200 finite audio values. No execution stderr, unit swap or residual GPU
-owner remains. Declared residency is 81,920,540,576 bytes below 96 GiB; the
+owner remains. Declared residency is 81,920,540,576 bytes below 96 GiB. The
 33,580,765,184-byte cgroup peak is not a total CUDA residency measurement.
 
 Canonical terminal media and latents are downloaded to
@@ -115,7 +115,7 @@ whole-denoiser comparison remain necessary.
 
 The schedule correction passes the complete working-tree native suite,
 **5,004/5,004**, with unchanged migration warning exclusions. AOT integration
-fixtures retain their numerical/source assertions; only plan-dependent
+fixtures retain their numerical/source assertions. Only plan-dependent
 association snapshots change. Separate request preparation and execution tests
 exercise four intervals from five points, including the final zero endpoint.
 
@@ -131,11 +131,11 @@ Both original ranks produce bitwise identical 129,280-value prefill logits.
 
 In the pre-correction capture at that identical prompt frontier, original chooses `33310` (32.385582), while
 native's retired physical row 5 chooses `19923` (31.737299). Original scores
-`19923` at 31.466326; native scores `33310` at 31.683079. The matched full-vocabulary
+`19923` at 31.466326. Native scores `33310` at 31.683079. The matched full-vocabulary
 RMSE is **0.604927**, relative L2 **11.4684%**, and maximum absolute error
-**3.865801**. Original generates `33310,1`; excluding its reporting EOS leaves
+**3.865801**. Original generates `33310,1`. Excluding its reporting EOS leaves
 **0/1 same-prefix generated tokens matched**. This is a confirmed differential,
-not parity. Reference ranks agree with each other; rank disagreement cannot
+not parity. Reference ranks agree with each other. Rank disagreement cannot
 explain this capture.
 
 Reports and logits are under
@@ -151,7 +151,7 @@ BF16 before P×V, retains an F32 denominator, and adds sink mass after the final
 block. The pre-correction native capture uses global F32 probabilities without that BF16
 intermediate. This is an actionable arithmetic difference, **not yet a measured
 attribution of the full-logit error**. Block boundaries and masked index slots
-also matter; a simple final probability cast cannot reproduce online rounding.
+also matter. A simple final probability cast cannot reproduce online rounding.
 
 The subsequently pushed `4ecd2040` correction explicitly carries the original
 online BF16 probability law through precision IR and sparse-attention lowering.
@@ -168,12 +168,12 @@ one-token continuation calls. This is explicitly a shape ablation, not the
 unchanged whole-prompt baseline. Source inspection ruled out six-row continuation:
 the original `get_window_topk_idxs` and `get_compress_topk_idxs` use decode-row
 read sets whenever `start_pos > 0`, so six-row chunks would change causality,
-not merely rounding. Those preparation directories were never run on GPUs.
+not only rounding. Those preparation directories were never run on GPUs.
 The optional observer adapter accepts only one-row increments, captures the last
 literal prompt frontier, and leaves subsequent decode invocations unchanged.
 Both GPU ranks completed with exit zero and identical logit captures. Original
 whole-prompt versus one-token prefill differs by **14.4805% relative L2** while
-both select `33310`; corrected native versus one-token reference differs by
+both select `33310`. Corrected native versus one-token reference differs by
 **11.7744%**. This does not prove that native's six-row execution is numerically
 equivalent or that partitioning explains every difference. The separate full
 comparison and remaining limits are recorded in the probability-precision report.
@@ -199,7 +199,7 @@ matches **8/8 tokens on each literal input (16/16 total)**. It preserves the
 separate original gate/up global scales and uses complete experts, matching
 native's expert partition instead of TP-splitting each intermediate sum. Both
 reference containers are stopped and GPU owners released. This closes the
-observed bounded greedy disagreement; it does not establish full-logit or
+observed bounded greedy disagreement. It does not establish full-logit or
 all-input numerical equivalence. Persistent sparse-MLA FP8 KV remains a
 reference limitation.
 
@@ -207,7 +207,7 @@ Expert decomposition also changes rounding: the ordinary TP reference splits
 the intermediate dimension, whereas the native plan partitions complete
 experts. The next isolated reference uses `--enable-expert-parallel`, retaining
 the same original-scale adapter, literal prompts and memory ceilings. Its
-completed with the result above; neither scale preservation nor
+completed with the result above. Neither scale preservation nor
 expert-parallel startup alone establishes model parity.
 
 DeepSeek's official `inference/convert.py` retains both full rank dictionaries
@@ -220,8 +220,8 @@ experts to BF16 or changes original files. Unit and complete-file fixtures
 cover both ranks, nibble preservation, row/column splits, scale blocks and
 BF16 ties. The actual checkpoint's metadata gives 36,943 tensors and
 85,397,296,888 payload bytes per rank, including 46 `wo_a` conversions and
-17,664 packed FP4 tensors. Real conversion runs under a 4-GiB/no-swap CPU unit;
-both real conversions completed without OOM. The initial original-CLI attempt
+17,664 packed FP4 tensors. Real conversion runs under a 4-GiB/no-swap CPU unit.
+Both real conversions completed without OOM. The initial original-CLI attempt
 `/tmp/lunaflux-deepseek-upstream-reference-20261011-v1` then failed before
 inference because the converter confused Torch's packed-byte shape with
 safetensors' logical F4 shape. A separate C++/CPython probe calls the installed
@@ -229,49 +229,49 @@ upstream `save_file`/`load_file`: packed `[2,4]` serializes as F4 `[2,8]` with
 the **same eight payload bytes**, and loads back to the original Torch shape.
 The converter now expresses that distinction and has a regression. The new
 `--repair-packed` mode rewrites metadata and streams the unchanged payload into
-new rank directories; it never mutates the failed file or original checkpoint.
+new rank directories. It never mutates the failed file or original checkpoint.
 Both repaired rank files now pass the upstream reader. The bounded original
 generation comparison completed with the explicit hardware adapter below.
 
 The original `load_model` also builds an owning CPU tensor dictionary while
 the entire device model is already allocated. On Spark's unified memory that
-duplicates roughly 80 GB; the `v2` test was stopped before OOM when available
+duplicates roughly 80 GB. The `v2` test was stopped before OOM when available
 RAM fell to about 18 GiB. The test-only C++ allocation adapter now copies one
 named mmap tensor at a time into those same original device parameters, then
 releases its CPU view. It leaves original forward/sampling arithmetic unchanged.
 A shared-parameter CPU fixture compares its tensor values and alias/missing-key
 result against upstream `save_model`/`load_model` exactly. A real rank's first
 tensor also passes the independent reader. The attempted pread adapter in `v3`
-failed on tensor access before loading; `v4` retains the upstream mmap backend
+failed on tensor access before loading. `v4` retains the upstream mmap backend
 and progressed through 9,728 tensors before the test was stopped with about
 13 GiB available: releasing tensor views did not release the reader's backing
 map. A bounded device-copy probe isolates this lifetime: the original persistent
-map exceeds a 4-GiB CPU limit before 1,536 tensors; reopening every 128 tensors
+map exceeds a 4-GiB CPU limit before 1,536 tensors. Reopening every 128 tensors
 keeps resident CPU memory around 632 MiB through all 4,096 probe tensors. The
 `v5` loader applies this backing-store lifetime fix while retaining original
 Torch copy/conversion operations. Both ranks finish loading **36,943 tensors**,
 with zero missing/unexpected keys and approximately 32–34 GiB host memory
 available. Neither rank is OOM-killed. The original CLI then fails at its first
 sparse-attention launch: Tilelang requests **104,448 bytes** dynamic shared
-memory; an independent GB10 device query reports only **101,376 bytes** opt-in
+memory. An independent GB10 device query reports only **101,376 bytes** opt-in
 capacity. This is an original-reference hardware launch failure, not a native
 token mismatch. Logs remain at
 `/tmp/lunaflux-deepseek-upstream-reference-20261011-v5`.
 
 A scheduling-only one-stage probe still requests the same 104,448 bytes and
-fails; its separate `v6` artifacts are preserved. The next bounded reference
+fails. Its separate `v6` artifacts are preserved. The next bounded reference
 port instead splits independent attention heads into groups of sixteen. It
 retains the entire original Tilelang kernel verbatim, including KV64 online
 softmax partitioning, two pipeline stages, sink arithmetic and output dtype.
 This hardware adapter changes the wrapper's work decomposition, not weights or
-model equations; it is explicitly **not an unmodified original launch**.
+model equations. It is explicitly **not an unmodified original launch**.
 The sparse-only launch probe succeeds with finite outputs on Spark `.178`.
 The full MP2 reference completed under `v7` on both Sparks with exit zero and
-`OOMKilled=false`; both loaded all 36,943 rank tensors and released GPU owners.
+`OOMKilled=false`. Both loaded all 36,943 rank tensors and released GPU owners.
 Actual input IDs match all 144 native IDs. Its first generated token is
 `33310` ("hello"), versus native `19923` ("Hello"). The CLI always appends a
 reporting EOS, which is excluded from the one-token comparison. The preserved
-command requests eight new tokens and has adequate context capacity; stopping
+command requests eight new tokens and has adequate context capacity. Stopping
 after one content token implies that the original loop sampled EOS on its next
 step. The marker alone is not evidence of this, and the native one-token run
 still cannot establish EOS agreement.
@@ -286,18 +286,18 @@ sources remain unchanged and mounted read-only.
 `scripts/run-deepseek-upstream-reference.mbtx` runs the checkpoint's unmodified
 `generate.py`, original arithmetic/config fields, MP2 and literal user text,
 changing only allocation capacities to one sequence/256 tokens. Its test-only
-C++ observer captures the original function's actual input/output token lists;
-the comparison requires identical literal inputs and excludes only the CLI's
+C++ observer captures the original function's actual input/output token lists.
+The comparison requires identical literal inputs and excludes only the CLI's
 appended reporting EOS. The observer preserves original exceptions. Runtime
 uses the existing CX7 link (`10.0.0.1/2`) and the actual per-node NIC names,
 96-GiB/no-swap limits, and no concurrent GPU workload. The CPU observer probe
-and original CLI import/help checks pass on both Sparks; these are not GPU
+and original CLI import/help checks pass on both Sparks. These are not GPU
 model correctness results.
 
 `scripts/prepare-deepseek-upstream-dependency.mbtx` separately prepares the
 missing original fast-Hadamard dependency in an isolated test directory. It
 changes only the dependency's setup target list to SM121 because CUDA 13 no
-longer compiles SM75; numerical source and serving images are untouched.
+longer compiles SM75. Numerical source and serving images are untouched.
 The original SM121-targeted Hadamard wheel built successfully. This dependency
 build is not a production runtime dependency or a correctness
 pass. The upstream reference is required to remove the installed reference's
@@ -316,14 +316,14 @@ The new offline MoonBit runner is
 `scripts/run-independent-checkpoint-reference.mbtx`. It mounts the original
 staged checkpoints read-only, uses two tensor-parallel ranks, literal input
 IDs, an eager 256-token context, one sequence and 512 MiB KV allocation.
-Each container has a 96-GiB/no-swap limit; no GPU workloads overlap these
+Each container has a 96-GiB/no-swap limit. No GPU workloads overlap these
 references. These are correctness experiments, not comparative throughput.
 
 GLM's original configuration declares FP4 weights and **null input activation
 quantization**. The runner translates that to the reference's `W4A16_NVFP4`
 mode, preserving the original exclusion list. It does not substitute EXL3
 weights or silently introduce FP4 activation quantization. `ABLIT=0` disables
-the image's optional load-time weight edits; reasoning stop suppression is
+the image's optional load-time weight edits. Reasoning stop suppression is
 also disabled. No checkpoint file is changed.
 
 ## Execution status
@@ -341,12 +341,12 @@ Sparks. The 13-token prompt matches all eight native generated tokens. The
 (" Numbers") versus reference `26682` (" Testing"). Reference top-five scores
 include the native token, but its teacher-forced prefill score ranks it 11th.
 The teacher-forced and incremental reference scores themselves differ because
-they use different execution shapes; neither score is a native logit capture.
+they use different execution shapes. Neither score is a native logit capture.
 Raw completions, log probabilities and prefix reports are retained in `v2`.
 Both reference GPU owners are released before the subsequent experiments.
 
 Strict original-arithmetic GLM equivalence remains unresolved for the concrete
-reference limitations below; DeepSeek also has a measured differential below.
+reference limitations below. DeepSeek also has a measured differential below.
 Model architecture recognition or a running server is not a correctness pass.
 Reference requests must use identical literal IDs to the native captures,
 retain token/log-probability outputs, and distinguish greedy agreement from
@@ -355,8 +355,8 @@ retained-weight results remain valid in their narrower scope.
 
 DeepSeek attempt `v1` exits before loading weights: its SM120-family sparse
 MLA implementation requires an explicit FP8 KV dtype instead of `auto`.
-Attempt `v2` supplies `--kv-cache-dtype fp8` to that independent implementation;
-it does not change LunaFlux's KV dtype or checkpoint. Both ranks load the
+Attempt `v2` supplies `--kv-cache-dtype fp8` to that independent implementation.
+It does not change LunaFlux's KV dtype or checkpoint. Both ranks load the
 original 48 shards, with rank zero reporting 73.85 GiB of model memory. Both
 reference ranks execute literal requests on the original checkpoint, then exit
 zero with `OOMKilled=false` and release both GPU owners.
@@ -380,7 +380,7 @@ used for native arithmetic attribution. Raw JSON and comparisons remain in
 
 This is an independent checkpoint differential, not a strict numerical pass.
 The SM120-family reference uses mandatory FP8 sparse-MLA KV storage and
-DeepGEMM MXFP4 experts; native uses its existing BF16 KV/math route. No native
+DeepGEMM MXFP4 experts. Native uses its existing BF16 KV/math route. No native
 logit or same-input layer comparison has yet isolated the contribution of
 those boundaries. Internal ordinary/speculative agreement does not close this
 remaining numerical investigation.
@@ -391,7 +391,7 @@ The existing independent fifty-layer encoder corpus remains the starting
 point, including its larger long-input and digit-row differences. Matched
 operator tests already show exact rotary application and very small projection
 differences on the original three-token caption. Native arithmetic can be
-closer to the wider F64 probe than library BF16 arithmetic; bitwise imitation
+closer to the wider F64 probe than library BF16 arithmetic. Bitwise imitation
 of one reduced-precision library path is not automatically a numerical fix.
 
 The separate reference driver now exposes CPU-only `rotary-tables` to check
@@ -404,7 +404,7 @@ The production pure table planner is exercised separately by
 and sine tables match the independently generated CPU ATen tables bitwise:
 17,920/17,920 BF16 values in each, with zero absolute and relative error.
 This rules out the table-generation hypothesis for the measured 140-token
-text case; it does not claim GPU trigonometric equivalence or resolve the
+text case. It does not claim GPU trigonometric equivalence or resolve the
 propagated encoder differences. Results are in
 `/tmp/lunaflux-minimax-native-rotary-20261011-v1` and
 `/tmp/lunaflux-minimax-aten-reference-rotary-20261011-v1`.
@@ -447,7 +447,7 @@ Wider and per-operator CPU comparisons are at
 
 Two additional independent runs disable reduced-precision BF16 GEMM partial
 reductions while preserving BF16 operator boundaries, original weights and the
-same library attention. All fifty layers execute on the real Spark; these are
+same library attention. All fifty layers execute on the real Spark. These are
 not simulated full-encoder results.
 
 * Long input, 140 tokens: default and full-reduction reference final outputs
@@ -466,7 +466,7 @@ open. No production arithmetic change has been made without a diagnosed bug.
 
 An additional fifty-layer reference changes only attention to independent
 two-pass F64 math and keeps all BF16 projection/operator boundaries. Both real
-Spark runs complete and release their owners; the independent native bridge
+Spark runs complete and release their owners. The independent native bridge
 passes CPU causal-GQA smoke, ASan and LSan. This policy is attribution-only:
 
 | Input | Native/default worst final row | Native/F64-attention worst final row |
@@ -490,7 +490,7 @@ requests one generated token, preserving the same literal prefill. Ordinary
 generation prepares no additional pool and performs no additional readback.
 This supports comparing native margins against reference scores instead of
 guessing from decoded wording. The offline F32 inspector reports native
-top-five scores and selected-token margins; separately rounding that head row
+top-five scores and selected-token margins. Separately rounding that head row
 to BF16 is labeled an attribution-only view, not another runtime route.
 
 The first physical capture completes with both ranks exiting zero and releasing
@@ -516,10 +516,10 @@ token**, making this a usable native first-generation score capture:
 | Independent reference, same literal input | second candidate | first candidate | `hello`, margin 0.250000 |
 
 Absolute reference logits are not inferred from log probabilities. Their
-pairwise margin is comparable; these opposite signed margins differ by about
+pairwise margin is comparable. These opposite signed margins differ by about
 0.3042 logit units. BF16 rounding of the captured native head alone does not
 explain the winner reversal. The original checkpoint's `ParallelHead` explicitly
-converts both its input and stored BF16 weight to F32 computation; changing
+converts both its input and stored BF16 weight to F32 computation. Changing
 native head precision merely to imitate the serving reference is not a fix.
 The remaining arithmetic attribution must occur before the final head, not in
 the now-corrected row observer.
@@ -529,7 +529,7 @@ User-unit memory peaks are 58,820,612,096 bytes on `.178` and 37,478,076,416 byt
 on `.179`, below their 96-GiB limits, with zero unit swap peaks. These cgroup
 figures are not complete CUDA unified-memory residency or a zero-host-swap claim.
 The 69,114-ms generation window includes all 24 prefill frames and one generated
-token; it is not steady-state token throughput. Strict independent equivalence
+token. It is not steady-state token throughput. Strict independent equivalence
 remains unresolved because of the reference arithmetic differences below.
 
 The next two MiniMax interventions have now completed all fifty layers on the
@@ -546,12 +546,12 @@ report no OOM. These are arithmetic attribution tests, not production fixes.
 | F64 projection and F64 attention | 0.3371% | 18.2173% |
 
 The worst row remains row 23. Wider projections lower the magnitude-weighted
-global norm without fixing that row; widening attention as well increases its
+global norm without fixing that row. Widening attention as well increases its
 difference. Neither result supports claiming that a projection/attention
 precision switch fixes MiniMax. The earlier same-input layer replay still
 distinguishes small local operator differences from substantially larger
 propagated input sensitivity. Numerical alignment and media-quality impact
-remain unresolved; no production arithmetic is changed to manufacture parity.
+remain unresolved. No production arithmetic is changed to manufacture parity.
 
 ## GLM reference arithmetic caveat
 
@@ -577,7 +577,7 @@ The original DeepSeek `Attention.forward` also makes the KV boundary precise:
 it applies rotary to the 64-lane suffix, simulates block-64 FP8 quantization on
 the 448 non-rotary lanes, and publishes the result to a **BF16 persistent cache**.
 Its comment explicitly distinguishes this simulation from future FP8 storage.
-LunaFlux's `RotaryKvPrecision` preserves those boundaries; BF16 storage alone
+LunaFlux's `RotaryKvPrecision` preserves those boundaries. BF16 storage alone
 does not imply that the quantization simulation was omitted. The installed
 serving reference instead requires persistent FP8 sparse-MLA KV on this device.
 The GLM scale collapse was independently reconfirmed in installed
@@ -596,8 +596,8 @@ instead of expanding the complete checkpoint to BF16. Routing and the rest
 of the reference model remain external to this adapter.
 
 CPU and real `.179` GPU probes pass. Fixtures cover all E2M1 magnitudes/signs,
-distinct gate/up scales, selected-token routing and explicit BF16 boundaries;
-deliberately collapsing the up scale changes the result. The CPU native probe
+distinct gate/up scales, selected-token routing and explicit BF16 boundaries.
+Deliberately collapsing the up scale changes the result. The CPU native probe
 also passes ASan/LSan. Results are under
 `/tmp/lunaflux-glm-scale-reference-20261011-v2`. The failed first schema
 registration attempt remains separately preserved in `v1`.
@@ -615,7 +615,7 @@ compensated F32 addition. Original weights, literal tokens, scalar launch
 geometry, projections, attention and BF16 operator boundaries remain unchanged.
 Both fifty-layer executions exit zero with empty execution stderr, download all
 51 hidden states and leave no GPU owner. The original independent reference is
-unchanged; neither library arithmetic nor its acceptance threshold is adjusted.
+unchanged. Neither library arithmetic nor its acceptance threshold is adjusted.
 
 | Original input | Original native worst final-row relative L2 | Compensated native worst final-row relative L2 | Compensated final global relative L2 |
 | --- | --- | --- | --- |
@@ -629,16 +629,16 @@ ordered F32 accumulator as a substantial contributor, not the sole cause of
 all numerical differences. Remaining propagated differences are still open.
 
 The separate experimental AOT directories are
-`/tmp/lunaflux-minimax-request-aot-compensated-{digits,long}-20261011-v2`;
-native captures and final reports are under the corresponding
+`/tmp/lunaflux-minimax-request-aot-compensated-{digits,long}-20261011-v2`.
+Native captures and final reports are under the corresponding
 `/tmp/lunaflux-minimax-text-encoder-compensated-{digits,long}-20261011-v2`.
 Layer reports are in `/tmp/lunaflux-minimax-compensated-{digits,long}-series-20261011-v2`.
-The reused experiment manifest supplies original geometry/symbols only; it is
+The reused experiment manifest supplies original geometry/symbols only. It is
 not proof of original source identity. These artifacts are separate from the
 original AOT and are not a source-selected production validation.
 
 The source fix expresses `SquareReductionLaw` in the backend-neutral precision
-IR. The immutable MiniMax text plan selects compensated F32; CUDA lowering
+IR. The immutable MiniMax text plan selects compensated F32. CUDA lowering
 consumes it in both row and Q/K-head normalization. Generic callers retain the
 explicit ordered-F32 default. Compensation does not widen storage or move the
 BF16 normalize-before-weight boundary. There is no token-path configuration,
@@ -648,7 +648,7 @@ Spark `.178` (208 build tasks, 588.1 MiB peak, zero build swap). Unmodified
 source exports then compile exact 56/140-row AOT modules. Fifty-layer execution
 on `.179` reproduces both experimental final tensors **bitwise**, confirming
 the selected source policy actually reaches the runtime. The source-selected
-corpus is retained in `/tmp/lunaflux-minimax-source-norm-20261011-v2`; the initial
+corpus is retained in `/tmp/lunaflux-minimax-source-norm-20261011-v2`. The initial
 `v1` failed before inference because the runner binary was not staged on the
 execution host. That receipt is retained, the runner is corrected, and `v2`
 stages the committed binary explicitly before execution.
@@ -656,14 +656,14 @@ stages the committed binary explicitly before execution.
 The actual row/head CUDA renderer also passes a bounded independent F64 oracle
 (zero/constant/outlier/mixed inputs, eight deterministic runs, at most one BF16
 step at reciprocal-square-root publication). Memcheck reports zero errors and
-zero leaked allocations; racecheck reports zero hazards; synccheck reports zero
+zero leaked allocations. Racecheck reports zero hazards. Synccheck reports zero
 errors. These are component correctness checks, not a whole-model tolerance.
 Results are in `/tmp/lunaflux-text-norm-compensated-20261011-v1`.
 
 Four alternating, unsanitized isolated row-normalization timing trials measure
 283.1–284.7 microseconds ordered versus 311.4–312.0 microseconds compensated
-(three 5,120-lane rows). Compensation adds about 10% in this scalar kernel;
-it is an accuracy fix, not a performance claim. Instrumented sanitizer timing
+(three 5,120-lane rows). Compensation adds about 10% in this scalar kernel.
+It is an accuracy fix, not a performance claim. Instrumented sanitizer timing
 is excluded. The original unchanged F64-projection reference also corroborates
 the digits improvement: final global relative L2 is 0.1943% instead of 0.2901%,
 and worst final row is 4.5235% instead of 14.9842%. Remaining error is not hidden
@@ -671,13 +671,13 @@ by global norms or declared a pass.
 
 The complete source-selected twelve-case corpus is now finished, with all
 native units exiting zero and releasing their GPU. Eight worst-row comparisons
-improve and four worsen against the unchanged library reference; the complete
+improve and four worsen against the unchanged library reference. The complete
 table, including regressions, is in
 [the diverse-input report](MINIMAX_DIVERSE_TEXT_ENCODER_2026-10-11.md).
 The more accurate component reduction is not evidence that every propagated
 library differential must decrease. The completed English/digits/long
 row-only/head-only interventions show nonlinear interaction, not one universal
-bad kernel; the full matrix is in the diverse-input report. No prompt-specific
+bad kernel. The full matrix is in the diverse-input report. No prompt-specific
 precision rule is introduced.
 
 ### Fresh complete MiniMax media execution
@@ -699,8 +699,8 @@ stereo audio values (165,600 samples/channel). Start/exit times are 09:17:28 /
 is not a comparative throughput or speedup claim.
 
 The new arrays are downloaded to
-`/tmp/lunaflux-minimax-joint-compensated-download-20261011-v1`;
-terminal logs/arguments are under
+`/tmp/lunaflux-minimax-joint-compensated-download-20261011-v1`.
+Terminal logs/arguments are under
 `/tmp/lunaflux-minimax-joint-compensated-20261011-v1/terminal`.
 The offline F32 comparator passes its regression and an identity check on the
 previous real audio output. It measures the following change from the prior
@@ -715,7 +715,7 @@ Neither array has bitwise-equal F32 elements. Such a large downstream change
 must not be called an improvement just because encoder component arithmetic
 is more accurate. The previous actual-caption encoder output matches the
 unchanged twelve-case baseline bitwise. Corrected/old conditioning differs by
-0.0337185% global relative L2 (5,815/15,360 BF16 elements exact); that small
+0.0337185% global relative L2 (5,815/15,360 BF16 elements exact). That small
 global measure does not establish downstream stability. A fresh control uses **the new
 binary and AOT but that old conditioning tensor**, with the same weights,
 geometry, steps and CLI seed. It is retained separately at
@@ -726,27 +726,27 @@ the old run by 72.0318% / 108.2589% relative L2. Changing conditioning within
 the same new runtime changes video/audio by only 0.2263% / 5.9088% relative L2.
 The prior large media change therefore cannot be assigned to normalization.
 The later global GPU-owner snapshot in the first run's collector can contain
-this control's PID; it is not a leak from the already completed first unit.
+this control's PID. It is not a leak from the already completed first unit.
 
 ### Initial-noise identity coupling found and corrected
 
 The old RNG mixed the entire model-plan label into the explicit seed. The
 rounded audio-output publication fix changed that label even though video/audio
 latent shapes and denoising kernels stayed unchanged. Comparing the two AOT
-directories finds only the unused `text` module different; all thirty media
+directories finds only the unused `text` module different. All thirty media
 modules match. Both control runs consume identical old conditioning bytes.
 
 A CPU-only original-config replay at declared label `d2dd0c60...81d0427`
 reproduces different initial noise at CLI seed 17: old plan
-`74401f8c...7251e648` resolves to effective key -5814885994241873734;
-new plan `49ff4861...c9220e16` resolves to -4047618836202750322. None of the
+`74401f8c...7251e648` resolves to effective key -5814885994241873734.
+New plan `49ff4861...c9220e16` resolves to -4047618836202750322. None of the
 3,552 video or 13,248 audio initial F32 cells match. This is a concrete
 experiment-comparability/reproducibility defect, not an attention numerical
 failure or quality result.
 
 RNG v2 now depends only on explicit seed, modality stream and counter. Both
 production and independent scalar reference drop the plan-label key mixing.
-Typed model/storage association remains unchanged; this adds no hashing,
+Typed model/storage association remains unchanged. This adds no hashing,
 authentication, dtype change or token-step work. Regression tests exercise
 different plan/content labels and audio publication laws, negative seeds,
 disjoint streams and chunk-independent values. The new regression fails
@@ -755,7 +755,7 @@ old effective key as the v2 explicit seed reproduces **every initial F32 cell
 bitwise**. Historical v1 seed values alone are not compatible with v2.
 
 `benchmarks/joint_noise_probe` reads only small configuration and records this
-offline attribution; it never loads weights or opens CUDA. The same-new-runtime
+offline attribution. It never loads weights or opens CUDA. The same-new-runtime
 conditioning contrast above is valid because both runs used the same v1
 effective key.
 
@@ -778,14 +778,14 @@ Both byte comparisons also return zero. This establishes that the earlier
 noise in this fixture, not a changed denoiser/VAE arithmetic path. It is native
 historical reproducibility, **not independent upstream media correctness**.
 The same-new-runtime conditioning contrast remains 0.2263% video / 5.9088%
-audio relative L2; the four encoder corpus regressions and media-quality
+audio relative L2. The four encoder corpus regressions and media-quality
 acceptance are still open.
 
-The unit starts/exits at 10:27:55 / 10:56:47 CST (28m52s, including preparation;
+The unit starts/exits at 10:27:55 / 10:56:47 CST (28m52s, including preparation,
 not a throughput measurement). Exit status is zero, execution stderr is empty,
 all outputs are finite, unit swap peak is zero, and the terminal GPU-owner
 snapshot is empty. Cgroup memory peak is 20,477,472,768 bytes, not complete
-CUDA unified-memory residency; planned aggregate remains 81,920,540,616 bytes
+CUDA unified-memory residency. Planned aggregate remains 81,920,540,616 bytes
 under the 96-GiB device budget. Terminal records are under
 `/tmp/lunaflux-minimax-joint-stable-noise-old-conditioning-20261011-v1/terminal`.
 Both decoded arrays and zero-error reports are downloaded without overwrite to
@@ -799,17 +799,17 @@ independent full-model differential into a numerical acceptance result.
 The clean `c77c724c` archive separately passes 11/11 production iteration tests
 and 7/7 scalar reference tests. Formatting and the output/terminal/comparison
 script regressions also pass. Later commits only format these golden tests and
-update this ledger; GLM/DeepSeek execution sources are unchanged from the
+update this ledger. GLM/DeepSeek execution sources are unchanged from the
 corrected `c8c64721` physical capture.
 
 The full native suite passes 4,981/4,981 tests, and the root native check passes
 with the existing toolchain migration warning exclusions
 `-20-25-29-35-79-92`. `moon info` completes with zero errors and the existing
-3,646 migration warnings. The separate reference module passes its eight tests;
-the production rotary planner's nine tests pass. No warning exclusion, runtime
+3,646 migration warnings. The separate reference module passes its eight tests.
+The production rotary planner's nine tests pass. No warning exclusion, runtime
 authentication, TLS or cryptographic scan was added. The new explicit
-normalization precision policy above is the measured numerical correction;
-it is not a hardening gate or an independent whole-model acceptance claim.
+normalization precision policy above is the measured numerical correction.
+It is not a hardening gate or an independent whole-model acceptance claim.
 
 A separate clean archive of pushed `31196b5f` passes **93/93** native tests for
 precision IR, the text CUDA renderer, MiniMax text plan/integration and the
@@ -832,7 +832,7 @@ fails with `compensated-row index=0 actual=nan expected=0`, whereas the ordered
 F32 renderer returns zero after the reciprocal of an infinite sum.
 
 The pure precision law now explicitly retains F32 overflow semantics. CUDA
-lowering discards compensation when the updated sum is nonfinite; the sum
+lowering discards compensation when the updated sum is nonfinite. The sum
 itself is preserved, so original NaN inputs still propagate. There is no
 clamping threshold, dtype widening, model-specific rule or runtime validation
 step. Row/head kernels consume the same numerical law as before.
@@ -842,32 +842,32 @@ eight deterministic F64 component cases, memcheck (zero errors/leaked bytes),
 racecheck (zero hazards) and synccheck (zero errors). Native affected-package
 tests pass 74/74. Old/fixed probe captures remain separately at
 `/tmp/lunaflux-text-norm-overflow-{before,fixed}-20261011-v1`.
-The small probe runs on `.179` while the isolated media control owns `.178`;
-sanitizer timing is not performance evidence. Unsanitized row timing is
+The small probe runs on `.179` while the isolated media control owns `.178`.
+Sanitizer timing is not performance evidence. Unsanitized row timing is
 284.5–285.6 us ordered versus 323.4–324.6 us compensated. This is a correctness
 correction, not a speedup or a fix for all twelve propagated corpus differences.
-The two full-media runs above use the previously built `49b15d75` binary/AOT;
-they must not be described as including this later overflow correction.
+The two full-media runs above use the previously built `49b15d75` binary/AOT.
+They must not be described as including this later overflow correction.
 
 The extended actual-source probe also passes explicit NaN/infinity propagation
 in row and Q/K-head normalization, with the same ordered-F32 classifications.
 Memcheck/racecheck/synccheck remain clean and all allocations are released.
 Those captures are under
 `/tmp/lunaflux-text-norm-overflow-special-values-20261011-v1`. This tests
-arithmetic semantics rather than adding production input validation.
+arithmetic semantics instead of adding production input validation.
 
 Pushed `5ccd4147` also builds the ARM command from a fresh archive on Spark
 (208 tasks). Its exporter generates unmodified exact-row AOT for **all twelve**
 original inputs. Fifty-layer execution completes every case on `.179`, with
 finite final tensors and released GPU owners. All twelve final tensors match
-the previous compensated `49b15d75` corpus **bitwise**; the source fix therefore
+the previous compensated `49b15d75` corpus **bitwise**. The source fix therefore
 corrects the overflow defect without changing the measured in-range corpus.
 The eight-improved/four-regressed comparison remains unchanged, not closed by
 this additional fix. Results are split between
 `/tmp/lunaflux-minimax-source-norm-overflow-20261011-v1` (caption/digits/long)
 and `/tmp/lunaflux-minimax-source-norm-overflow-remainder-20261011-v1`
 (the remaining nine original inputs). Both `SOURCE.txt` files name the actual
-committed build and exporter; the retest script now permits explicit selection
+committed build and exporter. The retest script now permits explicit selection
 instead of always exporting from the old hardcoded build.
 
 A second clean archive, now of `5ccd4147`, passes the same **93/93** affected

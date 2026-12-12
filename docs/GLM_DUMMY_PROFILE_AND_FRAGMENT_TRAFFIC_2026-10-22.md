@@ -28,14 +28,14 @@ For the M64/N4096/K8192 operand set, the logical no-cache reuse counts predict:
 
 These are planned transfer bytes, not DRAM estimates. The accepted6.294M and
 reference3.150M L2 read sectors are consistent with the endpoints, but cache
-traffic must be measured on the candidates. Installed nvjet source is closed;
-its actual SASS shows128/64 coordinates and selected symbol
+traffic must be measured on the candidates. Installed nvjet source is closed.
+Its actual SASS shows128/64 coordinates and selected symbol
 `nvjet_sm121_tst_mma_128x64x64_4_32x64x64_tmaAB_bz_TNNN`.
 The measured launch is256 blocks,128 threads,255 registers/thread and99,328
 dynamic shared bytes. Grid size alone does not prove useful tile count or split-K.
 The proposed native change does not introduce split-K or change precision.
 
-The wider ownership is an immutable `MatrixFragmentPipeline` choice; only
+The wider ownership is an immutable `MatrixFragmentPipeline` choice. Only
 private lowering changes pointer expressions, fragment count and local storage.
 The accepted default remains64 columns. Higher register pressure and fewer
 independent tiles are explicit falsification risks, not presumed benefits.
@@ -44,7 +44,7 @@ independent tiles are explicit falsification risks, not presumed benefits.
 
 Root `/tmp/lunaflux-reference-bench-glm-dummy-phases-20261022-v1` reached
 the actual V2 profile entry and layers0–3. The observer's original forward
-is unchanged; module hooks are removed before any serving trace.
+is unchanged. Module hooks are removed before any serving trace.
 Rank1's layer3 sparse-attention call changed:
 
 | Torch counter | Before | After |
@@ -57,7 +57,7 @@ The retained allocator snapshot `dummy-rank1-headroom.pickle` contains an
 inactive2,181,038,080-byte segment, with allocation stack at installed
 `model_executor/layers/attention/mla_attention.py:759`, `forward_impl`.
 That is the **2.03125GiB synthetic dense-MHA chunk workspace**, allocated
-when `attn_metadata is None`; it is not a model tensor or graph allocation.
+when `attn_metadata is None`. It is not a model tensor or graph allocation.
 The installed SM120 implementation explicitly sets
 `supports_dense_mha_prefill = False`. Both logs select this implementation and
 say it only uses top-k MQA. The dummy profile nevertheless allocated the
@@ -66,7 +66,7 @@ mismatch, not an inference from the last compilation warning.
 
 `scripts/prepare-glm-dummy-mla-workspace.mbtx` guards only this synthetic
 allocation with the existing sparse/dense capability flag. Dense-capable
-backends still allocate their forecast; zero-filled dummy outputs, real
+backends still allocate their forecast. Zero-filled dummy outputs, real
 attention execution, KV budget and graph policy remain unchanged. The fix is
 an explicit installed-reference source overlay, outside LunaFlux's compiler.
 It neither disables profiling nor suppresses memory accounting for a supported
@@ -76,7 +76,7 @@ under `/tmp/lunaflux-mla-profile-fix-capability-20261022-v1`.
 
 The first trial retired both exact containers at the earlier reserve guard,
 not an OOM. Combined owner/window observations: host minima18.919/17.366GiB,
-GPU maxima89.708/89.962GiB; captured model-worker smaps report zero swap.
+GPU maxima89.708/89.962GiB. Captured model-worker smaps report zero swap.
 These are sampled envelopes,
 not continuous physical maxima. The corrective retest root is
 `/tmp/lunaflux-reference-bench-glm-dummy-fixed-20261022-v1` proves that at the
@@ -86,11 +86,11 @@ same after-layer3-attention boundary live bytes are exactly unchanged,
 This establishes the targeted memory fix, not complete startup success.
 
 The second trial also retired conservatively: rank0 after attention had
-19,207,216KiB available (18.317GiB); rank1 reached after layer3 MoE with
+19,207,216KiB available (18.317GiB). Rank1 reached after layer3 MoE with
 19,856,708KiB (18.937GiB). Both are above the user's16GiB floor but below the
 observer's19GiB early boundary. The snapshot now shows a different, inactive
 512MiB segment. Peak GPU owner-watch values were89.708/90.283GiB. The observer
-records lower host availability than the less-frequent owner watch; its lower
+records lower host availability than the less-frequent owner watch. Its lower
 values must not be omitted from the envelope.
 
 The final bounded trial, root
@@ -99,22 +99,22 @@ capability fix and releases unused caches only after completed dummy module
 calls: synchronize, collect unreachable Python objects, release inactive CUDA
 cache, and trim the calling process's free libc heap. Before/after records
 quantify the effect. It does not clear live tensors, reset peak statistics,
-alter graph sizes, or add a token-step operation; all temporary hooks retire.
+alter graph sizes, or add a token-step operation. All temporary hooks retire.
 The final trial reached layer7 attention, instead of stopping at layer3, but
 again retired at the conservative reserve guard **before graph capture**.
 At rank0's layer7 attention boundary, reserved bytes fell from95,709,822,976
 to95,172,952,064 after cache release: another512MiB, with live allocated bytes
 unchanged at95,153,820,160. Available host memory rose from19,138,172KiB to
 19,692,820KiB (18.252/18.780GiB). The independent guard also observed
-19,169,808KiB and stopped the owned pair. Owner-watch minima were18.282/19.483GiB;
-the lower boundary-hook value is included above rather than omitted. GPU
+19,169,808KiB and stopped the owned pair. Owner-watch minima were18.282/19.483GiB.
+The lower boundary-hook value is included above instead of omitted. GPU
 owner-watch maxima were89.783/90.271GiB.
 
 These are successful, directly measured reductions of two temporary allocations,
 not successful full initialization. The19GiB observer/18.5GiB external early
 guards deliberately precede the user's16GiB floor: they do **not** establish
 that this engine cannot fit within16GiB, nor constitute an OOM. Remaining
-pressure is observed in layer7 attention; its inner allocation has not been
+pressure is observed in layer7 attention. Its inner allocation has not been
 causally isolated. The finite reference-start budget is exhausted. No fresh
 vLLM graph/request execution trace was produced by these three attempts.
 
@@ -140,12 +140,12 @@ No reduction splitting or arithmetic reassociation was introduced.
 |Profile duration,us|379.776|372.000|
 
 M64/N128 reaches the reference's approximately3.150M L2 read sectors and
-halves accepted traffic; instructions fall from retained17.119M to8.271M.
+halves accepted traffic. Instructions fall from retained17.119M to8.271M.
 It still executes3.61times the reference's2.293M instructions. Matching traffic
 does not match the pipeline: substantial load waiting remains, while register
 ownership and fewer independent useful tiles change latency-hiding resources.
 These observations do not isolate a causal millisecond cost of registers or
-prove bandwidth saturation; stall percentages are not wall-time allocations.
+prove bandwidth saturation. Stall percentages are not wall-time allocations.
 
 One additional bounded, serial counter-only capture used the accepted, wide
 and installed-reference leaves on identical saved operands:
@@ -157,7 +157,7 @@ alternating unprofiled trials and must not be used to claim an engine speedup.
 All three bounded4GiB leaves retired before any full-model trace began.
 
 Five alternating pairs of20 graph replays, unchanged seed713. Values below
-are median paired candidate/baseline ratios; greater than1 is slower:
+are median paired candidate/baseline ratios. Greater than1 is slower:
 
 |Rows|M32/N128|M64/N128|
 |---:|---:|---:|
@@ -176,11 +176,11 @@ excludes concurrent Int32 migration changes. No sanitizer pass or serving
 speedup is claimed for these rejected candidates. Defaults and the accepted
 serving artifact are unchanged.
 
-With candidates, affected tests passed38/38; after withdrawal37/37. Observer,
+With candidates, affected tests passed38/38. After withdrawal37/37. Observer,
 profile-correction, reference-runner and window tests pass1+1+10+1.
 The plain full warning-denied check/test commands stop on pre-existing
 deprecated/derived-method migration diagnostics. Native check and affected
-tests pass with the existing `-20-25-29-35-79-92` migration exclusions; no
+tests pass with the existing `-20-25-29-35-79-92` migration exclusions. No
 configuration or exclusion is changed. Targeted `moon info` completes, and
 the generated public interface is restored to its prior shape.
 
@@ -190,7 +190,7 @@ Root `/tmp/lunaflux-glm-http-dummy-traffic-20261022-v2` uses the qualified
 ed6be466 executable/b1788d1d AOT path: scales+bulk experts, local MoE combine,
 BF16 projection TP and16-site graph windows. No rejected wide-fragment
 candidate is selected. The earlier `v1` launch failed before either GPU owner
-started because the runner inherited obsolete SSH sockets; explicit existing
+started because the runner inherited obsolete SSH sockets. Explicit existing
 context sockets corrected the harness in the distinct `v2` evidence root.
 
 Both literal requests finish with7973 prompt tokens,0 cached tokens,1 requested
@@ -198,7 +198,7 @@ output token and `[DONE]`. They are cold/warm diagnostic trace requests, not an
 overall performance sweep or answer-quality evaluation. A separate complete
 arithmetic request returns exactly`323`, finish reason`stop`. Both collectors
 seal two windows with dropped/invalid/errors/refused all0. Capture is bounded
-to1000ms per window; the table below allocates **one complete64-token chunk,
+to1000ms per window. The table below allocates **one complete64-token chunk,
 all45 layers**, not the whole7973-token request. The old graph topology still
 applies: HC -> attention projections/core -> TP -> HC/FFN input -> parallel
 routed/shared branches -> local combine -> TP -> next HC. First three FFNs
@@ -221,7 +221,7 @@ the **retained October19 rank1 trace**, not a new successful reference run:
 | Small cross-family overlaps | 0.007520 | 0.007520 | 0.038464 |
 | **Decoder wall** | **275.361500** | **275.016748** | **256.070688** |
 
-Cold R1's historical excess is18.946060ms; projections contribute14.366099ms,
+Cold R1's historical excess is18.946060ms. Projections contribute14.366099ms,
 75.83% of that difference. This is attribution, not a guaranteed recoverable
 gain. The native path is unchanged from its earlier qualified retrace, so
 variation from the previous273.584ms capture is **not** a compiler improvement
@@ -238,19 +238,19 @@ are not contemporaneous controls.
 | Decoder end -> next chunk,ms | 2.203513 | 2.564608 | 2.463544 | 2.858373 |
 | Handoff without recorded device activity,ms | 1.861595 | 2.230807 | 2.127929 | 2.523773 |
 
-Shared work remains almost entirely overlapped; that does not prove resource
+Shared work remains almost entirely overlapped. That does not prove resource
 contention is absent. Handoff includes head/metadata/status operations outside
 the decoder table. Its uncovered interval is not identified as NCCL wire time
 or attributed to a specific CPU function.
 
 All90 collectives per chunk match by order/kind across ranks. Causal offset
-interval widths are0.224261ms cold/0.238429ms warm; host clocks are not assumed
-equal. Cold first collective R0/R1 durations are1.247420/0.630896ms; R0 early
+interval widths are0.224261ms cold/0.238429ms warm. Host clocks are not assumed
+equal. Cold first collective R0/R1 durations are1.247420/0.630896ms. R0 early
 arrival is bounded0.492560–0.716821ms. Warm first durations fall to
 0.314303/0.205797ms. The first two dense-FFN reductions on cold R1 are
 0.181509/0.163364ms, not the earlier3ms stall. Across all90 sites, the largest
 R0 remainder after both ranks start is bounded0.530599–0.754860ms cold and
-0.173024–0.340767ms warm; R1 maxima are0.630896ms cold and
+0.173024–0.340767ms warm. R1 maxima are0.630896ms cold and
 0.223135–0.281175ms warm. These include device/protocol progress, **not pure
 network transfer time**.
 
@@ -267,7 +267,7 @@ The retained reference database remains
 `/tmp/lunaflux-reference-bench-glm-long-egress-trace-20261019-v2/rank1.sqlite`.
 
 Sampled native retrace GPU maxima94.241/94.270GiB and host minima
-17.601/18.647GiB satisfy the requested100/16GiB bounds; owned cgroups report
+17.601/18.647GiB satisfy the requested100/16GiB bounds. Owned cgroups report
 zero swap. These are sampled physical envelopes, not a continuous-peak proof.
 Both diagnostic model owners retired before restoration began.
 
@@ -276,7 +276,7 @@ Both diagnostic model owners retired before restoration began.
 The unreachable vLLM dummy workspace correction is demonstrated. Complete
 reference initialization remains unresolved. Wider native projection ownership
 reduces traffic/instructions but has **no qualified timing benefit** and is not
-enabled. The remaining projection gap is real; matching L2 traffic alone did
+enabled. The remaining projection gap is real. Matching L2 traffic alone did
 not close it. Preserve the load-dependency/instruction evidence and do not
 replace it with a claim that all remaining time is DRAM or NCCL.
 
@@ -284,7 +284,7 @@ The accepted GLM service is restored. Both exact USER units are active,
 `/health` reports healthy, and a fresh complete answer returns exactly`323`
 with finish reason`stop`. Separate restoration root
 `/tmp/lunaflux-glm-dummy-traffic-restoration-20261022-v1` records host minima
-17.563/19.099GiB and GPU maxima94.239/94.268GiB; both owned units report zero
+17.563/19.099GiB and GPU maxima94.239/94.268GiB. Both owned units report zero
 swap. The observer retired after health/answer verification and leaves the
 production service running. No overall benchmark, payload hash, numerical
 tolerance change or unqualified production selection occurred.

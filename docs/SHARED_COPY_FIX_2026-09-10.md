@@ -20,9 +20,9 @@ Implementation commit: `0e1e1a6`.
   other matrix pipelines. Producer vectors follow logical row order rather
   than gathering global rows in compact shared-tile order.
 - One private `projection_operand_transfer_source` lowers all four pipeline
-  copy sites. Invalid rows become explicit zero vector stores, rather than
+  copy sites. Invalid rows become explicit zero vector stores, instead of
   zero-byte asynchronous global-copy requests.
-- Narrow transfer rows use register-materialized vector reads/stores; wider
+- Narrow transfer rows use register-materialized vector reads/stores. Wider
   rows retain asynchronous copies. Small one/two-group intermediate folds
   also use register materialization after their predicated bypass-copy SASS
   retained excess in physical measurements.
@@ -35,7 +35,7 @@ workgroup distribution. Model semantics, ordered arithmetic, scheduler policy,
 public API, buffer capacity, and launch ABI are unchanged. No Qwen-name branch,
 runtime profiler, filesystem check, or new token-step allocation was added.
 The MoonBit agent/refactoring skills guided the shared lowering and regression
-tests; diagnostic orchestration uses `.mbtx`.
+tests. Diagnostic orchestration uses `.mbtx`.
 
 ## Counter progression
 
@@ -61,8 +61,8 @@ narrow transport trades some of that speed for zero source excess.
 
 ## Paired timing, T=1024
 
-Same GPU, captured repeated isolated launches, three interleaved trials;
-numbers below are medians in microseconds. These are operation measurements,
+Same GPU, captured repeated isolated launches, three interleaved trials.
+Numbers below are medians in microseconds. These are operation measurements,
 not end-to-end serving or baseline-framework comparisons.
 
 | Kernel | Previous | Final | Change in latency |
@@ -75,14 +75,14 @@ not end-to-end serving or baseline-framework comparisons.
 All paired outputs were bitwise equal across the eleven-token vector including
 T=1. Regressions are retained explicitly under the user's zero-conflict-first
 instruction, not labelled performance wins. r3 changes only four small-group
-MLP sources; these four main-kernel timing sources are byte-identical to r2.
+MLP sources. These four main-kernel timing sources are byte-identical to r2.
 
 ## Validation and remaining boundary
 
-- Native full suite at r2: 3,653/3,653; final r3 projection package: 39/39.
+- Native full suite at r2: 3,653/3,653. Final r3 projection package: 39/39.
 - Final warning-denied native check, interface generation and scoped format.
 - Independent GPU numerical probes across nine reduction widths for QKV,
-  dense and head; small MLP group coverage; paired main-kernel bit equality.
+  dense and head. Small MLP group coverage. Paired main-kernel bit equality.
 - 60 completed sanitizer invocations across r2/r3: memcheck, racecheck,
   initcheck and synccheck, all exit zero.
 - No deployment or production service was changed.
@@ -90,7 +90,7 @@ MLP sources; these four main-kernel timing sources are byte-identical to r2.
 Aggregate hardware counters are still nonzero. For example final T=1024
 gate/up reports load 57,286 and store 484,410 despite zero source-attributed
 excess. Those totals include replay behavior beyond the isolated address-bank
-metric; this run does not prove their entire cause or eliminate them. Their
+metric. This run does not prove their entire cause or eliminate them. Their
 remaining cost needs separate replay/instruction analysis, not an assertion
 that all physical conflicts disappeared.
 
@@ -111,7 +111,7 @@ Remote directories beneath `/run/user/1000/`:
   independent numerics and 16 sanitizer runs.
 
 The generated source comparison shows only `mlp-{256,512}-g{1,2}.cu` changed
-between r2 and r3; all other source files are byte-identical. Raw NCU reports,
+between r2 and r3. All other source files are byte-identical. Raw NCU reports,
 sources, CUBINs, stdout/stderr and diagnostic drivers are preserved, not
 overwritten. Supplemental driver awaiting approval:
 `/private/tmp/lunaflux-copy-coverage-run.mbtx`.
@@ -125,7 +125,7 @@ After renewed explicit approval, the previously blocked supplemental work was
 completed in a new, bounded current-runtime matrix: 178 cases / 356 valid
 samples, zero source excess, with shared-free cases separated from positive
 shared-layout coverage. Fresh Qwen comparison also found a small-batch
-performance regression; source-counter zero is not performance parity. See
+performance regression. Source-counter zero is not performance parity. See
 [the current-runtime report](SOURCE_COUNTERS_AND_QWEN_COMPARISON_2026-09-10.md)
 for the full vectors, corrected classifier history, timing table, and archive.
 The earlier campaign records and their original limitations remain unchanged.

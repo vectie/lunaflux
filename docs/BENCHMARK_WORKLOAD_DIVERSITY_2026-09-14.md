@@ -26,7 +26,7 @@ requests: 63, 65, 511, 513, 3583, 3585, 4031, 4033. Ragged outputs: 16, 112, 32,
 | Ragged staggered | 1788 | 2760 | 612 | 1123 |
 
 **Equal token counts are not equal attention work.** C8 uniform causal prefill
-pairs sum to 16,785,408; ragged pairs sum to 29,376,516 (75.0% more). Therefore
+pairs sum to 16,785,408. Ragged pairs sum to 29,376,516 (75.0% more). Therefore
 the ragged-input slowdown cannot be assigned entirely to batching or padding.
 Varying output length also changes active decode batch sizes and tail work.
 Arrival-relative TTFT can improve even when whole-campaign completion does not.
@@ -38,19 +38,19 @@ Neither observation proves general absence of prefix or scheduling effects.
 
 ## Why previous compiler work did not guarantee speedup
 
-1. The measured stage/window search retained the baseline artifacts; improving
+1. The measured stage/window search retained the baseline artifacts. Improving
    selection infrastructure without changing selected instructions cannot by
    itself speed up the GPU work.
 2. Resource-only selection was slower than timing-based selection. Occupancy
    is a constraint, not a performance objective.
-3. Complete ingress fusion lost to partial fusion in the measured chain; the
+3. Complete ingress fusion lost to partial fusion in the measured chain. The
    selected implementation consequently stayed partial.
 4. Uniform per-row attention microbenchmarks do not reproduce real steps that
    combine one long prefill row with short decode rows. A microbenchmark winner
    must be checked on that actual row distribution before production selection.
 5. A faster individual kernel has only its fraction of end-to-end time available
    to improve. Report changed code, selected route, invocation count and total
-   time together rather than counting implemented passes as performance gains.
+   time together instead of counting implemented passes as performance gains.
 
 ## Remaining controls, not yet completed
 
@@ -59,7 +59,7 @@ Neither observation proves general absence of prefix or scheduling effects.
 - Identical workload vectors on baseline and new runtime, including per-request
   TTFT, completion, token intervals, exact selected route and mixed row shapes.
 - Natural prompts, non-cycling token sequences, longer output tails, bucket-edge
-  shapes and held-out shapes; keep tuning and evaluation observations separate.
+  shapes and held-out shapes. Keep tuning and evaluation observations separate.
 - Current measured-route bundle physical qualification and independent numerical
   diagnosis of the previously observed final-token disagreement.
 
@@ -69,7 +69,7 @@ an out-of-capacity benchmark setup failure, not an inference performance result.
 
 Downloaded archive `/tmp/lunaflux-workload-diversity-20260914.tar.gz` matches the
 remote SHA-256 `6e5a14cd6c9f1d27c3a1f4369f5f72cdd3b308ffcc5367dc290dd25a2a7fe4c0`.
-Measured-route production integration was committed as `01ba1c46`; native check
+Measured-route production integration was committed as `01ba1c46`. Native check
 and all 3,757 tests passed. This is implementation validation, not a claim that
 the new measured route bundle has passed physical qualification.
 
@@ -97,17 +97,17 @@ table was used to force selection. Median wall times:
 
 There is no stable end-to-end improvement in these measurements. The expanded
 workloads did not reveal a hidden large c324 speedup. Actual selected-kernel
-profiling is being checked separately; bundle presence alone is not invocation
+profiling is being checked separately. Bundle presence alone is not invocation
 proof.
 
 Across 504 measured requests (32,256 tokens), 62 request sequences differ between
-the two bundles; each bundle has five differing repeated requests among its
+the two bundles. Each bundle has five differing repeated requests among its
 336 within-bundle repeat comparisons. Cross-bundle differences are in ragged
-cases, including repeatable first differences at positions 4, 10, 22 and 51;
-they are not confined to the final token. This exposes coverage missing from
+cases, including repeatable first differences at positions 4, 10, 22 and 51.
+They are not confined to the final token. This exposes coverage missing from
 uniform tests, but does not establish which output is numerically correct.
-Greedy divergence must be investigated against reference logits/tolerances;
-do not relabel token disagreement as proven accuracy loss or harmless rounding.
+Greedy divergence must be investigated against reference logits/tolerances.
+Do not relabel token disagreement as proven accuracy loss or harmless rounding.
 The alternate bundle remains experimental, not the new default.
 
 ## Actual selected-kernel trace
@@ -126,7 +126,7 @@ baseline trace has the same 2,688 prefill calls, 8,288 decode-attention calls an
 
 Thus the selected prefill kernel improves only 1.03% here, not the roughly 14%
 seen on the earlier uniform-row microcase. It represents about 21.2% of baseline
-GPU kernel time; saving 28.435 ms there predicts only about 0.22% of total kernel
+GPU kernel time. Saving 28.435 ms there predicts only about 0.22% of total kernel
 time. Observed aggregate savings are 26.075 ms (0.20%). This directly explains
 why this substitution does not materially move end-to-end throughput. It is not
 an absent-kernel-selection problem. These are single profiling comparisons,
@@ -143,5 +143,5 @@ The order/variant archive was downloaded to
 `37c863b7eaf0c3e6a8c7af220a07781d32d57f619a060e33e0dc27d7754b65cc`.
 The trace archive `/tmp/lunaflux-wide-selection-trace-20260914.tar.gz` has SHA-256
 `ed172591d436a5664a2dcfd80cd971bb9459eb2ae40f67ee8a2b506733982b74`.
-Both match the remote archives. A stalled first SFTP download was stopped;
-its empty local file was retained and the verified download uses a new name.
+Both match the remote archives. A stalled first SFTP download was stopped.
+Its empty local file was retained and the verified download uses a new name.

@@ -9,14 +9,14 @@ maximum and denominator borrow the dead score region instead.
 This is backend-neutral lifetime allocation of a functional fold result.
 CUDA lowering implements the phase boundaries with barriers. No dot, softmax,
 or PV arithmetic changes in an unchanged tile schedule. Existing pairwise
-live-span tests cover head dimensions 16–256 and synchronous/async schedules;
-new tests cover the prologue/terminal phases explicitly.
+live-span tests cover head dimensions 16–256 and synchronous/async schedules.
+New tests cover the prologue/terminal phases explicitly.
 
 ## Physical comparison
 
 RTX 5060 Ti, CUDA 13.1.115, BF16, 16 query heads / 8 KV heads, dimension 128,
 8-token pages. Each cell is the harness median GPU time in microseconds.
-Long cases use eight sequences; query counts below are **per sequence**.
+Long cases use eight sequences. Query counts below are **per sequence**.
 
 | Kernel schedule | Shared bytes | Single 128, context 128 | Q128, context 4096 | Q512, context 4096 |
 | --- | ---: | ---: | ---: | ---: |
@@ -35,13 +35,13 @@ an offline-selectable alternative, **not a universally installed default**.
 The campaign includes query vectors 16/64/128/256/512 and contexts
 512/1024/2048/4096, plus short and ragged inputs. Unchanged Q32/K32 schedules
 (both sync and async) are bit-exact against the previous output files. The
-larger K64 schedule passes the independent numerical reference checks; it is
+larger K64 schedule passes the independent numerical reference checks. It is
 not claimed bit-exact against K32. All three new realizations pass memcheck,
 racecheck, initcheck, and synccheck on the bounded correctness corpus.
 
 A separate query-map sharding experiment was slower and was removed. Its
 comparison harness also encountered duplicate log names after completing the
-first comparison; that failed harness run is not called a completed campaign.
+first comparison. That failed harness run is not called a completed campaign.
 
 Completed campaign: `/dev/shm/lunaflux-fold-storage-20260909-r1`.
 Downloaded archive: `/private/tmp/lunaflux-fold-storage-results-20260909-r1.tar.gz`.

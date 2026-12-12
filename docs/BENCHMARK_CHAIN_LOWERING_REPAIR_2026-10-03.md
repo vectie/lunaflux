@@ -10,7 +10,7 @@ attention gaps against vLLM/SGLang.
 
 Both changed modules reach actual serving launches. This is not an exporter-only
 change. No fresh reference-framework benchmark or production deployment was
-performed; old reference timings cannot establish a current cross-framework
+performed. Old reference timings cannot establish a current cross-framework
 ratio. The baseline is the repaired dual-score serving bundle described in
 [the preceding report](BENCHMARK_DUAL_SCORE_DOMAIN_REPAIR_2026-10-03.md).
 
@@ -21,13 +21,13 @@ lookahead actions and ordered accumulation. CUDA lowering now loads packed
 operands with `ldmatrix` and binds the complete row/column/half product in one
 PTX instruction region. This makes shared operands and carried accumulators
 visible together to the register allocator. The epilogue consumes the explicit
-accumulator ownership mapping rather than an opaque WMMA fragment representation.
+accumulator ownership mapping instead of an opaque WMMA fragment representation.
 Reduction order, geometry, staging count and numerical law are unchanged.
 
 The final ingress binding defines inactive B column owners as zero. This fixes
 an uninitialized-operand hazard introduced by evaluating a joint product whose
 column owners include an unstored tail. Independent fixtures now execute the
-small-dimension/tail cases rather than merely compiling them.
+small-dimension/tail cases instead of merely compiling them.
 
 Attention refines its existing immutable read-map union into complete current,
 complete page-aligned historical, and mixed/tail intervals. A complete affine
@@ -35,7 +35,7 @@ current tile uses direct current-row addresses without per-vector page/position
 selection. Historical lanes sharing a page use one owner lookup and retain V
 addresses. Invalid-page publication, zero filling and ordinary tail behavior
 remain intact. The page-owner width saturates before multiplication, including
-very large legal power-of-two page sizes; the overflow regression does not
+very large legal power-of-two page sizes. The overflow regression does not
 change generated CUDA for the measured page-size-eight ABI.
 
 These are pure product/interval specialization followed by private CUDA
@@ -59,14 +59,14 @@ and [source_query_stage.mbt](../kernels/luna_cuda_attention_tile_source/source_q
 Hardware is DGX Spark GB10, sm121, 48 SMs, UUID
 `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`. Compilation uses CUDA 13.0.88 and the
 existing pinned MoonBit toolchain. GPU workloads run serially, with a 32 GiB
-host-memory reserve. Counter containers have an 8 GiB no-swap limit; the serving
+host-memory reserve. Counter containers have an 8 GiB no-swap limit. The serving
 harness retains its 64 GiB limit. Minimum sampled serving MemAvailable is
 104,347,272 KiB, approximately 99.51 GiB.
 
 The two serving arms use the identical worker and launcher binaries, identical
 launch geometry, and identical seven other AOT modules. Only full ingress and
 readonly prefill modules change. Module-bound route measurements are regenerated
-for each arm. Both retain the same diagnostic forced mixed dispatch; this is a
+for each arm. Both retain the same diagnostic forced mixed dispatch. This is a
 package/selection comparison, not a fixed-route production promotion.
 
 The frozen attention cubin is sm120, while the new exporter binds sm121. That is
@@ -78,8 +78,8 @@ the other. Geometry, mathematical inputs and ordered numerical law match.
 ## Ordinary isolated timing
 
 Times are medians of five alternating ordinary CUDA-event samples, not profiler
-replay times. Raw sample vectors are preserved. All pairs are bitwise equal;
-attention additionally passes the independent scalar oracle. History denotes
+replay times. Raw sample vectors are preserved. All pairs are bitwise equal.
+Attention additionally passes the independent scalar oracle. History denotes
 preceding tokens, not launch capacity. The probe uses fragmented page IDs.
 
 First, the actual frozen serving cubins versus the new modules:
@@ -100,7 +100,7 @@ First, the actual frozen serving cubins versus the new modules:
 | Prefill attention | 1 | 1 | 4096 | No | 151.413 | 161.440 | **−6.62%** |
 
 The single-query prefill regression is retained, not hidden. Serving selects
-the distinct decode family for pure decode; this table does not justify
+the distinct decode family for pure decode. This table does not justify
 selecting matrix prefill universally.
 
 Source-only attention comparison, both compiled with identical sm121 flags:
@@ -123,7 +123,7 @@ latency improvement or a confidence-bounded whole-framework claim.
 
 Nsight Compute profiles one old and one new invocation for query2048,
 rows16/history4096, mixed. Counters use cold-cache replay and are not serving
-wall time. Attention below uses the same-target pair; ingress uses the actual
+wall time. Attention below uses the same-target pair. Ingress uses the actual
 frozen module. Mathematical instruction counts are unchanged.
 
 | Metric | Ingress before | Ingress after | Attention before | Attention after |
@@ -152,7 +152,7 @@ publication dependencies are not repaired merely by deleting address work.
 Stall ratios have changing active-issue denominators. They must not be added
 as wall-time percentages or read as absolute wait-duration changes. DRAM-byte
 measurements were not included in this pair, so it is not a bandwidth roofline.
-The same-target attention ptxas logs report zero stack/spill bytes; this is not
+The same-target attention ptxas logs report zero stack/spill bytes. This is not
 a substitute for arbitrary-shape runtime spill counters. Ingress runtime
 `LDL`/`STL` instruction counts are zero in the selected capture.
 
@@ -161,7 +161,7 @@ a substitute for arbitrary-shape runtime spill counters. Ingress runtime
 ABBA order supplies two fresh starts per arm, one measured trial per cell after
 warmup. Literal token inputs, output count and output sequences match. Workers
 drain successfully with empty runtime stderr. These small samples have no
-confidence interval; the long-output C16 sample ranges overlap.
+confidence interval. The long-output C16 sample ranges overlap.
 
 | Input / output / concurrency | Before samples ms | After samples ms | Before median ms | After median ms | Less time | Output tok/s before → after |
 | --- | --- | --- | ---: | ---: | ---: | --- |
@@ -173,8 +173,8 @@ confidence interval; the long-output C16 sample ranges overlap.
 Worker SHA-256 is
 `e52e695b8320d4d29d8fce43611e1e6ac3932e31e530dd8cf11c3dbd629a8675`.
 Changed ingress module SHA-256 is
-`84756ff213e9066f219543650705271efb9b1073fbd92147ebcc5c32f734f829`;
-changed readonly-prefill module is
+`84756ff213e9066f219543650705271efb9b1073fbd92147ebcc5c32f734f829`.
+Changed readonly-prefill module is
 `bfb8461b89becd441bfb9b8226ecc18a44fd6a5622b1ee905c5fa50209127647`.
 The dual-score decode module remains
 `462ebdcff2374a5ccbbb90a6d349601f8b1bce4ba28239319d283305e995aa79`.
@@ -185,7 +185,7 @@ A separate diagnostic launcher enables Nsight injection while preserving the
 exact worker and modules. The measured-only 4096/64/C16 trace window is
 4629.512 ms. All 21,908 observed kernel calls are graph nodes. The repaired
 ingress launches with 116 registers and the repaired c322 prefill with 232,
-matching qualified binaries; full ingress row64 ownership and the original
+matching qualified binaries. Full ingress row64 ownership and the original
 launch geometries are retained. The wide and partitioned attention alternatives
 are unchanged, not silently described as new implementations.
 
@@ -202,7 +202,7 @@ The additive activity budget, with overlaps retained, is:
 | Cross-chain overlap | 0.993 |
 
 Within non-additive kernel sums, partitioned decode partial alone is
-2016.653 ms; readonly prefill is 567.922 ms; ingress is 518.408 ms. Long-row
+2016.653 ms. Readonly prefill is 567.922 ms. Ingress is 518.408 ms. Long-row
 ingress is 412.377 ms of that ingress total, while decode-size ingress is
 103.939 ms. Thus the faster large-row ingress is only about nine percent of
 this profiled window, and tiny-row ingress is effectively unchanged. The
@@ -222,21 +222,21 @@ binding edit will close the historical 20–27%/26% reference gaps.
 
 ## Rejected work and validation
 
-The first raw per-MMA ingress binding retained too much accumulator-copy work;
-joint binding supersedes it. A joint attention PV consumer increased executed
+The first raw per-MMA ingress binding retained too much accumulator-copy work.
+Joint binding supersedes it. A joint attention PV consumer increased executed
 instructions by 3,392,544 and regressed ordinary mixed timing. Its extra
 address/selection/NOP cost exceeded the proposed fragment-sharing benefit.
-That implementation and unused helper were removed before the source commits;
-the failed/regressed campaign remains preserved.
+That implementation and unused helper were removed before the source commits.
+The failed/regressed campaign remains preserved.
 
 Affected-package tests pass, including complete versus mixed/tail source
 generation and the large-page-width boundary. The native warning-denied check
 uses the existing toolchain migration suppression list
-`-79-20-29-25-92-14`; it is not an all-warnings-enabled claim. The full working-tree
+`-79-20-29-25-92-14`. It is not an all-warnings-enabled claim. The full working-tree
 suite passed 4,281/4,281 before the additional overflow regression. The final
 full-suite rerun passes **4,282/4,282**. `moon info`, whole-tree formatting,
 and diff whitespace checks pass. Each new standalone helper passes a
-warning-denied native check; the timing summarizer's regression checks median
+warning-denied native check. The timing summarizer's regression checks median
 purity and rejects zero, negative, nonfinite, missing and duplicate timings.
 
 Both selected kernels compile deterministically in two independent invocations.
@@ -250,7 +250,7 @@ Primary final root:
 It includes final selected sources/cubins, paired raw timing, ordinary ABBA
 serving, same-target controls, final NCU reports, independent fixtures, and the
 measured-window Nsight trace. Earlier experimental roots remain preserved.
-The compact four-campaign archive contains 11,907 files; its explicit exclusions
+The compact four-campaign archive contains 11,907 files. Its explicit exclusions
 include source/build caches and deployment/model copies, not silently missing
 profiler logs. The full original remote roots remain in place. Archive SHA-256,
 verified after downloading without overwrite, is
@@ -260,7 +260,7 @@ verified after downloading without overwrite, is
 
 The terminal instruction repairs above did not fix attention's asynchronous
 copy completion and workgroup-publication dependencies. The latest mixed
-prefill result remains almost flat; the selected partitioned decode was not
+prefill result remains almost flat. The selected partitioned decode was not
 changed by those repairs. It is incorrect to call the load/barrier bottleneck
 solved on the strength of fewer address or register-copy instructions.
 
@@ -270,8 +270,8 @@ retains candidate c454's dual-score numerical law, KV32, two query heads per
 KV head, eight partitions, capacity grid 32×8×8, ordered fold and merge. Both
 arms are compiled for sm121 with identical strict arithmetic flags and a
 128-register cap. Current K acquisition publishes the previous V readers,
-then issues current V; current V acquisition publishes completed K readers,
-then issues next K. K copies overlap PV; V copies overlap QK. The two
+then issues current V. Current V acquisition publishes completed K readers,
+then issues next K. K copies overlap PV. V copies overlap QK. The two
 publications per tile and terminal reader handoff remain necessary.
 
 | Resource | Paired stages | Independent single slots |
@@ -318,12 +318,12 @@ Fresh cold-cache Nsight Compute capture of one partial invocation, C16/4096:
 | Profiled partial invocation µs | 1216.608 | 1216.800 |
 
 These ratios are not percentages of wall time. Increased residency creates
-more stalled resident warps without materially increasing eligible warps;
-it does not prove that absolute memory latency doubled. In the original,
+more stalled resident warps without materially increasing eligible warps.
+It does not prove that absolute memory latency doubled. In the original,
 the hottest sampled PC is `BAR.SYNC.DEFER_BLOCKING` immediately after
 `DEPBAR.LE SB0, 0x1`. In the alternative, the hottest two sampled PCs are
 adjacent to `DEPBAR.LE SB0, 0x0` and their subsequent publications. The sampled
-`UMOV` is not itself a global load; disassembly identifies the preceding
+`UMOV` is not itself a global load. Disassembly identifies the preceding
 copy-completion dependency. Both arms still stop on operand readiness.
 
 This falsifies the proposed shortcut that halving staging storage and raising

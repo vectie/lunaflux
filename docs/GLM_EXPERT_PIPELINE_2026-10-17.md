@@ -20,8 +20,8 @@ multiple live stages. This motivates a measured experiment, not a claim that
 Marlin is the exact selected vLLM kernel for this checkpoint.
 
 At most two candidate schedules: two-slot independent staging, and two-slot
-shared-left staging. An immutable grouped-matrix plan selects stage count;
-physical storage/lifetime planning defines disjoint slots; private CUDA lowering
+shared-left staging. An immutable grouped-matrix plan selects stage count.
+Physical storage/lifetime planning defines disjoint slots. Private CUDA lowering
 publishes the next chunk before consuming the current chunk. Ascending K order,
 MMA arithmetic, scales, activation quantization and output publication remain
 unchanged. Test boundary chunks, stage retirement, exact outputs, sanitizers,
@@ -38,14 +38,14 @@ Its NCU gate/up capture shows 96.53M to 125.83M warp instructions, shared memory
 14,848 to 28,672 bytes, active warps 45.66% to 23.94%, load-wait percentage
 75.46% to 64.67%, and barrier percentage 19.52% to 25.00%. Counter percentages
 are not additive wall-time contributions. Requested DRAM-byte metrics were
-not emitted by this device/report; no bandwidth claim is inferred.
+not emitted by this device/report. No bandwidth claim is inferred.
 
 Reusing the sequential gate/up scratch restored the intended footprint, but
 R22 chain median was 7.749 versus 7.783 ms (less than 0.5%). Two-stage paired
 staging likewise had no useful benefit. All retained probe roots start with
 `/tmp/lunaflux-glm-fp4-performance-two-stage-20261017-` or
 `/tmp/lunaflux-glm-fp4-performance-two-stage-paired-20261017-v1`.
-These experimental source changes were removed from the repository; their
+These experimental source changes were removed from the repository. Their
 generated sources, negative measurements and counters remain in those roots.
 
 ## Stable grouping fix
@@ -56,7 +56,7 @@ pure `StableAssignmentPlan` factors first-occurrence order into independent
 leader/rank calculations, one ordered integer prefix, and uniquely owned
 publication. CUDA lowering alone chooses bounded shared storage and thread
 mapping. Arithmetic, expert order, within-expert order and padded metadata are
-unchanged; large capacities retain the previous implementation.
+unchanged. Large capacities retain the previous implementation.
 
 `stable-ranks-20261017-v1` R22 chain median is 6.771 versus 7.793 ms (13.1%
 less component time), with bitwise outputs/workspaces. The v2 harness also
@@ -64,7 +64,7 @@ compares the entire padded metadata area. Its separate integer oracle covers
 35 combinations of empty, invalid, singleton, boundary and capacity rows,
 with identical, distinct and mixed expert patterns. All 35 pass plain,
 memcheck/full leak, racecheck and synccheck runs under 2 GiB/no swap.
-The component result is not a 13.1% engine claim; full-model measurements
+The component result is not a 13.1% engine claim. Full-model measurements
 below show the smaller end-to-end benefit.
 
 The fresh retained-engine cohort `/tmp/lunaflux-model-bench-glm-baseline-20261017-v1`
@@ -95,7 +95,7 @@ not full-model timings or counters from vLLM.
 
 The local vLLM `csrc/libtorch_stable/moe/moe_align_sum_kernels.cu` similarly
 distributes route counting and performs an integer prefix before publication.
-We preserve our existing first-occurrence/job order rather than copying its
+We preserve our existing first-occurrence/job order instead of copying its
 expert-sorted or atomic placement contract. The compiler contains no reference
 engine dependencies or measured-output comparisons.
 
@@ -104,13 +104,13 @@ Implementation `149aa071` builds cleanly on ARM in
 `/tmp/lunaflux-glm-expert-tp-stable-ranks-20261017-v1` has the parallel assignment
 in all 42 routed layers in each rank's generated AOT source. Existing plan
 memory remains 98,648,722,228 / 99,918,135,092 bytes. Warning-denied native check
-passes with existing migration exclusions unchanged; affected native tests
+passes with existing migration exclusions unchanged. Affected native tests
 pass 170/170. Unrelated dirty migration/TLS changes remain unstaged.
 
 The full working-tree native suite ran 5,159 tests: 5,158 passed, and the
 existing `service/online_tcp/control_server_wbtest.mbt:53` zero-wait socket test
 timed out. This was not a clean full-suite pass. No timeout, tolerance or
-warning policy was changed in response; an isolated rerun is recorded below.
+warning policy was changed in response. An isolated rerun is recorded below.
 The unchanged `service/online_tcp` package then passed 57/57 in isolation.
 This supports timing sensitivity under concurrent local load, not a claim that
 the original full-suite failure did not occur.
@@ -131,13 +131,13 @@ long-context, concurrent-serving or independent model correctness.
 | Stable ranks | 4.503 s | 1.986 s | 3.88% |
 | Stable ranks repeat | 4.488 s | 1.978 s | 4.20% |
 
-The first-token improvement is about 9%; post-prefill time is approximately
+The first-token improvement is about 9%. Post-prefill time is approximately
 unchanged. The fix is useful but does not close the remaining expert-matrix
 gap. Roots are `/tmp/lunaflux-model-bench-glm-baseline-20261017-v1`,
 `/tmp/lunaflux-model-bench-glm-stable-ranks-20261017-v1` and
 `/tmp/lunaflux-model-bench-glm-stable-ranks-repeat-20261017-v1`.
 Both ranks exit successfully and close CUDA. The first two observed minimum
-host reserves are 22.32 and 22.43 GiB; task swap remains zero.
+host reserves are 22.32 and 22.43 GiB. Task swap remains zero.
 
 The fresh reference root is
 `/tmp/lunaflux-reference-bench-vllm-glm-20261017-v1`. Its startup log explicitly
@@ -150,14 +150,14 @@ post-fix selected trace must be reported separately from older ratios stored
 in the initial comparison reports.
 
 The current native expert path already uses packed E2M1 operands and the
-`mxf4nvf4.block_scale` matrix instruction; the earlier decoded-BF16 limitation
+`mxf4nvf4.block_scale` matrix instruction. The earlier decoded-BF16 limitation
 in the October 13 report is historical, not the current explanation. Its
 remaining source-level scheduling restriction is one published K chunk at a
 time (`commit_group; wait_group 0`, compute, reader barrier), with 16-row
 groups and separate gate/up reductions in the retained schedule. The tested
 two-stage replacements did not demonstrate a useful gain. FlashInfer's
 adapter alone does not prove which lower-level schedule accounts for the
-remaining end-to-end difference; that requires selected reference-kernel
+remaining end-to-end difference. That requires selected reference-kernel
 tracing, not another unsupported inference from library names.
 
 ## Fresh vLLM comparison
@@ -165,7 +165,7 @@ tracing, not another unsupported inference from library names.
 The fresh reference completes all six literal requests with HTTP 200 in
 3.150044 s (one warmup excluded). Per-request times are
 0.384370 / 0.388344 / 0.654044 / 0.665396 / 0.675554 / 0.382336 s.
-Native outputs contain 4 / 3 / 8 / 8 / 8 / 3 tokens; vLLM contains
+Native outputs contain 4 / 3 / 8 / 8 / 8 / 3 tokens. VLLM contains
 4 / 4 / 8 / 8 / 8 / 3, so arithmetic is excluded from the equal-output-count
 subset. Equal counts are not proof of equivalent outputs or numerical behavior.
 
@@ -177,22 +177,22 @@ subset. Equal counts are not proof of equivalent outputs or numerical behavior.
 | Stable ranks repeat | 3.989 s | 44.44% |
 
 This is a 4.2% native improvement on that subset, not performance parity.
-The older 43% gap used an older vLLM cohort (2.912043 s for that subset);
-do not compare that percentage directly with the fresh 44.44% and call it
+The older 43% gap used an older vLLM cohort (2.912043 s for that subset).
+Do not compare that percentage directly with the fresh 44.44% and call it
 a native regression. Both current native versions use the same fresh
 reference here. Reports are `comparison-fresh-reference.json` in each native
-root. Native CLI completion includes diagnostic output/retirement; reference
+root. Native CLI completion includes diagnostic output/retirement. Reference
 timing is buffered HTTP completion. The reference selects FP8 MLA KV while
 native uses BF16 KV. This is matched prompts, not an identical numerical policy.
 
-The reference's observed host-memory minimum is 17.488 GiB; its inspected
+The reference's observed host-memory minimum is 17.488 GiB. Its inspected
 GPU allocations are 92,736 MiB on each Spark, below 100 GiB. Docker task caps
 are 96 GiB with no task swap. Native repeat's observed minimum is 22.585 GiB.
 The reference emits its existing gate/up global-scale mismatch warning.
 After successful responses the requested stop produces head exit 0 and worker
 exit 137, which makes the generic watcher report failure. The retained log
 shows shutdown after responses and ample released memory, not a reserve breach
-or an inference failure; both GPU owners are gone before the native trace starts.
+or an inference failure. Both GPU owners are gone before the native trace starts.
 
 ## Selected full-model trace
 
@@ -210,11 +210,11 @@ Egress step 3 is the warmed measured prefill, not the cold first step:
 | Entire routed family | 138.060672 | 121.275200 |
 
 Ingress grouping is independently 0.168192 ms. This establishes actual
-full-model propagation of the grouping fix; gate/up and down remain essentially
+full-model propagation of the grouping fix. Gate/up and down remain essentially
 unchanged. Egress prefill span falls 305.013 to 274.785 ms, while kernel-free
 intervals change 25.238 to 9.112 ms. These profiled intervals cannot be
 substituted for unprofiled request latency or summed across TP ranks. Egress
-decode span is 215.549 versus 207.969 ms in the historical trace; its collective
+decode span is 215.549 versus 207.969 ms in the historical trace. Its collective
 and host-gap distribution changes under profiling, while the unprofiled cohort
 does not demonstrate a material decode improvement.
 
@@ -224,21 +224,21 @@ does not remove those costs or establish their precise excess versus reference.
 Both ranks retain 91 graph launches and 90 collective launches per step,
 with zero `cuStreamQuery` calls before the last collective enqueue. This is
 not a fallback to a missing graph path or a recurrence of whole-stream polling.
-Both ranks exit zero and close CUDA; trace memory floor is 19.494 GiB, task swap
+Both ranks exit zero and close CUDA. Trace memory floor is 19.494 GiB, task swap
 zero. Profilers/converters retire before the original containers are restarted.
 
 ## Restoration and replacement boundary
 
 At 12:52:55–56 CST on October 17, the original `glm53-exl3-worker` and
 `glm53-exl3-head` containers were restarted, not recreated. Their Docker IDs
-remain `785b9b6a03b9` and `2bd8297b9569`; `glm53-nfs` remained running throughout.
+remain `785b9b6a03b9` and `2bd8297b9569`. `glm53-nfs` remained running throughout.
 At 13:01:04, the head's `/health` returns HTTP 200 and `/v1/models` lists
 `GLM-5.3-Flash-EXL3`. Both original containers are running and report no OOM.
 No task benchmark, profiler or GPU workload remains active.
 
 The restored original deployment is EXL3 with its existing draft model,
-multimodal configuration, 850,000-token maximum and 0.85 utilization setting;
-it is not the bounded NVFP4 reference used above. Its settings were preserved.
+multimodal configuration, 850,000-token maximum and 0.85 utilization setting.
+It is not the bounded NVFP4 reference used above. Its settings were preserved.
 Immediately after restoration, GPU allocation is approximately 100.4 GiB per
 Spark and the head has about 8.34 GiB available host RAM. **Those original
 production settings do not meet the benchmark's 100 GiB/16 GiB envelope.**
@@ -259,8 +259,8 @@ The original service is temporarily stopped again with explicit permission.
 The first bounded vLLM trace (`cutlass-trace-20261017-v1`) was stopped by the
 independent memory guard during graph capture: 16,268,312 KiB available is
 below the 16 GiB floor. No OOM or performance result is inferred. The separate
-v2 trace disables graph capture only for selected-kernel identification;
-ordinary graph-enabled timing remains unchanged.
+v2 trace disables graph capture only for selected-kernel identification.
+Ordinary graph-enabled timing remains unchanged.
 
 External installed-FlashInfer component root
 `/tmp/lunaflux-glm-cutlass-component-r22-20261017-v3` uses synthetic NVFP4
@@ -273,20 +273,20 @@ Both have about 22.9% active warps, 168 registers/thread and 89,088 dynamic
 shared bytes. These are synthetic component measurements, not serving times
 or captured checkpoint arithmetic. Pending server-symbol comparison must not
 be silently assumed. The CLI prints "outputs matched" even with no supplied
-output oracle; this is explicitly NOT a numerical correctness result.
+output oracle. This is explicitly NOT a numerical correctness result.
 
 At most two new schedules: 64-column and 128-column output ownership with the
 same 16 logical rows, K ordering, quantization and publication. An immutable
 grouped-matrix column plan drives physical operand regions and terminal CUDA
 fragment ownership. Fewer independent output tiles should amortize producer
-addressing and barriers; resource growth may negate the benefit. Compare
+addressing and barriers. Resource growth may negate the benefit. Compare
 against frozen stable-grouping sources with alternating complete-chain trials,
 bitwise workspace/output checks, sanitizer boundaries, and new counters.
 Neither wider tiles nor the earlier rejected two-stage pipeline become a
 default merely because CUTLASS uses them. No payload hashing.
 
 The eager v2 serving trace also stopped at the host reserve (16,693,680 KiB
-available); it produced no valid serving trace. Both reference pairs were
+available). It produced no valid serving trace. Both reference pairs were
 retired without relaxing the floor. Consequently the installed CUTLASS
 component symbols are measured, but their identity with the live serving
 invocation remains unverified.
@@ -301,25 +301,25 @@ not an all-shape sanitizer claim. Roots are
 `/tmp/lunaflux-glm-fp4-performance-tails128-20261017-v1`.
 
 At R22, median capacity-grid chain time moves from 6780.067 to 6673.101 us
-with 64 columns (1.58% less). Trimmed diagnostic grids do not improve; 128
+with 64 columns (1.58% less). Trimmed diagnostic grids do not improve. 128
 columns regress R3. The 64-column actual-source counter replay reduces
 gate/up warp instructions from 96.53M to 73.42M, but long-scoreboard remains
 81.07% to 81.62%. Down instructions fall 49.42M to 33.75M and long-scoreboard
 70.34% to 57.71%. These counters do not establish a full-model gain.
-CUTLASS's 128 logical rows also perform more padded arithmetic than our 16;
-its higher tensor-activity percentage is not directly useful-work efficiency.
+CUTLASS's 128 logical rows also perform more padded arithmetic than our 16.
+Its higher tensor-activity percentage is not directly useful-work efficiency.
 
 The next source-pinned full-model trial uses 64 columns as the CUDA backend's
-grouped FP4 choice. Its default status is provisional until that test; no
+grouped FP4 choice. Its default status is provisional until that test. No
 original GLM serving container or configuration is changed. Pure grouped
-matrix ownership drives physical storage and terminal fragment lowering;
-comparison data and reference dependencies remain outside the compiler.
+matrix ownership drives physical storage and terminal fragment lowering.
+Comparison data and reference dependencies remain outside the compiler.
 
 Validation after this change: full native suite 5161/5161, warning-denied
 native check with the existing `-20-25-29-35-79-92` migration exclusions,
 and the external runner regressions pass. Tail H192/I320 at R3 also has zero
-memcheck/leak/race/synchronization errors. Pinned `15adf788` ARM build passes;
-both AOT rank sources contain all 42 widened routed gate/up and down paths.
+memcheck/leak/race/synchronization errors. Pinned `15adf788` ARM build passes.
+Both AOT rank sources contain all 42 widened routed gate/up and down paths.
 Planned bytes remain 98,648,722,228 / 99,918,135,092.
 
 Trace v3 was a distinct setup failure, not a reserve breach or kernel result:
@@ -344,12 +344,12 @@ retained 32-column binary was rechecked between the two candidate runs.
 | 64-column repeat | .572 / .539 / .911 / .929 / .937 / .586 | 4.474 | 1.993 |
 
 The repeat is only 0.73% faster overall than the fresh retained run and its
-arithmetic prompt is slower; the first run regresses, dominated by one code
+arithmetic prompt is slower. The first run regresses, dominated by one code
 prompt. Its cause is not established by these unprofiled measurements. Do not
 discard that result or declare a reliable improvement from the best run.
 The five equal-output-count sums are 4.279 / 4.000 / 3.935 s, respectively,
 against the same-day vLLM 2.761700 s. Retained completion remains 44.84% above
-vLLM; this campaign has not closed the gap. Both engines' different timing
+vLLM. This campaign has not closed the gap. Both engines' different timing
 boundaries and KV policies, and the unequal arithmetic completion length,
 remain as documented above.
 
@@ -361,7 +361,7 @@ the major matrix pipeline bottleneck. Comparison stays outside the compiler.
 
 Roots: `/tmp/lunaflux-model-bench-glm-columns64-20261017-v1`,
 `/tmp/lunaflux-model-bench-glm-retained32-recheck-20261017-v1`, and
-`/tmp/lunaflux-model-bench-glm-columns64-repeat-20261017-v1`; each contains
+`/tmp/lunaflux-model-bench-glm-columns64-repeat-20261017-v1`. Each contains
 literal IDs, source/runtime selection, per-request outputs, terminal/release
 logs, independent host-memory observations and `comparison.json`.
 
@@ -372,7 +372,7 @@ In the image's `flashinfer/data/cutlass/include/cutlass/gemm/dispatch_policy.hpp
 1494–1505, those parameters mean two mainloop stages and three scheduler
 pipeline stages, **not** three MMA stages. The cooperative kernel header
 `kernel/sm90_gemm_array_tma_warpspecialized_cooperative.hpp` 456–460 defines
-one producer warp group and two cooperating consumer groups; 626–902 and
+one producer warp group and two cooperating consumer groups. 626–902 and
 904–1074 separate producer and consumer execution. Its collective
 `collective/sm120_blockscaled_mma_array_tma.hpp` uses `PipelineTmaAsync` at 168,
 producer acquire at 753, TMA copies of A/B/SFA/SFB at 763–767, and consumer
@@ -384,7 +384,7 @@ barrier before the next chunk. Column ownership does not change that
 sequence. This is a concrete transport/role-scheduling difference, not proof
 that copying the reference tile size or adding IR layers alone will accelerate
 the full model. A future independent producer/consumer transport plan must
-preserve operand/scaling arithmetic and reader lifetimes; TMA descriptor/warp
+preserve operand/scaling arithmetic and reader lifetimes. TMA descriptor/warp
 details belong only in CUDA lowering. Do not infer a quantitative full-model
 gain from this source difference before an executable paired measurement.
 
@@ -392,7 +392,7 @@ gain from this source difference before an executable paired measurement.
 
 Compact eager trace v4 supplies the required 256 MiB state, but still reaches
 the reserve guard during startup/warmup: rank 0 has 16,655,500 KiB available,
-below 16,777,216 KiB. The watcher requests paired shutdown; rank exits 1/137
+below 16,777,216 KiB. The watcher requests paired shutdown. Rank exits 1/137
 after that request are not evidence of an OOM. Both GPUs and profilers are
 subsequently released. The retained logs are in
 `/tmp/lunaflux-reference-bench-vllm-glm-cutlass-trace-20261017-v4`.
@@ -407,7 +407,7 @@ gate/up instructions matched the retained binary, but down instruction order
 and register assignment differed even though resource totals were unchanged.
 The single-fragment plan now partially evaluates fragment offsets/publication
 coordinates and preserves its established declaration and loop policy. Wider
-ownership still shares its left fragment through the same lowering; no copied
+ownership still shares its left fragment through the same lowering. No copied
 legacy implementation or model-specific branch is introduced.
 
 The paired default export at
@@ -422,7 +422,7 @@ at R1/R3/R22/R64 on both capacity and trimmed grids, with 288 distinct banks,
 no nonfinite values and no device errors. The R3 capacity full-bank memcheck,
 full leak check, racecheck and synccheck all report zero issues. This does not
 expand sanitizer coverage to every shape. Full native tests after the final
-partial-evaluation correction pass 5161/5161; warning-denied native check uses
+partial-evaluation correction pass 5161/5161. Warning-denied native check uses
 the unchanged migration exclusions above. Targeted `moon info` completes with
 561 existing migration warnings and zero errors. The external instruction
 comparison runner passes its own regression.
@@ -431,14 +431,14 @@ The two-schedule experiment budget is exhausted without a reliable full-model
 winner. AKO's measured decision is to preserve the retained production schedule
 and the unsuccessful evidence, not to promote the best noisy sample. The next
 performance change would need an independent producer/consumer transport
-schedule and a memory-feasible actual-serving capture; it is not implemented
+schedule and a memory-feasible actual-serving capture. It is not implemented
 or benchmark-proven in this phase. No integrity scans or payload hashes were
 performed.
 
 Further read-only inspection of the **installed** FlashInfer
 `data/csrc/fused_moe/cutlass_backend/cutlass_fused_moe_kernels.cuh` narrows the
 transport prerequisite: `expandInputRowsKernel` at 1430–1524 duplicates and
-permutes original activation rows; the normal path invokes it at 3899 and
+permutes original activation rows. The normal path invokes it at 3899 and
 then sets up TMA-specialized inputs. At 4128 its GEMM input is the permuted
 buffer. Our `fp4_fragment_pipeline.mbt` instead resolves `job_ids[row]` and
 the original source row inside each operand loader. A TMA schedule cannot
@@ -447,7 +447,7 @@ simply replace that indirect gather with a rectangular copy.
 The next experiment therefore needs to cost **row/scales materialization +
 grouped matrix execution**, not only the matrix kernel. A pure physical plan
 can choose an indexed view or expert-contiguous temporary with explicit
-workspace, producer/consumer ownership and retirement; CUDA alone binds TMA
+workspace, producer/consumer ownership and retirement. CUDA alone binds TMA
 descriptors and warp roles. Preserve quantized payload/scales and stable
 publication order, and compare the complete chain. This is an identified
 source-level prerequisite, not proof of the selected serving route or a
@@ -457,12 +457,12 @@ implementation was promoted in this phase.
 ## Final restoration after the CUTLASS follow-up
 
 All follow-up benchmark/profiler owners retired before restoration. The same
-original worker was restarted at 14:37:25 CST and head at 14:37:26; neither
+original worker was restarted at 14:37:25 CST and head at 14:37:26. Neither
 container was recreated or reconfigured. At 14:45:35 the health endpoint
-returns HTTP 200; at 14:45:46 `/v1/models` lists `GLM-5.3-Flash-EXL3` with its
+returns HTTP 200. At 14:45:46 `/v1/models` lists `GLM-5.3-Flash-EXL3` with its
 original 850,000-token maximum. The full Docker IDs still match those recorded
 above, both are running without OOM, and `glm53-nfs` stayed running throughout.
-Only the original vLLM GPU processes remain; no benchmark runs alongside them.
+Only the original vLLM GPU processes remain. No benchmark runs alongside them.
 
 This restoration's snapshot is 102,162/102,164 MiB GPU allocation and
 9,505,516/11,628,808 KiB available host RAM (about 9.1/11.1 GiB). GPU allocation

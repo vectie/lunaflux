@@ -9,7 +9,7 @@ The measurements below are the retained pre-fix comparison, not the latest score
 RTX 5060 Ti, Qwen3-0.6B BF16, identical repeated/truncated token-ID prompts,
 greedy generation, forced output length, prefix reuse disabled. Each cell has
 one warmup and five measured bursts. LunaFlux ran first, followed by vLLM
-0.24.0 and SGLang 0.5.2 on the same day and device; no GPU workloads overlapped.
+0.24.0 and SGLang 0.5.2 on the same day and device. No GPU workloads overlapped.
 This is sequential, not randomized/counterbalanced, and not a sustained-load
 or p99 study. Engine-native scheduler/kernel settings are retained: these are
 end-to-end comparisons, not identically scheduled operation replays.
@@ -17,8 +17,8 @@ end-to-end comparisons, not identically scheduled operation replays.
 LunaFlux source snapshot is
 `959032e9312508b7e2afc4bb78460ccfa866853ee05ee755488e621853cb7ef2`
 (`82f00517` plus existing worktree changes). All standard/fused artifacts were
-regenerated. The measured attention table selects c322; it does not select c324.
-Runtime preparation's `gpu_tested=false` receipt predates testing; the later
+regenerated. The measured attention table selects c322. It does not select c324.
+Runtime preparation's `gpu_tested=false` receipt predates testing. The later
 `current/lunaflux/RESULT.txt` records the completed serving campaign.
 
 Mean output tokens/s includes prefill:
@@ -39,9 +39,9 @@ Mean output tokens/s includes prefill:
 | 4096/64 | 16 | 175.32 | 266.38 | 260.71 |
 
 SGLang has retained outliers, not discarded samples: 512/C16 trial 5 is
-877.46 tok/s versus approximately 1595–1600 in the other four trials;
+877.46 tok/s versus approximately 1595–1600 in the other four trials.
 4096/C16 trial 3 is 229.39 versus approximately 268.5 otherwise. Means include
-them. Five bursts do not establish robust tail statistics or explain their cause.
+them. Five bursts do not establish reliable tail statistics or explain their cause.
 
 Long-input client timing (LF / vLLM / SGLang):
 
@@ -56,12 +56,12 @@ Long-input client timing (LF / vLLM / SGLang):
 
 4096/C16 LF wall time is 1.519x vLLM and 1.481x SGLang. Its large gap is
 not exclusively before the first token. The client token intervals include
-remaining prefill interference, scheduling and transport; they do not isolate
+remaining prefill interference, scheduling and transport. They do not isolate
 steady-state decode GPU cost. New selected-kernel traces at this coordinate
 are required before assigning the gap to a specific kernel or graph fallback.
 
 All 500 measured requests per engine completed with the expected token counts.
-At 3072/C8, all three engines produced two sequences; LF also produced two at
+At 3072/C8, all three engines produced two sequences. LF also produced two at
 C16 while each baseline produced one. Baseline 3072 sequences belong to LF's
 observed sequence pool, not necessarily the same ordinal request's sequence.
 At 1528/C1 SGLang's five sequences differ from LF's. Other cells have matching
@@ -69,7 +69,7 @@ sequence pools. This is not blanket deterministic equivalence or quality validat
 
 ## Which proposed optimizations are actually unfinished?
 
-The earlier five mechanisms are present; their integration/coverage is uneven.
+The earlier five mechanisms are present. Their integration/coverage is uneven.
 This audit reads current source and the tested runtime, not only old TODO prose.
 
 | Proposed work | Present now | Concrete remaining work |
@@ -90,7 +90,7 @@ Related items must not be called absent:
 - Independent prefill/decode kernels, split-K partial/merge, continuous batching,
   and prefill/decode/mixed execution-graph buckets exist. The remaining task is
   actual 4096/C16 row/token/padding/owner/replay/metadata/idle-gap attribution,
-  including shrinking batches, rather than implementing batching from scratch.
+  including shrinking batches, instead of implementing batching from scratch.
 - Residual+RMSNorm and partial attention ingress are in the tested bundle.
   Full ingress source/export support exists but is not selected here.
 - Current output variation remains unresolved. Any scheduling or fold change
@@ -105,8 +105,8 @@ Source anchors: `kernels/luna_projection_tile_compiler/fold_pipeline.mbt`,
 `cmd/lunaflux_qwen3_bf16_candidate_export/main.mbt` (frontier creation/tuning
 and `qwen_wide_query_prefill_variant`), `engine/device_step/graph_bucket.mbt`.
 
-Next order: profile actual 4096/C16 versus C8 and 3072/C16; identify selected
-per-step work and resources; then implement per-bucket selection/resource
+Next order: profile actual 4096/C16 versus C8 and 3072/C16. Identify selected
+per-step work and resources. Then implement per-bucket selection/resource
 feedback and the demonstrated projection/fusion gaps. A half-vLLM target is
 still unproven. No kernel or production deployment was changed in this audit.
 
@@ -126,4 +126,4 @@ SHA-256 `d2bbb24b6f92cc9783261fd11bd6cc0c45b91a4e1c8d2c7743ef5afa249cb0f4`.
 LF archive: `/tmp/lunaflux-instruction-fix.9n6ITe/e2e-results-20260914.tar.gz`,
 SHA-256 `f98d0109e44636a40048f35bfb77acdfbb104d90fd19855199878bcc1cff9c30`.
 Both local hashes match their remote originals. The three-way summary script
-passed a warning-denied build; no production source was modified.
+passed a warning-denied build. No production source was modified.
