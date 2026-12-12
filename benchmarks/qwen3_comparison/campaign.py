@@ -456,6 +456,10 @@ def run_campaign(
     output: Path,
     resume: Path | None = None,
 ) -> None:
+    # Keep the historical schema and statistics available for evidence review.
+    # A smaller comparison matrix would silently change the qualification gate.
+    if any(engine["name"] in {"vllm", "sglang"} for engine in campaign["engines"]):
+        raise ContractError("historical comparison engines are offline only")
     if not output.is_absolute() or output.exists() or output.parent.resolve() != output.parent:
         raise ContractError("output must be a new canonical absolute path")
     if resume is None:

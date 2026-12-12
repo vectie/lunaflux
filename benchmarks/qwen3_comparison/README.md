@@ -1,4 +1,8 @@
-# Qwen3-0.6B comparative benchmark
+# Qwen3-0.6B historical comparative benchmark
+
+The legacy three-engine matrix is closed to new runs. Its schema, raw
+measurements and parser fixtures are retained for offline review. A smaller
+matrix, replay or fabricated receipt cannot qualify a new deployment.
 
 This external harness compares LunaFlux, vLLM, SGLang, and llama.cpp on the pinned
 dense Qwen3-0.6B model. It is not imported by the serving runtime, does not
@@ -93,38 +97,11 @@ python3 -B benchmarks/qwen3_comparison/prepare_corpus.py \
   --output ABS_NEW_TOKENIZED_WORKLOAD_JSONL
 ```
 
-## Lifecycle launcher contract
+## Historical lifecycle contract
 
-No environment is created or modified. The campaign calls each absolute,
-digest-pinned launcher directly without a shell command string. The vLLM and
-SGLang launchers use this fixed argument contract:
-
-```text
-LAUNCHER ENV_PREFIX_OR_NATIVE EXACT_VERSION ABS_MODEL_ROOT ABS_MODEL_ADMISSION#sha256=HEX 127.0.0.1 PORT
-```
-
-The vLLM and SGLang implementations are:
-
-```sh
-scripts/start-qwen3-vllm-benchmark-server.sh \
-  ABS_PINNED_VLLM_CONDA_ENV_PREFIX EXACT_VLLM_VERSION ABS_PINNED_QWEN3_ROOT \
-  ABS_MODEL_ADMISSION#sha256=MODEL_ADMISSION_SHA256 127.0.0.1 8101
-```
-
-```sh
-scripts/start-qwen3-sglang-benchmark-server.sh \
-  ABS_PINNED_SGLANG_CONDA_ENV_PREFIX EXACT_SGLANG_VERSION ABS_PINNED_QWEN3_ROOT \
-  ABS_MODEL_ADMISSION#sha256=MODEL_ADMISSION_SHA256 127.0.0.1 8102
-```
-
-These examples show the strict launcher interface; operators do not start them
-alongside the campaign. The orchestrator starts and stops them one at a time.
-Their `revision_sha256` fields are required to be `null`: a wheel distribution
-version is not a source revision. Reproducibility instead binds the observed
-installed distribution version, launcher and Python executable hashes, fixed
-CLI arguments, model inventory, GPU identity, and workload. LunaFlux alone
-binds its real lowercase source revision SHA-256 in both `revision_sha256` and
-`package_version`.
+External baseline launchers are retired. Native lifecycle checks remain
+available independently. LunaFlux alone binds its lowercase source revision
+SHA-256 in both `revision_sha256` and `package_version`.
 
 llama.cpp uses the same first six lifecycle fields plus the exact BF16 GGUF
 SHA-256. Its root must contain `build-cuda/bin/llama-server` and
@@ -164,18 +141,13 @@ it does not accept the custom exact `input_token_ids` protocol. The harness
 does not substitute a text prompt or a different model when the bridge is
 absent.
 
-## Running
+## Reviewing archived evidence
 
-Fill and hash `config/campaign.template.json`, then execute:
+Use the offline harness checks on an approved validation host. Existing
+evidence must match its original signed identities. Live campaigns fail
+before staging output or touching the model or GPU.
 
-```sh
-python3 -B benchmarks/qwen3_comparison/campaign.py \
-  --campaign ABS_CAMPAIGN_JSON#sha256=CAMPAIGN_SHA256 \
-  --workload ABS_TOKENIZED_WORKLOAD_JSONL#sha256=WORKLOAD_SHA256 \
-  --output ABS_NEW_RESULT_DIRECTORY
-```
-
-The output contains raw per-request JSONL, lifecycle JSONL with exact package,
+The historical output contains raw per-request JSONL, lifecycle JSONL with exact package,
 PID/process-group, executable, command-line, launcher and clean-GPU identity,
 trial JSONL, correctness joins, and
 per-engine/profile summaries for TTFT, inter-token latency, E2E latency,

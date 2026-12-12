@@ -140,6 +140,11 @@ cp "$declaration" "$stage/campaign.declaration.json"
 chmod 444 "$stage/campaign.recipe.v1" "$stage/campaign.declaration.json"
 benchmark_campaign_require_digest "$stage/campaign.declaration.json" \
   "$declaration_sha" 'staged declaration'
+# The campaign matrix is preserved for offline hostile-fixture regressions.
+# Reject live declarations before invoking any supervisor or trial driver.
+printf '%s\n' '{"fixture_only":true,"authority":"none"}' |
+  cmp -s - "$stage/campaign.declaration.json" ||
+  benchmark_campaign_fail 'live external comparison campaigns are retired'
 
 run_supervised() {
   boc_label=$1

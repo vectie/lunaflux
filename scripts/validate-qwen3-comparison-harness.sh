@@ -12,8 +12,6 @@ fail() {
   exit 1
 }
 
-sh -n scripts/start-qwen3-vllm-benchmark-server.sh
-sh -n scripts/start-qwen3-sglang-benchmark-server.sh
 sh -n scripts/start-qwen3-llama-cpp-benchmark-server.sh
 sh -n scripts/start-qwen3-lunaflux-token-id-bridge.sh
 sh -n scripts/start-qwen3-lunaflux-benchmark-server.sh
@@ -117,45 +115,12 @@ rg -Fq 'verify-qwen3-authenticated-capacity.sh' \
   scripts/start-qwen3-lunaflux-benchmark-server.sh ||
   fail 'combined LunaFlux lifecycle does not verify exact c32 authority'
 
-for server in \
+for retired in \
   scripts/start-qwen3-vllm-benchmark-server.sh \
-  scripts/start-qwen3-sglang-benchmark-server.sh; do
-  rg -Fq 'unset PYTHONHOME PYTHONPATH PYTHONSTARTUP' "$server" ||
-    fail "baseline launcher inherits unrelated Python environments: $server"
-  rg -Fq 'PATH=$environment/bin:/usr/bin:/bin' "$server" ||
-    fail "baseline launcher cannot find environment-local runtime tools: $server"
-  rg -Fq '"$environment/bin/python"' "$server" || fail "server does not use the absolute pinned Conda environment: $server"
-  if rg -Fq 'conda run' "$server"; then
-    fail "server requires unsupported conda run: $server"
-  fi
-  rg -Fq '"model_type"' "$server" || fail "server does not reject non-Qwen config: $server"
-  rg -Fq 'verify_model_admission.py' "$server" || fail "server does not consume campaign model admission: $server"
-  if rg -Fq 'verify_model_inventory.py' "$server"; then
-    fail "server rescans the large model inventory on every restart: $server"
-  fi
-  if rg -n 'pip install|conda install|modelscope download|huggingface-cli download' "$server"; then
-    fail "server command installs or downloads dependencies: $server"
-  fi
-  if "$server" >/dev/null 2>&1; then
-    fail "server command accepted a missing absolute environment prefix: $server"
-  fi
+  scripts/start-qwen3-sglang-benchmark-server.sh \
+  scripts/benchmark-spark-reference.mbtx; do
+  [ ! -e "$retired" ] || fail "external runtime launcher must stay retired: $retired"
 done
-rg -Fq -- '--no-enable-prefix-caching' scripts/start-qwen3-vllm-benchmark-server.sh ||
-  fail 'vLLM launcher does not disable prefix caching'
-rg -Fq -- '--stream-interval 1' scripts/start-qwen3-vllm-benchmark-server.sh ||
-  fail 'vLLM launcher does not expose one-token stream timing'
-rg -Fq -- '--disable-radix-cache' scripts/start-qwen3-sglang-benchmark-server.sh ||
-  fail 'SGLang launcher does not disable radix/prefix caching'
-rg -Fq -- '--random-seed 0' scripts/start-qwen3-sglang-benchmark-server.sh ||
-  fail 'SGLang launcher does not bind its process-level random seed'
-rg -Fq -- '--skip-tokenizer-init' scripts/start-qwen3-sglang-benchmark-server.sh ||
-  fail 'SGLang launcher does not expose exact streamed output token IDs'
-rg -Fq -- '--stream-interval 1' scripts/start-qwen3-sglang-benchmark-server.sh ||
-  fail 'SGLang launcher does not expose one-token stream timing'
-rg -Fq -- '--scheduling-policy fcfs' scripts/start-qwen3-vllm-benchmark-server.sh ||
-  fail 'vLLM launcher does not bind FCFS scheduling'
-rg -Fq -- '--schedule-policy fcfs' scripts/start-qwen3-sglang-benchmark-server.sh ||
-  fail 'SGLang launcher does not bind FCFS scheduling'
 for anchor in '--cont-batching' '--flash-attn on' '--cache-type-k bf16' \
   '--cache-type-v bf16' '--parallel 32' '--cache-reuse 0'; do
   rg -Fq -- "$anchor" scripts/start-qwen3-llama-cpp-benchmark-server.sh ||
@@ -181,8 +146,6 @@ if rg -Fq 'whole-device-with-all-persistent-servers-resident' "$package"; then
 fi
 
 if rg -n -i 'model_type[^\n]*llama|Llama-[0-9]' "$package" \
-  scripts/start-qwen3-vllm-benchmark-server.sh \
-  scripts/start-qwen3-sglang-benchmark-server.sh \
   scripts/start-qwen3-llama-cpp-benchmark-server.sh; then
   fail 'Qwen-only benchmark contains Llama-family model configuration'
 fi
@@ -193,4 +156,4 @@ if python3 -B "$package/campaign.py" >/dev/null 2>&1; then
   fail 'campaign accepted missing pinned inputs'
 fi
 
-printf '%s\n' 'Qwen3 comparison harness static validation passed'
+printf '%s\n' 'Qwen3 offline harness validation passed. Physical comparison remains blocked.'

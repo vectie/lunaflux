@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from benchmarks.qwen3_comparison.contract import ContractError, canonical_json_bytes, sha256_bytes
 from benchmarks.qwen3_comparison.lifecycle import (
+    ServerLifecycle,
     _lunaflux_process_identities,
     create_model_admission,
     lifecycle_environment,
@@ -24,14 +25,17 @@ from benchmarks.qwen3_comparison.test_campaign import (
 
 
 class LifecycleTests(unittest.TestCase):
-    def test_launcher_argv_is_fixed_and_never_shell_text(self):
+    def test_historical_engines_cannot_touch_gpu_or_launch(self):
         campaign = fixture_campaign()
-        engine = campaign["engines"][1]
-        argv = lifecycle_argv(engine, campaign, "/stage/admission.json#sha256=" + digest("a"))
-        self.assertEqual(argv[0], "/launchers/vllm")
-        self.assertEqual(argv[-2:], ["127.0.0.1", "8101"])
-        self.assertEqual(len(argv), 7)
-        self.assertNotIn("-c", argv)
+        for engine in campaign["engines"][1:]:
+            with self.subTest(engine=engine["name"]):
+                with self.assertRaisesRegex(ContractError, "offline only"):
+                    lifecycle_argv(engine, campaign, "unused")
+                server = ServerLifecycle(engine, campaign, "unused", Path("."), "unused")
+                with patch("benchmarks.qwen3_comparison.lifecycle.require_clean_gpu") as gpu:
+                    with self.assertRaisesRegex(ContractError, "offline only"):
+                        server.start()
+                    gpu.assert_not_called()
 
     def test_lunaflux_launcher_argv_binds_combined_owned_runtime(self):
         campaign = fixture_campaign()

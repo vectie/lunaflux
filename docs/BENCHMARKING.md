@@ -1,5 +1,19 @@
 # LunaFlux benchmark contract
 
+## Historical comparison boundary
+
+The external Qwen3 and Spark engine launchers have been retired. The OpenAI
+comparison runner accepts only the exact non-authoritative fixture declaration
+used by its hostile-input tests. Its verifier and the evidence admission
+contract still check previously collected, pinned artifacts. The existing
+comparison matrix remains mandatory for releases governed by that contract.
+Replay, a native-only run, or an incomplete matrix cannot satisfy it.
+
+New physical promotion remains blocked pending a reviewed native qualification
+contract and fresh measurements for the exact build, hardware, model and
+listener. No signed-gate exception or production approval is granted here.
+The lifecycle descriptions below record the original evidence protocol.
+
 ## Purpose
 
 Benchmarks decide whether an optimization ships. They do not decorate release

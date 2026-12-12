@@ -294,6 +294,12 @@ EOF
 }
 
 recipe=$fixture/campaign.recipe.v1
+printf '%s\n' '{"fixture_only":false,"authority":"none"}' > "$declaration"
+declaration_sha=$(sha256_file "$declaration")
+write_recipe "$recipe" "$driver" "$correctness" "$identity" "$supervisor"
+assert_run_rejected live-declaration "$recipe" "$fixture/live"
+printf '%s\n' '{"fixture_only":true,"authority":"none"}' > "$declaration"
+declaration_sha=$(sha256_file "$declaration")
 write_recipe "$recipe" "$driver" "$correctness" "$identity" "$supervisor"
 recipe_sha=$(sha256_file "$recipe")
 valid=$fixture/valid

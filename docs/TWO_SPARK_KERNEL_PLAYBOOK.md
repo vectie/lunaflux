@@ -279,7 +279,7 @@ reusable tool locations, not a command to launch every campaign:
 | --- | --- |
 | Capacity and service preparation | [`plan-glm-service-capacity.mbtx`](../scripts/plan-glm-service-capacity.mbtx), [`prepare-glm-http-spark.mbtx`](../scripts/prepare-glm-http-spark.mbtx) |
 | Installed reference provenance | [`collect-glm-selected-vllm-source.mbtx`](../scripts/collect-glm-selected-vllm-source.mbtx), [`capture-glm-template-run.mbtx`](../scripts/capture-glm-template-run.mbtx) |
-| Bounded native/reference windows | [`trace-glm-http-window.mbtx`](../scripts/trace-glm-http-window.mbtx), [`trace-glm-reference-window.mbtx`](../scripts/trace-glm-reference-window.mbtx), [`trace-glm-activity.mbtx`](../scripts/trace-glm-activity.mbtx) |
+| Bounded native/reference windows | [`trace-glm-http-window.mbtx`](../scripts/trace-glm-http-window.mbtx), [`trace-glm-activity.mbtx`](../scripts/trace-glm-activity.mbtx) |
 | Wall graph and paired TP | [`analyze-glm-execution-graph.mbtx`](../scripts/analyze-glm-execution-graph.mbtx), [`analyze-glm-paired-tp.mbtx`](../scripts/analyze-glm-paired-tp.mbtx), [`analyze-glm-graph-cadence.mbtx`](../scripts/analyze-glm-graph-cadence.mbtx) |
 | Projection and expert leaves | [`probe-glm-installed-projection.mbtx`](../scripts/probe-glm-installed-projection.mbtx), [`probe-glm-selected-projection.mbtx`](../scripts/probe-glm-selected-projection.mbtx), [`probe-glm-grouped-pair.mbtx`](../scripts/probe-glm-grouped-pair.mbtx) |
 | Counters and memory guard | [`summarize-glm-projection-counters.mbtx`](../scripts/summarize-glm-projection-counters.mbtx), [`guard-glm-trace-memory.mbtx`](../scripts/guard-glm-trace-memory.mbtx) |

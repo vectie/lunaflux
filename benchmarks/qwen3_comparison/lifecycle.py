@@ -208,30 +208,19 @@ def _verify_package_version(engine: dict[str, Any]) -> None:
         if completed.returncode != 0 or observed != engine["package_version"]:
             raise ContractError("llama.cpp package version identity mismatch")
         return
-    distribution = {"vllm": "vllm", "sglang": "sglang"}[engine["name"]]
-    interpreter = Path(engine["environment_prefix"]) / "bin/python"
-    completed = subprocess.run(
-        [
-            str(interpreter),
-            "-c",
-            "import importlib.metadata,sys;sys.stdout.write(importlib.metadata.version(sys.argv[1]))",
-            distribution,
-        ],
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-        text=True,
-        timeout=30,
-    )
-    if completed.returncode != 0 or completed.stdout != engine["package_version"]:
-        raise ContractError(f"{engine['name']} package version identity mismatch")
+    raise ContractError("historical comparison engines are offline only")
+
+
+def require_live_engine(engine: dict[str, Any]) -> None:
+    if engine["name"] not in {"lunaflux", "llama.cpp"}:
+        raise ContractError("historical comparison engines are offline only")
 
 
 def lifecycle_argv(
     engine: dict[str, Any], campaign: dict[str, Any], model_admission_argument: str
 ) -> list[str]:
     """Construct the only admitted launcher argv; no campaign shell text is accepted."""
+    require_live_engine(engine)
     host, port = engine_bind(engine)
     argv = [
         engine["lifecycle"]["launcher"],
@@ -365,6 +354,7 @@ class ServerLifecycle:
         self.identity: dict[str, Any] = {}
 
     def start(self) -> dict[str, Any]:
+        require_live_engine(self.engine)
         clean = require_clean_gpu(self.campaign["gpu"])
         launcher = _verify_launcher(self.engine)
         _verify_package_version(self.engine)

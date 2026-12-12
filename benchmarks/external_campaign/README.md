@@ -1,6 +1,11 @@
 # External-process OpenAI comparison campaign
 
-`scripts/run-openai-comparison-campaign.sh` owns the bounded host-side process
+`scripts/run-openai-comparison-campaign.sh` now accepts only a non-authoritative
+fixture declaration. Live external campaigns are disabled. The verifier
+retains its original checks for archived evidence. See
+[the qualification boundary](../../docs/BENCHMARKING.md#historical-comparison-boundary).
+
+The original runner owned the bounded host-side process
 and evidence wiring missing between the authority-free benchmark adapters and
 the offline Responses campaign replay. It is not part of the LunaFlux serving
 runtime and adds no Python, PyTorch, vLLM, SGLang, container, or CUDA runtime
