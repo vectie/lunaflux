@@ -1,0 +1,12 @@
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/async/fs",
+  "vectie/lunaflux/tokenizer",
+  "vectie/lunaflux/tokenizer/json_reader",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"

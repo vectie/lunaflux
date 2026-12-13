@@ -85,7 +85,9 @@ done
 
 [ -d "$model_root" ] && [ ! -L "$model_root" ] || fail 'model root is unavailable'
 [ "$(CDPATH= cd -- "$model_root" && pwd -P)" = "$model_root" ] || fail 'model root is not canonical'
-python3 -B "$repo_root/benchmarks/qwen3_comparison/verify_model_admission.py" \
+verifier=$repo_root/_build/native/release/build/benchmarks/qwen3_comparison/qwen3_comparison.exe
+[ -x "$verifier" ] && [ ! -L "$verifier" ] || fail "build the native benchmarks/qwen3_comparison executable first"
+"$verifier" admission \
   "$model_root" "$admission_argument" || fail 'campaign model admission mismatch'
 
 verify_file_identity 'native runtime executable' "$runtime_identity"

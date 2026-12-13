@@ -1,0 +1,128 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/json",
+  "moonbitlang/core/env",
+  "moonbitlang/x@0.5.9/crypto",
+}
+----
+fn int(x : Json) -> Int raise {
+  guard x is Number(n,..) && n.to_int().to_double()==n else {fail("integer")}
+  n.to_int()
+}
+
+fn ints(x : Json) -> Array[Int] raise {
+  guard x is Array(a) else {fail("array")}
+  a.map(int)
+}
+
+async fn main {
+  guard @env.args()[1:] is [tag] && !tag.contains("/") else {fail("fresh tag")}
+  let parent="/work/builds/pblaze3-matrix-window-20261212-a1"
+  let oracles="/work/builds/pblaze3-speculative-20261210-a1/targets-v1"
+  let out="/work/builds/pblaze3-triple24-20261212-a1/trajectory-"+tag
+  @fs.mkdir(out)
+  let source="integration/lunachip_qwen/speculative_frontier.mbt"
+  let inputs : Map[String,String]=Map([])
+  async fn read(path : String) -> String {
+    let blob=@fs.read_file(path)
+    inputs[path]=@crypto.bytes_to_hex_string(@crypto.sha256(blob.binary()))
+    blob.text()
+  }
+  // Build a small isolated test package against the unmodified production
+  // frontier. No source generation or fixture reads in the deployed runtime.
+  @fs.write_file(out+"/moon.mod","name = \"local/frontier_replay\"\nversion = \"0.0.1\"\n")
+  @fs.write_file(out+"/moon.pkg","supported_targets = \"native\"\n")
+  @fs.write_file(out+"/speculative_frontier.mbt",read(source))
+  let refs : Array[(Array[Int],Array[Int])]=[]
+  for i in 0..<6 {
+    let dir=oracles+"/case\{i}"
+    guard @json.parse(read(dir+"/manifest.json")) is {"prompt_tokens":p,..} &&
+      @json.parse(read(dir+"/simulation-result.json")) is
+      {"tokens":t,"compared_vocabulary":151936,"positions":Array(positions),..} else {fail("oracle")}
+    let prompt=ints(p)
+    let tokens=ints(t)
+    assert_eq(tokens.length(),prompt.length()+12)
+    assert_eq(tokens[:prompt.length()].to_owned(),prompt)
+    for pos in (prompt.length()-1)..<(tokens.length()-1) {
+      guard positions[pos] is {"input_token":seed,"emulator_argmax":best,"reference_argmax":golden,..}
+        else {fail("target position")}
+      assert_eq(int(seed),tokens[pos])
+      assert_eq(int(best),tokens[pos+1])
+      assert_eq(int(golden),tokens[pos+1])
+    }
+    refs.push((prompt,tokens))
+  }
+  let tests=StringBuilder()
+  let summary : Array[Json]=[]
+  for quant in ["Q4_K_M","Q8_0"] {
+    guard @json.parse(read(parent+"/draft-"+quant+"-t10-v1/result.json")) is
+      {"status":"PASS","quantization":String(q),"threads":10,"records":Array(records),..} && q==quant else {fail("trace")}
+    for width in [2,3] {
+      let histogram=[0,0,0,0]
+      let rejections=[0,0,0]
+      let mut total=0
+      let mut windows=0
+      let mut target_positions=0
+      for trial in 0..<3 {
+        for i,(prompt,tokens) in refs {
+          let mut pos=prompt.length()-1
+          let mut round=0
+          tests.write_string("///|\ntest \"\{quant} width \{width} trial \{trial} case \{i}\" {\n")
+          tests.write_string(" let expected : Array[Int32] = "+Json(tokens).stringify()+"\n")
+          tests.write_string(" let f = @frontier_replay.SpeculativeFrontier::new("+Json(prompt).stringify()+",12,64)\n")
+          for r in records {
+            guard r is Object(o) else {fail("request")}
+            if int(o["width"])!=width || int(o["case"])!=i || int(o["trial"])!=trial {continue}
+            assert_eq(int(o["position"]),pos)
+            assert_eq(int(o["round"]),round)
+            let proposals=match o.get("proposals") {
+              None=>{assert_true(o["kind"] is String("single_target_tail"));[]}
+              Some(x)=>{assert_eq(int(o["target"]),tokens[pos+1]);ints(x)}
+            }
+            let active=proposals.length()+1
+            assert_eq(active,width.min(tokens.length()-pos-1))
+            histogram[active]+=1
+            let mut n=1
+            for draft in proposals {
+              if draft!=tokens[pos+n] {rejections[n]+=1;break}
+              n+=1
+            }
+            assert_eq(n,int(o["emitted"]))
+            // A serial oracle cannot supply a rejected branch's logits. Use
+            // valid poisoned token IDs there to catch any accidental publication.
+            let a=tokens[pos+1]
+            let b=if n>=2 {tokens[pos+2]} else {151934}
+            let c=if n==3 {tokens[pos+3]} else {151935}
+            let (reserve,complete)=match proposals {
+              []=>("begin(None)","commit(e\{round},\{a},None)")
+              [x]=>("begin(Some(\{x}))","commit(e\{round},\{a},Some(\{b}))")
+              [x,y]=>("begin_triple(\{x},\{y})","commit_triple(e\{round},\{a},\{b},\{c})")
+              _=>fail("count")
+            }
+            tests.write_string(" let e\{round}=f.\{reserve}\n assert_eq(f.committed_kv_end(),\{pos})\n")
+            tests.write_string(" assert_eq(f.\{complete},\{n})\n")
+            pos+=n;total+=n;round+=1;windows+=1;target_positions+=active
+            tests.write_string(" assert_eq(f.committed_kv_end(),\{pos})\n assert_eq(f.tokens().to_owned(),expected[:\{pos+1}].to_owned())\n")
+          }
+          assert_eq(pos,tokens.length()-1)
+          tests.write_string(" assert_true(f.done())\n assert_eq(f.remaining(),0)\n}\n")
+        }
+      }
+      assert_eq(total,216)
+      summary.push({"draft":quant,"width":width,"windows":windows,"positions":target_positions,
+        "outputs":total,"single":histogram[1],"double":histogram[2],"triple":histogram[3],
+        "reject_first":rejections[1],"reject_second":rejections[2]})
+    }
+  }
+  @fs.write_file(out+"/trajectory_test.mbt",tests.to_string())
+  let code=@shell.Cmd("moon",["test","--target","native","--release","--deny-warn",
+    "--target-dir","/work/cache/pblaze3-triple24-frontier"],cwd=out,
+    stdout=ToFile(out+"/native.log"),stderr=ToFile(out+"/native.stderr")).status()
+  assert_eq(code,0)
+  assert_true(@fs.read_file(out+"/native.log").text().contains("passed: 72, failed: 0"))
+  @fs.write_file(out+"/receipt.json",({"status":"PASS","summary":summary,"input_sha256":Json(inputs),
+    "scope":"72 native publication tests. Serial target greedy prefixes, valid poison on uncommitted suffixes. No hardware, new logits or timing."}:Json).stringify(indent=2)+"\n",create_mode=CreateNew)
+  println(Json(summary).stringify())
+}

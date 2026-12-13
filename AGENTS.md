@@ -43,6 +43,11 @@ not import LunaNexa, MoonGate, or any other MoonSuite product.
 
 ## Validation
 
+The Mac workspace is for editing, reading and file transport only (user
+instruction, 2026-11-20). Run builds, checks, tests and benchmarks on
+`192.168.2.191`; keep active caches on its NVMe and verified recovery archives
+on its archive HDD. Do not recreate local compiler caches or validation VMs.
+
 Use targeted checks while working. At a completed phase boundary run:
 
 ~~~sh

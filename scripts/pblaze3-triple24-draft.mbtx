@@ -1,0 +1,67 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/async@0.22.11/http",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+async fn main {
+  guard @env.args()[1:] is [tag] && ["v1","v2","v3"].contains(tag) else {fail("fresh tag")}
+  let source="/work/builds/pblaze3-speculative-20261210-a1"
+  let root="/work/builds/pblaze3-triple24-20261212-a1"
+  let dir=root+"/draft-"+tag
+  @fs.mkdir(dir)
+  @shell.Cmd("moon",["build","--target","native","--release","--deny-warn","cmd/lunachip_qwen"],
+    stdout=ToFile(dir+"/build.log"),stderr=ToFile(dir+"/build.stderr")).run()
+  let cli="_build/native/release/build/cmd/lunachip_qwen/lunachip_qwen.exe"
+  let exe=source+"/llama-build/bin/llama-server"
+  let results : Array[Json]=[]
+  for quant in ["Q8_0","Q4_K_M"] {
+    let dest=dir+"/"+quant
+    @fs.mkdir(dest)
+    let slots=dest+"/slots"
+    @fs.mkdir(slots)
+    let model=source+"/draft-"+quant+".gguf"
+    @shell.Cmd("sha256sum",[exe,model,cli,"cmd/lunachip_qwen/triple_draft.mbt","integration/lunachip_qwen/speculative_frontier.mbt"],
+      stdout=ToFile(dest+"/inputs.sha256")).run()
+    let args=["-m",model,"--host","127.0.0.1","--port","18991","-ngl","0","-t","10","-tb","10",
+      "-c","256","-b","64","-ub","64","-np","1","--no-warmup","--slot-save-path",slots]
+    let exact="^"+exe.replace_all(old=".",new="\\.")+" .*--slot-save-path "+slots+"$"
+    @fs.write_file(dest+"/args.json",Json(args).stringify(indent=2),create_mode=CreateNew)
+    let ss=@shell.Cmd("ss",["-Hltn","sport = :18991"]).output()
+    ss.check()
+    assert_true(ss.stdout().is_empty(),msg="expected idle local draft service port")
+    @async.with_task_group(group=>{
+      group.spawn_bg(()=>@shell.Cmd(exe,args,stdout=ToFile(dest+"/server.log"),stderr=ToFile(dest+"/server.stderr")).run())
+      @async.with_timeout(60000,()=>{
+        while true {
+          let ready=try {
+            let c=@http.Client("http://127.0.0.1:18991")
+            defer c.close()
+            c.get("/health").code==200
+          } catch {_=>false}
+          if ready {break}
+          @async.sleep(50)
+        }
+      })
+      @shell.Cmd("pgrep",["-f",exact],stdout=ToFile(dest+"/server.pid")).run()
+      let status=@shell.Cmd(cli,["triple-draft-proof",source+"/targets-v1",dest+"/receipt.json"],
+        stdout=ToFile(dest+"/proof.log"),stderr=ToFile(dest+"/proof.stderr")).status()
+      @shell.Cmd("pkill",["-TERM","-f",exact]).run()
+      assert_eq(status,0,msg=quant)
+    })
+    let report=@json.parse(@fs.read_file(dest+"/receipt.json").text())
+    guard report is Object(o) && report is {
+      "status":"PASS","physical_execution":false,
+      "summary":Array([{"outputs":216,"lookahead":false,..},{"outputs":216,"lookahead":true,..}]),..
+    } else {fail("missing replay")}
+    results.push({"draft":quant,"summary":o["summary"]})
+    println(o["summary"].stringify())
+  }
+  @fs.write_file(dir+"/summary.json",({"status":"PASS","physical_execution":false,
+    "scope":"CPU requests run serially, wall service times include HTTP. Candidate overlap has not been measured on a triple FPGA. Other native regressions and the Vivado VM were enabled on this host.",
+    "results":results}:Json).stringify(indent=2)+"\n",create_mode=CreateNew)
+}

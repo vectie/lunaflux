@@ -1,0 +1,218 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/x@0.5.9/crypto",
+}
+----
+// Adjacent-matrix overlap audit, not a simulator. Both queues stay in order.
+// Matrix inputs are read-only for the descriptor's lifetime. No motion
+// through a HALT, weight alias, or unknown opcode is permitted.
+struct Op {
+  op : Int
+  dst : Int
+  a : Int
+  b : Int
+  n : Int
+  k : Int
+  br : Int
+  bs : Int
+  flag : Int
+  ctx : Int
+  addr : UInt64
+}
+fn decode(blob : Bytes, pc : Int) -> Op {
+  fn w(i : Int) -> Int {
+    let j=pc*64+4*i
+    (blob[j].to_uint() | (blob[j+1].to_uint()<<8) |
+    (blob[j+2].to_uint()<<16) | (blob[j+3].to_uint()<<24)).reinterpret_as_int()
+  }
+  {op:w(0),dst:w(1),a:w(2),b:w(3),n:w(4),k:w(5),bs:w(6),br:w(7),
+    flag:w(10),ctx:w(15),addr:w(8).reinterpret_as_uint().to_uint64()}
+}
+fn conflict(a : Int, n : Int, b : Int, m : Int) -> Bool {
+  a<b+m && b<a+n
+}
+fn independent(x : Op, m : Op) -> Bool raise {
+  assert_true(m.op==4 && m.flag==10 && m.ctx==0 && x.ctx>=0 && x.ctx<=2)
+  let dst=match x.op {6|7|8=>1;15=>0;_=>x.n}
+  if dst>0 && (conflict(x.dst,dst,m.a,m.k) || conflict(x.dst,dst,m.dst,m.n)) {return false}
+  if x.op==15 && x.addr<m.addr+(m.n*m.k*2).to_uint64() &&
+    m.addr<x.addr+(x.n*4).to_uint64() {return false}
+  fn ok(a : Int,n : Int) -> Bool {!conflict(a,n,m.dst,m.n)}
+  match x.op {
+    1|6|7|8|9|10|11|12|15=>ok(x.a,x.n)
+    2|3=>ok(x.a,x.n) && (match x.flag {0=>ok(x.b,x.n);1=>ok(x.b,1);2=>true;_=>fail("binary")})
+    5=>ok(x.a,x.k) && ok(x.b,(x.n-1)*x.br+(x.k-1)*x.bs+1)
+    13=>{assert_eq(x.flag,1);ok(x.a,x.n) && ok(x.b,x.n)}
+    14=>{assert_true(x.flag==0 || x.flag==4);true}
+    _=>fail("unknown opcode")
+  }
+}
+struct Counts {
+  ops : Array[Int]
+  load : Array[Int]
+  store : Array[Int]
+  scratch_mac : Array[Int]
+  vec : Array[Int]
+  mut matrices : Int
+  mut windows : Int
+  mut broadcasts : Int
+  mut logits : Int
+}
+fn fresh() -> Counts {
+  {ops:Array::make(4,0),load:Array::make(4,0),store:Array::make(4,0),
+   scratch_mac:Array::make(4,0),vec:Array::make(4,0),matrices:0,windows:0,broadcasts:0,logits:0}
+}
+fn record(c : Counts,x : Op,category : Int) -> Unit {
+  c.ops[category]+=1
+  match x.op {
+    14=>c.load[category]+=x.n
+    15=>c.store[category]+=x.n
+    5=>c.scratch_mac[category]+=x.n*x.k
+    _=>c.vec[category]+=x.n
+  }
+}
+// Compare a movable prefix against the preceding descriptor and a movable
+// suffix against the following one. A command qualifying both ways counts once.
+fn audit(c : Counts,blob : Bytes,head : Head?,actual : Bytes) -> Unit raise {
+  assert_true(blob.length()%64==0 && blob.length()>=64)
+  assert_eq(actual.length(),blob.length())
+  let n=blob.length()/64-1
+  let ops=Array::makei(n,i=>{
+    let x=decode(blob,i)
+    if head is Some(h) {
+      let y=rotate(h,x)
+      let got=decode(actual,i)
+      assert_eq(got.a,y.a)
+      assert_eq(got.dst,y.dst)
+      if y.op==15 && y.n==4096 && y.a>=16384 {
+        assert_true(got.addr>=0x60000000UL && got.addr<=0x6fffc000UL && got.addr%256UL==0UL)
+      }
+      if y.op==4 && y.dst>=16384 {
+        assert_true(got.addr<0x40000000UL && (got.n==512 || got.n==128))
+      }
+      // Verify every other byte including context, opcode, flags and segment boundaries.
+      for j in 0..<64 {
+        let k=64*i+j
+        if j<4 || j>=12 {assert_eq(actual[k],blob[k])}
+      }
+      y
+    } else {x}
+  })
+  assert_eq(decode(blob,n).op,0)
+  for j in (n*64)..<blob.length() {assert_eq(actual[j],blob[j])}
+  let mut prev = -1
+  for next in 0..<(n+1) {
+    if next<n && ops[next].op!=4 { continue }
+    if next<n {
+      assert_eq(ops[next].flag,10)
+      c.matrices+=1
+    }
+    let mut left=prev+1
+    if prev>=0 {
+      while left<next && independent(ops[left],ops[prev]) {left+=1}
+    }
+    let mut right=next
+    if next<n {
+      while right>prev+1 && independent(ops[right-1],ops[next]) {right-=1}
+    }
+    for i in (prev+1)..<next {
+      let x=ops[i]
+      if x.op==14 && x.flag==4 {c.broadcasts+=x.n}
+      if x.op==15 && x.a>=16384 {c.logits+=x.n}
+      record(c,x,(if i<left {1} else {0})+(if i>=right {2} else {0}))
+    }
+    prev=next
+  }
+}
+fn summarize(a : Array[Int]) -> Json {
+  let total=a[0]+a[1]+a[2]+a[3]
+  {"total":total,"neither":a[0],"previous_only":a[1],"following_only":a[2],
+   "either_once":a[3],"eligible_percent":(total-a[0]).to_double()*100.0/total.to_double()}
+}
+// Reconstruct the required schedule from the pinned TV31 serial descriptors. Restrict relocation to the dense final head,
+// where the only reads are the common 1024 activations and a just-written
+// output block. Both banks fit the 96 KiB candidate. Advance the bank only
+// when all three context stores have consumed exactly the same row interval.
+struct Head {
+  mut rows : Int
+  mut fill : Int
+  mut stored : Int
+  mut blocks : Int
+}
+fn rotate(h : Head,x : Op) -> Op raise {
+  if h.rows==0 && !(x.op==4 && x.dst>=16384) {return x}
+  let offset=if h.blocks%2==0 {0} else {4096}
+  if x.op==4 {
+    assert_true(h.stored==0 && x.ctx==0 && x.flag==10 && x.k==1024 && x.a==1024)
+    assert_eq(x.dst,16384+h.fill)
+    assert_true(h.fill+x.n<=4096 && x.dst+offset+x.n<=24576)
+    h.rows+=x.n
+    h.fill+=x.n
+    {..x,dst:x.dst+offset}
+  } else {
+    assert_true(x.op==15 && x.ctx==h.stored && x.a==16384 && x.n==h.fill)
+    h.stored+=1
+    if h.stored==3 {
+      h.stored=0
+      h.fill=0
+      h.blocks+=1
+    }
+    {..x,a:x.a+offset}
+  }
+}
+async fn main {
+  guard @env.args()[1:] is [source,out] && @fs.exists(source+"/PASS") && !@fs.exists(out) else {fail("complete simulation and fresh JSON required")}
+  let counts=fresh()
+  let ping=fresh()
+  let inputs : Map[String,String]=Map([])
+  let mut checked=0
+  let mut prefill=0
+  let mut committed=0
+  for i in 0..<6 {
+    let dir=source+"/case\{i}"
+    let r=dir+"/triple-result.json"
+    inputs[r]=@crypto.bytes_to_hex_string(@crypto.sha256(@fs.read_file(r).binary()))
+    guard @json.parse(@fs.read_file(r).text()) is {"status":"PASS","records":Array(records),
+      "prompt_positions_checked":Number(prompt,..),"exact_generated_logit_words":Number(exact,..),..} else {fail("receipt")}
+    prefill+=prompt.to_int()
+    checked+=exact.to_int()
+    for j,row in records {
+      guard row is {"width":Number(width,..),"published":Number(published,..),"program_chunks":Number(chunks,..),..} else {fail("round")}
+      committed+=published.to_int()
+      if width!=3 {continue}
+      counts.windows+=1
+      let prev=counts.matrices
+      let h : Head={rows:0,fill:0,stored:0,blocks:0}
+      for chunk in 0..<chunks.to_int() {
+        let name=dir+"/window\{j}-c\{chunk}.bin"
+        let old="/work/builds/pblaze3-triple-local-20261212-a1/triple-simulation-v3/case\{i}/window\{j}-c\{chunk}.bin"
+        let blob=@fs.read_file(old).binary()
+        let actual=@fs.read_file(name).binary()
+        inputs[old]=@crypto.bytes_to_hex_string(@crypto.sha256(blob))
+        inputs[name]=@crypto.bytes_to_hex_string(@crypto.sha256(actual))
+        audit(counts,blob,None,actual)
+        audit(ping,blob,Some(h),actual)
+      }
+      assert_eq(counts.matrices-prev,971)
+      assert_true(h.rows==151936 && h.fill==0 && h.stored==0 && h.blocks==38)
+    }
+  }
+  assert_eq(counts.windows,18)
+  assert_eq(counts.logits,18*3*151936)
+  let result : Json={"status":"PASS","physical_execution":false,"forced_branches":true,
+    "positions_checked":checked/151936,"generated_logit_words_checked":checked,
+    "prompt_positions_checked":prefill,"published":committed,"triple_windows":counts.windows,
+    "matrices":counts.matrices,"non_matrix":summarize(counts.ops),"load_words":summarize(counts.load),
+    "store_words":summarize(counts.store),"head_store_words":counts.logits,
+    "scratch_gemv_macs":summarize(counts.scratch_mac),"vector_input_lengths":summarize(counts.vec),
+    "broadcast_words":counts.broadcasts,"load_words_saved":2*counts.broadcasts,
+    "verified_rotating_head_store_words":summarize(ping.store),
+    "eligible_additional_store_words":counts.store[0]-ping.store[0],
+    "scope":"Adjacency and RAW, WAR, WAW opportunities only. One ordered matrix queue, one ordered auxiliary queue, HALT barriers. Counts ignore duration and port conflicts. No speed prediction or physical concurrency."}
+  @fs.write_file(out,result.stringify(indent=2)+"\n",create_mode=CreateNew)
+  @fs.write_file(out+".inputs.json",Json(inputs).stringify(indent=2)+"\n",create_mode=CreateNew)
+  println(result.stringify(indent=2))
+}

@@ -1,0 +1,176 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/x@0.5.9/crypto",
+}
+----
+// Offline, fail-closed candidate lowering. A fresh pair of writer tables
+// belongs to each context. No alias claim survives a different instruction
+// stream. Run before interleaving or adding shared LOAD/G2R1 annotations.
+struct Workspace {
+  original : FixedArray[Int]
+  packed : FixedArray[Int]
+  mut writes : Int
+  mut reads : Int
+  mut operations : Int
+  mut changed : Int
+  mut high : Int
+  mut keys : Int
+  mut head : Int
+  poison : Bool
+}
+
+suberror RelocationError { DifferentWriter }
+
+fn new_workspace(poison : Bool) -> Workspace {
+  {original:FixedArray::make(32768,0),packed:FixedArray::make(24576,0),
+    writes:0,reads:0,operations:0,changed:0,high:0,keys:0,head:0,poison,}
+}
+
+fn mapped(w : Workspace, base : Int, length : Int) -> Int raise {
+  guard base>=0 && length>0 && base+length<=32768 else {fail("address out of range")}
+  let (end,delta)=if base<16384 {(16384,0)} else if base<24576 {(24576,3072)}
+    else {(30848,if w.poison {24576} else {6272})}
+  let start=base-delta
+  assert_true(base+length<=end && start+length<=24576 && start%4==base%4)
+  w.high=w.high.max(start+length)
+  start
+}
+
+fn word(blob : Bytes, at : Int) -> UInt {
+  blob[at].to_uint() | (blob[at+1].to_uint()<<8) |
+    (blob[at+2].to_uint()<<16) | (blob[at+3].to_uint()<<24)
+}
+
+fn digest(blob : Bytes) -> String {
+  @crypto.bytes_to_hex_string(@crypto.sha256(blob))
+}
+
+fn relocate(w : Workspace, blob : Bytes) -> Bytes raise {
+  let bytes=blob.to_array()
+  assert_true(blob.length()>0 && blob.length()%64==0)
+  for index in 0..<(blob.length()/64) {
+    let pc=index*64
+    fn field(i : Int) -> Int {word(blob,pc+i*4).reinterpret_as_int()}
+    fn replace_base(i : Int, v : Int) -> Unit {
+      for j in 0..<4 {bytes[pc+i*4+j]=(v.reinterpret_as_uint()>>(j*8)).to_byte()}
+    }
+    let opcode=field(0)
+    if index==blob.length()/64-1 {
+      for i in 0..<16 {assert_eq(field(i),0)}
+      continue
+    }
+    let n=field(4)
+    let k=field(5)
+    let flags=field(10)
+    assert_true(n>=1 && n<=4096 && k>=0 && k<=4096 && field(15)==0)
+    let outputs=match opcode { 15=>0; 6|7|8=>1; _=>n }
+    let dst=field(1)
+    let to=if outputs>0 {mapped(w,dst,outputs)} else {0}
+    let mut changed=to!=dst
+    fn read(i : Int, count : Int) -> Unit raise {
+      let src=field(i)
+      let from=mapped(w,src,count)
+      if outputs>0 && from<to+outputs && to<from+count && from-to!=src-dst {
+        raise DifferentWriter
+      }
+      for j in 0..<count {
+        let version=w.original[src+j]
+        guard version!=0 && version==w.packed[from+j] else {raise DifferentWriter}
+      }
+      w.reads+=count
+      if from!=src {replace_base(i,from);changed=true}
+    }
+    match opcode {
+      1|6|7|8|9|10|11|12|15 => {assert_eq(flags,0);read(2,n)}
+      2|3 => {
+        read(2,n)
+        match flags {0=>read(3,n);1=>read(3,1);2=>();_=>fail("binary mode")}
+      }
+      4 => {
+        assert_true(k>0 && flags==8)
+        read(2,k)
+        if dst>=16384 {w.head+=n}
+      }
+      5 => {
+        assert_true(flags==0 && k==128 && field(6)==1 && field(7)==k && n<=64)
+        read(2,k);read(3,k*n)
+        if field(3)==16384 {w.keys=w.keys.max(n)}
+      }
+      13 => {assert_eq(flags,1);read(2,n);read(3,n)}
+      14 => assert_eq(flags,0)
+      _ => fail("unknown opcode \{opcode}")
+    }
+    if to!=dst {replace_base(1,to)}
+    // Unique positive origin per written word. A later input must observe
+    // exactly that origin in both programs, including across HALT boundaries.
+    for j in 0..<outputs {
+      w.writes+=1
+      w.original[dst+j]=w.writes
+      w.packed[to+j]=w.writes
+    }
+    w.operations+=1
+    if changed {w.changed+=1}
+    for i in 0..<16 {
+      if i>=1 && i<=3 {continue}
+      for j in 0..<4 {assert_eq(bytes[pc+i*4+j],blob[pc+i*4+j])}
+    }
+  }
+  Bytes::from_array(bytes[:])
+}
+
+async fn main {
+  guard @env.args()[1:] is [tag] && !tag.contains("/") else {fail("fresh tag")}
+  let parent="/work/builds/pblaze3-matrix-window-20261212-a1"
+  let out="/work/builds/pblaze3-triple24-20261212-a1/scratch-"+tag
+  @fs.mkdir(out)
+  let invalid=@fs.read_file(parent+"/physical-run-q8-c0-v1/benchmark/p0-l0-c0.bin").binary()
+  try relocate(new_workspace(true),invalid) catch {
+    DifferentWriter => ()
+    e => raise e
+  } noraise { _ => fail("unsafe constant overlap not detected") }
+  let receipts : Array[Json]=[]
+  let mut operations=0L
+  let mut reads=0L
+  let mut writes=0L
+  let mut changes=0L
+  let mut positions=0
+  let mut high=0
+  let mut longest=0
+  for i in 0..<6 {
+    let d=parent+"/physical-run-q8-c\{i}-v1/benchmark"
+    guard @json.parse(@fs.read_file(d+"/resident-programs.json").text()) is Array(programs) else {fail("resident singles")}
+    for p,program in programs {
+      guard program is Array(chunks) else {fail("position")}
+      let w=new_workspace(false)
+      let hashes : Array[Json]=[]
+      for c,chunk in chunks {
+        guard chunk is {"count":Number(n,..),..} else {fail("chain count")}
+        let path=d+"/p\{p}-l0-c\{c}.bin"
+        let blob=@fs.read_file(path).binary()
+        assert_eq(blob.length(),n.to_int()*64)
+        let lowered=relocate(w,blob)
+        hashes.push({"source":path,"before":digest(blob),"after":digest(lowered)})
+      }
+      assert_eq(w.head,151936)
+      assert_eq(w.keys,p)
+      operations+=w.operations.to_int64();reads+=w.reads.to_int64();writes+=w.writes.to_int64()
+      changes+=w.changed.to_int64();positions+=1;high=high.max(w.high);longest=longest.max(w.keys)
+      receipts.push({"case":i,"position":p,"high":w.high,"operations":w.operations,"changed":w.changed,
+        "read_words":w.reads,"write_words":w.writes,"chunks":hashes})
+    }
+    println("PASS case \{i} positions \{programs.length()}")
+  }
+  assert_eq(high,24576)
+  assert_eq(positions,108)
+  @fs.write_file(out+"/programs.json",Json(receipts).stringify(indent=2),create_mode=CreateNew)
+  let summary : Json={"status":"PASS","positions":positions,"max_history_rows":longest,
+    "operations":operations.to_string(),"reads":reads.to_string(),"writes":writes.to_string(),
+    "changed_addresses_in_descriptors":changes.to_string(),"scratch_words_per_context":high,
+    "same_bank_modulo_4":true,"negative_overlap_detected":true,
+    "scope":"Offline lowering of the 108 prepared single-position programs behind the six Q8 cases. Latest writer checked on every contiguous operand before any destination updates. No DDR or arithmetic changes. Revalidate before any shared or reordered lowering. No hardware allocation, interleaving or timing claim."}
+  @fs.write_file(out+"/receipt.json",summary.stringify(indent=2)+"\n",create_mode=CreateNew)
+  println(summary.stringify())
+}

@@ -1,0 +1,28 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/lunaflux/engine/prompt_lookup"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror LookupError {
+  InvalidBounds
+}
+pub fn LookupError::equal(Self, Self) -> Bool
+pub fn LookupError::not_equal(Self, Self) -> Bool
+pub fn LookupError::to_repr(Self) -> @debug.Repr
+
+// Types and methods
+pub struct PromptLookup {
+  // private fields
+}
+pub fn PromptLookup::new(minimum_match~ : Int32, maximum_match~ : Int32, lookback_tokens~ : Int32) -> Self raise LookupError
+pub fn PromptLookup::propose(Self, ArrayView[Int32]) -> Int32?
+
+// Type aliases
+
+// Traits

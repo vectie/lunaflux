@@ -41,6 +41,7 @@ pub fn prepare(
   metadata : @qwen.Qwen3ModelMetadata,
   context~ : Int32 = 2048,
   align_matrices_1k~ : Bool = false,
+  align_matrices_2k~ : Bool = false,
   workspace_bytes~ : UInt64 = 67108864UL,
   reserve_bytes~ : UInt64 = 67108864UL,
 ) -> Layout raise LayoutError {
@@ -76,7 +77,9 @@ pub fn prepare(
   let mut weight_bytes = 0UL
   for tensor in schema.tensors() {
     let bytes = tensor.shape().element_count().reinterpret_as_uint64() * 2UL
-    if align_matrices_1k && tensor.shape().rank() == 2 {
+    if align_matrices_2k && tensor.shape().rank() == 2 {
+      cursor = (cursor + 2047UL) / 2048UL * 2048UL
+    } else if align_matrices_1k && tensor.shape().rank() == 2 {
       cursor = (cursor + 1023UL) / 1024UL * 1024UL
     }
     weights.push({ address: cursor, bytes, })

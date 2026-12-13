@@ -1,12 +1,13 @@
-///|
+----
 import {
-  "moonbitlang/async@0.21.3",
-  "moonbitlang/async@0.21.3/fs",
-  "moonbitlang/async@0.21.3/shell",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/core/string",
 }
+----
 
 ///|
 fn replace_once(text : String, before : String, after : String) -> String raise {
@@ -123,10 +124,17 @@ async fn main {
     "), create_mode=CreateNew)",
   )
   let reference = if work_root is Some(path) {
+    guard @fs.exists(path + "/_lunaflux_observer.abi3.so") else {
+      fail(
+        "Prepare the pinned work overlays with install_reference_work_rows.mbtx",
+      )
+    }
     replace_once(
       reference,
       "    image,\n  ]",
       "    \"--mount\",\n    \"type=bind,source=\" + " +
+      Json(path).stringify() +
+      " + \"/_lunaflux_observer.abi3.so,target=/usr/local/lib/python3.12/dist-packages/_lunaflux_observer.abi3.so,readonly\",\n    \"--mount\",\n    \"type=bind,source=\" + " +
       Json(path).stringify() +
       " + \"/\" + engine + \"-work.py,target=/usr/local/lib/python3.12/dist-packages/\" + (if engine == \"vllm\" { \"vllm/v1/worker/gpu_model_runner.py\" } else { \"sglang/srt/model_executor/model_runner.py\" }) + \",readonly\",\n    image,\n  ]",
     )
@@ -188,11 +196,13 @@ async fn main {
   }
   let samples = StringBuilder()
   let mut done = false
-  errdefer @fs.write_file(
-    root + "/memory-interrupted.csv",
-    samples.to_string(),
-    create_mode=CreateNew,
-  )
+  errdefer @async.protect_from_cancel(() => {
+    @fs.write_file(
+      root + "/memory-interrupted.csv",
+      samples.to_string(),
+      create_mode=CreateNew,
+    )
+  })
   @async.with_task_group(group => {
     group.spawn_bg(() => {
       while !done {

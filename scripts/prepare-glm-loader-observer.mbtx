@@ -1,97 +1,73 @@
-///|
+----
 import {
   "moonbitlang/async@0.22.4",
   "moonbitlang/async@0.22.4/fs",
   "moonbitlang/async@0.22.4/shell",
   "moonbitlang/core/env",
 }
+----
 
 // Offline instrumentation of the installed external reference, not compiler
-// semantics or runtime code. All orchestration/source transformation is MoonBit.
-
+// Preserve the generator suspension and exception-cleanup points in the
+// upstream frame. The extension owns accounting, clone and weak references.
 ///|
 fn replacement() -> String {
-  let source =
-    #|        import os as _lf_os
-    #|        import json as _lf_json
-    #|        import weakref as _lf_weakref
-    #|        import time as _lf_time
-    #|        import ctypes as _lf_ctypes
-    #|        class _LfMallinfo(_lf_ctypes.Structure):
-    #|            _fields_ = [(n, _lf_ctypes.c_size_t) for n in ("arena", "ordblks", "smblks", "hblks", "hblkhd", "usmblks", "fsmblks", "uordblks", "fordblks", "keepcost")]
-    #|        _lf_libc = _lf_ctypes.CDLL(None)
-    #|        _lf_libc.mallinfo2.restype = _LfMallinfo
-    #|        _lf_buffer = streamer.file_streamer.file_streamer.requests_iterator.buffer
-    #|        _lf_live = []
-    #|        _lf_i = -1
-    #|        _lf_log = open(f"/run-result/loader-owner-{_lf_os.getpid()}.jsonl", "x", buffering=1)
-    #|        try:
-    #|            for _lf_i, (name, tensor) in enumerate(tensor_iter):
-    #|                _lf_bytes = tensor.numel() * tensor.element_size()
-    #|                _lf_owned = tensor.clone()
-    #|                if _lf_bytes >= 1048576:
-    #|                    _lf_live.append((_lf_i, name, _lf_bytes, _lf_weakref.ref(_lf_owned)))
-    #|                yield name, _lf_owned
-    #|                del _lf_owned
-    #|                if _lf_i % 128 == 0 or _lf_bytes >= 67108864:
-    #|                    _lf_live = [x for x in _lf_live if x[3]() is not None]
-    #|                    _lf_retained = [(i, n, b) for i, n, b, r in _lf_live if i < _lf_i - 2]
-    #|                    with open("/proc/self/smaps_rollup") as _lf_f:
-    #|                        _lf_rollup = _lf_f.read()
-    #|                    with open("/proc/self/status") as _lf_f:
-    #|                        _lf_status = [s for s in _lf_f if s.startswith(("VmRSS:", "RssAnon:", "RssFile:", "RssShmem:"))]
-    #|                    _lf_entry = dict(time_ns=_lf_time.monotonic_ns(), index=_lf_i, name=name, bytes=_lf_bytes,
-    #|                        gpu_allocated=torch.cuda.memory_allocated(), gpu_reserved=torch.cuda.memory_reserved(),
-    #|                        retained_after_two_yields=_lf_retained, smaps_rollup=_lf_rollup, status=_lf_status)
-    #|                    _lf_mall = _lf_libc.mallinfo2()
-    #|                    _lf_entry["allocator"] = {n: getattr(_lf_mall, n) for n, _ in _LfMallinfo._fields_}
-    #|                    _lf_entry["reader_buffer"] = dict(bytes=_lf_buffer.nbytes, address=int(_lf_buffer.ctypes.data))
-    #|                    if _lf_i % 1024 == 0:
-    #|                        with open("/proc/self/smaps") as _lf_f:
-    #|                            with open(f"/run-result/loader-maps-{_lf_os.getpid()}-{_lf_i}.txt", "x") as _lf_out:
-    #|                                _lf_out.write(_lf_f.read())
-    #|                    _lf_log.write(_lf_json.dumps(_lf_entry) + "\n")
-    #|            _lf_log.write(_lf_json.dumps(dict(complete=True, tensors=_lf_i+1)) + "\n")
-    #|        finally:
-    #|            _lf_log.close()
-  source
+  (
+    #|        import _lunaflux_observer as _lf
+    #|        _lf_state = _lf.loader(torch, streamer)
+    #|        with _lf_state['log']:
+    #|            for name, tensor in tensor_iter:
+    #|                yield name, _lf.track(_lf_state, name, tensor)
+    #|                _lf.resume(_lf_state)
+    #|            _lf.complete(_lf_state)
+  )
 }
 
 ///|
-test "observer retains only weak references and preserves yielded clone" {
-  assert_true(replacement().contains("_lf_owned = tensor.clone()"))
-  assert_true(replacement().contains("yield name, _lf_owned"))
-  assert_true(replacement().contains("_lf_weakref.ref(_lf_owned)"))
-  assert_true(replacement().contains("del _lf_owned"))
-  assert_false(replacement().contains("synchronize("))
-  assert_false(replacement().contains("empty_cache("))
-  assert_true(replacement().contains("mallinfo2()"))
-  assert_true(replacement().contains("reader_buffer"))
-  assert_false(replacement().contains("malloc_trim("))
+test "one observer call on each side of suspension" {
+  assert_true(
+    replacement().contains(
+      "yield name, _lf.track(_lf_state, name, tensor)\n                _lf.resume(_lf_state)",
+    ),
+  )
+  assert_true(replacement().contains("with _lf_state['log']:"))
 }
 
 ///|
 async fn main {
-  guard @env.args() is [_, root] &&
-    root.has_prefix("/tmp/lunaflux-loader-observer-") else {
-    fail("NEW_OBSERVER_ROOT")
+  guard @env.args() is [_, root, .. options] && options is ([] | ["--local", _]) else {
+    fail("NEW_ROOT [--local INSTALLED_WEIGHT_UTILS]")
   }
-  @fs.mkdir(root)
-  let source = @shell.Cmd("ssh", [
-    "-S", "/tmp/lunaflux-glm179-context-20261019.sock", "-o", "BatchMode=yes", "wlc004s@192.168.2.179",
-    "docker run --rm --network none --memory 128m --memory-swap 128m --entrypoint /bin/cat ghcr.nju.edu.cn/miaai-lab/glm-5.3-flash-2x-dgx-sparks:exl3-e3-20260907 /usr/local/lib/python3.12/dist-packages/vllm/model_executor/model_loader/weight_utils.py",
-  ]).output(max_output_bytes=2097152)
-  source.check()
-  let original = source.stdout()
+  let offline = !options.is_empty()
+  let observer = extension(root, offline)
+  let original = if offline {
+    @fs.read_file(options[1]).text()
+  } else {
+    let source = @shell.Cmd("ssh", [
+      "-S", "/tmp/lunaflux-glm179-context-20261019.sock", "-o", "BatchMode=yes",
+      "wlc004s@192.168.2.179", "docker run --rm --network none --memory 128m --memory-swap 128m --entrypoint /bin/cat ghcr.nju.edu.cn/miaai-lab/glm-5.3-flash-2x-dgx-sparks:exl3-e3-20260907 /usr/offline/lib/python3.12/dist-packages/vllm/model_executor/model_loader/weight_utils.py",
+    ]).output(max_output_bytes=2097152)
+    source.check()
+    source.stdout()
+  }
   let needle = "        for name, tensor in tensor_iter:\n            yield name, tensor.clone()"
   let parts = original.split(needle).to_array()
   guard parts is [before, after] else { fail("installed iterator changed") }
+  @fs.mkdir(root)
+  @fs.write_file(
+    root + "/_lunaflux_observer.abi3.so",
+    observer,
+    create_mode=CreateNew,
+  )
   @fs.write_file(root + "/original.py", original, create_mode=CreateNew)
   @fs.write_file(
     root + "/weight_utils.py",
     before.to_owned() + replacement() + after.to_owned(),
     create_mode=CreateNew,
   )
+  if offline {
+    return
+  }
   for rank in 0..<2 {
     let socket = "/tmp/lunaflux-glm\{178+rank}-context-20261019.sock"
     let host = if rank == 0 {
@@ -113,7 +89,8 @@ async fn main {
       "-o",
       "ControlPath=" + socket,
       root + "/weight_utils.py",
-      host + ":" + root + "/weight_utils.py",
+      root + "/_lunaflux_observer.abi3.so",
+      host + ":" + root + "/",
     ])
     .output()
     .check()
@@ -121,4 +98,33 @@ async fn main {
   println(
     "Prepared external loader lifetime observer; math, copies and source buffer unchanged.",
   )
+}
+
+///|
+async fn extension(root : String, offline : Bool) -> Bytes {
+  guard offline ||
+    (
+      root.has_prefix("/tmp/lunaflux-loader-observer-") &&
+      root
+      .iter()
+      .all(c => c is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '/' | '-' | '_'))
+    ) else {
+    fail("invalid remote observer staging directory")
+  }
+  guard @env.get_env_var("LUNAFLUX_GLM_OBSERVER") is Some(path) else {
+    fail(
+      "Build tests/glm_observer/build.sh and set LUNAFLUX_GLM_OBSERVER to the extension path",
+    )
+  }
+  let image = @fs.read_file(path).binary()
+  guard image.length() >= 64 &&
+    image[:6].equal_to_bytes(b"\x7fELF\x02\x01") &&
+    image[16] == 3 &&
+    image[17] == 0 &&
+    (offline || (image[18] == 183 && image[19] == 0)) else {
+    fail(
+      "expected a shared ELF observer for the target architecture (AArch64 for Spark)",
+    )
+  }
+  image
 }

@@ -113,10 +113,12 @@ require_new_output "$artifact_root" 'artifact root'
 require_new_output "$evidence_output" 'evidence output'
 command -v setsid >/dev/null 2>&1 || fail 'setsid is unavailable'
 
-python3 -B "$repo_root/benchmarks/qwen3_comparison/verify_model_inventory.py" \
+verifier=$repo_root/_build/native/release/build/benchmarks/qwen3_comparison/qwen3_comparison.exe
+[ -x "$verifier" ] && [ ! -L "$verifier" ] || fail "build the native benchmarks/qwen3_comparison executable first"
+"$verifier" inventory \
   "$source_model_root" "$source_inventory" "$source_inventory_sha" ||
   fail 'source Qwen inventory differs'
-python3 -B "$repo_root/benchmarks/qwen3_comparison/verify_model_admission.py" \
+"$verifier" admission \
   "$source_model_root" "$model_admission_argument" ||
   fail 'model admission differs'
 grep -Fq "\"model_content_sha256\":\"$model_content_sha\"" "$model_admission" ||

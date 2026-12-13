@@ -14,6 +14,13 @@ pub struct DecodeStep {
   priv programs : ReadOnlyArray[@device.PreparedProgram]
   priv embedding : UInt64
   priv indirect_bf16 : Bool
+  priv fused_swiglu : Bool
+  priv lossless_e14 : Bool
+  priv context16 : Bool
+  priv contiguous_weights : Bool
+  priv subtile_weights : Bool
+  priv paired_weights : PairedWeightPlan?
+  priv adaptive_weights : AdaptiveWeightPlan?
   priv constants : UInt64
   priv logits : UInt64
 }
@@ -44,6 +51,43 @@ pub fn DecodeStep::embedding_address(self : Self) -> UInt64 {
 ///|
 pub fn DecodeStep::uses_indirect_bf16(self : Self) -> Bool {
   self.indirect_bf16
+}
+
+///|
+pub fn DecodeStep::uses_fused_swiglu(self : Self) -> Bool {
+  self.fused_swiglu
+}
+
+///|
+pub fn DecodeStep::uses_lossless_e14(self : Self) -> Bool {
+  self.lossless_e14
+}
+
+///|
+pub fn DecodeStep::uses_context16(self : Self) -> Bool {
+  self.context16
+}
+
+///|
+/// Whether cold weights use the versioned contiguous 256-column stripe layout.
+pub fn DecodeStep::uses_contiguous_weights(self : Self) -> Bool {
+  self.contiguous_weights
+}
+
+///|
+/// E144 readiness units: 64 columns, with unchanged 256-column retirement.
+pub fn DecodeStep::uses_subtile_weights(self : Self) -> Bool {
+  self.subtile_weights
+}
+
+///|
+pub fn DecodeStep::paired_weight_plan(self : Self) -> PairedWeightPlan? {
+  self.paired_weights
+}
+
+///|
+pub fn DecodeStep::adaptive_weight_plan(self : Self) -> AdaptiveWeightPlan? {
+  self.adaptive_weights
 }
 
 ///|
@@ -111,11 +155,66 @@ pub fn prepare_decode_step(
   position : Int32,
   resident~ : Bool = false,
   indirect_bf16~ : Bool = false,
+  fused_swiglu~ : Bool = false,
+  lossless_e14~ : Bool = false,
+  context16~ : Bool = false,
+  contiguous_weights~ : Bool = false,
+  subtile_weights~ : Bool = false,
+  paired_weights~ : PairedWeightPlan? = None,
+  adaptive_weights~ : AdaptiveWeightPlan? = None,
+  descriptor_prefetch~ : Bool = false,
+  second_embedding~ : Bool = false,
+  third_embedding~ : Bool = false,
+  logits_overlap~ : Bool = false,
 ) -> DecodeStep raise DecodeError {
+  if logits_overlap &&
+    !(resident &&
+    adaptive_weights is Some(w) &&
+    w.uses_dual_vector_layout() &&
+    w.uses_stream512()) {
+    raise InvalidLayout
+  }
+  if (second_embedding && third_embedding) ||
+    ((second_embedding || third_embedding) && !resident) {
+    raise InvalidLayout
+  }
+  if descriptor_prefetch && (adaptive_weights is None || !resident) {
+    raise InvalidLayout
+  }
+  if adaptive_weights is Some(_) &&
+    (!subtile_weights || paired_weights is Some(_)) {
+    raise InvalidLayout
+  }
+  if adaptive_weights is Some(_) &&
+    layout.reserve().address + layout.reserve().bytes > 0x7ff00000UL {
+    raise InvalidLayout
+  }
+  if paired_weights is Some(_) && !subtile_weights {
+    raise InvalidLayout
+  }
+  if subtile_weights && !contiguous_weights {
+    raise InvalidLayout
+  }
+  if contiguous_weights && !context16 {
+    raise InvalidLayout
+  }
+  if context16 && !lossless_e14 {
+    raise InvalidLayout
+  }
+  if lossless_e14 && indirect_bf16 {
+    raise InvalidLayout
+  }
   if position < 0 || position >= layout.context() {
     raise InvalidPosition
   }
-  let base = layout.workspace().address
+  let base = layout.workspace().address +
+    (if third_embedding {
+      8192UL
+    } else if second_embedding {
+      4096UL
+    } else {
+      0UL
+    })
   if layout.workspace().bytes < 615936UL {
     raise InvalidLayout
   }
@@ -150,6 +249,13 @@ pub fn prepare_decode_step(
         base,
         constants,
         indirect_bf16~,
+        fused_swiglu~,
+        lossless_e14~,
+        context16~,
+        contiguous_weights~,
+        subtile_weights~,
+        paired_weights~,
+        adaptive_weights~,
       ),
     )
   }
@@ -162,25 +268,43 @@ pub fn prepare_decode_step(
     let mut row = 0
     while row < 151936 {
       let rows = (151936 - row).min(4096)
+      // Only the final projection can borrow scratch above the final gamma.
+      // The last 384 outputs retain a disjoint range even though STORE drains.
+      let scratch = if logits_overlap && row / 4096 % 2 == 1 {
+        20480
+      } else {
+        16384
+      }
       operations.push(
         @device.Instruction::bf16_gemv(
           device,
-          16384,
+          scratch,
           1024,
           head + row.to_uint64() * 2048UL,
           rows,
           1024,
+          lossless_e14~,
+          context16~,
+          contiguous_weights~,
+          subtile_weights~,
         ),
       )
       operations.push(
         @device.Instruction::store(
           device,
-          16384,
+          scratch,
           logits + row.to_uint64() * 4UL,
           rows,
         ),
       )
       row += rows
+    }
+    let operations = if adaptive_weights is Some(plan) {
+      adaptive_program_ops(device, operations[:], plan)
+    } else if paired_weights is Some(plan) {
+      paired_program_ops(device, operations[:], plan)
+    } else {
+      operations
     }
     programs.push(@device.PreparedProgram::new(operations[:]))
   } catch {
@@ -189,9 +313,14 @@ pub fn prepare_decode_step(
   {
     position,
     programs: if resident {
+      let program = @device.PreparedProgram::concatenate(programs[:]) catch {
+        e => raise Device(e)
+      }
       ReadOnlyArray::from_array([
-        @device.PreparedProgram::concatenate(programs[:]) catch {
-          e => raise Device(e)
+        if descriptor_prefetch {
+          program.with_descriptor_prefetch()
+        } else {
+          program
         },
       ])
     } else {
@@ -199,6 +328,13 @@ pub fn prepare_decode_step(
     },
     embedding: base,
     indirect_bf16,
+    fused_swiglu,
+    lossless_e14,
+    context16,
+    contiguous_weights,
+    subtile_weights,
+    paired_weights,
+    adaptive_weights,
     constants,
     logits,
   }

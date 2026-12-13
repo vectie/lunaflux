@@ -1,111 +1,54 @@
-///|
+----
 import {
   "moonbitlang/async@0.22.4",
   "moonbitlang/async@0.22.4/fs",
   "moonbitlang/async@0.22.4/shell",
   "moonbitlang/core/env",
 }
+----
 
 // External reference loading experiment only, not a production loader. The
 // full-model startup still hits the reserve guard during graph warmup. Independent storage
 // permits consumers to retain tensors; no integrity scan or inference math.
 
+// Each suspended yield receives a separately owned tensor or private map.
+// Keep resource scopes in the Python frame that owns the file and generator.
 ///|
-fn owned_reader() -> String {
+fn reader(mapped : Bool) -> String {
+  let mode = if mapped { "True" } else { "False" }
   (
-    #|    if is_distributed:
-    #|        raise ValueError("owned CPU reader requires local checkpoint files")
-    #|    import json as _lf_json
-    #|    import os as _lf_os
-    #|    import time as _lf_time
-    #|    from safetensors.torch import _getdtype
-    #|    _lf_i = 0
-    #|    with open(f"/run-result/owned-reader-{_lf_os.getpid()}.jsonl", "x", buffering=1) as _lf_log:
-    #|        def _lf_snapshot(phase, name, size):
-    #|            with open("/proc/self/smaps_rollup") as _lf_f:
-    #|                rollup = _lf_f.read()
-    #|            _lf_log.write(_lf_json.dumps(dict(index=_lf_i,phase=phase,name=name,bytes=size,
-    #|                time_ns=_lf_time.monotonic_ns(),gpu_allocated=torch.cuda.memory_allocated(),
-    #|                gpu_reserved=torch.cuda.memory_reserved(),smaps_rollup=rollup))+"\n")
-    #|        for _lf_path in hf_weights_files:
-    #|            with open(_lf_path, "rb", buffering=0) as _lf_file:
-    #|                _lf_length = int.from_bytes(_lf_file.read(8), "little")
-    #|                _lf_metadata = _lf_json.loads(_lf_file.read(_lf_length))
-    #|                # Preserve the streamer's physical tensor order, not JSON order.
-    #|                _lf_items = sorted(((n,m) for n,m in _lf_metadata.items() if n != "__metadata__"), key=lambda x:x[1]["data_offsets"][0])
-    #|                for name, _lf_meta in _lf_items:
-    #|                    _lf_begin, _lf_end = _lf_meta["data_offsets"]
-    #|                    _lf_large = _lf_end-_lf_begin >= 67108864
-    #|                    if _lf_large:
-    #|                        _lf_snapshot("before_read", name, _lf_end-_lf_begin)
-    #|                    _lf_raw = torch.empty(_lf_end-_lf_begin, dtype=torch.uint8, device="cpu")
-    #|                    _lf_view = memoryview(_lf_raw.numpy())
-    #|                    _lf_file.seek(8+_lf_length+_lf_begin)
-    #|                    _lf_read = 0
-    #|                    while _lf_read < len(_lf_view):
-    #|                        _lf_n = _lf_file.readinto(_lf_view[_lf_read:])
-    #|                        if not _lf_n:
-    #|                            raise EOFError(f"short tensor read: {name}")
-    #|                        _lf_read += _lf_n
-    #|                    tensor = _lf_raw.view(_getdtype(_lf_meta["dtype"])).reshape(_lf_meta["shape"])
-    #|                    if _lf_large:
-    #|                        _lf_snapshot("before_consumer", name, _lf_end-_lf_begin)
-    #|                    yield name, tensor
-    #|                    del tensor, _lf_view, _lf_raw
-    #|                    if _lf_i % 128 == 0 or _lf_large:
-    #|                        _lf_snapshot("consumer_returned", name, _lf_end-_lf_begin)
-    #|                    _lf_i += 1
-    #|        _lf_log.write(_lf_json.dumps(dict(complete=True,tensors=_lf_i))+"\n")
+    $|    import _lunaflux_observer as _lf
+    $|    _lf_state = _lf.reader(torch, is_distributed, \{mode})
+    $|    with _lf_state['log']:
+    $|        for _lf_path in hf_weights_files:
+    $|            with open(_lf_path, "rb", buffering=0) as _lf_file:
+    $|                for _lf_item in _lf.parts(_lf_file):
+    $|                    yield _lf.tensor(_lf_state, _lf_file, _lf_item)
+    $|                    _lf.returned(_lf_state, _lf_item)
+    $|        _lf.complete(_lf_state)
   )
 }
 
 ///|
-// Offline alternative: each yielded tensor owns a separate copy-on-write file
-// mapping. Retained or mutated tensors never alias the following tensor. Clean
-// pages remain file-backed instead of duplicating a full tensor in anonymous RAM.
-fn mapped_reader() -> String {
-  let begin = "                    _lf_raw = torch.empty"
-  let end = "                    if _lf_large:\n                        _lf_snapshot(\"before_consumer\""
-  let source = owned_reader().replace(
-    old="    import json as _lf_json",
-    new="    import mmap as _lf_mmap\n    import json as _lf_json",
-  )
-  let parts = source.split(begin).to_array()
-  let tail = parts[1].split(end).to_array()
-  let mapping =
-    #|                    _lf_size = _lf_end-_lf_begin
-    #|                    if _lf_size:
-    #|                        _lf_offset = 8+_lf_length+_lf_begin
-    #|                        _lf_base = _lf_offset//_lf_mmap.ALLOCATIONGRANULARITY*_lf_mmap.ALLOCATIONGRANULARITY
-    #|                        _lf_raw = _lf_mmap.mmap(_lf_file.fileno(), _lf_offset-_lf_base+_lf_size,
-    #|                            access=_lf_mmap.ACCESS_COPY, offset=_lf_base)
-    #|                        _lf_view = memoryview(_lf_raw)[_lf_offset-_lf_base:]
-    #|                        tensor = torch.frombuffer(_lf_view, dtype=_getdtype(_lf_meta["dtype"])).reshape(_lf_meta["shape"])
-    #|                    else:
-    #|                        _lf_raw = None; _lf_view = None
-    #|                        tensor = torch.empty(_lf_meta["shape"], dtype=_getdtype(_lf_meta["dtype"]), device="cpu")
-  parts[0].to_owned() + mapping + "\n" + end + tail[1].to_owned()
-}
-
-///|
-test "mapped tensors have independent copy-on-write lifetime" {
-  let source = mapped_reader()
-  assert_true(source.contains("access=_lf_mmap.ACCESS_COPY"))
-  assert_true(source.contains("torch.frombuffer(_lf_view"))
-  assert_false(source.contains("readinto("))
-  assert_false(source.contains("_lf_raw.close()"))
-  assert_true(source.contains("yield name, tensor"))
-}
-
-///|
-test "owned reader keeps retained tensors independent without double staging" {
-  let source = owned_reader()
-  assert_true(source.contains("readinto(_lf_view[_lf_read:])"))
-  assert_true(source.contains("yield name, tensor"))
-  assert_true(source.contains("_getdtype(_lf_meta[\"dtype\"])"))
-  assert_false(source.contains("clone()"))
-  assert_false(source.contains("empty_cache"))
-  assert_false(source.contains("hashlib"))
+test "mapped and owned modes both retain a scoped per-yield callback" {
+  for mapped in [false, true] {
+    let source = reader(mapped)
+    assert_true(
+      source.contains(
+        if mapped {
+          "is_distributed, True)"
+        } else {
+          "is_distributed, False)"
+        },
+      ),
+    )
+    assert_true(
+      source.contains(
+        "yield _lf.tensor(_lf_state, _lf_file, _lf_item)\n                    _lf.returned(",
+      ),
+    )
+    assert_false(source.contains("clone()"))
+  }
 }
 
 ///|
@@ -125,7 +68,7 @@ fn replace_iterator(original : String, mapped~ : Bool = false) -> String raise {
   before.to_owned() +
   marker +
   signature.to_owned() +
-  (if mapped { mapped_reader() } else { owned_reader() }) +
+  reader(mapped) +
   "\n\n\ndef fastsafetensors_weights_iterator(" +
   rest.to_owned()
 }
@@ -150,17 +93,24 @@ test "only the installed Runai iterator body is replaced" {
 ///|
 async fn main {
   guard @env.args() is [_, root, original_path, .. options] &&
-    root.has_prefix("/tmp/lunaflux-loader-observer-") else {
-    fail("NEW_ROOT INSTALLED_WEIGHT_UTILS_SOURCE [--mapped]")
+    options is ([] | ["--mapped"] | ["--local"] | ["--mapped", "--local"]) else {
+    fail("NEW_ROOT INSTALLED_WEIGHT_UTILS_SOURCE [--mapped] [--local]")
   }
-  guard options.is_empty() || options == ["--mapped"] else {
-    fail("unknown option")
-  }
+  let offline = options.contains("--local")
+  let observer = extension(root, offline)
   let original = @fs.read_file(original_path).text()
-  let replaced = replace_iterator(original, mapped=options == ["--mapped"])
+  let replaced = replace_iterator(original, mapped=options.contains("--mapped"))
   @fs.mkdir(root)
+  @fs.write_file(
+    root + "/_lunaflux_observer.abi3.so",
+    observer,
+    create_mode=CreateNew,
+  )
   @fs.write_file(root + "/original.py", original, create_mode=CreateNew)
   @fs.write_file(root + "/weight_utils.py", replaced, create_mode=CreateNew)
+  if offline {
+    return
+  }
   for rank in 0..<2 {
     let socket = "/tmp/lunaflux-glm\{178+rank}-context-20261019.sock"
     let host = if rank == 0 {
@@ -182,9 +132,39 @@ async fn main {
       "-o",
       "ControlPath=" + socket,
       root + "/weight_utils.py",
-      host + ":" + root + "/weight_utils.py",
+      root + "/_lunaflux_observer.abi3.so",
+      host + ":" + root + "/",
     ])
     .output()
     .check()
   }
+}
+
+///|
+async fn extension(root : String, offline : Bool) -> Bytes {
+  guard offline ||
+    (
+      root.has_prefix("/tmp/lunaflux-loader-observer-") &&
+      root
+      .iter()
+      .all(c => c is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '/' | '-' | '_'))
+    ) else {
+    fail("invalid remote observer staging directory")
+  }
+  guard @env.get_env_var("LUNAFLUX_GLM_OBSERVER") is Some(path) else {
+    fail(
+      "Build tests/glm_observer/build.sh and set LUNAFLUX_GLM_OBSERVER to the extension path",
+    )
+  }
+  let image = @fs.read_file(path).binary()
+  guard image.length() >= 64 &&
+    image[:6].equal_to_bytes(b"\x7fELF\x02\x01") &&
+    image[16] == 3 &&
+    image[17] == 0 &&
+    (offline || (image[18] == 183 && image[19] == 0)) else {
+    fail(
+      "expected a shared ELF observer for the target architecture (AArch64 for Spark)",
+    )
+  }
+  image
 }

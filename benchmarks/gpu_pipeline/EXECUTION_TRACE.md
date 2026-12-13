@@ -40,11 +40,13 @@ subtract diagnostic stderr cost from end-to-end timing without measuring it.
 
 `run_matched_trace_campaign.mbtx` accepts `--output 64` or `--output 256`
 and diagnostic-only `--work-rows INSTRUMENTATION_ROOT`. The instrumentation
-root holds `install_execution_trace.mbtx`, `vllm-work.py`, and
-`sglang-work.py`; generate the reference overrides from pinned source
-copies with `install_reference_work_rows.mbtx`. Never install them into a
-production container. Reference markers use existing CPU sequence metadata,
-not device-to-host reads or synchronization.
+root holds `install_execution_trace.mbtx`, `vllm-work.py`, `sglang-work.py`
+and `_lunaflux_observer.abi3.so`. First build the [native observer](../../tests/glm_observer/README.md)
+for the diagnostic image and set `LUNAFLUX_GLM_OBSERVER`. Generate the
+reference overrides from pinned copies with `install_reference_work_rows.mbtx`.
+The trace campaign mounts the extension and selected overlay read-only.
+Keep these artifacts out of production images. Markers use CPU metadata
+without device-to-host reads or synchronization.
 
 Run `summarize_work_shapes.mbtx TRACE_ROOT ENGINE CLIENT_JSON NEW_OUTPUT`
 after the capture, once per framework.

@@ -1,0 +1,11 @@
+import {
+  "moonbitlang/core/encoding/utf8",
+}
+
+pkgtype(kind: "foreign_library")
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "host_checks.c" ],
+)

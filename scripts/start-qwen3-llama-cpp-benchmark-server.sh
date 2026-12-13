@@ -34,7 +34,9 @@ case "$expected_gguf_sha256" in *[!0-9a-f]*|'') fail 'GGUF SHA-256 is invalid' ;
 case "$admission_argument" in /*#sha256=*) ;; *) fail 'model admission must be digest suffixed' ;; esac
 [ -d "$model_root" ] && [ ! -L "$model_root" ] || fail 'model root is unavailable'
 [ "$(CDPATH= cd -- "$model_root" && pwd -P)" = "$model_root" ] || fail 'model root is not canonical'
-/usr/bin/python3 -B "$repo_root/benchmarks/qwen3_comparison/verify_model_admission.py" \
+verifier=$repo_root/_build/native/release/build/benchmarks/qwen3_comparison/qwen3_comparison.exe
+[ -x "$verifier" ] && [ ! -L "$verifier" ] || fail "build the native benchmarks/qwen3_comparison executable first"
+"$verifier" admission \
   "$model_root" "$admission_argument" || fail 'campaign model admission mismatch'
 grep -Eq '"model_type"[[:space:]]*:[[:space:]]*"qwen3"' "$model_root/config.json" ||
   fail 'model config is not Qwen3'

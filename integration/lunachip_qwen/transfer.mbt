@@ -2,6 +2,7 @@
 pub(all) suberror TransferError {
   BindingMismatch
   InvalidChunk
+  UnrepresentableE14(index~ : Int32, word~ : UInt32)
 }
 
 ///|

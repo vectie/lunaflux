@@ -1,5 +1,78 @@
 # LunaChip experimental backend
 
+The [December 12 two-vector campaign](PBLAZE3_DUAL_VECTOR.md) reached
+**12.757 tokens/s** on six short Qwen3-0.6B prompts using an overlapping
+Q8_0 CPU draft. The target used BF16 weights and ordered FP32 accumulation.
+The three-position frontier is experimental. Its CPU replay and isolated
+array results have a [separate report](../../lunachip/docs/PBLAZE3_TRIPLE24.md).
+
+In the 2026-12-02 campaign the opt-in E144 subtile-ready
+profile with four-word instruction fetch reaches **9.674498858 tokens/s**
+on `.191`, at 150/300/200 MHz, with
+24 complete logits vectors byte-identical and zero timed weight uploads.
+See the four-word-fetch results below. Earlier sections retain development history;
+they do not describe the currently programmed board.
+
+## Initial E141 matrix-supply experiment (historical)
+
+`PBLAZE3_LOSSLESS_E14=1` opts into an exact weight-memory encoding for the
+existing ordered BF16/FP32 matrix engine. Startup packs 512 BF16 weights into
+896 bytes of each original 1024-byte slot; row pitch and matrix addresses stay
+unchanged. The hardware must expose `E141` (`0x45313431`) at CSR `0x2a8` before
+upload or residency reuse. Opcode 4 flag 2 selects encoded rows; raw mode remains
+the default. Every original exponent must be 80..143, otherwise packing fails.
+All signs and mantissas are retained; there is no quantization or arithmetic
+reordering. Encoded shapes require 1 KiB alignment, rows divisible by 64 and
+1024/2048/3072 columns.
+
+The residency weight digest includes this encoding, preventing raw/encoded
+reuse collisions. The tied embedding/output matrix is encoded, so this mode
+uses the existing 4096-byte host FP32 embedding input and disables raw indirect
+BF16 embedding reads. This host cost remains part of token timing. Norm vectors
+and their FP32 expansions stay raw. Packing, capability checks and hashes are
+startup work, outside the token hot path.
+
+`lunachip_qwen e14-proof MODEL_ROOT QUALIFIED_MANIFEST FRESH_RECEIPT` is an
+explicit offline qualification command. It applies the production packer to
+every matrix and independently restores every original word. The first scan
+passes all 197 matrices / 1,191,968,768 original bytes. Physical matrix payload
+is 1,042,972,672 bytes/token (12.5% less); report this separately from logical
+bytes. This is not a tokens/s result. The qualified baseline below is unchanged.
+
+## 2026-11-21 physical qualification
+
+The PBlaze3 PCIe path is qualified with the existing aligned BF16 layout,
+resident programs, one START per output and optional fused SwiGLU lowering
+(`PBLAZE3_FUSED_SWIGLU=1`). The adapter must verify the `SWG1` capability
+(`0x53574731` at CSR `0x2a4`) before installing the fused program. This profile
+preserves separately rounded FP32 intermediates and original reduction order.
+
+With LunaChip's new two-cycle ordered scalar feedback, the unchanged LunaFlux
+program measures **7.202448 tokens/s**, **16252304.458 FPGA cycles/output**,
+at 120 MHz scheduler / 300 MHz MAC / 200 MHz MIG, 64 lanes and 1 KiB bursts.
+The fresh paired previous image measures 6.922703 tokens/s and 16828535.917
+cycles/output. Actual program shapes predict exactly 576384 fewer scalar
+cycles; physical counters confirm that saving. No additional lowering or
+numerical-profile change is needed for this hardware schedule.
+
+Both variants run 24 headline outputs and 12 separate diagnostic outputs for
+`Hello`, four positions including the first prefill output, batch one. All 72
+full 151936-word FP32 logit vectors match the original reference byte for byte.
+Weights/programs stay resident, timed weight upload is zero, and reference
+execution/full-logit reads remain outside timing. Matrix bandwidth stays
+10.872 GB/s (84.938% of the 12.8 GB/s MIG peak); wall-time weight utilization
+improves from 64.466% to 67.071%. The target of 10 tokens/s remains open.
+
+LunaChip owns the physical source, timing, simulation and bitstream evidence:
+`artifacts/pblaze3-ready-20261121-a1/summary-v1.json`, SHA-256
+`06d16b6ce6f53c9fd88fc2f7e51ae5decef675b044cb8d36c1e355ebd1b49f4a`.
+This is the 2026-11-21 short-context PCIe result. Older pending-PCIe and JTAG
+numbers below are historical; long-context/production-serving qualification
+is not implied. The two products still communicate through the published
+device contract without importing each other's implementation.
+
+## Backend contract and development history
+
 On PBlaze3 images with the 1 KiB row reader, set
 `PBLAZE3_ALIGN_MATRIX_1K=1` for model preparation and subsequent runs.
 LunaFlux places each BF16 matrix on a 1 KiB boundary. It uploads the
@@ -296,6 +369,16 @@ fast plan. The 64-lane hardware stages each 2,048-descriptor segment and
 executes its HALT before loading the next segment. LunaFlux checks the accepted
 generation, total retired instructions, completed segments and cycle totals.
 
+The device-owned `LaunchOwner` recognizes two exact resident counter contracts:
+direct launch has `elapsed = core + loader + segments`; registered launch with
+statistics retirement has `elapsed = core + loader + 2 * segments + 1`.
+The first completed qualification/warm-up locks the contract for that connection.
+Subsequent launches reject an unknown or changed contract, malformed segment
+count and counter overflow. `resident_chain_timing` records the detected mode.
+All controller overhead remains in the raw elapsed measurement; the client does
+not subtract added pipeline cycles or add a diagnostic transaction during timing.
+This compatibility change alone makes no physical frequency or speed claim.
+
 The paired benchmark uploads the model and programs once. The same routed
 image first runs the segmented control and then the chain, with independent
 warm-ups and three timed trials per mode. Each trial reads all logits after its
@@ -329,3 +412,289 @@ For a fresh prompt on the SFU1 image, use `lunachip_qwen generate-resident CONTR
 The Qwen3-0.6B adapter joins physically adjacent query, key and value weights into one 4,096-row BF16 matrix instruction. Each row retains its original FP32 accumulation order and scratch destination. The ISA simulator resolves the same consecutive DDR range across the three source tensors even when their safetensors file offsets differ.
 
 The first decoder layer builds the position's cosine and signed-sine tables in retained scratch above the historical-key tile. One pair of FP32 vector multiplications prepares all 24 heads for RoPE. Independent RMSNorm scales share contiguous scratch slots, while each head still reduces its own 128 values in order. For attention, complete pairs of query heads share a 4,096-word score area. The tile fits all sixteen heads at contexts up to 256 and one pair at context 2,048. Each head retains its own maximum, ordered sum and normalization factor. The output logits use the same FP32 format and vocabulary order.
+
+## Qualified four-word instruction fetch (2026-12-02 campaign)
+
+`PreparedProgram::descriptor_fetch_plan()` retains the actual non-HALT and
+boundary-HALT counts during preparation and concatenation. The diagnostic
+manifest records 48 scalar-fetch edges or 13 four-bank-fetch edges per
+descriptor; these costs exclude decode, execution and DDR program loading.
+Access is constant-time and introduces no timed descriptor scan. It is a
+schedule estimate, not hardware capability admission or measured speedup.
+The optional LunaChip fetch change preserves program bytes, constants,
+E144 weight layout and resident identity. The newly built client on the old
+image measures 9.440793268 tokens/s; the new image measures 9.674498858 with
+15,358,462.291667 cycles/output, versus 15,700,936.166667. All 24 complete
+151,936-word logits vectors match the same physical reference. Timed upload
+is zero, and checks remain outside timing. Descriptor counters confirm exactly
+347,593.75 fewer cycles/output (2.317292 ms), with total FPGA savings of
+2.283159 ms. Matrix/wall useful weight bandwidth is 92.213881%/78.829984%
+of 12.8 GB/s. The measured host budget still needs 3.364527 ms/output removed
+to reach 10 tokens/s. This is six four-output `Hello` trials, not an
+arbitrary-context serving claim. Qualification and physical results belong to
+LunaChip `docs/PBLAZE3_PROGRAM_FETCH4.md` and campaign
+`.191:/work/builds/pblaze3-program-fetch4-20261202-a1`.
+
+## Experimental E144 partial-stripe readiness (2026-12-02)
+
+`PBLAZE3_SUBTILE_WEIGHTS=1` together with `PBLAZE3_CONTIGUOUS_WEIGHTS=1`
+selects flag 6/capability E144 and layout `e14-context16-k256-subtile64/v1`.
+This profile is physically qualified; E143 supplies the retained
+9.149921248 tokens/s baseline. The E144 `e144-proof` command checks complete
+model packing against every original BF16 word before deployment.
+
+Each 896-byte E14 payload now stores eight rows by 64 columns. LunaChip can
+start a ready 64-column segment while later segments arrive, retaining the
+original 256-column accumulation/retirement boundary and exact operation
+order. The full plan changes only matrix flag 5 to 6; constants, STORE plans,
+row-write plans and physical weight traffic are unchanged. Cold deployment
+requires an E144 operator fixture and fresh packed weights; the new resident
+identity prevents accidentally reusing the E143 layout. Warm runs continue
+to reuse weights and programs with one START per output.
+
+Final `.191` results: **9.451028764 tokens/s (+3.290821%)**, 105.808587 ms host
+time and 15,701,049.458 FPGA cycles/output. Exclusive weight wait decreases
+28.170586 to 24.484046 ms; matrix time decreases 92.014482 to 88.329847 ms.
+All 24 complete 151,936-entry logits vectors match the original reference
+byte-for-byte outside timing, with zero timed weight uploads. Matrix useful
+physical weight bandwidth rises 88.553713% to 92.247686%; whole-output useful
+bandwidth rises 74.555608% to 77.009099% of the unchanged 12.8 GB/s MIG peak.
+These are useful-payload rates, not total bus occupancy. The workload remains
+six four-output `Hello` trials, not a long-context performance guarantee.
+
+Fresh native gates pass 5,563 LunaFlux and 1,485 LunaChip tests; complete-model
+BF16 inverse, pinned RTL replay/synthesis and vendor simulation pass. Physical
+setup/hold are +0.003/+0.015 ns with independent reopening, reset and CDC
+checks. The new board/model/operator-fixture identities prevent E143 residency
+reuse. The board remains on E144 with weights/programs resident. Another
+5.808587 ms/output is needed for 10 tokens/s. Evidence is in LunaChip
+`docs/PBLAZE3_SUBTILE_READY.md` and
+`.191:/work/builds/pblaze3-subtile-ready-20261202-a1/candidate-run-v2`.
+
+## Experimental E143 contiguous stripes (2026-12-02)
+
+`PBLAZE3_CONTIGUOUS_WEIGHTS=1` selects the optional contiguous 256-column
+stripe layout with `PBLAZE3_CONTEXT16=1`. LunaFlux emits matrix flag 5, checks
+CSR `0x2a8 == 0x45313433`, and uses resident identity
+`e14-context16-k256-contiguous/v1`. Cold packing changes slot addresses only;
+each paired-row slot still contains 896 bytes of exact E14 data followed by
+128 zero bytes. It must not reuse an E142 resident image. All FP32 accumulation
+and BF16 values retain their original order and representation.
+
+This remains an opt-in experimental backend. Complete timing, numerical and
+board gates now pass, with 9.149921248 tokens/s measured in the final E143
+section below and LunaChip's `docs/PBLAZE3_CONTIGUOUS_WEIGHTS.md`. This does not
+establish a general serving or long-context throughput guarantee.
+
+## Experimental E142 paired layout (2026-11-29)
+
+`PBLAZE3_CONTEXT16=1` together with `PBLAZE3_LOSSLESS_E14=1` selects
+sixteen row contexts and 256-column stripes. This requires hardware capability
+`0x45313432` at CSR `0x2a8`; matrix descriptors carry flag 4. The E141 profile
+and its flag 2 remain separate. The client checks capability before upload or
+execution and includes `e14-context16-k256-pair-half/v1` in resident identity,
+preventing reuse of a model packed for the old layout.
+
+`pack_context16_group` packs G=gcd(N,1024) rows within each at-most-4096-row
+descriptor. For row r and column c, H=K/2, the physical row is
+`r/2 + (c>=H ? G/2 : 0)` and its column is
+`((c%H)/256)*512 + (r%2)*256 + c%256`. Each physical 1 KiB slot contains the
+existing 896-byte exact E14 payload and 128-byte padding. A slot supplies two
+logical 256-column row pieces and is fetched once. The 384-row vocabulary
+tail uses three groups of 128. Packing occurs only during cold preparation;
+the original checkpoint is immutable, and token timing contains no packing.
+
+All products and FP32 additions keep their original rounding and per-row
+column order. `lunachip_qwen e142-proof MODEL_ROOT FRESH_RECEIPT` verifies all
+197 deployed matrices against the checkpoint using an independent inverse
+mapping and decoder. The tied output projection uses the embedding tensor;
+the redundant checkpoint `lm_head.weight` is not uploaded. Raw indirect BF16
+embedding loads remain disabled for encoded weights; the existing host input
+path expands the selected embedding outside the matrix layout.
+
+The full-model roundtrip, native adapter tests, physical timing and complete
+Qwen3-0.6B board validation pass. At scheduler/array/MIG clocks of 120/300/200 MHz,
+the E142 image measures 7.701714369 tokens/s (129.841221 ms/output), versus the
+historical 7.764794490 tokens/s baseline: 0.8124% slower. All 24 complete vectors
+of 151936 FP32 logits match bit-for-bit, with zero timed model upload and one
+start per output. Matrix payload bandwidth is 10.464243 GB/s, or 81.751895% of
+the 12.8 GB/s MIG peak. Weight-wait time rises from 15.106717 to 17.012205 ms;
+this experiment is not promoted as a speedup or made the default profile.
+
+The bitstream is `f752fa010c1e69828c5772d06ebfcd0b3294887fbf182571369ea088a1944a47`.
+Detailed gates, cycle attribution and recovery paths are recorded in LunaChip's
+`docs/PBLAZE3_CONTEXT16_K256.md`, campaign
+`.191:/work/builds/pblaze3-context16-20261129-a1`. The actual board is left on
+the qualified E142 image with the model and programs resident at that campaign's completion.
+
+### Four-way elementwise preparation — 2026-12-01
+
+`PreparedProgram` now retains a `VectorIssuePlan` computed once from validated
+instructions, and concatenation adds the retained counts. The diagnostic manifest
+records these plans per layer. This adds no descriptor scan to a token step and
+does not alter instruction or constant bytes. The plan counts independent vector
+issues; ordered reductions and fused SWG1 remain separate. It describes eligibility,
+not a detected hardware capability or measured speed.
+
+LunaChip's opt-in four-lane profile partitions each scratch operand copy into four
+8192-word banks. Four-word-aligned source/destination spans and counts can execute
+four elements per edge; array second operands must also be aligned. Broadcast
+scalars may be unaligned but must remain outside the output span. Noneligible
+descriptors retain scalar execution, with unchanged arithmetic rounding and alias
+semantics. Source plan checks and hardware predicates agree on these conditions.
+
+For all five prepared Qwen3-0.6B positions, program and constant bytes match the
+accepted 150 MHz credit20 baseline. The four measured positions contain 900640
+eligible independent vector elements per output, all four-way aligned: predicted
+issue edges fall to 225160. This is a 4.5032 ms issue-time ceiling at 150 MHz,
+before physical timing and measured total latency; it is not a 10 tokens/s claim.
+The accepted board result is **8.371356 tokens/s**, versus 8.077595 for the
+baseline, with FPGA cycles/output falling 17885368.542→17209816.875. Measured
+stream issue falls 7.925547→3.422347 ms: exactly the planned 4.5032 ms saving.
+Store staging remains 2.790400 ms and ordered reductions are unchanged. All
+24 measured full 151936-entry FP32 logits arrays are byte-identical to the
+accepted reference; timed weight uploads are zero. The same Hello/four-output
+workload includes first-output one-token prefill, so this is not a general
+long-context throughput claim.
+
+Full phases pass 5558 LunaFlux and 1478 LunaChip tests. The image passes full
+route, setup +0.036 ns / hold +0.015 ns and an independently reopened audit,
+including equivalence of one Vivado-generated internal-reset replica. Follow
+LunaChip `docs/PBLAZE3_VECTOR4.md` and
+`.191:/work/builds/pblaze3-vector-store-20261201-a1` for image identities and
+measurement evidence. The 10 tokens/s target remains open: 19.455 ms/output
+must still be removed; four-way issue does not alter matrix DDR bandwidth.
+
+### Four-row matrix retirement and PCIe polling — 2026-12-01
+
+`PreparedProgram::matrix_row_write_plan()` retains E142 destination alignment
+and row-write costs during preparation, and concatenation combines those counts.
+The diagnostic manifest exposes these separately from vector issue costs. The
+optional LunaChip `vector4-row4` profile retires four aligned matrix results per
+edge into the existing scratch banks; unaligned destinations remain scalar.
+Ordered FP32 accumulation, BF16 rounding and weight layout are unchanged.
+All five Qwen positions retain 28 program chunks and five constant payloads byte
+for byte. The 496000 rows/output require 124000 writes in the optional profile,
+predicting 2.48 ms saved at 150 MHz before prefetch/physical effects. Native phase
+passes 5559 tests. The image completed physical and full-model acceptance on
+2026-12-02; its measured result is recorded below.
+
+Separately, the accepted four-vector image with a bounded PCIe transport policy
+measures 8.636174 tokens/s versus a fresh 8.373065 baseline. Removing redundant
+embedding readback and fixed 4 ms poll sleeps cuts host overhead from 4.698807
+to 1.059672 ms/output; FPGA time is unchanged at approximately 114.732 ms.
+All 24 complete logits arrays are exact, with resident weights and programs.
+Active polling uses a CPU thread while a token executes. This software gain
+does not establish the performance of the new four-row hardware image.
+Evidence is in LunaChip `docs/PBLAZE3_ROW_WRITE4.md` and
+`.191:/work/builds/pblaze3-row-write4-20261201-a1`.
+
+The accepted four-row image measures **8.713564 tokens/s**, 114.763598 ms/output
+and 17073599.917 FPGA cycles at 150 MHz. All 24 complete logits vectors are
+bit-identical, with zero timed weight uploads. Matrix useful weight bandwidth
+is 10.857313 GB/s (84.8228% of 12.8 GB/s); whole-output useful bandwidth is
+71.0001% of that peak. Against the requested 8.077595 baseline, cumulative
+throughput improves 7.8733%; against the optimized-host 8.636174 baseline,
+the four-row hardware increment improves 0.8961%.
+
+Actual row writes reconcile exactly with the prepared plan: 496000→124000
+cycles/output, saving 2.48 ms. Exposed weight waiting rises 1.571003 ms, so
+net FPGA time falls only 0.908348 ms. The preparation diagnostic is therefore
+a local write-work estimate, not an end-to-end speedup prediction. Program,
+constant and weight bytes remain unchanged. Complete LunaChip regression
+passes 1479/1479 after repairing disabled-profile elaboration, and independent
+physical reopening confirms setup +0.001 ns / hold +0.017 ns. The current
+row4 result is the baseline for the subsequent STORE1 experiment below;
+the 10 tokens/s target is not yet met.
+
+### Transactional single-pass STORE preparation — 2026-12-02
+
+`PreparedProgram::store_pass_plan()` retains aligned 64-word burst counts,
+fill/replay words and scalar fallback words during preparation; concatenation
+combines the counts. The diagnostic manifest exposes these per layer without
+rescanning descriptors in timed execution. The plan describes eligible work,
+not detected hardware support. All five Qwen positions retain their program
+and constant bytes. There are 3270 eligible bursts and 209280 replay words per
+output, with no scalar STORE tails in this workload.
+
+LunaChip's optional `vector4-row4-store1` profile observes the initial fill
+pass provisionally and publishes argmax only after a successful complete
+write response. A failed response, protocol fault or health loss rolls back
+the observer; reset clears it. Existing scalar stores retain acknowledged
+semantics. BF16 weights, FP32 accumulation order and E142 layout are unchanged.
+Removing replay and its priming edge predicts 212550 core cycles (1.417 ms at
+150 MHz) per output before DDR arbitration and host variation.
+
+The final b1 image is programmed on `.191` after independent setup +0.010 ns
+and hold +0.024 ns qualification. Six resident four-output Qwen3-0.6B trials
+improve 8.713564383 to 8.818470132 tokens/s (+1.20394%). FPGA cycles decrease
+17073599.917 to 16861087.125; host time falls 114.763598 to 113.398354 ms/output.
+All 24 complete 151936-entry FP32 logits match byte-for-byte outside timing;
+timed weight uploads are zero. The workload is the same short `Hello` prompt,
+150/300/200 MHz and one START/output.
+
+STORE staging halves from 2.7904 to 1.3952 ms, removing exactly the 209280
+replay words counted during preparation. Total FPGA time falls 1.416752 ms,
+consistent with the additional 3270 removed priming edges. Weight wait remains
+32.216599 ms; matrix useful physical weight bandwidth remains 10.857307 GB/s
+(84.822712% of MIG peak). Whole-output useful bandwidth rises 71.000074% to
+71.854870% because the nonmatrix work is shorter. Those percentages are not
+total DDR occupancy. The chip's accompanying exact normalizer repair changes
+no accumulation cycle latency or II=2 throughput. Native gates pass 5560
+LunaFlux tests and 1482 LunaChip tests, with formal/RTL/vendor and frozen-source
+qualification retained. The 10 tokens/s target still requires 13.398354 ms
+per output; no weight-microtile speedup is claimed.
+
+See LunaChip `docs/PBLAZE3_STORE_OBSERVER.md`, preparation campaign
+`.191:/work/builds/pblaze3-store-observer-20261202-a1`, and the final physical
+and measurement campaign `.191:/work/builds/pblaze3-store-observer-20261202-b1`.
+
+### DPF1 adjacent-descriptor prefetch — 2026-12-09
+
+`PreparedProgram::with_descriptor_prefetch()` optionally adds bounded next-matrix
+hints after final concatenation/chunking. The diagnostic client's startup flag
+is `PBLAZE3_DESCRIPTOR_PREFETCH=1`; it checks hardware capability DPF1 at
+`0x801002c8` before executing a hinted plan. The model's weight identity stays
+unchanged; program residency identity includes the new tail bytes. See
+[PBLAZE3_DESCRIPTOR_PREFETCH.md](PBLAZE3_DESCRIPTOR_PREFETCH.md) for the contract,
+actual-model byte comparisons and current qualification state. Default is off.
+
+Full qualification completed 2026-12-10 on `.191`: same-image hints OFF/ON
+10.657740→10.825801 tokens/s at 150/300/200 MHz, with all 24+12 complete
+151936-entry FP32 logits vectors per mode byte-identical. Weight wait drops
+14.925973→13.582269 ms; physical bytes remain 900,198,400/output. Actual timed
+programs match the qualified startup plans, and timed weight uploads are zero.
+
+### Contiguous E143 weight stripes — 2026-12-02
+
+LunaFlux's opt-in `contiguous_weights=true` packs each 256-column stripe into
+adjacent paired-row 1 KiB slots; LunaChip consumes the same layout with matrix
+flag 5 and capability `0x45313433`. The resident identity is
+`e14-context16-k256-contiguous/v1`. Both flags and layout must match the board;
+legacy E142 weights and operator qualification fixtures cannot be reused under
+the new interpretation. The old public defaults remain unchanged.
+
+All 197 complete model matrices independently invert to their original BF16
+bytes. Five complete positions retain program/constant bytes except the 890
+matrix flags changed 4 to 5; STORE plans remain unchanged. Full native checks
+pass 5561 LunaFlux tests and 1483 LunaChip tests. The final physical image
+passes setup +0.010 ns / hold +0.031 ns and independent reopening. A new E143
+operator fixture preserves every scalar check/output and independently checks
+all 65,536 packed matrix coefficients before the real-board full-model run.
+
+Six resident four-output `Hello` trials at unchanged 150/300/200 MHz improve
+8.818470132 to **9.149921248 tokens/s (+3.758601%)**. FPGA cycles fall
+16,861,087.125 to 16,253,827.083; host time falls 113.398354 to 109.290558 ms.
+Weight wait falls 32.216599 to 28.170586 ms and the matrix phase falls
+96.061819 to 92.014482 ms. All 24 full 151936-entry FP32 logits vectors match
+byte-for-byte outside timing, with zero timed weight uploads and resident
+programs. Physical weight traffic remains 1,042,972,672 bytes/output; useful
+matrix bandwidth rises 84.822712% to 88.553713%, and whole-output useful
+bandwidth rises 71.854870% to 74.555608% of MIG's 12.8 GB/s peak. These are
+useful-payload rates, not total DDR occupancy.
+
+At completion of that E143 campaign the board retained its weights/programs;
+E144 above now supersedes it. That baseline needed 9.290558 ms/output removed
+to reach 10 tokens/s. See LunaChip
+`docs/PBLAZE3_CONTIGUOUS_WEIGHTS.md` and
+`.191:/work/builds/pblaze3-contiguous-weights-20261202-a1/candidate-run-v2`.

@@ -7,11 +7,19 @@ pub struct LaunchOwner {
   priv mut previous : UInt32
   priv mut expected : UInt32
   priv mut count : UInt32
+  priv mut chain_timing : ChainTiming?
 }
 
 ///|
 pub fn LaunchOwner::new() -> Self {
-  { pending: false, poisoned: false, previous: 0U, expected: 0U, count: 0U, }
+  {
+    pending: false,
+    poisoned: false,
+    previous: 0U,
+    expected: 0U,
+    count: 0U,
+    chain_timing: None,
+  }
 }
 
 ///|

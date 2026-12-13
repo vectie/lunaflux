@@ -1,6 +1,11 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "vectie/lunaflux/device/lunachip"
 
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
 // Values
 pub fn parse_contract(String) -> DeviceContract raise AdapterError
 
@@ -21,6 +26,21 @@ pub(all) enum BinaryOperation {
   Multiply
 }
 
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub enum ChainTiming {
+  DirectLaunch
+  RegisteredLaunchAndStatistics
+}
+
+#derive(Eq)
+pub struct DescriptorFetchPlan {
+  non_halt_descriptors : Int64
+  halt_descriptors : Int64
+  scalar_fetch_edges : Int64
+  four_word_fetch_edges : Int64
+}
+pub fn DescriptorFetchPlan::to_json(Self) -> @json.Json
+
 pub struct DeviceContract {
   // private fields
 }
@@ -30,9 +50,10 @@ pub fn DeviceContract::check_range(Self, UInt64, UInt64) -> Unit raise AdapterEr
 pub struct Instruction {
   // private fields
 }
-pub fn Instruction::bf16_gemv(DeviceContract, Int32, Int32, UInt64, Int32, Int32) -> Self raise AdapterError
+pub fn Instruction::bf16_gemv(DeviceContract, Int32, Int32, UInt64, Int32, Int32, lossless_e14? : Bool, context16? : Bool, contiguous_weights? : Bool, subtile_weights? : Bool, paired_e13? : Bool, adaptive_weights? : Bool) -> Self raise AdapterError
 pub fn Instruction::binary(BinaryOperation, Int32, Int32, Int32, Int32) -> Self raise AdapterError
 pub fn Instruction::copy(Int32, Int32, Int32) -> Self raise AdapterError
+pub fn Instruction::fused_swiglu(Int32, Int32, Int32, Int32) -> Self raise AdapterError
 pub fn Instruction::halt() -> Self
 pub fn Instruction::load(DeviceContract, Int32, UInt64, Int32) -> Self raise AdapterError
 pub fn Instruction::load_indirect_bf16(DeviceContract, Int32, UInt64, Int32) -> Self raise AdapterError
@@ -48,9 +69,20 @@ pub struct LaunchOwner {
   // private fields
 }
 pub fn LaunchOwner::begin(Self, UInt32, Int32, chain? : Bool) -> UInt32 raise AdapterError
+pub fn LaunchOwner::chain_timing(Self) -> ChainTiming?
 pub fn LaunchOwner::invalidate(Self) -> Unit
 pub fn LaunchOwner::new() -> Self
 pub fn LaunchOwner::observe(Self, UInt32, UInt32, UInt32, UInt32, UInt32) -> Bool raise AdapterError
+pub fn LaunchOwner::observe_chain_cycles(Self, UInt64, UInt64, UInt32, UInt32) -> Unit raise AdapterError
+
+#derive(Eq)
+pub struct MatrixRowWritePlan {
+  scalar_write_cycles : Int64
+  row4_write_cycles : Int64
+  row4_rows : Int64
+  row4_descriptors : Int64
+}
+pub fn MatrixRowWritePlan::to_json(Self) -> @json.Json
 
 pub struct PreparedProgram {
   // private fields
@@ -58,7 +90,15 @@ pub struct PreparedProgram {
 pub fn PreparedProgram::chunk(Self, Int32) -> Bytes?
 pub fn PreparedProgram::chunk_count(Self) -> Int32
 pub fn PreparedProgram::concatenate(ArrayView[Self]) -> Self raise AdapterError
+pub fn PreparedProgram::descriptor_fetch_plan(Self) -> DescriptorFetchPlan
+pub fn PreparedProgram::descriptor_prefetch_count(Self) -> Int32
+pub fn PreparedProgram::matrix_row_write_plan(Self) -> MatrixRowWritePlan
 pub fn PreparedProgram::new(ArrayView[Instruction]) -> Self raise AdapterError
+pub fn PreparedProgram::pair_contexts(Self, Self, shared_load? : Bool, gemv_rows2? : Bool) -> Self raise AdapterError
+pub fn PreparedProgram::store_pass_plan(Self) -> StorePassPlan
+pub fn PreparedProgram::triple_contexts(Self, Self, Self) -> Self raise AdapterError
+pub fn PreparedProgram::vector_issue_plan(Self) -> VectorIssuePlan
+pub fn PreparedProgram::with_descriptor_prefetch(Self) -> Self
 
 pub(all) enum ReductionOperation {
   Sum
@@ -71,12 +111,30 @@ pub(all) enum ScalarOperand {
   Immediate(Float)
 }
 
+#derive(Eq)
+pub struct StorePassPlan {
+  burst_count : Int64
+  fill_words : Int64
+  replay_words : Int64
+  scalar_words : Int64
+}
+pub fn StorePassPlan::to_json(Self) -> @json.Json
+
 pub(all) enum UnaryOperation {
   Reciprocal
   ReciprocalSqrt
   Exp
   NegativeAbs
 }
+
+#derive(Eq)
+pub struct VectorIssuePlan {
+  scalar_issue_cycles : Int64
+  vector4_issue_cycles : Int64
+  vector4_elements : Int64
+  vector4_descriptors : Int64
+}
+pub fn VectorIssuePlan::to_json(Self) -> @json.Json
 
 // Type aliases
 

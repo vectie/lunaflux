@@ -331,13 +331,13 @@ decoding. Full model logits, broader history/tools/thinking profiles and actual
 CUDA execution remain unverified. The native release serving CLI also builds;
 that is not NVCC compilation or GPU execution.
 
-An independent software check now compares the selected `tokenizer.json`
-against Hugging Face tokenizers 0.23.2, loaded directly by an isolated Rust test
-oracle. Corpus construction and comparison stay in MoonBit; the oracle only
-calls upstream encode/decode. This adds no production dependency and does not
-establish upstream Jinja-template or model-logit equivalence. All 1,797 distinct
-strings and 28,043 token IDs match; decoded text matches as well. The report is
-`target/minicpm-v47-tokenizer-upstream-v2/report.json`; the corpus includes
+The [MoonBit replay](../tests/minicpm_v47_tokenizer_oracle/README.md)
+compares the selected `tokenizer.json` against preserved Hugging Face
+tokenizers 0.23.2 observations. The independent upstream capture covers
+encode and decode. Jinja rendering and model logits require separate checks.
+All 1,797 distinct strings, 28,043 token IDs and decoded outputs match.
+The [original report](../tests/minicpm_v47_tokenizer_oracle/fixtures/report.json)
+remains separate from new replay reports. The corpus includes
 multilingual text, NFC/combining marks, digit runs, whitespace, special markers,
 skill JSON, optional system prompts and image placeholders.
 

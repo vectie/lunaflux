@@ -194,6 +194,11 @@ arrival skew, serialization and communication must be measured.
 
 ## 3. Diagnose loading and warmup without changing the benchmark's meaning
 
+The [native reference observers](../tests/glm_observer/README.md) require
+an AArch64 extension matching the diagnostic image. Build it offline, set
+`LUNAFLUX_GLM_OBSERVER`, and mount it alongside the diagnostic overlay.
+Use `--local` to prepare overlays without reaching the Spark hosts.
+
 Keep loading observers and reference overlays outside the compiler. Record
 phase entry/exit, per-rank process trees, tensor/allocator ownership and actual
 allocation stacks. Distinguish live model bytes, inactive caching allocations,

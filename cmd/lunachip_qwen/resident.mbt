@@ -117,9 +117,11 @@ async fn Jtag::resident_execute(
     let segments = ((program.count + 2047) / 2048).reinterpret_as_uint()
     assert_eq(snapshot.completed_segments, Some(segments))
     assert_eq(snapshot.instructions + segments, snapshot.count)
-    assert_eq(
-      snapshot.chain_cycles.unwrap().to_uint64(),
-      snapshot.core_cycles + snapshot.loader_cycles + segments.to_uint64(),
+    self.owner.observe_chain_cycles(
+      snapshot.core_cycles,
+      snapshot.loader_cycles,
+      snapshot.chain_cycles.unwrap(),
+      segments,
     )
   }
   snapshot
@@ -131,17 +133,86 @@ async fn Jtag::upload_weights(
   source : Source,
   output : String,
   verify~ : Bool = true,
+  lossless_e14~ : Bool = false,
+  context16~ : Bool = false,
+  contiguous_weights~ : Bool = false,
+  subtile_weights~ : Bool = false,
+  paired_weights~ : @qwen.PairedWeightPlan? = None,
+  adaptive_weights~ : @qwen.AdaptiveWeightPlan? = None,
 ) -> Int64 {
   let operation = if verify { "F" } else { "U" }
   let mut uploaded = 0L
+  let metadata_bytes = match adaptive_weights {
+    Some(plan) => plan.metadata().length()
+    None => 0
+  }
+  let total = weight_upload_total(metadata_bytes)
+  if adaptive_weights is Some(plan) {
+    assert_true(
+      adaptive_resident_map_available(plan.metadata()),
+      msg="adaptive weight metadata overlaps the resident digest record",
+    )
+    for t in source.transfers {
+      assert_true(t.destination.address + t.destination.bytes <= 0x7ff00000UL)
+      if t.expanded_norm is Some(region) {
+        assert_true(region.address + region.bytes <= 0x7ff00000UL)
+      }
+    }
+    let bytes = Bytes::from_array(plan.metadata().to_array()[:])
+    self.write(0x7ff00000UL, bytes)
+    if verify {
+      assert_eq(
+        self.read(0x7ff00000UL, bytes.length()),
+        bytes,
+        msg="adaptive metadata readback",
+      )
+    }
+    uploaded += bytes.length().to_int64()
+  }
   for t in source.transfers {
     let mut offset = 0L
-    while t.chunk(offset, 1048576) is Some(chunk) {
-      ignore(
-        self.request(
-          "\{operation} \{chunk.destination_address} \{source.payload + chunk.source_offset} \{chunk.source_bytes}",
-        ),
+    let dimensions = source.layout.dimensions(t.ordinal).unwrap()
+    if context16 && dimensions.length() == 2 {
+      assert_true(lossless_e14)
+      uploaded += self.upload_context16(
+        contiguous=contiguous_weights,
+        subtile=subtile_weights,
+        paired_weights~,
+        adaptive_weights~,
+        source,
+        t.ordinal,
+        t.source_offset,
+        t.destination.address,
+        dimensions[0].to_int(),
+        dimensions[1].to_int(),
+        verify~,
       )
+      offset = t.source_bytes
+    }
+    while t.chunk(offset, 1048576) is Some(chunk) {
+      if lossless_e14 &&
+        source.layout.dimensions(t.ordinal).unwrap().length() == 2 {
+        let raw = read_range(
+          source.file,
+          source.payload + chunk.source_offset,
+          chunk.source_bytes,
+        )
+        let packed = @qwen.pack_e14_slots(raw[:])
+        self.write(chunk.destination_address, packed)
+        if verify {
+          assert_eq(
+            self.read(chunk.destination_address, packed.length()),
+            packed,
+            msg="E141 physical slot readback",
+          )
+        }
+      } else {
+        ignore(
+          self.request(
+            "\{operation} \{chunk.destination_address} \{source.payload + chunk.source_offset} \{chunk.source_bytes}",
+          ),
+        )
+      }
       offset += chunk.source_bytes.to_int64()
       uploaded += chunk.source_bytes.to_int64()
       @fs.write_file(
@@ -149,7 +220,8 @@ async fn Jtag::upload_weights(
         Json::object({
           "uploaded_bytes": Json(uploaded),
           "full_weight_readback": Json(verify),
-          "total_bytes": Json(1192099840L),
+          "total_bytes": Json(total),
+          "metadata_bytes": Json(metadata_bytes),
           "tensor": Json(t.ordinal),
         }).stringify(),
       )
@@ -160,10 +232,9 @@ async fn Jtag::upload_weights(
       @qwen.expand_bf16(raw[:], values)
       self.write(region.address, Bytes::from_array(values[:]))
     }
-    println("Uploaded \{uploaded}/1192099840 bytes (tensor \{t.ordinal})")
+    println("Uploaded \{uploaded}/\{total} bytes (tensor \{t.ordinal})")
   }
-  assert_eq(uploaded, 1192099840L)
-  uploaded
+  complete_weight_upload(uploaded, metadata_bytes)
 }
 
 ///|

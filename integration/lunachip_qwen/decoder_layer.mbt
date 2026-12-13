@@ -136,6 +136,13 @@ fn prepare_decoder_layer(
   workspace : UInt64,
   constants : UInt64,
   indirect_bf16~ : Bool = false,
+  fused_swiglu~ : Bool = false,
+  lossless_e14~ : Bool = false,
+  context16~ : Bool = false,
+  contiguous_weights~ : Bool = false,
+  subtile_weights~ : Bool = false,
+  paired_weights~ : PairedWeightPlan? = None,
+  adaptive_weights~ : AdaptiveWeightPlan? = None,
 ) -> @device.PreparedProgram raise DecodeError {
   let ordinal = 1 + layer * 11
   let input_gamma = required_norm(layout, ordinal)
@@ -174,6 +181,10 @@ fn prepare_decoder_layer(
           weights[0],
           4096,
           1024,
+          lossless_e14~,
+          context16~,
+          contiguous_weights~,
+          subtile_weights~,
         ),
       )
     } else {
@@ -186,6 +197,10 @@ fn prepare_decoder_layer(
             weights[i],
             rows,
             1024,
+            lossless_e14~,
+            context16~,
+            contiguous_weights~,
+            subtile_weights~,
           ),
         )
       }
@@ -198,7 +213,18 @@ fn prepare_decoder_layer(
     ops.push(@device.Instruction::store(device, 5120, value, 1024))
     attention(device, ops, position + 1, key_root, value_root)
     ops.push(
-      @device.Instruction::bf16_gemv(device, 1024, 6144, weights[3], 1024, 2048),
+      @device.Instruction::bf16_gemv(
+        device,
+        1024,
+        6144,
+        weights[3],
+        1024,
+        2048,
+        lossless_e14~,
+        context16~,
+        contiguous_weights~,
+        subtile_weights~,
+      ),
     )
     ops.push(@device.Instruction::binary(Add, 8192, 0, 1024, 1024))
     ops.push(@device.Instruction::load(device, 10240, post_gamma, 1024))
@@ -211,6 +237,10 @@ fn prepare_decoder_layer(
         weights[4],
         3072,
         1024,
+        lossless_e14~,
+        context16~,
+        contiguous_weights~,
+        subtile_weights~,
       ),
     )
     ops.push(
@@ -221,15 +251,25 @@ fn prepare_decoder_layer(
         weights[5],
         3072,
         1024,
+        lossless_e14~,
+        context16~,
+        contiguous_weights~,
+        subtile_weights~,
       ),
     )
-    ops.push(@device.Instruction::unary(NegativeAbs, 1024, 10240, 3072))
-    ops.push(@device.Instruction::unary(Exp, 1024, 1024, 3072))
-    ops.push(@device.Instruction::scalar(Add, 4096, 1024, Immediate(1.0), 3072))
-    ops.push(@device.Instruction::unary(Reciprocal, 4096, 4096, 3072))
-    ops.push(@device.Instruction::silu_numerator(1024, 10240, 1024, 3072))
-    ops.push(@device.Instruction::binary(Multiply, 1024, 1024, 4096, 3072))
-    ops.push(@device.Instruction::binary(Multiply, 10240, 1024, 13312, 3072))
+    if fused_swiglu {
+      ops.push(@device.Instruction::fused_swiglu(10240, 10240, 13312, 3072))
+    } else {
+      ops.push(@device.Instruction::unary(NegativeAbs, 1024, 10240, 3072))
+      ops.push(@device.Instruction::unary(Exp, 1024, 1024, 3072))
+      ops.push(
+        @device.Instruction::scalar(Add, 4096, 1024, Immediate(1.0), 3072),
+      )
+      ops.push(@device.Instruction::unary(Reciprocal, 4096, 4096, 3072))
+      ops.push(@device.Instruction::silu_numerator(1024, 10240, 1024, 3072))
+      ops.push(@device.Instruction::binary(Multiply, 1024, 1024, 4096, 3072))
+      ops.push(@device.Instruction::binary(Multiply, 10240, 1024, 13312, 3072))
+    }
     ops.push(
       @device.Instruction::bf16_gemv(
         device,
@@ -238,9 +278,23 @@ fn prepare_decoder_layer(
         weights[6],
         1024,
         3072,
+        lossless_e14~,
+        context16~,
+        contiguous_weights~,
+        subtile_weights~,
       ),
     )
     ops.push(@device.Instruction::binary(Add, 0, 8192, 9216, 1024))
+    let ops = if adaptive_weights is Some(plan) {
+      if paired_weights is Some(_) || !subtile_weights {
+        raise @device.InvalidInstruction
+      }
+      adaptive_program_ops(device, ops[:], plan)
+    } else if paired_weights is Some(plan) {
+      paired_program_ops(device, ops[:], plan)
+    } else {
+      ops
+    }
     @device.PreparedProgram::new(ops[:])
   } catch {
     e => raise Device(e)

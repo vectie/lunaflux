@@ -1,182 +1,98 @@
-# Qwen3-0.6B historical comparative benchmark
+# Qwen3-0.6B benchmark tools
 
-The legacy three-engine matrix is closed to new runs. Its schema, raw
-measurements and parser fixtures are retained for offline review. A smaller
-matrix, replay or fabricated receipt cannot qualify a new deployment.
-
-This external harness compares LunaFlux, vLLM, SGLang, and llama.cpp on the pinned
-dense Qwen3-0.6B model. It is not imported by the serving runtime, does not
-install packages, does not download models, and does not contain a benchmark
-result.
-
-All engines receive the same pre-rendered Qwen chat input token IDs, output
-token limit, and greedy sampling declaration. The corpus preparation command
-loads only local model files, authenticates `config.json`, `tokenizer.json`,
-`tokenizer_config.json`, and the Qwen chat template, and cross-checks the
-text-rendering and direct-tokenization paths. The source-model inventory and
-the LunaFlux converted numeric artifact/route identities are independently
-bound in the campaign.
-
-Servers must not be prestarted. For every engine in each Latin-square trial the
-harness admits a clean target GPU, launches exactly one engine with a digest-pinned
-absolute launcher, verifies its exact package, process group, executable
-identities, model, and
-health identity, performs excluded warmups, measures every token-shape and
-concurrency coordinate, drains
-and terminates the owned process group, waits for cooldown, and admits a clean
-GPU again. Startup, readiness, warmup, drain, shutdown, and cooldown time are
-all outside the measured interval. Schema v2 measures the fixed `(input,
-output)` token vector `(59,256)`, `(128,128)`, `(512,64)`, and `(1528,32)`;
-each shape runs at concurrency 1, 8, and 32. This makes token counts a vector
-rather than a single favorable point. Schema v2 uses four fixed Latin-square
-rounds:
-
-1. LunaFlux, vLLM, SGLang, llama.cpp;
-2. vLLM, SGLang, llama.cpp, LunaFlux;
-3. SGLang, llama.cpp, LunaFlux, vLLM;
-4. llama.cpp, LunaFlux, vLLM, SGLang.
-
-Schema v1 remains available for archived three-engine campaigns.
-
-The child environment binds `CUDA_DEVICE_ORDER=PCI_BUS_ID` and
-`CUDA_VISIBLE_DEVICES` to the same GPU UUID that
-the lifecycle and memory sampler inspect. All baseline adapters consume the
-engines' exact streamed output-token IDs: vLLM uses
-`return_token_ids=true`, while SGLang runs with `--skip-tokenizer-init` and
-consumes `/generate`'s cumulative `output_ids` using its native
-server-level `--random-seed 0` spelling. Its request binds every sampling
-parameter explicitly, including greedy `top_k=1`, neutral penalties, no stop
-constraints, `ignore_eos=true`, and a one-token stream interval; model
-generation defaults cannot enter the workload. Text retokenization is never
-used as a substitute for correctness. The exact output IDs from every engine are decoded once by
-the same pinned Qwen tokenizer after the measured response completes. Both
-launchers bind a one-token stream
-interval so per-token timing fails closed if an engine batches token events.
-llama.cpp receives the same prompt token IDs through `/completion`, returns raw
-streamed `tokens`, and sets `cache_prompt=false`; it runs the unquantized BF16
-GGUF conversion with continuous batching, Flash Attention, BF16 KV cache, 32
-slots, and a 65,536-token shared context (2,048 tokens per slot). Each
-configured warmup is a complete round at the profile's declared
-concurrency, rather than a sequential request that leaves c8/c32 batching and
-CUDA-graph paths cold.
-All four adapters also bind `ignore_eos=true`; the prefill and decode profiles
-therefore measure the same fixed 32- and 256-token continuations rather than
-engine-specific EOS stopping behavior.
-vLLM is launched with `--generation-config vllm`; SGLang receives the same
-neutral greedy policy explicitly in every native `/generate` request.
-
-The hardware-capacity declaration must admit concurrency 32. LunaFlux must
-also supply a digest-bound authenticated capacity receipt for the exact model,
-configuration, runtime executable, and diagnostic token-ID bridge with
-`max_concurrency >= 32`; otherwise the campaign fails before measurement.
-Prefix reuse is disabled for every engine; all four descriptors
-bind FCFS scheduling, automatic KV-cache dtype, and a 32-sequence ceiling.
-Those policy fields are copied into every trial and lifecycle record so a
-default or flag drift cannot silently enter a speed comparison.
-
-The exact model inventory, including the large weight files, is authenticated
-once during campaign preparation. The harness then writes a small canonical
-campaign-local `model-admission.json` receipt. Every lifecycle launch consumes
-that receipt and its digest plus the immutable canonical model path, so model
-weights are not re-hashed on each restart. The receipt and its creation are
-outside measured work.
-
-## Preparing exact inputs
-
-Create at least 32 unique `prefill` and 32 unique `decode` message rows using
-`config/messages.template.jsonl`, then run from the repository root:
+Build the MoonBit verifier from the repository root on the approved host.
+The native release binary is required by the standalone LunaFlux and
+llama.cpp benchmark launchers and the c32 benchmark preparation script.
 
 ```sh
-python3 -B benchmarks/qwen3_comparison/prepare_corpus.py \
-  --model-root ABS_PINNED_QWEN3_ROOT \
-  --config-sha256 CONFIG_SHA256 \
-  --tokenizer-json-sha256 TOKENIZER_JSON_SHA256 \
-  --tokenizer-config-sha256 TOKENIZER_CONFIG_SHA256 \
-  --chat-template-sha256 CHAT_TEMPLATE_SHA256 \
-  --messages ABS_MESSAGES_JSONL#sha256=MESSAGES_SHA256 \
-  --output ABS_NEW_TOKENIZED_WORKLOAD_JSONL
-```
-
-## Historical lifecycle contract
-
-External baseline launchers are retired. Native lifecycle checks remain
-available independently. LunaFlux alone binds its lowercase source revision
-SHA-256 in both `revision_sha256` and `package_version`.
-
-llama.cpp uses the same first six lifecycle fields plus the exact BF16 GGUF
-SHA-256. Its root must contain `build-cuda/bin/llama-server` and
-`models/Qwen3-0.6B-BF16.gguf`; both are digest-bound by the campaign:
-
-```sh
-scripts/start-qwen3-llama-cpp-benchmark-server.sh \
-  ABS_LLAMA_CPP_ROOT EXACT_LLAMA_CPP_VERSION ABS_PINNED_QWEN3_ROOT \
-  ABS_MODEL_ADMISSION#sha256=MODEL_ADMISSION_SHA256 127.0.0.1 8103 \
-  EXACT_BF16_GGUF_SHA256
-```
-
-LunaFlux uses the same first six lifecycle fields followed by the digest-bound
-native runtime, supervisor, token-ID bridge, deployment, tokenizer, launch,
-release binding, capacity receipt, native address, model identities, and
-token/context limits
-declared by `lunaflux_lifecycle`. Its combined launcher remains the process
-group leader: it starts the supervisor/native runtime, waits for the exact
-native readiness and runtime origin, then starts the bridge. A TERM to the
-leader first closes the bridge and then asks the native supervisor to drain.
-The lifecycle record independently finds and hashes the runtime, supervisor,
-and bridge executables among that owned process group's live children. Thus a
-prestarted native service cannot bypass the clean-GPU admission or be mistaken
-for the measured engine.
-Before opening the GPU, the benchmark launcher reconstructs and verifies the
-capacity receipt from the exact c32 release binding, native-framed deployment,
-runtime executable, and bridge executable. A free-form authentication digest
-is not accepted.
-
-This orchestration lives only in
-`scripts/start-qwen3-lunaflux-benchmark-server.sh`. The production-facing
-`start-qwen3-lunaflux-token-id-bridge.sh` remains a pure 12-argument executable
-handoff with no Python dependency.
-
-The standard text-only `/v1/responses` endpoint is explicitly rejected because
-it does not accept the custom exact `input_token_ids` protocol. The harness
-does not substitute a text prompt or a different model when the bridge is
-absent.
-
-## Reviewing archived evidence
-
-Use the offline harness checks on an approved validation host. Existing
-evidence must match its original signed identities. Live campaigns fail
-before staging output or touching the model or GPU.
-
-The historical output contains raw per-request JSONL, lifecycle JSONL with exact package,
-PID/process-group, executable, command-line, launcher and clean-GPU identity,
-trial JSONL, correctness joins, and
-per-engine/profile summaries for TTFT, inter-token latency, E2E latency,
-request throughput, output-token throughput, error rate, and whole-device GPU
-memory. Summaries contain median, p95, and deterministic bootstrap 95% median
-confidence intervals. They do not select a winner. Any incomplete or unequal
-greedy-output hash, inconsistent output count, or incomplete request set sets
-`speed_comparison_valid=false`; the latency and throughput numbers then remain
-descriptive measurements only.
-
-Servers may occasionally coalesce multiple exact output token IDs into one SSE
-event even with a one-token stream interval. This does not invalidate TTFT,
-E2E, output count, token IDs, or aggregate throughput. Such requests are marked
-`token_timing_exact=false` and excluded only from the ITL distribution. ITL is
-summarized as one median per exact-timing request before deterministic bootstrap,
-so correlated token intervals from one request are not treated as independent
-samples.
-
-No result about Ollama may be inferred from any measured engine. An Ollama
-comparison requires its own measured, pinned campaign and is explicitly
-outside this harness.
-
-The complete static and hostile test invocation is:
-
-```sh
-python3 -B -m unittest \
-  benchmarks.qwen3_comparison.test_campaign \
-  benchmarks.qwen3_comparison.test_adapters \
-  benchmarks.qwen3_comparison.test_lifecycle
-python3 -B -m unittest discover -s benchmarks/qwen3_comparison -p 'test_*.py'
+moon build --target native --deny-warn --release benchmarks/qwen3_comparison
+tool="$PWD/_build/native/release/build/benchmarks/qwen3_comparison/qwen3_comparison.exe"
 scripts/validate-qwen3-comparison-harness.sh
 ```
+
+The former three- and four-engine launch matrix is closed. The CLI has no
+external campaign, restart, provisioning, GPU sampling or publication mode.
+None of its packages are imported by the production request path. All
+commands except `quick` work entirely offline.
+
+## Verify model inputs
+
+```sh
+"$tool" inventory ABS_MODEL_ROOT ABS_INVENTORY INVENTORY_SHA256
+"$tool" admission ABS_MODEL_ROOT ABS_RECEIPT#sha256=RECEIPT_SHA256
+```
+
+The first command authenticates the entire model tree against a separate
+canonical inventory, including nested and hidden files. It rejects symlinks,
+special files, changed bytes and missing or extra files. The second validates
+a pinned canonical `lunaflux.qwen3-model-admission.v1` receipt and its exact
+source root without reading weights again. The receipt is an input.
+The tool cannot mint new deployment authority.
+
+## Prepare a local chat corpus
+
+Supply at least 32 distinct IDs for each of `decode` and `prefill` as shown in
+[the message template](config/messages.template.jsonl). Use text-only system,
+user and assistant messages. The renderer implements the generation-prompt,
+no-tool path in [Qwen3-0.6B revision c1899de](https://huggingface.co/Qwen/Qwen3-0.6B/blob/c1899de289a04d12100db370d81485cdf75e47ca/tokenizer_config.json).
+Its chat template SHA-256 is
+`a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8`.
+Unrecognized templates fail closed. The tool validates all supplied file
+digests, compares full-string encoding with direct ChatML token assembly,
+and verifies the decoded prompt before publishing the workload. These checks
+use the same tokenizer. They do not constitute independent model validation.
+
+```sh
+"$tool" corpus --model-root ABS_MODEL_ROOT \
+  --config-sha256 CONFIG_SHA256 --tokenizer-json-sha256 TOKENIZER_SHA256 \
+  --tokenizer-config-sha256 TOKENIZER_CONFIG_SHA256 \
+  --chat-template-sha256 TEMPLATE_SHA256 \
+  --messages ABS_MESSAGES_JSONL#sha256=MESSAGES_SHA256 \
+  --output ABS_NEW_WORKLOAD_JSONL
+"$tool" workload ABS_WORKLOAD_JSONL#sha256=WORKLOAD_SHA256
+```
+
+Use canonical absolute paths, lowercase SHA-256 and a fresh output filename.
+The corpus and workload limits are 16 MiB each. No weights or live engines
+are needed for these commands.
+
+## Review existing evidence
+
+```sh
+"$tool" declaration ABS_CAMPAIGN_JSON#sha256=CAMPAIGN_SHA256
+"$tool" review ABS_CAMPAIGN_JSON#sha256=CAMPAIGN_SHA256 \
+  ABS_WORKLOAD_JSONL#sha256=WORKLOAD_SHA256 ABS_ARCHIVE_RAW_DIRECTORY
+"$tool" stream lunaflux ABS_CAPTURE_SSE
+"$tool" stream llama.cpp ABS_CAPTURE_SSE
+```
+
+The declaration check validates the historical v1/v2 profile matrix,
+engine order, exact shared inputs, configuration, capacity references,
+loopback endpoints and lifecycle policy as data. No declared executable
+is invoked. The review requires the original `raw/PROFILE/trial-N-position-P-ENGINE.jsonl`
+layout, every Latin-square coordinate and matching case and greedy token
+identities. It recreates the fixed input sizes with the seven-token suffix.
+Failed, missing or inconsistent records cause a nonzero exit. It reports
+descriptive medians and p95 for first-token and total latency and the
+per-request median inter-token latency of uncoalesced streams.
+
+Authenticate the raw archive independently before review. The tool cannot
+verify process ownership or GPU conditions from JSON alone. The original
+summary, trials and lifecycle files retain the historical bootstrap intervals,
+throughput, memory and process evidence. Review does not reconstruct these
+from request timings or issue a speed claim. Old restart and staged campaign
+recovery are unavailable. A result can never establish new deployment
+qualification. No result for Ollama may be inferred.
+
+## Inspect an already-running local diagnostic bridge
+
+```sh
+"$tool" quick http://127.0.0.1:8100/benchmark/v1/token-ids REQUEST_JSON \
+  --requests 40 --concurrency 1 --warmups 8 --timeout 120 --expected 92648,4532
+```
+
+This explicit diagnostic sends requests to the specified loopback bridge
+only. It starts no server. Supplying `--learn-expected` replaces the fixed
+expected IDs with one excluded sample for repeatability diagnostics. It is
+never an independent correctness reference. Timings exclude warmups and
+the learning request. Incomplete or mismatched responses fail the command.

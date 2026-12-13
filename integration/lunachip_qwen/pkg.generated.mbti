@@ -2,6 +2,8 @@
 package "vectie/lunaflux/integration/lunachip_qwen"
 
 import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "vectie/lunaflux/compiler/lunachip_tile",
   "vectie/lunaflux/device/lunachip",
   "vectie/lunaflux/model/qwen3_lunachip",
@@ -9,13 +11,41 @@ import {
 }
 
 // Values
+pub const DUAL_VECTOR_WEIGHT_LAYOUT : String = "adaptive-12-13-14-dual-vector-row512-k256-subtile64/v1"
+
+pub fn adaptive_format(Byte) -> (Int32, UInt32) raise TransferError
+
+pub fn admit_paired_group(BytesView, Int32, Int32) -> PairedEncoding raise TransferError
+
+pub fn context16_group_rows(Int32) -> Int32 raise TransferError
+
+pub fn dual_vector_group_rows(Int32) -> Int32 raise TransferError
+
 pub fn expand_bf16(BytesView, Array[Byte]) -> Unit raise TransferError
 
-pub fn prepare_decode_step(@lunachip.DeviceContract, @qwen3_lunachip.Layout, Int32, resident? : Bool, indirect_bf16? : Bool) -> DecodeStep raise DecodeError
+pub fn pack_adaptive_group(BytesView, Int32, Int32) -> AdaptivePackedGroup raise TransferError
+
+pub fn pack_context16_group(BytesView, Int32, Int32, contiguous? : Bool, subtile? : Bool) -> Bytes raise TransferError
+
+pub fn pack_dual_vector_group(BytesView, Int32, Int32) -> AdaptivePackedGroup raise TransferError
+
+pub fn pack_e14_slots(BytesView) -> Bytes raise TransferError
+
+pub fn pack_paired_group(BytesView, Int32, Int32, PairedEncoding) -> Bytes raise TransferError
+
+pub fn pack_tiered_group(BytesView, Int32, Int32) -> AdaptivePackedGroup raise TransferError
+
+pub fn prepare_decode_step(@lunachip.DeviceContract, @qwen3_lunachip.Layout, Int32, resident? : Bool, indirect_bf16? : Bool, fused_swiglu? : Bool, lossless_e14? : Bool, context16? : Bool, contiguous_weights? : Bool, subtile_weights? : Bool, paired_weights? : PairedWeightPlan?, adaptive_weights? : AdaptiveWeightPlan?, descriptor_prefetch? : Bool, second_embedding? : Bool, third_embedding? : Bool, logits_overlap? : Bool) -> DecodeStep raise DecodeError
+
+pub fn prepare_dual_vector_decode(@lunachip.DeviceContract, @qwen3_lunachip.Layout, Int32, AdaptiveWeightPlan, fused_swiglu? : Bool, shared_load? : Bool, gemv_rows2? : Bool) -> DualVectorDecode raise DecodeError
 
 pub fn prepare_projection(@lunachip.DeviceContract, @qwen3_lunachip.Layout, Int32, Int32, Int32, UInt64, UInt64) -> @lunachip.PreparedProgram raise ProjectionError
 
 pub fn prepare_transfers(@qwen3_lunachip.Layout, @qwen3_weights.Qwen3WeightBindings) -> ReadOnlyArray[WeightTransfer] raise TransferError
+
+pub fn prepare_triple_vector_decode(@lunachip.DeviceContract, @qwen3_lunachip.Layout, Int32, AdaptiveWeightPlan, logits_overlap? : Bool) -> TripleVectorDecode raise DecodeError
+
+pub fn tiered_format(Byte) -> (Int32, UInt32) raise TransferError
 
 // Errors
 pub(all) suberror DecodeError {
@@ -30,29 +60,121 @@ pub(all) suberror ProjectionError {
   Lowering(@lunachip_tile.LoweringError)
 }
 
+pub(all) suberror SpeculationError {
+  InvalidConfiguration
+  InvalidProposal
+  InvalidCompletion
+  NoWindow
+}
+
 pub(all) suberror TransferError {
   BindingMismatch
   InvalidChunk
+  UnrepresentableE14(index~ : Int32, word~ : UInt32)
 }
 
 // Types and methods
+pub struct AdaptivePackedGroup {
+  // private fields
+}
+pub fn AdaptivePackedGroup::metadata(Self) -> BytesView
+pub fn AdaptivePackedGroup::payload(Self) -> BytesView
+pub fn AdaptivePackedGroup::physical_bytes(Self) -> UInt64
+
+pub struct AdaptiveWeightGroup {
+  // private fields
+}
+pub fn AdaptiveWeightGroup::new(UInt64, Int32, Int32, BytesView) -> Self raise TransferError
+
+pub struct AdaptiveWeightPlan {
+  // private fields
+}
+pub fn AdaptiveWeightPlan::group_rows(Self, Int32) -> Int32 raise TransferError
+pub fn AdaptiveWeightPlan::layout_identity(Self) -> String
+pub fn AdaptiveWeightPlan::metadata(Self) -> BytesView
+pub fn AdaptiveWeightPlan::metadata_read_bytes(Self) -> UInt64
+pub fn AdaptiveWeightPlan::new(ArrayView[AdaptiveWeightGroup], dual_vector? : Bool, stream512? : Bool) -> Self raise TransferError
+pub fn AdaptiveWeightPlan::pack(Self, UInt64, Int32, Int32, BytesView) -> Bytes raise TransferError
+pub fn AdaptiveWeightPlan::physical_bytes(Self) -> UInt64
+pub fn AdaptiveWeightPlan::to_json(Self) -> @json.Json
+pub fn AdaptiveWeightPlan::uses_dual_vector_layout(Self) -> Bool
+pub fn AdaptiveWeightPlan::uses_stream512(Self) -> Bool
+
 pub struct DecodeStep {
   // private fields
 }
+pub fn DecodeStep::adaptive_weight_plan(Self) -> AdaptiveWeightPlan?
 pub fn DecodeStep::constants(Self) -> Bytes
 pub fn DecodeStep::constants_address(Self) -> UInt64
 pub fn DecodeStep::embedding_address(Self) -> UInt64
 pub fn DecodeStep::logits_address(Self) -> UInt64
+pub fn DecodeStep::paired_weight_plan(Self) -> PairedWeightPlan?
 pub fn DecodeStep::position(Self) -> Int32
 pub fn DecodeStep::program(Self, Int32) -> @lunachip.PreparedProgram?
 pub fn DecodeStep::program_count(Self) -> Int32
+pub fn DecodeStep::uses_context16(Self) -> Bool
+pub fn DecodeStep::uses_contiguous_weights(Self) -> Bool
+pub fn DecodeStep::uses_fused_swiglu(Self) -> Bool
 pub fn DecodeStep::uses_indirect_bf16(Self) -> Bool
+pub fn DecodeStep::uses_lossless_e14(Self) -> Bool
+pub fn DecodeStep::uses_subtile_weights(Self) -> Bool
+
+pub struct DualVectorDecode {
+  // private fields
+}
+pub fn DualVectorDecode::first(Self) -> DecodeStep
+pub fn DualVectorDecode::program(Self) -> @lunachip.PreparedProgram
+pub fn DualVectorDecode::second(Self) -> DecodeStep
+pub fn DualVectorDecode::uses_gemv_rows2(Self) -> Bool
+pub fn DualVectorDecode::uses_shared_load(Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PairedEncoding {
+  E13
+  E14
+}
+
+pub struct PairedWeightGroup {
+  // private fields
+}
+pub fn PairedWeightGroup::new(UInt64, Int32, Int32, PairedEncoding) -> Self raise TransferError
+
+pub struct PairedWeightPlan {
+  // private fields
+}
+pub fn PairedWeightPlan::encoding(Self, UInt64, Int32, Int32) -> PairedEncoding raise TransferError
+pub fn PairedWeightPlan::new(ArrayView[PairedWeightGroup]) -> Self raise TransferError
+pub fn PairedWeightPlan::physical_bytes(Self) -> UInt64
+pub fn PairedWeightPlan::to_json(Self) -> @json.Json
+
+pub struct SpeculativeFrontier {
+  // private fields
+}
+pub fn SpeculativeFrontier::abort(Self, UInt64) -> Unit raise SpeculationError
+pub fn SpeculativeFrontier::begin(Self, Int32?) -> UInt64 raise SpeculationError
+pub fn SpeculativeFrontier::begin_triple(Self, Int32, Int32) -> UInt64 raise SpeculationError
+pub fn SpeculativeFrontier::commit(Self, UInt64, Int32, Int32?) -> Int32 raise SpeculationError
+pub fn SpeculativeFrontier::commit_triple(Self, UInt64, Int32, Int32, Int32) -> Int32 raise SpeculationError
+pub fn SpeculativeFrontier::committed_kv_end(Self) -> Int32
+pub fn SpeculativeFrontier::done(Self) -> Bool
+pub fn SpeculativeFrontier::generated(Self) -> Int32
+pub fn SpeculativeFrontier::new(ArrayView[Int32], Int32, Int32) -> Self raise SpeculationError
+pub fn SpeculativeFrontier::position(Self) -> Int32
+pub fn SpeculativeFrontier::remaining(Self) -> Int32
+pub fn SpeculativeFrontier::seed(Self) -> Int32
+pub fn SpeculativeFrontier::tokens(Self) -> ArrayView[Int32]
 
 pub(all) struct TransferChunk {
   source_offset : Int64
   source_bytes : Int32
   destination_address : UInt64
 }
+
+pub struct TripleVectorDecode {
+  // private fields
+}
+pub fn TripleVectorDecode::program(Self) -> @lunachip.PreparedProgram
+pub fn TripleVectorDecode::step(Self, Int32) -> DecodeStep?
 
 pub struct WeightTransfer {
   ordinal : Int32

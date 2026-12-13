@@ -34,7 +34,8 @@ async fn main {
   let port_number = @string.parse_int(port)
   guard ["generate-resident", "generate-warm", "benchmark-warm"].contains(mode) &&
     !@fs.exists(dir) &&
-    port_number >= 1 && port_number <= 65535 &&
+    port_number >= 1 &&
+    port_number <= 65535 &&
     @string.parse_int(count) > 0 else {
     fail("invalid mode, directory, count or port")
   }
@@ -56,12 +57,13 @@ async fn main {
   let opts : Map[String, String] = {
     "PBLAZE3_ALIGN_MATRIX_1K": "1",
     "PBLAZE3_TOKEN_QUEUE": "1",
-    "PBLAZE3_BF16_INPUT": "1",
+    "PBLAZE3_BF16_INPUT": @env.get_env_var("PBLAZE3_BF16_INPUT").unwrap_or("1"),
     "PBLAZE3_GREEDY_QUEUE": "1",
     "PBLAZE3_DISPATCH_PROFILE": "1",
     "PBLAZE3_CYCLE_PROFILE": "1",
   }
   let log = dir + "/bridge.log"
+  assert_true(["0", "1"].contains(opts["PBLAZE3_BF16_INPUT"]))
   let mut bridge_exit : Int32? = None
   @async.with_task_group(group => {
     group.spawn_bg(() => {

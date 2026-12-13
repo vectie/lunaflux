@@ -3,6 +3,11 @@
 /// ownership until the entire program completes.
 pub struct PreparedProgram {
   priv chunks : ReadOnlyArray[Bytes]
+  priv vector_plan : VectorIssuePlan
+  priv row_write_plan : MatrixRowWritePlan
+  priv store_plan : StorePassPlan
+  priv fetch_plan : DescriptorFetchPlan
+  priv descriptor_prefetches : Int32
 }
 
 ///|
@@ -18,6 +23,21 @@ pub fn PreparedProgram::new(
     }
   }
   let chunks : Array[Bytes] = []
+  let store_plan = operations
+    .iter()
+    .fold(init=StorePassPlan::empty(), (plan, op) => {
+      plan.plus(op.store_pass_plan())
+    })
+  let row_write_plan = operations
+    .iter()
+    .fold(init=MatrixRowWritePlan::empty(), (plan, op) => {
+      plan.plus(op.matrix_row_write_plan())
+    })
+  let vector_plan = operations
+    .iter()
+    .fold(init=VectorIssuePlan::empty(), (plan, op) => {
+      plan.plus(op.vector_issue_plan())
+    })
   let mut start = 0
   while start < operations.length() {
     let count = (operations.length() - start).min(2047)
@@ -33,7 +53,17 @@ pub fn PreparedProgram::new(
     chunks.push(Bytes::from_array(bytes[:]))
     start += count
   }
-  { chunks: ReadOnlyArray::from_array(chunks), }
+  {
+    descriptor_prefetches: 0,
+    fetch_plan: DescriptorFetchPlan::new(
+      operations.length().to_int64(),
+      chunks.length().to_int64(),
+    ),
+    chunks: ReadOnlyArray::from_array(chunks),
+    vector_plan,
+    row_write_plan,
+    store_plan,
+  }
 }
 
 ///|
@@ -55,7 +85,25 @@ pub fn PreparedProgram::concatenate(
   if programs.is_empty() {
     raise InvalidProgram
   }
+  if programs.iter().any(p => p.descriptor_prefetches != 0) {
+    raise InvalidProgram
+  }
   let result : Array[Bytes] = []
+  let store_plan = programs
+    .iter()
+    .fold(init=StorePassPlan::empty(), (plan, program) => {
+      plan.plus(program.store_plan)
+    })
+  let row_write_plan = programs
+    .iter()
+    .fold(init=MatrixRowWritePlan::empty(), (plan, program) => {
+      plan.plus(program.row_write_plan)
+    })
+  let vector_plan = programs
+    .iter()
+    .fold(init=VectorIssuePlan::empty(), (plan, program) => {
+      plan.plus(program.vector_plan)
+    })
   let buf = @buffer.Buffer(capacity=131072)
   let halt = Bytes::make(64, b'\x00')
   for program in programs {
@@ -78,5 +126,17 @@ pub fn PreparedProgram::concatenate(
     buf.write_bytesview(halt[:])
     result.push(buf.to_bytes())
   }
-  { chunks: ReadOnlyArray::from_array(result), }
+  {
+    descriptor_prefetches: 0,
+    fetch_plan: DescriptorFetchPlan::new(
+      programs
+      .iter()
+      .fold(init=0L, (count, p) => count + p.fetch_plan.non_halt_descriptors),
+      result.length().to_int64(),
+    ),
+    chunks: ReadOnlyArray::from_array(result),
+    vector_plan,
+    row_write_plan,
+    store_plan,
+  }
 }

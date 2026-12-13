@@ -15,6 +15,8 @@ async fn benchmark(
   require_resident_weights~ : Bool = false,
   fast~ : Bool = false,
   chain~ : Bool = false,
+  pairs~ : Array[@qwen.DualVectorDecode]? = None,
+  triples~ : Array[@qwen.TripleVectorDecode]? = None,
 ) -> Unit {
   guard endpoint.has_prefix("127.0.0.1:") else { fail("loopback required") }
   let connection = @socket.Tcp::connect(@socket.Addr::parse(endpoint))
@@ -55,14 +57,142 @@ async fn benchmark(
   if chain {
     assert_eq(jtag.word(0x8010009cUL), 0x43484e31U)
   }
-  let cache = unary_ab || generate || require_resident_weights
+  let cache = unary_ab ||
+    generate ||
+    require_resident_weights ||
+    pairs is Some(_)
+  let dual_hardware = jtag.word(0x801002ccUL) == 0x44555631U
+  if wb_profile_enabled() {
+    assert_true(triples is Some(_))
+    assert_eq(
+      jtag.word(0x80100300UL),
+      0x57423131U,
+      msg="WB11 required before upload",
+    )
+  }
+  if triples is Some(t) {
+    assert_true(
+      dual_hardware && pairs is Some(_) && t.length() == plans.length() - 2,
+    )
+    assert_eq(
+      jtag.word(0x801002e8UL),
+      0x54563331U,
+      msg="TV31 required before upload",
+    )
+  }
+  let dual_layout = match plans[0].adaptive_weight_plan() {
+    Some(weights) => weights.uses_dual_vector_layout()
+    None => false
+  }
+  assert_eq(
+    dual_hardware,
+    dual_layout,
+    msg="DUV1 requires its row512 layout; select the speculative profile before upload",
+  )
+  if dual_hardware {
+    let stream512 = jtag.word(0x801002dcUL) == 0x53353132U
+    assert_eq(
+      stream512,
+      plans[0].adaptive_weight_plan().unwrap().uses_stream512(),
+      msg="S512 request geometry differs from device capability; set PBLAZE3_STREAM512 before preparation",
+    )
+    @fs.write_file(
+      output + "/stream-geometry.json",
+      (
+        {
+          "capability": if stream512 {
+            "S512"
+          } else {
+            "DUV1-short"
+          },
+          "full_row_group": 512,
+          "full_group_stream_slots": if stream512 {
+            128
+          } else {
+            16
+          },
+          "slot_logical_bytes": 2048,
+          "tail_group_stream_slots": 16,
+        } : Json).stringify(indent=2) +
+      "\n",
+      create_mode=CreateNew,
+    )
+  }
+  if pairs is Some(paired_plans) {
+    assert_true(chain && fast && !generate && !unary_ab && !loader_ab)
+    assert_true(dual_hardware, msg="DUV1 required")
+    let shared = paired_plans[0].uses_shared_load()
+    let rows2 = paired_plans[0].uses_gemv_rows2()
+    assert_true(paired_plans.iter().all(p => p.uses_gemv_rows2() == rows2))
+    if rows2 {
+      assert_eq(
+        jtag.word(0x801002e4UL),
+        0x47325231U,
+        msg="G2R1 required before publishing paired scratch GEMV",
+      )
+    }
+    @fs.write_file(
+      output + "/gemv-rows2.json",
+      gemv_rows2_plan_report(paired_plans).stringify(indent=2) + "\n",
+      create_mode=CreateNew,
+    )
+    assert_true(paired_plans.iter().all(p => p.uses_shared_load() == shared))
+    if shared {
+      assert_eq(
+        jtag.word(0x801002e0UL),
+        0x534c4431U,
+        msg="SLD1 required before publishing shared LOAD instructions",
+      )
+    }
+    @fs.write_file(
+      output + "/shared-load.json",
+      shared_load_plan_report(paired_plans).stringify(indent=2),
+      create_mode=CreateNew,
+    )
+    jtag.set_word(0x801002d0UL, 151936U)
+    if triples is Some(_) {
+      jtag.set_word(0x801002ecUL, 151936U)
+    }
+  }
+  jtag.configure_metadata_prefetch(output)
+  jtag.admit_descriptor_prefetch(plans, output)
+  if plans[0].uses_lossless_e14() {
+    assert_eq(
+      jtag.word(0x801002a8UL),
+      if plans[0].adaptive_weight_plan() is Some(_) {
+        0x45313231U
+      } else if plans[0].paired_weight_plan() is Some(_) {
+        0x45313331U
+      } else if plans[0].uses_subtile_weights() {
+        0x45313434U
+      } else if plans[0].uses_contiguous_weights() {
+        0x45313433U
+      } else if plans[0].uses_context16() {
+        0x45313432U
+      } else {
+        0x45313431U
+      },
+      msg="E141 hardware capability required",
+    )
+  }
   if plans[0].uses_indirect_bf16() {
     assert_eq(jtag.word(0x801002a0UL), 0x42463136U)
+  }
+  if plans[0].uses_fused_swiglu() {
+    assert_eq(
+      jtag.word(0x801002a4UL),
+      0x53574731U,
+      msg="SWG1 hardware capability required",
+    )
   }
   if cache {
     assert_eq(jtag.word(0x80100260UL), 0x53465531U)
   }
-  let id = if cache { Some(resident_identity(source, plans)) } else { None }
+  let id = if cache {
+    Some(resident_identity(source, plans, pairs~, triples~))
+  } else {
+    None
+  }
   let (reuse_weights, reuse_programs) = match id {
     Some(id) => jtag.resident_matches(id)
     None => (false, false)
@@ -131,7 +261,17 @@ async fn benchmark(
   let uploaded = if reuse_weights {
     0L
   } else {
-    jtag.upload_weights(source, output, verify=verify_weights)
+    jtag.upload_weights(
+      source,
+      output,
+      verify=verify_weights,
+      lossless_e14=plans[0].uses_lossless_e14(),
+      context16=plans[0].uses_context16(),
+      contiguous_weights=plans[0].uses_contiguous_weights(),
+      subtile_weights=plans[0].uses_subtile_weights(),
+      paired_weights=plans[0].paired_weight_plan(),
+      adaptive_weights=plans[0].adaptive_weight_plan(),
+    )
   }
   let upload_us = @bench.monotonic_clock_end(upload_start)
   let programs = jtag.upload_programs(
@@ -140,6 +280,33 @@ async fn benchmark(
     output,
     reuse=reuse_programs,
   )
+  let paired_programs = match pairs {
+    Some(pairs) =>
+      Some(
+        jtag.upload_verification_programs(
+          source,
+          pairs.map(p => p.program()),
+          "resident-paired-programs.json",
+          programs,
+          output,
+          reuse=reuse_programs,
+        ),
+      )
+    None => None
+  }
+  let triple_run = if triples is Some(t) {
+    let launches = jtag.upload_verification_programs(
+      source,
+      t.map(p => p.program()),
+      "resident-triple-programs.json",
+      paired_programs.unwrap(),
+      output,
+      reuse=reuse_programs,
+    )
+    Some(TripleRun::{ plans: t, launches, })
+  } else {
+    None
+  }
   if id is Some(identity) {
     if !reuse_programs {
       if !reuse_weights {
@@ -178,10 +345,29 @@ async fn benchmark(
     }
   }
   // The control and candidate share this upload and the same routed image.
-  let launches = if chain {
+  let launches = if pairs is Some(_) {
+    programs.map(speculative_chains)
+  } else if chain {
     programs.map(xs => [packed_chain(xs)])
   } else {
     programs
+  }
+  if pairs is Some(pairs) {
+    benchmark_speculation(
+      jtag,
+      source,
+      plans,
+      pairs,
+      launches,
+      paired_programs.unwrap(),
+      triple_run,
+      tokenizer,
+      prompt,
+      generation,
+      output,
+      hz,
+    )
+    return
   }
   if generate {
     let trial = resident_trial(
@@ -219,6 +405,11 @@ async fn benchmark(
     return
   }
   let loader_samples : Array[Json] = []
+  // The existing detail CSRs surround a whole trial, outside its timer.
+  // Warm diagnostics must not toggle the unary implementation or reinstall
+  // a resident model merely to read these already available counters.
+  let core_detail = unary_ab ||
+    @env.get_env_var("PBLAZE3_CORE_DETAIL") == Some("1")
   if unary_ab {
     jtag.set_word(0x80100264UL, 1U)
   }
@@ -266,17 +457,17 @@ async fn benchmark(
     generation,
     fast~,
     chain~,
-    core_detail=unary_ab,
-    loader_samples=if loader_ab || unary_ab {
+    core_detail~,
+    loader_samples=if loader_ab || core_detail {
       Some(loader_samples)
     } else {
       None
     },
   )
-  if loader_ab || unary_ab {
+  if loader_ab || core_detail {
     @fs.write_file(
       output +
-      (if unary_ab {
+      (if core_detail {
         "/core-detail-counters.json"
       } else {
         "/loader-counters.json"
@@ -395,6 +586,7 @@ async fn benchmark(
     "physical_execution": true,
     "device_reads_bf16_embedding": plans[0].uses_indirect_bf16(),
     "core_clock_hz": hz,
+    "resident_chain_timing": jtag.owner.chain_timing(),
     "routed_clock_report": clock_report,
     "host_transport": transport,
     "jtag_clock_hz": jtag_hz,
@@ -416,6 +608,35 @@ async fn benchmark(
     "timer": "monotonic microseconds",
     "warmup_generated_tokens": 1,
     "fpga_greedy": fast,
+    "fused_swiglu": plans[0].uses_fused_swiglu(),
+    "lossless_e14": plans[0].uses_lossless_e14(),
+    "context16": plans[0].uses_context16(),
+    "contiguous_weights": plans[0].uses_contiguous_weights(),
+    "subtile_weights": plans[0].uses_subtile_weights(),
+    "paired_e13": plans[0].paired_weight_plan() is Some(_),
+    "adaptive_weights": plans[0].adaptive_weight_plan() is Some(_),
+    "matrix_encoded_payload_bytes_per_token": if plans[0].adaptive_weight_plan()
+      is Some(plan) {
+      Json(plan.physical_bytes())
+    } else {
+      Json(0UL)
+    },
+    "matrix_metadata_read_bytes_per_token": if plans[0].adaptive_weight_plan()
+      is Some(plan) {
+      Json(plan.metadata_read_bytes())
+    } else {
+      Json(0UL)
+    },
+    "matrix_physical_weight_bytes_per_token": if plans[0].adaptive_weight_plan()
+      is Some(plan) {
+      Json(plan.physical_bytes() + plan.metadata_read_bytes())
+    } else if plans[0].paired_weight_plan() is Some(plan) {
+      Json(plan.physical_bytes())
+    } else if plans[0].uses_lossless_e14() {
+      Json(1042972672UL)
+    } else {
+      Json(1191968768UL)
+    },
     "timed_output_bytes_per_position": if fast {
       4
     } else {

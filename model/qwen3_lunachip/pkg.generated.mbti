@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn prepare(@lunachip.DeviceContract, @qwen3_spec.Qwen3ModelMetadata, context? : Int32, align_matrices_1k? : Bool, workspace_bytes? : UInt64, reserve_bytes? : UInt64) -> Layout raise LayoutError
+pub fn prepare(@lunachip.DeviceContract, @qwen3_spec.Qwen3ModelMetadata, context? : Int32, align_matrices_1k? : Bool, align_matrices_2k? : Bool, workspace_bytes? : UInt64, reserve_bytes? : UInt64) -> Layout raise LayoutError
 
 // Errors
 pub(all) suberror LayoutError {

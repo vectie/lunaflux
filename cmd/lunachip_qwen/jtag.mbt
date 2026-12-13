@@ -156,7 +156,34 @@ async fn physical(
   assert_eq(jtag.word(0x80100080UL), 0x80000000U)
   assert_eq(jtag.word(0x80100084UL), 0U)
   assert_eq(jtag.word(0x80100088UL), 31U)
+  jtag.admit_descriptor_prefetch(plans, output)
+  if plans[0].uses_fused_swiglu() {
+    assert_eq(
+      jtag.word(0x801002a4UL),
+      0x53574731U,
+      msg="SWG1 hardware capability required",
+    )
+  }
   jtag.qualify(qualification, output)
+  if plans[0].uses_lossless_e14() {
+    assert_eq(
+      jtag.word(0x801002a8UL),
+      if plans[0].adaptive_weight_plan() is Some(_) {
+        0x45313231U
+      } else if plans[0].paired_weight_plan() is Some(_) {
+        0x45313331U
+      } else if plans[0].uses_subtile_weights() {
+        0x45313434U
+      } else if plans[0].uses_contiguous_weights() {
+        0x45313433U
+      } else if plans[0].uses_context16() {
+        0x45313432U
+      } else {
+        0x45313431U
+      },
+      msg="E141 hardware capability required",
+    )
+  }
   // Probe a nonzero asymmetric pattern and its inverse across a 4 KiB edge
   // before the multi-GiB write/readback campaign.
   let probe = Array::makei(8192, i => ((i * 37 + i / 251 + 19) % 256).to_byte())
@@ -168,7 +195,16 @@ async fn physical(
     jtag.read(source.layout.reserve().address + 3584UL, 8192),
     Bytes::from_array(probe[:]),
   )
-  let uploaded = jtag.upload_weights(source, output)
+  let uploaded = jtag.upload_weights(
+    source,
+    output,
+    lossless_e14=plans[0].uses_lossless_e14(),
+    context16=plans[0].uses_context16(),
+    contiguous_weights=plans[0].uses_contiguous_weights(),
+    subtile_weights=plans[0].uses_subtile_weights(),
+    paired_weights=plans[0].paired_weight_plan(),
+    adaptive_weights=plans[0].adaptive_weight_plan(),
+  )
   let emulator = Emulator::new(source)
   let reference = Reference::new(source)
   let prompt_count = tokens.length()

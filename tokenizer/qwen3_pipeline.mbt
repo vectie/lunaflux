@@ -208,11 +208,13 @@ fn qwen3_pretoken_end(
   if qwen3_is_whitespace(first) {
     let mut cursor = offset
     let mut newline_end = -1
+    let mut last_start = offset
     while cursor < length {
       let (scalar, width) = qwen3_scalar_at(input, length, cursor)
       if !qwen3_is_whitespace(scalar) {
         break
       }
+      last_start = cursor
       cursor += width
       if scalar == 0x0d || scalar == 0x0a {
         newline_end = cursor
@@ -221,8 +223,10 @@ fn qwen3_pretoken_end(
     if newline_end >= 0 {
       return newline_end
     }
-    if cursor < length && cursor - offset > first_width {
-      return cursor - first_width
+    // Leave the last scalar for the following piece. Mixed-width whitespace
+    // runs need the actual boundary to avoid splitting a multibyte scalar.
+    if cursor < length && last_start > offset {
+      return last_start
     }
     return cursor
   }

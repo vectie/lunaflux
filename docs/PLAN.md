@@ -48,12 +48,12 @@ full model/device execution and quality remain open.
 
 Independent selected-tokenizer comparison now passes 1,797 distinct input
 strings and 28,043 token IDs against Hugging Face tokenizers 0.23.2, with decoded
-text matching too. The optional offline reference links only into a separate
-test executable; corpus generation/comparison and production tokenization stay
-MoonBit. This covers raw text and LunaFlux-rendered prompts, not independent
-upstream Jinja rendering or logits by itself; the separate Jinja comparison
-above covers the initial chat profile. See `MINICPM_V47_SPARK.md` and the scoped
-`target/minicpm-v47-tokenizer-upstream-v2/report.json` result.
+text matching too. The [MoonBit replay](../tests/minicpm_v47_tokenizer_oracle/README.md)
+regenerates the input corpus and compares the tokenizer against preserved
+upstream observations. This covers raw text and LunaFlux-rendered prompts.
+The separate Jinja comparison above covers the initial chat profile. See
+`MINICPM_V47_SPARK.md` and the
+[original report](../tests/minicpm_v47_tokenizer_oracle/fixtures/report.json).
 
 The selected model is [MiniCPM-V 4.7 35B-A3B](MINICPM_V47_SPARK.md), prioritizing
 robot perception/planning capability. Its hybrid attention, routed/shared experts,

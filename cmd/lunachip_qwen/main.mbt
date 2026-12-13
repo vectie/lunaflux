@@ -2,10 +2,54 @@
 /// Experimental diagnostic CLI. The simulator is a qualification tool, not a
 /// production request scheduler. Checkpoints are range-read, never payload-hashed.
 async fn main {
+  if @env.args()[1:] is ["triple-draft-proof", targets, receipt] {
+    triple_draft_proof(targets, receipt)
+    return
+  }
+  if @env.args()[1:] is ["dual-vector-proof", root, receipt] {
+    dual_vector_model_proof(root, receipt)
+    return
+  }
+  if @env.args()[1:] is ["tiered-proof", root, receipt] {
+    tiered_model_proof(root, receipt)
+    return
+  }
+  if @env.args()[1:] is ["adaptive-proof", root, receipt] {
+    adaptive_model_proof(root, receipt)
+    return
+  }
+  if @env.args()[1:] is ["e13-proof", root, receipt] {
+    context16_model_proof(
+      root,
+      receipt,
+      contiguous=true,
+      subtile=true,
+      paired_e13=true,
+    )
+    return
+  }
   let args = @env.args()[1:]
+  if args is ["e144-proof", root, receipt] {
+    context16_model_proof(root, receipt, contiguous=true, subtile=true)
+    return
+  }
+  if args is ["e142-proof", root, receipt] {
+    context16_model_proof(root, receipt)
+    return
+  }
+  if args is ["e143-proof", root, receipt] {
+    context16_model_proof(root, receipt, contiguous=true)
+    return
+  }
+  if args is ["e14-proof", root, manifest, receipt] {
+    e14_model_proof(root, manifest, receipt)
+    return
+  }
   let (args, clock_report) = match args {
     [
       "benchmark-stream-unary"
+      | "speculate"
+      | "speculate-warm"
       | "benchmark-warm"
       | "generate-resident"
       | "generate-warm"
@@ -32,6 +76,8 @@ async fn main {
     [mode, contract, root, label, output, prompt, count] if mode == "prepare" ||
       mode == "simulate" ||
       mode == "simulate-fast" ||
+      mode == "simulate-pair" ||
+      mode == "simulate-triple" ||
       mode == "prepare-fast" =>
       (mode, contract, root, label, output, prompt, count, "", "")
     [
@@ -45,6 +91,8 @@ async fn main {
       endpoint,
       qualification,
     ] if mode == "physical" ||
+      mode == "speculate" ||
+      mode == "speculate-warm" ||
       mode == "benchmark" ||
       mode == "benchmark-fast" ||
       mode == "benchmark-chain" ||
@@ -58,11 +106,41 @@ async fn main {
       )
     _ =>
       fail(
-        "lunachip_qwen prepare|prepare-fast|simulate|simulate-fast|physical|benchmark|benchmark-fast|benchmark-chain|benchmark-program-bursts|benchmark-stream-unary|benchmark-warm|generate-resident|generate-warm CONTRACT MODEL_ROOT ASSOCIATION_LABEL_64_HEX NEW_OUTPUT PROMPT NEW_TOKENS [LOOPBACK_ENDPOINT QUALIFICATION_JSON [ROUTED_CLOCK_REPORT]]",
+        "lunachip_qwen prepare|prepare-fast|simulate|simulate-fast|simulate-pair|simulate-triple|physical|benchmark|benchmark-fast|benchmark-chain|benchmark-program-bursts|benchmark-stream-unary|benchmark-warm|generate-resident|generate-warm CONTRACT MODEL_ROOT ASSOCIATION_LABEL_64_HEX NEW_OUTPUT PROMPT NEW_TOKENS [LOOPBACK_ENDPOINT QUALIFICATION_JSON [ROUTED_CLOCK_REPORT]]",
       )
   }
   let generate = mode == "generate-resident" || mode == "generate-warm"
-  let resident_chain = generate ||
+  let speculate = mode == "speculate" || mode == "speculate-warm"
+  let request_triple = @env.get_env_var("PBLAZE3_TRIPLE_VECTOR") == Some("1")
+  let triple_vector = mode == "simulate-triple" || (speculate && request_triple)
+  assert_true(
+    !request_triple || triple_vector,
+    msg="TV31 needs speculate or simulate-triple",
+  )
+  let logits_overlap = @env.get_env_var("PBLAZE3_LOGITS_OVERLAP") == Some("1")
+  assert_true(!logits_overlap || triple_vector, msg="WB11 requires TV31")
+  let dual_vector = speculate || mode == "simulate-pair" || triple_vector
+  let stream512 = @env.get_env_var("PBLAZE3_STREAM512") == Some("1")
+  let shared_load = @env.get_env_var("PBLAZE3_SHARED_LOAD") == Some("1")
+  let gemv_rows2 = @env.get_env_var("PBLAZE3_GEMV_ROWS2") == Some("1")
+  assert_true(
+    !gemv_rows2 || shared_load,
+    msg="G2R1 requires explicit SLD1 profile",
+  )
+  assert_true(
+    !shared_load || (dual_vector && stream512),
+    msg="SLD1 requires explicit S512 dual-vector profile",
+  )
+  assert_true(
+    !stream512 || dual_vector,
+    msg="S512 requires the dual-vector profile",
+  )
+  assert_true(
+    !triple_vector || (gemv_rows2 && shared_load && stream512),
+    msg="TV31 needs S512 SLD1 G2R1",
+  )
+  let resident_chain = speculate ||
+    generate ||
     mode == "benchmark-warm" ||
     mode == "benchmark-stream-unary" ||
     mode == "benchmark-program-bursts" ||
@@ -127,7 +205,16 @@ async fn main {
     device,
     metadata,
     context~,
+    workspace_bytes=if triple_vector {
+      536870912UL
+    } else if dual_vector {
+      134217728UL
+    } else {
+      67108864UL
+    },
     align_matrices_1k=@env.get_env_var("PBLAZE3_ALIGN_MATRIX_1K") == Some("1"),
+    align_matrices_2k=@env.get_env_var("PBLAZE3_PAIRED_E13") == Some("1") ||
+      @env.get_env_var("PBLAZE3_ADAPTIVE_WEIGHTS") == Some("1"),
   )
   let limits = @safetensors.HeaderLimits::new(
     max_header_bytes=1048576,
@@ -188,21 +275,87 @@ async fn main {
   }
   let plans : Array[@qwen.DecodeStep] = []
   let manifests : Array[Json] = []
+  let lossless_e14 = @env.get_env_var("PBLAZE3_LOSSLESS_E14") == Some("1")
+  let paired_weights = if @env.get_env_var("PBLAZE3_PAIRED_E13") == Some("1") {
+    let plan = source.prepare_paired_weights()
+    @fs.write_file(
+      output + "/paired-weights.json",
+      plan.to_json().stringify(indent=2) + "\n",
+      create_mode=CreateNew,
+    )
+    Some(plan)
+  } else {
+    None
+  }
+  let adaptive_weights = if @env.get_env_var("PBLAZE3_ADAPTIVE_WEIGHTS") ==
+    Some("1") {
+    assert_true(paired_weights is None, msg="choose one explicit weight layout")
+    let plan = source.prepare_adaptive_weights(dual_vector~, stream512~)
+    @fs.write_file(
+      output + "/adaptive-weights.json",
+      plan.to_json().stringify(indent=2) + "\n",
+      create_mode=CreateNew,
+    )
+    @fs.write_file(
+      output + "/adaptive-metadata.bin",
+      Bytes::from_array(plan.metadata().to_array()[:]),
+      create_mode=CreateNew,
+    )
+    Some(plan)
+  } else {
+    None
+  }
   for position in 0..<context {
     let plan = @qwen.prepare_decode_step(
+      descriptor_prefetch=descriptor_prefetch_enabled(
+        @env.get_env_var("PBLAZE3_DESCRIPTOR_PREFETCH"),
+      ),
+      fused_swiglu=@env.get_env_var("PBLAZE3_FUSED_SWIGLU") == Some("1"),
+      lossless_e14~,
+      paired_weights~,
+      adaptive_weights~,
+      context16=@env.get_env_var("PBLAZE3_CONTEXT16") == Some("1"),
+      contiguous_weights=@env.get_env_var("PBLAZE3_CONTIGUOUS_WEIGHTS") ==
+        Some("1"),
+      subtile_weights=@env.get_env_var("PBLAZE3_SUBTILE_WEIGHTS") == Some("1"),
       device,
       layout,
       position,
-      resident=mode.has_suffix("-fast") || resident_chain,
+      resident=mode.has_suffix("-fast") ||
+        resident_chain ||
+        mode == "simulate-pair" ||
+        triple_vector,
       indirect_bf16=(
           resident_chain || mode == "simulate-fast" || mode == "prepare-fast"
         ) &&
-        @env.get_env_var("PBLAZE3_BF16_INPUT") == Some("1"),
+        @env.get_env_var("PBLAZE3_BF16_INPUT") == Some("1") &&
+        !lossless_e14,
     )
     plans.push(plan)
     let files : Array[Json] = []
+    let vector_plans : Array[Json] = []
+    let row_write_plans : Array[Json] = []
+    let store_plans : Array[Json] = []
+    let fetch_plans : Array[Json] = []
     for layer in 0..<plan.program_count() {
       let program = plan.program(layer).unwrap()
+      fetch_plans.push({
+        "layer": layer,
+        "fetch_plan": program.descriptor_fetch_plan().to_json(),
+        "descriptor_prefetch_count": program.descriptor_prefetch_count(),
+      })
+      store_plans.push({
+        "layer": layer,
+        "store_plan": program.store_pass_plan().to_json(),
+      })
+      row_write_plans.push({
+        "layer": layer,
+        "write_plan": program.matrix_row_write_plan().to_json(),
+      })
+      vector_plans.push({
+        "layer": layer,
+        "issue_plan": program.vector_issue_plan().to_json(),
+      })
       for chunk in 0..<program.chunk_count() {
         let name = "p\{position}-l\{layer}-c\{chunk}.bin"
         @fs.write_file(
@@ -222,6 +375,10 @@ async fn main {
     manifests.push({
       "position": position,
       "programs": files,
+      "vector_issue_plans": vector_plans,
+      "matrix_row_write_plans": row_write_plans,
+      "store_pass_plans": store_plans,
+      "descriptor_fetch_plans": fetch_plans,
       "constants_file": constants,
       "constants_address": plan.constants_address(),
       "embedding_address": plan.embedding_address(),
@@ -237,6 +394,8 @@ async fn main {
     "source_file_bytes": stamp.byte_count(),
     "source_manifest_sha256": inspected.source_manifest_sha256(),
     "weights": weight_manifest,
+    "paired_e13": paired_weights is Some(_),
+    "adaptive_weights": adaptive_weights is Some(_),
     "steps": manifests,
     "context": context,
     "prompt": prompt,
@@ -256,12 +415,68 @@ async fn main {
   if mode == "simulate" || mode == "simulate-fast" {
     simulate(source, plans, tokenizer, tokens, generation, output)
   }
+  if mode == "simulate-triple" {
+    simulate_triple_vector(
+      source, device, plans, tokens, generation, output, logits_overlap,
+    )
+  }
+  if mode == "simulate-pair" {
+    simulate_dual_vector(
+      source,
+      device,
+      plans,
+      tokens,
+      generation,
+      output,
+      shared_load~,
+      gemv_rows2~,
+    )
+  }
   if mode == "physical" {
     physical(
       source, plans, tokenizer, tokens, generation, output, endpoint, qualification,
     )
   }
   if mode == "benchmark" || mode == "benchmark-fast" || resident_chain {
+    let pairs = if speculate {
+      guard adaptive_weights is Some(weights) &&
+        lossless_e14 &&
+        plans[0].uses_fused_swiglu() else {
+        fail("speculation requires the explicit DUV1 adaptive fused profile")
+      }
+      Some(
+        Array::makei(context - 1, p => {
+          @qwen.prepare_dual_vector_decode(
+            device,
+            layout,
+            p,
+            weights,
+            shared_load~,
+            gemv_rows2~,
+          )
+        }),
+      )
+    } else {
+      None
+    }
+    let triples = if triple_vector {
+      guard context >= 3 && adaptive_weights is Some(weights) else {
+        fail("TV31 requires S512 and at least three positions")
+      }
+      Some(
+        Array::makei(context - 2, p => {
+          @qwen.prepare_triple_vector_decode(
+            device,
+            layout,
+            p,
+            weights,
+            logits_overlap~,
+          )
+        }),
+      )
+    } else {
+      None
+    }
     benchmark(
       source,
       plans,
@@ -272,10 +487,13 @@ async fn main {
       endpoint,
       qualification,
       clock_report~,
+      pairs~,
+      triples~,
       loader_ab=mode == "benchmark-program-bursts",
       unary_ab=mode == "benchmark-stream-unary",
       generate~,
       require_resident_weights=mode == "generate-warm" ||
+        mode == "speculate-warm" ||
         mode == "benchmark-warm",
       fast=mode == "benchmark-fast" || resident_chain,
       chain=resident_chain,

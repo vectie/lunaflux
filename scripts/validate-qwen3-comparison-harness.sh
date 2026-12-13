@@ -15,55 +15,25 @@ fail() {
 sh -n scripts/start-qwen3-llama-cpp-benchmark-server.sh
 sh -n scripts/start-qwen3-lunaflux-token-id-bridge.sh
 sh -n scripts/start-qwen3-lunaflux-benchmark-server.sh
-python3 -B -m unittest \
-  benchmarks.qwen3_comparison.test_campaign \
-  benchmarks.qwen3_comparison.test_adapters \
-  benchmarks.qwen3_comparison.test_lifecycle
-python3 -B -m unittest discover -s benchmarks/qwen3_comparison -p 'test_*.py'
-
-for anchor in \
-  'Qwen3-0.6B' \
-  'input_token_ids_sha256' \
-  'validate_model_inventory' \
-  'model_inventory_full_scan_count' \
-  'model-admission.json' \
-  'one-engine-per-target-gpu-trial' \
-  'TOKEN_SHAPES' \
-  'require_clean_gpu' \
-  'CUDA_VISIBLE_DEVICES' \
-  'start_new_session=True' \
-  'process_group_leader_command_sha256' \
-  'authenticated_capacity_receipt' \
-  'prefix_reuse' \
-  'scheduler_policy' \
-  'diagnostic-token-id-sse-bridge-only' \
-  'warmup_excluded' \
-  'latin_square_order' \
-  'ttft_millis' \
-  'inter_token_latency_millis' \
-  'request_throughput_per_second' \
-  'output_token_throughput_per_second' \
-  'gpu_memory_used_peak_mib' \
-  'output_token_ids_sha256' \
-  'return_token_ids' \
-  'output_ids' \
-  'llama-cpp-completion-sse-v1' \
-  'cache_prompt' \
-  'stream_interval' \
-  'ignore_eos' \
-  'lunaflux_lifecycle' \
-  'owned_executables' \
-  'token_timing_exact' \
-  'output_count_consistent' \
-  'median_ci95' \
-  'speed_comparison_valid' \
-  'correctness_failure_invalidates_speed_comparison' \
-  'forbidden: no Ollama result may be inferred'; do
-  rg -Fq "$anchor" "$package" || fail "required contract anchor is absent: $anchor"
+bash -n scripts/run-qwen3-bf16-c32-benchmark-preparation.sh
+moon check --target native --deny-warn "$package"
+moon test --target native --deny-warn "$package"
+moon build --release --target native --deny-warn "$package"
+verifier="$repo_root/_build/native/release/build/$package/qwen3_comparison.exe"
+[ -x "$verifier" ] || fail "missing native comparison verifier"
+for command in inventory admission declaration workload review stream corpus quick; do
+  if "$verifier" "$command" >/dev/null 2>&1; then
+    fail "missing arguments accepted for $command"
+  fi
 done
-if rg -Fq '_append_retokenized_timestamps' "$package"; then
-  fail 'baseline adapter retained text retokenization as a token-ID fallback'
+if "$verifier" campaign >/dev/null 2>&1; then
+  fail "closed comparison campaign unexpectedly runnable"
 fi
+for launcher in scripts/start-qwen3-llama-cpp-benchmark-server.sh \
+  scripts/start-qwen3-lunaflux-benchmark-server.sh \
+  scripts/run-qwen3-bf16-c32-benchmark-preparation.sh; do
+  grep -Fq "qwen3_comparison.exe" "$launcher" || fail "native admission missing in $launcher"
+done
 
 for anchor in \
   'native runtime executable' \
@@ -72,16 +42,16 @@ for anchor in \
   "grep -Fxc 'readiness: true'" \
   'runtime_origin=tcp://' \
   'drain_trigger'; do
-  rg -Fq "$anchor" scripts/start-qwen3-lunaflux-benchmark-server.sh ||
+  grep -Fq "$anchor" scripts/start-qwen3-lunaflux-benchmark-server.sh ||
     fail "combined LunaFlux lifecycle anchor is absent: $anchor"
 done
-if rg -Fq 'runtime_origin=luna+tcp://' \
+if grep -Fq 'runtime_origin=luna+tcp://' \
   scripts/start-qwen3-lunaflux-benchmark-server.sh; then
   fail 'combined LunaFlux lifecycle expects a non-canonical native origin'
 fi
-readiness_line=$(rg -n -F 'println(readiness_line)' \
+readiness_line=$(grep -n -F 'println(readiness_line)' \
   cmd/lunaflux/native_run.mbt | cut -d: -f1)
-flush_line=$(rg -n -F 'if !flush_native_stdout_after_readiness_publication()' \
+flush_line=$(grep -n -F 'if !flush_native_stdout_after_readiness_publication()' \
   cmd/lunaflux/native_run.mbt | cut -d: -f1)
 case "$readiness_line" in
   ''|*[!0-9]*) fail 'native readiness publication placement is absent' ;;
@@ -91,27 +61,27 @@ case "$flush_line" in
 esac
 [ "$flush_line" -eq $((readiness_line + 1)) ] ||
   fail 'native readiness stdout is not flushed immediately after publication'
-rg -Fq 'return fflush(stdout) == 0 ? 0 : 1;' \
+grep -Fq 'return fflush(stdout) == 0 ? 0 : 1;' \
   cmd/lunaflux/native_stdout.c ||
   fail 'native readiness flush does not report stdout failure'
 physical_campaign=scripts/run-qwen3-bf16-v12-serving-physical-campaign.sh
-rg -Fq '[[ $runtime_origin == tcp://127.0.0.1:* ]]' "$physical_campaign" ||
+grep -Fq '[[ $runtime_origin == tcp://127.0.0.1:* ]]' "$physical_campaign" ||
   fail 'physical campaign does not admit the canonical native origin'
 fixture_cli=tests/qwen3_bf16_serving_supervisor/fixture-cli.sh
-rg -Fq 'runtime_origin=tcp://127.0.0.1:19001' "$fixture_cli" ||
+grep -Fq 'runtime_origin=tcp://127.0.0.1:19001' "$fixture_cli" ||
   fail 'supervisor fixture does not publish the canonical native origin'
-rg -Fq 'startup_measurement_readiness: true' "$fixture_cli" ||
+grep -Fq 'startup_measurement_readiness: true' "$fixture_cli" ||
   fail 'supervisor fixture does not cover startup measurement readiness'
 for canonical_consumer in "$physical_campaign" "$fixture_cli" \
-  benchmarks/qwen3_comparison/contract.py; do
-  if rg -Fq 'luna+tcp://' "$canonical_consumer"; then
+  benchmarks/qwen3_comparison/campaign.mbt; do
+  if grep -Fq 'luna+tcp://' "$canonical_consumer"; then
     fail "non-canonical native origin remains: $canonical_consumer"
   fi
 done
-if rg -Fq 'python3' scripts/start-qwen3-lunaflux-token-id-bridge.sh; then
+if grep -Fq 'python3' scripts/start-qwen3-lunaflux-token-id-bridge.sh; then
   fail 'production token-ID bridge launcher acquired a Python dependency'
 fi
-rg -Fq 'verify-qwen3-authenticated-capacity.sh' \
+grep -Fq 'verify-qwen3-authenticated-capacity.sh' \
   scripts/start-qwen3-lunaflux-benchmark-server.sh ||
   fail 'combined LunaFlux lifecycle does not verify exact c32 authority'
 
@@ -123,37 +93,21 @@ for retired in \
 done
 for anchor in '--cont-batching' '--flash-attn on' '--cache-type-k bf16' \
   '--cache-type-v bf16' '--parallel 32' '--cache-reuse 0'; do
-  rg -Fq -- "$anchor" scripts/start-qwen3-llama-cpp-benchmark-server.sh ||
+  grep -Fq -- "$anchor" scripts/start-qwen3-llama-cpp-benchmark-server.sh ||
     fail "llama.cpp launcher is missing fixed policy: $anchor"
 done
-rg -Fq 'Qwen3-0.6B-BF16.gguf' scripts/start-qwen3-llama-cpp-benchmark-server.sh ||
+grep -Fq 'Qwen3-0.6B-BF16.gguf' scripts/start-qwen3-llama-cpp-benchmark-server.sh ||
   fail 'llama.cpp launcher does not bind the Qwen BF16 artifact'
-[ -f "$package/verify_model_inventory.py" ] || fail 'exact source-model inventory verifier is absent'
-[ -f "$package/verify_model_admission.py" ] || fail 'campaign-local model admission verifier is absent'
-if python3 -B "$package/verify_model_inventory.py" >/dev/null 2>&1; then
-  fail 'source-model inventory verifier accepted missing arguments'
-fi
-if python3 -B "$package/verify_model_admission.py" >/dev/null 2>&1; then
-  fail 'model admission verifier accepted missing arguments'
-fi
-
-if rg -n 'shell[[:space:]]*=[[:space:]]*True|os\.system|subprocess\.call' \
-  "$package"; then
-  fail 'benchmark lifecycle permits arbitrary shell command execution'
-fi
-if rg -Fq 'whole-device-with-all-persistent-servers-resident' "$package"; then
+if grep -rFq --exclude-dir=results 'whole-device-with-all-persistent-servers-resident' "$package"; then
   fail 'benchmark still contaminates measurements with three resident servers'
 fi
 
-if rg -n -i 'model_type[^\n]*llama|Llama-[0-9]' "$package" \
+if grep -rnEi --exclude-dir=results 'model_type.*llama|Llama-[0-9]' "$package" \
   scripts/start-qwen3-llama-cpp-benchmark-server.sh; then
   fail 'Qwen-only benchmark contains Llama-family model configuration'
 fi
-if rg -n 'qwen3_comparison' engine model ops runtime release cmd --glob '*.mbt' --glob 'moon.pkg'; then
+if grep -rn --include="*.mbt" --include="moon.pkg" "qwen3_comparison" engine model ops runtime release cmd; then
   fail 'external benchmark leaked into the production request path'
-fi
-if python3 -B "$package/campaign.py" >/dev/null 2>&1; then
-  fail 'campaign accepted missing pinned inputs'
 fi
 
 printf '%s\n' 'Qwen3 offline harness validation passed. Physical comparison remains blocked.'

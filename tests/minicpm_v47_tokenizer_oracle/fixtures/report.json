@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "oracle": {
+    "implementation": "huggingface/tokenizers",
+    "version": "0.23.2",
+    "add_special_tokens": false,
+    "skip_special_tokens": false
+  },
+  "model": "openbmb/MiniCPM-V-4.7-35B-A3B",
+  "declared_asset_revision": "openbmb/MiniCPM-V-4.7-35B-A3B\n98e79ba972b586ac6146d3505771ce1467e199ba",
+  "cases": 1797,
+  "tokens_compared": 28043,
+  "scope": "tokenizer.json encode/decode; raw text and LunaFlux-rendered prompts",
+  "upstream_chat_template_compared": false,
+  "gpu_execution": false
+}

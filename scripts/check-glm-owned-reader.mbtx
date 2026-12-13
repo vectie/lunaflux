@@ -1,35 +1,27 @@
-///|
-// External vLLM fixture only: CPU container, no GPU, network, or payload hashes.
+----
 import {
   "moonbitlang/async@0.22.4",
   "moonbitlang/async@0.22.4/fs",
   "moonbitlang/async@0.22.4/shell",
   "moonbitlang/core/env",
 }
+----
 
+// Diagnostic staging only. The mounted reference owns the installed loader.
 ///|
 async fn main {
   guard @env.args() is [_, root] &&
-    root.has_prefix("/tmp/lunaflux-loader-observer-") else {
-    fail("PREPARED_ROOT")
+    root.has_prefix("/tmp/lunaflux-loader-observer-") &&
+    root
+    .iter()
+    .all(c => c is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '/' | '-' | '_')) &&
+    @fs.exists(root + "/_lunaflux_observer.abi3.so") else {
+    fail("PREPARED_ROOT with the native observer extension")
   }
   let fixture =
-    #|import os, tempfile, torch
-    #|from safetensors.torch import save_file, load_file
+    #|import torch, _lunaflux_observer
     #|from vllm.model_executor.model_loader.weight_utils import runai_safetensors_weights_iterator
-    #|with tempfile.TemporaryDirectory() as d:
-    #|    expected = {"bf16":torch.arange(128).to(torch.bfloat16), "float":torch.arange(33).float(), "u8":torch.arange(23,dtype=torch.uint8), "i64":torch.arange(3,dtype=torch.int64), "fp8":torch.arange(16).to(torch.float8_e4m3fn)}
-    #|    paths = [d+"/a.safetensors",d+"/b.safetensors"]
-    #|    save_file(expected,paths[0]);save_file({"later":torch.arange(2048).float()},paths[1])
-    #|    expected["later"] = torch.arange(2048).float()
-    #|    actual = dict(runai_safetensors_weights_iterator(paths,False,False))
-    #|    assert actual.keys() == expected.keys()
-    #|    for name, tensor in actual.items():
-    #|        assert tensor.dtype == expected[name].dtype and tensor.shape == expected[name].shape
-    #|        assert torch.equal(tensor.view(torch.uint8), expected[name].view(torch.uint8)), name
-    #|    actual["float"][0] = 123.0
-    #|    assert load_file(paths[0])["float"][0].item() == 0.0
-    #|    print("owned tensors survive iterator retirement; BF16/F32/U8/I64/E4M3 bytes exact; no GPU payload")
+    #|_lunaflux_observer.check_reader(torch, runai_safetensors_weights_iterator)
   @fs.write_file(root + "/fixture.py", fixture, create_mode=CreateNew)
   let socket = "/tmp/lunaflux-glm179-context-20261019.sock"
   let host = "wlc004s@192.168.2.179"
