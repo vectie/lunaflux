@@ -35,7 +35,7 @@ operator causing the previously observed terminal-token differences.
 
 The first attempt omitted `ordered.reset()` between completed executions and
 failed before producing comparisons. It is a diagnostic state-machine error,
-not a production-kernel failure; its logs remain preserved separately.
+not a production-kernel failure. Its logs remain preserved separately.
 
 Review also found that producing rows need not form a batch prefix. The
 installer now traverses the staged row count and selects rows through
@@ -46,7 +46,7 @@ The table above predates that coverage correction.
 
 The corrected worker repeats both uniform-distinct and ragged-staggered
 requests at C8/C16, with two trials each. Ragged input lengths are
-63/65/511/513/3583/3585/4031/4033; output lengths are
+63/65/511/513/3583/3585/4031/4033. Output lengths are
 16/112/32/96/48/80/64/64, and arrivals are staggered by 25 ms per row.
 This is a workload-coverage test, not an equal-work performance comparison.
 
@@ -57,8 +57,8 @@ This is a workload-coverage test, not an equal-work performance comparison.
 
 The compared row counts equal the requested output-token counts. Both runs
 terminated successfully and the GPU compute-process query was empty afterward.
-The result narrows the investigation to differences across execution contexts;
-it does not establish that every other possible fixed graph is repeatable.
+The result narrows the investigation to differences across execution contexts.
+It does not establish that every other possible fixed graph is repeatable.
 
 ## Reproduction and remaining work
 
@@ -78,7 +78,7 @@ also verified locally. It includes the corrected diagnostic worker/source,
 client workload and logs, without model copies or credential-bearing launch
 arguments.
 
-Local validation: diagnostic regressions pass; `moon info`, format check,
+Local validation: diagnostic regressions pass. `moon info`, format check,
 warning-denied native check and the 3800/3800 full native suite pass in the
 current working tree. Unrelated existing changes are not included in this
 diagnostic commit, so that suite count is not a clean-commit release claim.

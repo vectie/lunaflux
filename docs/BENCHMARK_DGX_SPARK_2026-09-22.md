@@ -17,7 +17,7 @@ GPU UUID: `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`.
 | SGLang | NVIDIA `26.01-py3`, image label `0.5.7+31b61bbe`, ARM64 |
 
 These are pinned NVIDIA baseline images, **not a claim to test the latest upstream
-releases**. The baseline containers use CUDA forward compatibility; vLLM reports
+releases**. The baseline containers use CUDA forward compatibility. VLLM reports
 CUDA 13.1 driver 590.48.01 over host kernel driver 580.178.04.
 
 Model source: ModelScope `Qwen/Qwen3-0.6B`.
@@ -28,13 +28,13 @@ LunaFlux converts these same BF16 weights into its numeric artifact.
 Workload coordinates: `(128,32)`, `(512,64)`, `(4096,64)`, `(4096,256)`
 input/output tokens, each at concurrency 1, 8 and 16. One warmup batch and three
 measured batches per coordinate. All requests must return the exact requested
-number of token IDs. Report throughput and wall-time medians across three batches;
+number of token IDs. Report throughput and wall-time medians across three batches.
 TTFT is the median across measured requests. The synthetic token pool is repeated
-with row-dependent offsets; this is not a natural-language quality evaluation or
+with row-dependent offsets. This is not a natural-language quality evaluation or
 a production traffic distribution.
 
-LunaFlux uses its token-ID bridge; vLLM uses streaming completions with returned
-token IDs; SGLang uses streaming `/generate` with token IDs. Thus results include
+LunaFlux uses its token-ID bridge. VLLM uses streaming completions with returned
+token IDs. SGLang uses streaming `/generate` with token IDs. Thus results include
 each serving stack, not a claim of identical HTTP implementation overhead.
 
 ## Spark portability changes
@@ -43,14 +43,14 @@ The committed exporter is pinned to `sm_120` and the fused validator to CUDA
 13.1.115. A disposable source copy was adapted to the actual `sm_121` target and
 13.0.88 compiler, including matching export, binding and materialization metadata.
 No compute algorithm or scheduling rule was deliberately tuned for Spark.
-Generated sources were compiled for the real target; identities were not merely
+Generated sources were compiled for the real target. Identities were not only
 relabelled after compilation. The local production working tree was not patched
 with these benchmark-only hardware constants.
 
 This is a **Spark port measurement**, not finished backend parameterization or a
 production deployment qualification. Initial failed export/bind attempts were
 preserved. The native pre-port suite passed 3,108/3,108 with selected new-toolchain
-warnings suppressed; it was not a warning-free strict build.
+warnings suppressed. It was not a warning-free strict build.
 
 ## Results
 
@@ -134,15 +134,15 @@ measured requests. Complete-sequence agreement:
 
 All 150 long-input sequences agree exactly across all three engines. Short-input
 continuations sometimes diverge. This is compatible with different numerical
-implementations, but no logits-level accuracy investigation was performed; it
+implementations, but no logits-level accuracy investigation was performed. It
 must not be described as proven full numerical equivalence. All raw outputs are
-retained for inspection. Runtime stderr was empty; LunaFlux drained successfully
+retained for inspection. Runtime stderr was empty. LunaFlux drained successfully
 with `child_exit_code=0`, `drain_acknowledged=1`, `child_closed=1`.
 
 ## Reproduction and limitations
 
 Remote workspace: `/home/wlc004s/lunaflux-spark-test.5kAEkw`.
-Benchmark driver: `benchmark.mbtx`; preparation: `prepare-spark.mbtx`.
+Benchmark driver: `benchmark.mbtx`. Preparation: `prepare-spark.mbtx`.
 Source commit: `aad4e7e578b4e2d7f984ce3c9f448f4e90543121`.
 Downloaded result archive: `/tmp/lunaflux-spark.7bFfuY/benchmark-results.tar.gz`.
 Archive SHA-256: `8780e060ea1196c776b3172dcbbe1bd80f5239c73f8544bc6fc2d601ef391684`.
@@ -151,7 +151,7 @@ batch wall times, and warmup flags. Startup and image metadata are retained.
 
 The results are a single-host comparison, with fixed engine order and three
 repetitions, not confidence intervals or an autotuned maximum for each engine.
-Some CPU-only preparation overlapped baseline measurements; no competing model
+Some CPU-only preparation overlapped baseline measurements. No competing model
 GPU workload was intentionally run during measured requests. A stricter repeat
 should finish all preparation first and rotate engine order. The briefly active
 result download during the earliest LunaFlux batches was stopped before the long
@@ -162,5 +162,5 @@ test. After measurement, LunaFlux was drained, the token-ID bridge terminated,
 and both baseline containers stopped. No compute process remained before the
 original GLM worker container was started again. Container restart is not an
 end-to-end health claim for the two-host GLM service.
-It was observed `running`, with restart time `2026-09-22T09:36:20Z`; its log shows
+It was observed `running`, with restart time `2026-09-22T09:36:20Z`. Its log shows
 the original headless distributed executor reconnecting to the head node.

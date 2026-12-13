@@ -7,7 +7,7 @@ found a 4.37–5.36% median selected-kernel gain. This follow-up tests whether t
 gain survives real serving. The four-start ABBA comparison completed: median
 completion time improves 0.84% at 16K/C1, 2.09% at 32K/C1 and 1.95% at 32K/C2.
 The kernel gain is not whole-engine gain. A separate completed trace confirms
-the approximate symbol executes in serving; it is not a throughput measurement.
+the approximate symbol executes in serving. It is not a throughput measurement.
 
 `.178` and `.179` are available concurrently. The preceding sweep split paired
 cells across both GPUs. This follow-up separates long-history memory checking
@@ -29,7 +29,7 @@ Six fresh paired route cells completed: three prefill, two mixed, one exact
 eight-row-envelope C2 decode chain. They select ordinary prefill/mixed and
 partitioned pure C2 decode. Old timings were not relabeled into the new scope.
 After binding failures, the completed records are copied unchanged into a new
-output directory rather than rerun or overwritten.
+output directory instead of rerun or overwritten.
 
 ## Finite serving comparison
 
@@ -49,9 +49,9 @@ No fresh vLLM/SGLang result or current cross-framework gap is claimed here.
 
 ### Completed unprofiled ABBA results
 
-All requests produced 64 output tokens. Completion and TTFT are milliseconds;
-throughput counts output tokens only. Each side has two fresh starts and six
-measured trials per cell; warmup vectors are retained separately in the report.
+All requests produced 64 output tokens. Completion and TTFT are milliseconds.
+Throughput counts output tokens only. Each side has two fresh starts and six
+measured trials per cell. Warmup vectors are retained separately in the report.
 
 | Input / concurrency | Strict completion | Approximate completion | Reduction | Strict / approximate TTFT | Strict / approximate output tok/s |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -63,22 +63,22 @@ TPOT strict/approximate: 14.920635/14.920635, 23.047619/23.015873 and
 65.928571/65.293651 ms, respectively. Most savings occur before the first
 token, consistent with the changed prefill path. C1 token vectors are stable
 across repeats and match across sides. C2 has repeat differences on **both**
-sides (up to 41 changed positions strict and 45 approximate); cross-side
+sides (up to 41 changed positions strict and 45 approximate). Cross-side
 comparisons have up to 52 changed positions. This remains an unresolved
 numerical/trajectory issue, not deterministic or model-quality admission.
 
 Remote: experiment root below, `abba`. Local archive:
 `/tmp/lunaflux-ako-exp2-serving-20261005.VLE9f1Iv/abba179.tar.gz`.
-SHA-256 `7d21d11d62a8b1f31565cc47b247390b768e2679a0613826042f78da298e1128`;
-remote/local hashes match and all 366 manifest entries verify. Raw request
-vectors and timings remain in the archive, not just these medians.
+SHA-256 `7d21d11d62a8b1f31565cc47b247390b768e2679a0613826042f78da298e1128`.
+Remote/local hashes match and all 366 manifest entries verify. Raw request
+vectors and timings remain in the archive, not only these medians.
 
 ### Executed selection
 
 The completed diagnostic trace records the approximate prefill symbol with
 grid63×16×1, block128, 234 registers/thread: 672 calls in two C1 waves and
 1,400 calls in two C2 waves. The unchanged strict wide-prefill module also
-executes (224/392 calls); this is not a claim that every prefill call is exp2.
+executes (224/392 calls). This is not a claim that every prefill call is exp2.
 Partitioned decode remains selected. Trace timings are not substituted for
 unprofiled ABBA timings.
 
@@ -87,19 +87,19 @@ Remote trace:
 Archive SHA-256:
 `d083d0109ae08c7f97e76f06dee046c3d247a809209df6c239435a0b3e1ca137`.
 Local archive:
-`/tmp/lunaflux-ako-exp2-serving-20261005.VLE9f1Iv/selected-trace179.tar.gz`;
-remote/local hashes match and all 105 manifest entries verify.
+`/tmp/lunaflux-ako-exp2-serving-20261005.VLE9f1Iv/selected-trace179.tar.gz`.
+Remote/local hashes match and all 105 manifest entries verify.
 The first trace at `lunaflux-ako-exp2-selected-trace-20261005.yB4UoqjQ`
 preserves a profiler-injection failure: the normal parent's sanitized spawn
 environment strips CUPTI injection, so no CUDA kernel table was collected.
-The replacement reuses the existing private diagnostic parent; production
+The replacement reuses the existing private diagnostic parent. Production
 spawn isolation, worker and kernel artifacts were not changed.
 
 ### Parallel larger-batch probes on `.178`
 
 Five paired samples per cell, query2048, runtime bucket2048/rows32. These are
 kernel probes, not serving C4/C8/C16 measurements. Histories differ to remain
-within the pinned aggregate KV capacity; do not compare them as equal-history
+within the pinned aggregate KV capacity. Do not compare them as equal-history
 batch scaling.
 
 | Active rows / history | Strict / approximate median (µs) | Median gain | Worst paired gain | Decision |
@@ -112,25 +112,25 @@ The original rows8/history28672 case was rejected before allocation: it
 requires 231,424 aggregate KV tokens versus the pinned 131,072 capacity.
 This is an artifact capacity bound, not physical-memory exhaustion. The
 replacement cells each need 116,736 aggregate tokens. No capacity was raised
-or sealed artifact overwritten. R8/R16 maxabs is 0.000488281; FP64 oracle
+or sealed artifact overwritten. R8/R16 maxabs is 0.000488281. FP64 oracle
 errors are 0.000419239/0.000389352, below ceiling0.003.
 
 Local archives under `/tmp/lunaflux-ako-exp2-serving-20261005.VLE9f1Iv`:
 `larger-batch-failed178.tar.gz` (preserved partial/failure), SHA-256
-`ab7d74191a32a9d07d6a8950d419867523e4c320cb77cd5a733812486b20ac12`;
+`ab7d74191a32a9d07d6a8950d419867523e4c320cb77cd5a733812486b20ac12`.
 `larger-batch-bounded178.tar.gz` (completed), SHA-256
 `c1b42b82502abc6d23b9bb90ae0475d6bae694e74e54af51656c2264493416c1`.
-Both download hashes match; all 27 completed manifest entries verify.
+Both download hashes match. All 27 completed manifest entries verify.
 
 Serving children retain MemoryMax64G, MemorySwapMax0 and continuous 32GiB
 MemAvailable reserve monitoring. The outer automation's smaller CPU limit is
 not incorrectly claimed to bound sibling serving units. Route calibration
-uses MemoryMax16G, zero swap and a 600-second limit; its observed peak was
+uses MemoryMax16G, zero swap and a 600-second limit. Its observed peak was
 854.5MiB. Bundle preparation uses MemoryMax8G, zero swap and a 300-second limit.
 
 ## Completed long-history memory gate
 
-`.178`: Q2048, active rows2, history28672; actual runtime bucket2048/rows32,
+`.178`: Q2048, active rows2, history28672. Actual runtime bucket2048/rows32,
 grid63×16×1. Compute Sanitizer memcheck reports zero errors. The same probe
 reports maxabs0.000488281 and FP64 oracle maxabs0.000377474, below ceiling0.003.
 This is a long-history memory/numerical probe, not full serving/model quality.
@@ -156,11 +156,11 @@ Experiment root:
    capacity receipt creation rejects the facade's symlinked runtime path as
    noncanonical. The route helper now resolves the frozen source path before
    rendering executable identities. No validation is weakened. The failed
-   directory remains preserved; the replacement binding uses `routes-bound-v2`.
+   directory remains preserved. The replacement binding uses `routes-bound-v2`.
 
 Changes are offline MoonBit automation only. Native warning-denied script
 checks and affected tests pass. `moon info` does not accept these standalone
-scripts as packages in this toolchain; no production public API is changed.
+scripts as packages in this toolchain. No production public API is changed.
 The compiler's semantic/numeric → schedule/selection → ownership/effects →
 device-lowering boundaries remain unchanged. AKO determines the paired finite
 budget, explicit approximation and end-to-end propagation requirement.

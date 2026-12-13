@@ -33,7 +33,7 @@ violated the 16 GiB host reserve and were stopped.
 3. SelectedQueryReuse owns bounded score storage, query cohorts and
    per-sequence ownership. Every row retains its own selected-key mask and
    causal boundary. A mixed-sequence cohort is partitioned, not treated as
-   one request. Device lowering implements matrix layout; no model,
+   one request. Device lowering implements matrix layout. No model,
    reference output or benchmark dependency enters IR.
 4. The option propagates through the sparse projection owner, decoder
    slice/stage and AOT/runtime service configuration. The explicit service
@@ -61,16 +61,16 @@ All roots below are /tmp/lunaflux-long-paged-sparse-20261019-vN.
 v8 Nsight Compute capture (counters-next.ncu-rep): old/new attention
 executed 1.737/1.072 billion warp instructions but read 145.35/141.97 million
 L2 sectors (4.65/4.54 GB). Profiled time 14.294/13.326 ms. Long-scoreboard
-contributions were 61.5%/57.5%; barriers 21.3%/23.3%. These are warp-stall
+contributions were 61.5%/57.5%. Barriers 21.3%/23.3%. These are warp-stall
 metrics, not additive fractions of whole-service time. Index selection
 remained about 7.55 ms with 212 million instructions and 12.1% active-warps
 occupancy. Pooling microseconds cannot explain seconds of service latency.
 
-v9's failure is retained rather than relabeled as an arithmetic difference:
+v9's failure is retained instead of relabeled as an arithmetic difference:
 empty tiles could advance and overwrite the shared flag before all readers
 retired. v10 adds reader retirement before the uniform skip. Normal v10
 output differs from ordered accumulation, as permitted by a different
-numerical program; this is not a bitwise-equivalence claim or a waiver.
+numerical program. This is not a bitwise-equivalence claim or a waiver.
 
 ## Qualification boundary
 
@@ -83,7 +83,7 @@ separate coverage. Full-model complete answers and matched unprofiled timing
 remain necessary before changing the online service.
 
 No payload hashes or integrity scans are performed. Only task-owned paths
-may be committed; unrelated toolchain edits must remain untouched.
+may be committed. Unrelated toolchain edits must remain untouched.
 
 ## Executable qualification
 
@@ -92,7 +92,7 @@ change. Clean pinned ARM build at
 `/tmp/lunaflux-checkpoint-build-glm-pooled-matrix-20261019-v1` passes
 (1.2 GiB reported peak, zero swap). The full-model AOT/configuration at
 `/tmp/lunaflux-glm-http-pooled-matrix-20261019-v1` selects tiled-f32 on both
-ranks; all 11 sparse-layer sources contain the cohort dispatch. Context8192,
+ranks. All 11 sparse-layer sources contain the cohort dispatch. Context8192,
 8 slots,16 lanes,513 physical pages and64 prefill rows are unchanged.
 
 `/tmp/lunaflux-query-reuse-20261019-v2` runs all rows/heads against an
@@ -142,20 +142,20 @@ The correction is committed as0ee75887. Clean pinned ARM build succeeds
 (1.2 GiB peak, zero owned-unit swap). Both exported rank sources compare
 directly equal to2fa80cd2 and the existing AOT files are reused without GPU
 compilation or payload hashing. The local phase suite passes5310/5310 with
-the existing migration-warning exclusions; targeted `moon info` reports1065
+the existing migration-warning exclusions. Targeted `moon info` reports1065
 existing migration warnings and zero errors. Bare warning-denied validation
 remains blocked by the already recorded unrelated migration diagnostics.
 
 ## Remaining source differences (not an additive timing attribution)
 
 The actual installed vLLM variant is retained at
-`/tmp/lunaflux-glm-long-indexer-vllm-20261019.py`; it is not identical to
+`/tmp/lunaflux-glm-long-indexer-vllm-20261019.py`. It is not identical to
 the model coverage in the local `../vlm` checkout. Its pooled index path calls
 DeepGEMM matrix logits and has a no-scoring path when all candidates are
 selected. LunaFlux's current paged index still assigns each query to one
 workgroup, and each candidate lane loops through 32 heads and 128 components
 in ordered scalar F32 arithmetic before stable selection. The late probe's
-roughly 7.6 ms index duration is therefore a separate executable gap; caching
+roughly 7.6 ms index duration is therefore a separate executable gap. Caching
 the pooled keys does not remove scoring work.
 
 The new matrix attention retains the existing expanded BF16 K/V representation.
@@ -163,14 +163,14 @@ vLLM's selected implementation uses compressed MLA/FP8 state. Query reuse
 reduces repeated native reads, but does not make these representations or
 memory demand equivalent. Converting the representation would require a
 separate semantic/numerical and ownership change, not a hidden lowering cast.
-The synthetic 64-query probes identify these mechanisms; they do not establish
+The synthetic 64-query probes identify these mechanisms. They do not establish
 their individual fractions of the remaining end-to-end service gap.
 
 ## Final-kernel counters and fresh reference
 
 After the reference pair released both devices, v11 was captured serially in
 the bounded2 GiB/no-swap probe. The final exported kernel includes the
-small-row dispatch, not just the earlier cohort prototype. Raw report:
+small-row dispatch, not only the earlier cohort prototype. Raw report:
 `/tmp/lunaflux-long-paged-sparse-20261019-v11/counters-next.ncu-rep`.
 
 | Late-history attention counter | Frozen old | Final v11 |
@@ -201,7 +201,7 @@ The broader reference answer vector has57/64 exact answers and64/64 completed
 requests. Seven responses contain the label but also repeated reasoning after
 the first `</think>`, so they fail the explicit exact-label task. This is an
 observed output-format failure, not a proven vLLM implementation bug. The
-reference is not a correctness oracle; no parser, stop list or reference text
+reference is not a correctness oracle. No parser, stop list or reference text
 is changed to hide these failures. Output lengths differ and answer-cohort
 times must not be presented as equal-generated-work throughput. The four
 one-output comparisons remain the fixed-output latency control.
@@ -228,7 +228,7 @@ and a fresh full-service answer/memory check before any promotion.
 
 The initial shared-scratch campaign has now completed: all64 requests finish,
 63/64 meet the exact-label requirement. The only failure is the short C16
-case above; the remaining2K C1/4/8/16,6K C1/4 and8K C1 groups are exact.
+case above. The remaining2K C1/4/8/16,6K C1/4 and8K C1 groups are exact.
 The8K complete answer takes44.375 seconds with10 output tokens, versus the
 fresh reference18.457 seconds with10 output tokens. The failed qualification
 stops its private ranks without changing the public service installation.
@@ -248,7 +248,7 @@ external comparison report. Service startup/model loading is excluded.
 
 Across354 samples per native rank, minimum available host memory was
 16,821,888/18,885,480 KiB and peak GPU allocation97,663/97,690 MiB.
-Both ranks remain below100 GiB and above the16 GiB reserve; the rank0
+Both ranks remain below100 GiB and above the16 GiB reserve. The rank0
 margin is narrow. The fresh reference's208 samples per rank record minima
 17,558,236/18,567,744 KiB and peaks94,546/94,544 MiB. Neither used owned-unit
 swap. Do not confuse system-wide `MemAvailable` with cgroup resident bytes.
@@ -280,8 +280,8 @@ and matrix-cohort shared arrays. This is a concrete resource cost, not yet
 an exact attribution of every millisecond of the timing difference.
 
 The long answer campaign then fails the unchanged memory gate during2K C8.
-All29 short answers and the complete2K C1/C4 groups pass before that failure;
-the full64-answer campaign does NOT complete. Rank0 available host memory
+All29 short answers and the complete2K C1/C4 groups pass before that failure.
+The full64-answer campaign does NOT complete. Rank0 available host memory
 falls to16,748,440 KiB (28,776 KiB below the16 GiB threshold). Peak GPU
 allocation remains97,663/97,690 MiB and owned-unit swap stays zero. The
 watchdog stops both private ranks and incomplete responses are retained at
@@ -289,12 +289,12 @@ watchdog stops both private ranks and incomplete responses are retained at
 No tolerance waiver, cache flush, capacity reduction or unrelated workload
 termination is used to turn this into a pass.
 
-The previous shared-scratch run passed with only44,672 KiB rank0 headroom;
-that margin is not robust enough to qualify deployment. GPU allocation is
+The previous shared-scratch run passed with only44,672 KiB rank0 headroom.
+That margin is not reliable enough to qualify deployment. GPU allocation is
 288 MiB lower than the previous online build, so the host-availability
 failure must not be casually described as a demonstrated new GPU allocation
 leak. Further host/device residency attribution and extra headroom are needed.
-Pending deployment/route files were prepared locally only; they were never
+Pending deployment/route files were prepared locally only. They were never
 installed or applied. Restore the prior13a9ff61 service and verify its
 customer-facing route before closing this iteration.
 
@@ -306,7 +306,7 @@ matrix branch. Its all64-row sanitizer gates pass, but its timing/counters
 must not be substituted for the matrix measurements. The last measured
 matrix counters remainv11 (before the ordered-small-row resource change).
 The service AOT/configuration independently confirms matrix selection in
-all11 layers; the diagnostic misconfiguration did not affect HTTP results.
+all11 layers. The diagnostic misconfiguration did not affect HTTP results.
 
 The external probe runner now offers explicit `export-matrix`, passes the
 numerical selection directly to the exporter, and checks the returned
@@ -334,7 +334,7 @@ The controller is explicitly stopped afterward to clear desired-running state.
 Thus neither the new candidate nor the previous build may be described as
 successfully online after this iteration. No unrelated workload is killed and
 the reserve is not relaxed. Additional measured residency headroom is required
-before restarting customer service; response correctness alone is insufficient.
+before restarting customer service. Response correctness alone is insufficient.
 
 ## Follow-up: bounded serial expert storage
 
@@ -344,7 +344,7 @@ owned separately by every MoE layer, although each layer's producers join and
 its down/collective/publication consumers retire before the next layer begins.
 Use the existing pure `SerialScratch` plan to lend one routed-activation buffer
 across these serialized layers. Keep shared-expert activation separate because
-the two producers may overlap; do not alias weights, routing state, quantizer
+the two producers may overlap. Do not alias weights, routing state, quantizer
 error flags, recurrent state, KV or HC values. This changes storage ownership,
 not arithmetic or CUDA source. Measure planned bytes and actual GPU/host
 residency and rerun the complete-answer concurrency gate before promotion.
@@ -358,7 +358,7 @@ rank. This is a planned allocation reduction, not yet measured host headroom.
 
 Memory-only commit `977ebda6` passes all 5,311 native tests with the existing
 migration exclusions and a clean pinned ARM build. The private service root is
-`/tmp/lunaflux-glm-http-expert-arena-20261019-v1`; direct source comparison
+`/tmp/lunaflux-glm-http-expert-arena-20261019-v1`. Direct source comparison
 allowed reuse of the preceding cohort/ordered AOT. No payload hashes were used.
 It retains 8,192 context, eight resident slots, 16 admission lanes and 513
 physical pages. Initial measured GPU peaks are96,881/96,909 MiB, versus
@@ -376,7 +376,7 @@ The isolated one-output-token control is
 
 This is essentially unchanged latency, not a kernel speedup. The failed v1
 request used the public alias against the private service, which advertises
-`glm-5.3`; its validation-error response is retained, not a GPU failure.
+`glm-5.3`. Its validation-error response is retained, not a GPU failure.
 The complete-answer/memory campaign is separate and must finish before a
 residency qualification claim.
 
@@ -391,8 +391,8 @@ are not yet GPU-qualified or installed in the public service:
   At64 queries and2,048 candidates, the score launch has1,024 blocks instead
   of keeping all work inside64 query blocks. Stable selection remains a
   separate64-block consumer with exactly the original head/component folds
-  and tie order. The frame binds both stages into its existing ordered queue;
-  its fake-device32-step regression has zero hot allocations or added waits.
+  and tie order. The frame binds both stages into its existing ordered queue.
+  Its fake-device32-step regression has zero hot allocations or added waits.
 
 This follows the reference's separation of score production from selection,
 not its FP8/FP4 DeepGEMM numerical program or its short-context score bypass.
@@ -407,9 +407,9 @@ The memory-only complete-answer root
 `/tmp/lunaflux-glm-service-benchmark-expert-arena-answers-20261019-v1`
 finished64/64 requests:63 exact, one short C8 format failure (lane5 returns
 the correct label, then extra reasoning and the label again). The failure is
-retained; containing the expected string is not an exact-answer pass.
+retained. Containing the expected string is not an exact-answer pass.
 All2K C1/C4/C8/C16,6K C1/C4 and near8K C1 answers were exact. The monitored
-minimum host availability was17,476,104/19,812,148 KiB, above16,777,216 KiB;
+minimum host availability was17,476,104/19,812,148 KiB, above16,777,216 KiB.
 GPU peaks96,881/96,909 MiB, owned swap zero. Both ranks stopped and released
 their GPU allocations before the next GPU probe. This resolves the observed
 reserve failure on this campaign, not arbitrary-load capacity.
@@ -417,10 +417,10 @@ reserve failure on this campaign, not arbitrary-load capacity.
 Actual-source physical comparisons:
 
 - v14 failed local export because the test used a nonexistent ReadOnlyArray
-  conversion; no GPU result. v15 compiled the baseline but did not execute:
+  conversion. No GPU result. v15 compiled the baseline but did not execute:
   review found its frozen incremental-pool ABI required more arguments and
   history-write replay. The external harness was corrected, preserving both
-  old full-pool and incremental baselines; no reference arrays were edited.
+  old full-pool and incremental baselines. No reference arrays were edited.
 - `/tmp/lunaflux-long-paged-sparse-20261019-v16`: the first partitioned index
   improved8K but regressed at256/2K. Keep this negative result. Query-major
   fixed-capacity tiles scatter live work among inactive blocks.
@@ -443,12 +443,12 @@ Actual-source physical comparisons:
 |7996/1|4.26799|0.78939|1.46777|1.45359|60.9%|
 |7994/16|4.27578|1.81731|4.60163|4.74454|26.1%|
 
-Every selected index and BF16 output is bitwise equal on all nine fixtures;
-independent mathematical bounds also pass. v16 and v17 full leak/memcheck,
+Every selected index and BF16 output is bitwise equal on all nine fixtures.
+Independent mathematical bounds also pass. v16 and v17 full leak/memcheck,
 racecheck, synccheck and initcheck all report zero over64/15/1/16 live rows.
 This is synthetic exact-geometry evidence, not literal service prompts or a
 full-model quality claim. Attention alone has no gain at29 rows and a3.1%
-regression at16; the complete measured chain still improves in both cases.
+regression at16. The complete measured chain still improves in both cases.
 The short index chain has about1.6 microseconds extra launch overhead.
 
 The v17 Nsight report explains a real storage/latency-hiding improvement:
@@ -464,24 +464,24 @@ The v17 Nsight report explains a real storage/latency-hiding improvement:
 |Profiled time|10.5495ms|7.0071ms|
 
 Thus this attention gain does not come from fewer instructions or fewer
-bytes. The independent shared regions had limited residency; overlaying them
+bytes. The independent shared regions had limited residency. Overlaying them
 allows more work to hide the same loads. Load-dependency stalls remain57.45%
 of average active-warp latency, not zero and not a fraction of total wall time.
 
 Old combined index:7.6975ms,212.21M warp instructions,12.06% active warps.
-New score producer:4.8415ms,108.84M instructions,77.88% active warps;
-selection:0.8292ms,99.51M instructions. Instructions fall only about1.8% in
+New score producer:4.8415ms,108.84M instructions,77.88% active warps.
+Selection:0.8292ms,99.51M instructions. Instructions fall only about1.8% in
 total. Score-producer L2 reads increase substantially (34.40M sectors versus
-1.24M for the old combined index); improved latency hiding has a traffic
+1.24M for the old combined index). Improved latency hiding has a traffic
 trade-off, so this is not an optimality claim. Profiled and unprofiled timings
 are kept separate.
 
 Pinned ARM98c629fd builds successfully,1.3GiB reported peak and zero swap.
 Fresh full-service AOT preparation is
-`/tmp/lunaflux-glm-http-live-index-20261019-v1`; its actual generated rank
+`/tmp/lunaflux-glm-http-live-index-20261019-v1`. Its actual generated rank
 source contains all11 score-producer symbols and the live-domain mapping.
 At this preparation boundary public GLM was still offline pending completed
-service qualification; source presence and isolated kernel gains alone did
+service qualification. Source presence and isolated kernel gains alone did
 not authorize a speed claim there. The later public acceptance is below.
 
 ### Combined full-model latency: gains survive, but the gap remains
@@ -504,16 +504,16 @@ The reference is not a new rerun and is not a correctness oracle.
 
 Near8K completion falls8.4% from the memory-only control and25.3% from
 the frozen55.779-second pre-pooled/matrix result. This is one-output request
-latency, not sustained decode throughput or time to the first visible answer;
-the first generated token may be a reasoning-control token.
+latency, not sustained decode throughput or time to the first visible answer.
+The first generated token may be a reasoning-control token.
 
 The three changes close concrete storage/ownership/parallelism defects, not
 all execution-path gaps. The attention leaf's residency gain and the index
 producer's latency-hiding gain are measured. Their synthetic end-of-history
 speedups are not a wall-time decomposition of the full model: service prefill
 traverses growing histories, other layers, projections, experts and collective
-boundaries. The new index still performs scalar ordered head/component dots;
-the installed vLLM path uses matrix-based quantized index scoring. Native
+boundaries. The new index still performs scalar ordered head/component dots.
+The installed vLLM path uses matrix-based quantized index scoring. Native
 expanded BF16 K/V also differs from the reference's compressed FP8 MLA cache.
 Those are remaining source-level differences, not measured attribution of
 the entire24.037-second near8K gap. A new full-resident profiler capture must
@@ -523,19 +523,19 @@ Latest warning-denied native check passes with the unchanged migration
 exclusions (`-20-25-29-35-79-92`). The completed aggregate run reports5,312
 passes/5,313: the single failure is `No space left on device` while the
 attention-envelope fixture writes its temporary bank. After removing only
-the regenerable `_build/native/debug/test` cache (about5.6GiB; no source,
+the regenerable `_build/native/debug/test` cache (about5.6GiB. No source,
 model or experiment evidence removed), the entire affected test file passes
 1/1. The earlier index2 retry selected no test and is not counted as a pass.
 This is aggregate-plus-rerun evidence, not a fresh all-green aggregate run.
 
 The combined complete-answer campaign
 `/tmp/lunaflux-glm-service-benchmark-live-index-answers-20261019-v1`
-finishes64/64, all with normal stop and the correct request-specific label;
+finishes64/64, all with normal stop and the correct request-specific label.
 63 are exact. Short C4 lane1 returns the correct label followed by extra
 reasoning and a second label, and remains an exact-format failure. No output
 parser, stop rule, tolerance or reference is changed to count it as passing.
 All long-prompt groups are exact. Retained matched vLLM completes64/64 with
-57 exact; this does not make either implementation a quality oracle.
+57 exact. This does not make either implementation a quality oracle.
 
 | Prompt tokens/request | Concurrency | LunaFlux total wall, s | vLLM total wall, s | Output tokens, LunaFlux/vLLM |
 | --- | ---: | ---: | ---: | ---: |
@@ -555,10 +555,10 @@ Short complete-answer wall times do not establish an engine speedup when
 generated lengths differ. The near8K answer has the same10 generated tokens,
 giving a2.30x completion-time ratio. External comparison JSON retains first
 visible-content timing, every request's usage, sampled active/waiting counts,
-exactness and completion. The reference uses256MiB of KV cache; the earlier
+exactness and completion. The reference uses256MiB of KV cache. The earlier
 512MiB attempt failed the host-reserve gate. Cache capacity and request
-admissions must not be hidden behind a concurrency-only headline;
-sampled active requests are not the physical step batch.
+admissions must not be hidden behind a concurrency-only headline.
+Sampled active requests are not the physical step batch.
 
 Through this campaign GPU peaks remain96,881/96,909MiB and minimum available
 host memory is17,474,356/20,129,960KiB, above the16,777,216KiB floor, with
@@ -568,7 +568,7 @@ traffic or unlimited full-context concurrency.
 The first broad private API harness reused the public request's
 `stream_options` and received400 before GPU admission. It is preserved at
 `/tmp/lunaflux-glm-live-index-acceptance-20261019-v1`. The installed LunaNexa
-`runtimes/text_chat.mbt` builds a backend request without that option; the
+`runtimes/text_chat.mbt` builds a backend request without that option. The
 v2 private test uses that actual wire contract, while the later public test
 keeps the original customer request unchanged. Private manifests also
 deliberately leave `production_ready=false`, so metrics503 is not worker
@@ -581,15 +581,15 @@ two-sentence Chinese streamed answer, the literal7,973-token orchid-70
 request, concurrent144/81, disconnect after a real generated token, and a
 subsequent323 request. Counters show clean request retirement and no worker
 failure. The private pair then stops and releases its GPU ownership before
-the durable pair starts; no reference or second GPU experiment overlaps.
+the durable pair starts. No reference or second GPU experiment overlaps.
 
 The existing LunaNexa installer relocates the accepted98c629fd executable,
 rank AOT modules and unchanged8192/8-slot/16-lane/513-page manifest to:
 `~/.local/share/lunanexa/glm53-lunaflux-98c629fd` on each Spark. Previous
 release roots and unit definitions are preserved. Checkpoint hard links and
 declared inventory labels are reused without payload hashing or integrity
-scans. The existing paired lifecycle controller starts the exact user units;
-each retains100GiB `MemoryMax`, zero swap and no automatic unit restart.
+scans. The existing paired lifecycle controller starts the exact user units.
+Each retains100GiB `MemoryMax`, zero swap and no automatic unit restart.
 
 Public root `/tmp/lunanexa-glm-public-live-index-20261019-v1` verifies the
 unchanged company-facing `glm-5.3.flash` requests, including `stream_options`:
@@ -603,7 +603,7 @@ KV pages free. Both exact owners are active in the98c629fd release roots.
 The public observation window records minimum available host memory
 18,329,656/19,767,424KiB and GPU peaks96,881/96,909MiB, with zero unit swap.
 The runtime revision and validated-online state are updated in the existing
-route metadata. The finite acceptance observer ends; the persistent paired
+route metadata. The finite acceptance observer ends. The persistent paired
 lifecycle controller remains Running. The temporary local company credential
 is deleted after validation. No unrelated dirty files are staged.
 

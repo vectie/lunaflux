@@ -15,7 +15,7 @@ must not be counted as conflicts.
 
 Source: [NVIDIA explanation](https://forums.developer.nvidia.com/t/shared-memory-bank-conflicts-and-nsight-metric/115731/15/).
 
-Keep both measurements; do not erase aggregate counts or claim every hardware
+Keep both measurements. Do not erase aggregate counts or claim every hardware
 replay disappeared. Never serialize a whole kernel merely to make that broader
 counter zero. Production selection remains subject to numerical correctness
 and performance after isolation is complete.
@@ -66,16 +66,16 @@ integrated generator's candidate 313 `selected-counters` export is byte-for-byte
 identical to this tested source. No candidate-selection change is included.
 
 Three paired trials give a 1024-token median of 750.147 us before and 655.835 us
-after (12.6% less time); 504 tokens is 481.234 versus 420.442 us. Registers fall
+after (12.6% less time). 504 tokens is 481.234 versus 420.442 us. Registers fall
 from 128 to 108. These are isolated event timings, not end-to-end serving gains.
-The matched KV64 source profile reports zero copy and other shared excess;
-the KV32 report is not reused to establish that result.
+The matched KV64 source profile reports zero copy and other shared excess.
+The KV32 report is not reused to establish that result.
 
 Memcheck, racecheck, initcheck and synccheck pass on the matched 1024-token
 launch. Independent numerical oracles also pass for candidates
 290,291,300,312,313,314,315-head64,316,317, including ragged rows and contexts
 through 4096 tokens. The oracle uses exhaustive small cases and deterministic
-sampling for larger contexts; these are not bitwise baseline comparisons.
+sampling for larger contexts. These are not bitwise baseline comparisons.
 Two additional host tests check accumulator ownership and float shared-layout
 bijectivity/per-instruction bank uniqueness. A CUDA matrix fragment change
 does not change the model graph or reassociate its ordered reduction.

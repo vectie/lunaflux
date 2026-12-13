@@ -16,7 +16,7 @@ integrity scan was run to construct these graphs.
 Compare the same first twelve 64-token prefill chunks, rank 1 of TP2, from
 the retained 7973-input-token request. Numbers below are summed **GPU kernel
 durations in milliseconds**, not HTTP latency or additive critical-path time.
-The graph collapses repeated layers; its boxes are not a scaled time axis.
+The graph collapses repeated layers. Its boxes are not a scaled time axis.
 
 - LunaFlux capture: historical `cbffec1f` latent-cache path, packed-row experts,
   single-partition scale scans and ordered KDA. The interrupted capture has
@@ -24,8 +24,8 @@ The graph collapses repeated layers; its boxes are not a scaled time axis.
   interval is excluded. Gate/up and down each have 504 observed calls.
 - Reference: installed vLLM `487ecf187`, actual selected CUTLASS experts and
   FlashInfer sparse kernels. Only its first twelve chunks are used here, not
-  the full 125-chunk sum. Local `../vlm` alone is not the installed GLM branch;
-  use the installed snapshots where they differ.
+  the full 125-chunk sum. Local `../vlm` alone is not the installed GLM branch.
+  Use the installed snapshots where they differ.
 - Native collective coverage is incomplete: 149 records, not the expected
   full sequence. Native idle time, communication total and full critical path
   therefore remain **unknown**. A missing event is not proof of an idle GPU.
@@ -61,7 +61,7 @@ flowchart TD
 Across the repeated boundaries, HC totals are **116.314 / 44.500 ms**.
 vLLM's recorded collectives total **188.463 ms** for 1104 calls (including
 embedding/head collectives), not a cost belonging to just one TP box above.
-Native has only 97.361 ms of recorded collective kernels; its incomplete
+Native has only 97.361 ms of recorded collective kernels. Its incomplete
 coverage forbids interpreting that as a smaller communication cost.
 
 Reference index scoring/selection is absent in this early window: its
@@ -113,10 +113,10 @@ flowchart TB
 
 Edges express dependency, not a claim that each shared branch starts at the
 same timestamp as routing. In the actual first-chunk layer-3 trace, native
-shared gate/up starts 0.113 ms after router start; reference shared work starts
+shared gate/up starts 0.113 ms after router start. Reference shared work starts
 2.385 ms after router start, near the tail of its routed gate/up. Overlap is
 measured from GPU timestamps, not inferred just because a second stream exists.
-Uncovered shared time is not automatically removable wall time; overlapped
+Uncovered shared time is not automatically removable wall time. Overlapped
 work can still compete for resources.
 
 ### Preparation bucket reconciliation
@@ -140,18 +140,18 @@ The native 574.332384 ms routed-glue bucket decomposes exactly into:
 Both scans have 504 calls, not the 546 calls from the older thirteen-pass
 leaf table. They total 475.974208 ms of the twelve-pass preparation cost.
 That is measured evidence of the old schedule's cost. The new 32-partition
-schedule has already changed that work distribution; its remaining time
+schedule has already changed that work distribution. Its remaining time
 must be measured separately before another bottleneck claim.
 
 Reference routed glue totals 43.027127 ms: quantization 14.165342, expert maps
 3.733536, row expansion 4.954169, strides 2.000160, activation 7.345056,
 finalization 8.887104, remaining elementwise/join 1.941760. Its quantization
-still has online block work; loaded global scales do not mean no quantization.
+still has online block work. Loaded global scales do not mean no quantization.
 
 ## Actual timestamp example, not a fabricated proportional timeline
 
 First chunk, layer 3, main routed branch. Times are milliseconds from each
-engine's own router start; the clocks are not aligned across engines.
+engine's own router start. The clocks are not aligned across engines.
 
 | Phase | LunaFlux interval | vLLM interval |
 |---|---|---|
@@ -166,8 +166,8 @@ engine's own router start; the clocks are not aligned across engines.
 | Routed finalize | 6.742752–6.759776 | 3.680992–3.701024 |
 | Reference recorded all-reduce | missing in this native slice | 3.708832–3.869472 |
 
-Small adjacent timestamp overlaps occur even on the same recorded stream;
-retain them rather than imposing a fabricated strictly serial timeline.
+Small adjacent timestamp overlaps occur even on the same recorded stream.
+Retain them instead of imposing a fabricated strictly serial timeline.
 The native 0.811008 ms interval above must not be labelled GPU idle or a
 measured NCCL wait: that part of the collective capture is missing.
 
@@ -198,8 +198,8 @@ in `GLM_HTTP_EXECUTION_QUALIFICATION_2026-10-19.md` and
 - Reference SQLite: `/tmp/lunaflux-reference-bench-glm-long-egress-trace-20261019-v2/rank1.sqlite`.
 - Reference region allocation: `/tmp/lunaflux-glm-vllm-long-pass-analysis-20261019-v4/regions.json`, filter `pass < 12` before summing categories.
 - Reference HC/collective window: first `mhc_pre_big_fuse_with_norm_tilelang_kernel` up to, but excluding, anchor 1080 (90 anchors per chunk).
-- Reference first-twelve kernel union 2278.562697 ms; nonshared union 2231.557798 ms; shared union 86.061820 ms. Intersection is 39.056921 ms, shared-only time 47.004899 ms.
-- Native full-window shared union 762.320224 ms; intersection 757.399552 ms; shared-only time 4.920672 ms.
+- Reference first-twelve kernel union 2278.562697 ms. Nonshared union 2231.557798 ms. Shared union 86.061820 ms. Intersection is 39.056921 ms, shared-only time 47.004899 ms.
+- Native full-window shared union 762.320224 ms. Intersection 757.399552 ms. Shared-only time 4.920672 ms.
 
 Read-only SQLite window queries and existing MoonBit analyzers produce these
 numbers. No payload hash, regenerated reference or new tolerance is involved.

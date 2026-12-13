@@ -27,7 +27,7 @@ Validation has three tiers:
    campaigns in `docs/PLAN.md`.
 
 Documentation-only edits use Markdown/fence/stale-claim scans plus
-`git diff --check`; they do not require MoonBit, sanitizer, hardware, soak, or
+`git diff --check`. They do not require MoonBit, sanitizer, hardware, soak, or
 release campaigns. A source/static harness pass proves only composition and
 fail-closed validation. It becomes physical evidence only when an immutable
 campaign result names the exact source, hardware, duration where applicable,

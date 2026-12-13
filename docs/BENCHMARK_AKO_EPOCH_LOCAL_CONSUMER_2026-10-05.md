@@ -2,7 +2,7 @@
 
 ## Outcome
 
-Keep c30322. Final c130322 was slower in all six unprofiled cells; none passed
+Keep c30322. Final c130322 was slower in all six unprofiled cells. None passed
 the fixed 3% paired improvement threshold. Both Sparks ran concurrently, then
 `.178` ran sanitizer checks while `.179` captured matched counters. This is
 selected attention-kernel work, **not** new serving throughput or a refreshed
@@ -11,13 +11,13 @@ vLLM/SGLang comparison. No production route changed.
 ## Hypothesis and budget
 
 Cross-epoch query retention reduced shared loads but increased registers and
-supporting instructions without a robust timing benefit in the previous
+supporting instructions without a reliable timing benefit in the previous
 [query-lifetime experiment](BENCHMARK_AKO_QUERY_LIFETIME_2026-10-05.md).
 Test joint right-column consumption with **zero cross-epoch retention** instead:
 load one query fragment inside each KV epoch, consume its right columns, then
 end its lexical lifetime before loading the next reduction fragment.
 
-The immutable lifetime IR separates retention from consumer fanout; CUDA
+The immutable lifetime IR separates retention from consumer fanout. CUDA
 lowering realizes the epoch-local scope. Arithmetic fold order, numerical law,
 transfer barriers, launch geometry and production selection stay unchanged.
 The new general candidate is strict 100322 / approximate 130322, not a Qwen rule.
@@ -27,7 +27,7 @@ R2/H8192), five alternating pairs per workload on each Spark. Compile once on
 `.179`, run both hosts' timing concurrently, then split sanitizer checks on
 `.178` and matched instruction counters on `.179`. GPU jobs have 16 GiB memory
 caps, zero swap and a 32 GiB MemAvailable reserve. No compilation during timing.
-Only a robust win can justify a subsequent serving-propagation test.
+Only a reliable win can justify a subsequent serving-propagation test.
 
 ## Preparation fixes
 
@@ -39,7 +39,7 @@ and explicitly limits MoonBit build jobs, without changing the GPU budget.
 
 The exporter initially rejected the approximate epoch-local identity: candidate
 enumeration had been extended but numerical-policy admission had not. The same
-pure catalog now admits the new IDs only with explicit approximate permission;
+pure catalog now admits the new IDs only with explicit approximate permission.
 CLI regression tests cover refusal without permission and successful opt-in.
 
 Review also found that the initial `50000 + base_id` allocation could collide
@@ -47,7 +47,7 @@ with existing approximate retained IDs for other tile shapes (for example,
 82000). Use the disjoint `100000 + base_id` range, preserving every existing
 ID. A uniqueness regression now checks the entire generated strict and
 approximate query-owned frontier across query buckets. The initial measured
-diagnostic 80322 is retained separately; final identity 130322 is re-exported
+diagnostic 80322 is retained separately. Final identity 130322 is re-exported
 before comparing compiled artifacts. This is startup/compiler work, not a
 token-step identity check.
 
@@ -56,7 +56,7 @@ token-step identity check.
 The final-ID repeat is an identity correction, not another schedule search.
 Its generated CUDA source is byte-identical to the initial diagnostic. Both
 final AOT compilations produce the same cubin. The different cubin hash from
-the earlier diagnostic warrants fresh timing/correctness/profile checks; all
+the earlier diagnostic warrants fresh timing/correctness/profile checks. All
 were repeated against the final artifact, with the old results retained.
 
 Times below are median microseconds. Paired change is the median of the five
@@ -104,7 +104,7 @@ CTAs and zero spills/local bytes, so an occupancy collapse cannot explain it.
 
 Do not turn those NOP counts into stall cycles or assert that barrier delay
 caused the entire loss. The two counter captures' latency/stall shares vary:
-initial average warp latency 6.49→7.50; final 7.09→6.69. Final instrumented
+initial average warp latency 6.49→7.50. Final 7.09→6.69. Final instrumented
 duration even favors the candidate (8.70→8.30 ms), unlike both unprofiled
 five-pair campaigns. Issue-active percentage falls in both captures
 (29.42→28.15% and 29.45→25.76%). These observations motivate inspecting
@@ -113,20 +113,20 @@ retention-size sweep or a claim that one profiler percentage explains timing.
 
 The immutable semantic fold and physical lifetime plan stay distinct from
 CUDA instruction lowering. No new IR layer, model-specific choice, runtime
-JIT or token-step validation was added. The new alternative remains diagnostic;
-default candidate selection and all pre-existing identities are unchanged.
+JIT or token-step validation was added. The new alternative remains diagnostic.
+Default candidate selection and all pre-existing identities are unchanged.
 
 ## Correctness, limits and retained results
 
-All final 30 timing pairs match the frozen approximate-law baseline bitwise;
-sampled FP64 oracle error is at most 0.000377474, below the fixed 0.003 ceiling.
+All final 30 timing pairs match the frozen approximate-law baseline bitwise.
+Sampled FP64 oracle error is at most 0.000377474, below the fixed 0.003 ceiling.
 Q129/R2/H128 memcheck, racecheck and synccheck each pass with zero errors or
 hazards. This does not establish strict-law equivalence or whole-model quality.
 Both GPUs were idle at completion. Minimum recorded MemAvailable was
 122,332,472 KiB on `.178` and 122,042,960 KiB on `.179`, above the 32 GiB reserve.
 
-174 affected native tests pass with existing warnings 20/79/29/25 excluded;
-scoped warning-denied check uses existing dependency exclusions 20/79/29.
+174 affected native tests pass with existing warnings 20/79/29/25 excluded.
+Scoped warning-denied check uses existing dependency exclusions 20/79/29.
 Both `.mbtx` helpers pass native warning-denied regression tests without
 exclusions, and affected files pass format checking. Package info introduces
 no public API signature changes. The full dirty repository is not claimed
@@ -148,7 +148,7 @@ manifest entries verify locally:
 - Epoch-joint source: `810cfc10db49750dc9011193dc385c58c0b432b8cd9e9be897e5fd5492517d88`.
 
 Preserved initial-ID measurements are in the parent local directory and the
-remote `experiment` (`.178`) / `experiment-v2` (`.179`) roots; both original
+remote `experiment` (`.178`) / `experiment-v2` (`.179`) roots. Both original
 archives and manifests also verify. Their archive hashes are
 `2e6b6ff16226cd8ac7cdab6a222043470c79a6d24b38e289c4159b84010c041b`
 and `c6ad265d5be4fd4733cd3d3a05b7dde79debecafc39053c1375ed479318e3fd3`.

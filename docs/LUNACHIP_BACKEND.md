@@ -91,12 +91,12 @@ matrix storage and FP32 activations/KV. Existing Qwen3 metadata supplies model
 geometry and source-tensor ordinals. Its BF16 CUDA operation schema is **not**
 the FPGA numerical contract: ordered FP32 multiply/add and approximate
 nonlinear functions have their own profile. The existing Qwen3 spec remains
-unchanged; no global relaxation of its BF16 KV contract is permitted.
+unchanged. No global relaxation of its BF16 KV contract is permitted.
 
 Preparation allocates the tied embedding once, all 28 layers, normalization
 copies, per-layer K/V, reusable workspace and a reserve. Every region is checked
 against the 2 GiB aperture with wide arithmetic. Model association labels are
-consumed as labels; no whole-checkpoint hashing is added. Tensor transfer must
+consumed as labels. No whole-checkpoint hashing is added. Tensor transfer must
 reuse the existing Qwen3 weight binder and bounded tensor ranges.
 
 The first compiler slice accepts validated LunaTile programs containing whole
@@ -104,8 +104,8 @@ contiguous one-dimensional FP32 copies and elementwise add/multiply. Register
 tensors map to disjoint scratch ranges, global operands require explicit DDR
 bindings, and uninitialized reads are rejected. Unsupported precision,
 MMA/reduction/pipeline operations, loops other than one singleton iteration,
-and partial views fail explicitly;
-there is no CUDA or CPU fallback. This intentionally avoids promising a
+and partial views fail explicitly.
+There is no CUDA or CPU fallback. This intentionally avoids promising a
 numerical order for generic reductions that the source language has not fixed.
 Programs split at 2047 operations plus HALT, preserving scratch across launches.
 
@@ -115,7 +115,7 @@ attention, with independent host logits/token agreement and two-position
 physical full-model generation. Long-context physical validation and real
 PCIe execution remain open gates. The memory layout does not make the
 existing production BF16 executor compatible with this target. Reusable launch
-tracking is transport-neutral; real I/O must enforce bounded completion and
+tracking is transport-neutral. Real I/O must enforce bounded completion and
 exclusive device ownership. Uncertain START/timeout requires recovery, never
 automatic retry.
 
@@ -123,7 +123,7 @@ Validation covers contract/version/capacity rejection, complete model layout,
 tied storage, final-context KV addresses, capacity exhaustion, actual descriptor
 bytes, splitting, unsupported LunaTile cases, and stale/failed launches.
 A serialized LunaFlux fixture is executed by LunaChip's existing LunaWave
-core/controller/AXI bench. This is digital integration evidence; whole-model
+core/controller/AXI bench. This is digital integration evidence. Whole-model
 numerical qualification and physical execution remain separate.
 
 ## Implemented preparation and validation
@@ -138,12 +138,12 @@ numerical qualification and physical execution remain separate.
   Qwen3 metadata. Source BF16 weights occupy 1,192,099,840 bytes (1136.875 MiB),
   FP32 normalization copies 262,144 bytes, FP32 KV 469,762,048 bytes (448 MiB).
   With 64 MiB workspace and 64 MiB reserve, 351,141,888 bytes (334.875 MiB)
-  remain. The full-Qwen diagnostic plan uses 615936 bytes of workspace;
-  the 64 MiB reservation leaves room for future admitted plans.
+  remain. The full-Qwen diagnostic plan uses 615936 bytes of workspace.
+  The 64 MiB reservation leaves room for future admitted plans.
 - `integration/lunachip_qwen`: joins the existing validated Qwen safetensors
   binder to destination regions. Streaming chunks are at most 1 MiB and retain
-  whole BF16 elements. Source offsets are relative to the safetensors payload;
-  add the inspected header/data start when issuing file reads. Norm expansion
+  whole BF16 elements. Source offsets are relative to the safetensors payload.
+  Add the inspected header/data start when issuing file reads. Norm expansion
   writes FP32 copies at the separate destination, with twice the source offset.
 - `cmd/lunachip_prepare`: consumes the actual Qwen config and a supplied model
   association label, emits a JSON placement plan and opens no device.
@@ -164,8 +164,8 @@ moon run --target native cmd/pblaze3_adapter -- /tmp/pblaze3-lunatile.json
 
 Use fresh output paths when retaining a run. The actual Qwen config used in the
 2026-10-29 preparation is the existing pinned source config in the LunaChip
-checkout. Its existing config identity was supplied as an association label;
-the command does not authenticate checkpoint contents.
+checkout. Its existing config identity was supplied as an association label.
+The command does not authenticate checkpoint contents.
 
 The cross-repository fixture passed in LunaWave: six actual descriptors,
 1050 clock edges, eight AXI read beats, four write beats, four bit-exact FP32
@@ -179,10 +179,10 @@ byte-identical. The 10 adapter/placement tests, 148 existing LunaTile tests and
 
 Full strict native checks currently encounter pre-existing MoonBit migration
 warnings in LunaFlux dependencies. Targeted validation uses the repository's
-existing migration exclusions `-20-25-29-35-79-92`; they do not authorize ignoring
+existing migration exclusions `-20-25-29-35-79-92`. They do not authorize ignoring
 new adapter warnings. The LunaChip side is checked without those exclusions.
 The complete LunaFlux native check passes with those existing exclusions.
-This preparation is not a completed Phase 8 or production release gate; the
+This preparation is not a completed Phase 8 or production release gate. The
 entire test suites, physical inference and model numerical gates are not claimed.
 
 ## BF16 GEMV integration, 2026-10-29
@@ -191,8 +191,8 @@ entire test suites, physical inference and model numerical gates are not claimed
 accepts existing LunaTile tensor views with explicit mixed-precision semantics.
 Weights are contiguous global BF16 `[N,K]`, activations global FP32 `[K]`,
 output global FP32 `[N]`. `N` is 1–4096, `K` is 64–4096 and divisible by 64.
-Weights require 128-byte alignment; vectors require 4-byte alignment. Offsets
-are bytes added to the caller's allocation base; all three resolved ranges
+Weights require 128-byte alignment. Vectors require 4-byte alignment. Offsets
+are bytes added to the caller's allocation base. All three resolved ranges
 must be disjoint and contained in the 2 GiB aperture. Transposes, packed
 stripes, noncontiguous layouts, negative offsets and implicit dtype conversion
 are rejected. Raw view constructors are not assumed to validate these facts.
@@ -205,8 +205,8 @@ not round activations or KV to BF16. See ADR-0020 for the generic MMA boundary.
 
 `integration/lunachip_qwen.prepare_projection(device, layout, ordinal,
 first_row, rows, activation_address, output_address)` selects a row tile from
-the existing Qwen matrix allocation. Both vectors must fit inside workspace;
-weights, normalization copies, KV and reserve cannot be used as its output.
+the existing Qwen matrix allocation. Both vectors must fit inside workspace.
+Weights, normalization copies, KV and reserve cannot be used as its output.
 Ordinal zero reuses the tied embedding/output matrix, including vocabulary
 tail tiles. Preparation does not upload a checkpoint or execute a whole layer.
 
@@ -222,12 +222,12 @@ non-fused rounding, ordered cancellation and accidental BF16 activation
 rounding, and cover BF16 subnormals, infinities, NaNs and upper DDR addresses.
 The LunaChip adapter bench replays these descriptors against actual canonical
 hardware IR with seeded AXI backpressure. Digital evidence and results are
-recorded in the sibling LunaChip BF16 evidence directory; physical inference
+recorded in the sibling LunaChip BF16 evidence directory. Physical inference
 is still unqualified.
 
 The associated LunaFlux audit found and fixed a generic CUDA reduction defect:
 `Maximum` used `-FLT_MAX` as its initial value, changing an all-`-Inf` input
-to a finite answer. It now emits `-INFINITY`; a source regression fails before
+to a finite answer. It now emits `-INFINITY`. A source regression fails before
 the fix and passes after. The existing generic MMA contract remains unchanged.
 This is a focused audit of this integration's dependencies, not a certification
 of all LunaFlux numerical paths or a new physical CUDA qualification.
@@ -239,7 +239,7 @@ build and replay, matching every output port at every edge. The 16 adapter,
 19 LunaTile IR, two Qwen spec, ten Qwen weight-binding and 12 LunaChip host
 tests pass (59 distinct tests). These targeted tests include compilation of
 row tiles for all 197 Qwen matrices and the tied vocabulary's final row.
-The LunaChip native check passes without warning exclusions; the LunaFlux
+The LunaChip native check passes without warning exclusions. The LunaFlux
 native check passes with the existing migration exclusions documented above.
 No new warnings were found in the new BF16 implementation/test files.
 
@@ -248,8 +248,8 @@ No new warnings were found in the new BF16 implementation/test files.
 `prepare_decode_step(device, layout, position)` now emits all 28 layers and the
 final RMSNorm/tied output head. It supports the full 2048-token layout with
 DDR-backed FP32 KV. Each layer's descriptors split into HALT-terminated chunks
-while scratch ownership persists. Attention scores use bounded key tiles;
-value accumulation retains original position order instead of adding tile sums.
+while scratch ownership persists. Attention scores use bounded key tiles.
+Value accumulation retains original position order instead of adding tile sums.
 
 `cmd/lunachip_qwen` accepts `prepare`, `simulate`, and `physical`, followed by
 contract path, model directory, a 64-hex association label, fresh output
@@ -266,19 +266,19 @@ substitutes the reference for device operations. Terminal token IDs 151645
 and 151643 stop greedy generation.
 
 Real checkpoint software qualification used official Qwen/Qwen3-0.6B revision
-`c1899de289a04d12100db370d81485cdf75e47ca`. `Hello` produced ` Answer!`; the
+`c1899de289a04d12100db370d81485cdf75e47ca`. `Hello` produced ` Answer!`. The
 five-token prompt `The capital of France is` produced ` Paris.`. All eight
 evaluated positions matched greedy token choices across all 151936 logits.
 The largest observed absolute logit difference was 0.00009071826934814453.
 The independent reference uses libm nonlinearities and ordered FP32 products/
-sums; the descriptor interpreter uses the published FPGA approximations.
+sums. The descriptor interpreter uses the published FPGA approximations.
 These two runs are host results. A subsequent physical run completed on
 2026-10-30 00:11 Asia/Shanghai through JTAG with `Hello` → ` Answer!`:
 all 1,192,099,840 selected BF16 weight bytes passed DDR readback, and both
 151936-word physical logit vectors match the ISA interpreter exactly. The
 independent reference chooses the same tokens, with the same errors as the
 `Hello` host run. All 28 layers, normalization, attention, softmax, SiLU,
-residuals and tied output head execute on FPGA; the host owns tokenization,
+residuals and tied output head execute on FPGA. The host owns tokenization,
 embedding lookup, RoPE input constants and greedy sampling. This is a complete
 prefill position plus a KV-backed decode, not long-context or serving admission.
 
@@ -293,15 +293,15 @@ nonfinite logits/EOS handling, and a 607744-byte full-vocabulary read whose
 ASCII response is split into odd-sized fragments. The mock uses a linear
 string builder: the dependency's generic hexadecimal helper prepends immutable
 strings and blocks the test scheduler on megabyte fixtures. The actual vendor
-bridge uses Tcl's binary encoder; this finding does not change the qualified
+bridge uses Tcl's binary encoder. This finding does not change the qualified
 physical client's receive path or its running executable.
 
 Resident performance preparation (2026-10-30): `cmd/lunachip_qwen benchmark`
 uses the optional LunaChip controller capability at `0x90`. All prepared
-programs are uploaded once into a disjoint tail of the workspace DDR region;
-each launch sets the DDR base/count and the FPGA stages its own instruction
+programs are uploaded once into a disjoint tail of the workspace DDR region.
+Each launch sets the DDR base/count and the FPGA stages its own instruction
 RAM. No weights or descriptor bytes are uploaded in a timed token step.
-The vendor bridge only implements checked transport/launch/wait/snapshot;
+The vendor bridge only implements checked transport/launch/wait/snapshot.
 LunaFlux retains all model planning, token ordering, KV ownership and sampling.
 
 After one warm-up, three trials use a monotonic timer. Each token retains the
@@ -314,8 +314,8 @@ trials and with the references before a benchmark PASS is published. This is
 a diagnostic JTAG benchmark, not production allocation/latency admission.
 The new LunaChip bitstream was generated with positive setup/hold/pulse timing
 on 2026-10-30. The user requested ending this phase before board programming.
-Physical performance and 30 MHz TCK qualification therefore remain pending;
-no new tokens/s result is claimed. The Linux release client is built and its
+Physical performance and 30 MHz TCK qualification therefore remain pending.
+No new tokens/s result is claimed. The Linux release client is built and its
 seven targeted tests pass. Keep the subsequent physical run in fresh evidence.
 
 The November 10 `benchmark-fast` mode uses the FPGA's streaming FP32 argmax,
@@ -390,7 +390,7 @@ PBlaze3 PBR1 benchmark: `lunachip_qwen benchmark-program-bursts` accepts the
 same arguments as `benchmark-chain`. It runs both modes on one routed image
 and one resident upload. Each mode does one warm-up followed by three trials,
 one CHN1 START per generated token. The five loader-counter deltas are taken
-outside timing; the paired control must match every candidate FP32 logit
+outside timing. The paired control must match every candidate FP32 logit
 before the independent model validation. Earlier CHN1 images retain the
 `benchmark-chain` entry point. After the timed comparison and independent
 validation, the PBR1 client records the same four positions by individual

@@ -8,18 +8,18 @@ These are isolated kernel measurements, **not new end-to-end serving results**.
 
 - Projection: a pure product-of-ordered-folds partition distributes independent
   rows across consumers without reassociating the K reduction. QKV/output use
-  all eight launched warps; gate/up uses all sixteen.
+  all eight launched warps. Gate/up uses all sixteen.
 - CUDA operand layout: a private immutable physical layout maps logical copy
   and matrix-consumer addresses to padded BF16 rows. QKV/output pitch64 becomes
-  80; down pitch32 becomes48. CUDA alignment/bank details stay in the backend.
+  80. Down pitch32 becomes48. CUDA alignment/bank details stay in the backend.
 - Down producers: specialize the input and weight copy domains independently,
   eliminating their per-vector operand tag/pointer selection.
-- Attention: pure finite-product expansion of subgroup-strided query folds;
+- Attention: pure finite-product expansion of subgroup-strided query folds.
   CUDA lowers the carried maxima/denominators to named scalar variables instead
   of dynamically indexed arrays. Per-query arithmetic order is unchanged.
 
 These are model-independent transformations, not Qwen branches. The physical
-test geometry is Qwen3-0.6B BF16; this does not establish performance on every
+test geometry is Qwen3-0.6B BF16. This does not establish performance on every
 shape or accelerator. The attention `selected-counters` exporter option is a
 test fixture, not a production dispatch policy.
 
@@ -27,12 +27,12 @@ test fixture, not a production dispatch policy.
 
 RTX 5060 Ti, UUID `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`.
 Control: unchanged selected serving CUBINs from `d3d81ca`. New matrix modules
-come from current compiler exports with diagnostic symbol `baseline`; attention
+come from current compiler exports with diagnostic symbol `baseline`. Attention
 retains the production symbol and exact ABI. All runs are serialized.
 
 Three interleaved old/new trials, three warmup launches and 20 measured launches
 per kernel per trial, CUDA-event timing. Values below are rounded microseconds
-representative of the three trials; full values are retained. No confidence
+representative of the three trials. Full values are retained. No confidence
 interval or end-to-end throughput claim is implied.
 
 | Operation | 504 tokens: old → new µs | 1024 tokens: old → new µs | 1024 speedup |
@@ -44,7 +44,7 @@ interval or end-to-end throughput claim is implied.
 | Prefill attention | 733 → 672 | 1143 → 1049 | 1.09x |
 
 For matrix tests, token counts are 1,7,17,63,64,65,504,1024. Paths below the
-pipeline threshold are largely unchanged; noisy microsecond differences there
+pipeline threshold are largely unchanged. Noisy microsecond differences there
 are not reported as wins. Attention additionally tests 31,32,33 query tokens,
 all with a 1528-token context. These are synthetic deterministic BF16 inputs,
 not captured model activations. Attention and output projection are measured
@@ -78,7 +78,7 @@ barrier improvement. Its bank conflicts double and L1/TEX throughput rises
 but **does not solve gate/up throughput**. It is a small measured gain, not the
 large gain register count alone might suggest.
 
-QKV/output combine layout and fold distribution in this capture; their individual
+QKV/output combine layout and fold distribution in this capture. Their individual
 contributions have not been separated. Down similarly combines layout and
 producer specialization. Do not credit the complete gain to one sub-change.
 
@@ -88,7 +88,7 @@ producer specialization. Do not credit the complete gain to one sub-change.
   kernels, including sentinel-initialized untouched tails.
 - Attention compares complete output buffers bit-for-bit across ten query sizes.
 - Each of the five new kernels passes memcheck, racecheck, initcheck and
-  synccheck at1024 tokens: zero errors; racecheck also reports zero warnings.
+  synccheck at1024 tokens: zero errors. Racecheck also reports zero warnings.
 - Vocabulary-head collateral check uses the prior matrix-pipeline control
   (`51300d94a9ba9be158c316e42ca39a335804eef8970da909896803a3e634874b`)
   and the shared helper's new head export. Eight token/selected-row cases pass
@@ -110,7 +110,7 @@ The archive contains exported CUDA sources, CUBINs, diagnostic driver sources,
 MoonBit runners, compilation logs, differential timings, twenty sanitizer
 results, ten `.ncu-rep` reports and their raw CSV exports. Raw NCU duration
 units differ by report (microseconds for matrix kernels, milliseconds for
-attention); read each CSV's units row, not the unitless summary alone.
+attention). Read each CSV's units row, not the unitless summary alone.
 
 Compiled with CUDA13.1, `--cubin -std=c++17 -O3 -arch=sm_120 --fmad=false
 --maxrregcount=128 --ptxas-options=-v`. Launch geometries and dynamic shared

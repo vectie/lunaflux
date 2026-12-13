@@ -1,7 +1,7 @@
 # Functional pipeline implementation
 
 Latest: [full-path activation and fresh long-token results](PREFILL_ACTIVATION_2026-09-13.md).
-The new prefill family is enabled in the exported runtime; complete-model
+The new prefill family is enabled in the exported runtime. Complete-model
 token identity has an explicitly recorded 3,072-token concurrent-case caveat.
 
 Scope: the five measured follow-ups in
@@ -11,7 +11,7 @@ The target is less total request time, not an instruction-counter target.
 ## Full-path activation follow-up
 
 The user has approved enabling the new ownership/read-view path across the
-exported prefill family, prioritizing long inputs rather than retaining the
+exported prefill family, prioritizing long inputs instead of retaining the
 old schedule for short-query regressions. Commits `3f4dbbd` and `1db2fbb` carry an
 explicit portable ownership requirement through single and partitioned
 compilation, preserve that requirement during bucket specialization, and emit
@@ -26,13 +26,13 @@ lowering issue that the isolated timing compile did not reject: a partial
 worker interval emitted `threadIdx.x >= 0`. CUDA's warning-as-error release
 build rejects that unsigned tautology. Bounds are now partially evaluated at
 source emission (omit a zero lower bound and a full-domain upper bound), with
-coverage for 128/256/512 workers. The failed activation-r1 output is preserved;
-the corrected complete runtime is rebuilt in a new directory.
+coverage for 128/256/512 workers. The failed activation-r1 output is preserved.
+The corrected complete runtime is rebuilt in a new directory.
 
 The full activation then exposed stale runtime prefill geometry checks: the
 execution layer still required 256 workers for single/wide/partitioned prefill,
 while query-owned schedules legitimately emit 64 or 128. The worker reported
-`Invalid(ResourceState)` and closed its startup channel; the outer CLI masked
+`Invalid(ResourceState)` and closed its startup channel. The outer CLI masked
 that preparation failure with `InheritedDrainBinding`. Runtime binding now
 retains the checked AOT worker count and still requires matching partial/merge
 geometry. A regression reproduces the old rejection and covers all prefill
@@ -46,7 +46,7 @@ logging is added to the production request path.
    and the producer/publication fence. Compare the generated instructions and
    all row buckets, not only the largest matrix.
 2. Express attention row/fragment ownership across QK, softmax, and PV in the
-   schedule. Lower compatible ownership to register values; keep an explicit
+   schedule. Lower compatible ownership to register values. Keep an explicit
    numerical contract for changed reduction trees.
 3. Make query-tail work and workgroup waves visible to scheduling. Measure
    127/128/129/130 queries independently of 4095/4096/4097 history lengths.
@@ -54,7 +54,7 @@ logging is added to the production request path.
    Do not change persistent KV write ownership or infer contiguity from page
    numbers. Test prefix, no-prefix, mixed rows, and fragmented pages.
 5. Compare complete schedules using resource residency, rounded waves,
-   padded work, and transfer volume; retain exact offline measurements as the
+   padded work, and transfer volume. Retain exact offline measurements as the
    final selector. Missing register/resource observations are unknown, not zero.
 
 ## Validation
@@ -65,8 +65,8 @@ memcheck/racecheck, selected-kernel timing, and final end-to-end Qwen tests.
 Use new output directories and only one GPU workload at a time. Preserve the
 old and new selected artifacts for comparison. No production deployment.
 
-The previous C2 output disagreement is an unresolved correctness observation;
-performance does not discharge it. A twofold speedup over vLLM is a research
+The previous C2 output disagreement is an unresolved correctness observation.
+Performance does not discharge it. A twofold speedup over vLLM is a research
 target, not an established consequence of these changes.
 
 ## Initial mechanism results (before full-path activation)
@@ -91,17 +91,17 @@ was added.
 ## Physical results
 
 GPU: RTX 5060 Ti, UUID `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`,
-PCI `00000000:17:00.0`; CUDA 13.1.115. `nvcc` SHA-256:
+PCI `00000000:17:00.0`. CUDA 13.1.115. `nvcc` SHA-256:
 `6ce80365abc2f14ff5f9e069fe687a93d4eaacc555dbf1d1696ee899d39df52a`.
-One workload used the GPU at a time; production was not changed.
+One workload used the GPU at a time. Production was not changed.
 
 Final attention campaign: `followups-r8`. Timings are the median of five
 paired CUDA-event trials, alternating execution order, each with 30 timed
 launches after warm-up. Baseline is the installed selected compiler kernel
-from `runtime-final-r2/fused/prefill.cubin`; it was built with
+from `runtime-final-r2/fused/prefill.cubin`. It was built with
 `--maxrregcount=128`. Both variants use `-O3 -arch=sm_120 --fmad=false`.
 The **complete schedule** comparison below deliberately includes each new
-kernel's stated register policy; it must not be attributed solely to ownership.
+kernel's stated register policy. It must not be attributed solely to ownership.
 
 `Q` is total packed query tokens, `R` is packed rows, `H` is base history length.
 Ragged multirow fixtures additionally vary history by `row % 3 * 8`.
@@ -125,8 +125,8 @@ Matched-register-cap controls are important. At cap 128, schedule 318 reduces
 
 The new register path smooths the 128→129 discontinuity (371.59→375.02 µs),
 but it does so partly by being slower at 128. That is not a solved performance
-problem. The later full-path activation explicitly accepts this trade-off;
-short buckets no longer retain the old prefill ownership solely for speed.
+problem. The later full-path activation explicitly accepts this trade-off.
+Short buckets no longer retain the old prefill ownership solely for speed.
 Dense-current reads likewise do not automatically beat the paged cache.
 
 ### Selected-kernel counters
@@ -148,7 +148,7 @@ insufficient: measured spill and issue behavior must accompany the cost model.
 
 ### GEMM iterations
 
-The first segmented lowering was slower; the first pointer-hoisted version
+The first segmented lowering was slower. The first pointer-hoisted version
 still executed 60,949,248 instructions versus 59,824,896 for the old kernel,
 with no spills. The final version separates invariant validity predicates
 from nullable source pointers. `projection-followup-r3` passes bitwise
@@ -156,10 +156,10 @@ workspace comparison and an independent sampled scalar reference for
 `[1,8,16,32,64,128,129,256,1024,1528,2048]` tokens.
 
 Final medians include 510.42→510.19 µs at 1528 tokens and
-687.46→684.38 µs at 2048; the full vector ranges from −0.6% to +0.45% time
+687.46→684.38 µs at 2048. The full vector ranges from −0.6% to +0.45% time
 reduction. Treat that as **performance-neutral**, not a demonstrated GEMM
 speedup. The r2 instruction counters are not counters for the final r3 code.
-This transfer pass is currently connected to the sibling gate/up fold; it
+This transfer pass is currently connected to the sibling gate/up fold. It
 does not establish new QKV/output/down improvements.
 
 ## Verification and remaining integration
@@ -170,33 +170,33 @@ does not establish new QKV/output/down improvements.
   untracked model-family sources in the shared workspace. Regenerated attention
   sources/probe match the physically tested r8 files byte-for-byte.
 - Workspace full native suite: **3,728/3,728 pass**. An earlier whole-suite run
-  hit the unrelated zero-wait TCP timing test; its focused rerun and the final
+  hit the unrelated zero-wait TCP timing test. Its focused rerun and the final
   full suite pass. No service files were changed for this work.
 - Project-wide `moon fmt --check` still reports existing trailing-comma
   differences in unrelated benchmark packages. The changed compiler files
-  were formatted individually; those unrelated files were preserved.
-- `followups-r5` and `r6`: 48 paired cases and 24 sanitizer runs each;
-  fragmented physical pages, current/paged views, sampled scalar reference.
-- Final `followups-r8`: **52 paired cases and 12 sanitizer runs pass**;
-  includes Q `[127,128,129,130]` × H `[4095,4096,4097]` independently.
+  were formatted individually. Those unrelated files were preserved.
+- `followups-r5` and `r6`: 48 paired cases and 24 sanitizer runs each.
+  Fragmented physical pages, current/paged views, sampled scalar reference.
+- Final `followups-r8`: **52 paired cases and 12 sanitizer runs pass**.
+  Includes Q `[127,128,129,130]` × H `[4095,4096,4097]` independently.
 - `followup-coverage-r2`: four executables covering head64, head128, and
   partitioned partial/merge pass independent references and all twelve
   memcheck/racecheck/synccheck runs. The r1 partitioned probe exposed missing
-  generated metadata constants; source emission was fixed and r2 rerun passed.
+  generated metadata constants. Source emission was fixed and r2 rerun passed.
 - Final sibling GEMM: eleven token cases and three sanitizer runs pass.
 
 Remaining production work is explicit: populate compile-flag-specific offline
 records for complete serving buckets, wire the winning permitted attention
 variants into Qwen's exported runtime, and rerun end-to-end correctness/latency.
 The existing C2 output discrepancy must be resolved there. Dense-current and
-register attention are **not** silently enabled on old production contracts;
-the strict numerical default and paged view remain unchanged. Further QKV,
+register attention are **not** silently enabled on old production contracts.
+The strict numerical default and paged view remain unchanged. Further QKV,
 output and down pipeline speedups are also still required. No new comparison
 against live vLLM/SGLang or whole-serving speedup is claimed here.
 
 ## Reproduction and saved output
 
-First-party automation is in `benchmarks/gpu_pipeline/*.mbtx`; C++ files are
+First-party automation is in `benchmarks/gpu_pipeline/*.mbtx`. C++ files are
 isolated GPU diagnostic fixtures, not production runtime dependencies.
 Use `prepare_views.mbtx` / `run_tail.mbtx`, `prepare_coverage.mbtx` /
 `run_coverage.mbtx`, and `prepare_projection.mbtx` / `run_projection.mbtx`.
@@ -204,9 +204,9 @@ The preparers require a new directory and the runners retain commands, stdout,
 stderr and exit status. Run preparers from the repository root.
 `prepare_views.mbtx` uses the committed `attention_followup.cu` replay fixture
 by default and accepts an optional prior fixture path. `prepare_projection.mbtx`
-defaults to baseline commit `daafa52` and accepts an explicit baseline revision;
-it must not silently compare the current commit against itself.
-Profiler access used the approved elevated `ncu` invocation; no driver policy
+defaults to baseline commit `daafa52` and accepts an explicit baseline revision.
+It must not silently compare the current commit against itself.
+Profiler access used the approved elevated `ncu` invocation. No driver policy
 was changed. The initial unprivileged permission failure is preserved.
 
 Archive `followup-results-20260913-r8.tar.gz` was downloaded and its SHA-256

@@ -4,7 +4,7 @@
 
 This is a new diagnosis, not another compiler optimization. Production code,
 deployment, and kernel selection were not changed. The measured LunaFlux source
-is `d3d81ca`, the matrix-pipeline implementation; unrelated dirty-tree work is
+is `d3d81ca`, the matrix-pipeline implementation. Unrelated dirty-tree work is
 excluded. vLLM is 0.24.0 and SGLang is 0.5.2.
 
 **Correction to the previous explanation:** this serving bundle actually
@@ -17,13 +17,13 @@ All engines ran serially on RTX 5060 Ti, UUID
 `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`, using the same pinned Qwen3-0.6B
 BF16 model files and input token IDs, greedy decoding, fixed output lengths,
 prefix reuse disabled, and maximum running requests 32. Loading and startup
-are excluded. LunaFlux uses its native-framed token-ID bridge; baseline
+are excluded. LunaFlux uses its native-framed token-ID bridge. Baseline
 protocols and execution policies retain their existing configurations.
 
 ## Fresh unprofiled workload vector
 
 Arithmetic mean of two measured trials after one warmup per cell. These are
-output tokens/second over the complete request batch, including prefill—not
+output tokens/second over the complete request batch, including prefill, not
 prefill tokens/second. This is a small reproducibility sample, not a confidence
 interval or a universal ranking.
 
@@ -41,12 +41,12 @@ interval or a universal ranking.
 Long C8 therefore remains 2.23× slower than vLLM and 2.11× slower than
 SGLang on batch completion. Mean client TTFT is respectively 857.75,
 223.00, and 245.69 ms. Mean client inter-token interval is 13.35, 10.84,
-and 11.58 ms; these intervals include interference from requests still
+and 11.58 ms. These intervals include interference from requests still
 prefilling and must not be interpreted as isolated decode-kernel latency.
 
 All timed requests have the required output counts. All 16 timed long-C8
 sequences match LunaFlux exactly in both baselines. Other cells do not all
-have token-for-token agreement; this performance comparison is not a blanket
+have token-for-token agreement. This performance comparison is not a blanket
 numerical-equivalence or model-quality certification. Raw token IDs are retained.
 
 ## GPU execution versus idle time
@@ -54,8 +54,8 @@ numerical-equivalence or model-quality certification. Raw token IDs are retained
 All three engines were freshly captured with the same CUDA-only Nsight Systems
 options, including CUDA graph node tracing. Each traced cell has one warmup and
 one measured trial. The client batch timestamps select the window. GPU busy
-time is the union of kernel, memcpy, and memset intervals, not their sum;
-overlap is not double counted. Internal idle is the first-to-last GPU span
+time is the union of kernel, memcpy, and memset intervals, not their sum.
+Overlap is not double counted. Internal idle is the first-to-last GPU span
 minus that union. Edge time is the remainder outside that span, including
 client/request/drain overhead. It is not exclusively scheduler time.
 
@@ -72,15 +72,15 @@ would recover only 40.65 ms, not the missing approximately 721 ms. Host
 scheduling is not the primary explanation for this workload.
 
 This does **not** generalize to every cell. At 59/256/C1, internal idle is
-122.23 ms for LunaFlux versus 22.93 ms for vLLM; linear-kernel totals are
+122.23 ms for LunaFlux versus 22.93 ms for vLLM. Linear-kernel totals are
 779.99 versus 764.04 ms. That case requires a different attribution.
 
 ## Where the long-C8 GPU time goes
 
 Conservative name-based families from actual serving kernels, in milliseconds.
 Linear includes fused epilogues and vocabulary projection. Baseline generated
-elementwise kernels that cannot be assigned confidently remain in `other`;
-their work is not assumed absent. These are summed kernel durations, not an
+elementwise kernels that cannot be assigned confidently remain in `other`.
+Their work is not assumed absent. These are summed kernel durations, not an
 additive critical-path decomposition, and fusion boundaries differ.
 
 | Family | LunaFlux | vLLM | SGLang |
@@ -93,8 +93,8 @@ additive critical-path decomposition, and fusion boundaries differ.
 | Unclassified other | 0.38 | 30.53 | 47.48 |
 
 Linear and attention excess together are 656.33 ms versus vLLM, about 91%
-of the traced client-window difference. This localizes the next investigation;
-it does **not** prove whether the excess is redundant work, inefficient work
+of the traced client-window difference. This localizes the next investigation.
+It does **not** prove whether the excess is redundant work, inefficient work
 partitioning, memory traffic, instruction scheduling, or arithmetic throughput.
 
 Selected actual LunaFlux launches make the attribution concrete:
@@ -121,14 +121,14 @@ when no tile is assigned.
 The selected attention candidate is 313, query tile 32, KV tile 64, head width
 128, 256 threads, 49,152 shared bytes, maximum 128 registers. Actual large
 baseline GEMMs use CUTLASS schedules such as 64×64/K32 with six stages in
-vLLM; this is a real schedule difference, not yet a causal proof that adding
+vLLM. This is a real schedule difference, not yet a causal proof that adding
 more pipeline stages to LunaFlux will close the gap.
 
 ## Controlled prefill-budget test
 
 The clean vLLM counterfactual uses the same model, flags and Conda environment,
 with only `--max-num-batched-tokens 1024` added. Fresh startup, one warmup and
-two timed trials per cell; no concurrent benchmark runner. Compilation caused
+two timed trials per cell. No concurrent benchmark runner. Compilation caused
 by the new budget is outside measurement.
 
 | Case | Default vLLM tok/s | Budget 1024 tok/s | Change |
@@ -147,7 +147,7 @@ budget guarantee identical request packing or execution graphs.
 
 ## Limits and next causal tests
 
-1. Prefill-budget isolation is complete above. LunaFlux uses 1024; SGLang's
+1. Prefill-budget isolation is complete above. LunaFlux uses 1024. SGLang's
    startup log explicitly reports 2048. vLLM compiles through 2048 and its
    trace contains 2048-row KV-write launches. The capped vLLM run shows that
    matching the budget leaves most of the performance difference intact.
@@ -166,7 +166,7 @@ will provide the missing 2×.
 ## Collection caveats and artifacts
 
 LunaFlux's first richer CUDA/NVTX/OS-runtime tracing attempt aborted before
-readiness. It is excluded. CUDA-only tracing succeeded; all final compared
+readiness. It is excluded. CUDA-only tracing succeeded. All final compared
 traces use those identical tracing options. To trace the spawned worker, a
 separate diagnostic supervisor forwards profiler injection variables. Worker,
 kernel artifacts and model are unchanged. Unprofiled measurements use the
@@ -174,7 +174,7 @@ original production supervisor.
 
 The first budget experiment omitted Conda's bin directory from PATH and
 failed to find ninja during compilation. Its waiting health poll subsequently
-attached to the second launch; the second runner encountered the first
+attached to the second launch. The second runner encountered the first
 runner's result-directory collision and shut down. Both attempts are excluded.
 A clean retry uses a unique output directory after confirming both earlier
 runners and GPU processes have exited. No partial output counts are admitted.

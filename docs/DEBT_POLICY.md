@@ -42,12 +42,12 @@ a typed capability and an architecture decision.
 
 After warm-up, a token step must avoid:
 
-- general heap allocation;
-- string construction and parsing;
-- hash-map growth;
-- model-family reflection;
-- dynamic kernel compilation;
-- unbounded queues;
+- general heap allocation.
+- string construction and parsing.
+- hash-map growth.
+- model-family reflection.
+- dynamic kernel compilation.
+- unbounded queues.
 - blocking network or filesystem operations.
 
 Preallocated arrays, views, arenas, integer capability IDs, and bounded rings
@@ -57,7 +57,7 @@ and a differential test.
 ## Hardening and validation placement
 
 - Consume deployment-staged artifact identity and retain typed runtime state.
-  Checkpoint inspection reads bounded headers; loading reads requested tensor
+  Checkpoint inspection reads bounded headers. Loading reads requested tensor
   ranges. Neither performs complete-weight hashing or repeated authentication
   scans. Optional integrity verification belongs to acquisition tooling, not
   engine startup or inference.
@@ -65,7 +65,7 @@ and a differential test.
   validation, evidence rendering, diagnostic host/device transfers, canary
   observation, or qualification-only scans.
 - Runtime packages consume admitted model, kernel, and device contracts. They
-  must not depend on release-evidence or campaign packages; physical evidence
+  must not depend on release-evidence or campaign packages. Physical evidence
   decides promotion in the release pipeline, not dispatch inside the engine.
 - Ingress keeps only the bounded parsing, credential, and request checks needed
   for untrusted input. It must not replay artifact or deployment admission.
@@ -89,19 +89,19 @@ lengths, model association and deterministic release remain required.
 Routine execution fixtures also consume explicit association labels, not
 fresh payload checksums. Packed-execution fixtures no longer SHA-scan their
 synthetic weights or sparse multi-GB zero regions. Keep their numerical,
-layout, capacity and ownership assertions; deleting unused hash work must not
+layout, capacity and ownership assertions. Deleting unused hash work must not
 delete the actual behavioral tests. Affected fixtures still pass with the
 existing migration warning configuration.
 
 Checkpoint build, resume and download helpers follow the same policy: do not
 scan source archives, binaries or CUBINs for checksums. Use command success and
 compiler terminal status, and keep new output paths non-overwriting. Historical
-receipts remain historical; these helpers do not claim content authentication.
+receipts remain historical. These helpers do not claim content authentication.
 Compatibility entry points must launch the same implementation, not preserve a
 hidden shell fallback that rescans payloads or compiles AOT modules twice for
 bytewise comparison. Materialization must not repeat runtime preparation or
 scan copied model/kernel payloads to create a full checksum inventory. Small
-newly generated plan/descriptor identities are computed once offline; existing
+newly generated plan/descriptor identities are computed once offline. Existing
 artifact labels are consumed, not reauthenticated.
 
 MiniMax host materialization likewise consumes the immutable manifest's
@@ -113,7 +113,7 @@ remain execution-correctness constraints.
 GLM host materialization also reuses the existing manifest-layout association
 label. It must not traverse every prepared span to serialize and hash a second
 host-source identity after copying weights. The retained label is not unique
-to shards or segmentation and does not authenticate bytes; upload retains live
+to shards or segmentation and does not authenticate bytes. Upload retains live
 region/arena bounds and explicit execution identity.
 
 DeepSeek host materialization and all segmented device upload modes likewise
@@ -123,12 +123,12 @@ binding parses config semantics without comparing a config payload checksum.
 MiniMax checkpoint startup also consumes a supplied identity label instead of
 hashing config bytes. `ROOT#label=HEX`, `LUNA_MODEL_CONTENT_LABEL`, or the first
 label in the selected component inventory supplies it. Only a 72-byte inventory
-prefix is read for that association; there is no config-hashing fallback and no
+prefix is read for that association. There is no config-hashing fallback and no
 claim that this label verifies tensor or configuration contents.
 
 The shared tokenizer-file loader and reference bundle follow this policy too:
 parse the bytes needed for execution without a separate config/tokenizer hash
-pass. Digest-shaped compatibility fields retain caller-supplied labels; they
+pass. Digest-shaped compatibility fields retain caller-supplied labels. They
 do not certify the loaded bytes. Bounds and semantic parsing remain required.
 
 Checkpoint consumers that only require model execution semantics must use
@@ -138,20 +138,20 @@ discarded hashes with fabricated content identities.
 
 Weight conversion must not reopen an entire converted payload to hash it or
 repeat source inspection after copying. Compatibility `*_sha256` fields may
-carry supplied or plan-derived identity labels; report their kind and never
+carry supplied or plan-derived identity labels. Report their kind and never
 describe such labels as verified payload checksums. Tuning inputs and competing
 module choices are parsed for execution compatibility, not reauthenticated by
 opening and hashing every alternative. Fresh CUBIN packaging does not require
 a second checksum inventory traversal.
 
-Reusable Qwen packaging supplies locator/plan association labels rather than
-hashing CUBINs or entire sidecars. Retain those labels in typed inputs; do not
+Reusable Qwen packaging supplies locator/plan association labels instead of
+hashing CUBINs or entire sidecars. Retain those labels in typed inputs. Do not
 hash again during serialization or reconstruct a generated bundle to recover
 its measurement scope. Compute scope directly from canonical-ordered execution
 metadata. Split-decode startup likewise consumes the supplied CUBIN label,
 without a checksum scan. Source/ABI, workspace and geometry checks still apply.
 Locator labels are not code fingerprints: rebuilding code requires a fresh
-locator/measurement scope; silently retaining old tuning observations is invalid.
+locator/measurement scope. Silently retaining old tuning observations is invalid.
 Legacy `*_sha256` output names must state their association kind, never claim
 verified file integrity. First-time offline compiler/cache naming remains
 separate from startup or packaging reauthentication.
@@ -169,40 +169,40 @@ zero owns both embedding and output-head storage. A redundant physical head is
 checked for shape/dtype/range compatibility but its bytes are ignored, never
 scanned for equality with the embedding. Metadata-only and file inspection use
 the same binding rule. Source-manifest metadata reports the ignored copy, not
-verified byte equality; the legacy comparison-buffer constructor argument does
+verified byte equality. The legacy comparison-buffer constructor argument does
 not allocate or retain buffers.
 
 All worker bootstrap senders reuse the supplied manifest label in their footer,
 without snapshotting or SHA-scanning the serialized startup frame. This label
-is not a unique fingerprint of roots, capacities, approvals or execution facts;
-those remain explicit typed fields. Receivers retain legacy supplied labels.
+is not a unique fingerprint of roots, capacities, approvals or execution facts.
+Those remain explicit typed fields. Receivers retain legacy supplied labels.
 All worker bootstrap receivers consume the supplied footer label without
 hashing, re-encoding or byte-comparing frames, including the direct I8 entry
 point. They publish parsed typed records with one owned copy. Magic/version,
 length, UTF-8, target, KV geometry and allocation ceilings still validate before
-ownership is published. The label associates startup records; it does not
-authenticate transport bytes. Neither endpoint authenticates these frames;
-deployment owns their origin and artifact immutability.
+ownership is published. The label associates startup records. It does not
+authenticate transport bytes. Neither endpoint authenticates these frames.
+Deployment owns their origin and artifact immutability.
 
 Bootstrap regression tests must distinguish label mismatches from changed
 configuration fields. Mutating roots or numeric-source labels does not imply
 a different footer. Test parsed fields directly and exercise sequence, query,
-KV capacity and collective-version bounds independently; never restore a
+KV capacity and collective-version bounds independently. Never restore a
 frame checksum merely to satisfy an obsolete substitution test.
 
 Reusable fused sidecar exporters serialize validated inputs once, without
 hashing and decoding the new whole sidecar as a self-check. The residual
 exporter validates its launch geometry directly. Row variants retain supplied
-module labels on receive; attention-route scope generation includes only those
+module labels on receive. Attention-route scope generation includes only those
 labels and execution geometry, never CUBIN hex/payload. Changing a module's
 bytes without changing its declared label is not authenticated by that scope.
 Row-variant measurement scopes use v2 and must be regenerated when rebuilding
-an old bundle; scopes without row variants retain their existing v1 encoding.
+an old bundle. Scopes without row variants retain their existing v1 encoding.
 LunaTile lowering likewise consumes its immutable planning input without
 rehashing the outer canonical plan or copying and hashing the embedded program.
 Header, length, memory geometry and semantic operand checks remain required.
 First construction of offline AOT/cache identities is distinct from payload
-reauthentication; no runtime integrity claim follows from a supplied label.
+reauthentication. No runtime integrity claim follows from a supplied label.
 
 FP8 v2/v3 release loading follows the same policy: consume the typed manifest,
 without reopening its file, and read each unique CUBIN once. Never hash or
@@ -219,7 +219,7 @@ pass. Exact model/profile/catalog joins and single-use ownership remain required
 ## Compatibility discipline
 
 Two-node startup composition must not hash complete rank envelopes or emit
-frame checksums. It consumes the supplied deployment label; the legacy checksum
+frame checksums. It consumes the supplied deployment label. The legacy checksum
 tail and embedded worker checksum word are unused. Rank, generation, rendezvous
 and resource contracts remain explicit. Replacement requires completed retirement
 and a newer generation, not a freshly hashed or changed deployment label.
@@ -233,7 +233,7 @@ Deployment launch parsing and two-Spark worker configuration must not hash
 their documents or referenced startup payloads. Worker activation retains the
 already-open executable descriptor directly: no full executable read, SHA-256
 pass or sealed-memfd copy. Offline materialized-worker inspection is metadata
-only. Deployment owns inode immutability; supplied labels do not prove payload
+only. Deployment owns inode immutability. Supplied labels do not prove payload
 integrity. Certificate/private-key loading belongs to the selected transport,
 not an extra worker preflight read. Size ceilings and deterministic close remain.
 
@@ -252,17 +252,17 @@ not an extra worker preflight read. Size ceilings and deterministic close remain
 - Finalizers, when used defensively, are not the primary lifecycle mechanism.
 - Every cancellation and failure test asserts page, request-slot, and worker
   resource balance.
-- Stale IDs use generation checks rather than pointer identity.
+- Stale IDs use generation checks instead of pointer identity.
 
 ## Testing debt
 
 No feature is complete without:
 
-- public black-box behavior tests;
-- illegal state-transition tests;
-- deterministic scheduler fixtures when scheduling changes;
-- cancellation and exhaustion coverage;
-- compatibility failure fixtures;
+- public black-box behavior tests.
+- illegal state-transition tests.
+- deterministic scheduler fixtures when scheduling changes.
+- cancellation and exhaustion coverage.
+- compatibility failure fixtures.
 - benchmark comparison when a hot path changes.
 
 The aggregate repository boundary also runs the native MoonBit compiler with
@@ -275,8 +275,8 @@ Snapshots are reviewed evidence, not blindly updated output.
 
 Temporary code must name:
 
-- the issue or phase that owns it;
-- the condition under which it is removed;
+- the issue or phase that owns it.
+- the condition under which it is removed.
 - the latest phase by which removal occurs.
 
 TODO without an owner or removal condition is rejected. HACK and FIXME are

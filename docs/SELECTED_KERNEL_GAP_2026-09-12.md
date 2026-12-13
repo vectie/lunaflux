@@ -28,7 +28,7 @@ Three distinct measurements must remain separate:
 The long-input C8 trace accounts for 256 generated tokens and 248 decode
 tokens. LunaFlux and vLLM both execute 38 steps/forwards: seven prefill or
 mixed steps followed by 31 decode steps. The LunaFlux trace contains five
-2048-token mixed steps; requests are genuinely combined.
+2048-token mixed steps. Requests are genuinely combined.
 
 | Profiled long-C8 quantity | LF control | vLLM | SGLang |
 | --- | ---: | ---: | ---: |
@@ -41,7 +41,7 @@ overlap and profiler timestamp granularity. LunaFlux's between-step gaps
 total 24.764 ms, much less than its 246.277 ms excess kernel duration versus
 vLLM. The evidence does **not** support blaming most of this gap on absent
 batching or CPU dispatch. SGLang's head-based grouping has two incomplete
-groups; its group count is not treated as an exact forward count.
+groups. Its group count is not treated as an exact forward count.
 
 LunaFlux's first 1528-token prefill spends 69.783 ms in kernels. Across 28
 layers, its per-call times are attention 781.67 us, gate/up 536.68 us, QKV
@@ -54,11 +54,11 @@ compiler policy.
 
 ## Same math, different instruction cost
 
-Cold-cache selected projection replay at M=1528; duration in microseconds.
+Cold-cache selected projection replay at M=1528. Duration in microseconds.
 QKV is N4096/K1024, output N1024/K2048, gate/up N6144/K1024, and down
 N1024/K3072. QKV's dimensions describe the concatenated output, not three
 independently timed matrix calls. Gate/up's baseline time excludes its
-separate activation; LunaFlux includes it.
+separate activation. LunaFlux includes it.
 
 | Projection | LF | vLLM | SGLang | LF/vLLM warp-instruction count |
 | --- | ---: | ---: | ---: | ---: |
@@ -78,7 +78,7 @@ The vLLM replay selects `64x64_32x6` CUTLASS-family kernels, 128 threads and
 88 registers/thread. SGLang's replay selects `64x256_32x4` for QKV/output/down
 and `256x128_32x3` for gate/up. These are observed choices, not an assertion
 that those tiles are universally optimal. The sibling repositories explain
-framework routing; the traces and installed libraries establish what ran.
+framework routing. The traces and installed libraries establish what ran.
 
 ### What the extra instructions and stalls are
 
@@ -89,12 +89,12 @@ framework routing; the traces and installed libraries establish what ran.
 | Gate/up | MOV 10.83M, IMAD 8.87M, LDSM 3.54M, WARPSYNC 3.54M | Barrier 18.23% versus 6.99%; long scoreboard 19.63% versus 2.47% |
 | Down | MOV 4.74M, IMAD 3.12M, LDS 2.70M, BRA 2.36M | Short scoreboard 16.24%, versus 0.74% |
 
-Percentages are sampled shares of active-warp stall reasons; they are not
+Percentages are sampled shares of active-warp stall reasons. They are not
 additive portions of wall time or independently recoverable speedups. The
 matrix fold still includes transport-address calculation, producer loops,
 row predicates, convergence management, and result-layout work. Gate/up's
 hot shared store waits for a preceding global read. The correct optimization
-target is the complete producer/layout/consumer schedule, not simply fewer
+target is the complete producer/layout/consumer schedule, not only fewer
 barriers or a prettier bank-conflict counter.
 
 There are no register spills in these selected LF captures. Source-level
@@ -119,7 +119,7 @@ tests also cover other subgroup widths, partial head groups, and integer
 boundaries. `e4142a3` fixes the runtime consumer's stale one-head-per-workgroup
 launch check, and tests that grouped partial ingress is accepted while the
 full-projection ingress ABI remains unchanged. Legacy pinned launches remain
-valid; their arithmetic implementation is not reintroduced into new lowering.
+valid. Their arithmetic implementation is not reintroduced into new lowering.
 
 ### Shared score maps and invariant placement (`53538ad`)
 
@@ -128,7 +128,7 @@ by the max and exponential consumers. Query position, a loop invariant, is
 read outside the KV-tile loop. Neither change reassociates the floating-point
 fold. The selected compact prefill tile's CUDA lowering stages global data
 directly into shared memory, removing the load-to-register/store-to-shared
-dependency. The one-stage realization waits immediately; it is **not** a
+dependency. The one-stage realization waits immediately. It is **not** a
 claim of newly enabled multi-stage lookahead.
 
 ### Exact generated-kernel checks
@@ -143,7 +143,7 @@ Three alternating warm CUDA-event trials at 1528 tokens, one request:
 The cold-cache counter runs separately measure attention 783.520 to 561.824
 us and ingress 246.944 to 140.064 us. Attention instructions fall from
 109.124M to 80.715M and long-scoreboard share from 22.90% to 9.62%.
-Ingress instructions fall from 42.568M to 21.733M; CTA-barrier stall share
+Ingress instructions fall from 42.568M to 21.733M. CTA-barrier stall share
 falls from 26.86% to zero. Both have zero source-level excessive shared
 wavefronts and zero register spills. Aggregate conflict-derived counters
 remain nonzero. Attention registers rise from 108 to 128, a resource cost
@@ -153,7 +153,7 @@ All 48 paired shape/launch checks are bitwise equal, including whole KV
 arenas, varied tails, and grid-stride cases. Shapes span 8–2048 tokens and
 1–32 request rows. Eighteen memcheck/leak, racecheck, and synccheck runs pass.
 The full local native suite passes 3,709/3,709. Complete-runtime validation
-uses the commit-pinned `e4142a3` build; regenerated CUDA sources and recipes
+uses the commit-pinned `e4142a3` build. Regenerated CUDA sources and recipes
 match the physically checked `53538ad` artifacts exactly.
 
 ## Complete serving after attention/ingress integration (`e4142a3`)
@@ -162,7 +162,7 @@ The new worker now starts and finishes all 20 ordinary cells. The first
 attempt failed before readiness because the consumer still required the old
 ingress grid. That attempt contains no serving measurements and is preserved
 separately. The later capacity-receipt preparation retry also occurred before
-GPU serving; it did not modify any model or measured kernel.
+GPU serving. It did not modify any model or measured kernel.
 
 Output tokens/s, mean of three measured trials:
 
@@ -198,7 +198,7 @@ improvement. This stage still needs 32.4% more throughput to match vLLM and
 25.7% to match SGLang at long C8.
 
 All requested output counts are correct. Of 372 matched old/new named
-request sequences, 371 are identical; one 59/256/C2 request differs. Paired
+request sequences, 371 are identical. One 59/256/C2 request differs. Paired
 kernel equality therefore must not be advertised as whole-serving
 batch-invariant numerical equivalence, and this finite-burst throughput
 comparison is not an independent model-quality evaluation.
@@ -210,7 +210,7 @@ from `(owner, round)` to an optional vector index. The CUDA realization
 specializes its known extent and owner stride, instead of rediscovering the
 workgroup width inside every operand-copy loop. This enables static loop
 expansion and address simplification without changing the matrix fold.
-The map is backend-neutral; the CUDA source emitter supplies its lane count.
+The map is backend-neutral. The CUDA source emitter supplies its lane count.
 Tests cover non-divisible extents, inactive owners, and integer limits.
 
 Actual generated primary-kernel replay at 1528 tokens/8 request rows gives:
@@ -228,17 +228,17 @@ excess. Aggregate conflict-derived counters are still nonzero.
 
 This is a causal improvement, but not the whole explanation: reducing
 output's instruction count by 33.6% only reduces its cold duration by 9.4%.
-QKV/output still execute 3.07x/2.77x vLLM's instructions; down executes 2.53x.
+QKV/output still execute 3.07x/2.77x vLLM's instructions. Down executes 2.53x.
 Their unchanged HMMA counts coexist with remaining result-layout loads,
 convergence instructions, and pipeline stalls. Output's new short-scoreboard
-share is 14.49%, versus the baseline's 1.10%; down's is 16.07%, versus 0.74%.
+share is 14.49%, versus the baseline's 1.10%. Down's is 16.07%, versus 0.74%.
 The selected gate/up path is unchanged: 64.986M instructions, 18.16% barrier
 stall share, and a hot `STS.128` waiting on the preceding global load.
 
 The shape sweep is not uniformly positive. The primary output kernel at
 128 tokens/16 rows slows from 18.839 to 20.127 us (6.8%). Primary-module
 microcases must not be substituted for the runtime's selected row-bucket
-variant or hidden behind an average. Sixty paired cases pass bitwise checks;
+variant or hidden behind an average. Sixty paired cases pass bitwise checks.
 45 memcheck/leak, racecheck, and synccheck runs pass. The native suite passes
 3,712/3,712.
 
@@ -256,7 +256,7 @@ every `WARPSYNC` as removable overhead.
 A second isolation changes the selected gate/up's register-mediated copy to
 direct asynchronous staging, then separately moves the next-slot issue ahead
 of the current fold. All 22 sampled cases pass bitwise checks. Direct staging
-is slightly slower; lookahead improves long rows by only about 1%, while
+is slightly slower. Lookahead improves long rows by only about 1%, while
 two/eight/sixteen-row cases become roughly 14–15% slower. Neither experiment
 is integrated. A two-slot buffer and an asynchronous instruction do not by
 themselves reproduce the baseline's pipelined iterator and consumer schedule.
@@ -290,7 +290,7 @@ Output tokens/s, mean of three measured trials:
 | 1528/32 | 8 | 305.49 | 339.82 | 441.89 | 419.44 | +11.2% |
 | 1528/32 | 16 | 330.82 | 370.21 | 492.78 | 454.50 | +11.9% |
 
-Long C8 TTFT is 304.96 ms, down 14.0% from 354.71 ms; the baselines are
+Long C8 TTFT is 304.96 ms, down 14.0% from 354.71 ms. The baselines are
 225.83/247.17 ms. Long C16 TTFT is 563.23 ms, down 13.6%. The final transfer
 map increment adds only 1.8% throughput beyond the intermediate
 attention/ingress build at long C8. Small sub-percent differences should not
@@ -303,13 +303,13 @@ batch-invariant numerics or independent model quality. No production runtime
 was deployed by this campaign.
 
 The remaining long-C8 throughput increase needed is **30.0% to vLLM** and
-**23.4% to SGLang**. Equivalently, current throughput is 23.1%/19.0% lower;
-those are different denominators. Short-C8 needs 11.9%/6.6% more throughput.
+**23.4% to SGLang**. Equivalently, current throughput is 23.1%/19.0% lower.
+Those are different denominators. Short-C8 needs 11.9%/6.6% more throughput.
 
 ## Latest trace: where the remaining difference actually is
 
 A new trace uses the `f9df976` worker and generated kernels. Only the parent
-has diagnostic environment forwarding and batch markers; these additions
+has diagnostic environment forwarding and batch markers. These additions
 are absent from ordinary serving. Marker coverage and token accounting pass,
 with no marker crossing an attributed kernel. The long-C8 request set still
 executes 38 steps, 256 outputs, and 248 decode tokens.
@@ -329,21 +329,21 @@ Kernel duration summed across the entire long-C8 request set, milliseconds:
 
 Gate/up includes each baseline's separate activation for this aggregate
 comparison. Remaining kernels include LF ingress numerics, normalization,
-sampling, and miscellaneous work; SGLang also has 2.74 ms of projection calls
+sampling, and miscellaneous work. SGLang also has 2.74 ms of projection calls
 that the attribution does not confidently assign. Baseline fusion boundaries
 and SGLang's forward grouping differ, so these are request-window totals,
 not claims of equal per-call counts or interchangeable operator boundaries.
 
-The latest sum is down 86.90 ms (10.8%); excess kernel time versus vLLM falls
+The latest sum is down 86.90 ms (10.8%). Excess kernel time versus vLLM falls
 from 246.28 to 159.38 ms. **Attention accounts for 45.1% of the remaining
 excess.** LF prefill/mixed attention totals 148.30 ms versus approximately
-84.21 ms for vLLM; decode-only attention is 112.71 versus 104.85 ms. About
+84.21 ms for vLLM. Decode-only attention is 112.71 versus 104.85 ms. About
 89% of the attention excess is therefore in prefill/mixed steps, not the
 steady decode tail.
 
 The first 1528-token prefill confirms the intended paths actually execute:
 attention 559.61 us/call, QKV 355.50, output 178.41, down 258.90, and ingress
-124.40; gate/up remains 533.46. Mixed prefill attention still reaches
+124.40. Gate/up remains 533.46. Mixed prefill attention still reaches
 644–848 us/call on the five 2048-token steps, and the final smaller-grid
 continuation takes 318.82 us/call. These measured continuation cases, rather
 than only the initial empty-cache microcase, belong in subsequent schedule
@@ -374,15 +374,15 @@ boundaries so that these optimizations can be derived and checked centrally.
 Priority from the latest profile is:
 
 1. Prefill **and continuation** attention: represent and specialize the
-   query/key/score maps, validity masks, and accumulator ownership together;
-   compare the remaining shared-result traffic and fold-control instructions
+   query/key/score maps, validity masks, and accumulator ownership together.
+   Compare the remaining shared-result traffic and fold-control instructions
    at the measured mixed-step shapes against the selected baseline kernels.
 2. Gate/up: eliminate operand-segment selection and address reconstruction
    from the inner copy path, then jointly select staging depth, ownership,
    and epilogue placement. The negative copy/lookahead experiment above
    rules out treating asynchronous copy alone as a sufficient fix.
 3. QKV/output/down: exploit proved uniform interior maps and explicit
-   accumulator-result ownership; retain safe boundary handling and the
+   accumulator-result ownership. Retain safe boundary handling and the
    existing ordered floating-point folds. The guard-removal experiment is
    not a license to remove synchronization or regress small buckets.
 
@@ -395,7 +395,7 @@ Latest measured source: `f9df97626b709c1518f3c79fdf97f81b694112dd`.
 Its exact source archive SHA-256 is
 `415abf7e37c20edd1b10a42a19ac803509769f7da80dc042e8f1c85084369cf6`.
 The preceding implementation commits are `af7d97d`, `53538ad`, and `e4142a3`.
-All run directories are distinct; failed attempts and rejected experiments
+All run directories are distinct. Failed attempts and rejected experiments
 remain separate from successful runs.
 
 Local retained directory:
@@ -419,5 +419,5 @@ dependency caches are excluded.
 One unused 1,192,130,272-byte duplicate numeric payload was removed from the
 completed grouped-ingress diagnostic deployment to recover disk space. Its
 original remains available, with SHA-256
-`17a8674801a38dbc8700d6b2d78fd1b160d5e4c33a3487dc69a1f33bf1838454`;
-the restoration record is retained. No production model or result was removed.
+`17a8674801a38dbc8700d6b2d78fd1b160d5e4c33a3487dc69a1f33bf1838454`.
+The restoration record is retained. No production model or result was removed.

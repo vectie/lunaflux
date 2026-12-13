@@ -20,12 +20,12 @@ were also zero. T=1 uses a shared-free path and is not counted as positive
 shared-instruction coverage. These measurements do not establish zero conflicts
 for every kernel, geometry, device, or future execution.
 
-The paired 11-length numerical probe passed bitwise comparison; racecheck and
+The paired 11-length numerical probe passed bitwise comparison. Racecheck and
 synccheck passed. At T=1024, normal timing changed from approximately 390 us
 to 559 us (about 43% slower). Registers rose from 61 to 75, so the result
 cannot be attributed solely to the new barriers: resource residency changes
 are also involved. This deliberately accepts the user's zero-conflict-first
-tradeoff; it is not an inference throughput improvement.
+tradeoff. It is not an inference throughput improvement.
 
 An additional phased epilogue variant also reached zero at T=1024 but took
 approximately 563 us and was not integrated.
@@ -39,7 +39,7 @@ Remote experiment roots:
 - `/run/user/1000/lunaflux-transfer-phase-20260910-r3`
 
 r2 stopped at the T=1 source-coverage check because it correctly found no
-shared instructions; this is not a numerical kernel failure. r3 omits T=1
+shared instructions. This is not a numerical kernel failure. r3 omits T=1
 from shared-coverage profiling and retains it in paired numerical testing.
 All roots remain preserved without overwrite. They are not contained in the
 earlier downloaded synthetic-isolation archive.
@@ -55,7 +55,7 @@ Profiler duration is not substituted for normal timing.
 
 The generated helper has regression checks for phase separation, zero-filled
 tail handling, and exactly-once vector ownership over tile/batch geometries.
-Affected-package tests pass (41/41); warning-denied native check passes.
+Affected-package tests pass (41/41). Warning-denied native check passes.
 
 ## Remaining work
 

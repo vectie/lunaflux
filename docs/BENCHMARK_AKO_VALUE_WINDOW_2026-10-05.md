@@ -16,7 +16,7 @@ vLLM/SGLang comparison is claimed.
 
 Both Sparks ran unprofiled timing cells concurrently. Afterwards .179 collected
 selected-kernel counters while .178 ran short sanitizer checks and long-context
-memcheck. There was only one GPU job per host; CPU compilation did not overlap
+memcheck. There was only one GPU job per host. CPU compilation did not overlap
 unprofiled timings. Both GPUs were idle at completion and at a subsequent SSH
 check. This parallel split reduces turnaround without contaminating measurements
 by running competing workloads on one GPU.
@@ -29,7 +29,7 @@ page-batch addressing and `approx-base2-f32-v1` numerical law fixed.
 The experimental generic physical IR grouped two independent output products
 into immutable consumer windows. CUDA terminal lowering staged both right-hand
 fragments before interleaving their independent MMA instructions. Each output
-retained its instruction and reduction order; no new loads, barriers or
+retained its instruction and reduction order. No new loads, barriers or
 arithmetic law were intended. The proposal was to shorten supporting dependency
 chains without increasing CTA geometry or register residency pressure.
 
@@ -55,7 +55,7 @@ Symbol: `lunaflux_attention_prefill_tile_compiler_exp2_v1`.
 | Whole cubin SHA-256 | `7b42b3531466f5fe22c59e5aac2883db68984907c49a5637ac5f1358ad2eab57` | `edd95c4a9bdf64242a6c153b1901f9fd3934cc4de4fa9292a1775499e073df04` |
 
 Different container/source digests do not prove a different executed kernel.
-Opcode totals alone would not prove identical instruction order either; the
+Opcode totals alone would not prove identical instruction order either. The
 executable-text comparison supplies that missing check. These observations
 establish that the proposed selected schedule was already produced by the CUDA
 toolchain. They do not establish that its current schedule is optimal.
@@ -82,7 +82,7 @@ Acceptance compares paired artifacts on the same host.
 ## Matched executed counters
 
 .179 Q2048/R2/H28672, baseline then candidate. Every entry of the executed
-opcode-total map matches, not merely the following selected rows.
+opcode-total map matches, not only the following selected rows.
 
 | Metric | Baseline | Window |
 | --- | ---: | ---: |
@@ -108,7 +108,7 @@ Instrumented durations, 7.190 versus 7.204 ms, are excluded from the decision.
 Warp-latency fractions are not elapsed-time attribution. With identical code,
 small counter/timing differences cannot support a claim that the new source
 reduced barriers or load dependency. Zero stack/spills and local bytes were
-reported; residency did not change.
+reported. Residency did not change.
 
 ## Correctness, memory and validation
 
@@ -122,13 +122,13 @@ Minimum observed MemAvailable was 121,792,852 KiB against a 33,554,432-KiB
 reserve. GPU jobs used user-systemd MemoryMax16GiB, no swap, TasksMax64 and a
 600-second timeout. CPU jobs were limited to 8GiB, no swap, TasksMax128 and
 300 seconds. Unified-memory GPU usage is not reported by nvidia-smi on these
-hosts; this report does not invent a GPU-memory number.
+hosts. This report does not invent a GPU-memory number.
 
 Experimental affected tests passed 182/182: physical IR16, source88, lowering7,
 attention physical IR32 and tile schedule39. After restoring production, the
 same groups passed 181/181 (physical IR15). Offline helpers passed 8/8: schedule1,
 report2, trial3 and executable identity2. Scoped warning-denied native checks use
-existing exclusions 20/79/29/25; this is not a clean-whole-tree claim. Generated
+existing exclusions 20/79/29/25. This is not a clean-whole-tree claim. Generated
 owned public interfaces are unchanged after restoration.
 
 ## Reproduction and preserved artifacts
@@ -149,19 +149,19 @@ GB10 sm121 GPUs: .178 `GPU-9c3d3cf0-439a-5da2-67e9-20414255879f`,
 Both downloads used new non-overwriting paths. Archive hashes and every sealed
 measurement-manifest entry verify locally. The local root retains both extracted
 campaigns, `report.json`, `code-identity.json` and
-`final-experimental-source.tar.gz`; no rejected production implementation is
+`final-experimental-source.tar.gz`. No rejected production implementation is
 needed in the active tree to reproduce this result.
 
 ## Next direction
 
 Before timing another scheduling variant, compare selected executable text,
 launch geometry and resource metadata. Skip timing a truly identical executable
-configuration; source digests alone are insufficient. This is an offline
+configuration. Source digests alone are insufficient. This is an offline
 developer-loop check, never a request-path validation.
 
 The earlier Q128 experiment genuinely changed instructions but lost independent
 CTA overlap. This window experiment did not change selected instructions at all.
 The next useful hypothesis must alter the actual fragment ownership/dataflow or
-collective dependency plan while retaining independent-CTA overlap, not merely
+collective dependency plan while retaining independent-CTA overlap, not only
 reorder equivalent source statements. No second candidate is launched in this
 bounded round, and no new speedup is claimed.

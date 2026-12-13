@@ -9,13 +9,13 @@ an assertion that every possible cause has been tested.
 
 - Qwen3-0.6B BF16, RTX 5060 Ti, runtime CUDA UUID
   `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`.
-- Local HEAD `694ccce`; selected execution code is back at the `5924c1c`
+- Local HEAD `694ccce`. Selected execution code is back at the `5924c1c`
   baseline after the unsuccessful norm experiments were reverted.
 - The disposable profiling runtime forwards Nsight environment variables to
   worker execution. Its selected worker kernels are unchanged. Profiling
   measurements are not fresh uninstrumented serving throughput results.
-- Input/output vectors: `(59,256)`, `(128,128)`, `(512,64)`, `(1528,32)`;
-  concurrency 1 and 8, two trials. Tables below use trial 1, not a confidence
+- Input/output vectors: `(59,256)`, `(128,128)`, `(512,64)`, `(1528,32)`.
+  Concurrency 1 and 8, two trials. Tables below use trial 1, not a confidence
   interval. Each client first learns a single-request reference, then measures
   the requested concurrency. That reference is not an independent oracle.
 - C8 `(59,256)` still reports the known batch/single-reference token mismatch.
@@ -26,7 +26,7 @@ an assertion that every possible cause has been tested.
 
 Intervals start at the first measured-request kernel and end at the last.
 Busy time is the union of kernel intervals, not a claim that all SMs are busy.
-Gaps include CPU/driver/synchronization effects; they are not exclusively
+Gaps include CPU/driver/synchronization effects. They are not exclusively
 scheduler time. These intervals exclude client/network time outside the GPU
 window and therefore are not end-to-end latencies or pure decode TPOT.
 
@@ -55,7 +55,7 @@ workload. A separate prefill-only/TTFT benchmark is still needed.
 ### Learning-request exclusion
 
 An initial analysis grouped kernels using a 10 ms idle-gap threshold. This
-incorrectly merged learning and measured requests in several vectors; those
+incorrectly merged learning and measured requests in several vectors. Those
 original `*.timeline.csv` and `*.kernels.csv` files are NOT valid results.
 The corrected `*.measured-*.csv` and corresponding SQL exclude the learning
 request using its terminal greedy dispatch: `output + ceil(input/256) - 1`
@@ -76,8 +76,8 @@ registers/thread 58 -> 80, no register spills in either compilation. Hence
 this is not an isolated barrier-count experiment: resource allocation and
 input reuse also change. The variant is deliberately NOT wired into serving.
 
-Graph-replayed, warmed deterministic synthetic inputs; microseconds per
-launch. A/A controls varied by about 1%; A/B repeated and reversed execution
+Graph-replayed, warmed deterministic synthetic inputs. Microseconds per
+launch. A/A controls varied by about 1%. A/B repeated and reversed execution
 order showed the same directional effects. Full QKV outputs and both KV
 buffers compared byte-for-byte, with zero mismatches/non-finite active values.
 This is differential testing, not independent model correctness or a
@@ -109,20 +109,20 @@ Change only grid X from fixed 16 to `ceil(active_tokens/16)`:
 | 256 | 210.767 -> 210.684 | 227.188 -> 227.128 |
 
 Production trace distinction: short C1 executes 5208 QKV calls at grid X=16
-and 1932 at X=1; C8's steady decode already executes at X=1. Therefore the
+and 1932 at X=1. C8's steady decode already executes at X=1. Therefore the
 fixed-to-compact benefit cannot be credited to existing C8 decode. Likewise,
 the C1 hoisting benefit largely disappears after compacting the grid. Shape
-and launch-policy interactions require separate treatment; gains cannot be
+and launch-policy interactions require separate treatment. Gains cannot be
 added together or multiplied into serving speedup claims.
 
 ## Hardware counters: access and findings
 
 The host sets `RmProfilingAdminOnly=1`. Normal-user Nsight Compute failed with
-`ERR_NVGPUCTRPERM`; this restricts performance counters, not inference.
+`ERR_NVGPUCTRPERM`. This restricts performance counters, not inference.
 After explicit user authorization, administrator Nsight Compute collected C1
 and C8 reports successfully. No persistent permission change, driver reload,
 reboot, or clock locking was performed. Reports use 40-pass replay and default
-profiling cache behavior; their durations/cache rates are not representative
+profiling cache behavior. Their durations/cache rates are not representative
 warm-serving benchmark values.
 
 Baseline QKV, fixed grid:
@@ -137,10 +137,10 @@ Baseline QKV, fixed grid:
 | Local/shared spilling requests | 0 | 0 |
 
 C8 also reports ~1.9-way shared-load bank conflicts. Its source counters flag
-excess global sectors while DRAM transferred sectors are nearly fully used;
-these are different measurements. Global coalescing is not conclusively
+excess global sectors while DRAM transferred sectors are nearly fully used.
+These are different measurements. Global coalescing is not conclusively
 excluded. Main actionable inference: latency hiding, memory dependence,
-layout and useful parallelism deserve experiments; peak math throughput is
+layout and useful parallelism deserve experiments. Peak math throughput is
 not currently saturated. The reported dominant stall is long scoreboard,
 not a direct confirmation that padding barriers alone dominate. Nsight's
 estimated local speedups are not measured speedups and are not reported here.

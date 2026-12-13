@@ -17,7 +17,7 @@ isolated kernel results, not a new serving or vLLM/SGLang comparison.
 - Attention: a pure, capacity-preserving rectangular-to-microtile bijection
   replaces full-row operand storage. CUDA chooses 16×16 microtiles and WMMA
   leading dimension 16. Q/K/V and BF16 probability producers and consumers
-  use the same map; F32 probabilities in scalar-PV schedules stay row-major.
+  use the same map. F32 probabilities in scalar-PV schedules stay row-major.
 
 Neither transformation reassociates the ordered reduction, changes numeric
 rounding, introduces model-family branches, or adds runtime allocation.
@@ -28,9 +28,9 @@ in the CUDA backend. Existing launch and shared-memory capacities are retained.
 
 RTX 5060 Ti, `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`, PCI
 `00000000:17:00.0`. Immediate control is the previous measured kernel set at
-`407d9f2`, not the original slower kernels. Synthetic BF16 inputs; serialized
+`407d9f2`, not the original slower kernels. Synthetic BF16 inputs. Serialized
 old/new measurements, three interleaved trials with three warmup launches.
-Gate/up uses 30 measured launches per trial; attention uses 20. Values are
+Gate/up uses 30 measured launches per trial. Attention uses 20. Values are
 medians in microseconds, rounded to two decimals.
 
 | Kernel | Tokens | Previous | New | Speedup |
@@ -44,7 +44,7 @@ medians in microseconds, rounded to two decimals.
 
 Gate/up checks the token vector 1,7,17,63,64,65,255,256,257,504,1024.
 The below-256 path is unchanged. The down kernel in the combined module also
-passes a full differential regression across that vector; its timings are
+passes a full differential regression across that vector. Its timings are
 unchanged within run noise. Attention checks 1,7,17,31,32,33,63,65,504,1024
 query tokens with a 1528-token context. All complete output/workspace buffers,
 including sentinel-initialized untouched tails, match the previous kernels
@@ -70,7 +70,7 @@ cycles per issue, not wall-time percentages.
 Attention shared-load conflicts fall **85.3%**, validating the targeted layout
 change. Producer shared-store conflicts increase, so this does not eliminate
 all shared-memory contention. Gate/up improves weight reuse and latency, but
-does not reduce aggregate bank conflicts; duplicated input reads and the
+does not reduce aggregate bank conflicts. Duplicated input reads and the
 terminal handoff are explicit tradeoffs, not a claim of optimal reuse.
 
 ## Validation and reproduction
@@ -81,7 +81,7 @@ cover ownership for all tail lengths and admitted consumer counts, epilogue
 capacity, bijective compact layout, vector alignment, scalar-PV mapping and
 unchanged decode emission.
 
-The final affected-package suite passes **105/105** tests; the full native
+The final affected-package suite passes **105/105** tests. The full native
 warning-denied suite passes **3639/3639**. Native checking, formatting and
 interface generation pass.
 
@@ -114,8 +114,8 @@ Selected source hashes:
 Implementation commits: `26f8032` (sibling reuse), `6779822` (compact layout).
 Archive: `/run/user/1000/lunaflux-two-fixes-archive-20260909-r1/results.tar.gz`.
 SHA-256: `b0abe76c6302c17c187e86aa1ac33be831f7f25095cec9702e2ff76a065ca1b5`.
-Downloaded to `/private/tmp/lunaflux-two-fixes-results-20260909-r1/results.tar.gz`;
-the local hash matches.
+Downloaded to `/private/tmp/lunaflux-two-fixes-results-20260909-r1/results.tar.gz`.
+The local hash matches.
 
 No production deployment, baseline-engine rerun or end-to-end speedup claim
 is part of this measurement.

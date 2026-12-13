@@ -6,12 +6,12 @@ Do not promote this candidate. All six dual-Spark cells are inconclusive under
 the fixed gate: every one of five paired reductions must reach 3%. Median
 reductions are positive, 0.92–2.12%, but the additional instructions offset
 most of the latency-hiding benefit. Production source and fixtures are restored
-exactly to the accepted page-batch implementation. No serving bundle was rebound;
-this is not an end-to-end or new vLLM/SGLang comparison.
+exactly to the accepted page-batch implementation. No serving bundle was rebound.
+This is not an end-to-end or new vLLM/SGLang comparison.
 
 One finite candidate, three workload cells per host, five alternating pairs per
-cell, 30 GPU-event repeats per pair. .178 and .179 ran timings concurrently;
-after timings .179 collected matched hardware counters while .178 ran short
+cell, 30 GPU-event repeats per pair. .178 and .179 ran timings concurrently.
+After timings .179 collected matched hardware counters while .178 ran short
 sanitizer checks and long memcheck. One GPU job per host, no concurrent compiler
 job during unprofiled measurements. Both devices are idle at completion.
 
@@ -21,7 +21,7 @@ The existing split effect plan already stages next K before current PV. This
 experiment does **not** move that copy or claim it was previously serialized.
 It moves only immutable next-page metadata lookup to AfterKeyPublication,
 before current QK arithmetic, reusing the existing pure PagedTileEpochs ownership
-relation. Current K has consumed its identity; current V retains its already
+relation. Current K has consumed its identity. Current V retains its already
 resolved pointer. Validation stays at K consumption, not speculative production.
 
 The CUDA terminal lowering uses a volatile `ld.global.u32` to prevent sinking
@@ -35,7 +35,7 @@ branch or permanent toggle.
 
 ## Unprofiled paired results
 
-Q2048; runtime envelope rows32, block128, grid63×16×1 for both artifacts.
+Q2048. Runtime envelope rows32, block128, grid63×16×1 for both artifacts.
 Times are median microseconds. Reduction is the median of individual paired
 ratios, not the ratio of medians.
 
@@ -84,7 +84,7 @@ reducing their guard cost or changing a larger reuse boundary.
 
 Next structural hypothesis, **not yet implemented or measured**: the pure
 query-owned frontier and ownership classifier admit only Q32/Q64. A Q128
-alternative could reuse each KV tile across twice as many queries; shared-memory
+alternative could reuse each KV tile across twice as many queries. Shared-memory
 and residency costs must be measured, and tail/runtime-bucket work must remain
 included. Earlier "retain query128" experiments referred to retained head
 dimensions, not a 128-row query tile. This is a new experiment, not a claimed win.
@@ -95,19 +95,19 @@ All 30 timing pairs are bitwise equivalent and pass the sampled BF16 oracle
 ceiling 0.003. Q129/R2/H128 memcheck, racecheck and synccheck pass with zero
 errors/hazards, oracle maxabs 0.000330008. Q2048/R2/H28672 memcheck passes,
 oracle maxabs 0.000377474. Candidate reports 237 registers, two resident blocks,
-zero local bytes. Experimental affected tests passed 121/121; restored source
+zero local bytes. Experimental affected tests passed 121/121. Restored source
 and physical IR pass 120/120. Offline helper tests pass 3/3. Scoped native
 checks use the existing warning exclusions 20/79/29/25, not a clean-whole-tree
 claim. Public APIs are unchanged.
 
-GPU178 UUID `GPU-9c3d3cf0-439a-5da2-67e9-20414255879f`;
+GPU178 UUID `GPU-9c3d3cf0-439a-5da2-67e9-20414255879f`.
 GPU179 UUID `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`. Both GB10/sm121.
 GPU jobs are capped at 16GiB, MemorySwapMax=0, bounded tasks and 600 seconds.
 Before/after paired MemAvailable readings exceed 122,087,744KiB against a
 32GiB reserve. Existing host swap is not asserted to be zero, and outer helper
 unit memory peaks are not serving-process peak-memory measurements.
 
-Numerical law `approx-base2-f32-v1`; c30322/Q64/K64, stage1.
+Numerical law `approx-base2-f32-v1`. C30322/Q64/K64, stage1.
 Baseline cubin `7b42b3531466f5fe22c59e5aac2883db68984907c49a5637ac5f1358ad2eab57`.
 Experimental source `7b57beb265384418149dfb3ee49ec51c54435a337683f9dab1727f8752adca2a`.
 Experimental cubin `e0a276f396790c00b1fae5929616d9831cb49edf471bb96dcbce550aded8e78d`.

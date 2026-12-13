@@ -4,7 +4,7 @@
 
 Reject this production change. Balancing the maximum dependency reaches the
 selected executable, but does not improve the measured kernel materially.
-Six paired medians range from −0.44% to +0.39%; none passes the unchanged
+Six paired medians range from −0.44% to +0.39%. None passes the unchanged
 five-pair, 3%-per-pair gate. Restore owned production IR, renderer, fixtures
 and generated interface exactly. Keep the external experiment, a reusable
 offline numeric probe and the SASS dependency analyzer.
@@ -17,13 +17,13 @@ was rebound and no new end-to-end/vLLM/SGLang comparison is claimed.
 
 One maximum-tree alternative, three Q2048 workloads, five alternating pairs
 each on both Sparks, 30 CUDA-event repetitions per member. .178 and .179 ran
-timings concurrently; afterwards .178 ran sanitizers and .179 captured counters.
+timings concurrently. Afterwards .178 ran sanitizers and .179 captured counters.
 There was only one GPU job per host. CPU builds did not overlap unprofiled timings.
 
 An experimental immutable `RowScoreMaximum` plan groups score elements by
 their existing probability-row ownership and constructs a balanced maximum
-tree. Pure construction covers irregular and power-of-two key-fragment counts;
-leaf order and negative-infinity identity are explicit. CUDA rendering consumes
+tree. Pure construction covers irregular and power-of-two key-fragment counts.
+Leaf order and negative-infinity identity are explicit. CUDA rendering consumes
 that plan. No model name, machine name, new runtime scan or request JIT appears.
 
 This is maximum selection, not floating-point sum reassociation. QK/PV product
@@ -32,7 +32,7 @@ order, probability/denominator sum order, BF16 rounding, score scaling and
 behavior was separately tested on the target device. The implementation also
 compiled for the grouped matrix-decode caller of this shared renderer, but the
 timing/correctness campaign here covers the named prefill kernel only. Rejection
-restores both callers; no unqualified grouped-decode change remains enabled.
+restores both callers. No unqualified grouped-decode change remains enabled.
 
 ## Propagation beyond source text
 
@@ -55,7 +55,7 @@ Regression tests cover register reuse, butterfly propagation and CSV quoting.
 
 The observed maximum-selection dependency prefix is **19 → 8**, not an elapsed
 cycle estimate. The baseline includes both row roots before its first
-exponential; the tree overlaps that first exponential with the remaining
+exponential. The tree overlaps that first exponential with the remaining
 row's final maximum operation. Its prefix has38 versus37 maximum instructions,
 but complete executed maximum totals are identical. Do not present the prefix
 count as an instruction-count saving or a complete cross-iteration critical path.
@@ -76,7 +76,7 @@ summarized medians. Negative reduction is slower.
 
 No losing pair is discarded. The .179 two-row cells are classified as
 regressions by the unchanged driver. Cross-host absolute differences are not
-framework effects; decisions compare artifacts on the same host.
+framework effects. Decisions compare artifacts on the same host.
 
 ## Matched counters and next-action evidence
 
@@ -104,7 +104,7 @@ page-bound comparison's long-scoreboard samples47,040→45,857. These observatio
 show that the targeted maximum chain changes while substantial tensor and
 load-dependent paths remain. Samples are neither elapsed cycles nor additive
 allocations of a serving gap. Profile durations7.169/7.168ms are not used for
-acceptance; stall-fraction changes alone are not performance wins.
+acceptance. Stall-fraction changes alone are not performance wins.
 
 Together with the [row-mask trial](BENCHMARK_AKO_PROBABILITY_MASK_2026-10-05.md)
 and earlier unit-rescale trial, this argues against another round of maximum
@@ -123,14 +123,14 @@ oracle maxabs0.000377474. This is not whole-model quality admission.
 The standalone `score_maximum_numeric.cu` probe compares linear and balanced
 CUDA fmaxf over4,096 deterministic16-element cases: all signed-zero/nonfinite
 edges, mixed edges and random float bit patterns. It passes bitwise on both
-Sparks. .178 also passes full-leak-check memcheck; the probe checks each CUDA
+Sparks. .178 also passes full-leak-check memcheck. The probe checks each CUDA
 status and deterministically releases both allocations. It is offline-only,
 not linked into production. This numeric primitive check does not qualify
 unmeasured kernel families or shapes.
 
 Minimum observed MemAvailable121,585,444KiB, reserve33,554,432KiB. CPU units:
-8GiB/no swap/TasksMax128/300s. GPU units:16GiB/no swap/TasksMax64/600s; counter
-capture uses authorized root access. GPU jobs are serialized per host; both
+8GiB/no swap/TasksMax128/300s. GPU units:16GiB/no swap/TasksMax64/600s. Counter
+capture uses authorized root access. GPU jobs are serialized per host. Both
 are idle at terminal checks. Unified-memory GPU usage is not invented from
 unavailable nvidia-smi fields.
 
@@ -138,7 +138,7 @@ Experimental native tests: physical IR33, renderer88, lowering7, all passed.
 Restored production:32+88+7, all passed. Scoped checks deny warnings with the
 existing migration exclusions20/79/29/25. Generated owned interfaces match
 after scoped `moon info`. Offline schedule/report/maximum-chain tests pass4/4.
-Unrelated working-tree changes are preserved; no whole-tree-clean claim.
+Unrelated working-tree changes are preserved. No whole-tree-clean claim.
 
 ## Preserved reproduction
 

@@ -20,12 +20,12 @@ unfinished ordered-execution integration.
 2. An immutable AOT module declares its output ownership as
    `PrefillRowsOnly` or `AllActiveRows` at startup.
 3. The pure mixed-phase list rewrite preserves upstream KV write and
-   downstream consumers. An all-row writer has no decode companion;
-   a prefill-only writer has a disjoint companion.
+   downstream consumers. An all-row writer has no decode companion.
+   A prefill-only writer has a disjoint companion.
 4. CUDA lowering emits the pinned reference specialization. Its exact-size
-   CSR tail resolver is bounded; original dependency headers are untouched.
+   CSR tail resolver is bounded. Original dependency headers are untouched.
 5. Pure decode stays independent. Fresh decode measurements bind the exact
-   new bundle scope; replacing prefill does not justify relabeling old timing
+   new bundle scope. Replacing prefill does not justify relabeling old timing
    records.
 
 No extra request-path validation, JIT, allocation or host/device diagnostic
@@ -51,7 +51,7 @@ matched 96 measured steps in each arm. Mixed attention took 1330.47 ms in the
 control versus 850.74 ms reference prefill + 541.99 ms compiled decode in the
 integration. Other mixed kernels were essentially unchanged (1181.33 versus
 1180.11 ms). The earlier winning diagnostic executed *all* mixed rows in one
-reference call; this first integration did not reproduce that ownership.
+reference call. This first integration did not reproduce that ownership.
 
 Replacing the whole attention bundle also invalidated its measured route
 table. The fallback split-decode policy only covered batch one, losing the
@@ -61,18 +61,18 @@ kernel.
 
 The preceding packaging failure is preserved separately at
 `/home/wlc004s/lunaflux-reference-integration-20261008.gOfWMvlo` (macOS `._`
-metadata entered the source overlay; no GPU test ran there).
+metadata entered the source overlay. No GPU test ran there).
 
 ## Revised integration and bounded retest
 
 Root: `/home/wlc004s/lunaflux-reference-integration-20261008.G89e6nwn`.
 Uses explicit all-active mixed ownership and new decode-route measurements.
 Local targeted native tests passed 294/294 (293/293 for the physically tested
-overlay; the additional test preserves the independent FlashInfer page-4
+overlay. The additional test preserves the independent FlashInfer page-4
 capability, without changing the measured FlashAttention specialization).
 Existing toolchain deprecation
-warnings use the repository experiment exclusions `-79-20-29-25-92-14`;
-this is not an unfiltered warning-denied claim.
+warnings use the repository experiment exclusions `-79-20-29-25-92-14`.
+This is not an unfiltered warning-denied claim.
 
 The revised AOT kernel passed the independent FP64 oracle and CUDA memcheck,
 racecheck, initcheck and synccheck. The oracle covers exact-size shuffled CSR,
@@ -81,7 +81,7 @@ inactive output preservation. These are component-level numerical checks,
 not a broad model-quality or production qualification.
 
 The corrected paired retest used the same four fresh starts and six samples
-per arm/cell. Throughput is aggregate output tokens per second; completion
+per arm/cell. Throughput is aggregate output tokens per second. Completion
 change compares median wall time, with positive meaning slower.
 
 | Input / output / concurrency | Control ms | Reference ms | Control tok/s | Reference tok/s | Completion change |
@@ -98,7 +98,7 @@ sample. Keep explicit opt-in, not a global default or framework-parity claim.
 Fresh baseline/ordinary/split-decode calibration is supported. Automatic
 workload-specific selection between this reference implementation and the
 compiler implementation still needs a complete-chain comparison and route
-integration; do not simply transfer the old prefill table.
+integration. Do not only transfer the old prefill table.
 
 The separate 8K trace verifies propagation:
 
@@ -111,14 +111,14 @@ The separate 8K trace verifies propagation:
 
 Both traces exclude 96 warmup graph launches and retain 96 measured launches.
 The all-row reference symbol does not distinguish pure prefill from mixed
-requests; its report therefore labels that group `prefill_or_mixed` instead
+requests. Its report therefore labels that group `prefill_or_mixed` instead
 of inventing a per-phase split from a kernel name. The earlier compiled
 decode companion is absent on those steps. The independent pure-decode
 path and call count are retained. This is a systems timeline, not a fresh
 Nsight Compute hardware-counter comparison.
 
 A final 32K/C2 diagnostic traces both warmup and measured waves (190 graph
-launches in each arm; not presented as warmup-excluded steady-state timing).
+launches in each arm, not presented as warmup-excluded steady-state timing).
 Prefill/mixed attention increases from 7525.94 to 7886.23 ms, while other
 prefill/mixed kernels remain 2578.05 versus 2578.45 ms. Pure decode attention
 is 3601.02 versus 3608.12 ms with 7056 calls in both arms. The remaining
@@ -128,7 +128,7 @@ not yet identify its instruction/stall-level cause.
 
 The explicit memcheck leak check reports zero leaked bytes/allocations.
 Failed harness attempts remain preserved: calibration initially indexed the
-shared-memory argument instead of the module path; timing initially reused
+shared-memory argument instead of the module path. Timing initially reused
 stale systemd unit names. Corrected controllers and timing live under separate
 names (`reference_serving_integration_v2/v3.mbtx`, `timing-retry`). Neither
 failure is counted as a timing sample.
@@ -137,13 +137,13 @@ The first remote `moon info` failed because the frozen tools lost executable
 permission on `mooninfo`/`moonfmt`. Validation uses a disposable byte-identical
 toolchain copy with only those permission bits repaired, not a changed
 benchmark compiler. Interface generation, formatting check and native check
-passed; the isolated Linux full native suite passed **3442/3442**.
+passed. The isolated Linux full native suite passed **3442/3442**.
 
 ## Commits and preserved evidence
 
 The implementation is committed as `de57c072` (`feat(attention): integrate
 AOT reference mixed-row ownership`). The physical source archive uses the
-base and explicit overlay described above; unrelated working-tree changes
+base and explicit overlay described above. Unrelated working-tree changes
 are excluded.
 
 Both evidence archives were downloaded without overwrite to
@@ -160,7 +160,7 @@ extraction into separate directories. The first archive is the compact
 evidence copy: unchanged model payloads are excluded, with its parent archive
 hash and correction note retained. The original remote archive is preserved.
 Timing comparisons, raw Nsight traces, oracle/sanitizer logs, source identity
-and failed integration attempts remain available; failed attempts are not
+and failed integration attempts remain available. Failed attempts are not
 included in benchmark samples.
 
 All physical runs are serialized under user-systemd runtime/memory limits,

@@ -38,7 +38,7 @@ problem cannot simply be attributed to having fewer blocks than SMs.
 Short-input C8, microseconds per launch. Quantiles are nearest-rank summaries
 of the indicated kernel/geometry across one measured trace window, not
 confidence intervals across independent runs. Context length changes during
-decode, so attention's spread includes changing work, not just timing jitter.
+decode, so attention's spread includes changing work, not only timing jitter.
 
 | Kernel | Calls | Median µs | P95 µs | Maximum µs |
 | --- | ---: | ---: | ---: | ---: |
@@ -54,7 +54,7 @@ decode, so attention's spread includes changing work, not just timing jitter.
 All displayed LunaFlux launches have a nonzero CUDA graph ID. The vLLM LM-head
 row has no graph ID yet is much faster. Therefore “enable CUDA Graph” does not
 explain or solve this LM-head gap. Launch shape, library algorithm and memory
-schedule remain different variables; graph membership is not a controlled A/B.
+schedule remain different variables. Graph membership is not a controlled A/B.
 
 ## 3. Each prefill chunk, not just the whole request
 
@@ -82,7 +82,7 @@ time is approximately **4.41 ms**. The completion path checks
 `produces_token` before selecting/emitting a prefill token, but the measured
 device launches have already happened. This is a specific output-demand
 elimination candidate. Its measured budget is only ~2.2% of the 200.3 ms
-prefill kernel time here; fixing it alone would not close the attention gap.
+prefill kernel time here. Fixing it alone would not close the attention gap.
 Skipping these operations needs an executor/graph variant that preserves KV
 effects and handles mixed steps where other rows do produce tokens.
 
@@ -97,7 +97,7 @@ Partitioning the 79 forwards by presence of the prefill-named attention kernel:
 
 This shows that 72.8% of kernel time lies in **prefill-containing steps**,
 not that 72.8% is pure prefill work. The matrix-tiled prefill emitter traverses
-all `row_count` rows rather than only `prefill_count`; some of these steps
+all `row_count` rows instead of only `prefill_count`. Some of these steps
 include already-decoding requests. The changing head time (about 0.74 to
 2.48 ms) is another visible indication that these steps are not identical
 single-request chunks. Inferring an exact live-row count from head duration
@@ -124,17 +124,17 @@ first and last 32 decode-only steps. This is not client TPOT.
 | QKV | 2.3976 | 2.4043 |
 
 About 99% of this window-to-window increase is in attention. The expensive
-LM head is a nearly constant per-step tax; attention is the context-growth
+LM head is a nearly constant per-step tax. Attention is the context-growth
 tax. For C1 the corresponding attention average grows only 0.6480 → 0.8282
 ms, under a different direct/split schedule mix. Neither comparison isolates
-the effect of one partition threshold; that requires fixed-context A/B.
+the effect of one partition threshold. That requires fixed-context A/B.
 
 ## 5. New QKV factorial microbenchmark
 
 Same existing diagnostic QKV CUBINs, deterministic synthetic input, no serving
 deployment. Three repeats, 500 launches captured into each warmed CUDA graph
 and timed by CUDA events. Fixed-grid A/B order is reversed in repeat 2.
-Full output and both KV buffers are compared byte-for-byte; all successful
+Full output and both KV buffers are compared byte-for-byte. All successful
 cases have zero differences and zero non-finite active outputs. This is not
 an independent model oracle or a sanitizer test.
 
@@ -142,7 +142,7 @@ The baseline zero-pads a partial input tile inside its output/K loops. The
 hoisted variant materializes reusable padded input earlier. This also changes
 shared memory 8704 → 40960 bytes and registers/thread 58 → 80, so the variant
 does not isolate barriers alone. Both compiled variants report no spills.
-Fixed grid X=16; compact grid X=ceil(active tokens/16), with the same CUBIN.
+Fixed grid X=16. Compact grid X=ceil(active tokens/16), with the same CUBIN.
 Means of three measurements, µs/launch:
 
 | Tokens | Baseline fixed | Baseline compact | Hoisted fixed | Hoisted compact |
@@ -157,21 +157,21 @@ Means of three measurements, µs/launch:
 | 128 | 113.978 | 115.116 | 121.027 | 120.762 |
 | 256 | 211.065 | 211.310 | 227.168 | 227.203 |
 
-Tokens 1/8/32 are separate single-token rows; other counts are one prefill
+Tokens 1/8/32 are separate single-token rows. Other counts are one prefill
 row. The 15→16→17 boundary is therefore the cleaner partial-tile comparison.
 
 - At 8 tokens, the same compact launch improves 56.001 → 22.195 µs (~2.52×)
   with hoisting/resource changes. Compacting baseline alone saves only ~6%.
 - At 1 token, hoisting after compacting is slightly worse, not a win.
-- At 256 tokens, hoisting is ~7.6% slower; at 128 it is also worse.
+- At 256 tokens, hoisting is ~7.6% slower. At 128 it is also worse.
 - At 16 tokens, the full tile still improves. Therefore “padding removal”
-  alone cannot explain the result; input reuse/resource scheduling matters.
+  alone cannot explain the result. Input reuse/resource scheduling matters.
 - Serving C8 already uses compact QKV grid X=1. Do not credit fixed→compact
   savings to it again. Synthetic microbench latency is not its measured
   85.7 µs serving latency: weights/cache/interleaving and inputs differ.
 
 The actionable compiler feature is a **shape-conditioned choice among legal
-storage schedules**, with measured costs; not a global hoisting switch.
+storage schedules**, with measured costs, not a global hoisting switch.
 
 ## 6. What is still missing?
 
@@ -179,14 +179,14 @@ We now have shape/geometry, per-launch distributions, per-step phase costs,
 context growth and one controlled storage/grid experiment. We still do not
 have fresh production-shape hardware counters for LM head/MLP/attention,
 or an isolated same-runtime mixed-vs-separated attention experiment.
-Existing QKV Nsight Compute reports use replay and synthetic fixed grids;
-their occupancy/stall numbers must not be relabeled as counters for current
+Existing QKV Nsight Compute reports use replay and synthetic fixed grids.
+Their occupancy/stall numbers must not be relabeled as counters for current
 compact C8 serving. Kernel duration alone cannot distinguish DRAM traffic,
 L2 reuse, shared-bank conflicts and scoreboard stalls conclusively.
 
-Next discriminating measurements are: gate-up output tiling at fixed math;
-LM-head active-row sweep with measured memory traffic; fixed-context attention
-direct/split crossover; and mixed-row vs phase-separated execution with exact
+Next discriminating measurements are: gate-up output tiling at fixed math.
+LM-head active-row sweep with measured memory traffic. Fixed-context attention
+direct/split crossover, and mixed-row vs phase-separated execution with exact
 row metadata. Output-demand elimination has a smaller, already bounded budget.
 
 ## Artifacts and validation
@@ -194,7 +194,7 @@ row metadata. Output-demand elimination has a smaller, already bounded budget.
 - Combined derived-data/script archive:
   `/private/tmp/lunaflux-fine-diagnosis-20260906-r1.tar.gz`, SHA-256
   `48ee536c5b973bfb000e6b201963f0d0a9938ccec05af8e67881b2e5eff2e795`.
-  Raw Nsight traces remain in the previous four-engine archive; this smaller
+  Raw Nsight traces remain in the previous four-engine archive. This smaller
   archive contains the new analyses and QKV results. Final GPU process query
   was empty after all diagnostic runs completed.
 - Derived trace distributions and step CSV/SQL:
@@ -202,7 +202,7 @@ row metadata. Output-demand elimination has a smaller, already bounded budget.
 - New QKV controls and summary:
   `/private/tmp/lunaflux-fine-qkv-20260906-r2` (same basename under remote
   `/dev/shm`). Initial r1 used the older probe lacking compact CLI support and
-  exited 2 before a GPU result; preserved, not counted. r2 uses existing
+  exited 2 before a GPU result. Preserved, not counted. r2 uses existing
   `probe-v3` without recompilation.
 - Scripts: `lunaflux-fine-trace-20260906.mbtx`,
   `lunaflux-fine-step-windows-20260906.mbtx`,
@@ -211,5 +211,5 @@ row metadata. Output-demand elimination has a smaller, already bounded budget.
 - Trace grouping checks: every LunaFlux step has exactly 28 QKV layer
   launches, one LM head and one greedy launch. No warmup enters these windows.
 - Analysis and orchestration follow the MoonBit skill's `.mbtx` requirement.
-  No production implementation changed; no full suite was needed for these
+  No production implementation changed. No full suite was needed for these
   diagnostic/documentation changes. Unrelated working-tree edits are preserved.

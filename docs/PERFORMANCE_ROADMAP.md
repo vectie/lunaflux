@@ -3,7 +3,7 @@
 This roadmap records the optimization work that changes inference speed. It is
 deliberately separate from release qualification and physical-evidence history.
 The normal loop for this work is focused correctness tests plus a short Qwen
-benchmark; broad sanitizer, soak, and release campaigns run only when their
+benchmark. Broad sanitizer, soak, and release campaigns run only when their
 boundary changes.
 
 ## Current measured position
@@ -28,14 +28,14 @@ SGLang before deep numeric optimization. The remaining gap is primarily in the
 GPU program:
 
 - a full Qwen3-0.6B step still expands to roughly 311 launches because most
-  semantic operations remain standalone;
-- projection uses one hand-written shape policy rather than an autotuned
-  backend portfolio;
+  semantic operations remain standalone.
+- projection uses one hand-written shape policy instead of an autotuned
+  backend portfolio.
 - mixed paged attention assigns one warp to a query head and serially walks
   key positions instead of using distinct tiled prefill and split decode
-  kernels;
+  kernels.
 - production fusion contracts exist, but the benchmarked Qwen deployment does
-  not yet replace the corresponding graph spans;
+  not yet replace the corresponding graph spans.
 - one maximum-capacity execution graph relies on count guards instead of a
   small set of batch/shape buckets.
 
@@ -75,7 +75,7 @@ public architecture.
 
 1. Decode uses a page-aware tiled or split-K strategy with vectorized KV loads.
 2. Prefill uses causal tiled attention with online softmax and paged KV write.
-3. Mixed batches compose the two prepared launches; neither phase pays the
+3. Mixed batches compose the two prepared launches. Neither phase pays the
    other's branch and launch geometry.
 4. Prefix-reused pages and request-private tails retain the existing KV
    ownership contract.
@@ -85,13 +85,13 @@ public architecture.
 Wire the already typed patterns into dense Qwen plans when adjacency, layout,
 and numerical contracts match:
 
-- residual add + RMSNorm;
-- Q/K normalization + RoPE;
-- QKV projection + Q/K normalization + RoPE + positioned KV write;
+- residual add + RMSNorm.
+- Q/K normalization + RoPE.
+- QKV projection + Q/K normalization + RoPE + positioned KV write.
 - other fusions only after a step profile shows material benefit.
 
 The plan builder recognizes semantic patterns. The selected backend decides
-whether a fused implementation exists; model-family branching never enters the
+whether a fused implementation exists. Model-family branching never enters the
 executor.
 
 ### P1: execution-graph buckets and overlap
@@ -103,10 +103,10 @@ serialization where correctness permits.
 
 ### P1/P2: sampling, quantization, and speculative decoding
 
-- keep greedy, top-k, and top-p selection on device;
-- deploy measured FP8/I8/INT4 backends through the same shape selector;
+- keep greedy, top-k, and top-p selection on device.
+- deploy measured FP8/I8/INT4 backends through the same shape selector.
 - add draft/MTP verification as a scheduler capability, with tile-native
-  verification kernels;
+  verification kernels.
 - add grouped GEMM and expert batching before using Qwen MoE as a headline
   benchmark.
 
@@ -116,10 +116,10 @@ Every hot-path change first runs a short deterministic Qwen test with identical
 weights, tokens, output length, sampling, GPU, and concurrency. Promising
 changes then run:
 
-- decode-heavy concurrency `1/8/16/32`;
-- long prefill at fixed output length;
-- long decode at fixed prompt length;
-- shared-prefix and uncached controls;
+- decode-heavy concurrency `1/8/16/32`.
+- long prefill at fixed output length.
+- long decode at fixed prompt length.
+- shared-prefix and uncached controls.
 - dense Qwen and, after grouped expert execution exists, Qwen MoE.
 
 Report TTFT, inter-token latency, request throughput, output-token throughput,

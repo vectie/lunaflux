@@ -7,22 +7,22 @@ The migration replaces removed generic `strconv.from_str` calls with typed
 `string.parse_int`, `parse_int64`, or `parse_uint` calls. Existing error
 translation and canonical spelling checks remain in place. Array construction
 uses `Array(capacity=...)`, retaining each original capacity. Test-only imports
-are scoped to their test builds; unused imports are removed.
+are scoped to their test builds. Unused imports are removed.
 
 No kernel schedule, numeric precision, model graph, or request scheduling policy
 is changed. This compatibility migration alone is not a performance result.
 Rebuild serving executables before comparing the new toolchain with the previous
-benchmark; reusing old executables would not measure this migration.
+benchmark. Reusing old executables would not measure this migration.
 
 Regression coverage includes signed integer extrema, overflow, and rejection of
 noncanonical integer spelling in the evidence reader, alongside the existing
 safetensors integer/range and tokenizer suites.
 
-Local validation: warning-denied native check passed; full native suite passed
+Local validation: warning-denied native check passed. Full native suite passed
 3,712/3,712, followed by the integer-reader package passing 5/5 including the
 new regression. `moon info --target native` completed. The global formatter
-check reports unrelated record-format differences under the new formatter;
-this migration does not include a repository-wide formatting rewrite.
+check reports unrelated record-format differences under the new formatter.
+This migration does not include a repository-wide formatting rewrite.
 Native allocation-test interception headers also emit C attribute warnings
-against the new runtime header; these did not fail the suite. Linux rebuild and
+against the new runtime header. These did not fail the suite. Linux rebuild and
 fresh serving throughput measurements remain separate follow-up validation.

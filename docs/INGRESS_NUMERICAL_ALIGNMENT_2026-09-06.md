@@ -17,7 +17,7 @@ does not contain CUDA names or model-family selection.
 This aligns the epilogue, not the preceding projection's GEMV/GEMM accumulation.
 Physical differential testing and serving measurements must distinguish these
 two boundaries. Partial fusion remains an explicit offline evaluation choice
-until its complete execution path has been checked; no throughput or
+until its complete execution path has been checked. No throughput or
 batch-invariance claim follows merely from source alignment.
 
 ## Implementation and validation
@@ -39,8 +39,8 @@ On the RTX 5060 Ti (`GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`, PCI
 QKV-plus-partial kernels matched bit-for-bit at token counts
 `[1, 2, 15, 16, 17, 32, 64, 128, 256]`. The probe includes untouched output/KV
 sentinels, positioned writes and a sampled independent value-projection oracle.
-Its dyadic dense fixture intentionally makes dot products exactly representable;
-it does not establish equivalence for arbitrary trained weights. Memcheck,
+Its dyadic dense fixture intentionally makes dot products exactly representable.
+It does not establish equivalence for arbitrary trained weights. Memcheck,
 racecheck, synccheck and initcheck all passed for the complete split sequence.
 The failed initial symbol lookup was retained separately, not relabeled a pass.
 
@@ -48,7 +48,7 @@ The failed initial symbol lookup was retained separately, not relabeled a pass.
 
 Both servers used the kernel/runtime source at `8b1f8f5`, Qwen3-0.6B BF16,
 the same GPU and existing greedy token-ID benchmark. Each cell has one warmup
-and two measured trials; values below are the arithmetic mean output tok/s.
+and two measured trials. Values below are the arithmetic mean output tok/s.
 The servers ran serially, partial first and full second. Two trials do not
 justify treating sub-percent differences as significant.
 
@@ -67,7 +67,7 @@ All eight cells produce only sequences present in the full-fusion run, also
 when compared with the preceding `9be6973` full-fusion baseline. Seven cells
 have one unique sequence in both paths. The short 59→256 C8 cell has the same
 three observed sequences in each path. This closes the **new partial-fusion
-sequence divergence** on this vector; it does not establish per-request ordinal
+sequence divergence** on this vector. It does not establish per-request ordinal
 equality or fix the pre-existing C8 batch-dependent variation. Different
 GEMV/GEMM accumulation schedules remain explicitly permitted, not assumed
 bit-exact by functional purity.
@@ -85,12 +85,12 @@ Serving vectors:
 `/dev/shm/lunaflux-baselines-20260906-r1-lunaflux-ingress-aligned-{full,partial}-8b1f8f5`.
 Both isolated servers were stopped after measurement. Production was untouched.
 The downloaded result archive is
-`/private/tmp/lunaflux-ingress-aligned-20260906-results.tar.gz`; local and remote
+`/private/tmp/lunaflux-ingress-aligned-20260906-results.tar.gz`. Local and remote
 SHA-256 both equal
 `52cf6e38a78503721f57dc6415d76d7c01a760b7a8e2ea8d36c9bbc552afae34`.
 
 Still unimplemented: distinct projection/ingress artifacts selected per bucket
 at startup. Existing bucket capture varies launch geometry and attention
 variants, not every projection/fusion artifact. Captured suffix arithmetic is
-still predicated rather than a separately pruned graph. This follow-up does not
+still predicated instead of a separately pruned graph. This follow-up does not
 claim completion of those workstreams or removal of C8 sequence variation.

@@ -32,7 +32,7 @@ The selected full ingress is now **64 token rows per head**, with one column
 window, cached rotary preparation, and asynchronous operand staging. The old
 16-row/multiple-column-window diagnosis is not the current executed path.
 Its headwise projection geometry may still restrict reuse, but that needs a
-new exact-chain experiment; the old diagnosis cannot establish the present
+new exact-chain experiment. The old diagnosis cannot establish the present
 cost by itself.
 
 The selected long gate/up is still the ordinary split-sibling path, not the
@@ -51,7 +51,7 @@ The reason is explicit in the generic physical planner:
 `ProjectionPhysicalPipeline::new` replaces the supplied transfer execution
 with `SerialTransfer` whenever `SegmentedSiblingTransport` is selected.
 The terminal producer accordingly emits synchronous
-`ld.global.v4.u32 → st.shared.v4.u32`, rather than an asynchronous transfer.
+`ld.global.v4.u32 → st.shared.v4.u32`, instead of an asynchronous transfer.
 This is a real executable restriction, not a missing pass count or a model
 branch. However, the existence of this restriction does **not** establish
 that changing it is faster.
@@ -59,7 +59,7 @@ that changing it is faster.
 The next bounded experiment should retain the same arithmetic order, tile
 geometry, segment/vector ownership, layout, and epilogue, while allowing the
 typed physical effect plan to express an asynchronous segmented producer.
-The compiler should own issue/consume/await/publication ordering; CUDA lowering
+The compiler should own issue/consume/await/publication ordering. CUDA lowering
 should only realize those effects. Compare:
 
 1. Exact selected gate/up and down hardware counters, including long and
@@ -73,7 +73,7 @@ should only realize those effects. Compare:
 
 No such asynchronous segmented change is enabled by this report, and no new
 physical improvement is claimed. GPU work awaits the shared-host serialized
-slot; no GPU workload was launched for this offline follow-up.
+slot. No GPU workload was launched for this offline follow-up.
 
 ## Remaining attribution boundary
 
@@ -86,7 +86,7 @@ The trace contains forward-level work markers and CCCL scopes, but not
 projection-specific operator names or GEMV arguments. The new offline
 summarizer deliberately retains these operations as unresolved. To resolve
 them, a reference capture needs semantic operation markers or authoritative
-captured call arguments; launch geometry alone is insufficient.
+captured call arguments. Launch geometry alone is insufficient.
 
 ## Reproduction and retained output
 
@@ -112,7 +112,7 @@ GEMV/reduction as unresolved and avoid confusing FlashAttention's embedded
   `b0eaf06e4cdebadbebc517ff3d1579d2b7630e5afa4dda0b64a6f62e51bf3885`.
 - Inputs are the preserved
   `/home/wlc004s/lunaflux-full-step-measure-v2-20261004.tIVT3hCB/campaign/*/work-shapes.json`
-  files; original captures and serving artifacts were not changed.
+  files. Original captures and serving artifacts were not changed.
 
 See [full-step attribution](BENCHMARK_FULL_STEP_ATTRIBUTION_2026-10-04.md)
 and [previous sibling ownership/transport experiment](BENCHMARK_GATE_OWNERSHIP_TRANSPORT_2026-09-30.md)

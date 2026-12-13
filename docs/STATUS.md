@@ -22,7 +22,7 @@ Both small generated head fixtures pass `.179` correctness/determinism and
 memcheck/leak/race/synchronization gates with 2 GiB/no swap. Paired pre-refactor
 and current fixture timings are effectively unchanged. Affected native tests pass
 103/103 and the full working-tree suite passes 5,095/5,095 with the existing
-warning exclusions; unrelated toolchain/TLS edits are not committed here.
+warning exclusions. Unrelated toolchain/TLS edits are not committed here.
 Source, validation and
 remaining full-checkpoint/quality scope are recorded in
 [the integration report](NUMERICAL_MODEL_INTEGRATION_2026-10-12.md).
@@ -31,7 +31,7 @@ remaining full-checkpoint/quality scope are recorded in
 
 Independent original-checkpoint references now run GLM and DeepSeek across
 both real Sparks, with bounded memory and no overlapping GPU workloads. GLM
-matches 8/8 tokens on one prompt and 7/8 on another; DeepSeek matches the two
+matches 8/8 tokens on one prompt and 7/8 on another. DeepSeek matches the two
 available BOS tokens but differs on the 144-token prompt. Teacher forcing
 retains the native prefix instead of attributing later mismatches across
 different generated contexts. Both models' strict numerical acceptance remains
@@ -39,7 +39,7 @@ open: the GLM reference collapses unequal gate/up FP4 scales, and DeepSeek's
 reference selects mandatory FP8 KV instead of native BF16. Both rank pairs exit
 zero without container OOM and release their GPU owners.
 Original DeepSeek explicitly simulates FP8 on the non-rotary KV prefix before
-BF16 cache publication; the native precision plan preserves that operation.
+BF16 cache publication. The native precision plan preserves that operation.
 Its BF16 storage must not be mistaken for an omission of the simulation.
 
 MiniMax's exact 140-token first-layer replay agrees closely with an independent
@@ -48,8 +48,8 @@ Projection/attention widening did not fix propagated differences. A separate
 normalization-only fifty-layer intervention does improve both difficult inputs:
 worst final-row relative L2 falls from 14.75% to 3.12% for digits and 22.11% to
 9.05% for long input. The source now selects an explicit compensated-F32
-precision law for row/head normalization, preserving every BF16 boundary;
-fresh source-selected kernels reproduce both improvements bitwise and complete
+precision law for row/head normalization, preserving every BF16 boundary.
+Fresh source-selected kernels reproduce both improvements bitwise and complete
 all twelve real-machine corpus cases. Eight worst-row comparisons improve and
 four worsen against the unchanged reference. English/digits/long row/head
 ablations are complete and show nonlinear interaction, not one universally
@@ -57,7 +57,7 @@ faulty normalization kernel.
 Component correctness/determinism and all three CUDA sanitizer checks pass.
 The subsequent `5ccd4147` fix preserves F32 overflow instead of poisoning
 compensation with NaN. Its fresh ARM build and exact-row AOT pass all twelve
-fifty-layer real-machine cases; every final tensor reproduces the preceding
+fifty-layer real-machine cases. Every final tensor reproduces the preceding
 compensated corpus bitwise. The four reference regressions therefore remain,
 not a newly introduced overflow-fix regression.
 This is not yet complete numerical/media-quality acceptance. See the [independent correctness investigation](INDEPENDENT_CHECKPOINT_CORRECTNESS_2026-10-11.md).
@@ -69,12 +69,12 @@ media pipeline: five fifty-block denoising evaluations, then both VAEs, with
 finite video/audio, exit 0, empty stderr, no unit swap and released GPU ownership.
 The requested 32 x 32 / 120-frame request resolves to 124 decoded frames by the
 existing temporal contract. Decoded video/audio differ substantially from the
-previous native arrays (72.05% / 108.17% relative L2); this is **not** a quality
+previous native arrays (72.05% / 108.17% relative L2). This is **not** a quality
 improvement claim. The matched new-runtime/old-conditioning control completes
 but retains the large old/new difference. Source inspection and original-config
 CPU replay identify a concrete cause: RNG v1 mixes the whole plan label into
 the seed, so the audio publication-length correction rerolled initial latents.
-RNG v2 uses only explicit seed/stream/counter. Its regressions pass; a historical
+RNG v2 uses only explicit seed/stream/counter. Its regressions pass. A historical
 effective seed reproduces all old initial cells bitwise. The fresh committed
 `d9e5c996` full-media replay now also reproduces **all 712,128 decoded F32 cells
 bitwise**, with zero video/audio error against the historical native run.
@@ -82,12 +82,12 @@ It completes all five fifty-block evaluations and both VAEs, exits zero with
 empty stderr, zero unit swap and released GPU ownership. This closes the
 rerolled-noise attribution for that fixture, not independent media quality or
 the four encoder/reference regressions. The current working-tree native suite
-passes 4,983/4,983; the clean committed noise packages pass 18/18 separately.
+passes 4,983/4,983. The clean committed noise packages pass 18/18 separately.
 
 MiniMax's `run-joint` now connects its existing generic pipeline cancellation
 to the same explicit request-zero/count CLI suffix. Parsing occurs before
 checkpoint/CUDA access. Counts are completed synchronous prepared frames,
-including conditioning and decoder frames; default execution has no ceiling.
+including conditioning and decoder frames. Default execution has no ceiling.
 Cancellation closes request stages before writing a cancellation marker and
 copies/publishes neither audio nor video. Real execution/cleanup failures still
 propagate. The command's native tests pass 19/19, including cleanup ordering,
@@ -95,9 +95,9 @@ last-frame completion and execution beyond 1,048,576 frames. Fresh commit
 `5008ed24` builds on Spark and passes actual-checkpoint cancellation after two
 conditioning frames, before denoising. Its process exits 0, stderr is empty,
 unit swap peak is zero and the terminal GPU owner query is empty. Only
-`cancelled.txt` is published, with `completed_frames=2`; neither audio nor video
+`cancelled.txt` is published, with `completed_frames=2`. Neither audio nor video
 is copied. Planned aggregate bytes are 81,920,540,616 under the 96-GiB device
-limit; cgroup peak is 44,000,579,584 bytes, not a complete CUDA unified-memory
+limit. Cgroup peak is 44,000,579,584 bytes, not a complete CUDA unified-memory
 residency measure. The 82-second lifetime includes preparation/loading and is
 not inference throughput. Captures are downloaded under
 `/tmp/lunaflux-minimax-joint-request-cancel-20261011-v1/cancellation`.
@@ -113,12 +113,12 @@ It drains issued work, suppresses unpublished output and releases both request
 frontiers without closing the rank session. Verification cancellation also
 drains an issued restore without starting another accepted-prefix replay.
 The explicit CLI replay suffix selects a request and submitted-transaction
-count once before CUDA; it adds no default poll ceiling or payload hashing.
+count once before CUDA. It adds no default poll ceiling or payload hashing.
 Fresh commit-built GLM and DSpark two-host cancellation followed by the next
 request now pass, including DSpark ordinary and verification execution.
 This is not concurrent serving or three-model completion.
 Source `514835f8` is pushed and builds both GLM and DSpark native ARM release
-executables successfully (217/238 tasks; build memory peaks 529/655 MiB and
+executables successfully (217/238 tasks. Build memory peaks 529/655 MiB and
 zero build swap). The affected native matrix passes 137/137 and the full current
 working-tree suite passes 4,973/4,973 with unchanged migration warning settings.
 The two cancellation runner scripts pass 7/7 tests. Their fresh literal queues
@@ -127,8 +127,8 @@ submitted frame, retains the same rank pair and completes the subsequent
 thirteen-token request with eight tokens exactly matching the isolated run.
 Retirement epochs advance to 2 and 22. Both contexts close explicitly, both
 units exit 0 with zero swap peaks and terminal GPU owner queries are empty.
-The next request takes 429,402 ms including prefill, not initial model loading;
-this scalar correctness route is not an optimized serving benchmark. Captures
+The next request takes 429,402 ms including prefill, not initial model loading.
+This scalar correctness route is not an optimized serving benchmark. Captures
 remain at `/tmp/lunaflux-glm-sequence-cancel-20261011-v1`.
 
 DSpark's same `514835f8` ARM binary cancels the first five-token request after
@@ -136,48 +136,48 @@ two submitted transactions, then completes the distinct 144-token request
 without reloading rank weights in both ordinary and speculative modes. All ten
 follow-on output IDs match the corresponding earlier resident runs and each
 other, including EOS 1. Retirement epochs advance from 3 to 36 (ordinary) or
-33 (speculative); the latter executes three verification blocks and three
+33 (speculative). The latter executes three verification blocks and three
 accepted-prefix replays. Both modes have explicit two-rank context close,
 exit 0, zero unit swap peaks and empty terminal GPU owner queries. Follow-on
-lifetimes including prefill are 91,881/86,749 ms, excluding initial loading;
-these are single correctness diagnostics, not a new throughput comparison.
+lifetimes including prefill are 91,881/86,749 ms, excluding initial loading.
+These are single correctness diagnostics, not a new throughput comparison.
 Captures: `/tmp/lunaflux-dspark-run-request-cancel-20261011-v1`. This closes
 these retained-weight cancellation cases, not arbitrary cancellation phases,
 independent upstream numerics or concurrent serving.
 
 The two-node remote startup envelope no longer SHA-hashes both rank frames or
-emits a frame checksum. It reuses the supplied deployment association label;
-receive ignores the outer and embedded legacy checksum fields. Replacement no
+emits a frame checksum. It reuses the supplied deployment association label.
+Receive ignores the outer and embedded legacy checksum fields. Replacement no
 longer requires a changed hash, while monotonic generation, retirement and
 worker/resource compatibility checks remain. Both endpoints must be rebuilt
 together. This is startup cleanup, not a measured token/s improvement.
 Rank-envelope v4 carries the network lease as a bounded scalar instead of an
 unused checksum word. Coordinator and decoded rank-local joins check it
-explicitly, rather than relying on a frame hash to catch changed leases.
+explicitly, instead of relying on a frame hash to catch changed leases.
 Affected native regressions pass 87/87 with the existing migration warning
 configuration. No-hashing coverage is now 34 scripts/22 execution packages, and
 the token-step scan/copy/readback check passes. No physical GPU speedup is claimed.
 The full current native working-tree suite passes 4,973/4,973, with the existing
-migration warning configuration unchanged. Zero association labels remain valid;
-no replacement checksum is computed to manufacture a nonzero label.
+migration warning configuration unchanged. Zero association labels remain valid.
+No replacement checksum is computed to manufacture a nonzero label.
 
 GLM, DeepSeek and MiniMax host materializers no longer serialize and SHA-hash
 their layout manifests for source association. DeepSeek retains its supplied
-numeric-binding label and MiniMax its model-plan label; labels do not prove
+numeric-binding label and MiniMax its model-plan label. Labels do not prove
 payload integrity or unique arena placement. Typed layouts, tensor geometry,
 memory bounds and explicit release remain. The latest affected tests pass
 46/46 and the full native suite passes 4,968/4,968 with existing migration
 warning exclusions. The 21-package no-hashing and token-step checks pass.
-This removes loading/planning work, not GPU arithmetic; no new token/s is claimed.
+This removes loading/planning work, not GPU arithmetic. No new token/s is claimed.
 
 The no-hashing `42b007d5` ARM MiniMax binary also completes twelve original-text
-encoder inputs with 612 per-state comparisons. Every embedding matches; first
+encoder inputs with 612 per-state comparisons. Every embedding matches. First
 divergence is layer 1. Ten cases' worst final token rows differ by approximately
 1.14–2.29%, while repeated long text and digits reach 22.11%/14.75%. Digits
-layer-46 same-input replay limits local row error to 0.1885%; identical reference
+layer-46 same-input replay limits local row error to 0.1885%. Identical reference
 arithmetic with different prior inputs produces 15.3082%. Reference-prefix
 replay is bitwise exact. All 26 sequential GPU executions release owners and
-exit successfully; no production arithmetic changes or numerical acceptance
+exit successfully. No production arithmetic changes or numerical acceptance
 follow. Offline script tests pass 11/11, the no-hashing check covers 34 scripts
 and 21 packages, and the token-step check passes. Independent audiovisual quality
 and the broader three-model completion ledger remain open. Details:
@@ -194,34 +194,34 @@ their pending claims only for the explicitly completed diagnostic routes:
 
 GLM/DeepSeek generation now resolves the full prompt and requested output length
 before device preparation using one immutable model-neutral replay and one
-shared file adapter. Input bytes are read once; input-file authority is closed
+shared file adapter. Input bytes are read once. Input-file authority is closed
 and the same snapshots feed prefill. The DSpark runner also preflights before
 either remote rank loads weights. Three original-input CPU exact/overflow pairs
-pass: 13+51/64, 5+251/256 and 144+112/256; +1 output fails in each. This is a
+pass: 13+51/64, 5+251/256 and 144+112/256. +1 output fails in each. This is a
 capacity/source fix, not a model-maximum-context result or token/s improvement.
 The paired physical 144+112/256 execution subsequently passes with 112 identical
 output IDs, explicit two-rank release, successful exits and zero unit swap peaks.
-Its final output token is not an additional KV input; committed history ends at
+Its final output token is not an additional KV input. Committed history ends at
 255. This closes this exact request envelope only, not arbitrary long contexts.
 No hashes or new authentication scans were introduced. Raw captures and the
 still-open three-model requirements are recorded in [PLAN.md](PLAN.md).
 
 The bounded GLM resident queue passes on exact-source `121d0423`, retaining the
 same weights, modules and plain-TCP rank channels across two requests. Retirement
-epochs increase to 21 and 48; both outputs finish `Length`. Measured request
+epochs increase to 21 and 48. Both outputs finish `Length`. Measured request
 lifetimes are 429,489 and 614,957 ms, including prefill but not initial loading.
 Both explicit contexts close, unit exit statuses are zero, swap peaks are zero,
 and post-run GPU owner queries are empty. This is the scalar correctness route,
 not optimized batching or independent model numerical parity. GLM's new offline
-output decoder reuses the same original-tokenizer adapter as DeepSeek; its
+output decoder reuses the same original-tokenizer adapter as DeepSeek. Its
 affected native frontend/CLI matrix passes 10/10 without payload hashing.
 
 Actual DSpark ingress/egress SIGINT cases now both complete explicit teardown
-after real GPU prefill. Each peer observes disconnect; all four contexts close
+after real GPU prefill. Each peer observes disconnect. All four contexts close
 without live children, swap peaks are zero, post-test GPU owner queries are
 empty, and neither case publishes `tokens.txt`. This is process cancellation,
 not a normal generation success or retained-weight multi-request service.
-The first capture's incorrect userspace-exit requirement remains preserved;
+The first capture's incorrect userspace-exit requirement remains preserved.
 MoonBit re-raises SIGINT after cooperative cleanup. The corrected classifier
 requires both a close marker and the expected role-specific exit, not signal
 status alone. The affected native matrix passes 25/25 and packed-execution
@@ -237,9 +237,9 @@ sequential reuse, not concurrency or independent model equivalence. The next
 speculative-session change keeps the verifier and its snapshot/channel owners
 across requests. Its corrected `09cb4e77` physical sequence subsequently passes:
 both outputs exactly match ordinary generation, both contexts close and both
-swap peaks are zero. Request lifetimes are 11,585/86,793 ms including prefill;
-these single diagnostic samples do not establish general performance. Unused fixture
-payload SHA scans are removed from routine packed-execution tests; labels are
+swap peaks are zero. Request lifetimes are 11,585/86,793 ms including prefill.
+These single diagnostic samples do not establish general performance. Unused fixture
+payload SHA scans are removed from routine packed-execution tests. Labels are
 declared associations, not verified content checksums.
 
 The three original checkpoint tokenizers now independently match vLLM 0.26.0's
@@ -247,7 +247,7 @@ HF renderer on twelve cases each: 36 exact token-ID and 36 exact decoded-text
 comparisons pass. The corpus includes actual model inputs, longer literal text,
 multilingual/Unicode/numeric/whitespace cases and original text special tokens.
 GLM's reference explicitly selects the original GLM tokenizer under a supported
-API-driver configuration; this does not imply reference support for `glm5_next`.
+API-driver configuration. This does not imply reference support for `glm5_next`.
 The three sequential renderer containers load no model weights, stay within
 4-GiB/no-swap limits, stop successfully and leave no GPU compute owner.
 Measured peaks are 2,332,917,760 bytes (DeepSeek), 2,454,654,976 (GLM) and
@@ -256,14 +256,14 @@ parity only, not model numerics, chat-template generation or throughput.
 
 MiniMax's three caption IDs now execute independently through all 50 original
 Qwen3-VL text layers using a separate MoonBit/ATen diagnostic module. Two
-reference runs have bitwise-identical final BF16 output; native/reference RMSE
+reference runs have bitwise-identical final BF16 output. Native/reference RMSE
 is 0.0420121 and maximum absolute error 1. The global relative L2 (0.0340%) is
 dominated by large channels: actual token-row relative L2 errors are 0.00774%,
 0.78214% and 1.19722%. All per-layer reference outputs are retained. There is
 no arbitrary tolerance turning these numbers into full-model parity.
 
 The 140-token native/reference extension also completes all fifty text layers.
-Global final relative L2 is 0.9633%, but row 5 reaches 22.1058%; global norms
+Global final relative L2 is 0.9633%, but row 5 reaches 22.1058%. Global norms
 alone do not establish quality. Same-input layer-7 replay gives only 0.0873%
 local error for that row, while the independent reference amplifies the prior
 input difference to 11.1368%, mainly in the MLP activation/down chain. Replaying
@@ -283,18 +283,18 @@ of its squared activation error: gate 1.6796875 versus 1.8828125, identical up
 80, product 113 versus 131. Wider preceding projection arithmetic rounds to the
 same operands there. This locates propagated-input amplification, not a native
 SiLU bug or quality acceptance. The bounded probe exits 0 without OOM, retains
-zero tensors and leaves no GPU owner; production arithmetic is untouched.
+zero tensors and leaves no GPU owner. Production arithmetic is untouched.
 Original-weight CPU dot replay explains the gate's sensitivity through strong
 positive/negative cancellation (absolute products about 152, net dot about
 1.68–1.88). Its largest changed input term is channel 1,496. Subsequent complete
-layer-5 GPU replays produce the same value 16 as native on identical hidden-4;
-reference-prefix input gives 16.125 and reproduces the propagated layer bitwise.
+layer-5 GPU replays produce the same value 16 as native on identical hidden-4.
+Reference-prefix input gives 16.125 and reproduces the propagated layer bitwise.
 Both replays exit successfully and release their owners. Earlier propagated
-whole-row differences and diverse-caption quality remain unresolved; these
+whole-row differences and diverse-caption quality remain unresolved. These
 diagnostics do not change production arithmetic or establish model acceptance.
 The final reference container has 8-GiB/no-swap limits, exits 0 without OOM and
-releases GPU/tensor owners. Its measured cgroup peak touches that memory limit;
-it is not a spare-memory or longer-context claim. Three standalone native tests,
+releases GPU/tensor owners. Its measured cgroup peak touches that memory limit.
+It is not a spare-memory or longer-context claim. Three standalone native tests,
 ARM ownership/arithmetic smokes and diagnostic ASan checks pass. Production has
 no new PyTorch dependency, payload hashing or startup prerequisite. See the
 [MiniMax report](MINIMAX_REAL_CAPTION_EXECUTION_2026-10-10.md) for exact scope,
@@ -311,7 +311,7 @@ operator capture and matched-input replay locate first divergence at Q
 projection: embedding/input norm, matched rotary and residual additions are
 bitwise identical. Independent F64 probes show native Q/K/V are closer to F64
 than the default reference BF16 projections. The five-projection probe also
-finds output closer to F64; down differs from F64 at 15/15,360 values with
+finds output closer to F64. Down differs from F64 at 15/15,360 values with
 maximum error 0.03125. A separate complete fifty-layer full-reduction reference
 only reduces final RMSE by 11.0%, to 0.037376341. Thus reduced-precision BF16
 projection arithmetic is not a complete explanation, nor proof that all
@@ -319,10 +319,10 @@ remaining differences are bugs. Matched-input full-reduction replay leaves
 attention/output/down differences unchanged. See the detailed report for exact
 scopes and per-operator errors. CPU down replay reproduces all fifteen native
 differences with ordered F32 and all corresponding wider results with F64.
-Independent F64 attention matches native at 24,574/24,576 values; library SDPA
+Independent F64 attention matches native at 24,574/24,576 values. Library SDPA
 matches 22,734/24,576. This supports arithmetic-policy attribution for the stated
 first-layer sample, not changing production kernels to imitate the reference.
-Full-model numerical/quality acceptance remains open; no new throughput result
+Full-model numerical/quality acceptance remains open. No new throughput result
 or production arithmetic change follows.
 
 The DeepSeek fixed-length run deliberately disables EOS stopping. Its last six
@@ -331,7 +331,7 @@ tokens follow EOS and are not part of a normal assistant answer. A separate
 identical tokens, finish with `StopToken`, release both ranks, and use zero swap.
 Its generation timer is 12.502 seconds speculative versus 24.658 seconds ordinary.
 The fixed-length
-sample takes 31.364 seconds speculative versus 39.206 seconds ordinary; the
+sample takes 31.364 seconds speculative versus 39.206 seconds ordinary. The
 older BOS-only sample regressed. Neither sample is a vLLM/SGLang comparison.
 
 A fresh 144-token/24-frame prompt now crosses DeepSeek's original 128-token
@@ -349,7 +349,7 @@ from declared latent-rounded decoder samples, accepting the actual 165,600
 per-channel output instead of demanding a 165,333-sample crop. This metadata
 fix does not change the previously executed CUDA arithmetic.
 Its nineteen-package affected native matrix passes 235/235, including exact
-rounded output-budget and result-count boundaries; the no-hashing/token-step
+rounded output-budget and result-count boundaries. The no-hashing/token-step
 checks pass without new warning exclusions.
 The joint request's 1,782 seconds includes loading/preparation, not GPU-only
 latency. Its running swap samples were zero, but terminal swap peak is unavailable.
@@ -373,11 +373,11 @@ but stage 1 fails because separately lowered base and predictor heads define
 the same private `lf_hc_head_sigmoid` helper. The shared CUDA head renderer now
 names that helper from its entry-point symbol, without changing arithmetic or
 the six-operand ABI. A regression composes the actual base and prediction text
-heads. Their combined module now compiles on GB10 under 2 GiB/no-swap; result
+heads. Their combined module now compiles on GB10 under 2 GiB/no-swap. Result
 is `/tmp/lunaflux-composed-heads-20261010-v1`. The affected AOT/renderer/bootstrap
 aggregate passes 57/57 and prediction/attachment/renderer aggregate 17/17.
 The failed full-stage campaign remains preserved under
-`/tmp/lunaflux-dspark-run-20261010-v2`; it is not a predictor execution pass.
+`/tmp/lunaflux-dspark-run-20261010-v2`. It is not a predictor execution pass.
 The runner now accepts explicit exact-build pins for the corrected rerun.
 
 Update 2026-10-10 (actual audio component inspection): the installed 605,429,308
@@ -385,7 +385,7 @@ byte AudioVAE checkpoint binds all 1,087 tensors, with 605,306,340 tensor bytes
 and 259,763,748 packed decoder weight bytes. Its first inspection exposed a
 bootstrap bug: the fixed near-2-GiB logical arena ceiling exceeded the 1-GiB
 component budget. The ceiling now derives from the smaller of the caller budget
-and signed-Int allocation ABI. Small/large ceiling regression passes; the
+and signed-Int allocation ABI. Small/large ceiling regression passes. The
 actual component inspection now succeeds. Both attempts remain under
 `/tmp/lunaflux-minimax-audio-20261010-v1`. This is CPU inspection, not AudioVAE
 execution, correct waveform output or complete H3 media generation.
@@ -393,7 +393,7 @@ execution, correct waveform output or complete H3 media generation.
 Update 2026-10-10 (installed MiniMax config dialect): the actual FL2VA
 `MiniMaxH3DiTModel` config declares `norm_eps`, `qk_norm_eps` and
 `final_norm_eps`, unlike the original shared `eps` fixture. The model adapter now
-accepts either complete dialect, preserving the same semantic spec; partial,
+accepts either complete dialect, preserving the same semantic spec. Partial,
 ambiguous or changed epsilon contracts are rejected by regression tests.
 The config and weight-plan commands run successfully against the installed
 metadata copied read-only from management. Packed device weights are
@@ -402,7 +402,7 @@ metadata copied read-only from management. Packed device weights are
 not whole-request admission: workspace, outputs and transfer buffers remain
 to be included. The affected config/bootstrap/streaming/startup/CLI aggregate
 passes 29/29. Local metadata/results are under
-`/tmp/lunaflux-minimax-config-20261010-v3`; no media output is claimed.
+`/tmp/lunaflux-minimax-config-20261010-v3`. No media output is claimed.
 
 Update 2026-10-10 (MiniMax real-checkpoint bootstrap source):
 `ComponentCheckpoint` connects digest-declared safetensors inspection, complete
@@ -410,7 +410,7 @@ model schema binding and manifest construction to the existing bounded streaming
 weight owner. It selects every denoiser block plus boundaries/refiners, complete
 text/vision conditioner and both decoder packings before payload upload.
 `cmd/minimax_checkpoint` adds actual config parsing, CPU-only component inspection
-and explicit component upload/release; its two focused native regressions pass.
+and explicit component upload/release. Its two focused native regressions pass.
 No real H3 component-upload, complete media generation or speed result is claimed.
 Full-request workspace/lifetime accounting and cross-host conditioning/latent
 handoff remain required.
@@ -421,7 +421,7 @@ Sparks and generates `5,223` from BOS, finishing with `Length`. Both user units
 report `Result=success`, `ExecMainStatus=0`, `SubState=exited`. The bounded
 resume runner downloaded tokens and both terminal journals to
 `/tmp/lunaflux-deepseek-run-resumed-20261010-v1`. The earlier readiness-wait
-orchestrator subsequently rejected the already-existing ingress unit; it did
+orchestrator subsequently rejected the already-existing ingress unit. It did
 not restart or invalidate the successful resumed run. This is real base
 execution, not independent token/logit equivalence, chat-template validation,
 DSpark prediction or performance evidence.
@@ -429,13 +429,13 @@ DSpark prediction or performance evidence.
 The DSpark committed-main/draft ring's 254-case GPU oracle and its memory,
 race and synchronization gates now pass. The expanded seeded/Markov oracle
 passes 352 cases with maximum absolute error zero and 64 changed dependent
-sequences; memcheck reports zero errors/leaks, racecheck zero hazards and
+sequences. Memcheck reports zero errors/leaks, racecheck zero hazards and
 synccheck zero errors. Results are under
 `/tmp/lunaflux-committed-draft-results-20261010-v3` and
 `/tmp/lunaflux-markov-results-20261010-v2`. These fixtures do not validate the
 whole real-weight predictor. The affected native aggregate passes 165/165.
 Exact `c2311712` builds on ARM64/GB10 with 567.3 MiB peak CPU-build memory,
-zero build swap; the isolated `run-deepseek-dspark-two-spark.mbtx` next exports
+zero build swap. The isolated `run-deepseek-dspark-two-spark.mbtx` next exports
 actual placement and tests the attached predictor, retaining the 96-GiB
 per-rank/no-swap model ceilings. Speculative verification/commit and MiniMax
 whole-model execution remain unfinished.
@@ -444,11 +444,11 @@ Update 2026-10-10 (DSpark base-serving attachment): the new local
 `DeepSeekPredictionExecution` prepares the complete predictor against a retired
 egress capture, shares its vocabulary matrix and explicitly budgets a local
 embedding copy plus result/RNG ports. Two shared phase executors retain startup
-tables; their 32-replay native fixture has zero warmed allocation, no blocking
+tables. Their 32-replay native fixture has zero warmed allocation, no blocking
 sync and balanced resource release. A capture lease excludes concurrent base
 overwrite/activation transfer while prediction runs. The control server's
 optional committed effect waits for prediction retirement before acknowledging
-global commit or accepting new metadata; failed commits skip prediction.
+global commit or accepting new metadata. Failed commits skip prediction.
 The diagnostic's `export-dspark`, `egress-dspark`, `generate-dspark` modes now
 connect those effects and emit terminal draft/confidence bytes. Prefill/decode
 phase comes from the validated request plan, not row-count heuristics. The
@@ -462,9 +462,9 @@ the ordered capture projection, seed/four-noise embedding, all three checkpoint
 prediction blocks and the dependent learned output head. Its separate priming
 table skips draft computation. The seeded-block operation belongs to shared
 precision IR with CUDA-specific implementation only in lowering. Aggregate
-private weight/workspace budgeting precedes upload; captures, global tables and
-result/RNG ports remain explicitly borrowed. The affected suite passes 59/59;
-the complete predictor CUDA source compiles on GB10 under a 2-GiB/no-swap CPU
+private weight/workspace budgeting precedes upload. Captures, global tables and
+result/RNG ports remain explicitly borrowed. The affected suite passes 59/59.
+The complete predictor CUDA source compiles on GB10 under a 2-GiB/no-swap CPU
 build unit. Artifacts are at `/tmp/lunaflux-markov-results-20261010-v2`.
 The expanded 352-case seed/Markov oracle and sanitizers are queued, not passed.
 Whole-checkpoint preparation/replay, base serving attachment, verification/commit
@@ -479,7 +479,7 @@ pre-normalization hidden plus the corresponding previous-token embedding.
 the base vocabulary allocation. Three learned collapse/norm/head launches join
 twenty sequential row launches in a single parent queue. Existing base-head
 suffixes remain unchanged. The 53-test affected precision/source/prediction suite
-and the checkpoint-backed head fixture pass; warmed native fixtures allocate
+and the checkpoint-backed head fixture pass. Warmed native fixtures allocate
 nothing and retain explicit ownership. Complete head and greedy/stochastic oracle
 sources compile on GB10 in 2-GiB/no-swap units, downloaded under
 `/tmp/lunaflux-markov-results-20261010-v1`. Numerical/sanitizer execution remains
@@ -491,7 +491,7 @@ owned both listening ports, while the launcher was waiting for a journal message
 that had not appeared. Readiness now checks both listeners against the current
 user-unit PID. A bounded resume runner verified that ownership and the unchanged
 commit-pinned executable, then started ingress without restarting egress or
-recopying weights. Generation is still pending; this is not a numerical pass.
+recopying weights. Generation is still pending. This is not a numerical pass.
 
 Update 2026-10-10 (DSpark prediction block composition): an immutable model-owned
 base-layer/prediction-stage address selects exact checkpoint and symbol prefixes
@@ -500,7 +500,7 @@ and the absolute-layer routing law. Existing base APIs remain base-only. Each
 prediction attention output, mHC publication and routed/shared packed MoE in one
 borrowing parent queue. Its separate prime table executes only main-KV priming.
 Every compact bank, router, mHC and attention weight/workspace is counted before
-upload; output residuals remain borrowed. Thirty affected plan/owner tests,
+upload. Output residuals remain borrowed. Thirty affected plan/owner tests,
 three upgraded checkpoint fixtures and the broader 98-test base-decoder/packed
 execution aggregate pass with the documented migration warning exclusions.
 All three composed block sources compile on GB10 under a 2-GiB/no-swap build
@@ -514,15 +514,15 @@ executes inverse rotary plus grouped Output-A and Output-B using the existing
 shared `GroupedAttentionOutputPrecision`/prepared frame. It binds the actual
 `mtp.*.attn.wo_a/wo_b` compact payload/scale planes alongside the six shared
 query/KV/norm/sink groups. The phase tables remain seven priming launches and
-now nineteen prediction launches. Output is five hidden-width BF16 rows;
-enclosing mHC output may be borrowed with exact workspace subtraction and no
+now nineteen prediction launches. Output is five hidden-width BF16 rows.
+Enclosing mHC output may be borrowed with exact workspace subtraction and no
 ownership transfer. Both targeted owner/plan tests and all five existing output
 frame/adapter tests pass, exercising symbols, eight-group binding,
 budget-before-upload, own/borrow output, warmed submission and abort/release.
-The extended composite compiles on GB10 under a 2-GiB/no-swap build unit;
-artifacts are at `/tmp/lunaflux-committed-draft-results-20261010-v4`.
+The extended composite compiles on GB10 under a 2-GiB/no-swap build unit.
+Artifacts are at `/tmp/lunaflux-committed-draft-results-20261010-v4`.
 Physical numerical validation remains pending behind the active whole-model
-DeepSeek run. See the later block-composition update above; full prediction,
+DeepSeek run. See the later block-composition update above. Full prediction,
 Markov/confidence and verification remain open.
 
 Update 2026-10-10 (DSpark noncausal attention): shared
@@ -530,22 +530,22 @@ Update 2026-10-10 (DSpark noncausal attention): shared
 separate initial main-KV priming from main-publication/all-draft attention.
 `DeepSeekPredictionAttention` streams the exact six `mtp.*.attn` weight groups,
 sharing KV matrix/norm between main and draft paths. Priming has seven ordered
-launches; prediction has sixteen, including rotary and simulated KV precision.
+launches. Prediction has sixteen, including rotary and simulated KV precision.
 Stage selection uses the three-block artifact count, not the legacy config
 field of one. The expanded affected native suite passes 140/140, including the
 new checkpoint-owner regression for exact summed budget, missing-stage rejection,
 warmed allocation-free phases and abort/release.
 Both ring kernels and the complete checkpoint attention source compile on GB10
 under 2-GiB/no-swap build units. Build artifacts are retained at
-`/tmp/lunaflux-committed-draft-results-20261010-v3`; no GPU numerical pass is
+`/tmp/lunaflux-committed-draft-results-20261010-v3`. No GPU numerical pass is
 claimed yet because the full DeepSeek run has priority. Output projection,
 prediction mHC/MoE, Markov/confidence and verified generation remain unfinished.
 
 Update 2026-10-10 (DSpark main projection): generic `RowProjectionNormPrecision`
 preserves packed block-128 E4M3/UE8M0 activation/weight arithmetic, an intermediate
 BF16 boundary, and F32 weighted RMSNorm with final BF16 rounding. The prepared
-frame reuses existing projection and RMSNorm renderers and parent completion;
-native tests cover pre-allocation span/budget rejection, partial abort, 32 warmed
+frame reuses existing projection and RMSNorm renderers and parent completion.
+Native tests cover pre-allocation span/budget rejection, partial abort, 32 warmed
 submissions without allocations or extra blocking synchronization, and release.
 `DeepSeekPredictionMain` binds actual `mtp.0.main_proj` and `main_norm` planes,
 accounts for compact weight/workspace bytes, and rejects incomplete/reordered
@@ -584,7 +584,7 @@ The broader affected native stage/runner/packed-execution tests pass 92/92.
 Both checkpoint copies, payload export, placement and rank AOT compilation have
 passed. Placement assigns layers 0–26 to `.178` and 27–42 to `.179`, with planned
 footprints 102,036,247,436 and 62,659,803,764 bytes within each 96-GiB ceiling,
-including a 4-GiB reserve. The egress startup loader is active; generation has
+including a 4-GiB reserve. The egress startup loader is active. Generation has
 not passed yet. The dedicated `.mbtx` runner waits for actual egress readiness
 before starting ingress, without concurrent whole-model GPU campaigns.
 
@@ -594,14 +594,14 @@ A single variant is approximately 135 GiB: 63 GiB text encoder, 62 GiB
 transformer, 9.8 GiB video VAE and 578 MiB audio VAE. Two-host component/lifetime
 placement is therefore plausible without assuming a general weight-offload
 requirement. Exact model/workspace placement and whole-model media generation
-remain unfinished; aggregate disk sizes alone do not prove device feasibility.
+remain unfinished. Aggregate disk sizes alone do not prove device feasibility.
 
 Update 2026-10-10 (DeepSeek checkpoint stages): contiguous base-layer slices
 now stream complete compact routed/shared banks and router weights and use at
 most two reusable inter-layer residuals. `DeepSeekDecoderStage` adds embedding
 only on ingress and the corrected learned head only on egress, with a single
 ordered queue and two distinct boundary residuals. Its pre-upload footprint
-covers owned weights, state, workspace and residuals; caller-owned request
+covers owned weights, state, workspace and residuals. Caller-owned request
 ports remain explicitly separate. Token tables are now stage-owned
 and included in that footprint: exact I64 checkpoint planes stream through bounded
 chunks into checked I32 device allocations, without a whole-model host arena.
@@ -615,7 +615,7 @@ match remote SHA-256 under `/tmp/lunaflux-index-gpu-results-20261010-v1`.
 Missing complete
 checkpoint tensors are rejected during footprint preflight in component fixtures.
 Only a prepared complete range may bind whole-model worker delivery.
-The affected text/precision/stage suite passes 56/56; position/serial regressions
+The affected text/precision/stage suite passes 56/56. Position/serial regressions
 pass 19/19, including both rank port layouts. The broader affected native
 aggregate also passes 145/145. Combined ingress/egress stage
 source compiles under CUDA 13.0.88/sm121 in a 2-GiB/no-swap user unit. Sources,
@@ -624,21 +624,21 @@ module and journals were downloaded with matching SHA-256 to
 This does not establish real checkpoint stage execution. Real two-host checkpoint
 generation and DSpark prediction execution remain integration work.
 GLM's independent numerical comparison and MiniMax whole-model integration
-also remain open; no model-wide speed or accuracy claim is made.
+also remain open. No model-wide speed or accuracy claim is made.
 
 Update 2026-10-10 (compressed-row coordinates): shared immutable precision IR
 now distinguishes cache-relative IDs from offset-relative IDs. DeepSeek's
 joint attention reads separate window/current/compressed buffers, so its learned
 selection and reader use cache-relative IDs. The former add-offset/subtract-offset
-pair was redundant; no dynamic host offset tensor is required for that route.
+pair was redundant. No dynamic host offset tensor is required for that route.
 The default offset-relative contract remains for existing joined-view callers.
 The AOT renderer removes offset loads and the model adapter no longer accepts
 an offset allocation. Both modes pass sixty GPU selection cases and 128 joint
 attention steps, including null offset pointers for cache-relative kernels,
 causal selection, ring wrap, replay and error behavior. Memcheck, racecheck and
-synccheck all report zero errors/hazards; memcheck reports zero leaks. Complete
+synccheck all report zero errors/hazards. Memcheck reports zero leaks. Complete
 learned-indexer and compressed-sublayer sources compile on GB10. Both hosts use
-2-GiB/no-swap user-unit limits; downloaded sources/binaries/cubins have matching
+2-GiB/no-swap user-unit limits. Downloaded sources/binaries/cubins have matching
 remote hashes under `/tmp/lunaflux-cache-coordinate-results-20261010-v1`.
 These component fixtures do not establish complete-checkpoint generation.
 
@@ -653,24 +653,24 @@ rank control, bounded pretokenized prompts and greedy generation. The native
 release executable builds and accepts the actual installed DSpark checkpoint
 configuration (43 base layers, hidden 4096, vocabulary 129280). Lifecycle tests
 cover leased closure/resubmission, invalid row counts, epoch overflow and
-duplicate completion observation. The diagnostic executes base layers only;
+duplicate completion observation. The diagnostic executes base layers only.
 DSpark prediction/MTP remains unimplemented in it. Actual complete-checkpoint
 two-host execution and reference comparison remain unverified.
 The affected runner/stage/shared control and pipeline native release suite passes
-13/13 with the existing dependency warning-migration exclusions; the runner
+13/13 with the existing dependency warning-migration exclusions. The runner
 builds locally. Checkpoint copies from `.175` to new directories on `.178` and
 `.179` are running under separate 2-GiB/no-swap user units. They load no GPU
-weights; first real stage execution remains pending.
+weights. First real stage execution remains pending.
 
 Update 2026-10-10 (absolute request positions): the model-neutral serial frame
 has an optional startup-selected position port. Chunked prefill publishes
-`committed_start + row`; decode publishes the exact next committed position.
+`committed_start + row`. Decode publishes the exact next committed position.
 Only live row bytes are copied. Worker and rank sample/error slots derive from
 the immutable input count, so the added port cannot be mistaken for output.
 Legacy GLM frames retain eight ports and their original capacities. Repeated
 position-enabled worker execution tests zero warmed allocations, no additional
-blocking synchronization, shifted error delivery and deterministic release;
-rank regressions exercise both port layouts and invalid samples/errors.
+blocking synchronization, shifted error delivery and deterministic release.
+Rank regressions exercise both port layouts and invalid samples/errors.
 This connects request metadata, not whole-model DeepSeek numerical execution.
 
 Update 2026-10-10 (DeepSeek text arithmetic): the output boundary now selects
@@ -680,8 +680,8 @@ rounding laws are unchanged. The independent GB10 probe passes live row counts
 1/3/5, deterministic repeats, exact greedy output, inactive-row preservation,
 invalid controls and balanced release with maximum absolute logit error zero.
 Its fixture distinguishes the old paths at 16 normalization and 78 logit
-rounding sites. CUDA correctness plus memcheck/racecheck/synccheck all exit zero;
-sanitizers report zero errors/hazards. Runs use 2-GiB/no-swap user-unit limits.
+rounding sites. CUDA correctness plus memcheck/racecheck/synccheck all exit zero.
+Sanitizers report zero errors/hazards. Runs use 2-GiB/no-swap user-unit limits.
 Sources, executable and journals were downloaded with matching SHA-256 to
 `/tmp/lunaflux-learned-text-laws-results-20261010-v2`. These are component
 numerical results, not full-checkpoint DeepSeek/DSpark generation or throughput.
@@ -694,7 +694,7 @@ tested base-layer schedules. The output projection writes into borrowed branch
 storage, removing an extra output buffer without adding a copy. Expert/router
 banks remain stage-owned and are explicitly excluded from private frame budgets.
 All three native device-double profiles pass 32 replays with zero warm heap
-allocation, no additional blocking synchronization and balanced release; the
+allocation, no additional blocking synchronization and balanced release. The
 expanded affected release suite passes 93/93. Combined attention and complete
 base-block modules compile on GB10 under CUDA 13.0.88/sm121 with 2-GiB/no-swap
 limits. Both modules, sources and user-unit journals were downloaded with
@@ -707,7 +707,7 @@ envelopes now consume the actual F32 control-function tensors, project the
 unscaled residual in F32, then apply inverse RMS. A separate immutable numerical
 law reduces combination[source,destination] residual products before adding the
 branch product and publishing BF16. The previous BF16/pre-normalized and
-destination-major contracts remain available for their existing callers; they
+destination-major contracts remain available for their existing callers. They
 are not silently substituted for DeepSeek arithmetic. The new model adapter
 streams the actual function/base/scale/norm tensors and contributes three prefix
 effects and one suffix to the parent decoder queue.
@@ -715,7 +715,7 @@ effects and one suffix to the parent decoder queue.
 The affected native release regression passes 66/66. Fake checkpoint tests
 cover both envelopes, half-sized F32 banks, aggregate budget rejection before
 allocation, zero warm heap allocation and deterministic release. A GB10 probe
-passes ten live-row/reset/replay cases against an independent F32 CPU oracle;
+passes ten live-row/reset/replay cases against an independent F32 CPU oracle.
 428 non-symmetric-matrix witnesses distinguish the corrected orientation from
 the old one. Memcheck, racecheck and synccheck exit zero with no errors, leaks or
 hazards under a 2 GiB/no-swap ceiling. The executable SHA-256 is
@@ -728,10 +728,10 @@ Update 2026-10-10 (joint window/compressed attention): immutable
 compressed rows. Its common prepared frame keeps a single sink-softmax over
 sliding-window and compressed operands, then copies/publishes the window only
 after all queries have read it. The DeepSeek adapter now composes 41 effects for
-ratio-four attention and 22 for ratio-128 attention; inverse rotary and learned
+ratio-four attention and 22 for ratio-128 attention. Inverse rotary and learned
 Output-A/B extend these to complete 44/25-effect attention sublayers. State,
 scratch and compact checkpoint banks are summed before upload. All cache/indexer
-append descriptors join the parent completion; no per-component completion,
+append descriptors join the parent completion. No per-component completion,
 warm allocation, filesystem operation or cryptography is added.
 
 The affected native release regression passes 72/72. The official-shaped fake
@@ -739,8 +739,8 @@ driver test prepares both compressed variants and verifies one-byte aggregate
 budget rejection, 32 steps, zero warm allocations, no added blocking sync and
 balanced release. Actual GB10 joint-reader fixtures pass 64 steps covering causal
 unions, learned offsets, ring wrap, reset, replay, empty/inactive rows, upstream
-error and zero compressed capacity. Memcheck reports zero errors/leaks; racecheck
-reports zero hazards; synccheck reports zero errors. Learned BF16 score/causal
+error and zero compressed capacity. Memcheck reports zero errors/leaks. Racecheck
+reports zero hazards. Synccheck reports zero errors. Learned BF16 score/causal
 top-k selection separately passes 30 GPU cases and those three sanitizer gates.
 These are numerical component fixtures, not full-checkpoint decoder numerics.
 
@@ -750,8 +750,8 @@ Both complete Flash compressed-sublayer sources compile under CUDA 13.0.88 /
 and `6d48fd986572135d424b56a84d4ad6cf36c5b2e1ef0a2715067b62648edfdfc7`.
 Downloaded binaries/cubins match the remote hashes under
 `/tmp/lunaflux-compressed-attention-gpu-evidence-20261010-v2`.
-The initial export lacked a source separator and failed NVCC before GPU work;
-that attempt is preserved, the separator is fixed and regression-tested.
+The initial export lacked a source separator and failed NVCC before GPU work.
+That attempt is preserved, the separator is fixed and regression-tested.
 An async fake-device fixture now takes its own exclusive test lane, fixing
 cross-test enqueue-count interference without serializing production execution.
 Complete DeepSeek mHC/MoE decoder composition, distributed ownership and
@@ -760,11 +760,11 @@ DeepSeek/DSpark generation remain unfinished. No speed improvement is claimed.
 Update 2026-10-10 (real GLM template generation terminal): the corrected v2 run
 of committed source `e7facf66` finished on both Sparks at 07:54:11 CST, with exit
 status zero, two token IDs `785,1196`, and `finish=Length`. Both journals record
-96.0 GiB peak / zero swap; both GPU processes released. The 13-token controlled
+96.0 GiB peak / zero swap. Both GPU processes released. The 13-token controlled
 chat-template input was processed in order. Downloaded completion frames and
 journals are in `/tmp/lunaflux-glm-template-generation-20261010-v2`. Transient
 user units were collected after exit, so their later empty timestamps are not
-the terminal evidence; the retained journals contain the actual run. This proves
+the terminal evidence. The retained journals contain the actual run. This proves
 real two-stage execution and orderly shutdown, not independent output accuracy,
 general text tokenization or useful serving throughput. Each token step took
 roughly 18–23 seconds in the correctness-first implementation. Independent
@@ -774,10 +774,10 @@ Update 2026-10-10 (checkpoint-backed learned indexer):
 `CompressedIndexSelectionPrecision` supplies immutable compressed-row capacity,
 causal visibility, top-k and aggregate scratch sizing. Its shared CUDA lowering
 preserves separate BF16 dot/product/head-sum publications, consumes already
-scaled learned head weights, and returns compressed row IDs rather than
+scaled learned head weights, and returns compressed row IDs instead of
 expanding them into raw token positions. Selection consumes private reusable
-score scratch to avoid scanning all previous winners for every candidate;
-replay rewrites every score/output cell, including inactive rows. Equal scores
+score scratch to avoid scanning all previous winners for every candidate.
+Replay rewrites every score/output cell, including inactive rows. Equal scores
 use a deterministic lower-row-ID tie break, not an assertion about PyTorch's
 unspecified top-k tie ordering.
 
@@ -785,17 +785,17 @@ unspecified top-k tie ordering.
 compressed-operand/cache effects and two score/selection effects. All nineteen
 belong to the containing decoder queue. The adapter binds the actual Query-B,
 head-weight and compressor checkpoint tensors and checks their summed compact
-banks/state/workspaces before upload. The 67-test affected regression passes;
-the new complete-owner fake-driver test measures 32 submissions / 608 effects,
+banks/state/workspaces before upload. The 67-test affected regression passes.
+The new complete-owner fake-driver test measures 32 submissions / 608 effects,
 zero warm heap allocations, no added blocking synchronization, exact one-byte
 aggregate budget rejection before allocation and balanced deterministic release.
-Native warning-denied checking passes with existing legacy warning exclusions;
-public interfaces are refreshed. The standalone selection probe compiles for
+Native warning-denied checking passes with existing legacy warning exclusions.
+Public interfaces are refreshed. The standalone selection probe compiles for
 GB10 `sm121` / CUDA 13.0.88 without warnings. Full checkpoint-geometry source
 also compiles into a combined AOT module: source SHA-256
 `544a2f7c461649d5367d5165efb44c641c14330fe02d6c6cc322827cfcc45789`,
 cubin `fa8ebf37cbce1e1995a459024b7cb7a63578215e67e5474b1de230efef4cb267`.
-Compilation uses a separate 2 GiB/no-swap CPU-only unit; it does not submit
+Compilation uses a separate 2 GiB/no-swap CPU-only unit. It does not submit
 GPU work or reload the live GLM run. Selection GPU numerical/sanitizer
 execution has since passed as scoped above. This closes full-head
 single-rank learned indexing's source integration, not distributed head reduction,
@@ -805,20 +805,20 @@ Update 2026-10-10 (learned index queries): `LearnedIndexQueriesPrecision`
 composes packed block-128 E4M3/UE8M0 query projection from the already-normalized
 low rank, BF16 head projection/scaling, and the existing rotary/Hadamard/E2M1
 transform. The global full-head normalization belongs to the immutable numeric
-plan; hardware geometry remains in shared CUDA renderers. The DeepSeek adapter
+plan. Hardware geometry remains in shared CUDA renderers. The DeepSeek adapter
 binds actual `attn.indexer.wq_b.weight/scale` and `weights_proj.weight` rather
 than substituting ordinary attention heads or fixture weights. Two compact
 checkpoint banks and all five intermediate buffers count against the aggregate
 budget. Six prepared effects share the caller's decoder queue.
 
-The initial five focused tests pass; the expanded affected regression passes
+The initial five focused tests pass. The expanded affected regression passes
 59/59, including compact checkpoint binding/streaming. Thirty-two six-effect
 submissions measure zero warm heap allocations, no additional blocking
-synchronization and balanced release; short borrowed positions fail before
+synchronization and balanced release. Short borrowed positions fail before
 private allocation. Scoped warning-denied native checking passes with existing
-legacy exclusions; interfaces are refreshed. New query-chain GPU correctness
+legacy exclusions. Interfaces are refreshed. New query-chain GPU correctness
 and sanitizers remain pending while GLM owns both devices. The subsequent
-learned indexer update above supplies weighted scoring/causal top-k; compressed
+learned indexer update above supplies weighted scoring/causal top-k. Compressed
 sparse attention and the complete DeepSeek/DSpark decoder remain unfinished.
 This is not full-model correctness or a performance result.
 
@@ -828,9 +828,9 @@ ARM in `/tmp/lunaflux-glm-current-arm-20261010.nrWP1kZm`, 209 tasks, approximate
 `2920bf418e925b3de8506980f054da2035c0a63fd59a03f61c9063b5fdefd2d6`.
 The checkpoint's actual chat template and vocabulary produce the controlled
 13-token prompt for user content `a`, reasoning effort low and the assistant
-thinking prefix; this offline ASCII fixture is not arbitrary-text tokenizer
+thinking prefix. This offline ASCII fixture is not arbitrary-text tokenizer
 support. The first launch passed the wrong relative inventory path and failed
-before payload loading on both ranks; those v1 journals are retained.
+before payload loading on both ranks. Those v1 journals are retained.
 Corrected user units `lunaflux-glm-template-ingress-20261010-e7facf66-v2.service`
 and `lunaflux-glm-template-egress-20261010-e7facf66-v2.service` are active,
 authenticating the exact 121-shard checkpoint under 96 GiB/no-swap ceilings.
@@ -848,27 +848,27 @@ effects feed the existing exact-word retained cache. Attention and indexer
 paths share cache ownership/budget code without substituting one precision
 contract for the other. The ordinary compact rotary renderer is also shared.
 
-The new focused suite passes 5/5; the expanded affected regression passes 60/60.
+The new focused suite passes 5/5. The expanded affected regression passes 60/60.
 Thirty-two eleven-effect prepared pool/transform/cache submissions measure zero
 warm heap allocations, no additional blocking synchronization and balanced
 release. The independent GPU numerical probe was repaired and retested: its
 initial long-position case differed at an FP4 midpoint. The CPU reference had
 rewritten `(1 / frequency_denominator) * position` as one division, changing F32
 rounding before BF16/FP4 publication. The corrected oracle preserves the stated
-operation order; lowering also uses the immutable normalized-Hadamard scalar,
+operation order. Lowering also uses the immutable normalized-Hadamard scalar,
 not an approximate `rsqrt` substitution. Final `sm121` correctness passes with
 largest error zero for the small 128-width/two-head fixture, including positions
 0/3/1023, live 0/1/2/3, replay and exact FP4 midpoint ties. Initial failed runs
-are preserved. Sanitizer completion is recorded below; this is component
+are preserved. Sanitizer completion is recorded below. This is component
 correctness, not full-model correctness or speed.
 This closes the indexer compressed-operand source path,
 not learned index queries, head weighting/top-k, sparse attention, the complete
 DeepSeek decoder or DSpark generation. Output remains simulated BF16, not
-packed FP4 cache storage; no whole-model numerical or performance claim follows.
+packed FP4 cache storage. No whole-model numerical or performance claim follows.
 
 The final Hadamard/FP4 fixture also passes memcheck/full leak, racecheck and
 synccheck with zero errors/hazards/leaks, under separate 2 GiB/no-swap user units.
-CUDA is 13.0.88 on GB10 `sm121`; the selected binary is from the v3 directory
+CUDA is 13.0.88 on GB10 `sm121`. The selected binary is from the v3 directory
 `/tmp/lunaflux-hadamard-fp4-v3-20261010.QELNUHrg`. Earlier v1/v2 correctness
 failures retain their original source, probes and journals. Downloaded exact
 sources, binaries and run records are under
@@ -879,25 +879,25 @@ Update 2026-10-10 (persistent compressed attention cache):
 precision transform to request-owned retained rows. The generic immutable
 `RetainedRowsPrecision` plan and three-effect CUDA lowering publish length only
 after exact-bit copies. Requested context bounds constrain both token pooling
-and compressed storage; contexts shorter than a compression group have zero
+and compressed storage. Contexts shorter than a compression group have zero
 logical rows, backed by one inaccessible sentinel row. Aggregate state/workspace
 budgets are split across owners, not granted independently to every component.
-Ten effects share the containing executor; no queue or blocking token-step
-copy is introduced. The subsequent indexer transform is described above;
-learned index queries, sparse attention and full decoder integration remain open.
+Ten effects share the containing executor. No queue or blocking token-step
+copy is introduced. The subsequent indexer transform is described above.
+Learned index queries, sparse attention and full decoder integration remain open.
 
-The five new focused native tests pass; the expanded affected-package suite
+The five new focused native tests pass. The expanded affected-package suite
 passes 52/52. Thirty-two ten-effect fake submissions
 measure zero warm heap allocations and no new blocking synchronization, with
 balanced deterministic release. Short borrowed ports fail before private
 allocation. GPU numerical and sanitizer tests for the entire checkpoint-backed
 learned retained chain remain pending. An offline
 `.mbtx` exporter and independent CUDA exact-word/publication oracle are ready
-for empty chunks, reset, gaps, overflow, upstream errors and zero capacity;
-the exported fixture is not a physical pass claim.
+for empty chunks, reset, gaps, overflow, upstream errors and zero capacity.
+The exported fixture is not a physical pass claim.
 
 After GLM released both GPUs, the retained-row fixture passed actual `sm121`
-exact-word/publication checking (capacity three: 19 steps; zero capacity: four)
+exact-word/publication checking (capacity three: 19 steps. Zero capacity: four)
 and memcheck/full leak, racecheck and synccheck, all with zero errors/hazards/
 leaks under 2 GiB/no-swap user units. This verifies the generic append primitive,
 not the entire checkpoint-backed learned compressor chain.
@@ -907,7 +907,7 @@ Update 2026-10-10 (compressed attention operand transformation):
 compact-row RoPE and prefix-only block-64 E4M3/power-of-two simulation. The
 immutable `RotaryCachePrecision` plan counts one output tensor, not a dummy
 query plus KV pair. The prepared frame consumes the pool's compact counts and
-group-start positions; seven effects share the containing queue and transformed
+group-start positions. Seven effects share the containing queue and transformed
 values retain BF16 storage. Query/KV and compact-row sources share the same
 frequency and simulation lowering. Indexer Hadamard/FP4, persistent compressed
 cache publication and full decoder integration remain separate unfinished work.
@@ -916,9 +916,9 @@ The five new targeted native tests pass across semantic plans, generated source,
 all Flash/Pro layer ratios and prepared ownership. Thirty-two seven-effect
 submissions measure zero warm heap allocations, no added blocking synchronization
 and balanced deterministic release. Scoped native checking and formatting pass
-with the existing legacy warning exclusions; generated interfaces are refreshed.
+with the existing legacy warning exclusions. Generated interfaces are refreshed.
 The larger affected-package regression subsequently passed 110/110. New
-whole-chain GPU correctness/sanitizer evidence is pending; neither a full
+whole-chain GPU correctness/sanitizer evidence is pending. Neither a full
 DeepSeek/DSpark generation nor performance improvement is claimed.
 
 Update 2026-10-10 (GLM real placement and AOT): the 121-shard real checkpoint
@@ -928,37 +928,37 @@ bytes, each within 103,079,215,104 bytes including a 2 GiB reserve. Both exporte
 stages compile offline to `sm121` cubins on their assigned Sparks under 8 GiB /
 no-swap user units. Both real checkpoint ranks are now starting on `.178/.179`
 under separate 96 GiB / no-swap ceilings. The ingress requests at most two
-greedy tokens with history 64; startup is running, not positive GPU generation.
+greedy tokens with history 64. Startup is running, not positive GPU generation.
 Local placement/source evidence is
 `/tmp/lunaflux-glm-real-placement-20261010.C0igHeAy`.
 The actual tokenizer uses non-normalizing regex ByteLevel BPE with
 `\\p{N}{1,3}` numeric groups, not Qwen's NFC/single-digit profile. This input
-feature remains unsupported; it must not be silently tokenized as Qwen or raw
+feature remains unsupported. It must not be silently tokenized as Qwen or raw
 BPE. A new model-neutral offline prompt producer and `token-frames` CLI now
 write canonical chunks from supplied IDs without scanning weight shards. The
 wire/generation aggregate passes 152/152. This first controlled diagnostic uses
 single-byte text `a`, whose exact ID 64 and EOS 154820 were read from the actual
-tokenizer vocabulary/added tokens; `ignore_merges=true` makes the single-byte
+tokenizer vocabulary/added tokens. `ignore_merges=true` makes the single-byte
 mapping direct. This is not arbitrary text/chat-template support. Two-rank GPU
 execution and independent correctness remain open. The exact live user units
 are `lunaflux-glm-real-ingress-20261010-60fd6750-v1.service` and
-`lunaflux-glm-real-egress-20261010-60fd6750-v1.service`; future checks must query
+`lunaflux-glm-real-egress-20261010-60fd6750-v1.service`. Future checks must query
 those units instead of starting duplicate full-checkpoint loads.
-Internal rank communication is plain TCP; TLS/signing/public deployment
+Internal rank communication is plain TCP. TLS/signing/public deployment
 work is not a prerequisite for this feature diagnostic.
 
 The first real two-Spark diagnostic subsequently generated IDs
-`154822,154822`, then retired the request with `finish=Length`; ingress exited
+`154822,154822`, then retired the request with `finish=Length`. Ingress exited
 zero at 06:59:13 CST. These IDs are `[gMASK]`, not a validated textual answer.
 The single `a` input does not carry the normal GLM chat/template prefix, and
 independent full-model numeric/output comparison is still required. Egress
 reported `RemoteChannelError::Disconnected` when ingress closed after its
 acknowledged release, exiting one. Do not describe the entire campaign as a
-clean pass or the output as correct. Both ranks released their GPU allocations;
-unit peaks were 90.1/95.9 GiB with zero swap peak. Downloaded run records are
+clean pass or the output as correct. Both ranks released their GPU allocations.
+Unit peaks were 90.1/95.9 GiB with zero swap peak. Downloaded run records are
 `/tmp/lunaflux-glm-first-generation-20261010-v1`.
 Commit `51f691a2` fixes this shutdown distinction: only acknowledged release plus
-an orderly next-frame-boundary EOF ends cleanly; EOF before release or in a
+an orderly next-frame-boundary EOF ends cleanly. EOF before release or in a
 partial frame remains a failure. Native control/transport regression passes
 11/11, including reuse after release. The fix is not yet rerun with real weights.
 
@@ -968,7 +968,7 @@ binds attention and indexer compressor `wkv.weight`, `wgate.weight`, `ape` and
 owner streams these four banks without expanding BF16 parameters into a host
 F32 arena, accounts for weights plus retained state plus frames, and contributes
 five launches to the containing queue. Layer ratios and indexer widths are
-supplied by the model adapter; the shared immutable pooling IR is unchanged.
+supplied by the model adapter. The shared immutable pooling IR is unchanged.
 This output is deliberately before compressed rotary/quantization/cache
 publication, not completed compressed attention or indexer selection.
 The adapter's native suite passes 7/7, including all Flash/Pro layer-ratio
@@ -981,51 +981,51 @@ projection parameters compute in F32, learned F32 position biases enter the
 featurewise softmax, pooled values publish BF16 before learned RMSNorm, and
 compact output metadata carries group-start positions for later rotation.
 Preceding-window overlap is a semantic parameter, not a model-name/CUDA branch.
-Five effects join the containing queue; startup initializes retained KV/scores
+Five effects join the containing queue. Startup initializes retained KV/scores
 using bounded 64 KiB chunks, and the frame exposes a sticky append error.
 The focused plan/source/prepared-frame tests pass 5/5, the precision IR suite
 passes 36/36, and 160 prepared submissions measure zero warm heap allocations
 with deterministic resource balance. Native checks use the existing legacy
-warning exclusions; this is not a clean aggregate warning-migration claim.
+warning exclusions. This is not a clean aggregate warning-migration claim.
 
 GB10 `sm121` component correctness and memory/leak, race and synchronization
 checks pass under 2 GiB/no-swap user units. Ratio-4 overlap covers 21 tokens in
-mixed 0/1/2/3/4/5-row chunks (five pooled outputs); ratio-128 covers 135 tokens
+mixed 0/1/2/3/4/5-row chunks (five pooled outputs). Ratio-128 covers 135 tokens
 (one pooled output). Learned F32 retained state and final normalized BF16
-outputs match the small independent oracle exactly; a gap leaves state unchanged
+outputs match the small independent oracle exactly. A gap leaves state unchanged
 and poisons history. Local evidence is
 `/tmp/lunaflux-gated-pool-20261010.CgLmwc6y`, remote evidence
-`/tmp/lunaflux-gated-pool-20261010.bziLvoNa`; downloaded probe SHA-256 is
+`/tmp/lunaflux-gated-pool-20261010.bziLvoNa`. Downloaded probe SHA-256 is
 `7ec241a2c2bb0956a304837acc5b67acca78a0c2c62c07274f2c9603d1972fec`.
 Checkpoint binding, compressed output rotation/quantization, cache publication,
-learned indexer and complete decoder integration remain; no whole-model or
+learned indexer and complete decoder integration remain. No whole-model or
 throughput result follows from this component test.
 
 Update 2026-10-10 (learned attention output integration): model-neutral
 `RotaryTensorPrecision` and `GroupedAttentionOutputPrecision` now describe
 inverse suffix rotation and the two learned output projections, including
 three bounded scratch frames. Output-A retains compact E4M3/UE8M0 checkpoint
-storage but rounds each decoded parameter to BF16 before its F32 dot product;
+storage but rounds each decoded parameter to BF16 before its F32 dot product.
 Output-B retains the existing dynamic block-128 FP8 activation semantics.
 These distinct numerical contracts are not collapsed into one projection mode.
 `DeepSeekWindowSublayer` composes the twelve retained-window input/attention
 effects and three output effects in the caller's single prepared queue. It
 binds the actual `wo_a`/`wo_b` checkpoint planes and returns hidden-width output.
-The containing decoder still owns mHC, residuals, MoE and distributed work;
-compressed layers remain rejected, so this is not complete model execution.
+The containing decoder still owns mHC, residuals, MoE and distributed work.
+Compressed layers remain rejected, so this is not complete model execution.
 
 The affected native aggregate passes 100/100 with the existing legacy-warning
-exclusions; the separate wire/generation aggregate passes 110/110. Its
+exclusions. The separate wire/generation aggregate passes 110/110. Its
 fifteen-stage prepared queue performs zero measured warm heap
 allocations, and deterministic close balances resources. GB10 `sm121` component
 correctness and memcheck/leak, racecheck and synccheck pass with 2 GiB/no-swap
 user-unit limits. Small independent CPU fixtures cover base and YaRN inverse
 rotation, live rows 0/1/2/3, positions through 1,048,575 and deterministic replay.
-Final hidden outputs match the fixture oracle exactly; intermediate largest
+Final hidden outputs match the fixture oracle exactly. Intermediate largest
 absolute errors are 0.001953125 (inverse rotation) and 0.0009765625 (Output-A).
 This is not real-checkpoint accuracy or throughput. Local evidence is
 `/tmp/lunaflux-attention-output-20261010.vXsq00BH`, remote evidence
-`/tmp/lunaflux-attention-output-20261010.ji2Z52GT`; downloaded binary SHA-256 is
+`/tmp/lunaflux-attention-output-20261010.ji2Z52GT`. Downloaded binary SHA-256 is
 `8d3bbe218bf4b6dfb30316cdeb2c38dc73104305bbe89fa65b705506d111e819`.
 
 Update 2026-10-10 (retained shared-KV window execution): a model-neutral
@@ -1034,10 +1034,10 @@ history/error state, append descriptor and BF16 attention output. Its prepared
 frame contributes reserve, causal attention with learned sink, exact-bit ring
 copy and history publication to the containing executor. Attention reads old
 history before overwriting slots, including when a new prefill chunk exceeds
-the window; reset, positional gaps and context overflow have explicit behavior.
+the window. Reset, positional gaps and context overflow have explicit behavior.
 `DeepSeekWindowAttention` binds the actual F32 `attn_sink` and composes twelve
 launches with the checkpoint-backed query/KV and rotary prefix. Compression-zero
-layers only are executable through this boundary; compressed layers are
+layers only are executable through this boundary. Compressed layers are
 explicitly rejected. Output is still before inverse RoPE and output projections,
 so this does not constitute a complete attention sublayer or model runner.
 
@@ -1046,12 +1046,12 @@ allocation wire/rank/generation regressions and a twelve-stage prepared queue
 with deterministic resource balance. GB10 `sm121` component correctness,
 memcheck with full leak checking, racecheck and synccheck pass under 2 GiB
 memory/no-swap user units. The latest numerical probe covers 256/13/1/127/256
-token chunks, inactive rows, reset, sticky invalid positions and context overflow;
-largest absolute error is 0.000122070312, and retained ring words match exactly.
-The four-kernel 256-row/two-head/512-width/128-window probe measures 1.180608 ms;
-this is not model throughput. Local evidence is
+token chunks, inactive rows, reset, sticky invalid positions and context overflow.
+Largest absolute error is 0.000122070312, and retained ring words match exactly.
+The four-kernel 256-row/two-head/512-width/128-window probe measures 1.180608 ms.
+This is not model throughput. Local evidence is
 `/tmp/lunaflux-shared-window-20261010.usL8tzuN`, remote evidence
-`/tmp/lunaflux-shared-window-20261010.gDOMLdyI`; downloaded binary SHA-256 is
+`/tmp/lunaflux-shared-window-20261010.gDOMLdyI`. Downloaded binary SHA-256 is
 `27aa9db8e64824976e736cf19049218342e84465b4915cb347f3de97e2a809d0`.
 
 Update 2026-10-10 (checkpoint executable): `cmd/glm_checkpoint` now connects
@@ -1059,16 +1059,16 @@ bounded real-config/shard inspection, actual-footprint two-rank placement,
 offline source export, prepared GLM stages, activation/control owners and
 canonical request-frame execution. Each host uploads only its placed layers
 and text boundary. It consumes pretokenized canonical prompt frames rather
-than providing text HTTP serving; self-feeding greedy continuation is added
+than providing text HTTP serving. Self-feeding greedy continuation is added
 as described below.
-Native compilation passes; whole-checkpoint/two-host GPU execution is untested.
+Native compilation passes. Whole-checkpoint/two-host GPU execution is untested.
 The exact committed `60fd6750` archive now also builds natively on Spark `.178`
 with the September 20 ARM toolchain, existing warning exclusions and two build
 jobs, under an 8 GiB/no-swap user service. The toolchain is isolated under
 `/tmp/lunaflux-glm-arm-build-20261010.WGAwEo3b`, not installed over the host's
 older incomplete installation. Downloaded archives and build failures are
 preserved. A clean dependency archive excludes macOS AppleDouble source
-sidecars; those sidecars caused the earlier invalid-UTF8 build failure.
+sidecars. Those sidecars caused the earlier invalid-UTF8 build failure.
 The resulting ARM executable SHA-256 is
 `c8ffb596925dea7ac8a314fb44faee7f44f87aa92ddb234c1d56a07a4d5102d0`.
 It passes the actual staged GLM config on `.178` and `.179` under 1 GiB/no-swap
@@ -1079,34 +1079,34 @@ portability/config validation, not weight placement or generation. Local build
 artifacts are `/tmp/lunaflux-glm-arm-build-20261010.nXXzcHQo`.
 The installed real config initially failed on root ModelOpt quantization
 metadata. The parser now validates that NVFP4 descriptor and explicit RMS
-epsilon; the exact downloaded config (SHA-256
+epsilon. The exact downloaded config (SHA-256
 `5db46f44956e4a8a0cc8ed54b6d77bf99dd7c1ec90c58975d1952560768513d5`)
 passes the native config-only runner: 45 layers, hidden 4096, vocabulary 154880.
-Config regressions pass 5/5; startup reader/materializer regressions pass 18/18.
+Config regressions pass 5/5. Startup reader/materializer regressions pass 18/18.
 The expanded rank/control/checkpoint regression aggregate passes 129/129.
 These checks do not validate weight placement or model generation.
 Linux checkpoint-executable linking exposed omitted pthread/dynamic-loader
 libraries, hidden by macOS. Explicit `-pthread -ldl` fixes the native Linux
-build; no native ABI or kernel arithmetic changed. The CPU-only real-shard
+build. No native ABI or kernel arithmetic changed. The CPU-only real-shard
 placement job runs before any GPU allocation. The data node uses cgroup v1:
 requested user-unit MemoryMax/MemorySwapMax are not per-service kernel limits.
-A verified 4 GiB address-space limit bounds this CPU process instead; no
+A verified 4 GiB address-space limit bounds this CPU process instead. No
 per-unit no-swap enforcement is claimed. At 11.2 GB scanned the process used
 about 7 MB RSS. The first one-hour scan was stopped and replaced by a two-hour
 bounded scan because measured authentication throughput would exceed its
 original deadline. No completed placement or GPU result is claimed yet.
-The installed management-node source has 120 main shards plus input scales;
-the earlier arbitrary source halves are not checkpoint-verified placements.
+The installed management-node source has 120 main shards plus input scales.
+The earlier arbitrary source halves are not checkpoint-verified placements.
 
 Update 2026-10-10 (actual header failure): the two-hour CPU scan exited with
 status 1 before placement. Its original pipe did not retain the error, but a
 bounded metadata-only replay of all 121 actual headers reproduces
 `TooManyTensors(120)` under the old 20,000-per-shard policy: the final 4.84 MB
 input-scale shard contains 37,152 scalar tensors. The checkpoint command now
-allows the same bounded 500,000 total population within any single shard;
+allows the same bounded 500,000 total population within any single shard.
 32 MiB headers and file/aggregate limits remain. Generic overlap validation
 uses an O(n log n) ordinal sort, preserving public header order and coordinates.
-All 150,226 actual header records validate with the revised reader; an offline
+All 150,226 actual header records validate with the revised reader. An offline
 binding comparison finds zero missing or shape/dtype-mismatched operands among
 110,110 required text-decoder tensor planes. These are metadata previews, not
 payload authentication, successful placement or GPU generation.
@@ -1114,59 +1114,59 @@ payload authentication, successful placement or GPU generation.
 Focused checkpoint/reader tests pass 16/16, including authenticated 37,152-scale
 loading, range-order preservation and overlap-oracle regressions. Native checks
 use the existing legacy warning exclusions (25/29/79/92, plus deprecated API
-warning 20 on the clean Linux archive); the repository-wide
+warning 20 on the clean Linux archive). The repository-wide
 strict warning migration is not complete. Header weights alone require
 186,533,449,720 layer bytes plus 2,537,562,112 text bytes. The best contiguous
 weight-only split is at layer 24: 95,391,266,368 / 93,679,745,464 bytes. Therefore
 the previous 90 GiB budgets with 2 GiB reserve cannot work. Re-run authenticated
-placement with live-host-headroom-derived budgets before GPU allocation; all
+placement with live-host-headroom-derived budgets before GPU allocation. All
 state/workspace/module/process overhead still needs the executable's accounting.
 The exact `7643d611` source archive builds on the Linux management host with
 the stated legacy warning exclusions. The reader's standalone Linux tests
-also require explicit `-pthread -ldl` for the toolchain allocator/async runtime;
-macOS had hidden that dependency. This is test/executable linking, not a changed
+also require explicit `-pthread -ldl` for the toolchain allocator/async runtime.
+MacOS had hidden that dependency. This is test/executable linking, not a changed
 native ABI. A new CPU-only authenticated export uses 96 GiB per-host total
-budgets, 2 GiB reserve, a 4 GiB address-space cap and a three-hour deadline;
-stdout/stderr are retained in the user-service journal. Its placement result is
+budgets, 2 GiB reserve, a 4 GiB address-space cap and a three-hour deadline.
+Stdout/stderr are retained in the user-service journal. Its placement result is
 pending, and no checkpoint GPU allocation is authorized by the header preview.
 
 Startup upload now supports scoped pinned/authenticated shard reuse across
 layer owners, while retaining stamp/replay checks and deterministic file close.
-Cross-shard duplicate detection uses an index rather than scanning every prior
+Cross-shard duplicate detection uses an index instead of scanning every prior
 tensor. Inspection and upload authentication remain separate startup passes.
 No cryptography/filesystem work enters the token step. Full model numerical,
-memory and performance validation remains open; no GPU weights were loaded.
+memory and performance validation remains open. No GPU weights were loaded.
 
 Update 2026-10-10 (two-rank request execution): rank-local workers now upload
 the same canonical request metadata without publishing partial model responses.
-A plain-TCP stage-control channel carries prepare/run/retire/commit/release;
-the model-neutral two-rank coordinator waits for both ranks and activation DMA,
+A plain-TCP stage-control channel carries prepare/run/retire/commit/release.
+The model-neutral two-rank coordinator waits for both ranks and activation DMA,
 commits request history, and publishes exactly one terminal completion. GLM
-stages bind those rank effects; queue retirement can be observed by both the
+stages bind those rank effects. Queue retirement can be observed by both the
 rank and transfer owner without resubmission. Idle service time is unbounded,
 while active frames and activation waits retain bounded deadlines.
 
 Real-loopback/native-device-double tests cover chunked prefill, final prefill,
 decode, terminal token delivery, byte-exact residual transfer, failed samples,
 cancellation, and balanced resource release. Warm rank polling has zero
-measured heap allocations; network async polling is not claimed heap-free.
+measured heap allocations. Network async polling is not claimed heap-free.
 The expanded final affected aggregate passed 106/106. No actual checkpoint
 GPU generation or throughput claim is
-added. The checkpoint-backed executable startup/placement now exists as above;
-actual numerical generation remains. DeepSeek learned-head/complete decoder and
+added. The checkpoint-backed executable startup/placement now exists as above.
+Actual numerical generation remains. DeepSeek learned-head/complete decoder and
 MiniMax bounded-memory whole-model composition remain open. TLS work is paused.
 
 Update 2026-10-10 (self-feeding generation): model-neutral serial greedy
 continuation now feeds actual completed tokens into successive canonical
 decode frames, with fixed token storage and alternating frame owners. It
 preserves the reserved page table/capability order, request/model generations,
-sampling seed and completion slot; no synthetic recipe or KV ownership is
+sampling seed and completion slot. No synthetic recipe or KV ownership is
 introduced. Full context/sample/sequence budgets are checked before continuation.
-EOS/length stop before another submission; cancellation suppresses output while
+EOS/length stop before another submission. Cancellation suppresses output while
 the caller still drains/releases both ranks. Failed/foreign completions poison
 the state and cannot be retried as success. `cmd/glm_checkpoint generate`
-connects prompt chunks and this continuation to the existing loaded pipeline;
-generated token-ID output is written only after request retirement. Text
+connects prompt chunks and this continuation to the existing loaded pipeline.
+Generated token-ID output is written only after request retirement. Text
 tokenization/HTTP serving and actual-checkpoint GPU numerics remain untested.
 
 Seven black-box continuation regressions pass, alongside the existing wire
@@ -1183,17 +1183,17 @@ one BF16 round before the ordinary final normalization/head/greedy boundary.
 The prepared frame contributes four launches to the caller's queue, with no
 extra completion or warm allocation. The DeepSeek adapter binds actual
 `hc_head_fn`, `hc_head_base`, `hc_head_scale`, `norm.weight` and `head.weight`
-shapes/dtypes; GLM's unweighted mean remains unchanged. Invalid control/input
-values overwrite live reduction rows with NaN rather than leave stale output.
+shapes/dtypes. GLM's unweighted mean remains unchanged. Invalid control/input
+values overwrite live reduction rows with NaN instead of leave stale output.
 The expanded affected native suite passes 109/109, including official-shaped
 control-weight streaming and repeated prepared-frame resource balance.
 A GB10 fixture passes exact greedy tokens, deterministic repeats, untouched
 inactive rows and all tested numerical boundaries with zero observed error.
 Memory/race/synchronization sanitizers report zero errors and no leaks. The
-live cap check confirms 2 GiB memory / zero swap; measured peak is 66.2 MiB.
+live cap check confirms 2 GiB memory / zero swap. Measured peak is 66.2 MiB.
 Generated source SHA-256 is
-`07254f9c9d00de8791603886d46b91bf3a5ea2d7416e47b5f45f19e5ceafe938`;
-probe source is
+`07254f9c9d00de8791603886d46b91bf3a5ea2d7416e47b5f45f19e5ceafe938`.
+Probe source is
 `c00452aff1ad8ed634311b2f735fa26970c45f0891416d44541120f6cb9a33a2`.
 This completes a component boundary, not the DeepSeek decoder/DSpark model run.
 The 43-test learned-head/precision/source subset also passes on Linux after
@@ -1204,21 +1204,21 @@ Update 2026-10-10 (DeepSeek quantized query/KV prefix): a model-neutral immutabl
 precision plan, CUDA source and prepared frame now connect Query-A → learned
 RMSNorm → Query-B → additional unweighted BF16 head norm, plus shared-KV
 projection → learned RMSNorm. The adapter binds the actual five compact banks
-without expanding FP8 weights; all scratch/weight bytes are accounted before
+without expanding FP8 weights. All scratch/weight bytes are accounted before
 upload. The affected native suite passes 40/40, including official-shaped
 checkpoint streaming and missing-layer regressions.
 The warm six-stage queue allocates no measured heap objects and releases its
 resources deterministically. The first physical compile found a missing
-`cuda.h` include behind the CUDA_VERSION guard; that generator bug is fixed.
+`cuda.h` include behind the CUDA_VERSION guard. That generator bug is fixed.
 The corrected GB10 fixture checks all six intermediate boundaries over live
 row counts 0/1/3, zero/nonzero input and repeated execution, with zero observed
 absolute error. Memory/race/synchronization sanitizers report no errors/hazards
 and zero leaked bytes. Source/probe/binary hashes match their downloaded copies.
-Local artifacts: `/tmp/lunaflux-query-kv-20261010.HIcAa8zE`; generated source
+Local artifacts: `/tmp/lunaflux-query-kv-20261010.HIcAa8zE`. Generated source
 SHA-256 `0de8979212d79fbc38debf43768d65ce79da6145f10bc0f2d54943cc7c9579c6`.
 This is an unsharded component, not rotary/cache/attention execution or a
 whole-checkpoint DeepSeek/DSpark result. Actual GLM checkpoint transfers to both
-Sparks and its CPU placement scan continue independently; no GPU weights have
+Sparks and its CPU placement scan continue independently. No GPU weights have
 been loaded by those jobs.
 
 Update 2026-10-10 (DeepSeek attention input execution): `DeepSeekAttentionInputs`
@@ -1228,17 +1228,17 @@ Base/YaRN frequency policy, BF16 publication, E4M3 encode/decode, block width,
 amax floor and scale law. The model adapter disables YaRN for compression-zero
 layers and uses compressed-theta YaRN otherwise, matching the installed DSpark
 reference. Only the 448 non-RoPE components of a 512-wide KV head are simulated
-in block-64 groups; the 64-component positional suffix remains BF16.
+in block-64 groups. The 64-component positional suffix remains BF16.
 The combined owner budgets all eight scratch frames and packed weights and
 returns eight borrowed launches, without an additional completion boundary.
-The precision/source/checkpoint adapter subset passes 38/38 locally; the two
+The precision/source/checkpoint adapter subset passes 38/38 locally. The two
 new composed executor regressions pass, including 32 warm steps with zero
 measured heap allocations, no blocking sync and exact resource release. Native
 checks retain the existing legacy warning exclusions, including reserved-name
 warning 35 in an unrelated older fixture. The original broader executor run
 finished 88/91: three serial allocation tests failed in native debug mode.
 Debugger stacks and generated C identified boxed mutable scalar accumulators
-in wire UInt64 reads, frame sizing and checksums; release tests already passed
+in wire UInt64 reads, frame sizing and checksums. Release tests already passed
 8/8. Functional loop state and immutable checked offsets remove those debug
 allocations without changing wire bytes or relaxing checks. The affected wire
 and serial regressions now pass 93/93 in native debug, with the same zero warm
@@ -1246,17 +1246,17 @@ allocation assertions. The clean Linux rotary/query-KV subset passes 38/38.
 
 The GB10 component probe passes base/YaRN and both scale policies at positions
 0/65,536/1,048,575, zero/nonzero inputs, live rows 0/1/3 and deterministic repeats.
-Query prefixes and simulated KV prefixes are word-exact against the CPU oracle;
-maximum rotary absolute error is 0.0078125 (not a bitwise arithmetic claim).
+Query prefixes and simulated KV prefixes are word-exact against the CPU oracle.
+Maximum rotary absolute error is 0.0078125 (not a bitwise arithmetic claim).
 Memory/race/synchronization sanitizers report zero errors/hazards. Physical
-units use a 2 GiB cgroup-v2 memory ceiling and zero swap; this tiny test does not
-load model weights. Local artifacts: `/tmp/lunaflux-rotary-kv-20261010.53vJG5vl`;
-remote artifacts: `/tmp/lunaflux-rotary-kv-20261010.7JsIaHnK`. Source SHA-256
+units use a 2 GiB cgroup-v2 memory ceiling and zero swap. This tiny test does not
+load model weights. Local artifacts: `/tmp/lunaflux-rotary-kv-20261010.53vJG5vl`.
+Remote artifacts: `/tmp/lunaflux-rotary-kv-20261010.7JsIaHnK`. Source SHA-256
 `83801ac789162edec6f206bf9508eff75edea4af4ffae21e2b826e8e8d1da84c`, probe
 `521271bb8ae33317e04807fabbca7058a62d086958697d68d651ac36e56a90e1`, binary
 `ec3ff9b09c48ede53080547763f668bc27f9868d0a1e644e1bdd3f5281b4c595` match downloads.
 The initial race-check admission paused on residual 3% GPU utilization after
-memcheck; no workload started then. After idle/no-compute-process verification,
+memcheck. No workload started then. After idle/no-compute-process verification,
 only the remaining sanitizers resumed. Full sliding/compressed-cache mutation,
 learned compressor/indexer, attention/output/mHC composition and whole-model
 DeepSeek/DSpark numerics remain open. This is a component execution result,
@@ -1265,18 +1265,18 @@ not complete generation, packed FP8 cache serving or performance evidence.
 The expanded affected native aggregate passed 221/221 locally. Exact commit
 `ef95b5c0` also builds the checkpoint runner on Linux and parses the installed
 GLM config successfully. Linux continuation/wire test linking exposed the
-runtime allocator's pthread dependency on this pre-glibc-2.34 host; explicit
+runtime allocator's pthread dependency on this pre-glibc-2.34 host. Explicit
 native system-library flags in the two test-owning packages fix it. The corrected
 focused suite passes 91/91 on both macOS and Linux. These are not checkpoint
 GPU numerical results. The full-shard CPU scan remains active (79.2 GB read at
-29 minutes, approximately 19 MB RSS); completed placement is still pending.
+29 minutes, approximately 19 MB RSS). Completed placement is still pending.
 
 Update 2026-10-10 (activation execution edge): a model-neutral host-staged
 activation link now waits for producer queue retirement, downloads only live
 rows through a pinned DMA lane, sends unchanged tensor bytes over plain framed
 TCP, and publishes receiver completion only after upload retirement. Storage
 is fixed and budgeted at startup. Step epoch/row checks prevent a different
-step from entering device storage; they are execution semantics, not TLS or
+step from entering device storage. They are execution semantics, not TLS or
 artifact admission. A GLM binding retains an activation lease that blocks stage
 resubmission/closure until transfer completion or explicit drained cancellation.
 The producer's submitted row count must equal its transferred row count.
@@ -1286,12 +1286,12 @@ transfer, shorter-batch tail preservation, wrong-step rejection and resource
 balance. The updated official-shaped GLM first-stage fixture also passes stage
 lease/reuse, live-row and cancellation checks. These are not two-host GPU or
 real-checkpoint numerical results. Metadata propagation, remote stage control
-and terminal token delivery are now implemented as described above; actual
+and terminal token delivery are now implemented as described above. Actual
 checkpoint whole-model execution remains unfinished.
 
 Both composed GLM CUDA sources (layers 0–21 and 22–44, one live-row capacity,
 history 64) compile to sm121 cubins on .178 GB10 with CUDA 13.0.88. Each compiler
-invocation uses a systemd user unit capped at 2 GiB/no swap/180 seconds; both
+invocation uses a systemd user unit capped at 2 GiB/no swap/180 seconds. Both
 exit zero. CUDA reports existing unused-variable warnings. The intervals are
 composition probes, not verified memory placements for actual checkpoint banks.
 Downloaded cubins match the remote SHA-256 values:
@@ -1300,13 +1300,13 @@ and `1b87370c872e8d68b4a9b626eec839b1f72d335b672c17a2da2ac7475a424e10`.
 Sources and downloads are preserved under
 `/tmp/lunaflux-glm-stage-aot-20261010.MaAHmXzr` locally and
 `/tmp/lunaflux-glm-stage-aot-20261010.SJAGDuv0` remotely. Source generation is
-an offline exporter; no request-path JIT or new GPU inference claim is added.
+an offline exporter. No request-path JIT or new GPU inference claim is added.
 The transfer package passes scoped warning-denied native checking with legacy
 warning 79 disabled. Whole-worktree warning-denied checking is not green:
 even with warning 79 disabled, existing qualification-test warnings remain.
 The first aggregate transfer run exposed process-global device-double counters
 being changed by concurrent async fixtures. Test-only device-lane serialization
-retains the exact counter assertions; runtime execution is unaffected.
+retains the exact counter assertions. Runtime execution is unaffected.
 The corrected affected release-mode native aggregate passes 97/97 across the
 partition/precision plans, serial frame, GLM adapter, packed-MoE execution and
 plain remote channel. Regenerated post-transfer AOT sources retain the exact
@@ -1315,24 +1315,24 @@ new three-model throughput result is claimed.
 
 Update 2026-10-10 (stage assembly): a prepared GLM stage now owns boundary text
 weights, its connected decoder interval and distinct input/output residuals.
-Ingress loads only embedding, egress only norm/head, interior neither; the same
+Ingress loads only embedding, egress only norm/head, interior neither. The same
 generic numerical lowering is reused. A pure contiguous partitioner consumes
 exact checkpoint layer footprints and per-host budgets, including boundary
 weights and explicit stage overhead, without GPU allocation or a hardware/model
 branch in the compiler. All layers must be placed exactly once. Prepared stage
-geometry must match worker ports; partial stages cannot publish model tokens.
+geometry must match worker ports. Partial stages cannot publish model tokens.
 The official-shaped first-stage native regression streams embedding plus one
 dense block into one 27-launch queue and executes 32 steps / 864 launches with
 zero measured warm heap allocations or blocking waits. Budget-minus-one and
-foreign geometry are rejected before stage allocation; active cancellation
+foreign geometry are rejected before stage allocation. Active cancellation
 releases owned resources. That fixture deliberately omits final norm/head, so
 it verifies boundary-only binding, not real-weight numerical execution. Whole-
 model cross-host request/activation transfer and checkpoint generation still
-remain; this feature does not close GLM/DeepSeek/MiniMax end-to-end inference.
+remain. This feature does not close GLM/DeepSeek/MiniMax end-to-end inference.
 The affected native regression run passes 90/90, and the final first-stage
 fixture rerun passes after the row-bound/retry check. Format/API generation and
 ordinary native checking pass. Warning-denied checking still fails on thirty
-existing dependency migration warnings; it is not counted as a green release.
+existing dependency migration warnings. It is not counted as a green release.
 
 Update 2026-10-10 (request bridge): a model-neutral single-contiguous-request
 worker now stages validated request frames into prepared token/count/reset/row
@@ -1340,7 +1340,7 @@ ports, polls asynchronous input/model/output completion, and publishes the
 existing completion protocol. GLM decoder slices can bind their effects and
 sparse append-error ports. Chunked prefill/decode continuation, vocabulary/context
 bounds, execution failure, cancellation and startup memory ceilings are covered.
-The original bridge allocated three boxed wire values per step; reusable
+The original bridge allocated three boxed wire values per step. Reusable
 epoch-retaining storage and Boolean polling remove all 96 allocations across
 the 32-step native regression. Normal progress performs no blocking device sync.
 The corrected transfer double also rejects host reads/reuse before completion.
@@ -1352,37 +1352,37 @@ Small GB10 GPU text ingress/egress now passes a CPU oracle at rows 5 / hidden 8 
 streams 4 / vocabulary 17 / selected outputs 2: embedding is bitwise equal,
 normalization/logit maximum absolute error is zero on this fixture, greedy IDs
 match, and repeated outputs are bitwise identical. Memcheck reports zero errors
-and zero leaked bytes; racecheck zero hazards; synccheck zero errors. Each run
+and zero leaked bytes. Racecheck zero hazards. Synccheck zero errors. Each run
 is bounded by 2 GiB host memory, no swap and 120 seconds. This validates the
 generated text kernels, not full GLM dimensions, real weights, decoder arithmetic
 or serving speed. Full worker inference and two-host execution remain open.
 Local downloaded evidence archive: `/tmp/lunaflux-text-io-gpu-20261010.HOs9zeNG.tar.gz`,
 SHA-256 `39518a22889cff4f148406d8fed805bbfda8d927b554f18935d16abf649ef9a1`.
 Native warning-denied check is still blocked by existing dependency warning
-migration; warning 79 suppression in affected tests is not a green release gate.
+migration. Warning 79 suppression in affected tests is not a green release gate.
 
 Update 2026-10-10 (text I/O): a generic immutable precision plan and prepared
 execution frame now connect token embeddings and selected-row mean/RMSNorm/head/
 greedy around the decoder queue. The GLM adapter binds the installed global
 BF16 tensor names and preserves intermediate BF16 rounds. No DeepSeek learned
 head parameters are invented. Selecting one output row after 4096-token prefill
-uses 627,712 bytes of private normalized/logit workspace; embedding/head weights
+uses 627,712 bytes of private normalized/logit workspace. Embedding/head weights
 and residual frames are separate costs. Native device-double tests exercise the
 combined queue and cancellation/release. GPU text numerical/sanitizer validation,
-full worker inference and two-host execution remain pending; this is not a
+full worker inference and two-host execution remain pending. This is not a
 new serving benchmark or a claim that the three complete models now run.
-The affected release-mode native suite passes 72/72; all six new text regressions
+The affected release-mode native suite passes 72/72. All six new text regressions
 also pass independently. Native check and format/API checks pass. Warning-denied
-check remains blocked by unrelated dependency warning migration; it is not
+check remains blocked by unrelated dependency warning migration. It is not
 reported as green. No GPU workloads or deployment-hardening changes were made.
 
 Update 2026-10-10: checkpoint-backed decoder slices now connect consecutive GLM
 layers through at most two reusable four-stream BF16 residual buffers. Recurrent
-and sparse layers have a queue-free prepared-frame mode; the slice resolves the
+and sparse layers have a queue-free prepared-frame mode. The slice resolves the
 official KDA/DSA and dense/MoE schedule at startup and owns one model-level queue
 and completion per step. Aggregate weight/bank/state/workspace budgets are checked
-before device allocation/upload. DSA-containing slices remain single-request;
-recurrent-only slices preserve independent request slots. All 45 layer plans
+before device allocation/upload. DSA-containing slices remain single-request.
+Recurrent-only slices preserve independent request slots. All 45 layer plans
 can be constructed without loading device weights. This is decoder execution,
 not embedding/head/sampling, full worker inference or two-host transport.
 
@@ -1392,19 +1392,19 @@ accounting, then cancels and releases its layer owners. The generic two-layer
 frame test executes 32 steps / 1,024 launches with the same warm-path properties.
 Fixtures use zero-filled checkpoint storage and a native device test double,
 not actual-checkpoint GPU arithmetic. No TLS/signing/deployment hardening was
-added; necessary memory accounting stays in startup rather than token execution.
+added. Necessary memory accounting stays in startup instead of token execution.
 The final affected release-mode native suite passes 68/68, including the sparse
 layer's queue-free frame prepared inside a 37-launch slice. Native check, format
 check and API generation pass. Warning-denied checking remains blocked by the
-existing `internal/nccl/api.mbt:200` implicit-method migration warning; it was not
+existing `internal/nccl/api.mbt:200` implicit-method migration warning. It was not
 expanded into unrelated cleanup. No new GPU or deployment claims are made.
 
 Complete sparse decoder composition is now implemented: the generic immutable
 decoder plan adds output projection and a residual-stream envelope to retained
-sparse attention. `IndexedSparseDecoderFrame` binds twenty-three launches;
+sparse attention. `IndexedSparseDecoderFrame` binds twenty-three launches.
 `GlmSparseLayer` appends the existing routed/shared FFN and its second envelope
 in one thirty-seven-launch executor. Recurrent and sparse layers share FFN
-construction, routing and streamed expert-bank upload rather than maintaining
+construction, routing and streamed expert-bank upload instead of maintaining
 two implementations. The Flash adapter binds learned output projection and
 pool APE at their actual BF16 shapes. This is feature wiring, not a claim of
 full-model serving, efficient kernels or checkpoint numerical equivalence.
@@ -1413,7 +1413,7 @@ fixture and an official-shape sparse checkpoint fixture each execute 32 steps /
 1,184 launches without measured hot heap allocations or blocking waits, then
 cancel and release resources. The latter uses a native device test double and
 zero-filled sparse checkpoint files, not real GPU checkpoint arithmetic.
-Ordinary native check, format check and API generation pass; warning-denied
+Ordinary native check, format check and API generation pass. Warning-denied
 checking is still blocked by existing unrelated dependency warnings. No GPU
 workloads or deployment-hardening changes were performed for this composition.
 
@@ -1429,24 +1429,24 @@ checks single-row versus multi-row projection bitwise agreement, and executes
 hidden -> projections -> append -> sparse attention across prefill/decode with
 the selected attention output matching the ordered CPU oracle. Memory/leak,
 race and synchronization checks report zero issues. The Flash adapter binds
-twelve exact checkpoint weights, including rank-one index LayerNorm scale/bias;
-one query's projection frame is 181,056 bytes, weights 115,610,112 bytes.
+twelve exact checkpoint weights, including rank-one index LayerNorm scale/bias.
+One query's projection frame is 181,056 bytes, weights 115,610,112 bytes.
 These are component features/reference schedules, not a real-checkpoint or
-whole-model throughput result. Index LayerNorm epsilon is explicit rather than
+whole-model throughput result. Index LayerNorm epsilon is explicit instead of
 guessed from the unrelated low-rank RMSNorm or DeepSeek source. DSA block
-composition is now present; checkpoint numerics, efficient schedules and model
+composition is now present. Checkpoint numerics, efficient schedules and model
 worker execution remain.
 
 Request-owned projected sparse history now retains index keys, pool gates and
 attention K/V between prefill chunks and decode. Its immutable storage plan
-separates history capacity from frame rows; device lowering orders reserve/reset,
+separates history capacity from frame rows. Device lowering orders reserve/reset,
 parallel BF16 copy and publication before pooling/index/attention in one queue.
 The small eight-query / 32-history fixture owns 1,216 bytes of history/metadata
-plus 580 bytes pool/index scratch. Distinct request owners have separate storage;
-idle preserves history, request reset clears old validity, and overflow reports
-a device error rather than truncating. The native queue test runs 32 steps /
+plus 580 bytes pool/index scratch. Distinct request owners have separate storage.
+Idle preserves history, request reset clears old validity, and overflow reports
+a device error instead of truncating. The native queue test runs 32 steps /
 192 launches with no measured hot heap allocation or blocking wait and releases
-after active cancellation. The affected suite passes 99/99; small GB10 tests
+after active cancellation. The affected suite passes 99/99. Small GB10 tests
 match the independent oracle exactly, with bitwise chunked-prefill/decode
 agreement, request isolation, reset/reuse and clean memory/leak/race/sync checks.
 This earlier step implements cache append, not batched slot
@@ -1459,7 +1459,7 @@ history capacity. A one-query / 32K-history plan uses 8,204 bytes for selected
 indices and 2,269,200 bytes total owned pool/index workspace. Histories and
 projected inputs are borrowed and excluded from this workspace.
 
-The prepared producer has three launches; an IndexShare consumer borrows its
+The prepared producer has three launches. An IndexShare consumer borrows its
 selection for one attention launch and owns zero workspace. The combined native
 regression runs 32 steps / 128 launches without measured hot heap allocations or
 blocking waits, then cancels and releases owners in dependency order.
@@ -1475,11 +1475,11 @@ automatic grouped routing, packed NVFP4 routed experts, BF16 shared expert and
 BF16 residual publication in one 34-launch queue. The generic MoE launch frame
 reuses existing binding functions instead of adding another queue/completion
 boundary. Its standalone collective-aware execution remains available for
-partitioned banks; the new complete local composition requires all experts.
+partitioned banks. The new complete local composition requires all experts.
 
 The official-sized sparse checkpoint regression streams all 288 experts' three
 packed projections, scale planes and global scales, plus router/shared/envelope
-weights. Aligned owned weights total 4,406,639,960 bytes; rows 32 / sequences 16 /
+weights. Aligned owned weights total 4,406,639,960 bytes. Rows 32 / sequences 16 /
 slots 32 workspace is 152,584,580 bytes, excluding borrowed I/O/module/stream.
 Thirty-two native device-test-double steps execute 1,088 launches without
 measured token-step heap allocations or blocking waits, and active cancellation
@@ -1487,14 +1487,14 @@ releases the complete layer. Installed layer-4 headers were checked directly.
 The affected release-mode native suite passes 62/62 tests, including existing
 dense, routing, precision and checkpoint-upload regressions.
 The warning-denied check remains blocked by 30 existing implicit-implementation
-promotion warnings in dependencies; ordinary native checking has no errors.
+promotion warnings in dependencies. Ordinary native checking has no errors.
 This is executable composition and checkpoint binding, not actual checkpoint
 GPU numerical execution or whole-model performance. DSA, workers and two-host
-full-model execution remain unfinished; no TLS/signing/admission work was added.
+full-model execution remain unfinished. No TLS/signing/admission work was added.
 
 The GLM early dense decoder block now executes both mHC envelopes, KDA and
 dense SwiGLU in one 26-launch queue. Separate gate/up weights produce a shared
-BF16 product once, and down consumes it; no intermediate CPU handoff is added.
+BF16 product once, and down consumes it. No intermediate CPU handoff is added.
 Generic precision IR owns geometry and numerical rounds, the prepared frame
 owns its product/functions, and only the GLM adapter binds model names. All
 seven additional tensors match installed checkpoint header shapes/dtypes.
@@ -1505,8 +1505,8 @@ waits. Focused native tests pass 58/58. This completes early dense-block
 composition, not a whole-model worker.
 
 On idle .178 GB10, a tiny complete 26-stage numerical fixture matches the
-independent oracle exactly for final residual output and shared MLP product;
-maximum recurrent state error is 2.27e-8. Raw history is exact, prefill/decode
+independent oracle exactly for final residual output and shared MLP product.
+Maximum recurrent state error is 2.27e-8. Raw history is exact, prefill/decode
 outputs and state are bitwise equal, and idle publication is untouched. Memory,
 leak, race and synchronization checks report zero issues under a 2 GiB/no-swap
 process cap. These are generated-kernel component tests, not actual checkpoint
@@ -1521,12 +1521,12 @@ KDA branch → residual-stream publication. Its nineteen checkpoint parameters
 bind exact installed header shapes, with 276,275,820 weight bytes and 146,043,392
 workspace bytes at rows 32 / sequences 16 / slots 32. The native test double runs
 32 steps / 640 launches in one reusable queue with zero measured token-step
-allocations or blocking waits; aggregate focused tests pass 49/49.
+allocations or blocking waits. Aggregate focused tests pass 49/49.
 
 On .178 GB10, a small full 20-stage fixture passes both numerical post contracts
 against an independent oracle. Residual output, collapse and input norm match
-the oracle exactly; maximum F32 control/state errors are 7.62e-8 / 2.27e-8.
-Prefill versus eight decode frames gives bitwise-identical output/state; idle
+the oracle exactly. Maximum F32 control/state errors are 7.62e-8 / 2.27e-8.
+Prefill versus eight decode frames gives bitwise-identical output/state. Idle
 frames are untouched. Memcheck, racecheck and synccheck report zero issues.
 This closes attention-envelope composition, not full-model inference: real
 checkpoint GPU execution, dense/MoE sublayer composition, DSA, workers and
@@ -1547,7 +1547,7 @@ The complete recurrent attention branch now joins hidden-to-Q/K/V projections,
 two-stage forget, beta sigmoid, F32 decay, two-stage output gate, request-owned
 convolution/delta, gated RMSNorm and output projection in one prepared queue.
 Its 16 launches have one completion boundary. Pure precision IR accounts all
-frames; the GLM adapter supplies exact geometry and model RMSNorm epsilon.
+frames. The GLM adapter supplies exact geometry and model RMSNorm epsilon.
 Thirty-two native steps execute 512 launches with zero measured heap allocations
 or blocking waits. The combined focused native suite passes 47/47.
 
@@ -1556,12 +1556,12 @@ On .178 GB10, the small complete branch passes an independent double oracle
 versus token-by-token decode output/state. Memory/leak, race and synchronization
 checks pass. This is component execution, not a full-checkpoint model test:
 checkpoint binding, surrounding mHC/MLP/DSA layers and workers remain unfinished.
-The ordered-F32 projections parallelize outputs but are not tensor-core GEMM;
-no throughput improvement is claimed. No TLS/admission work was added.
+The ordered-F32 projections parallelize outputs but are not tensor-core GEMM.
+No throughput improvement is claimed. No TLS/admission work was added.
 
 Request-owned Q/K/V short convolution now executes before recurrent update in
-the same prepared queue. Generic precision IR owns raw BF16 history semantics;
-the GLM adapter selects 8192 channels / kernel four. Request-slot continuation,
+the same prepared queue. Generic precision IR owns raw BF16 history semantics.
+The GLM adapter selects 8192 channels / kernel four. Request-slot continuation,
 reordering and reset use the same metadata for all four kernels. The Program
 owns three histories and convolved frame buffers under explicit aggregate
 startup budgets. Thirty-two composed steps have zero measured heap allocations
@@ -1572,16 +1572,16 @@ oracle and exact raw-history checks. One eight-token prefill and eight decode
 frames produce bitwise-identical outputs, convolution histories and delta state.
 All three composed GPU cases pass memory/leak, race and synchronization checks.
 No throughput speedup is claimed. This earlier convolution-only check did not
-cover projections or output; the complete branch above now does. Full model
+cover projections or output. The complete branch above now does. Full model
 workers remain unfinished. No TLS/admission work was added.
 
 GLM KDA now has a request-owned recurrent delta Program in addition to its old
 serial diagnostic source. The model adapter builds a generic BF16/F32 precision
-plan; CUDA lowering assigns sequence/head CTAs and value-column ownership.
+plan. CUDA lowering assigns sequence/head CTAs and value-column ownership.
 Explicit cache slot IDs survive batch reordering and reset on request reuse.
 The AOT Program owns persistent state and a reusable nonblocking execution queue.
-Thirty-two native steps have zero measured heap allocations and blocking waits;
-the focused native suite passes 36/36. Format and native interface generation
+Thirty-two native steps have zero measured heap allocations and blocking waits.
+The focused native suite passes 36/36. Format and native interface generation
 pass. Warning-denied checks still encounter unrelated existing deprecations.
 
 Three GB10 shapes pass an independent double-precision recurrence and ordinary
@@ -1590,14 +1590,14 @@ racecheck and synccheck report zero errors/hazards/leaks. The actual GLM
 64-head / 128-key / 128-value, eight-row recurrence has median 47.63 us in five
 alternating pairs. This is **not** a whole-model or reference-engine comparison:
 the baseline is a deliberately one-thread correctness source. The new official
-shape still uses 255 registers and spills; it is not claimed optimal. The old
+shape still uses 255 registers and spills. It is not claimed optimal. The old
 reference's invalid CUDA float literal was fixed after real compilation exposed
-it. Its instrumented full-size memcheck timed out; that failed capture is kept,
+it. Its instrumented full-size memcheck timed out. That failed capture is kept,
 and sanitizer checks of the new kernel retain the independent CPU oracle.
 
 [Recurrent execution results](RECURRENT_EXECUTION_2026-10-09.md) record exact
-scope and timings. The downloaded artifacts match remote SHA-256 identities;
-archive hash is `4a4e7f0ed7b335bf7b51f8ae781b7cc110296bbcb3502b546c72aa86b27e48ab`.
+scope and timings. The downloaded artifacts match remote SHA-256 identities.
+Archive hash is `4a4e7f0ed7b335bf7b51f8ae781b7cc110296bbcb3502b546c72aa86b27e48ab`.
 Real-weight GPU KDA execution, DSA/DeepSeek
 attention, three-model workers and actual two-host execution remain unfinished.
 No additional TLS/admission work was performed.
@@ -1606,7 +1606,7 @@ Automatic routing now joins the same MoE Program queue: BF16-input router
 projection, score/correction, grouped top-k, routed experts, optional reduction,
 shared expert and finalization. The caller no longer needs to compute expert IDs
 or selected weights externally. Numeric IR owns BF16/F32 weight representation,
-sigmoid/sqrt-softplus, stable ties and exact compact routing workspace; CUDA is
+sigmoid/sqrt-softplus, stable ties and exact compact routing workspace. CUDA is
 only its final lowering. GLM binds the installed BF16 [288,4096] router and F32
 [288] correction vector. Actual-size native checkpoint streaming is tested.
 
@@ -1615,7 +1615,7 @@ launches with zero measured token-step heap allocations and active cancellation.
 On idle .178 GB10, 18 generated-router GPU cases pass an independent host oracle
 for BF16/sigmoid and F32/sqrt-softplus, live rows 0/1/2, choice-only bias,
 normalization, stable ties and untouched inactive rows. Memcheck reports no
-errors or leaks; racecheck and synccheck report no errors. The probe sources and
+errors or leaks. Racecheck and synccheck report no errors. The probe sources and
 logs are at `/tmp/lunaflux-routing-feature-A4VeVi` on .178. This is executable
 module correctness, not a full-model or throughput claim. Full decoder/worker
 integration and actual two-host execution remain unfinished. TLS/admission and
@@ -1623,11 +1623,11 @@ unrelated deprecation-warning migration remain paused.
 
 DeepSeek's automatic routing now also enters that queue. Installed checkpoint
 headers confirm BF16 [256,4096] router matrices: layers 0–2 have I64
-[129280,6] token-to-expert tables and no bias; layer 3 onward has F32 [256]
+[129280,6] token-to-expert tables and no bias. Layer 3 onward has F32 [256]
 choice bias and no token table. The adapter translates these into generic
 TokenHash/GroupedTopK selection IR, not model switches in the executor.
-TokenHash preserves table order and gathers normalized sqrt-softplus scores;
-it does not replace learned routing weights with uniform weights. The prepared
+TokenHash preserves table order and gathers normalized sqrt-softplus scores.
+It does not replace learned routing weights with uniform weights. The prepared
 Program borrows the existing startup-narrowed I32 table arena at a layer offset.
 
 The current focused native suite passes 29/29, including official-sized router
@@ -1636,18 +1636,18 @@ zero measured token-step heap allocations. Thirty generated GPU routing cases
 pass (18 grouped, 12 hash), covering table order, nonuniform learned weights,
 invalid IDs and untouched inactive rows. Memory/leak, race and synchronization
 checks report no errors. Artifacts are under
-`/tmp/lunaflux-routing-hash.ti3e5w` on .178; archive SHA-256 is
+`/tmp/lunaflux-routing-hash.ti3e5w` on .178. Archive SHA-256 is
 `65b2e58544a6c02f3e67a92a37dd2e63f0f48658287981febe51bbdf6017786b`.
 These are component tests, not a
 claim of complete DeepSeek generation or three-model throughput. Native check
-has no errors; warning-denied check still encounters unrelated existing
+has no errors. Warning-denied check still encounters unrelated existing
 deprecation warnings, which are not expanded into a migration project here.
 
 The generic expert path now executes dynamic BF16-to-FP8/UE8M0 activation
 quantization before both gate/up and down. Precision IR explicitly describes
 amax floor, block geometry, SwiGLU rounding, routing-score placement, and compact
 workspace sizes. The DeepSeek adapter supplies FP4/FP8 checkpoint mappings and
-its F32-product/score-before-down semantics; GLM continues using its original
+its F32-product/score-before-down semantics. GLM continues using its original
 BF16-activation route. Both share bounded expert-bank upload and the ordered
 AOT executor binder. No additional TLS or deployment-admission layer was added.
 
@@ -1661,32 +1661,32 @@ The original NVFP4/MXFP4/BF16 expert probes still pass. Host memory stays at
 
 This is module correctness, not a full-model or speed claim. Whole-model GLM,
 DeepSeek/DSpark and MiniMax execution integration is still unfinished.
-Warning-denied checks remain blocked by existing MoonBit deprecation warnings;
-ordinary native check, format and interface generation succeed. Those unrelated
+Warning-denied checks remain blocked by existing MoonBit deprecation warnings.
+Ordinary native check, format and interface generation succeed. Those unrelated
 warning migrations remain paused.
 
 The next executable slice adds typed F32 all-reduce/all-gather through the
 existing private NCCL ABI, retaining the BF16 facade. DeepSeek shared experts
 bind their actual FP8 E4M3 weights and UE8M0 128-by-128 scale grids, separately
 from routed FP4 experts. The same precision plan, bank uploader and packed MLP
-renderer implement both; no model-specific runtime was introduced.
+renderer implement both. No model-specific runtime was introduced.
 
 A reusable MoE queue now executes routed experts, optional in-place F32
 reduction, replicated shared expert, then BF16 finalization. Reduction is issued
-into the same stream before shared work; completion uses nonblocking polls.
+into the same stream before shared work. Completion uses nonblocking polls.
 The pure combination IR records whether the routed result rounds before the
 shared add. Two native queue regressions pass, including 16 cycles each with
 zero measured heap allocations, pending-reduction ordering, and single-rank
 cancellation. An existing boxed mutable index in collective submission was
 replaced by immutable branch selection. The supporting native tests pass 48/48
-and device tests pass 20/20; the NCCL exact-TU ASan/UBSan gate passes.
+and device tests pass 20/20. The NCCL exact-TU ASan/UBSan gate passes.
 
 The generated shared FP8 MLP/finalizer passes 12 additional GB10 cases covering
 zero/nonzero input, live rows 0/1/2, both output rounding placements and untouched
-inactive rows. Together with six routed cases, all 18 cases pass; memcheck,
+inactive rows. Together with six routed cases, all 18 cases pass. Memcheck,
 racecheck and synccheck report zero errors. This does not verify actual two-host
 NCCL execution or complete checkpoint serving. The bounded physical artifacts
-are at `/tmp/lunaflux-shared-moe.66gstK` on .178; generated header SHA-256 is
+are at `/tmp/lunaflux-shared-moe.66gstK` on .178. Generated header SHA-256 is
 `b6fd9bd2119b1a4a36bc8e5c299f9557123c0e5f6988f28f10465abc643af3c4`.
 
 GLM shared experts now bind the installed Flash NVFP4 checkpoint's actual dense
@@ -1700,13 +1700,13 @@ MoeProgram now owns the complete startup preparation for routed/shared execution
 exact workspace budgeting, AOT function loading, compact intermediate allocation,
 expert-map upload, shared unit routing, optional FP8 quantization buffers and
 binding to the existing MoE queue. Caller-owned banks and input/output remain
-borrowed; no resident decoded weight duplicate is created. BF16 and dynamic FP8
+borrowed. No resident decoded weight duplicate is created. BF16 and dynamic FP8
 Program tests each run 16 cycles with zero measured token-step allocations,
 112/176 kernel submissions respectively, and balanced explicit release. Budget
 refusal, partial binding cleanup and active cancellation also pass. The affected
-native tests pass 20/20; targeted native compilation has no errors. These Program
+native tests pass 20/20. Targeted native compilation has no errors. These Program
 tests use a fake native device to verify wiring and lifetime, not GPU arithmetic.
-The earlier physical kernel results above remain separate; this addition has not
+The earlier physical kernel results above remain separate. This addition has not
 yet been exercised as a complete three-model or two-host serving runtime.
 
 Feature development is prioritized over additional TLS/admission expansion or
@@ -1724,7 +1724,7 @@ activation-allocation gate, and the process/worker authority ABI boundaries.
 The complete RTX 5060 Ti `sm120` campaign is sealed at
 `/tmp/lunaflux-final30-current-source-physical-20260828` on the validation
 host. `RESULT.txt` records `outcome=passed`, `exit_status=0`, and
-`terminal_stage=complete`; the independently rechecked evidence manifest
+`terminal_stage=complete`. The independently rechecked evidence manifest
 SHA-256 is
 `94852d96c82390ffa427d2ce630c89086bec4f64b8395c431ed31d2fccd9a8cc`.
 
@@ -1735,12 +1735,12 @@ request-path JIT, and passed baseline/prefix materialization, spawned physical
 execution, native listener readiness, broad BF16 qualification, non-routable
 OpenAI qualification, and physical prefix reuse. Listener evidence proves the
 exact admission transition `Listening/Ready -> Connected/NotReady ->
-Listening/Ready` while health remains healthy; it ends with one balanced
+Listening/Ready` while health remains healthy. It ends with one balanced
 accept/disconnect, all 32 KV pages free, and closed listener/child authority.
 Broad serving ends with five balanced accepts/disconnects, two isolated
 rejections, four completions plus one cancellation, and exact resource balance.
 GPU inventory returned to 15/22 MiB with no compute process. This is positive
-single-GPU BF16 evidence only; it is not positive I8, FP8, tensor-parallel, or
+single-GPU BF16 evidence only. It is not positive I8, FP8, tensor-parallel, or
 NCCL evidence.
 
 The Phase 2/3 v3 2,300-wave fast and timer replays both pass on the same Linux
@@ -1758,7 +1758,7 @@ rehashes successfully, stderr is empty, and the verified local archive at
 SHA-256
 `3a105bb7ef9665c86e8dabec1808ef61da838c3579bcb4929e05948e623d4fb0`.
 The preceding final7 attempt has no `RESULT.txt` because
-host loss removed its transient unit; its zero-byte runtime logs and immutable
+host loss removed its transient unit. Its zero-byte runtime logs and immutable
 artifacts remain preserved as infrastructure-interrupted evidence.
 
 ## Prior final7 physical qualification — 2026-08-28
@@ -1789,14 +1789,14 @@ An independent lower-level sweep on the same source passed 128 CUDA primitive
 cycles, all eight BF16 kernel families, paged attention, a 128-cycle captured
 complete graph, the five-case/160-launch shape matrix, and two byte-identical
 approved-model runs with `1031,2185,688,2844`. Its sealed manifest SHA-256 is
-`72f6a42ce7d0ae3d8f9c5c70eb8a8091a38c0026ea681cb90540fa29477e1229`;
-the local archive SHA-256 is
+`72f6a42ce7d0ae3d8f9c5c70eb8a8091a38c0026ea681cb90540fa29477e1229`.
+The local archive SHA-256 is
 `8bb86a6cce09fc299bc5c6461b09cd3626cac850e420015fda2ad991afa27cb0`.
 The product-owned Phase 7 diagnostic rejects the heterogeneous `sm120`/`sm75`
 no-peer node with missing NCCL before context, allocation, communicator, or
 rank authority. That exact-source Phase 8 probe rejects I8 on `sm120` before
-context or allocation authority; current software now admits exact `sm120`, so
-the probe records the historical policy rather than current target support.
+context or allocation authority. Current software now admits exact `sm120`, so
+the probe records the historical policy instead of current target support.
 Their local evidence archive SHA-256 values are
 `855e253214b5d9ed727811dac66a3548f541a2a261d03fac30f37428f6fcdd90`
 and
@@ -1812,7 +1812,7 @@ harness's remaining macOS-only `/private/tmp` fixture root by making the runner
 supply an explicit approved root. Its 24-hour v3 run was launched as systemd
 user unit `lunaflux-phase23-soak-v3-final7-20260828.service`, with preserved evidence at
 `/home/jiaanguo/lunaflux-phase23-soak-v3-evidence-20260828-final7-bd1c9a275435`.
-Host loss removed the transient unit before any `RESULT.txt`; this is
+Host loss removed the transient unit before any `RESULT.txt`. This is
 infrastructure-interrupted evidence, not a pass.
 Exact identities and the preserved non-promoted final5 static-gate failure are
 recorded in
@@ -1828,11 +1828,11 @@ Mistral/FP8 hardware support, OCI/SBOM, or general release readiness.
 
 Final30 also closes several local authority gaps without manufacturing external
 approval. Offline comparison verification now independently pins the live
-trial driver and sanitizes its replay environment; fused-kernel candidate
+trial driver and sanitizes its replay environment. Fused-kernel candidate
 evidence binds ordered trials, numerical tolerances, per-shape aggregates, and
 static-resource audit identity. Phase 6 adds a versioned non-authoritative
-`legacy-doctor --json`; Phase 7 rejects noncanonical failure-reason/rank pairs; Phase 8
-adds an authenticated fixture-only Mistral correctness corpus; and Phase 6/9
+`legacy-doctor --json`. Phase 7 rejects noncanonical failure-reason/rank pairs. Phase 8
+adds an authenticated fixture-only Mistral correctness corpus, and Phase 6/9
 release assembly binds the exact first-party Apache-2.0 license and canonical
 product-license inventory. The sibling LunaNexa repository now has an opaque
 authority-only adapter projection that retains the exact launch-manifest
@@ -1846,8 +1846,8 @@ acceptance remain open.
 
 The exact current tree passes the complete 2,448/2,448 native matrix, aggregate
 dependency/debt boundary, and focused authority/allocation/performance gates
-locally. A non-overwriting portable handoff is sealed only after these checks;
-its digest belongs to the external handoff record so sealing does not create a
+locally. A non-overwriting portable handoff is sealed only after these checks.
+Its digest belongs to the external handoff record so sealing does not create a
 self-referential source hash. Everything below this heading remains
 source/software state only: it is not part of final30 physical evidence, does
 not change the exact-source scope of the completed final29 soak, and makes no
@@ -1864,7 +1864,7 @@ hand-written projection strategy, one-warp serial paged attention, production
 fusion not yet selected by that Qwen deployment, and maximum-envelope graph
 capture instead of shape buckets. Current feature work therefore prioritizes
 shape-aware projection, phase-specific tiled attention, real graph fusion, and
-execution-graph buckets; release-evidence work is not on this hot-path loop.
+execution-graph buckets. Release-evidence work is not on this hot-path loop.
 
 Advanced-family work after that sealed baseline is software-only. DeepSeek V4
 five-profile, GLM 5.3 Full/Flash, and MiniMax H3 FL2VA/Ref2VA have exact config,
@@ -1922,21 +1922,21 @@ and critical manifest entries, then exposes an opaque evidence-aware lowering
 join that retains the serial and SIMT fallback identities. The existing
 evidence-free tensor-core requirement still rejects. Candidate, evidence, and
 qualified-wrapper types remain manifest-ineligible and promotion-ineligible.
-All source, fake-tool, hostile-substitution, and admission gates pass locally;
-no NVIDIA execution, physical SASS/numeric result, performance win, production
+All source, fake-tool, hostile-substitution, and admission gates pass locally.
+No NVIDIA execution, physical SASS/numeric result, performance win, production
 consumer, or promotion is claimed for either new route.
 Rooted single-worker graph telemetry now crosses the child boundary in a fixed
 80-byte checksummed sidecar: completion is unpublished until the matching
 sequence/path/shape/counters validate, replacement counters aggregate with
 saturation, and native/OpenAI instance metrics consume monotonic deltas without
 steady-path allocation. Tensor-parallel transport explicitly publishes
-telemetry absence rather than a fabricated miss. A bounded opaque `bench`
+telemetry absence instead of a fabricated miss. A bounded opaque `bench`
 command uses one digest-pinned live deployment admission for a fixed
 token-0/two-output greedy request, records real monotonic events, and drains the
 owner before emitting evidence with comparison and promotion authority absent.
 Focused hostile/sanitizer and allocation suites plus the complete aggregate
 dependency/debt sweep pass. These are
-local source and architecture results; they do not extend final30 physical
+local source and architecture results. They do not extend final30 physical
 evidence.
 
 The current source retains qualification-only paths for positioned full-QKV
@@ -1945,21 +1945,21 @@ also has production-fast-path V2 admission, resource preparation, and execution:
 legacy Llama and generic numeric-BF16/Mistral worker APIs can replace the exact
 residual/RMSNorm span with one launch and the QKV/RoPE/attention span with a
 fused writer plus read-only attention. Startup authenticates artifacts, plan
-adjacency, fallback identities, raw-pointer ABIs, and live-device identity once;
-the token step performs no canary, hashing, filesystem work, diagnostic
+adjacency, fallback identities, raw-pointer ABIs, and live-device identity once.
+The token step performs no canary, hashing, filesystem work, diagnostic
 host/device transfer, or qualification scan. Residual V2 preserves the
-authenticated graph policy; its diagnostic qualification ABI remains
+authenticated graph policy. Its diagnostic qualification ABI remains
 eager-only. Missing optional artifacts retain
 standalone execution. Descriptor-pinned optional artifacts now cross the exact
-runtime descriptor/bootstrap into deployed children for Llama and numeric BF16;
-the QKV composite binds only after child-side live-device identity
+runtime descriptor/bootstrap into deployed children for Llama and numeric BF16.
+The QKV composite binds only after child-side live-device identity
 authentication. None of these V2 routes has current-source physical CUDA,
 sanitizer, performance, or promotion qualification.
 
 The lower production-V2 and literal spawned `device-greedy`/
 `device-greedy-fused-v2` harnesses now reach those production boundaries and
 compare a fixed eight-byte device result with an independent host full-logits
-referee. Their software/static gates pass; they have not run on NVIDIA
+referee. Their software/static gates pass. They have not run on NVIDIA
 hardware.
 
 Kernel approval verification is now reachable from a startup-owned bounded
@@ -1968,7 +1968,7 @@ consumes, closes, and wipes the deployment key before child activation, then
 creates a fresh one-shot attestation bound to the exact admitted manifest,
 approved source, pinned launch identity, generation, and ordinal. The child
 never receives the deployment key. Stale, substituted, absent, and replayed
-attestations fail closed before `Ready`; absent external approval leaves
+attestations fail closed before `Ready`. Absent external approval leaves
 baseline inference standalone.
 
 Paged profile capture now binds exact launch identity, mixed row/cache/
@@ -1981,7 +1981,7 @@ approval.
 
 The runtime now serves bounded bodyless `GET /healthz`, `GET /readyz`, and
 `GET /metrics` observation. OpenAI Responses serves them on its inference
-origin and creates no second control listener; native-framed mode retains a
+origin and creates no second control listener. Native-framed mode retains a
 separate loopback-only HTTP control listener. A fixed inherited Unix-stream
 capability on descriptor 5 gives the opaque one-argument CLI one local,
 allocation-free drain command whose accepted/idempotent/closed responses and
@@ -1997,11 +1997,11 @@ fail-closed. Focused HTTP
 tests, a real local loopback hostile-client test, the inherited-drain native
 ABI, ASan/UBSan, allocation, CLI-activation, and lifecycle suites pass. This
 does not implement TLS, public routing, external authorization, or generation
-fencing; those deployment gates remain open and no public HTTP drain route
+fencing. Those deployment gates remain open and no public HTTP drain route
 exists. The copied opaque API-auth policy, verifier aliases, and presented
 Bearer/header/body parser storage are deterministically overwritten on owner
-close; startup rejection paths wipe before abandoning ownership. Constant-time
-credential comparison scales with the configured credential length rather than
+close. Startup rejection paths wipe before abandoning ownership. Constant-time
+credential comparison scales with the configured credential length instead of
 the larger accepted-input ceiling.
 Authenticated OpenAI JSON now lands directly in fixed typed handoff storage.
 The same receipt remains bound from byte-one capture through authentication,
@@ -2021,9 +2021,9 @@ The benchmark boundary now includes a real OpenAI Responses SSE observer, an
 offline admission tool, and a deterministic external-process campaign owner
 for exactly 81 observations: three engines, nine profiles, and three trials in
 fixed Latin-square order. It accepts only digest-pinned replay, trial-driver,
-correctness, live-engine-identity, and process-supervisor tools; keeps
-credentials on inherited descriptors; seals raw captures, identity evidence,
-correctness records, and complete process-cleanup receipts; and hands the set
+correctness, live-engine-identity, and process-supervisor tools. Keeps
+credentials on inherited descriptors. Seals raw captures, identity evidence,
+correctness records, and complete process-cleanup receipts, and hands the set
 back to the existing comparison authority. A driver cannot self-assert an
 engine: the separate live verifier must bind the declared revision, image,
 configuration, and executable digest. Hostile fake-engine, wrong-identity,
@@ -2036,7 +2036,7 @@ live vLLM/SGLang identities, external correctness/identity policy, live
 Phase 8 now has software-complete runtime routes for the bounded Mistral and
 reusable FP8 additions. Strict `MistralForCausalLM` configuration and
 content-bound metadata reuse the existing dense 21-operation stateless and
-paged plan; exact BF16 weight binding/materialization plus strict regular and
+paged plan. Exact BF16 weight binding/materialization plus strict regular and
 materialized descriptors reuse the common BF16 worker/service owner without a
 scheduler or KV branch. Its family, weight, descriptor, worker-wire, and
 socket-backed runtime gates pass. A digest-authenticated fixture-only corpus now
@@ -2059,16 +2059,16 @@ cells before publication, and joins the existing rooted service through
 regular or materialized descriptor and one-argument CLI paths. Hostile
 substitution, cleanup/restart, materialized-route, and socket-backed software
 gates pass. Exact `sm120` is now admitted across device, descriptor, bootstrap,
-and CUDA-v2 software boundaries alongside `sm89`/`sm90`; adjacent targets fail
+and CUDA-v2 software boundaries alongside `sm89`/`sm90`. Adjacent targets fail
 closed. No current-source physical FP8 numerical campaign has qualified this
-route; sanitizer/leak balance, soak, accuracy, memory, performance, and release
+route. Sanitizer/leak balance, soak, accuracy, memory, performance, and release
 promotion remain open.
 
 Phase 5 now has a separate offline/startup profile-priority admission package.
 It binds sorted stateless full-context observations, workload and profiler
 digests, model plan, and device target into one canonical digest, then deterministically
 selects the operation with the greatest attributed self time. This supplies a
-bounded input to later optimization work only; it neither captures a profile
+bounded input to later optimization work only. It neither captures a profile
 nor proves kernel correctness, benchmark improvement, or release promotion.
 A disjoint paged path derives target, selected profile, and complete device-KV
 layout from an admitted paged launch set, binds exact mixed-row/cache/position/
@@ -2080,15 +2080,15 @@ The following exact-current-source paragraphs are retained as historical
 qualification records for earlier snapshots.
 
 The next exact-source physical rerun was locally staged but had not started
-while the mandatory Phase 2/3 soak owned the NVIDIA host; that soak has now
+while the mandatory Phase 2/3 soak owned the NVIDIA host. That soak has now
 passed. The current-source runner executes the existing qualification-only
 context-churn and actual 8-token/9-token modes with the authenticated launch
 and freshly built worker, then requires canonical evidence digests and final
 GPU/process balance. A
 generic filesystem-only evidence helper now owns deterministic manifests and
 read-only sealing without acquiring schema, admission, or promotion authority.
-OCI verification additionally rejects regular files with hard-link aliases;
-crash-recovery verification uses independent copies for the OCI subtree so the
+OCI verification additionally rejects regular files with hard-link aliases.
+Crash-recovery verification uses independent copies for the OCI subtree so the
 same invariant is preserved. The external-process comparison campaign now
 seals all 326 canonical invocations beside their 326 supervisor receipts, so
 offline replay independently checks exact argument hashes, timeout/grace, and
@@ -2135,13 +2135,13 @@ recycling and carries it through worker and online-session terminal
 publication. The bounded spawned-prefix validator checks independent expected
 tokens and exact cached-token evidence without inferring from global telemetry.
 The startup-fixed native framed connection pool owns one service and semantic
-stream across independent incremental clients; its physical Linux campaign
+stream across independent incremental clients. Its physical Linux campaign
 proves that a one-byte-at-a-time client cannot block a complete fast request.
 The authenticated runtime owner now selects that pool, or the corresponding
 OpenAI pool, whenever the admitted preparation/scheduler request-slot capacity
 is greater than one. Exact capacity one retains the prior singleton behavior.
 Both production routes share readiness, drain, cold-start, observation metrics,
-and deterministic cleanup with their fixed-capacity owner; no per-request pool
+and deterministic cleanup with their fixed-capacity owner. No per-request pool
 construction was added.
 The canonical benchmark runner now collects checked lifecycle and timing
 records into digest-bound evidence without adding process, network, or device
@@ -2152,7 +2152,7 @@ promotion. Positive I8 remains open even though current software admission now
 includes exact `sm120` with `sm89` and `sm90`.
 The tensor-parallel software route now binds a nonzero canonical group-template
 digest through descriptor, materialized preflight, child re-admission, and the
-live generation/rendezvous group digest; fake multi-rank, substitution,
+live generation/rendezvous group digest. Fake multi-rank, substitution,
 restart, and cleanup gates pass. Positive tensor-parallel/NCCL remains open
 pending a homogeneous peer-capable node with NCCL. Physical prefix reuse and a
 single LunaFlux listener measurement now pass for the pinned tiny BF16
@@ -2160,8 +2160,8 @@ workload. The complete LunaFlux/vLLM/SGLang
 comparison remains open: the current adapter deliberately brands Chat
 Completions SSE and cannot approve the production Responses protocol, the host
 has no pinned baseline images or container runtime, and the nine-profile,
-three-trial matrix has not run. The sealed final30 campaign rebuilt its child;
-the older paragraph above remains historical evidence for the preceding
+three-trial matrix has not run. The sealed final30 campaign rebuilt its child.
+The older paragraph above remains historical evidence for the preceding
 archive.
 
 ## Completed foundation
@@ -2195,33 +2195,33 @@ archive.
   listener, accepts exactly one connection, closes the listener, preserves
   partial framed tails, and drives that coordinator through private fixed
   input and dual-view output storage. A typed awaiting-input result alone
-  authorizes continuation reads for an incomplete receipt; queued terminal
+  authorizes continuation reads for an incomplete receipt. Queued terminal
   work pinned behind an active ticket remains semantic progress. Exact
   receipt/output-stall remaining
-  time bounds each body read and event write; positive short writes confirm
+  time bounds each body read and event write. Positive short writes confirm
   the authenticated Offer before Flight release, while zero/unknown writes,
   timeout, cancellation, rejection, and disconnect drain retained authority.
   Usage ACK and lower retirement remain explicit off-reactor maintenance.
-  The endpoint is thread-confined and requires exclusive serialized handoff;
-  its activity flags are not cross-thread synchronization. It is evidence for
+  The endpoint is thread-confined and requires exclusive serialized handoff.
+  Its activity flags are not cross-thread synchronization. It is evidence for
   one connection, not a standalone reactor, reusable listener, multi-client
   server, TLS/HTTP adapter, or fleet ingress. Async runtime and socket
   allocation remain outside the narrower warmed payload/helper allocation
   proof.
 - A reusable native-framed `LunaOnlineTcpServer` now retains one listener and
   one `LunaOnlineFramedService` across sequential connections. Its compatibility
-  bind accepts one request per connection; its pipeline bind admits bounded
+  bind accepts one request per connection. Its pipeline bind admits bounded
   coalesced or later frames into fixed request lanes on the same connection.
   The compatibility bind preserves fragmented first-frame tails and discards a
-  coalesced second frame; the pipeline bind retains and admits that exact tail.
+  coalesced second frame. The pipeline bind retains and admits that exact tail.
   Both confirm bounded partial writes before ACK/release, close the listener
   first on drain, and record finite instance metrics/log events before
   observation ACK. Real worker-process loopback evidence covers accept timeout reuse,
   rejection without response bytes, normal completion, cancellation, exact
   failure recovery ordering, post-restart listener reuse, disconnect at
   FailureUsage, and stale snapshot/resource cleanup. This is serialized native
-  framed ingress, not HTTP/OpenAI, TLS, concurrent clients, or a fleet server;
-  async runtime/socket allocation remains outside its warmed synchronous helper
+  framed ingress, not HTTP/OpenAI, TLS, concurrent clients, or a fleet server.
+  Async runtime/socket allocation remains outside its warmed synchronous helper
   proof.
 - The fixed-lane service balance gate now completes 10,000 monotonically
   identified requests in 1,000 waves on one rooted worker service, including
@@ -2229,12 +2229,12 @@ archive.
   backpressure, ten empty-worker recoveries, and final cooperative
   shutdown/reap. It reconciles request IDs, physical and pending work,
   publication rings, block tables, and KV ownership. Its approved-root fixture
-  is now supplied as a canonical per-run temporary directory rather than the
-  macOS-only `/private/tmp`; the same 10,000-request proof passes on Linux.
+  is now supplied as a canonical per-run temporary directory instead of the
+  macOS-only `/private/tmp`. The same 10,000-request proof passes on Linux.
   This is finite release
   evidence separate from the 24-hour soak. The frozen v1 low-rate soak aborted
   on a harness overconstraint that required every balanced wave to enter the
-  two-row histogram bucket; service, request, and KV balances were intact at
+  two-row histogram bucket. Service, request, and KV balances were intact at
   the observed boundary. The v2 policy records two-live, batched,
   backpressured, scheduled-cancel, attempted-cancel, accepted-cancel, and
   actually cancelled waves cumulatively. It permits balanced non-batched waves
@@ -2244,14 +2244,14 @@ archive.
   independent `24h-pass` records. Both measured 86,400,002 milliseconds,
   completed 43,200 waves and 86,400 requests, balanced 833 accepts with 833
   disconnects, restored all eight KV pages, and closed with zero queued,
-  active, used-KV, and pending resources plus `child_closed`; stderr is empty.
+  active, used-KV, and pending resources plus `child_closed`. Stderr is empty.
   The service, worker, source, runner, stdout, and stderr SHA-256 values are
   preserved with the campaign evidence. The exact keepalive label was removed
   after the second pass so a third run could not append another record.
   A separate immutable attempt at
   `/private/tmp/lunaflux-phase23-soak-launchd.VwfUIV` exited 134 after 4,204
   seconds. Its service hash matches its manifest, but the binary
-  self-identifies as the already rejected v1 soak policy; the failure is the
+  self-identifies as the already rejected v1 soak policy. The failure is the
   known v1 harness false negative and is not runtime promotion evidence.
 - A separate serialized `LunaOnlineOpenAIServer` composes the bounded HTTP/1,
   bearer-authentication, OpenAI JSON translation, trusted framed-service, and
@@ -2264,8 +2264,8 @@ archive.
   HTTP/JSON input, both routes, terminal Usage/Completion ordering, bounded
   partial output, rejection/error reuse, receipt expiry, and listener reuse.
   This remains a native, serialized HTTP/1.1 foundation: it is not TLS,
-  keep-alive/pipelining, concurrent-client arbitration, or a fleet endpoint;
-  async runtime/socket allocation is outside its warmed synchronous helper
+  keep-alive/pipelining, concurrent-client arbitration, or a fleet endpoint.
+  Async runtime/socket allocation is outside its warmed synchronous helper
   proof.
 - A bounded `tokenizer.json` adapter for the selected raw ByteLevel-BPE
   contract and the exact closed SentencePiece-derived BPE profile shipped with
@@ -2275,7 +2275,7 @@ archive.
   reference model. It proves the supported ByteLevel-BPE path from `Luna*c` to
   exact token IDs, independently recorded logits, the greedy token, and a
   four-token continuation. This remains functional evidence for the narrower
-  ByteLevel profile rather than trained-tokenizer quality evidence.
+  ByteLevel profile instead of trained-tokenizer quality evidence.
 - Validated dense Llama-style BF16 dimensions and content identities, with the
   plan identity minted only after `ModelPlan` validates and owns the complete
   graph, execution mode, limits, KV/workspace semantics, capabilities, final
@@ -2306,7 +2306,7 @@ archive.
   E4M3FN NaN codes and invalid scalar-F32 scales in a bounded first pass, and
   copies only the reauthenticated snapshot into the final arena. The
   all-or-nothing dense-Llama FP8 builder binds every eligible projection and
-  scalar scale into full-context or paged plan identity; the family file
+  scalar scale into full-context or paged plan identity. The family file
   facade preserves typed plan/file failures and rejects mode/batch replay. A
   staged dynamic-scale ABI further joins the plan and manifest to an exact
   PagedV4 raw launch contract, complete dimensions and operand order, an exact
@@ -2374,7 +2374,7 @@ archive.
   source offsets, and an explicit host-copy reference representation.
 - Deterministic aligned single-arena device-weight layouts plus a synchronous,
   bounded approved-root loader. Component-wise no-follow traversal pins a
-  strict relative descendant; complete digest, metadata, and dense-Llama
+  strict relative descendant. Complete digest, metadata, and dense-Llama
   vocabulary admission precede device allocation. Inspection privately retains
   that locator, and later loading completely re-admits it before allocation.
   Transfer reuses fixed host storage, copies source-ordered chunks into final
@@ -2382,7 +2382,7 @@ archive.
   and retains no model-sized snapshot. A terminal source-file close failure
   closes any otherwise-ready allocation before publication. If that allocation
   close also fails, opaque cleanup authority is returned at `SourceClose` with
-  idempotent retry rather than losing the partial owner.
+  idempotent retry instead of losing the partial owner.
 - Deterministic Float reference kernels for dense-Llama embedding, RMSNorm,
   projections, split-half RoPE, causal grouped-query attention, residuals,
   SiLU-gated MLP, and the language-model head.
@@ -2437,7 +2437,7 @@ archive.
 - An immutable static device plan that validates the complete canonical numeric
   tensor layout before resolving operation inputs. It retains the exact model
   numeric-schema digest and per-operation execution digests. Legacy catalogs
-  preserve content-only plan reuse; v4 requires full model identity and an
+  preserve content-only plan reuse. V4 requires full model identity and an
   exact catalog-owned AOT entry point before inert plan publication.
 - A deterministic exact BF16 activation/workspace memory plan with liveness-
   checked slot reuse, retained terminal output, bounded aligned arena size,
@@ -2448,7 +2448,7 @@ archive.
   and sequence shape without claiming cached state.
 - Bounded AOT launch-contract admission for every exact profile and AOT-backed
   operation. Contracts pin exact dimensions, ordered semantic operand roles,
-  byte/alignment claims, workspace, family, and entry point; they cannot carry
+  byte/alignment claims, workspace, family, and entry point. They cannot carry
   arbitrary payloads, paths, or a JIT channel.
 - Content-addressed artifact admission that verifies and owns each required
   module once per digest and maps all required stable entry points to bounded
@@ -2456,8 +2456,8 @@ archive.
   declarations fail before module import.
 - Bounded, versioned AOT manifest and module-file admission under an approved
   read-only root. It pins the exact model, target, catalog, module digests,
-  stable entry points, and function symbols; rejects unsafe path forms and
-  unsupported file types; proves aggregate bounds before module-sized reads;
+  stable entry points, and function symbols. Rejects unsafe path forms and
+  unsupported file types. Proves aggregate bounds before module-sized reads,
   and admits immutable snapshots without an extra full copy.
 - Opaque approved-filesystem capabilities backed by a private native ABI.
   Component-relative `openat`, no-follow directory traversal, final regular-
@@ -2500,10 +2500,10 @@ archive.
   query and reusable loop storage.
   It then reads one bounded plan, acquires its completion writer before device
   mutation, finishes execution, and publishes the exact completion before the
-  next plan. Clean idle waits without a first-byte deadline; partial frames are
+  next plan. Clean idle waits without a first-byte deadline. Partial frames are
   bounded and fail-stop. CPU ordering, positive-controlled release generated-C
   allocation, invalid-config no-Ready, native child-control ABI, and
-  AddressSanitizer gates pass; physical CUDA readiness remains deferred.
+  AddressSanitizer gates pass. Physical CUDA readiness remains deferred.
 - An exact prepared Phase-1 device executor that cross-checks model, target,
   catalog, profile, artifact, allocation ownership, physical range, and actual
   pointer-alignment evidence before importing code. It reuses token and
@@ -2512,7 +2512,7 @@ archive.
   unavailable or stale outputs fail closed.
 - Explicit executor cleanup ownership across partial construction and partial
   close. A double construction/cleanup failure returns an opaque retryable
-  cleanup guard; a close failure blocks further dispatch while preserving
+  cleanup guard. A close failure blocks further dispatch while preserving
   retry authority over still-open children.
 - A distinct versioned paged model graph whose every operation consumes exact
   live-step counts, with positioned rotary input, page-table descriptors, and
@@ -2529,12 +2529,12 @@ archive.
   activation/workspace and persistent-KV allocations, stream, modules,
   functions, dimensions, and argument lists. Exact staged/executed capabilities
   enforce lifecycle order. It enqueues exact authenticated operations and waits
-  on one reusable completion event; any partial launch/wait failure poisons and
+  on one reusable completion event. Any partial launch/wait failure poisons and
   drains the executor, and partial construction or close retains explicit
   retryable cleanup authority.
 - Owner-mediated BF16 terminal-logit readback and completion construction for
   that executor. Startup binds the retained LM-head row geometry and allocates
-  fixed readback/logit/selection scratch; successful execution reads only
+  fixed readback/logit/selection scratch. Successful execution reads only
   producing rows for explicit host sampling, rejects non-finite logits, and
   applies counter-addressed stochastic selection from the exact request seed
   and output index. It appends to the exact-plan completion writer while leaving publication to
@@ -2556,8 +2556,8 @@ archive.
   contract with immutable token/text inputs, exact model identity, bounded
   sampling/stops/deadlines/cache scope, monotonic usage, and payload-safe public
   failure vocabulary. The first trusted receipt boundary can now capture the
-  relative deadline exactly once as an opaque absolute monotonic deadline;
-  scheduler admission never rebases it after parsing or tokenization delay.
+  relative deadline exactly once as an opaque absolute monotonic deadline.
+  Scheduler admission never rebases it after parsing or tokenization delay.
 - A canonical fixed-buffer request-v1/event-v2 wire for every `GenerateRequest`
   field and all five `StreamEvent` variants. Completed v2 carries an optional
   bounded UTF-8 terminal tail for unmatched incremental stop prefixes. It
@@ -2578,18 +2578,18 @@ archive.
   and withholds stop strings matched across token or code-point boundaries.
   Pattern tables and scratch are constructed before token stepping. The
   persistent Luna online instance drives this owner through acknowledged typed
-  Luna events. `take_event` issues one opaque exact request/event-epoch credit;
-  only its ACK advances the semantic owner. Usage ACK atomically creates a
+  Luna events. `take_event` issues one opaque exact request/event-epoch credit.
+  Only its ACK advances the semantic owner. Usage ACK atomically creates a
   distinct Completed/Failed epoch, abort invalidates outstanding credit, and a
   cooperative canonical framed-event Workspace borrows only the semantic view.
   Its budgeted Work charges fixed header groups, individual payload/digest and
   checksum bytes, detaches one immutable epoch View only after final semantic
   authentication, and bounds each caller-owned chunk copy by the startup step
-  budget. Copying or releasing framed bytes never ACKs the semantic credit;
-  real online evidence pins that credit through complete framing and copying
+  budget. Copying or releasing framed bytes never ACKs the semantic credit.
+  Real online evidence pins that credit through complete framing and copying
   until explicit ACK. Positive-controlled release-C gates cover the warm online
   and cooperative framing paths. The fixed-lane preparation pool now feeds this
-  boundary. This owner deliberately excludes socket operations; the native
+  boundary. This owner deliberately excludes socket operations. The native
   one-shot endpoint, reusable native-framed Server, and serialized OpenAI HTTP
   Server compose partial writes and transport ownership. TLS, keep-alive, and
   concurrent-client arbitration remain open.
@@ -2604,7 +2604,7 @@ archive.
   slot is included in request-preparation pool reference-cell admission. The
   coordinated object-request path now streams stop tokens, UTF-16 stop text,
   cache scope, and permission into this storage under the pool quantum. Output
-  setup receives only the full semantic View; the scheduler receives a narrow
+  setup receives only the full semantic View. The scheduler receives a narrow
   token-only projection and holds an independent preallocated retention until
   slot recycle. The online worker holds the second retention through healthy
   request retirement or successful recovery close, so claim release cannot
@@ -2617,22 +2617,22 @@ archive.
   once-derived absolute deadline without exposing timestamp/deadline getters or
   a detachable frame/receipt capability. The live fixed-lane preparation pool
   authenticates the selected model, tokenizer digest, and exact inference
-  envelope; advances retained UTF-8 tokenization, token copying, and
-  incremental-output setup through bounded FIFO quanta; and returns a
+  envelope. Advances retained UTF-8 tokenization, token copying, and
+  incremental-output setup through bounded FIFO quanta, and returns a
   revocable `LunaPreparedRequest` shell around one exact claim. Each lane's
   token, semantic, and output storage remains generation-pinned through claim
   release after lower retirement. Saturated or draining admission does not
-  consume the receipt; deadlines, cancellation, work ceilings, stale aliases,
+  consume the receipt. Deadlines, cancellation, work ceilings, stale aliases,
   and explicit discard/release are covered. Ready, failed, prepared, and
   claimed results intentionally pin their lane until the outer owner disposes
   of the capability. The legacy facade performs the same semantic-storage and
   View-based output contract synchronously, including blocking tokenization and
-  semantic validation; it is not a reactor quantum. Direct framed preparation
+  semantic validation. It is not a reactor quantum. Direct framed preparation
   now consumes the scanner View without constructing a `GenerateRequest`: it
   enforces the hard pre-frame and exact request deadlines, compares the selected
   model digests bytewise before input mutation, and accounts receipt bytes plus
   scanner/import work under the same lane ceiling. The native one-shot endpoint
-  and both serialized reusable Servers compose this path; concurrent
+  and both serialized reusable Servers compose this path. Concurrent
   multi-connection ingress orchestration remains open.
 - A transport-neutral `LunaOnlineFramedCoordinator` now exclusively composes
   one direct-framed preparation pool, one persistent online instance, and one
@@ -2640,37 +2640,37 @@ archive.
   single ordered byte stream: accepted counts leave every unconsumed tail with
   the caller, fixed slots preserve request FIFO across preparation and active
   execution, and a later Ready or failed preparation cannot preempt an active
-  request. Opaque byte Offers require exact partial confirmation; semantic
+  request. Opaque byte Offers require exact partial confirmation. Semantic
   event ACK occurs only after every framed byte is confirmed, while Usage ACK,
   terminal retirement, recovery, and shutdown remain explicit off-reactor
   maintenance. Disconnect and bounded output/rejection stalls revoke framed
   authority before draining partial, Ready, Prepared, active, and terminal
   owners. Real-worker evidence covers the Usage ACK boundary, later-rejection
-  ordering, exact byte confirmation, owner reuse, and partial-receipt close;
-  positive-controlled release-C and exact MBTI gates cover warmed transport
+  ordering, exact byte confirmation, owner reuse, and partial-receipt close.
+  Positive-controlled release-C and exact MBTI gates cover warmed transport
   paths and capability opacity. This coordinator itself is not a TCP listener
   or socket writer. The separate one-shot endpoint owns one connection and
-  kernel partial-write retry; concurrent connection arbitration, host timer
+  kernel partial-write retry. Concurrent connection arbitration, host timer
   wakeups, and multi-client fairness remain the next network-adapter boundary.
 - A native-only, private online-TCP output scratch now owns one dynamic `Bytes`
   payload backing and a retained mutable `FixedArray[Byte]` view of that same
   object. The narrow internal bridge borrows the original, increments its
   reference count once for the returned alias, and is callable only from the
-  thread-confined service scratch constructor; static bytes, `BytesView`, and
+  thread-confined service scratch constructor. Static bytes, `BytesView`, and
   cross-thread manual reference-counting are outside the contract. Exact-TU
   ASan/UBSan evidence covers pointer identity, length, reference balance, and
   repeated reuse. Positive-controlled release-C evidence covers allocation-
-  and bulk-copy-free warmed payload-buffer operations only; it does not claim
+  and bulk-copy-free warmed payload-buffer operations only. It does not claim
   that a future async TCP task or runtime scheduling is allocation-free. The
   scratch remains private foundation, not a listener, socket owner, or public
   transport capability.
 - A backend-neutral worker protocol for exact prefill/decode rows, flattened
   token/page/capability tables, plan and model generations, completion slots,
   and typed completion records. Its reusable fixed-capacity plan and completion
-  buffers authenticate lifecycle epochs; scalar row drafts avoid temporary
-  table construction; final prefill explicitly returns the first generated
-  token; provenance-bound row capability recipes preserve exact model-plan
-  operation order; and whole-build checkpoints can roll back several committed
+  buffers authenticate lifecycle epochs. Scalar row drafts avoid temporary
+  table construction. Final prefill explicitly returns the first generated
+  token. Provenance-bound row capability recipes preserve exact model-plan
+  operation order, and whole-build checkpoints can roll back several committed
   rows. Submitted-work validation remains separate from the scheduler's
   current-generation publication check. The scheduler owns distinct paired A/B
   plan and completion buffers, while the production root-bound service admits
@@ -2692,17 +2692,17 @@ archive.
   validated plan frame directly without a scheduler plan owner in the worker.
   Its post-execution path binds logits to the exact retained frame owner and
   epoch, applies validated scalar sampling fields, and freezes a canonical
-  completion frame directly; no scheduler plan or completion owner is
+  completion frame directly. No scheduler plan or completion owner is
   reconstructed in the isolated side.
   The private native layer now provides shell-free descriptor-pinned
   exact-executable spawn. Linux admission snapshots and hashes one no-follow
   descriptor, copies the authenticated bytes into an exactly sealed memfd,
   and later duplicates that opaque capability into `fexecve(5)` without a
   second pathname open. Unsupported live-spawn platforms fail closed. Parent
-  signals are blocked before fork; the child resets every catchable
+  signals are blocked before fork. The child resets every catchable
   disposition while blocked, closes descriptors 6 through `UINT_MAX`, and
   installs its empty final mask immediately before exec. The public raw-path
-  preparation surfaces have been removed; test fixtures authenticate through
+  preparation surfaces have been removed. Test fixtures authenticate through
   the same admission and remain outside generated production APIs. The layer
   also provides an
   inherited socketpair endpoint authenticated by construction, fixed-buffer
@@ -2726,7 +2726,7 @@ archive.
   publishes protocol readiness. Startup
   cleanup retains explicit authority after a double failure, and submission
   rejects a foreign model generation before transport mutation. The echo child
-  returns deterministic protocol completions rather than opening CUDA; the
+  returns deterministic protocol completions instead of opening CUDA. The
   separate device child owns the real serialized execution loop. Closed-child
   recovery now retains validated responses, retires exact unreturned
   submissions in sequence order, and derives a replacement predecessor only
@@ -2737,22 +2737,22 @@ archive.
   scheduler mutation, records plans before transport, validates received
   retirement authority before scheduler mutation, and stages each frame once
   into a paired typed completion owner. Publication pressure retains a private
-  accepted-flight state and returns a nonallocating scalar backpressure result;
-  retry neither rereads the wire frame nor reopens or advances the completion
+  accepted-flight state and returns a nonallocating scalar backpressure result.
+  Retry neither rereads the wire frame nor reopens or advances the completion
   owner. The service commits bounded worker failures before abandonment and
   replaces the child only
   after the outstanding obligation retires and every surviving active request
   is terminally invalidated with balanced host KV release. Waiting requests are
   preserved because they own no device bytes. An independent retained
   `WorkerServiceBinding` pins the expected bootstrap and bootstrap-source digests, device ordinal,
-  and inference envelope; each join/restart also verifies exact scheduler-owned
+  and inference envelope. Each join/restart also verifies exact scheduler-owned
   model identity, generation, predecessor, and worker-protocol limits. Its
   owned-instance factory now consumes an immutable scheduler blueprint and
   ordinary approved roots, constructs both mutable owners internally, and
   publishes a one-shot ready-or-cleanup shell. The alias-taking constructor is
   fixture-only. Worker buffers, child ownership, executable snapshot, and
   Configure/source/parent-attestation/expected-Ready frames are preallocated before root
-  acquisition; native spawn, scalar handshake validation and cleanup, and
+  acquisition. Native spawn, scalar handshake validation and cleanup, and
   owner publication allocate no managed objects with rooted authority live.
   The owned service now also makes a permanent Raw-versus-Online family
   choice. Its restricted epoch lease authenticates startup-bounded streaming
@@ -2764,18 +2764,18 @@ archive.
   `LunaPreparedRequest` claims into fixed lanes under fresh opaque tickets,
   publishes through one canonical event credit, and provides exact request
   retirement plus off-reactor abort/recovery/instance-shutdown paths. Healthy retirement
-  preserves the worker, lease epoch, publication cursor, and plan history;
-  worker/protocol/device failure cooperatively replaces the worker before the
+  preserves the worker, lease epoch, publication cursor, and plan history.
+  Worker/protocol/device failure cooperatively replaces the worker before the
   affected request's recovered terminal is published. The instance owns no
-  tokenizer or raw receipt state; Busy and Draining leave prepared authority
+  tokenizer or raw receipt state. Busy and Draining leave prepared authority
   retryable, exact preparation mismatches fail before lower mutation, and
   destructive claim transfer rejects retained-alias replay.
   The borrowed ordinary roots remain caller-owned. Normal allocation-free
   Token output and natural Maximum/StopToken Usage+Completed-v2 bundles are
-  implemented; stop tokens are counted but suppressed. Incremental string-stop
+  implemented. Stop tokens are counted but suppressed. Incremental string-stop
   matching now withholds stop/post-stop bytes, commits an exact cancellation
   cut when possible, and translates only its authenticated terminal to
-  Usage+Completed(StopSequence); final-token natural-terminal precedence is
+  Usage+Completed(StopSequence). Final-token natural-terminal precedence is
   covered without cancelling an already-terminal request. Caller cancellation
   now defers behind pinned credit and publishes Usage+Completed(Cancelled), and
   automatic owner-clock expiry publishes Usage plus canonical nonretryable
@@ -2784,8 +2784,8 @@ archive.
   authority and publish Usage plus fixed payload-safe Failed(output_invalid,
   nonretryable) or Failed(worker_unavailable, retryable). Reactor-safe progress
   reports when explicit off-reactor recovery/reap/drain is required. Ingress
-  transport remains open;
-  this is not online-serving readiness.
+  transport remains open.
+  This is not online-serving readiness.
   Its
   real-process gate proves output-publication backpressure, worker death, failure retirement,
   non-reusing restart, post-restart completion, and balanced KV ownership.
@@ -2806,7 +2806,7 @@ archive.
   encoded source through `engine/device_worker_bootstrap`, derives `Ready` from
   the live `DeviceWorkerOwner`, and forwards bounded plan/completion frames
   through that owner. The real-child gate currently proves hostile startup and
-  failure behavior; positive spawned-child execution with physical CUDA and
+  failure behavior. Positive spawned-child execution with physical CUDA and
   numerical output remains unproven.
 - A generational fixed-page KV metadata `PageAllocator` with preallocated
   arrays, an intrusive FIFO free queue, separate active and cached references,
@@ -2815,8 +2815,8 @@ archive.
 - A fixed-capacity request `BlockTableArena` with generational table ownership,
   preallocated dense page mappings, reusable rollback/release buffers, and
   randomized ownership fixtures. Canonical inline `PageIdStorage` and
-  `BlockTableIdStorage` retain optional identities without boxed option cells;
-  they do not acquire or release the underlying resources.
+  `BlockTableIdStorage` retain optional identities without boxed option cells.
+  They do not acquire or release the underlying resources.
 - A compressed startup-preallocated token radix with full-page-only
   longest-prefix reuse, complete cache identity salting, fixed entry/node/token/
   page/scope arenas, transactional result and publication buffers, active
@@ -2824,12 +2824,12 @@ archive.
   scheduler integrates lookup, page/block-table acquisition and rollback,
   final-prefill publication, cache-disable/read-only/read-write policy,
   fairness-bounded reusable-depth priority, and bounded cache telemetry. The
-  full salted-root and `(root,parent,first-token)` child indexes are balanced;
-  every arena uses an `O(1)` free stack, the exact zero-reference victim is a
+  full salted-root and `(root,parent,first-token)` child indexes are balanced.
+  Every arena uses an `O(1)` free stack, the exact zero-reference victim is a
   min-heap, duplicate pages are rejected by fixed-scratch heapsort, direct
   protector metadata avoids descendant scans, and compaction visits only the
-  changed ancestry. Waiting slots retain logical candidate evidence only;
-  activation exact-revalidates and transactionally acquires references with
+  changed ancestry. Waiting slots retain logical candidate evidence only.
+  Activation exact-revalidates and transactionally acquires references with
   rollback at every scheduler checkpoint. The radix package owns no device
   memory and imports no device implementation.
 - Focused scheduler and cache configuration records for token/request budgets,
@@ -2845,18 +2845,18 @@ archive.
   an intrusive FIFO waiting queue, globally unique request generations, bounded
   terminal notices, and tokenized admission against the resolved runtime plan.
   It validates model identity, duplicate IDs, context/page envelopes, exact
-  receipt-relative deadlines, and recipe provenance; the core request type
-  still rejects nonempty stop strings until the incremental owner is composed;
-  cancellation and deadline sweeps preflight publication and identity capacity
+  receipt-relative deadlines, and recipe provenance. The core request type
+  still rejects nonempty stop strings until the incremental owner is composed.
+  Cancellation and deadline sweeps preflight publication and identity capacity
   before mutation. Its bounded `build_next` path activates FIFO requests only
   after submission, reserves decode resources before prefill policy, emits
   prefill rows before decode rows, and uses exact plan, block-table, and page
   checkpoints for rejected-build rollback. Intermediate prefill, final prefill,
   and decode use separate authenticated capability recipes. Distinct A/B plan
-  owners permit two outstanding submissions in scheduler and echo fixtures;
-  the production root-bound service restricts the serialized device child to
+  owners permit two outstanding submissions in scheduler and echo fixtures.
+  The production root-bound service restricts the serialized device child to
   one. Paired completion owners use a
-  fixed slot index and exclusive writers; full-batch retirement authenticates
+  fixed slot index and exclusive writers. Full-batch retirement authenticates
   current versus cancelled/expired work, preflights both publication rings and
   KV release, publishes final-prefill/decode tokens in plan order, enforces
   token-stop/maximum-output terminals, and resets the exact plan side. A shared
@@ -2865,7 +2865,7 @@ archive.
   single owner-selected dequeue now returns the exact globally oldest typed
   publication without exposing a ring choice. Normal
   idle and two-owner pressure are flat allocation-free outcomes in generated
-  native code; the positive-controlled warmed scheduler allocation gate passes.
+  native code. The positive-controlled warmed scheduler allocation gate passes.
 - A bounded `lunaflux reference` command that opens one approved absolute
   deployment root, validates three strict relative locators and digests, loads
   an admitted host snapshot, closes the root, and produces offline greedy
@@ -2883,12 +2883,12 @@ archive.
   offline compile -> final-contract binder, and bundle admission accepts only
   those opaque bound forms. Authenticated startup may select the embedded AOT
   greedy reducer, while temperature/top-k/top-p remain on the preallocated host
-  path; no sampling placement decision occurs in a token step. The execution owner now enqueues the
-  exact BF16/I8 graph and waits once rather than synchronizing every operation.
+  path. No sampling placement decision occurs in a token step. The execution owner now enqueues the
+  exact BF16/I8 graph and waits once instead of synchronizing every operation.
   Its startup-only CUDA graph seam can capture that exact prebuilt function,
   geometry, and operand sequence into one reusable graph exec on the retained
   stream. Optional ABI absence falls back only under the explicit fallback
-  policy; required capture fails closed. No warmed path builds or updates
+  policy. Required capture fails closed. No warmed path builds or updates
   nodes, and graph/event close failures retain dependency leases for retry.
   Opaque graph telemetry derives captured hits or ordered-eager misses from the
   actual private executor mode, retains the authenticated selected shape, and
@@ -2921,8 +2921,8 @@ archive.
   service boundary. Only the pinned `1031,2185` token events, consecutive
   one-row/one-token prefill/decode plan sequences, same-page KV residency, and
   terminal Usage/Completed facts can produce its opaque result. The validator
-  deterministically disconnects, drains, closes, and reaps before returning;
-  it exposes no service, worker, device, scheduler, or selected logits. This is
+  deterministically disconnects, drains, closes, and reaps before returning.
+  It exposes no service, worker, device, scheduler, or selected logits. This is
   The r14 physical campaign passed this pre-listener path. The later r17
   campaign crossed the production native loopback listener and passed the
   exact five-event request plus network/KV/listener/child balance. This remains
@@ -2945,21 +2945,21 @@ archive.
   an independently pinned descriptor plus separately approved model and kernel
   roots, then composes the existing model, weights, KV, execution-manifest,
   bootstrap, startup-contract, and inert device-worker admissions. It opens no
-  device and retains no root; host plan and kernel inspection may succeed even
+  device and retains no root. Host plan and kernel inspection may succeed even
   when physical hardware admission does not. Legacy run/bench preflight always
   reports false readiness instead of inventing model, kernel, benchmark, or
   service state. The separate digest-suffixed one-argument `run` path admits a
   fixed launch envelope and exact instance policy, verifies its worker binary
   and assigned CUDA target, and composes the existing live worker/service/TCP
   owners. It can publish readiness only while that exact listener and lower
-  service remain live; drain or failure clears readiness. The offline
+  service remain live. Drain or failure clears readiness. The offline
   deployment-bundle assembler requires exact launch/model/policy/kernel/library
   inventories, preserves model bytes outside the OCI rootfs, never overwrites
   an output, and rejects substituted or ambient files, PTX/JIT content, and
   injected partial-transfer failure. `lunaflux validate-release` shares the
   live startup semantic join and authenticates descriptor, policy, model,
   kernels, tokenizer, bootstrap, and worker executable without device,
-  process, or listener authority; it closes all approved roots before returning
+  process, or listener authority. It closes all approved roots before returning
   canonical digest evidence. The separate atomic materialization workflow now
   pins a digest-authenticated host preflight executable, claims one new output,
   assembles beneath that private claim, and maps each no-follow staged source
@@ -2971,7 +2971,7 @@ archive.
   output. Publication itself is now an explicit recoverable v2 transaction:
   canonical output and current uid are claim-bound, prepared evidence binds the
   exact inventories, and only the six-entry prefix state can resume. Crash
-  fixtures cover every prefix transition; hard-link, symlink, FIFO, unknown,
+  fixtures cover every prefix transition. Hard-link, symlink, FIFO, unknown,
   non-prefix, canonical-output, and inventory substitutions are refusal-only.
   Recovery never recursively deletes an output. This does not prove the supplied
   tool's build provenance, an OCI image, SBOM, reviewer approval, or physical
@@ -2981,8 +2981,8 @@ archive.
   sampling retain canonical `O(V log V)` ordering for exact floating-point and
   RNG replay. Whole-row finite validation precedes output mutation.
 - Multi-request online publication routing is a startup-preallocated one-probe
-  table authenticated by exact worker generation and live request identity;
-  terminal retirement clears the exact mapping only after lower retirement.
+  table authenticated by exact worker generation and live request identity.
+  Terminal retirement clears the exact mapping only after lower retirement.
   Native and OpenAI servers share one private telemetry bridge with exact-once
   unsigned prefix-counter deltas, current gauges, plan histograms, KV-total and
   shape drift detection, and sticky degradation.
@@ -3053,17 +3053,17 @@ archive.
   broader production shapes and contexts, leak/soak coverage, and
   kernel/end-to-end benchmarks remain open. External
   deployment approval is binding evidence. LunaFlux does not independently
-  verify the deployment's detached-signature scheme; it authenticates the
+  verify the deployment's detached-signature scheme. It authenticates the
   startup-supplied approval binding privately.
 - The exact tokenizer shipped with the pinned upstream model is now admitted by
   a closed SentencePiece-derived BPE profile covering its normalization, BOS
   template, complete byte fallback, fused-unknown policy, and ordered decoder.
   Its independently recorded token IDs and empty-input text-to-model reference
   execution pass through the authenticated production loader. General
-  SentencePiece variants remain rejected; production use still requires an
+  SentencePiece variants remain rejected. Production use still requires an
   independently approved tokenizer artifact and deployment identity.
 - The streaming device loader now uses pinned approved-root and regular-file
-  capabilities rather than ambient string paths. Deployment approval and
+  capabilities instead of ambient string paths. Deployment approval and
   read-only mount policy remain external trust inputs. Low-level fixed
   descriptor-role inheritance, production supervisor retention across restart,
   and child reconstruction from those roles are implemented and proven.
@@ -3089,8 +3089,8 @@ archive.
   release-evidence gates. Its I8 physical probe produced an explicit
   fail-closed result before resources were opened: that sealed source admitted
   only `sm89|sm90`. Current software admission also includes exact `sm120`, so
-  the older rejection remains historical rather than current policy. Eight native ASan/UBSan probes
-  and the CUDA/NCCL ABI gates also pass; the MoonBit runtime itself was not
+  the older rejection remains historical instead of current policy. Eight native ASan/UBSan probes
+  and the CUDA/NCCL ABI gates also pass. The MoonBit runtime itself was not
   sanitizer-instrumented.
   The later clean-source campaign `d3d2a556...7064e` added approved tiny-model
   BF16 numerical evidence on the same sm120 device, with authenticated weights,
@@ -3106,7 +3106,7 @@ archive.
   inventory, canonical directed peer matrix, strict typed topology admission,
   and dynamic collective-runtime admission into deterministic immutable
   schema-v1 evidence. The mixed sm120/sm75 no-peer machine is an expected
-  exit-zero rejection rather than degraded tensor parallelism; missing
+  exit-zero rejection instead of degraded tensor parallelism. Missing
   `libnccl.so.2` remains a typed diagnostic and grants no communicator.
   See [PHYSICAL_VALIDATION_2026-08-27.md](PHYSICAL_VALIDATION_2026-08-27.md).
 - The final 2026-08-28 integrated archive
@@ -3120,7 +3120,7 @@ archive.
   remaining compute process. The root-bound concurrent OpenAI pool also passed
   slow/fast-client progress, connection reuse, retirement, and drain. This is
   historical r9 result did not include spawned-worker physical CUDA. The later
-  r14 campaign closes that narrow token-level pre-listener gap; positive I8,
+  r14 campaign closes that narrow token-level pre-listener gap. Positive I8,
   tensor parallelism, general serving readiness, and benchmarks remain unpromoted.
 - Physical and numerical proof for the new paged path. The semantic graph,
   host page/table ownership, reusable device descriptor, persistent device KV
@@ -3136,7 +3136,7 @@ archive.
   campaign crossed the actual native loopback listener with exact event order,
   one accept/disconnect, restored 32-page balance, and closed listener/child
   authority. Broader shape/context, full leak/soak, TLS, and comparative
-  benchmark gates remain open; the latest final7 campaign closes the bounded
+  benchmark gates remain open. The latest final7 campaign closes the bounded
   broad-listener qualification described above.
   A fresh portable current-source r20 requalification then passed all 12
   bounded physical cases on the same sm120 GPU: the warning-denied Linux check,
@@ -3146,7 +3146,7 @@ archive.
   `1031,2185,688,2844`, resources closed, and no compute process survived. A
   separate listener rerun repeated the exact five-event stream and balance.
   That snapshot again rejected I8 on sm120 and the heterogeneous sm120/sm75
-  no-peer topology before resource authority; current software admission has
+  no-peer topology before resource authority. Current software admission has
   since added exact sm120. These results do not
   add cached-prefix, positive I8, homogeneous tensor-parallel/NCCL,
   concurrency, soak, or performance evidence.
@@ -3174,8 +3174,8 @@ archive.
   retirement, and drain. There is still no TLS, HTTP keep-alive/pipelining,
   public-network promotion, or broad context/profile evidence. The latest
   final7 campaign adds bounded physical concurrent-request, saturation,
-  rejection/recovery, restart, drain, and one-request latency qualification;
-  it does not make a general production-latency claim.
+  rejection/recovery, restart, drain, and one-request latency qualification.
+  It does not make a general production-latency claim.
 
 Canonical `lunaflux doctor`, `lunaflux plan`, and
 `lunaflux inspect-kernels` now take the same digest-suffixed deployment operand
@@ -3226,8 +3226,8 @@ ownership, constant-time receipt authentication, deterministic key wiping,
 private catalog construction, and hostile substitution/replay coverage. The
 legacy caller-claim inspector remains deliberately non-routable, and no public
 catalog or approval-input constructor exists. Production keys and policies,
-issued signed receipts, and an approved catalog entry remain deployment-owned;
-none is committed, so no deployment has been promoted.
+issued signed receipts, and an approved catalog entry remain deployment-owned.
+None is committed, so no deployment has been promoted.
 
 LunaFlux external approval is now capability-safe: public signed evidence is
 inert, the admitted approval is opaque, and the HMAC-SHA256 verifier exact-binds

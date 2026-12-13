@@ -24,7 +24,7 @@ unchanged. Ragged paths guard both loads and publication for inactive keys.
 Both ordinary candidate 468 and split partial 3903 are transformed. Merge 3904
 is unchanged. Controls remain KV32, D128, GQA2, owned8 blockwise F32 arithmetic,
 block 64 and 33040 dynamic shared bytes. The split control uses eight partitions
-with partition grain 32; chain timings include partial and merge.
+with partition grain 32. Chain timings include partial and merge.
 
 The pure diagnostic transform checks both terminal entries, retains preceding
 operand-staging branches and rejects incomplete modules. Tests enumerate all
@@ -37,7 +37,7 @@ source-string surgery or a model-specific branch.
 ## Complete workload results
 
 All **60** alternating paired trials passed bitwise equality, the independent
-scalar oracle and KV integrity checks. Each cell has five pairs; acceptance
+scalar oracle and KV integrity checks. Each cell has five pairs. Acceptance
 requires at least 1% gain in every pair. Positive percentages mean shorter
 completion time and are median paired gains.
 
@@ -48,10 +48,10 @@ completion time and are median paired gains.
 | 1 / 1 / 127 | +0.22%, inconclusive | +0.05%, inconclusive | 0.00%, inconclusive | +0.40%, inconclusive |
 
 The two-dot ordinary long-C2 cell has minimum paired gain +1.12%. Independent
-median durations are 1417.126 → 1371.071 microseconds; their ratio is not the
+median durations are 1417.126 → 1371.071 microseconds. Their ratio is not the
 paired acceptance metric. Four-dot ordinary long C2 has minimum gain only +0.35%,
 so its favorable median does not qualify. Two-dot split long C2 includes a -2.02%
-pair. Short split two-dot includes a -24.72% outlier; it is retained, not trimmed
+pair. Short split two-dot includes a -24.72% outlier. It is retained, not trimmed
 or turned into a win.
 
 The split long control is already faster than the ordinary long winner in these
@@ -61,10 +61,10 @@ or claim an end-to-end improvement.
 ## Paired counters explain the limited scope
 
 Nsight profiles the actual ordinary control and two-dot CUBINs with matched
-inputs. C16 uses grid 16 x 8; long C2 has two useful rows in envelope eight and
+inputs. C16 uses grid 16 x 8. Long C2 has two useful rows in envelope eight and
 grid 8 x 8. These replay durations are secondary diagnostics, not unprofiled
-serving measurements. Replay order and cache/clock behavior can affect magnitude;
-the five alternating unprofiled pairs own the acceptance decision.
+serving measurements. Replay order and cache/clock behavior can affect magnitude.
+The five alternating unprofiled pairs own the acceptance decision.
 
 | Counter | C16 control | C16 two dots | Long C2 control | Long C2 two dots |
 | --- | ---: | ---: | ---: | ---: |
@@ -99,7 +99,7 @@ accounts for its 3.02% gain. The much larger replay delta is not a serving-speed
 claim.
 
 Compilation reports no spills or stack frames. The two-dot ordinary/partial
-entries use 156/153 registers; the four-dot entries use 143/143. Fewer registers
+entries use 156/153 registers. The four-dot entries use 143/143. Fewer registers
 in four-dot scheduling do not make it the winning schedule.
 
 ## Correctness and resource boundaries
@@ -114,10 +114,10 @@ The diagnostic passed warning-denied check and **2/2** ownership/order and
 transformation tests locally and on the target. Local test construction caught
 non-interpolating raw template strings, single-occurrence replacement and
 repeated staging delimiters before upload. Only the corrected artifact was
-uploaded; no remote GPU failure was hidden. The archived strengthened test
+uploaded. No remote GPU failure was hidden. The archived strengthened test
 snapshot has identical transform/build/run code to the executed script and adds
 more precise per-key order assertions. The reusable finisher has an explicit
-interleaved profile; it does not relabel the preceding packed-load non-wins.
+interleaved profile. It does not relabel the preceding packed-load non-wins.
 
 GPU work was serialized on Spark 179, UUID
 `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`, sm121, with pinned CUDA 13.0.88.
@@ -140,7 +140,7 @@ whole-chain attribution should decide between changed CTA/work decomposition
 and another consumer schedule before more compiler policy is added.
 
 Last verified serving remains **225.600 output tokens/s** for 4096-input/64-output
-C16. Historical matched vLLM/SGLang controls are 243.03/241.85; no baseline or
+C16. Historical matched vLLM/SGLang controls are 243.03/241.85. No baseline or
 serving retest is implied here. The end-to-end parity gate is still open, and the
 broader “fix all” request remains incomplete.
 
@@ -162,7 +162,7 @@ Paired counter roots:
 Archive SHA-256:
 `3778cd2587f0ebb7fbd8d386ae05ba625e4c45947c165056dff985e73f704a9b`.
 Downloaded without overwrite to
-`/tmp/lunaflux-interleaved-qk-evidence-20261007.GAflHTHX`;
-local archive hash and all **428** manifest entries verify. Frozen control,
+`/tmp/lunaflux-interleaved-qk-evidence-20261007.GAflHTHX`.
+Local archive hash and all **428** manifest entries verify. Frozen control,
 unchanged probe, variants, paired samples, boundaries, sanitizer logs, counter
 reports/SASS, automation checks and terminal unit records are preserved.

@@ -11,7 +11,7 @@ Projection bootstrap now uses the physical plan's retained transfer effects for
 both initial and future input tiles. Previously the generator forced the initial
 input through synchronous global-load/shared-store instructions even when the
 physical program already supplied asynchronous wait/publication effects.
-Completed-prefetch plans still emit synchronous transport; overlapped-transfer
+Completed-prefetch plans still emit synchronous transport. Overlapped-transfer
 plans emit asynchronous transport. This removes a generator-only bootstrap
 exception without changing the ordered MMA fold.
 
@@ -25,20 +25,20 @@ owner counts keep the general addressing path.
 
 The portable ownership plan expresses page/alignment legality without CUDA
 names. CUDA subgroup width, shuffles and asynchronous instructions remain in
-the CUDA lowering. These are compile-time pure transformations; no page scan,
+the CUDA lowering. These are compile-time pure transformations. No page scan,
 tuning, filesystem work, new allocation or cryptography enters token steps.
 The ordered softmax law and arithmetic are unchanged.
 
 ## Isolated ordinary GPU timings
 
 Hardware: DGX Spark GB10, sm121, 48 SMs, UUID
-`GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`. CUDA compiler 13.0.88;
+`GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`. CUDA compiler 13.0.88.
 MoonBit 0.1.20260920. Timings are medians of five alternating old/new samples,
 not Nsight replay durations. No confidence interval is available.
 
 Projection uses 32 request rows. The old/new artifacts have identical register
-counts and shared-memory requirements. Every tested result is bitwise equal;
-the probe also checks selected scalar dot products and segment boundaries.
+counts and shared-memory requirements. Every tested result is bitwise equal.
+The probe also checks selected scalar dot products and segment boundaries.
 
 | Projection | Tokens | Before µs | After µs | Less time |
 | --- | ---: | ---: | ---: | ---: |
@@ -57,7 +57,7 @@ the full ingress renderer already issues asynchronous bootstrap copies. Its
 serving performance cannot be inferred from the standalone QKV improvement.
 
 The final decode experiment uses the partitioned c452/p8 schedule and fragmented
-physical pages; only page/address transport changes. Old/new outputs are
+physical pages. Only page/address transport changes. Old/new outputs are
 bitwise equal and independently checked against the probe's scalar attention
 reference. History denotes preceding tokens, not padded launch capacity.
 
@@ -70,7 +70,7 @@ reference. History denotes preceding tokens, not padded launch capacity.
 | 1 | 8191 | 179.383 | 167.430 | 6.66% |
 | 16 | 8191 | 2338.822 | 2342.248 | −0.15% |
 
-The 8191-history C16 result is neutral; these gains are not universal. Compute
+The 8191-history C16 result is neutral. These gains are not universal. Compute
 Sanitizer memcheck, racecheck and synccheck passed for this final c452 experiment.
 
 A subsequent wider qualification covers c452/p8 and c454/p8, request rows
@@ -78,7 +78,7 @@ A subsequent wider qualification covers c452/p8 and c454/p8, request rows
 with six successful sanitizer runs. It reproduces long C1 gains, but c452 C8
 at histories 4095/4096 is 1.53–1.56% slower. C16/history4096 improves 1.49%
 in this repeat, versus 3.25% in the first six-cell run. The raw vectors are
-retained; neither slower cells nor between-run variation are suppressed.
+retained. Neither slower cells nor between-run variation are suppressed.
 
 ## Rejected experiment
 
@@ -94,7 +94,7 @@ The final decode module has been exported through the real candidate frontend,
 compiled twice to identical AOT binaries, installed into a new disposable
 serving bundle, and given fresh module-bound route measurements. The existing
 partitioned mixed runtime and all other AOT modules remain fixed. Both serving
-arms use the same diagnostic forced mixed dispatch; no production route-7
+arms use the same diagnostic forced mixed dispatch. No production route-7
 measurements are fabricated.
 
 Ordinary serving uses baseline/treatment/treatment/baseline order, two fresh
@@ -112,8 +112,8 @@ or statistical significance. Minimum sampled MemAvailable was 104,720,048 KiB
 Do not combine medians from earlier machine sessions into an additive speedup.
 
 The changed decode cubin is
-`f78ebd69a7a85b8e56d665d2a7ffadd4ccb99190c2c7a78233a13db55e8b89dd`;
-the previous module is
+`f78ebd69a7a85b8e56d665d2a7ffadd4ccb99190c2c7a78233a13db55e8b89dd`.
+The previous module is
 `bf663e1055588f47ff62c733714df00baae8e9999b281ef052a243c25f5bbd5e`.
 The serving frontend consumes the newly materialized bundle, not an old
 diagnostic executable or a relabeled calibration record.
@@ -125,7 +125,7 @@ A fresh Nsight Systems serving trace confirms execution of
 `lunaflux_paged_attention_bf16_decode_split_partial_v3_ep_3903` and its
 `ep_3904` merge companion: 4,592 calls each across warmup and measurement.
 No ordinary decode fallback appears in the observed function inventory.
-The trace uses the same measured worker and AOT modules; only a disposable
+The trace uses the same measured worker and AOT modules. Only a disposable
 launcher preserves the profiler environment. It drains successfully with
 `child_exit_code=0`, `child_closed=1` and empty runtime stderr. This verifies
 selected execution, not an exclusive wall-time attribution or a new timing
@@ -145,7 +145,7 @@ Final c452/p8 C16/history4096 cold-cache Nsight Compute capture:
 
 Instructions fall 5.36%, while barriers remain costly. Stall ratios have a
 different denominator from wall time and are not an additive causal budget.
-The profiled invocation took 1.255 → 1.232 ms; cache flushing and replay make
+The profiled invocation took 1.255 → 1.232 ms. Cache flushing and replay make
 this distinct from ordinary replay and serving time. The result supports
 less supporting instruction work, not an eliminated memory-pipeline gap.
 
@@ -158,7 +158,7 @@ must not replace the ordinary timing results.
 
 Projection source tests: 101/101. Attention source tests: 62/62. Physical IR
 tests: 21/21. Warning-denied native check and formatting passed. A full-suite
-run had one unrelated online-TCP timeout; its focused rerun passed 54/54.
+run had one unrelated online-TCP timeout. Its focused rerun passed 54/54.
 The fresh full-suite rerun passed **4,274/4,274**. The timeout was preserved,
 not hidden by modifying the unrelated test.
 
@@ -181,7 +181,7 @@ Remote archive: `/home/wlc004s/lunaflux-copy-archive-20261003.FTuqSXxy/sealed`.
 The local hash matches. The archive includes all ordinary campaigns, counters,
 sanitizer logs, numerical checks and failed/rejected preliminary attempts.
 Disposable source/build and serving materialization copies are excluded where
-the archive inventory specifies; original remote runs remain preserved.
+the archive inventory specifies. Original remote runs remain preserved.
 The separately downloaded `selected-serving-trace.tar.gz` in the same local
 directory has matching SHA-256
 `7b9c6fc28410e60bb16d8ff6cbdab680d4ad4a872f9be6c997f287d71b536fcd`.
@@ -191,7 +191,7 @@ directory has matching SHA-256
 The observed win is small because it reduces supporting transport work, not
 the entire QK/PV fold, projection chain or serving step. The final capture
 still has material long-scoreboard and barrier waits. Early prefetch alone
-was measured and rejected; blindly moving it earlier is not a solution.
+was measured and rejected. Blindly moving it earlier is not a solution.
 The head remains unaccelerated, the c452 C8 regressions require workload-aware
 evaluation, and projection bootstrap has not been propagated into a fresh
 serving comparison. No claim is made that every kernel is optimal or that
@@ -201,6 +201,6 @@ targets, not reasons to add IR layers without an executable optimization.
 Reproduction tools under `benchmarks/gpu_pipeline` are MoonBit `.mbtx` programs:
 `measure_projection_bootstrap`, `summarize_bootstrap_pair`, `measure_page_epochs`,
 `prepare_decode_epoch_serving`, `run_mixed_decode_ab --compiler-module-ab`, and
-`profile_bounded_pair`. Diagnostic containers are bounded to 8 GiB without swap;
-serving uses the existing 64 GiB bound. GPU jobs are serialized with a 32 GiB
+`profile_bounded_pair`. Diagnostic containers are bounded to 8 GiB without swap.
+Serving uses the existing 64 GiB bound. GPU jobs are serialized with a 32 GiB
 MemAvailable reserve.

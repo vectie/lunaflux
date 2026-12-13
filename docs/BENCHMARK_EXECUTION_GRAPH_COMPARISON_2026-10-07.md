@@ -23,19 +23,19 @@ and 48 requests per engine. Graph initialization is outside measurement.
 | SGLang | 4545.5 | 112.64 | 1208.0 | 53.29 |
 
 LunaFlux completion time is **9.46% above vLLM and 8.22% above SGLang**.
-TTFT/TPOT summarize per-request vectors; they are not additive components of
+TTFT/TPOT summarize per-request vectors. They are not additive components of
 wave wall time. SGLang's different admission/chunking policy changes the TTFT
 versus TPOT tradeoff. Token counts are checked, not model-quality equivalence.
 
-Fresh-start medians: LunaFlux 4885/4940 ms; vLLM 4497/4494 ms; SGLang
+Fresh-start medians: LunaFlux 4885/4940 ms. VLLM 4497/4494 ms. SGLang
 4545/4552 ms. Individual wave ranges: 4885–4943, 4487–4505, 4538–4636 ms.
 This is a small, order-reversed repeated experiment, not a broad confidence
 interval or a result for all contexts/models.
 
 Serving/container limits were 64 GiB with no swap, controller 8 GiB, and a
 32 GiB MemAvailable floor sampled every 500 ms. Minimum available memory was
-99.43/66.04/65.82 GiB respectively. All six starts completed and stopped;
-the GPU was idle afterward. No concurrent GPU benchmarks ran.
+99.43/66.04/65.82 GiB respectively. All six starts completed and stopped.
+The GPU was idle afterward. No concurrent GPU benchmarks ran.
 
 ## Where the time actually goes
 
@@ -46,7 +46,7 @@ steps with a different chunking policy, so its individual steps are not matched.
 
 GPU busy time is the **union** of kernel/copy/memset intervals, clipped to the
 client's epoch bounds. It is not the sum of kernel durations. No GPU activity
-does not automatically mean scheduler overhead; it also includes request
+does not automatically mean scheduler overhead. It also includes request
 arrival, publication, transport, and endpoint tails.
 
 | Profiled wave | LunaFlux ms | vLLM ms | SGLang ms |
@@ -70,7 +70,7 @@ LunaFlux is already fully graph-launched and launches fewer kernels. vLLM
 uses direct launches for the 33 prefill/mixed forwards, yet remains faster.
 Thus "missing CUDA Graph", "too many launches", or a generic CPU bubble
 cannot explain most of this case. Waiting *inside* a GPU kernel is included
-in GPU-active time; busy does not mean efficient hardware utilization.
+in GPU-active time. Busy does not mean efficient hardware utilization.
 
 The analyzer retains four small SGLang kernels before its first forward
 marker as unassigned. They remain in whole-wave activity totals, not silently
@@ -104,7 +104,7 @@ The second step is 13.35 ms slower overall: 8.06 ms attention and 5.29 ms
 other kernels. Its attention consists of 48.08 ms prefill, 21.12 ms split
 decode partials, and 0.16 ms merge. It is not a merge-launch overhead problem.
 The trace alone does not establish whether scheduling these operations
-together will beat the current sum; resource contention and numerical laws
+together will beat the current sum. Resource contention and numerical laws
 must be checked by a controlled replacement.
 
 ## Execution paths: what is actually different
@@ -135,8 +135,8 @@ faster on the same GPU.
 
 Per-step host behavior observed: submit graph → wait completion → read output
 when required → prepare/upload next step → submit next graph. There are 96
-`cuEventSynchronize` calls. Their 4787 ms API duration mostly overlaps GPU work;
-it must **not** be added to GPU time as 4787 ms of host overhead.
+`cuEventSynchronize` calls. Their 4787 ms API duration mostly overlaps GPU work.
+It must **not** be added to GPU time as 4787 ms of host overhead.
 
 ### vLLM: one varlen attention domain, efficient separate projection chains
 
@@ -145,7 +145,7 @@ per-request key lengths, block table and output to a single
 `flash_attn_varlen_func` invocation. Mixed rows do not become our serial
 prefill kernel plus decode-companion chain. The observed kernel is FA2
 `flash_fwd_splitkv_kernel`, with Q64/KV128 traits, not an inferred FA3 path.
-The same source also contains FA3 scheduling options; their presence is not
+The same source also contains FA3 scheduling options. Their presence is not
 evidence they executed here.
 
 ```mermaid
@@ -165,14 +165,14 @@ CUTLASS schedules. This is a complete-chain comparison, including their
 extra normalization, RoPE, KV-write and activation kernels.
 
 The pinned `vllm-core.py:336` normal step awaits model execution and updates
-the scheduler before its next step. A queued alternative exists at line 374;
-the trace has **0/96 next-forward markers before previous GPU completion**.
+the scheduler before its next step. A queued alternative exists at line 374.
+The trace has **0/96 next-forward markers before previous GPU completion**.
 We cannot attribute this vLLM advantage to SGLang-style forward overlap.
 
 ### SGLang: explicit future tokens and CPU/GPU overlap
 
 The pinned `sglang-scheduler.py:1099` runs the current batch before processing
-the previous result. At line 2206 it allocates future indices; the forward
+the previous result. At line 2206 it allocates future indices. The forward
 stream resolves them from a device future map and stores new results there.
 At line 2230 the scheduler can carry negative future indices instead of
 waiting for host token IDs. Result publication is separately event-tracked.
@@ -193,8 +193,8 @@ of dependent transformer layers.
 
 `sglang-flashinfer.py:1055` plans page indices/splits outside the layer loop
 and uses graph input buffers plus nonblocking planning. Its prefill path
-can choose ragged current-KV and paged-history work with LSE combination;
-one global "all fusion" rule is not the reference design. Current sibling
+can choose ragged current-KV and paged-history work with LSE combination.
+One global "all fusion" rule is not the reference design. Current sibling
 repositories contain related mechanisms, but conclusions about executed
 paths above use the actual container files, not sibling HEAD alone.
 
@@ -208,7 +208,7 @@ paths above use the actual container files, not sibling HEAD alone.
    layer. The late-history losing case and early winning case above must both
    be in the test set, along with all 29 observed mixed vectors.
 2. **Retain the proven output/down improvement as a separate track.** Their
-   equal-work deficit is 137.79 ms; merely matching reference timing would
+   equal-work deficit is 137.79 ms. Merely matching reference timing would
    reduce this profiled wave by about 2.8%, not 10%. The previous diagnostic's
    2.01% serving improvement is therefore plausible, not evidence that these
    kernels were irrelevant. It remains diagnostic until numerical/token
@@ -224,12 +224,12 @@ The decisive next experiment is an **attention-chain substitution inside
 the frozen complete serving graph**, analogous to the projection experiment:
 same activations/KV/numeric contract and work vectors, correctness shadow,
 full-chain GPU timing, selected-dispatch proof, then alternating unprofiled
-serving. If it produces no serving benefit, reject it rather than promote a
+serving. If it produces no serving benefit, reject it instead of promote a
 lower instruction count or a theoretical overlap diagram. Current evidence
 supports where to test, not a guaranteed speedup from the proposed schedule.
 
 No new hardware-counter capture was taken this turn. The new measurement is
-the six-start unprofiled comparison; timeline accounting is a fresh analysis
+the six-start unprofiled comparison. Timeline accounting is a fresh analysis
 of preserved matched Nsight captures. It does not newly prove an
 instruction-level explanation of every GPU-active millisecond.
 
@@ -245,23 +245,23 @@ instruction-level explanation of every GPU-active millisecond.
 - Preserved trace root: `/home/wlc004s/lunaflux-mixed-work-20261007.NnA6SsKN`.
 - GPU UUID `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`, PCI `0000000F:01:00.0`.
 - Model SHA-256: `f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b`.
-- Runtime `619140a64d70d77d9f6494de4e1e8103b6e1565750fc2015cbf687c0e534f8e8`;
-  worker `7da40e6f9f8c07f4152baa1796871651057ff4c9579b9c97fe1ebfa2d3f1ac70`.
+- Runtime `619140a64d70d77d9f6494de4e1e8103b6e1565750fc2015cbf687c0e534f8e8`.
+  Worker `7da40e6f9f8c07f4152baa1796871651057ff4c9579b9c97fe1ebfa2d3f1ac70`.
 - Serving and profiled AOT bundle both:
-  `f7afc9b5a0a0a6fa148ca027c26c3c4c9f14b6580550d743c443d3ade94fb58a`;
-  execution JSON files also match. The benchmark is of this frozen runtime,
+  `f7afc9b5a0a0a6fa148ca027c26c3c4c9f14b6580550d743c443d3ade94fb58a`.
+  Execution JSON files also match. The benchmark is of this frozen runtime,
   **not a deployment of the unrelated dirty working tree**.
 - vLLM image: `sha256:73e1b0f3230a9377a3109d20be7f8607963a41a715eb3000bc647f5f73c198ff`,
   version `0.13.0+faa43dbf.nv26.01`.
 - SGLang image: `sha256:3a9d399434923689565e1a72f5c3fc409323ce039b65bdbe5c2d6ed14abad3a9`.
 - Inspected sibling source HEADs: vLLM `10f9b5d74fb4110adfc310278e029af4faea0565`,
-  SGLang `a2e88279c28c16945c7c7eacb27f1e066b670a41`; not asserted equal to images.
+  SGLang `a2e88279c28c16945c7c7eacb27f1e066b670a41`, not asserted equal to images.
 
 Scripts: `benchmark_execution_graph_20261007.mbtx`,
 `analyze_execution_graph_20261007.mbtx`,
 `report_execution_graph_bench_20261007.mbtx` in `benchmarks/gpu_pipeline`.
-The analyzer tests interval union against nested/overlapping intervals;
-the report checks every request's input/output count. Targeted warning-denied
+The analyzer tests interval union against nested/overlapping intervals.
+The report checks every request's input/output count. Targeted warning-denied
 checks/tests pass. Full-tree/native ABI/sanitizer campaigns are not rerun for
 these offline analysis-only additions. AKO's equal-work and interval-accounting
 requirements prevent attributing a fast microkernel or sync API time to an

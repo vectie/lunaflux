@@ -26,13 +26,13 @@ these raw-byte tags without expanding weights to BF16.
 
 ## Verification
 
-- Focused native tests: 54/54; ordinary native compile, format and interfaces pass.
+- Focused native tests: 54/54. Ordinary native compile, format and interfaces pass.
 - Warning-denied check: blocked by existing unrelated deprecated derived methods.
 - Hardware: .178 NVIDIA GB10,
   UUID GPU-9c3d3cf0-439a-5da2-67e9-20414255879f, CUDA 13.0.88, sm_121.
 - Fixture: hidden/intermediate 128, maximum two rows, two selected experts,
   noncontiguous local IDs, an unowned expert, zero routing weight, and zero input.
-- Six input/live-row cases: exact input quantization bytes/scales; final maximum
+- Six input/live-row cases: exact input quantization bytes/scales. Final maximum
   observed absolute error 0 against an independent blockwise CPU oracle.
 - Declared comparison tolerance: absolute 0.001 + relative 0.02. This does not
   promise bitwise equality with the upstream tensor-core accumulation schedule.
@@ -42,7 +42,7 @@ these raw-byte tags without expanding weights to BF16.
 
 Generated sources and logs remain under /tmp/lunaflux-dynamic-expert.3j8Jtq
 on .178. The first generated concatenation failed CUDA compile due to a missing
-newline; version 2 fixes this at the source generator and is the tested artifact.
+newline. Version 2 fixes this at the source generator and is the tested artifact.
 No production service was changed.
 
 ## Still needed

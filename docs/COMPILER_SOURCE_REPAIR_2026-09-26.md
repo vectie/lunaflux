@@ -36,8 +36,8 @@ middle end. Necessary KV writes and GPU synchronization stay explicit effects.
 
 The full-ingress matrix path previously nested its complete K traversal inside
 each independent column round. For a 128-component head, four consumers and
-16-column tiles, this traversed the same input fragment twice per consumer;
-partial token tiles also repeated cooperative padding and CTA barriers.
+16-column tiles, this traversed the same input fragment twice per consumer.
+Partial token tiles also repeated cooperative padding and CTA barriers.
 
 `ProjectionColumnFoldPlan` is an immutable, backend-neutral physical-loop plan:
 
@@ -50,9 +50,9 @@ partial token tiles also repeated cooperative padding and CTA barriers.
 
 Scheduled dense projections can produce the same plan. Scheduled ingress uses
 its explicit head-component domain. CUDA supplies four consumers and at most
-two live accumulator fragments for its existing supported head envelope; it
+two live accumulator fragments for its existing supported head envelope. It
 does not decide the partition or reuse lifetime independently. The lowering
-consumes `window -> reduction -> column`, rather than `column -> reduction`.
+consumes `window -> reduction -> column`, instead of `column -> reduction`.
 Its AOT recipe includes the physical plan's digest in addition to semantic and
 schedule identity. This is startup/export work, not token-step hashing.
 
@@ -86,13 +86,13 @@ operand ring and projected output. Register usage remains unmeasured.
 `ProjectionEffectRegionEntry` partitions the value graph at observable stores
 and KV commits. Reuse and ingress-elision analysis now requires matching effect
 regions, consistent with the existing CSE barrier. The terminating effect is
-part of its producer region; unrelated effects cannot be crossed speculatively.
+part of its producer region. Unrelated effects cannot be crossed speculatively.
 
 ## Semantic cuts and exporter integration
 
 `AttentionIngressCutPlan` describes materialized intermediates, operation span
 and permission to use read-only attention. Semantic matching records exclusive
-use facts; selecting a cut checks only the values that cut eliminates:
+use facts. Selecting a cut checks only the values that cut eliminates:
 
 - Full fusion requires exclusive projected and normalized intermediates.
 - Producer-separated fusion preserves projected QKV and requires exclusive
@@ -100,7 +100,7 @@ use facts; selecting a cut checks only the values that cut eliminates:
 - Unfused execution preserves both and leaves KV writes with attention.
 
 Final-output observations and other consumers prevent elimination. The partial
-lowering recomputes these facts from the supplied model, rather than accepting
+lowering recomputes these facts from the supplied model, instead of accepting
 facts from a different semantic plan. Both fused lowerings validate their cut.
 The exporter consumes the structural cut for module spans and KV ownership.
 It reports whether selection came from a compatibility default, an explicit
@@ -113,7 +113,7 @@ cryptography, filesystem work, JIT or per-token allocation.
 ## Still separate work
 
 - A legal full fusion is not necessarily the fastest fusion cut. The exporter
-  still defaults to full fusion without comparative measurements; this change
+  still defaults to full fusion without comparative measurements. This change
   explicitly labels its origin and does not relabel that default as a measured
   winner. It does not generate new measurements or an autotuning database.
 - Shape-specific winners, actual register/residency feedback and measured
@@ -133,7 +133,7 @@ static shared-memory boundary.
 They are source-only cases until test execution is authorized again.
 
 Targeted static checking includes their compilation. Strict checking initially
-stopped on existing toolchain-migration warnings (79 and 25); checking with
+stopped on existing toolchain-migration warnings (79 and 25). Checking with
 those warnings excluded compiled the affected packages with zero errors, while
 reporting existing dependency deprecation/unused-import warnings (20 and 29).
 This is not a clean warning-denied whole-repository result. Formatting and

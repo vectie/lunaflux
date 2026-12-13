@@ -19,21 +19,21 @@ scheduler contain no new NVIDIA branches. The change adds no request-time
 allocation, tuning, filesystem work, or identity checks.
 
 Floating-point reassociation is explicitly permitted by
-`AllowDeterministicDotTree`; it does not follow from purity. Ordered requests
+`AllowDeterministicDotTree`. It does not follow from purity. Ordered requests
 remain the default and preserve existing canonical bytes. The new numerical
 policy names the deterministic tree, retaining the existing tolerance ceilings.
 The backend compiler still uses `fmad=false` and no further reassociation.
 
 ## New versus old kernel
 
-RTX 5060 Ti, CUDA 13.1.115; BF16 Qwen3-0.6B shapes: input width 1,024,
+RTX 5060 Ti, CUDA 13.1.115. BF16 Qwen3-0.6B shapes: input width 1,024,
 Q/K/V output widths 2,048/1,024/1,024, head dimension 128. The test uses one
 packed query row, a nonzero position, reversed page mappings, and eight-token
 pages. No other GPU workload ran concurrently.
 
 Each measurement is a GPU-event interval around 64 captured repetitions,
 divided by 64. Seven trials interleave old/new and reverse their order every
-trial; the table reports medians. Capture is used only to amortize benchmark
+trial. The table reports medians. Capture is used only to amortize benchmark
 launch overhead. It does not establish production CUDA Graph behavior.
 
 | Tokens | Old full ingress μs | New full ingress μs | Old/new |
@@ -55,7 +55,7 @@ microbenchmark with the same weight buffers, not rotating all model layers.
 over vLLM, SGLang, or llama.cpp. The subsequent
 [real-weight Qwen serving A/B](FUNCTIONAL_DOT_TREE_QWEN_REAL_BENCHMARK_2026-09-05.md)
 measures 13.7–38.1% single-request improvement, little concurrent improvement,
-and non-identical long generated sequences; see its numerical limitations.
+and non-identical long generated sequences. See its numerical limitations.
 
 ## Correctness and scope
 
@@ -63,19 +63,19 @@ and non-identical long generated sequences; see its numerical limitations.
   fixtures, including output tails and untouched KV pages.
 - Independently computed CPU dense dots check selected components across all
   eight V heads. Every written K/V component is checked against the output at
-  its physical page address; the preceding prefix token remains untouched.
+  its physical page address. The preceding prefix token remains untouched.
 - Dyadic inputs deliberately make FP32 dot products exactly representable.
   This tests topology and addressing, **not general trained-weight tolerance**.
   Independent model-output qualification is still required before deployment.
 - CUDA memcheck: zero errors and zero bytes leaked. Racecheck: zero hazards,
   errors, or warnings. Synccheck: zero errors. All four stderr logs are empty.
-- Local warning-denied native check passed; the three directly affected
+- Local warning-denied native check passed. The three directly affected
   compiler/fused/probe packages pass 48 tests, including a public-API test.
 - The broader five-package selection passes 68/69. Its existing
   `luna_cuda_projection_aot/physical_fixture_wbtest.mbt` recipe-digest assertion
   also fails identically on untouched `ffec385` (actual `f499ebe6…`, expected
   `c00e6391…`). It was not rewritten to mask the failure. An earlier broad
-  `-p` substring selection also reached an FP8 fixture panic; no claim is made
+  `-p` substring selection also reached an FP8 fixture panic. No claim is made
   that the entire repository test suite is green.
 
 ## Reproduction and retained results
@@ -89,7 +89,7 @@ moon run scripts/summarize-ingress-benchmark.mbtx BENCHMARK_STDOUT
 ```
 
 The probe is explicitly fixed to the above shape, launch envelope, page stride,
-and test GPU; it is not a generic runtime loader. `ingress-check` uses one
+and test GPU. It is not a generic runtime loader. `ingress-check` uses one
 repetition for sanitizer runs. Do not interpret its timings as benchmarks.
 
 - Old CUBIN SHA-256:

@@ -2,9 +2,9 @@
 
 This investigation matches actual request rows, query tokens and history before
 comparing selected attention kernels. It fixes one measured load-dependency
-problem through the functional compiler, rather than treating instruction count,
+problem through the functional compiler, instead of treating instruction count,
 bank conflicts or occupancy as the performance objective. The isolated kernel
-improvement is about 9%; it does not by itself establish that serving is 9%
+improvement is about 9%. It does not by itself establish that serving is 9%
 faster or that the remaining framework gap has disappeared.
 
 ## Matched work and the remaining overhead
@@ -32,7 +32,7 @@ time gap. These are attribution runs, not ordinary serving throughput.
 | Active warp occupancy | 15.58% | 7.95% |
 | Registers per thread | 230 | 255 |
 
-The mathematical MMA work is nearly equal; supporting instructions differ
+The mathematical MMA work is nearly equal. Supporting instructions differ
 substantially. No register spilling was recorded. LunaFlux had zero
 source-correlated excessive shared wavefronts in this probe. Repeated dependent
 position loads were among the hot stall locations. A barrier-only or
@@ -54,14 +54,14 @@ paging, invalid-page handling and zero fill remain.
 
 The ordinary dense-current view remains available for arbitrary positions. The
 producer law changes the semantic digest and invalidates incompatible incremental
-compiler cache entries. CUDA details remain in lowering; no cryptography,
+compiler cache entries. CUDA details remain in lowering. No cryptography,
 filesystem checks, profiling or new validation enters token-step execution.
 
 The real frontend exporter produced c322 with Q64/KV64/D128, block128 and 49,168
 bytes of dynamic shared memory. Numerical arithmetic, strict `expf`, FMA policy
 and output ownership are unchanged. Two independent compiles produced identical
-cubins. Six pure, mixed, history and tail comparisons were bitwise identical;
-memcheck with leak checking, racecheck and synccheck passed.
+cubins. Six pure, mixed, history and tail comparisons were bitwise identical.
+Memcheck with leak checking, racecheck and synccheck passed.
 
 | Identical-operand matched probe | Before | After |
 | --- | ---: | ---: |
@@ -78,13 +78,13 @@ memcheck with leak checking, racecheck and synccheck passed.
 The unprofiled time reduction is 8.8%. Instruction count falls only about 1.7%:
 the result supports removing a dependent load, not a claim that instruction
 count alone explains time. Register allocation and residency did not improve.
-NCU export units differ between reports; the table normalizes them to
+NCU export units differ between reports. The table normalizes them to
 microseconds and keeps replay time separate from ordinary timing.
 
 Other isolated experiments were rejected: compacting probability lifetime gave
 no gain, and compact tagged pointer offsets reduced registers but slowed the
 probe by about 7%. Approximate exp2 gave a smaller microbenchmark gain but changed
-BF16 output; it remains diagnostic-only and is not silently admitted under the
+BF16 output. It remains diagnostic-only and is not silently admitted under the
 existing arithmetic contract.
 
 ## Serving packaging and measurement
@@ -99,8 +99,8 @@ materialization. It re-exports the new module set and measures fresh scoped
 attention routes before materialization. Unchanged alternatives use their frozen
 recipes, not new frontend defaults that might name different symbols. The worker,
 CLI, other cubins, capacities and model files remain frozen. Consequently the
-serving experiment measures the affine module **with refreshed route selection**;
-it is not a perfectly isolated same-route end-to-end A/B.
+serving experiment measures the affine module **with refreshed route selection**.
+It is not a perfectly isolated same-route end-to-end A/B.
 
 Fresh ordinary timing uses three counterbalanced fresh starts, one warm-up and
 one measured trial per input/output vector, C16 throughout, serialized GPU use
@@ -115,9 +115,9 @@ repeatability check, not a statistical confidence interval.
 
 LunaFlux's long-64 median completion time fell 4,993 to 4,934 ms (1.18% less
 time), and long-256 fell 13,356 to 13,244 ms (0.84%). Long-64 ranges were
-4,967–5,003 ms before versus 4,921–4,941 ms after. Long-256 ranges overlap;
-three samples do not establish statistical significance. The short vector did
-not improve. Long-64 median first-token time fell 1,408 to 1,373.5 ms; the new
+4,967–5,003 ms before versus 4,921–4,941 ms after. Long-256 ranges overlap.
+Three samples do not establish statistical significance. The short vector did
+not improve. Long-64 median first-token time fell 1,408 to 1,373.5 ms. The new
 reference times were 1,066 ms and 965 ms.
 
 All 192 long-vector comparisons agreed with vLLM token for token. Six of 96
@@ -134,7 +134,7 @@ Minimum monitored available memory was 56,030,112 KiB (53.4 GiB), above the
 The final instrumented serving capture confirms identical logical-work vector
 counts, 96 measured graph steps, all 21,488 kernel calls mapped, and the same
 924 normal-prefill calls and geometries. Every observed normal-prefill call now
-reports 229 registers rather than 230. The new cubin is executing; it is not an
+reports 229 registers instead of 230. The new cubin is executing. It is not an
 unused compiler candidate. No wide-prefill kernel executed in either capture.
 
 | Measured window kernel activity | Before | After |
@@ -168,7 +168,7 @@ benchmark tools use warning-denied native checks without those exemptions.
 ## Reproduction and scope
 
 Compiler commit: `a3812803`. The physical package overlays the scoped compiler
-change on the previously qualified runtime; it is not a deployment of unrelated
+change on the previously qualified runtime. It is not a deployment of unrelated
 dirty working-tree modules.
 
 - Qualification: `benchmarks/gpu_pipeline/prepare_affine_serving.mbtx`.
@@ -194,7 +194,7 @@ The completed raw snapshot is downloaded at
 `8d88986d90337a9c1896e8b6f305f82ecd55adc8f1704648d933771f8f66641a`.
 The local archive hash matches the remote hash, and all 8,909 inventoried files
 verify locally. `EXCLUDED.txt` records omitted build caches, full source copies,
-deployment/model payloads and unreadable files; this is a compact diagnostic
+deployment/model payloads and unreadable files. This is a compact diagnostic
 snapshot, not a complete model release. macOS archive extraction consumes
 AppleDouble sidecars, so the 17 inventoried metadata sidecars were downloaded
 literally before the full file-hash check. Failed attempts are preserved.
@@ -204,4 +204,4 @@ addressing, copy/readiness dependencies and scalar softmax arithmetic. The data
 does not establish a single remaining pipeline problem, and approximate
 arithmetic requires a separate declared accuracy contract. Further changes
 should target an executed instruction dependency and demonstrate a whole-chain
-gain, not merely lower a counter.
+gain, not only lower a counter.

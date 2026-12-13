@@ -1,7 +1,7 @@
 # Gate/up ownership and orthogonal transport
 
 This records the gate/up subtask of the framework-gap investigation. The new
-compiler alternatives are implemented and correctness-tested; they are **not a
+compiler alternatives are implemented and correctness-tested. They are **not a
 claim that the gate/up performance gap is closed**. Ordinary selection defaults
 remain unchanged until an exact source-bound complete-chain measurement wins.
 
@@ -11,21 +11,21 @@ The scheduled product of ordered folds is unchanged. A pure physical refinement
 now independently binds:
 
 - accumulator/epilogue ownership: split sibling planes, retain the gate producer
-  and import its peer, or coown both accumulators through strict SiLU;
+  and import its peer, or coown both accumulators through strict SiLU.
 - finite consumer-group geometry (4/8/16/32, bounded by the strategy and tile
-  ownership), with launch geometry derived rather than overridden by a probe;
+  ownership), with launch geometry derived instead of overridden by a probe.
 - producer transport: segmented load/publication batches or independent complete
-  worker traversal per operand, separate from epilogue ownership;
+  worker traversal per operand, separate from epilogue ownership.
 - explicit operand-ring and epilogue publication/retirement effects.
 
 No model-family branch or reassociation is introduced. The CUDA lowerer consumes
-these plans; ordered BF16 products, strict `expf` SiLU and BF16 nearest rounding
+these plans. Ordered BF16 products, strict `expf` SiLU and BF16 nearest rounding
 are preserved. Coowned values require no shared result planes or epilogue fences.
-Retained ownership requires one peer plane rather than two result planes.
+Retained ownership requires one peer plane instead of two result planes.
 
 Offline v2 fold records can encode geometry, `epilogue:retained|coowned` and
 `transport:segmented|independent`. The regenerated source digest includes every
-bounded row variant. Records require matched baseline measurements; unmeasured,
+bounded row variant. Records require matched baseline measurements. Unmeasured,
 slow or stale alternatives cannot silently replace the ordinary kernel.
 
 ## Why fewer instructions did not win
@@ -54,7 +54,7 @@ profiling observations, not end-to-end framework timings.
 Both captures execute synchronous `LDG -> STS`, not `LDGSTS`. Source-level copy
 capability must not be mistaken for an executed async instruction. Sharing A
 fragments and retaining results cuts real work, but the increased accumulator
-footprint reduces resident warps; the producer's shared publication waits on
+footprint reduces resident warps. The producer's shared publication waits on
 global-load results. This is not evidence that total instruction reduction is
 bad, nor that occupancy alone is a performance target. It motivates independent
 transport/residency experiments with identical arithmetic and launch geometry.
@@ -92,10 +92,10 @@ moon run --target native --warn-list -79-20-29-25 tests/projection_pipeline_cuda
 ```
 
 The emitted recipe provides exact primary/down grid, block and scratch
-dimensions; launchers must use those dimensions. Lowering all row variants is
+dimensions. Launchers must use those dimensions. Lowering all row variants is
 essential: a source-only primary change must not silently revert on a smaller
 bucket. The guided 64x64 trial reduces the coowned output tile to test the
-accumulator/operand residency tradeoff; it remains slower as a complete chain.
+accumulator/operand residency tradeoff. It remains slower as a complete chain.
 No additional geometry is presumed fast.
 
 ## Verification and remaining work
@@ -103,7 +103,7 @@ No additional geometry is presumed fast.
 ### Final matched 64x64 counter capture
 
 The final paired files are `gate-segmented-square-isa-{0,1}-{raw,source}.stdout`
-in the same preserved local directory. Both launch **1536 CTAs**; the ordinary
+in the same preserved local directory. Both launch **1536 CTAs**. The ordinary
 kernel uses 512 threads and the coowned segmented square uses 256. These are
 separate Nsight-profiled durations, **not** the unprofiled event medians above:
 733.952 us versus 742.592 us (alternative about 1.18% slower).
@@ -134,13 +134,13 @@ separate Nsight-profiled durations, **not** the unprofiled event medians above:
 This resolves the remaining attribution more narrowly than "more instructions":
 the segmented square removes substantial address/control work, one third of
 fragment loads, one quarter of vector transfers and the shared result planes.
-But 102 registers still limit it to two resident blocks; at half the threads
+But 102 registers still limit it to two resident blocks. At half the threads
 per block that leaves fewer resident warps than the ordinary kernel. The
 instruction-local hotspot remains `STS.128` waiting for global-load results,
 even with fewer such instructions. Tensor fragment dependency/throttle samples
 also rise, while barrier samples fall. The register-retained ownership has moved
-work out of shared publication into per-consumer accumulator/fragment lifetimes;
-the resulting lower latency-hiding capacity offsets its useful-work savings.
+work out of shared publication into per-consumer accumulator/fragment lifetimes.
+The resulting lower latency-hiding capacity offsets its useful-work savings.
 No spilling was observed, and shared-memory capacity is no longer the binding
 resident-block limit for the alternative.
 
@@ -148,7 +148,7 @@ Not-issued samples are sampled observations at those instructions, not elapsed
 time fractions. Their counts must not be converted into a speedup prediction.
 The nearly equal tensor-active fractions and slower complete-chain measurements
 confirm that lower total instructions alone do not establish a better schedule.
-The new compiler alternatives remain diagnostic/offline-selectable; the
+The new compiler alternatives remain diagnostic/offline-selectable. The
 ordinary baseline remains preferred by the measured complete-chain results.
 
 Affected compiler, tuning and projection packages passed 200/200 native tests
@@ -162,8 +162,8 @@ coordinator's broader aggregate passed 415/415 with that warning configuration.
 
 The implementation remedies are executable and generally selectable. The
 remaining performance issue is the register/residency and global-load-publication
-balance; the alternatives measured so far cannot close the reference gap. The
-guided 64x64 trial comes close at 2048 but still loses; its 512-token gate win
+balance. The alternatives measured so far cannot close the reference gap. The
+guided 64x64 trial comes close at 2048 but still loses. Its 512-token gate win
 does not translate to a complete-chain win. Keep the ordinary baseline. Do
 not describe this subtask as a completed performance fix or promote it on reduced
 barrier/instruction counts alone.

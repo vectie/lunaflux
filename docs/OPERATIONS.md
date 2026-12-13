@@ -26,7 +26,7 @@ plus an independent digest of its fixed `lunaflux.launch.json` descendant.
 They share the recipe-specific runtime-instance admission that authenticates
 the launch, model, kernel, policy, descriptor, tokenizer, bootstrap, and worker
 executable joins. An unpinned `MODEL`, malformed suffix, wrong-case digest,
-extra operand, or missing operand is rejected; it never falls through to
+extra operand, or missing operand is rejected. It never falls through to
 model-root preflight.
 
 `run` is the production activation boundary. After the common admission it
@@ -40,8 +40,8 @@ its bounded local trial.
 semantic join. They close every filesystem root before printing canonical
 root-free evidence, and they do not probe or open a device, spawn a child, bind
 a listener, compile, or JIT. Their successful terminal claim means only that
-the authenticated release diagnostic, plan, or kernel join is available;
-readiness remains false.
+the authenticated release diagnostic, plan, or kernel join is available.
+Readiness remains false.
 
 Every older model-root or separate-root spelling is available only through the
 visibly named `legacy-*` compatibility namespace. `legacy-plan MODEL` and
@@ -59,10 +59,10 @@ bootstrap manifest/source/startup contract, and inert `DeviceWorkerPlan`.
 Both roots close before CUDA inventory is checked. The admitted host-side plan
 and the typed memory/capacity report remain available when CUDA is unavailable,
 the assigned ordinal is absent, or its SM/BF16/cuBLASLt target does not match.
-The separate-root `legacy-doctor` performs this existing physical preflight; the report
+The separate-root `legacy-doctor` performs this existing physical preflight. The report
 itself performs no probe and grants no authority. Those physical outcomes still
 prevent activation. A complete match returns `LunaModelPreflightComplete` and
-readiness false in these legacy five-argument preflight commands; their
+readiness false in these legacy five-argument preflight commands. Their
 `legacy-run` spelling does not start a listener, and `legacy-bench` does not invent benchmark
 evidence. Production activation uses only the digest-suffixed one-argument
 `run` form above.
@@ -77,14 +77,14 @@ The descriptor-backed report separates materialized and reserved weight bytes,
 the activation reserved high-water mark, its workspace subregion, the single
 activation/workspace arena, KV logical-page and reserved-stride geometry, and
 kernel module file bytes. Its checked device total is exactly the weight arena
-plus the activation/workspace arena plus the KV arena; workspace and artifact
+plus the activation/workspace arena plus the KV arena. Workspace and artifact
 file bytes are not added again. Descriptor v1 admits neither scheduler/cache
 configuration nor service configuration, so those capacities are explicitly
 unavailable. The remaining startup prerequisite after complete pinned
 admission and a matching device is production service activation through the
 live device-worker owner. A compiler/JIT-free OCI source contract, exact
 build-context verifier, Linux-only build wrapper, and deployment runbook now
-exist in `docs/DEPLOYMENT.md`. They were statically checked on macOS; no Linux
+exist in `docs/DEPLOYMENT.md`. They were statically checked on macOS. No Linux
 image, final-rootfs scan, SBOM, CUDA execution, or reproducible final image
 digest has been produced or proven here.
 
@@ -98,7 +98,7 @@ production fallback.
 Kernel configuration contains only a strict relative production execution-
 manifest locator, an exact lowercase SHA-256 digest, and an AOT-only policy.
 The independently pinned descriptor and immutable mounts are deployment trust
-inputs; LunaFlux does not verify deployment signatures itself. The policy
+inputs. LunaFlux does not verify deployment signatures itself. The policy
 string is schema and cannot grant verification authority.
 
 The separate-root `legacy-inspect-kernels` summarizes only the existing production
@@ -119,7 +119,7 @@ complete semantic contract before module loading.
 
 The full paged executor and spawned worker/service path are wired for BF16 and
 the typed symmetric-I8 weight-only route. Ordered eager execution is the
-production-worker default; startup-only graph capture exists only when an
+production-worker default. Startup-only graph capture exists only when an
 explicit policy selects it. Exact-current-source physical evidence covers the
 authenticated tiny BF16 model, its AOT graph and same-page KV state, the
 spawned-parent boundary, one native listener request, bounded slow/fast-client
@@ -141,7 +141,7 @@ device pointers, and request IDs are not metric labels or default log fields.
 
 ## Install and upgrade
 
-1. Follow `docs/DEPLOYMENT.md`; the mandatory Linux build wrapper verifies the
+1. Follow `docs/DEPLOYMENT.md`. The mandatory Linux build wrapper verifies the
    exact clean context and independently inventoried digest-pinned base before
    buildx. Never invoke a mutable base tag or treat an OCI label as authority.
 2. Install one final digest-pinned LunaFlux image or executable and its exact
@@ -162,7 +162,7 @@ and start a new instance so all identities are re-admitted together.
 
 Stop new admissions first, retain bounded existing work, and wait for terminal
 event acknowledgement before closing the worker. The instance-level drain
-owner is the healthy shutdown path; process termination is not a substitute.
+owner is the healthy shutdown path. Process termination is not a substitute.
 
 Rollback selects the prior complete runtime image, model root, kernel root,
 configuration, and external approval receipt as one digest-pinned unit. Never
@@ -174,7 +174,7 @@ Never roll back through a mutable image tag.
 - `unsupported platform`, missing driver library, incomplete driver ABI, or
   failed driver initialization: correct the host runtime before model work.
 - unresolved `pthread_*`, implicit GNU `posix_spawn` declarations, or a host
-  older than glibc 2.34: reject the native build/host; do not patch the final
+  older than glibc 2.34: reject the native build/host. Do not patch the final
   linker command or weaken process descriptor closure in production.
 - `no devices` or inventory failure: verify the process-visible assignment and
   container device policy.
@@ -186,7 +186,7 @@ Never roll back through a mutable image tag.
   the probed target. It intentionally starts no live serving owner. Use the
   digest-suffixed one-argument `run` form for activation.
 - `assigned device missing` or `assigned device target mismatch`: reject the
-  rollout; the descriptor cannot select a different visible device or silently
+  rollout. The descriptor cannot select a different visible device or silently
   fall back.
 - digest, identity, target, layout, entry-point, workspace, or eager-fallback
   mismatch: reject the rollout. Do not silently select another artifact.

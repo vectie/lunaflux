@@ -12,7 +12,7 @@ not a propagated hidden-state-50 encoder or media-quality result.
 
 The host bound accounts separately for 50 original inputs and 51 snapshots.
 Input extent and predecessor-index regressions pass. Physical comparison now
-completed for all 50 layers; this diagnostic alone does not fix the remaining
+completed for all 50 layers. This diagnostic alone does not fix the remaining
 encoder gap.
 
 On `.179`, 140 literal original token IDs and original predecessor tensors
@@ -20,14 +20,14 @@ produce 51 native snapshots. Embedding matches all 716,800 BF16 values exactly.
 The largest independent layer-wide relative L2 is **0.1854224% at layer 1**.
 Layer 7 has the largest independent per-row error: **0.8251653% at row 97**.
 Later layer-wide norms are much smaller, but large features dominate those
-norms; they are not evidence that every row matches. This separates local
+norms. They are not evidence that every row matches. This separates local
 layer discrepancies from the previously recorded accumulated encoder error.
 
 The first-layer operator trace begins differing at Q projection. Input RMSNorm
 is bitwise identical. Q/K/V relative L2 is 0.0112170% / 0.0474268% /
-0.0006329%; downstream attention, output and final residual are 0.0734488% /
-0.1196788% / 0.1854224%. These latter values include propagated differences;
-matched-intermediate operator replays are necessary before assigning causes.
+0.0006329%. Downstream attention, output and final residual are 0.0734488% /
+0.1196788% / 0.1854224%. These latter values include propagated differences.
+Matched-intermediate operator replays are necessary before assigning causes.
 The operator reference is the separate installed-ATen reconstruction, not an
 unmodified installed-original layer capture.
 
@@ -46,7 +46,7 @@ New retained roots:
 ## Matched first-layer operators and precision attribution
 
 The separate ATen reconstruction now consumes each literal native intermediate
-independently, rather than propagating its own preceding operator. On 140 real
+independently, instead of propagating its own preceding operator. On 140 real
 original token IDs, input RMSNorm, Q/K normalization, both rotary transforms and
 both residual additions match bit-for-bit. This localizes differences away from
 those normalization/layout/publication boundaries on this input. The reconstruction
@@ -106,7 +106,7 @@ validates the replay's input, layer index, original weights and numerical path.
 
 A second serial replay substitutes literal hidden-6 from the explicitly
 **unselected reciprocal-mean experiment**. That experiment is not silently
-treated as the production encoder; its original input/output files remain
+treated as the production encoder. Its original input/output files remain
 unchanged. The retained replay input also matches all 716,800 supplied values.
 
 | Comparison at hidden-7 | Global relative L2 | Row 5 | Worst row |
@@ -119,14 +119,14 @@ the earlier localization: propagated prior-input differences can dominate the
 local discrepancy of this layer. It neither identifies the earliest faulty
 operator nor proves the twelve-case encoder or audiovisual quality correct.
 Matching the original more closely by a blanket rounding change is not justified
-by this result; the prior mean and probability ablations remain unselected.
+by this result. The prior mean and probability ablations remain unselected.
 
 Both retained reference runs exit zero without OOM and release the GPU, within
 8-GiB/no-swap Docker and user-unit limits. Complete CUDA residency/peak was not
-measured. Installed-image version warnings are retained; they do not replace
+measured. Installed-image version warnings are retained. They do not replace
 the demonstrated original-input/output identity. No timing claim is made.
 An earlier native-input `v1` was dispatched before the prior unit was confirmed
-terminal, then retired; it is preserved but excluded. The numerical comparison
+terminal, then retired. It is preserved but excluded. The numerical comparison
 uses a fresh `v2` after exact prior-unit retirement and idle-GPU observation.
 
 Roots:
@@ -146,5 +146,5 @@ moon run scripts/run-minimax-upstream-encoder.mbtx inspect NEW_ROOT
 Three MoonBit runner regressions pass. The adapter compiles with
 `-Wall -Wextra -Werror` in the installed ARM image and passes the real replay
 identity checks above. Native warning-denied checking passes with the existing
-toolchain migration exclusions; no exclusions or production dependencies were
+toolchain migration exclusions. No exclusions or production dependencies were
 added.

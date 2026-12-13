@@ -23,7 +23,7 @@ inside mixed batches. Those are remaining work, not completed optimizations.
 
 ## Validation
 
-- Warning-denied native check passed; device-step tests 152/152, model-plan
+- Warning-denied native check passed. Device-step tests 152/152, model-plan
   tests 42/42. The optional GPU test is inactive in ordinary local runs.
 - `scripts/validate-device-step-allocations.sh` passed: the existing allocation
   probe and single descriptor-scan assertions still hold.
@@ -36,7 +36,7 @@ inside mixed batches. Those are remaining work, not completed optimizations.
 - Memcheck, racecheck, synccheck and initcheck all passed. Cleanup checks passed
   and no GPU compute process remained after the campaign.
 - The Linux build emitted an existing third-party async C warning about
-  `posix_spawn_file_actions_addchdir_np`; this was not empty-stderr validation.
+  `posix_spawn_file_actions_addchdir_np`. This was not empty-stderr validation.
 
 This fixture validates queue semantics and shared-resource ownership, **not
 full Qwen numerical equivalence or an end-to-end throughput improvement**.

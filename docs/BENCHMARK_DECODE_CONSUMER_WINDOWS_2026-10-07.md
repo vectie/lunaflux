@@ -14,7 +14,7 @@ measured completion. This does not close the remaining framework gap.
 
 ## Exact C16 serving attribution
 
-Qwen3-0.6B BF16, 4096 input tokens, 64 output tokens, concurrency 16; Spark .179,
+Qwen3-0.6B BF16, 4096 input tokens, 64 output tokens, concurrency 16. Spark .179,
 GB10 sm121 with 48 SMs. UUID `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`.
 The source trace is the measured wave in the previously verified common-route
 campaign, excluding startup and warmup. This is not a new unprofiled benchmark.
@@ -29,7 +29,7 @@ campaign, excluding startup and warmup. This is not a new unprofiled benchmark.
 | Other kernels, summed | 1783.04 |
 
 Kernel sums can overlap and must not be added to host API durations. Decode
-alone accounts for about 47% of client time; the no-activity interval is about
+alone accounts for about 47% of client time. The no-activity interval is about
 2.9%. Prefill-only improvements therefore cannot remove most of this C16 cost.
 
 Ordinary decode actually uses several captured envelopes:
@@ -59,13 +59,13 @@ the serving baseline. Recompiling the composed source with pinned nvcc
 The corrected C16 replay executes approximately 41.50 million warp instructions,
 including 9.21 million FADD and 8.95 million FMUL instructions. Tensor activity
 is zero. It uses 148 registers, no recorded spills and at most two resident
-blocks because of shared memory; the register limit alone would permit six.
+blocks because of shared memory. The register limit alone would permit six.
 Average active occupancy is 8.14%. Warp-latency contributions are 3.85 cycles
 for short-scoreboard waits, 3.04 for long-scoreboard waits, 2.23 for MIO throttle
 and 0.40 for barriers. These are replay counters, not end-to-end latency shares.
 
-The first capture mistakenly retained envelope 32. Its raw grid is 32 by 8;
-its original caption is preserved with a scope-correction annotation. It is
+The first capture mistakenly retained envelope 32. Its raw grid is 32 by 8.
+Its original caption is preserved with a scope-correction annotation. It is
 not used as the exact C16 counter authority.
 
 ## Value window experiment
@@ -78,7 +78,7 @@ below execute the ordinary entry only. No partition-chain or serving win is
 claimed.
 
 Five alternating pairs were measured for each control. All 30 rows were
-bitwise equal to baseline; maximum scalar-oracle error was below 0.000244.
+bitwise equal to baseline. Maximum scalar-oracle error was below 0.000244.
 The table reports independent medians, not a universal speed claim.
 
 | Rows and envelope and history | Baseline us | Window 4 us | Baseline us | Window 8 us |
@@ -114,8 +114,8 @@ candidate waiting instructions are BF16-unpacking IMAD operations following
 shared loads. Instruction count rises about 11.8%, and shared-load/fixed-latency
 waits increase while eligible warps fall. Lower registers do not increase
 residency because shared memory already sets the limit. This falsifies the
-specific proposal that a shorter sequential PV window improves these controls;
-it does not establish that all bounded read-ahead implementations are slow.
+specific proposal that a shorter sequential PV window improves these controls.
+It does not establish that all bounded read-ahead implementations are slow.
 
 Further work must preserve useful operand independence while reducing scalar
 supporting work. Removing barriers or globally enabling FMA without the
@@ -129,9 +129,9 @@ Automation is MoonBit-only in
 `benchmarks/gpu_pipeline/decode_consumer_window_20261007.mbtx`,
 `decode_value_windows_trial_20261007.mbtx` and
 `finish_decode_consumer_20261007.mbtx`. Rejected rendering stays in offline
-benchmark automation; it is not a public IR option or request-path transform.
-The generic selector already ranks eligible observations by measured latency;
-the new regression test locks that behavior for unchanged residency.
+benchmark automation. It is not a public IR option or request-path transform.
+The generic selector already ranks eligible observations by measured latency.
+The new regression test locks that behavior for unchanged residency.
 
 Remote evidence roots are:
 
@@ -159,6 +159,6 @@ including every `FILES.sha256` entry. The local copy is
 
 Validation passed: 90 attention-source tests, 17 physical-tile IR tests,
 10 resource-policy tests and five benchmark-automation tests. Native checks
-retain the existing migration warning exclusions `-79-20-29-25`; standalone
+retain the existing migration warning exclusions `-79-20-29-25`. Standalone
 automation checks deny all warnings. No production kernel change survived this
 rejected experiment, so these results are not a new sanitizer or serving pass.

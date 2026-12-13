@@ -2,18 +2,18 @@
 
 This is a diagnostic comparison, not an optimization or production deployment.
 The largest measured gaps against vLLM/SGLang are small-batch matrix execution
-and long-prefill attention. Single-request LM-head execution is already close;
-the same operation at C8 is not. Adding compiler passes indiscriminately is not
+and long-prefill attention. Single-request LM-head execution is already close.
+The same operation at C8 is not. Adding compiler passes indiscriminately is not
 the remedy: physical schedules must improve for the shapes actually executed.
 
 ## Configuration and measurement boundary
 
 - One RTX 5060 Ti, CUDA UUID `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`,
-  PCI `00000000:17:00.0`; frameworks ran sequentially without a competing GPU
+  PCI `00000000:17:00.0`. Frameworks ran sequentially without a competing GPU
   workload. The RTX 2080 was not used. CUDA 13.1.115.
 - Qwen3-0.6B BF16, identical input token-ID vectors, greedy, ignore EOS, fixed
   output length, prefix reuse disabled. No quantized-model comparison.
-- LunaFlux selected execution matches `5924c1c`; `365e3fe` differs only in two
+- LunaFlux selected execution matches `5924c1c`. `365e3fe` differs only in two
   documentation files. The disposable executable forwards profiler environment
   variables at worker startup, not a different kernel implementation. SHA-256:
   `6f1f8d690ae35503d5b23f462629a42f76bb1b5e0d16d2e9e6ef8390e2958507`.
@@ -26,20 +26,20 @@ the remedy: physical schedules must improve for the shapes actually executed.
   These results do not describe its faster quantized configurations.
 - New MoonBit streaming client invokes unbuffered curl per request. All four
   engines use this same client. Each vector has one warmup and two measured
-  trials; numbers below are arithmetic means, not confidence intervals. C8
+  trials. Numbers below are arithmetic means, not confidence intervals. C8
   means eight simultaneous requests, not an assertion of constant batch eight
   throughout every server execution.
 - Throughput is total completed output tokens / batch wall time. TTFT is mean
-  request start-to-first-token time; decode TPOT is mean first-to-last-token
+  request start-to-first-token time. Decode TPOT is mean first-to-last-token
   time / (output length - 1). Client clock resolution is 1 ms and includes curl
   startup/HTTP overhead. Do not mix these with previous-client measurements.
 - Ordinary timings have no profiler. Separate Nsight Systems 2025.5.2 captures
-  use CUDA graph-node tracing; their kernel times explain costs, not unprofiled
+  use CUDA graph-node tracing. Their kernel times explain costs, not unprofiled
   throughput. No Nsight Compute replay durations are used here.
 
 ## Unprofiled output throughput
 
-Output tokens/second; C8 is aggregate throughput.
+Output tokens/second. C8 is aggregate throughput.
 
 | Input → output | C | LunaFlux | vLLM | SGLang | llama.cpp BF16 | vLLM / LunaFlux |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -55,7 +55,7 @@ Output tokens/second; C8 is aggregate throughput.
 ### Time to first token
 
 Mean request TTFT, milliseconds. This includes queueing, prefill, first-token
-execution and client overhead; it is not pure attention or pure prefill time.
+execution and client overhead. It is not pure attention or pure prefill time.
 
 | Input → output | C | LunaFlux | vLLM | SGLang | llama.cpp BF16 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -71,7 +71,7 @@ execution and client overhead; it is not pure attention or pure prefill time.
 ### Decode interval after the first token
 
 Mean per-request milliseconds/output token. In C8, one request's decode can
-overlap another request's prefill; these are experienced streaming intervals,
+overlap another request's prefill. These are experienced streaming intervals,
 not isolated decode-kernel service times.
 
 | Input → output | C | LunaFlux | vLLM | SGLang | llama.cpp BF16 |
@@ -103,8 +103,8 @@ production claim.
 ## Trace interpretation
 
 Each measured window is bounded by client-recorded start/end timestamps mapped
-to Nsight's epoch. Warmups are separate; there is no hidden learning request.
-Kernel busy time is the union of CUDA kernel intervals; gaps are everything
+to Nsight's epoch. Warmups are separate. There is no hidden learning request.
+Kernel busy time is the union of CUDA kernel intervals. Gaps are everything
 else inside first-to-last kernel, not exclusively scheduler overhead. Memory
 copies and CPU/driver/synchronization effects can also occupy gaps. Kernel
 family totals are duration sums, not necessarily critical-path contributions.
@@ -113,7 +113,7 @@ Baseline matrix names are generic library symbols. QKV/output/gate-up/down/head
 classification uses the repeated 28-layer × 4 + 1 dispatch order, checked
 against LM-head geometry every 113th matrix dispatch. All checked head
 positions match. SGLang's 1528/32 C8 window includes 39 complete groups plus a
-97-dispatch in-flight tail; its totals must not be interpreted as a whole number
+97-dispatch in-flight tail. Its totals must not be interpreted as a whole number
 of complete model forwards. QKV auxiliary categorization is approximate and
 includes QK norm, rotary and KV-store kernels (plus small final-norm overlap).
 
@@ -121,9 +121,9 @@ includes QK norm, rotary and KV-store kernels (plus small final-norm overlap).
 
 59 input / 256 output tokens × 8 requests. Whole measured-window kernel
 duration sums in milliseconds, including both prefill and decode. MLP includes
-the baselines' separate SiLU/multiply activation; LunaFlux fuses it. QKV group
-includes the approximate auxiliary category above, not just the bare GEMM;
-unclassified generic copies remain outside that group.
+the baselines' separate SiLU/multiply activation. LunaFlux fuses it. QKV group
+includes the approximate auxiliary category above, not only the bare GEMM.
+Unclassified generic copies remain outside that group.
 
 | Functional group | LunaFlux | vLLM | SGLang | Interpretation |
 | --- | ---: | ---: | ---: | --- |
@@ -146,7 +146,7 @@ Representative steady C8 kernel launches show the schedule differences:
 The QKV launch row is deliberately NOT a like-for-like speedup ratio: compare
 the functional-group table to include the separate operations. vLLM/SGLang
 use CUTLASS WMMA 16×16 small-row kernels here, with a 32-thread block. LunaFlux
-also uses Tensor Core/WMMA paths; this is not “they have Tensor Cores, we do
+also uses Tensor Core/WMMA paths. This is not “they have Tensor Cores, we do
 not.” Layout, work partition, weight reuse and resource scheduling differ.
 Different register/shared-memory footprints alone do not prove causation.
 
@@ -154,7 +154,7 @@ Different register/shared-memory footprints alone do not prove causation.
 
 For 59/256 C1, LunaFlux's whole-window LM-head time is 188.6 ms vs vLLM
 187.9 ms and SGLang 188.2 ms. MLP is 351.2 vs 349.0 / 364.4 ms, including
-activation; output projection is 80.3 vs 82.4 / 86.6 ms. These categories are
+activation. Output projection is 80.3 vs 82.4 / 86.6 ms. These categories are
 already close in this shape. The C8 deficits must not be generalized to C1.
 
 Attention is different: LunaFlux takes 202.6 ms vs 71.5 / 51.6 ms. Its QKV
@@ -168,10 +168,10 @@ explain why C1 can lag even when the main MLP/LM-head kernels are competitive.
 Follow-up clarification from [per-step diagnosis](FINE_GRAINED_KERNEL_DIAGNOSIS_2026-09-06.md):
 the prefill-named LunaFlux kernel also handles decode rows in mixed steps.
 The category below is a kernel-route total, not isolated equal-work prefill
-time across engines. The overall workload totals remain valid; attributing the
+time across engines. The overall workload totals remain valid. Attributing the
 entire category ratio to pure prefill-kernel efficiency would be incorrect.
 
-1528 input / 32 output tokens × 8 requests; same whole-window accounting:
+1528 input / 32 output tokens × 8 requests. Same whole-window accounting:
 
 | Functional group | LunaFlux ms | vLLM ms | SGLang ms |
 | --- | ---: | ---: | ---: |
@@ -182,9 +182,9 @@ entire category ratio to pure prefill-kernel efficiency would be incorrect.
 | Attention output projection | 150.1 | 41.3 | 44.7 |
 | LM head | 124.7 | 28.2 | 28.9 |
 
-LunaFlux issues 1344 prefill-attention launches; each baseline issues 196
+LunaFlux issues 1344 prefill-attention launches. Each baseline issues 196
 across ALL prefill shapes. LunaFlux's fixed 256-token chunk path does more
-small forward segments; this costs ~6.8× vLLM / ~11.5× SGLang in the measured
+small forward segments. This costs ~6.8× vLLM / ~11.5× SGLang in the measured
 prefill-attention category. C1 also shows 168 launches / 63.3 ms vs 28 launches
 / 8.3 ms (vLLM) and 28 / 7.9 ms (SGLang).
 
@@ -212,11 +212,11 @@ First-to-last-kernel interval / kernel union, milliseconds:
 | 1528 → 32 | 1 | 402.7 / 384.2 | 165.8 / 160.9 | 176.1 / 167.6 |
 | 1528 → 32 | 8 | 2357.1 / 2305.2 | 564.0 / 555.3 | 613.5 / 590.8 |
 
-LunaFlux's short C8 gaps are 205.0 ms (6.9% of the window); long C8 gaps
+LunaFlux's short C8 gaps are 205.0 ms (6.9% of the window). Long C8 gaps
 are 52.0 ms (2.2%). Even deleting every gap inside those windows would not
 close their ~2.6× / ~4× serving-throughput differences. This does not rule out
-queueing/client costs outside the GPU window, or useful graph/scheduler work;
-it rules out attributing the whole deficit to host dispatch.
+queueing/client costs outside the GPU window, or useful graph/scheduler work.
+It rules out attributing the whole deficit to host dispatch.
 
 ### llama.cpp: kernel speed is not serving speed
 
@@ -224,7 +224,7 @@ In its C1 59/256 profile, first-to-last kernel spans 3298.2 ms, with only
 874.2 ms kernel busy time (26.5%). For 1528/32, it spans 6578.9 ms with only
 162.8 ms kernel busy time (2.5%). Its BF16 LM-head kernel is about 763 µs,
 close to the other engines' C1 LM head, despite much worse end-to-end results.
-This implicates substantial non-kernel delays in this particular configuration;
+This implicates substantial non-kernel delays in this particular configuration.
 CUDA-only tracing does not establish whether CPU computation, synchronization,
 memory transfer or server behavior is responsible. Do not label all that time
 as Python overhead (llama.cpp is native), or generalize this to all llama.cpp
@@ -233,18 +233,18 @@ settings. It was not faster on any of the eight tested throughput vectors.
 ## Compiler work this diagnosis actually supports
 
 1. **Shape-aware small-batch physical schedules**, especially LM head, QKV and
-   MLP. Keep matrix semantics pure; vary tile/layout, cooperative loads, reuse
+   MLP. Keep matrix semantics pure. Vary tile/layout, cooperative loads, reuse
    and occupancy under a device-specific cost model. Autotune C1 and C8
    separately. The C1 LM head is a control case, not the primary target.
 2. **Prefill chunk policy and tiled attention jointly, but experimentally
    separated.** Larger legal query tiles/chunks, KV reuse, and split/merge
-   choices are general compiler/planner concerns. Do not just add split-K
+   choices are general compiler/planner concerns. Do not only add split-K
    unconditionally, and do not credit reduced launches as proven speedup.
 3. **Decode attention partition selection by context and batch shape.** The
-   baselines adapt split/merge; ours still has expensive direct-kernel shapes.
+   baselines adapt split/merge. Ours still has expensive direct-kernel shapes.
 4. **Measure fusion profitability, not fusion count.** Our fused QKV has fewer
    launches yet higher total cost. Hoisting/rematerialization, shared layout
-   and resource constraints deserve isolated A/B tests; splitting a fusion can
+   and resource constraints deserve isolated A/B tests. Splitting a fusion can
    also be a legal result if it is faster under equivalent semantics.
 5. Norm, sampling and graph/dispatch improvements remain worthwhile, but have
    smaller absolute budgets than the above C8 and long-prefill categories.
@@ -262,7 +262,7 @@ Raw SSE, token timestamps/IDs, trial JSON, launch arguments, server logs,
 Nsight reports, SQLite traces and derived SQL/CSV are retained under
 `/private/tmp/lunaflux-baselines-20260906-r1-{engine}-{plain,profile}`.
 All four engines have ordinary timing runs. vLLM, SGLang and LunaFlux have
-short/long C1/C8 profiles; llama.cpp has short/long C1 profiles only.
+short/long C1/C8 profiles. Llama.cpp has short/long C1 profiles only.
 
 Local combined archive (75 MiB):
 `/private/tmp/lunaflux-baseline-comparison-20260906-r1.tar.gz`, SHA-256
@@ -279,7 +279,7 @@ launch receipts are deliberately pinned in this diagnostic runner. Re-running
 requires fresh output roots, readiness checking and serialized GPU ownership.
 All benchmark services were stopped and the final GPU process list was empty.
 
-Diagnostic automation is MoonBit `.mbtx`, following `moonbit-agent-guide`;
-existing framework launchers were reused. No production dependency, kernel,
+Diagnostic automation is MoonBit `.mbtx`, following `moonbit-agent-guide`.
+Existing framework launchers were reused. No production dependency, kernel,
 scheduler or compiler code changed. Unrelated dirty working-tree changes were
 left untouched.

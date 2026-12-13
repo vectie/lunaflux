@@ -4,13 +4,13 @@
 
 The matrix-family compiler extension improves end-to-end throughput by about
 2.5–2.8% on the two longer concurrency-eight cases. Short-prompt differences
-are below 1%; this small sample does not establish a statistically significant
+are below 1%. This small sample does not establish a statistically significant
 short-prompt improvement. The isolated vocabulary gain is not a 2–3× serving
 gain.
 
 Control is `ff1b6e6`, already including the MLP-down, gate/up, and attention
 terminal-storage optimizations. Optimized production code is `d3d81ca`.
-Both release executables and AOT runtimes were freshly built, rather than
+Both release executables and AOT runtimes were freshly built, instead of
 reusing an older serving binary. Unrelated working-tree changes were excluded.
 
 Qwen3-0.6B BF16 on RTX 5060 Ti, sm120, CUDA 13.1.115. Same model, token-ID
@@ -21,8 +21,8 @@ GPU workload ran concurrently. Startup/model loading is outside measurement.
 Order was control→optimized, then optimized→control. Each cell has one warmup
 and two timed trials per order: four timed trials per arm. Throughput below is
 the arithmetic mean of trial output-token throughput. TTFT and decode interval
-are arithmetic means across timed requests, measured at the streaming client;
-they are not isolated GPU kernel durations. All 144 timed request sequences
+are arithmetic means across timed requests, measured at the streaming client.
+They are not isolated GPU kernel durations. All 144 timed request sequences
 per arm match their paired counterparts exactly, with the required output
 counts (288 timed requests total).
 
@@ -73,7 +73,7 @@ model special case. CUDA asynchronous copies, shared staging, and WMMA are
 private lowering details. Functional semantics and ascending K16 reduction
 order are preserved. See [the compiler pipeline report](COMPILER_OPERAND_PIPELINE.md)
 for the complete isolated kernel vector, rejected schedules, and sanitizer
-results. Native tests: 3,620/3,620; all four CUDA sanitizer tools pass.
+results. Native tests: 3,620/3,620. All four CUDA sanitizer tools pass.
 
 Remaining coverage includes the fused QKV/QKNorm/RoPE ingress realization and
 better device/shape-specific schedule selection. Neither universal pipeline
@@ -99,11 +99,11 @@ arguments, policies, tuning records, runtime bundles, raw streamed events,
 token IDs, trial timestamps, and measurements. The analysis script is
 `/private/tmp/lunaflux-matrix-e2e-summary.mbtx` locally and
 `lunaflux-matrix-e2e-summary-v2.mbtx` under the remote campaign root.
-The first optimized packaging attempt included macOS AppleDouble metadata;
-its failed build was preserved, then the identical source was repackaged
+The first optimized packaging attempt included macOS AppleDouble metadata.
+Its failed build was preserved, then the identical source was repackaged
 without that metadata and built in a new directory. A subsequent runner path
 mistake was corrected before any optimized serving measurement.
 
 All four serving runs completed successfully and the owned benchmark process
-groups were stopped; the GPU had no remaining compute process afterward.
+groups were stopped. The GPU had no remaining compute process afterward.
 Production deployment was not modified.

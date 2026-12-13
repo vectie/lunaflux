@@ -9,7 +9,7 @@ Keep 100 GiB per Spark, 16 GiB host reserve and zero owned swap.
 The retained selected vLLM sparse output is
 `nvjet_sm121_tst_mma_128x64x64_4_32x64x64_tmaAB_bz_TNNN`.
 The previous `CUBLAS_GEMM_DEFAULT_TENSOR_OP` component comparator selected
-another CUTLASS kernel; its counters cannot stand in for this entry.
+another CUTLASS kernel. Its counters cannot stand in for this entry.
 
 A bounded replay in the installed vLLM image, using its bundled cuBLAS,
 `CUBLAS_GEMM_DEFAULT` and 32 MiB workspace, now selects the exact retained
@@ -35,8 +35,8 @@ No full reference model was loaded.
 Native counters are the retained literal-source fixture, not a new paired
 capture. The vendor replay profile duration is not unprofiled timing.
 Actual installed linear source dispatches the unquantized projection via
-`dispatch_unquantized_gemm`; local `../vlm` resolves the CUDA path to
-`torch.nn.functional.linear`. The library owns the selected kernel; the
+`dispatch_unquantized_gemm`. Local `../vlm` resolves the CUDA path to
+`torch.nn.functional.linear`. The library owns the selected kernel. The
 closed nvjet source is not claimed to be present in the vLLM tree.
 
 Hypothesis: the remaining gap is substantially excessive operand movement
@@ -46,7 +46,7 @@ for both operands with explicit publication and reader-retirement epochs,
 preserving the ascending K16 F32 fold and BF16 publication.
 
 Budget: two new physical candidates, then reconsider from measured results.
-First isolate true 2D transfer on the existing ownership; only then evaluate
+First isolate true 2D transfer on the existing ownership. Only then evaluate
 larger useful ownership if justified. Tensor descriptors belong to private
 device binding at startup, not model semantics or the token hot path.
 No JIT, per-step descriptor creation, or hidden fallback is acceptable.
@@ -72,7 +72,7 @@ It does not qualify every KDA/projection shape by extrapolation.
    reduction, then publication. The one-row check completes, but rows3
    exceed the predeclared F32 comparison bound:
    **1.13248825073e-6 > 1e-6**, with 50 BF16-publication differences.
-   This disqualifies the trial under that gate; it does not prove that a
+   This disqualifies the trial under that gate. It does not prove that a
    complete model would produce a wrong answer. No tolerance was relaxed,
    and no full-row timing/quality win is claimed. Roots
    `/tmp/lunaflux-glm-projection-staging-partitioned-20261020-v1` and `v2`
@@ -88,29 +88,29 @@ performance result):
 | Installed reference entry | 339.488 us | 2,293,848 | 3,149,645 | 1.316% |
 
 The producer reaches the reference's operand-traffic level but not its
-instruction/issue behavior; the separate reduction also adds a new global
+instruction/issue behavior. The separate reduction also adds a new global
 publication boundary. Durations are profiled, not matched unprofiled medians.
 Do not advertise their subtraction as a latency win. The producer's compiled
-resource report has 99 registers, 8 stack bytes and zero local allocation;
-this is not evidence of large register spilling.
+resource report has 99 registers, 8 stack bytes and zero local allocation.
+This is not evidence of large register spilling.
 
 ### Actual reference disassembly, not an invented internal source
 
 `source-0.stdout` in the matched reference root retains the selected SASS.
 It shows:
 
-- `UTMALDG.3D` transfers and uniform-register descriptor/coordinate arithmetic;
-- swizzled shared addresses and `LDSM.16.M88.4`;
-- batches of independent `HMMA.16816.F32.BF16` using reused A/B fragments;
-- matrix loads interleaved with later MMAs, rather than only a
-  load-every-fragment/consume/repeat sequence;
-- `SYNCS.PHASECHK` plus `NANOSLEEP.RAND.WARP.SYNCS` waiting, rather than our
-  tight all-warp try-wait polling loop;
+- `UTMALDG.3D` transfers and uniform-register descriptor/coordinate arithmetic.
+- swizzled shared addresses and `LDSM.16.M88.4`.
+- batches of independent `HMMA.16816.F32.BF16` using reused A/B fragments.
+- matrix loads interleaved with later MMAs, instead of only a
+  load-every-fragment/consume/repeat sequence.
+- `SYNCS.PHASECHK` plus `NANOSLEEP.RAND.WARP.SYNCS` waiting, instead of our
+  tight all-warp try-wait polling loop.
 - direct BF16 stores, not our external F32-partial reduction entry.
 
 The 256-CTA launch alone does **not** prove eight useful K partitions. That
 partition count was our trial choice, not a demonstrated nvjet algorithm.
-Static SASS identifies executable mechanisms; these captures do not assign
+Static SASS identifies executable mechanisms. These captures do not assign
 all dynamic instruction or stall counts to individual SASS sites. In
 particular, a long-scoreboard percentage alone cannot establish which
 descriptor, operand, or publication load caused it.
@@ -125,7 +125,7 @@ or independently qualify a changed one. It must not treat “has TMA” or
 The two unsuccessful implementations are preserved in
 `benchmarks/experiments/glm_tensor_transfer_20261020.patch`, together with
 their immutable numerical/physical plans, CUDA lowering, exporters and
-bounded harness changes. The patch applies to the retained main source;
+bounded harness changes. The patch applies to the retained main source.
 `git apply --check` passes. Its public compiler alternatives were withdrawn
 from the working source, not enabled merely because they compile.
 All raw generated sources and remote evidence remain intact. No user source,
@@ -142,11 +142,11 @@ and 16-site windows is used, preserving rows64, eight resident slots,
 context8192 and the existing offline eight admission lanes.
 
 - `projection-verified-latest-20261020-v1` fails before launch because the
-  owner helper's older SSH defaults were not overridden; no GPU work ran.
+  owner helper's older SSH defaults were not overridden. No GPU work ran.
 - `projection-verified-latest-20261020-v2` supplies the live sockets and starts
   both ranks. Software node tracing reaches the unchanged 17 GiB early
   guard at rank0 host availability **17,762,204 KiB** (16.940 GiB).
-  Both owners retire; no complete trace or decoder-time comparison is claimed.
+  Both owners retire. No complete trace or decoder-time comparison is claimed.
 - The tiny approved-child hardware-trace qualification
   `/tmp/lunaflux-nsys-worker-hardware-20261020-v1` captures the actual child
   GPU memset successfully under 2 GiB/no swap. Hardware-assisted tracing
@@ -160,14 +160,14 @@ context8192 and the existing offline eight admission lanes.
 
 The slower owner watcher records at most 96,539 MiB GPU allocation across
 the two attempts and zero owned-process swap. Its minima differ from the
-faster headroom watcher; use the faster observations above for the abort.
+faster headroom watcher. Use the faster observations above for the abort.
 No 100 GiB/GPU or 16 GiB host-floor violation was observed. A valid fresh
-two-rank time/overlap allocation is still missing; the older graph must not
+two-rank time/overlap allocation is still missing. The older graph must not
 be relabeled as this campaign's retrace.
 
 ## Required compiler work, still open
 
-Use the existing functional layers rather than inserting baseline comparison
+Use the existing functional layers instead of inserting baseline comparison
 or a model-name shortcut into the compiler:
 
 1. Numerical program: retain the qualified unpartitioned fold/publication
@@ -178,7 +178,7 @@ or a model-name shortcut into the compiler:
    accumulators. Do not infer useful tiles from the reference launch grid.
 3. Transfer/issue plan: express publication epochs, reader retirement and
    fragment lookahead together. More pipeline stages alone did not establish
-   a win; live registers and dependency distance matter.
+   a win. Live registers and dependency distance matter.
 4. Device effects/binding: descriptors and scratch are startup-owned and
    budgeted. There must be no per-step allocation/descriptor construction.
    Keep the small-row entry separately compiled so a large resource envelope
@@ -193,11 +193,11 @@ by retaining the rejected patch.
 ## Local gates
 
 After withdrawing the trials, grouped-matrix tests pass **19/19** and
-tiled-source tests **14/14** with the existing migration-warning exclusions;
-the installed-dispatch runner regression passes. The archive patch passes
+tiled-source tests **14/14** with the existing migration-warning exclusions.
+The installed-dispatch runner regression passes. The archive patch passes
 `git apply --check`. Both `moon check --target native --deny-warn` and the
 full strict test command still stop on pre-existing migration diagnostics,
-including implicit derived-method promotion and `try?`; no exclusions were
+including implicit derived-method promotion and `try?`. No exclusions were
 added. No full-suite or new-kernel sanitizer pass is claimed.
 
 ## Restoration complete

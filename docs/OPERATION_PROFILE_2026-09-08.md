@@ -12,13 +12,13 @@ The measured C1 short-vector trace contains 5,208 postprocess calls with grid
 1024 × 32 and mean 42.62 µs, despite only one live query token. The same segment
 uses QKV grid 2048 instead of the bounded grid 512. These are actual serving
 launches, not isolated candidate measurements. The residual/norm kernel also
-retains a 1024-block envelope; that independent issue is not fixed by this change.
+retains a 1024-block envelope. That independent issue is not fixed by this change.
 
 The fix constructs split-decode bucket owners at startup. A pure transformation
 matches `(operation ID, function index)` across the attention expansion and
 reuses only unchanged kernels' bounded launch contracts. New partial/merge
 attention functions retain their own exact dimensions. Dispatch is a fixed-array
-lookup; numerical kernels, descriptor layout, and token-step allocations are
+lookup. Numerical kernels, descriptor layout, and token-step allocations are
 unchanged. The maximum-envelope executor remains the fallback.
 
 Regressions cover identity remapping after inserted attention operations,
@@ -29,7 +29,7 @@ native checks and 172 device-step tests on both macOS and Linux.
 ## Uninstrumented serving A/B
 
 Same combined kernel bundle, 1024-token profile and 1024/1024 scheduler budget/
-chunk; only the runtime changes from `07a3c33` to `57e7417`. One excluded warmup
+chunk. Only the runtime changes from `07a3c33` to `57e7417`. One excluded warmup
 and two timed trials per cell, control then fixed. These are arithmetic means,
 not confidence intervals or an order-balanced campaign.
 
@@ -47,7 +47,7 @@ not confidence intervals or an order-balanced campaign.
 C1 post-first-token spacing falls from 4.894/5.260/5.508/5.935 ms to
 4.082/4.130/4.413/4.855 ms. C8 is essentially unchanged, consistent with this
 bundle's small-batch split policy. Long-prefill TTFT is unchanged: the fix removes
-decode overhead rather than accelerating prefill.
+decode overhead instead of accelerating prefill.
 
 All 72 timed fixed-arm request sequences match their corresponding control
 cell, with one unique sequence per cell and exact requested token counts.
@@ -61,8 +61,8 @@ was not changed.
 
 The r3 trace runs the committed `57e7417` worker with the same kernels. For
 59/256 C1, the dominant postprocess launch is now grid 1 × 32, averaging
-4.016 µs, rather than the control's split segment grid 1024 × 32 at 42.62 µs.
-Decode QKV remains grid 512; MLP up/down remain grid 192/64 after the split.
+4.016 µs, instead of the control's split segment grid 1024 × 32 at 42.62 µs.
+Decode QKV remains grid 512. MLP up/down remain grid 192/64 after the split.
 Across the entire first timed window:
 
 | GPU operation group | Control ms | Fixed ms |
@@ -78,7 +78,7 @@ gain. Attention and residual arithmetic were not accelerated by this fix.
 The fixed short-C8 trace remains consistent with control: QKV 288.47 ms,
 output projection 184.94 ms, MLP 459.20 ms, and head 367.88 ms. Fixed long-C8
 attention is still 732.58 ms. The bottlenecks below therefore remain present
-after the fix, rather than being artifacts of an obsolete executable.
+after the fix, instead of being artifacts of an obsolete executable.
 
 ### Cross-engine control profiles
 
@@ -105,10 +105,10 @@ schedulers may execute different counts of forwards for the same request vector.
 Baseline linear attribution checks the repeated 28-layer × four-linear + head
 order (113 matrix launches per complete forward), validates head-sized terminal
 launches, and keeps auxiliary kernels separate. Norm/rotary/copy work between
-QKV and output projection is grouped with QKV auxiliary work; this is not a
+QKV and output projection is grouped with QKV auxiliary work. This is not a
 comparison of a fused LunaFlux operation against a bare baseline GEMM. Baseline
 sampling conversion/copy work outside identified sampler kernels remains in
-`other`; the sampling row alone is not the full sampling-service cost.
+`other`. The sampling row alone is not the full sampling-service cost.
 
 ### Long vector: 1528 input / 32 output, C8
 
@@ -124,18 +124,18 @@ sampling conversion/copy work outside identified sampler kernels remains in
 
 SGLang attention is **175.97 ms**, making LunaFlux 4.19× slower for that group.
 Its long-C8 windows end in a partial model forward (39 complete 113-matrix
-groups followed by 112/81 matrix launches in trials 1/2); the automated full-
+groups followed by 112/81 matrix launches in trials 1/2). The automated full-
 forward validation therefore fails. Do not present its positional linear
 breakdown as fully validated. Attention is identified by kernel names and does
 not depend on that positional attribution.
 
 LunaFlux long-C8 GPU busy time is 1808.44 ms inside an 1846.95 ms kernel span
 (97.9%). This instrumented trace strongly locates the remaining bottleneck in
-GPU work, not merely HTTP, host scheduling, or a missing graph launch wrapper.
+GPU work, not only HTTP, host scheduling, or a missing graph launch wrapper.
 
 ## Why individual operations remain slow
 
-1. **Split-decode composition bug — fixed.** C1 starts with bounded projection/
+1. **Split-decode composition bug: fixed.** C1 starts with bounded projection/
    postprocess launches, then switches to full-envelope launches at the split
    threshold. The uninstrumented A/B isolates its 8–26% C1 cost above.
 2. **Small-row output projection is underdistributed.** The dominant short-C8
@@ -145,9 +145,9 @@ GPU work, not merely HTTP, host scheduling, or a missing graph launch wrapper.
    output-column grouping for this shape, not more model-specific branches.
 3. **QKV and head schedules still differ materially from the baseline.** QKV
    averages 38.91 µs with 32 CTAs versus baseline ~22 µs with 256 CTAs. Head256
-   uses 1187 CTAs × 256 threads, 40,960 shared bytes/CTA, and ~1.43 ms; the
+   uses 1187 CTAs × 256 threads, 40,960 shared bytes/CTA, and ~1.43 ms. The
    baseline uses 9496 CTAs × 32 threads, 16,896 shared bytes/CTA, and ~0.74 ms.
-   LunaFlux's matrix reduction advances K by 16; the observed baseline small-
+   LunaFlux's matrix reduction advances K by 16. The observed baseline small-
    matrix kernel names expose K128 schedules with one/two pipeline stages.
    These are measured schedule differences and source-level optimization
    targets, **not** measured stall-counter or occupancy attribution. Register
@@ -155,7 +155,7 @@ GPU work, not merely HTTP, host scheduling, or a missing graph launch wrapper.
 4. **Long-prefill attention remains expensive despite existing split work.**
    In the long-C8 trace, the partitioned partial kernel costs 318.58 ms (112
    calls), its merge 19.64 ms, and the wide c314 kernel 271.88 ms (224 calls).
-   Together those prefill-named kernels account for 610.10 ms; ordinary decode
+   Together those prefill-named kernels account for 610.10 ms. Ordinary decode
    kernels account for another 123.11 ms and split-decode partial/merge 4.69 ms.
    This is not 'no parallel attention': it is an expensive selected physical
    schedule plus different prefill/mixed forward granularity. The exporter
@@ -164,9 +164,9 @@ GPU work, not merely HTTP, host scheduling, or a missing graph launch wrapper.
    the earlier shape-dependent microbenchmarks.
 5. **Residual and sampling still have their own problems.** Fused residual/
    RMSNorm retains 1024 blocks even at C1/C8 (~4.6–4.8 µs per layer operation).
-   The greedy kernel is ~142 µs per launch; its per-row vocabulary reduction
+   The greedy kernel is ~142 µs per launch. Its per-row vocabulary reduction
    needs comparison with segmented vocabulary reduction, not an HTTP change.
-   These remain separate optimization tasks; they are not silently counted as
+   These remain separate optimization tasks. They are not silently counted as
    fixed by the split-decode change.
 
 The next compiler work should target backend-neutral work-distribution,
@@ -183,14 +183,14 @@ Vectors are 59/256, 128/128, 512/64, and 1528/32 input/output tokens.
 
 Nsight node-level tracing is diagnostic and its request throughput is not an
 uninstrumented serving benchmark. A disposable supervisor forwards profiler
-environment settings; the worker and kernel artifacts are unchanged.
+environment settings. The worker and kernel artifacts are unchanged.
 
 The initial r1 traces lost final buffered events when process groups stopped.
 Empty or partially covered long-vector windows must not be interpreted as zero
 cost or compared. The r2 collection uses periodic CUDA buffer flushing and
 explicit collection stop before process teardown. Raw files remain on the host
-under `/dev/shm/lunaflux-op-profile-20260908-r1`, `-r2`, and `-r3`; no run
-overwrites older traces. R2 contains all three engines; r3 verifies the fixed
+under `/dev/shm/lunaflux-op-profile-20260908-r1`, `-r2`, and `-r3`. No run
+overwrites older traces. R2 contains all three engines. R3 verifies the fixed
 LunaFlux worker. SGLang's partial long-C8 linear window limitation is documented
 above, not silently treated as a validated complete forward.
 
@@ -201,5 +201,5 @@ launch descriptions, and the clean committed source are under
 `/dev/shm/lunaflux-split-bucket-20260908-r1`.
 Operation CSV tables are also downloaded without overwrite to
 `/private/tmp/lunaflux-operation-results-20260908.q8vVnF` on the development host.
-The owned profiling/benchmark servers were stopped; the final NVIDIA compute
+The owned profiling/benchmark servers were stopped. The final NVIDIA compute
 process inventory was empty. No production service was deployed or modified.

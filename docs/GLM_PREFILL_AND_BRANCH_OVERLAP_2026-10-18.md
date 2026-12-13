@@ -17,18 +17,18 @@ Two independent changes are evaluated, followed by their combination:
    48 SMs. Test 32 and 16 columns against the retained 64-column schedule.
    Keep the ascending K16 MMA sequence, BF16 boundaries, decode fold and
    collective placement unchanged. Column partitioning belongs to immutable
-   grouped-matrix IR; CUDA owns consumer subgroup mapping and staging.
+   grouped-matrix IR. CUDA owns consumer subgroup mapping and staging.
 2. Fork the independent shared-expert branch alongside routing/routed experts,
    then join before their existing coalesced partial publication. Use explicit
    fork/join intervals in parallel IR, startup-owned queues/events and distinct
    branch scratch. Preserve numerical combine order, cancellation and resource
-   release. Graph replay must retain these dependencies rather than reverting
+   release. Graph replay must retain these dependencies instead of reverting
    to an ordered kernel list.
 
 Budget: at most three schedules per target before revisiting the hypothesis.
 First use boundary/deterministic/sanitizer component checks, then frozen
 baseline/candidate full-model runs and the matched vLLM prompt corpus. Report
-per-request input/output counts, TTFT and completion time; separately report
+per-request input/output counts, TTFT and completion time. Separately report
 selected kernel geometry, overlap and stage time. Different output lengths and
 different timer boundaries are not silently normalized into a speedup claim.
 Comparison and profiling remain offline, outside compiler legality.
@@ -42,7 +42,7 @@ integrity scans. Unrelated toolchain/TLS changes remain outside task commits.
 ## Results
 
 The first component experiment is complete. H4096/I1024, cap64, one shared
-expert; paired AOT kernels on Spark .179, five alternating-order trials with
+expert. Paired AOT kernels on Spark .179, five alternating-order trials with
 20 launches per timing. All BF16 activation and F32 partial outputs are bitwise
 identical at live rows 0/1/3/16/17/22/32/63/64/65, including inactive tails.
 Both 32- and 16-column alternatives pass memcheck/full leak, racecheck and
@@ -60,11 +60,11 @@ These are per-kernel medians, not full-model savings. Decode arithmetic is
 unchanged, but shared resource declarations and padded launch counts change,
 so decode timing is NOT unchanged: down regresses while gate/up improves.
 The 16-column route also regresses down at64 rows (0.058322 vs0.053502ms).
-Select32 for the next complete-model experiment; retain16 as a nondefault
+Select32 for the next complete-model experiment. Retain16 as a nondefault
 candidate, not a universal winner.
 
 NCU R22 confirms32 gate/up changes static shared memory17,440→9,248bytes,
-registers40→46, active-warps8.87→12.04%; total instructions8.136M→7.890M
+registers40→46, active-warps8.87→12.04%. Total instructions8.136M→7.890M
 and L2 read sectors1.147M→1.241M. More effective parallelism wins despite
 more traffic and a higher barrier-stall percentage. Down instructions increase
 4.563M→5.022M while time decreases. Counter runs are replay-perturbed and not
@@ -74,42 +74,42 @@ Raw roots:
 `/tmp/lunaflux-glm-shared-vector-columns32-20261018-v1` and
 `/tmp/lunaflux-glm-shared-vector-columns16-20261018-v1`.
 
-The fork/join executor uses existing device events and ordered-launch owners;
-no new CUDA ABI is needed. Shared scratch and partial outputs are separately
-owned; input/counts are shared reads. Shared producers issue first on the
+The fork/join executor uses existing device events and ordered-launch owners.
+No new CUDA ABI is needed. Shared scratch and partial outputs are separately
+owned. Input/counts are shared reads. Shared producers issue first on the
 auxiliary lane, while the primary lane retains routing/routed order. Both join
 before the existing F32 TP publication. Scalar index loops preserve the
-allocation-free submission contract; iterator allocation caught by the
+allocation-free submission contract. Iterator allocation caught by the
 regression test was removed.
 
 The actual MoonBit GPU queue owner now passes 32 eager and 32 captured replays
 with changing input, exact outputs and explicit release, plus partial-submission
 cancellation/drain. The same test passes CUDA memcheck/full leak (zero leaked
 bytes), racecheck (zero errors/warnings), and synccheck. Evidence:
-`/tmp/lunaflux-glm-fork-owner-20261018-v2`; clean source pin `19d4883c`.
+`/tmp/lunaflux-glm-fork-owner-20261018-v2`. Clean source pin `19d4883c`.
 The retained v1 failure was a test symbol containing a trailing NUL, rejected
-by the real function-loader ABI; the corrected fixture uses plain symbols.
+by the real function-loader ABI. The corrected fixture uses plain symbols.
 This is a real queue-owner gate, not a replacement CUDA-only harness.
 
-Complete-model AOT variants at columns64/32 are built from `0d614c5f` on ARM;
-the owner implementation is unchanged by the fixture correction. Full-model
+Complete-model AOT variants at columns64/32 are built from `0d614c5f` on ARM.
+The owner implementation is unchanged by the fixture correction. Full-model
 ablations, paired control/candidate repetitions and a separate fresh vLLM run
 are complete. The historical reference remains separately identified.
 
 Local phase validation: `moon info --target native` reports 3,669 existing
-migration warnings and zero errors; `moon fmt` and native check pass.
+migration warnings and zero errors. `moon fmt` and native check pass.
 The full native suite passes **5,193/5,193** with the existing warning
-exclusions `-20-25-29-35-79-92`; no new exclusions or tolerance changes.
+exclusions `-20-25-29-35-79-92`. No new exclusions or tolerance changes.
 This is the current working-tree suite, which includes unrelated ongoing
 migration files. Clean pinned ARM builds independently validate the task's
-executable and actual fork-owner test; unrelated files are not staged.
+executable and actual fork-owner test. Unrelated files are not staged.
 
 ## Full-model ablations and repetitions
 
 The frozen six literal input lengths are `[22,23,22,23,24,36]`, C1,
 one excluded warmup and at most eight output tokens. Initial native outputs
 remain `[8,4,8,8,8,3]` with identical IDs. Historical vLLM emits
-`[4,4,8,8,8,3]`; exclude prompt0 from equal-output-count speed ratios, not
+`[4,4,8,8,8,3]`. Exclude prompt0 from equal-output-count speed ratios, not
 from the raw evidence. Fresh vLLM retains these output counts. Native internal resident completion and buffered
 reference HTTP time have different timer boundaries.
 
@@ -129,13 +129,13 @@ kernel. Component timings cannot be summed into an end-to-end promise.
 Both ranks exit0 with explicit context release and zero swap. Source/export
 and execution logs confirm the actual 64/32-column selection.
 
-The first combined run takes 4.84% less time than the first control; output
+The first combined run takes 4.84% less time than the first control. Output
 IDs remain unchanged in every ablation and repetition. The wide-tile overlap run regresses 3.65% overall,
 concentrated in its first three requests' post-first-token durations. This
-negative run is retained; neither a warmup nor a resource-contention cause is
+negative run is retained. Neither a warmup nor a resource-contention cause is
 proven by that total. The two control runs average **4149ms**, versus
 **3984ms** for the two combined runs: **3.98% less completion time**. Their
-TTFT sums average 1634.5→1576ms (3.58% less); after-first sums average
+TTFT sums average 1634.5→1576ms (3.58% less). After-first sums average
 2514.5→2408ms (4.24% less). These are two repetitions, not a confidence
 interval or a long-context/concurrency result.
 
@@ -147,7 +147,7 @@ times as equal output work: prompt0 generates eight native versus four
 reference tokens. A fresh vLLM comparison is collected separately below.
 
 Why the component gain is larger than the end-to-end gain: the shared kernels
-are only part of each request; the component loop repeatedly reuses one weight
+are only part of each request. The component loop repeatedly reuses one weight
 bank, unlike full-model execution. Narrow tiles alone do not demonstrate a
 full-model gain. Concurrent branches lengthen individual kernel lifetimes
 while shortening their combined execution region. Thus neither a kernel
@@ -160,14 +160,14 @@ wide-tile negative result. Memory-clock telemetry is unavailable on this
 device and is not fabricated.
 
 Roots: `/tmp/lunaflux-model-bench-glm-columns64-serial-20261018-v1` and
-`/tmp/lunaflux-model-bench-glm-columns32-serial-20261018-v1`; each contains
+`/tmp/lunaflux-model-bench-glm-columns32-serial-20261018-v1`. Each contains
 `comparison.json`, per-request tokens, selection, terminal and memory logs.
 The overlap roots have the same pattern with `columns64-overlap` and
 `columns32-overlap` respectively. Repetitions use the same serial64/overlap32
 root names ending in `-v2`. Both ranks in all six runs exit0, release their
-CUDA contexts and report zero swap; all observed host reserves exceed21.7GiB.
-Per-rank native planned allocations are about 99.74/101.01GB, below 100GiB;
-cgroup peaks alone are not treated as total unified-memory device usage.
+CUDA contexts and report zero swap. All observed host reserves exceed21.7GiB.
+Per-rank native planned allocations are about 99.74/101.01GB, below 100GiB.
+Cgroup peaks alone are not treated as total unified-memory device usage.
 
 ## Fresh vLLM comparison
 
@@ -178,7 +178,7 @@ benchmark, not the EXL3 checkpoint used by the original service to be restored.
 TP2/PP1, C1, context256, batched-token cap256, 512MiB KV budget, one excluded
 warmup, no prefix caching/speculation, and literal input IDs are explicit.
 Both containers have 96GiB memory and equal memory+swap limits (no benchmark
-swap allowance); the independent watcher enforces 16GiB host availability.
+swap allowance). The independent watcher enforces 16GiB host availability.
 
 Actual selected backends are `FLASHINFER_MLA_SPARSE_SM120` with `fp8_ds_mla`
 KV and `FLASHINFER_CUTLASS` NVFP4 experts. Native uses BF16 KV and its own
@@ -209,26 +209,26 @@ Using **all five** equal-output-count prompts (31 output tokens):
 | Native32 overlap, two-run mean | 3218.5 | 15.99% |
 | Fresh vLLM, single run | 2774.733 | — |
 
-The combined equal-count total improves4.50% over the repeated native control;
-the remaining mean completion gap is **15.99%**, not eliminated. Individual
+The combined equal-count total improves4.50% over the repeated native control.
+The remaining mean completion gap is **15.99%**, not eliminated. Individual
 combined repeats are14.75%/17.24% longer than this reference. Output tokens
-per request-second, including prefill, are9.63 native versus11.17 reference;
-these are not decode-only or saturated serving throughput. The historical
+per request-second, including prefill, are9.63 native versus11.17 reference.
+These are not decode-only or saturated serving throughput. The historical
 three-prompt cohort is also retained: combined1947/2002ms against1705.954ms
 fresh reference (14.13%/17.35% longer). No favorable prompt is substituted.
 
-Four decoded texts agree after removing the native stop marker; fact and JSON
+Four decoded texts agree after removing the native stop marker. Fact and JSON
 do not. This is visible comparison evidence, not a quality acceptance test.
 All native IDs remain unchanged across the six native runs. Every native root
-now has a separate `comparison-fresh.json`; historical `comparison.json` files
+now has a separate `comparison-fresh.json`. Historical `comparison.json` files
 are not overwritten. Reproduce the cohort accounting with
 `scripts/summarize-glm-replay-ablation.mbtx` over those fresh reports.
 
 Fresh reference host availability never falls below **17.116GiB** in the
 5-second observations, above the16GiB floor. Both reference containers have
-96GiB memory/no-swap limits; observed model processes are about91,800MiB
+96GiB memory/no-swap limits. Observed model processes are about91,800MiB
 during loading. The benchmark client completes all six requests, then requests
-paired stop. Rank0 exits0; rank1 exits137 after that explicit5-second Docker
+paired stop. Rank0 exits0. Rank1 exits137 after that explicit5-second Docker
 stop, with peer-shutdown messages. The watcher reports nonzero because it
 classifies that terminal worker as failed. Its full logs are retained: this
 is not relabeled a clean process exit, an OOM, or a reserve violation. Both
@@ -241,21 +241,21 @@ Combined selected trace:
 `/tmp/lunaflux-glm-columns32-overlap-trace-20261018-v3`.
 It contains one 16-input/2-output request after an excluded warmup, captured
 with node **and all-API** tracing. Steps3/4 are the measured request.
-Both ranks explicitly select independent branches; 91 interval graphs are
+Both ranks explicitly select independent branches. 91 interval graphs are
 prepared. It is not the older collective-inclusive decode-graph trace.
 
 Egress shared/routed intersection **unions** are 67.278784ms prefill and
 11.672064ms decode, across 43 observed streams. This proves real overlap,
-not just the presence of a stream or a new IR field. Shared kernel duration
-sums are 67.579520/12.807776ms; routed/router/glue sums 103.925088/17.151872ms.
+not only the presence of a stream or a new IR field. Shared kernel duration
+sums are 67.579520/12.807776ms. Routed/router/glue sums 103.925088/17.151872ms.
 These sums double-count concurrency and must not be called completion times.
 Whole compute unions are 175.257472/64.992160ms. All-API tracing inflates host submission/NCCL timing severely
-(decode span182.609312ms); do not use that span as unprofiled latency or a
+(decode span182.609312ms). Do not use that span as unprofiled latency or a
 removable production budget. No observed compute/NCCL overlap is claimed.
 
 NCU resource fields additionally record 102400 bytes shared memory per SM,
 including allocated/driver overhead: shared gate/up64 uses 18560 bytes/CTA,
-32 uses 10368; down 10240→6144. This increases the possible co-residency
+32 uses 10368. Down 10240→6144. This increases the possible co-residency
 budget, but theoretical capacity alone is not proof of achieved co-residency
 or the cause of the full-model wide-tile regression.
 
@@ -283,7 +283,7 @@ the wide-tile run's decode regression.
 
 Profiled complete step spans are 301.58→278.57ms prefill but
 175.77→182.61ms decode. All-API host gaps and rank-arrival/NCCL residency vary
-strongly; they are not unprofiled speedup evidence. The unprofiled cohort and
+strongly. They are not unprofiled speedup evidence. The unprofiled cohort and
 repeat remain the performance gate. Analysis unions also avoid tiny overlapping
 graph timestamps within a nominally serial stream being counted twice.
 
@@ -313,7 +313,7 @@ short-prompt benefit must not be extrapolated to those workloads.
 Restoration completed at about00:59 CST October18. The exact original worker
 `785b9b6a03b9e985e82133a5f3ede582f90f4816bd0382afdf0a0e53e39d1572`
 and head `2bd8297b956955c35146cbf657c6e0f44c532990712c56d7e969edc1e5ac352c`
-were restarted without changing their configuration. `/health` returns200;
+were restarted without changing their configuration. `/health` returns200.
 `/v1/models` reports `GLM-5.3-Flash-EXL3`, context850000. NFS remained running
 throughout. Evidence:
 `/tmp/lunaflux-glm-columns-overlap-restore-20261018-v1`.
@@ -328,7 +328,7 @@ further tests. No benchmark GPU owner remains. Another physical campaign must
 first release that service or obtain a separately agreed smaller configuration.
 
 Compiler contract documentation is updated in `docs/PARALLEL_IR.md`,
-`docs/ARCHITECTURE.md` and the parallel-IR package README; its25 native tests
+`docs/ARCHITECTURE.md` and the parallel-IR package README. Its25 native tests
 pass again after the documentation update. The complete fresh comparison is
-committed in `508be88a`; implementation and actual-source validation pins are
+committed in `508be88a`. Implementation and actual-source validation pins are
 listed above. All commits are scoped to task paths on `main`.

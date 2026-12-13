@@ -4,11 +4,11 @@ Status: implementation, numerical/sanitizer checks, selected-graph verification,
 two-run full-model comparison and fresh vLLM measurement are complete.
 **The requested performance gap is not closed.** The five equal-count prompt
 means are3104ms baseline,3096.5ms candidate and2790.644ms vLLM. The observed
-0.24% native mean reduction is smaller than the run-to-run spread; the complete
+0.24% native mean reduction is smaller than the run-to-run spread. The complete
 six-prompt native mean regresses. Deferred HC remains explicitly selected,
 not promoted as a faster default. The original head/worker are restored and
 health/models endpoints return200. Their unchanged850000-context configuration
-does not satisfy the benchmark memory envelope; see the restoration receipt.
+does not satisfy the benchmark memory envelope. See the restoration receipt.
 
 ## Scope and hypothesis
 
@@ -41,12 +41,12 @@ Its control projection takes F32 weights and normalization after projection.
 Our current GLM numerical contract rounds controls/products and residual
 publication to BF16 and normalizes operands before projection. Reassociation
 is not a bitwise-preserving scheduling pass. The candidate retains all our
-existing rounding, reduction trees and output ownership; it does not claim
+existing rounding, reduction trees and output ownership. It does not claim
 the reference is a correctness oracle.
 
 ## Isolated actual-generated-source measurements
 
-Common workload: streams=4, hidden=4096, capacity=64; actual rows vary.
+Common workload: streams=4, hidden=4096, capacity=64. Actual rows vary.
 Alternating seven trials, each CUDA graph contains 100 complete boundaries.
 Times below are mean microseconds per boundary, not full-model token latency.
 Correctness compares every residual, inverse, and control projection value.
@@ -62,14 +62,14 @@ The final row records choose width1 for row1, width2 through row32, width4
 above32, with a128-workgroup budget. These are an explicit experimental CUDA
 catalog candidate, not model semantics or universal optimum. The immutable
 IR validates supplied buckets, coverage and supported arithmetic. Every group
-strides through its live domain; maximum capacity no longer requires all
+strides through its live domain. Maximum capacity no longer requires all
 capacity-sized CTAs. Private component ownership reuses branch/source operands
 across destination streams, then performs the original flattened square fold.
 
 Initial counters at root v2 show why fusion alone is insufficient: original
 post/square/projection grids are4096/64/1536 even for a one-row decode. The
 fused width1 grid remains1536, with95 registers versus24/31/38 for the old
-three stages; its L2 read sectors are63501 versus a summed57245. Width4 cuts
+three stages. Its L2 read sectors are63501 versus a summed57245. Width4 cuts
 reads to41059 but has only6 productive CTAs at one row and96 registers.
 These are instrumented counters, not the graph timing above. Inactive CTA
 launch work and repeated producer work must both be addressed. Kernel sums
@@ -78,10 +78,10 @@ and percent stalls must not be mistaken for full-engine gap attribution.
 Evidence roots (local and Spark178):
 
 - `/tmp/lunaflux-glm-hc-vocab-deferred-20261018-v1`: failed diagnostic header
-  concatenation (missing newline); no GPU execution, retained.
+  concatenation (missing newline). No GPU execution, retained.
 - `...-v2`: original three-width probe and six-kernel NCU capture.
 - `...-v3`: operand reuse + bounded grid, separate widths.
-- `...-v4`: failed MoonBit exporter syntax, retained; no GPU execution.
+- `...-v4`: failed MoonBit exporter syntax, retained. No GPU execution.
 - `...-v5`: row-dispatched source, graph timings and all safety gates.
 
 Four geometries: (4,64,3), (4,320,4), (4,4096,64), (16,64,2).
@@ -106,20 +106,20 @@ Implementation `213647b8` passed warning-denied native check with the unchanged
 warning exclusions `-20-25-29-35-79-92`,88 affected tests, and the full native
 suite5202/5202. Targeted `moon info` has1086 existing migration warnings and
 zero errors. Clean commit-pinned ARM build passed in38 seconds with822.3MiB
-peak memory and zero swap. Both AOT stages compiled within4GiB limits; existing
+peak memory and zero swap. Both AOT stages compiled within4GiB limits. Existing
 unused-variable/unsigned-comparison warnings are retained, not suppressed.
 
 Fresh current-path baseline root
 `/tmp/lunaflux-model-bench-glm-deferred-current-base-20261018-v1` completes with
 all original output IDs unchanged: [714,445,714,730,734,460]ms for the six
-prompts; equal-output five-prompt sum3083ms. Its requests finish at10:47:28;
-the new CPU-only AOT export starts at10:48:02, so preparation did not overlap
+prompts. Equal-output five-prompt sum3083ms. Its requests finish at10:47:28.
+The new CPU-only AOT export starts at10:48:02, so preparation did not overlap
 these timings. Candidate model measurements remain pending.
 
 The optional external `LUNAFLUX_REFERENCE_STREAM_DIAGNOSTIC=1` client adds a
 separate warm six-prompt streaming replay after the ordinary buffered cohort.
-It timestamps localhost receive events with nonempty, complete SSE content;
-chunks are not claimed to be individual tokens. Raw curl trace/body are kept.
+It timestamps localhost receive events with nonempty, complete SSE content.
+Chunks are not claimed to be individual tokens. Raw curl trace/body are kept.
 This provides first-content and following-content arrival times without GPU
 profiling and without adding measurement code to the compiler/runtime.
 
@@ -127,22 +127,22 @@ profiling and without adding measurement code to the compiler/runtime.
 
 `glm-deferred-selected-20261018-v1` completes both ranks, preserves every
 native output ID, and records at least21.956GiB host availability. Six timings
-are697/462/710/735/740/462ms; equal-count sum3109ms versus fresh baseline3083ms.
+are697/462/710/735/740/462ms. Equal-count sum3109ms versus fresh baseline3083ms.
 This single observation does **not** establish an engine gain. The optional
 CLI selection receipt is independently checked against the actual graph.
 
 Trace `glm-deferred-selected-node-20261018-v1` (same16-input/2-output diagnostic
 as the retained prior trace) executes89 deferred kernels and90 fused control
 tails per step, with three initial/final HC launches:182 instead of360.
-All182 are graph nodes; vocabulary remains sharded and91 collective sites
+All182 are graph nodes. Vocabulary remains sharded and91 collective sites
 remain. Egress warmed prefill/decode HC sums are4.386496/3.247424ms versus
 prior4.728288/3.561024ms. Thus decode saves about0.314ms in this instrumented
 scope, not12% of a request. The profiler still substantially inflates whole
-step/collective gaps; these sums are not an additive unprofiled budget.
+step/collective gaps. These sums are not an additive unprofiled budget.
 
 The production dispatched kernel uses108 registers and7168 shared bytes,
 not the80 registers of the separately profiled width-one entry. Its89 decode
-calls sum1.614624ms; the remaining90 control tails sum1.612576ms. This exposes
+calls sum1.614624ms. The remaining90 control tails sum1.612576ms. This exposes
 two weaknesses of inferring engine performance from the hot repeated probe:
 the complete bucket wrapper has a different resource envelope, and half of
 remaining HC time is outside the replaced post/square/project chain.
@@ -151,14 +151,14 @@ Source inspection of the executed control tail finds independent sigmoid and
 initial softmax cells still initialized by worker0. One additional bounded
 candidate distributes those cells via existing `ControlTailFusion` ownership,
 while retaining each row's declared maximum/sum order, strict exponential,
-rounding and final publication. The immutable plan checks subgroup capacity;
-larger geometries retain their existing implementation. This candidate is not
+rounding and final publication. The immutable plan checks subgroup capacity.
+Larger geometries retain their existing implementation. This candidate is not
 accepted on source inspection alone: paired original-fused/new-fused probes,
 frontier correctness, sanitizers and full-model tests are required.
 
 Separately, current prefill still contains42 one-CTA activation-scale scans
 totalling9.301024ms (plus1.738496ms for input scales). Their256-thread grid
-strides over all live selected rows in `quantize_fp4_rows.mbt`; the existing
+strides over all live selected rows in `quantize_fp4_rows.mbt`. The existing
 two-level maximum tree is intra-CTA, not a distributed multi-CTA reduction.
 These are observed residual work, not a claim of an equivalent removable
 request delay. No quantization convention has been changed in this experiment.
@@ -166,16 +166,16 @@ request delay. No quantization convention has been changed in this experiment.
 ## Parallel control initialization: bounded component result
 
 Implementation `c493fa77` distributes independent sigmoid/initial-softmax
-cells through `ControlTailFusion`; it leaves each declared sum order and
+cells through `ControlTailFusion`. It leaves each declared sum order and
 rounding boundary intact. The original fused tail is the comparator, not
 the older two-launch function/Sinkhorn baseline. Source exporter and harness
 explicitly retain both generated versions.
 
 Root `/tmp/lunaflux-glm-hc-vocab-tail-parallel-20261018-v3` uses seven
 alternating trials of100-kernel CUDA graphs, with4096 hidden/4streams/cap64.
-Old/new mean microseconds: live1 11.0817/10.7131; live22 11.1044/10.7356;
-live36 11.2955/11.0606; live64 11.8009/11.2097. The raw36/64 trials include
-outliers; this is not a confidence interval. Root v2's host-launched timing
+Old/new mean microseconds: live1 11.0817/10.7131. Live22 11.1044/10.7356.
+Live36 11.2955/11.0606. Live64 11.8009/11.2097. The raw36/64 trials include
+outliers. This is not a confidence interval. Root v2's host-launched timing
 plateau near12.3us was launch-bound and is not used as GPU attribution.
 
 All five frontiers are bitwise equal at four geometries, including inactive,
@@ -188,9 +188,9 @@ Paired actual-source counters show13791→13413 warp instructions (2.7% less),
 64-CTA/256-thread launch geometry. Long-scoreboard contribution stays about
 53%, active-warps about21.5%. This is a small removal of supporting work, not
 a dramatic latency-hiding change. A0.369us hot decode-tail saving across90
-calls is only about0.033ms per step; it cannot explain a55–80ms TTFT deficit.
+calls is only about0.033ms per step. It cannot explain a55–80ms TTFT deficit.
 Counter replay times25.952/25.440us are separate from unprofiled graph times.
-Full-model acceptance remains separate below; do not multiply the component
+Full-model acceptance remains separate below. Do not multiply the component
 percentage by request latency.
 
 ## Fresh reference: the residual gap is primarily before first content
@@ -199,7 +199,7 @@ percentage by request latency.
 installed reference and literal six-prompt corpus, then runs six separate
 warm streaming requests. Every buffered/streaming request returns200.
 NVFP4 checkpoint, TP2/PP1, C1, context256, max-batched256,512MiB KV, no prefix
-reuse/speculation remain unchanged. Native KV isBF16; reference KV isFP8 MLA.
+reuse/speculation remain unchanged. Native KV isBF16. Reference KV isFP8 MLA.
 The reference's unequal gate/up global-scale warning remains visible.
 
 | Prompt | Input tokens | Deferred native completion / internal first token, ms | vLLM buffered completion / separate first content, ms | Native / reference output tokens |
@@ -218,15 +218,15 @@ difference. This strongly localizes remaining work before first output, but
 **is not an exact additive causal decomposition**: the reference buffered and
 streaming runs are separate, and internal first token is not HTTP content
 arrival. Content chunks are not tokens. `compare-glm-first-content.mbtx`
-checks literal input IDs and records these limitations explicitly; it does
+checks literal input IDs and records these limitations explicitly. It does
 not enter the compiler or runtime.
 
 Visible reference content intervals are generally66–69ms, consistent with
 decode already being close on this short C1 sample. Unequal-output prompt0
-is retained but excluded from the equal-count cohort; equal counts and four
+is retained but excluded from the equal-count cohort. Equal counts and four
 matching decoded texts do not prove quality/numerical parity. The reference
-worker exits137 after the paired five-second Docker stop, not a clean exit;
-the memory watcher did not observe a reserve violation. All requested
+worker exits137 after the paired five-second Docker stop, not a clean exit.
+The memory watcher did not observe a reserve violation. All requested
 responses were collected before shutdown. No GPU owner remains afterward.
 
 ### What the selected source and trace do, and do not, establish
@@ -234,19 +234,19 @@ responses were collected before shutdown. No GPU owner remains afterward.
 For the separate literal16-input/2-output diagnostic, current egress prefill
 has34 merged recurrent-input calls totalling23.126ms,34 output projections
 8.296ms, and recurrent updates1.356ms. The sparse family takes21.948ms, but
-the actual retained-score attention leaf is only0.310ms; output projection
+the actual retained-score attention leaf is only0.310ms. Output projection
 alone is5.805ms. Calling that whole family an attention algorithm bottleneck
-would be incorrect. These projection kernels are BF16 in both frameworks;
-the reference's NVFP4 MoE does not make every linear operation low-bit.
+would be incorrect. These projection kernels are BF16 in both frameworks.
+The reference's NVFP4 MoE does not make every linear operation low-bit.
 
-Native routed gate/up+down sum85.202ms; shared compute overlaps routed work
+Native routed gate/up+down sum85.202ms. Shared compute overlaps routed work
 and must not be added as an independent delay. Separately, input/activation
 global-amax scans remain one-workgroup traversals (1.738/9.301ms). The source
 contains a workgroup tree, but no distributed partial-max phase. A fix would
 need an explicit partial workspace, publication/lifetime plan and a complete
-quantize/pack-chain measurement, not just a faster reduction leaf or an
+quantize/pack-chain measurement, not only a faster reduction leaf or an
 unsafe cross-workgroup barrier. The installed reference also physically
-merges projection regions and uses a latent sparse representation; our
+merges projection regions and uses a latent sparse representation. Our
 launch-merging of disjoint regions is not equivalent operand reuse.
 
 The heavily instrumented trace cannot assign every millisecond of the fresh
@@ -262,8 +262,8 @@ The new `c493fa77` ARM executable and both AOT stages complete CPU-only builds
 with bounded memory/no swap before the timed workloads. Roots
 `/tmp/lunaflux-model-bench-glm-deferred-control-lanes-20261018-v1` and `-v2`
 both log the actual deferred/control/vocabulary selection,92 prepared graphs,
-and91 collective sites. Every native output token ID remains unchanged;
-both ranks exit0 and explicitly close their CUDA contexts.
+and91 collective sites. Every native output token ID remains unchanged.
+Both ranks exit0 and explicitly close their CUDA contexts.
 
 | Variant | Six requests run1 /run2, ms | Six mean, ms | Five equal-count run1 /run2, ms | Five mean, ms | Versus fresh vLLM |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -275,14 +275,14 @@ Baseline roots end `glm-deferred-current-base-20261018-v1`/`-v2`.
 Order: baseline1, deferred-only diagnostic, separately profiled diagnostic,
 fresh reference buffered+streaming, combined1, combined2, baseline2. No CPU
 AOT compilation or competing GPU workload overlaps the timed model requests.
-The reference denominator is identical for this table; do not relabel the
+The reference denominator is identical for this table. Do not relabel the
 change from the earlier historical12.01% comparison as a kernel speedup.
 
-The baseline five-request spread is42ms; the combined spread25ms. A7.5ms
+The baseline five-request spread is42ms. The combined spread25ms. A7.5ms
 mean difference with only two repetitions is not convincing evidence of an
 engine win. All six native requests, with identical token work, take0.81%
 longer on average. Prompt0's799ms first combined observation is retained,
-not removed as an outlier; its exclusion from the cross-engine five-prompt
+not removed as an outlier. Its exclusion from the cross-engine five-prompt
 cohort predates this run and is solely because8 native versus4 reference
 output tokens are not equal work.
 
@@ -300,8 +300,8 @@ are measured phases of unchanged native token sequences, not proof that HC
 alone caused every14ms or that prefill kernels causally regressed6.5ms.
 They explain why a local HC win does not imply a substantial completion win.
 
-Candidate mean internal first-token sum over the five prompts is1308.5ms;
-fresh reference separate-stream first-content sum994.891ms. Their313.609ms
+Candidate mean internal first-token sum over the five prompts is1308.5ms.
+Fresh reference separate-stream first-content sum994.891ms. Their313.609ms
 difference is consistent with the305.856ms overall completion difference,
 not an exact same-run decomposition. Native after-first sum is1788ms. The
 primary corpus gives10.011 native versus11.109 reference output tokens per
@@ -317,23 +317,23 @@ own complete-chain ablations. They are not fixed by this change and their
 individual shares of the unprofiled gap have not yet been fully established.
 
 Latest implementation validation: warning-denied native check and full
-suite5203/5203; after the external graph-harness update, affected exporter
+suite5203/5203. After the external graph-harness update, affected exporter
 tests11/11 and new phase-comparison runner1/1 pass. The full source is still
-functional plan/law composition with explicit effect ownership; benchmark
+functional plan/law composition with explicit effect ownership. Benchmark
 comparison and timing remain external scripts. No payload hashes, tolerance
 changes or reference substitutions were introduced. Unrelated dirty
 toolchain/TLS files were not staged.
 
 ## Maintenance and limits
 
-Direct LAN SSH was unavailable; access recovered with the configured
+Direct LAN SSH was unavailable. Access recovered with the configured
 `lunanexa-access` jump host and persistent foreground SSH masters. Original
 head/worker were stopped using their exact previously recorded IDs, worker
 first, at `/tmp/lunaflux-glm-deferred-maintenance-stop-20261018-v1`. NFS stays
 running. Both nodes became GPU-idle with ample host reserve. Benchmark limits
 remain100GiB/device and process, zero benchmark swap and16GiB host reserve.
 The current native rank plan is100373434160bytes (93.48GiB). Minimum observed
-host availability across these native experiments is21.956GiB; the fresh
+host availability across these native experiments is21.956GiB. The fresh
 reference minimum is17.007GiB. The reference containers use96GiB/no-swap limits.
 The unchanged original EXL3/DFlash service was restored afterward. Receipt
 `/tmp/lunaflux-glm-deferred-restore-20261018-v1` records both exact original
@@ -343,5 +343,5 @@ runtime replaces them. The restored deployment reports102864MiB (100.453GiB)
 per GPU and8913820/10953064KiB (8.501/10.446GiB) host availability. Thus this
 unchanged original deployment is **outside both benchmark limits**, not a
 100GiB/16GiB reserve pass. Its context/speculation settings were not silently
-reconfigured. No further GPU experiment is launched alongside it; meeting
+reconfigured. No further GPU experiment is launched alongside it. Meeting
 those limits for the original service requires a separate configuration change.

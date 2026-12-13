@@ -21,8 +21,8 @@ It is not the old baseline or a claim that the default runtime has these rates.
 | vLLM | 4481.0 | 114.26 | 1368.0 | 45.70 |
 | SGLang | 4537.5 | 112.84 | 1162.5 | 53.23 |
 
-Output throughput is 512 generated tokens divided by wave completion time;
-prompt tokens are not included. TTFT/TPOT are medians over requests, so adding
+Output throughput is 512 generated tokens divided by wave completion time.
+Prompt tokens are not included. TTFT/TPOT are medians over requests, so adding
 them does not reconstruct the wave time. SGLang starts generation earlier but
 has a higher median per-request TPOT in this workload.
 
@@ -37,7 +37,7 @@ per engine are **two independent starts**, not six independent starts.
 | SGLang | 4541, 4524, 4543 | 4534, 4533, 4556 |
 
 LunaFlux's start medians differ by about 2%. That variability matters at the
-remaining few-percent scale; these results do not establish a universal fixed
+remaining few-percent scale. These results do not establish a universal fixed
 gap or a narrow confidence interval.
 
 All 144 measured request bodies were checked for identical input token IDs
@@ -85,15 +85,15 @@ more GPU activity plus 27.660 ms more inactive time**. Its activity attribution 
 
 Projection roles are assigned from source order and attention/activation
 anchors, not by kernel-name substring alone. Vendor kernels can serve several
-roles; C1 GEMV is included. vLLM's separate SiLU is charged to its gate-up chain.
+roles. C1 GEMV is included. vLLM's separate SiLU is charged to its gate-up chain.
 LunaFlux and vLLM have no unresolved category steps in this classifier. SGLang
-has four pre-marker kernels and a partial final step retained as unresolved;
-its whole-window GPU union remains usable, but an exact SGLang operator
+has four pre-marker kernels and a partial final step retained as unresolved.
+Its whole-window GPU union remains usable, but an exact SGLang operator
 waterfall is not claimed.
 
 These are **observed component-time differences**, not independently removable
-causal savings. LunaFlux's phases are inferred from executed graph symbols;
-its unchanged current worker lacks fresh logical row markers. Equal 96-step
+causal savings. LunaFlux's phases are inferred from executed graph symbols.
+Its unchanged current worker lacks fresh logical row markers. Equal 96-step
 counts do not establish equal live-row/history vectors, and launch buckets are
 not live batch sizes. The older equal-work result is documented separately in
 [the exact mixed-work study](BENCHMARK_EXACT_MIXED_WORK_2026-10-07.md).
@@ -145,7 +145,7 @@ Calling those features missing would repeat an obsolete diagnosis.
 The captured vLLM pure-decode alternative is FlashAttention-2 split-KV with
 64-key tensor-core tiles, a common partial grid of `1 × 3 × 64`, and a separate
 combine kernel. The serving totals include the combine. That is a different
-work decomposition and numerical law, not merely the same kernel with another
+work decomposition and numerical law, not only the same kernel with another
 pipeline-stage count. Fresh vLLM decode counters were **not** recovered from
 the interrupted full-serving counter run, so no new matched stall-ratio
 comparison is claimed.
@@ -153,14 +153,14 @@ comparison is claimed.
 The next useful alternatives must expose more independent work or reduce the
 SIMT fold/ownership cost. Simply increasing theoretical occupancy has already
 failed in the earlier exact-work experiment. A BF16 tensor-core probability
-path requires an explicit error contract; it must not be presented as a
+path requires an explicit error contract. It must not be presented as a
 bitwise-preserving rewrite of the current F32 probability law. Likewise,
 partitioning changes reduction association and must include its merge cost.
 
 ## Gate-up fusion still costs more than the separate reference chain
 
-The dominant captured LunaFlux gate launch is **1536 CTAs × 512 threads**;
-vLLM's corresponding large GEMM is **384 CTAs × 256 threads**, followed by
+The dominant captured LunaFlux gate launch is **1536 CTAs × 512 threads**.
+VLLM's corresponding large GEMM is **384 CTAs × 256 threads**, followed by
 SiLU/multiply. The complete multi-query chains cost **461.072 vs 416.596 ms**.
 Decode gate-up is nearly tied: **103.543 vs 103.334 ms**.
 
@@ -184,10 +184,10 @@ Use the serving chain totals for the performance conclusion.
 [Sibling lowering](../kernels/luna_cuda_projection_aot/source_sibling_reuse.mbt)
 and [its resource policy](../kernels/luna_cuda_projection_aot/source_sibling_resources.mbt)
 trade smaller per-thread resource use for a much larger launched workgroup
-population. Reuse exists; the issue is how much staging, ownership transport
+population. Reuse exists. The issue is how much staging, ownership transport
 and synchronization the selected decomposition requires. Higher occupancy
 does not compensate for that work. The generated source has both retained and
-shared epilogue alternatives; this investigation does not assign the entire
+shared epilogue alternatives. This investigation does not assign the entire
 stall count to one epilogue without instruction-level correlation.
 
 A useful next test is a larger-row GEMM schedule with a separately costed
@@ -198,8 +198,8 @@ that fusion should always be disabled or that conflicts alone explain the gap.
 ## A smaller normalization penalty has a specific implementation cause
 
 In pure decode, normalization totals **23.859 ms vs 5.816 ms**. Our common
-residual RMSNorm invocation uses 128 threads, 17 registers and 1024 shared bytes;
-its C8 mean is about **6.73 microseconds**. The selected vLLM fused normalization
+residual RMSNorm invocation uses 128 threads, 17 registers and 1024 shared bytes.
+Its C8 mean is about **6.73 microseconds**. The selected vLLM fused normalization
 entries use 32 threads, 65–80 registers, zero shared memory and approximately
 1.5–1.7 microseconds for the common C8 entries.
 
@@ -225,7 +225,7 @@ follows the prior step's GPU end in **95 of 95 transitions**.
 [LunaFlux execution](../engine/device_step/paged_executor_run.mbt) launches the
 ordered graph, records completion, waits, and only then exposes the executed
 state to the subsequent completion/publication path. CUDA Graph replay reduces
-launch overhead **inside** the step; it does not by itself overlap this boundary.
+launch overhead **inside** the step. It does not by itself overlap this boundary.
 
 The marker and graph-launch boundaries are different CPU points, so their
 counts do not establish how much all scheduler work overlaps. The independent
@@ -237,7 +237,7 @@ inside its step envelopes, and the whole-window inactive difference is only
 
 The architectural direction is an explicitly bounded in-flight execution state
 with separate submit, completion and retirement effects. Immutable next-step
-metadata and device-resident token dependencies can be prepared independently;
+metadata and device-resident token dependencies can be prepared independently.
 KV reuse, cancellation, output publication and resource release must remain
 completion-ordered. No request-path JIT, global mutable runtime or model-name
 special case is needed. Changing `wait_completion` alone is not a safe solution.
@@ -246,12 +246,12 @@ special case is needed. Changing `wait_completion` alone is not a safe solution.
 
 1. **Decode attention:** compare complete partial/merge chains at exact live
    row/history vectors. Measure issue eligibility and operand/score dependency
-   hotspots, not just occupancy or total conflict counts. The current captured
-   decode-attention difference is 93 ms, roughly 2% of the LunaFlux window;
-   that is an attribution bound, not a promised speedup.
+   hotspots, not only occupancy or total conflict counts. The current captured
+   decode-attention difference is 93 ms, roughly 2% of the LunaFlux window.
+   That is an attribution bound, not a promised speedup.
 2. **Gate-up geometry and ownership:** hold GEMM arithmetic fixed, vary row
    reuse and fusion ownership, include any separate activation. Require a
-   reduction in full-chain GPU time, not merely fewer barriers or registers.
+   reduction in full-chain GPU time, not only fewer barriers or registers.
 3. **Completion overlap:** retain cancellation and KV ownership invariants,
    then verify submission and GPU gaps. SGLang demonstrates a larger opportunity
    here than the current vLLM comparison does.
@@ -285,21 +285,21 @@ accuracy choices and real overlap across the runtime effect boundary.
   `abff63c13fc457d39185a9636fc85010513536b3991f04833092321672f265c5`.
   All 1238 internal file hashes verify, including failures and raw traces.
 
-GPU workloads were serialized. Serving used 64 GiB/no-swap limits; controller
+GPU workloads were serialized. Serving used 64 GiB/no-swap limits. Controller
 and replay jobs used at most 8 GiB/no swap, with a 32 GiB MemAvailable admission
 floor. Lowest sampled ordinary-run MemAvailable was 65.09 GiB. No GPU workload
 remained at sealing.
 
-The initial reference trace attempt hit an existing container name; a unique
+The initial reference trace attempt hit an existing container name. A unique
 name recovered both captures without removing the old artifact. Full-serving
-LunaFlux NCU failed during startup; empty worker stderr and the launcher failure
+LunaFlux NCU failed during startup. Empty worker stderr and the launcher failure
 are retained, and no deeper cause is asserted. vLLM NCU hit the 180-second
-client timeout after two completed GEMM records; no fresh decode record is
+client timeout after two completed GEMM records. No fresh decode record is
 claimed. Those failed runs are not throughput samples. The successful decode
 and gate replays are explicitly isolated diagnostics with synthetic inputs.
 
 The archive contains commands, raw request/token vectors, pinned container
 metadata, Nsight reports and SQLite, counter CSV/JSON, source excerpts and
-failed-run receipts. Automation is MoonBit `.mbtx`; the existing CUDA probe and
+failed-run receipts. Automation is MoonBit `.mbtx`. The existing CUDA probe and
 pinned reference instrumentation are reused. No production Python dependency,
 deployment change or full-model quality admission is introduced.

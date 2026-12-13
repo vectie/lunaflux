@@ -6,13 +6,13 @@ The exact-row candidate in `GLM_NCCL_SUBMISSION_2026-10-20.md` still has a
 roughly 3 ms collective span after both ranks arrive. Measure cold and warm
 replay before assigning this interval to network, proxy starvation or graph
 preparation. This campaign allows at most two evidence-backed implementation
-changes; it is not an overall benchmark.
+changes. It is not an overall benchmark.
 
 Use the source-pinned `211791a1` executable, qualified scales/bulk/local-MoE
 artifacts and exact 64-row collective graph. Two identical 7,973-input,
 one-output requests run sequentially in one resident process. Require zero
 cached prompt tokens for both. Startup and the short decode warmup are outside
-the capture. Record both ranks; do not assume synchronized host clocks.
+the capture. Record both ranks. Do not assume synchronized host clocks.
 
 ## External observation
 
@@ -28,7 +28,7 @@ qualification or proof of negligible observer overhead.
 NVTX point markers associate observer monotonic time with each local timeline.
 Read NIC/RDMA counters before and after each request. Counter deltas cover
 the whole diagnostic request, not individual 3 ms transfers. Proxy states
-describe software progress; kernel spans and overlapping waits must not be
+describe software progress. Kernel spans and overlapping waits must not be
 added as independent wire time. Inspect dropped events and actual loaded
 profiler before attributing any result.
 
@@ -40,7 +40,7 @@ substitution. Do not promote the opt-in graph policy from a cold-only result.
 ## Resource and service boundary
 
 Stop only the owned GLM pair for GPU diagnostics. Keep 100 GiB per GPU and
-16 GiB host reserve; diagnostic early stop is 17 GiB. Owned units have zero
+16 GiB host reserve. Diagnostic early stop is 17 GiB. Owned units have zero
 swap. Export reports only after diagnostic GPU retirement. Restore the
 qualified `eb152338` service and verify health and an actual answer afterward.
 Prepared evidence roots: `/tmp/lunaflux-nccl-progress-20261020-v1` and
@@ -54,7 +54,7 @@ returned 323 with `stop` (26 input/six output tokens).
 
 The retained suspect ordinal 2 is 3.274912/3.183040 ms cold and
 0.190336/0.153696 ms warm, on ranks 0/1 respectively. First-collective spans
-are 9.823232/1.291680 ms cold and 6.474976/0.201376 ms warm; cold/warm does
+are 9.823232/1.291680 ms cold and 6.474976/0.201376 ms warm. Cold/warm does
 not remove all rank-arrival cost. These are diagnostic GPU spans, not a
 request throughput measurement or a new production improvement.
 
@@ -68,7 +68,7 @@ Observed per-request NIC error/retry/congestion counters did not increase.
 The first observer stopped retention AFTER report flushing, exhausting its
 65,536 records during cold phase (453,126 dropped on rank 0). It retained no
 warm proxy records. Rank 0's offline exec bridge also omitted the NVTX
-injection variable; its CUDA trace is present but local NVTX clock markers
+injection variable. Its CUDA trace is present but local NVTX clock markers
 are absent. These failures are retained, not treated as full proxy coverage.
 The v2 observer stops retention before flushing, limits each phase to the
 first 64 collective callbacks plus their children, adds thread-CPU timestamps,
@@ -89,7 +89,7 @@ one-row decode remains a single graph, exact prefill is partitioned at
 existing joined collective boundaries, and other live counts use unchanged
 interval replay. This bounds each graph's pending host proxy work without
 padding a tensor or altering a reduction. The explicit horizon is supplied
-by resource selection; no model name, observed time or NCCL pool constant
+by resource selection. No model name, observed time or NCCL pool constant
 enters IR legality. Device graphs remain serialized on the owned stream,
 with final completion retiring every window and retained effect/operand lease.
 No intermediate host wait, request-path allocation, or new numerical kernel.
@@ -104,7 +104,7 @@ Measure cold and warm with the same observer before considering promotion.
 Both phases now retain records without capacity overflow. ProxyCtrl observes
 the actual `ncclProxyGetPostedOps` ingestion interval, not a guessed label
 from GPU duration. Rank 1 cold has a 6.075124 ms append interval (1,088 posted
-operations; 6.076400 ms thread CPU) overlapping 5.601138 ms of ordinal 1's
+operations. 6.076400 ms thread CPU) overlapping 5.601138 ms of ordinal 1's
 5.850144 ms GPU span. Another append takes 3.496624 ms. Rank 0 records
 3.245221 and 4.406759 ms append intervals during its first collective.
 The progress loop calls this ingestion synchronously on the same thread as
@@ -113,7 +113,7 @@ The location of the long GPU span shifts with the timing of queue ingestion.
 
 This demonstrates a cold proxy-ingestion burst, not OS descheduling or
 millisecond wire transfer. Pool growth is a source-level contributor candidate
-inside that call; individual allocator calls were not instrumented, so do not
+inside that call. Individual allocator calls were not instrumented, so do not
 assign the entire append duration to `calloc`. The CPU-timestamp observer
 itself adds overhead. Compare the bounded candidate using the same observer.
 The window alternative is still nondefault and unqualified for promotion.
@@ -122,26 +122,26 @@ The window alternative is still nondefault and unqualified for promotion.
 
 Source `6c10bf37` implements the explicit horizon through parallel IR,
 prepared-window ownership, capture and HTTP policy. The committed ARM build
-is `/tmp/lunaflux-glm-service-arm-windows-20261020-v1`; qualified CUBINs are
+is `/tmp/lunaflux-glm-service-arm-windows-20261020-v1`. Qualified CUBINs are
 unchanged. Alternate exact/tail/decode execution, auxiliary forks, cancellation
 and zero-allocation replay pass affected tests. The empty-cut test initially
-expected construction to succeed, contrary to the existing nonempty contract;
+expected construction to succeed, contrary to the existing nonempty contract.
 `8c9bc575` corrects that test without changing executable behavior.
 
 The first 16-site run, `/tmp/lunaflux-glm-http-nccl-window16-20261020-v1`,
 retains both GPU/proxy traces, but a local disk-full error lost the warm HTTP
 response and final status. It is **not a completed correctness qualification**.
-Both exact diagnostic owners were stopped and their files collected; no
+Both exact diagnostic owners were stopped and their files collected. No
 memory-limit waiver was made. Only regenerable local release/script build
 caches were removed. Source, models, artifacts and evidence were preserved.
 
 Its preserved cold trace is encouraging: rank 1's first four collectives
-are 1.164864, 0.254208, 0.246816 and 0.227648 ms; maximum overlapping proxy
-append is 0.438017 ms rather than 6.075124 ms. Four launch correlations in
+are 1.164864, 0.254208, 0.246816 and 0.227648 ms. Maximum overlapping proxy
+append is 0.438017 ms instead of 6.075124 ms. Four launch correlations in
 the first 64 collectives prove actual 16-site partitioning. This is not yet
 an accepted fix: repeat the complete fixed pair after the disk failure.
 The full native campaign also encountered 30 disk-space fixture failures
-plus the old test expectation (5,306/5,337); a fresh run is required, not a
+plus the old test expectation (5,306/5,337). A fresh run is required, not a
 tolerance waiver or a claim of a passing suite.
 
 ## Completed same-observer repeat
@@ -149,7 +149,7 @@ tolerance waiver or a claim of a passing suite.
 `/tmp/lunaflux-glm-http-nccl-window16-20261020-v2` completes both literal
 requests: 7,973 input, zero cached, one output token and `[DONE]` each.
 The subsequent request returns `323`, `stop`, 26 input/six output tokens.
-The long requests exercise exact 64-row frames and the 37-row tail; the
+The long requests exercise exact 64-row frames and the 37-row tail. The
 smoke checks subsequent request retirement. This is not broad model quality.
 
 | First-chunk measurement, ms | Whole graph cold R0/R1 | Window16 cold R0/R1 | Whole graph warm R0/R1 | Window16 warm R0/R1 |
@@ -160,7 +160,7 @@ smoke checks subsequent request retirement. This is not broad model quality.
 | First-to-64th collective wall span | 211.950848 / 205.091776 | 205.588064 / 197.663040 | 236.593632 / 230.391200 | 204.496192 / 198.265952 |
 
 These are diagnostic windows, **not request latency or throughput**. In
-particular warm rank 0's collective sum increases; the shorter warm wall
+particular warm rank 0's collective sum increases. The shorter warm wall
 span must not all be credited to communication. Its compute sum also changes
 from 291.969184 to 252.631263 ms. Compute sums exceed wall span because shared
 and routed work overlap. No sum across ranks is a wall-time metric.
@@ -169,13 +169,13 @@ Maximum cold append interval overlapping the observed NCCL nodes falls from
 4.406759/6.075124 ms to 0.480193/0.264441 ms. Both repeats retain all first
 64 collective records without event overflow. Their actual four graph-launch
 correlations replace one for this prefix. The largest post-first collective
-is now 1.193760/0.856000 ms cold and 0.924064/0.927936 ms warm; not every
+is now 1.193760/0.856000 ms cold and 0.924064/0.927936 ms warm, not every
 collective has become a constant-time operation.
 
 The remaining first collective is a **different cause**: rank 0 takes
 8.178816 ms cold, with 7.780512--8.096512 ms of early arrival bounded from
 both-rank causality. Rank 1 takes 0.235520 ms. This is not a surviving
-8 ms network/proxy transfer. Offset-bound width is 0.316 ms; local NVTX
+8 ms network/proxy transfer. Offset-bound width is 0.316 ms. Local NVTX
 marker spreads are reported separately, never used to synchronize hosts.
 
 Source and execution relationship:
@@ -195,9 +195,9 @@ No NIC error, retry or congestion counter increments were observed in either
 completed phase. These counter intervals cover the complete diagnostic
 request, not individual collective wire time. On rank 1, cold RX/TX data
 counters increase 2,113,183,493 / 2,113,269,069 four-byte units. There is real
-RoCE traffic; absence of errors alone would not prove absence of queuing.
+RoCE traffic. Absence of errors alone would not prove absence of queuing.
 
-GPU maxima are 94.2422/94.2705 GiB; host minima 17.3842/17.7628 GiB.
+GPU maxima are 94.2422/94.2705 GiB. Host minima 17.3842/17.7628 GiB.
 All available owned-unit swap readings are zero. Three startup/retirement
 readings are `[not set]`, not nonzero swap: retain the initial overly broad
 boolean summary and use `envelope-network-summary-v2.json` plus raw logs.
@@ -205,12 +205,12 @@ Both GPU owners retire. After clearing regenerable caches, the full native
 suite passes **5,337/5,337** with unchanged migration-warning exclusions.
 Both ARM observer builds pass ASan/UBSan/leak tests, now including ProxyCtrl
 append/count/CPU-timestamp assertions. The native graph capture/lease/cancel
-ASan+UBSan gate and explicit ownership balances pass; CUDA kernels/ABI did
+ASan+UBSan gate and explicit ownership balances pass. CUDA kernels/ABI did
 not change. GPU execution is separately evidenced by these HTTP traces.
 
 The source-pinned 16-site option remains explicit/nondefault. A final trace
 without the proxy plugin checks whether instrumentation created the apparent
-remedy; no overall benchmark or new production policy is implied here.
+remedy. No overall benchmark or new production policy is implied here.
 
 ## No-proxy-plugin control: measured stall removed
 
@@ -221,7 +221,7 @@ found. Nsight CUDA tracing remains: this is **not an unprofiled performance
 campaign**. Both 7,973-token/zero-cache/one-output requests finish, followed
 by `323` with `stop`. All diagnostic owners retire.
 
-Only **59** collective nodes are common to all four traces; do not compare
+Only **59** collective nodes are common to all four traces. Do not compare
 their sums directly to the previous 64-node table.
 
 | Same sites, GPU ms | Prior exact whole graph, cold R0/R1 (no proxy plugin) | Window16 cold R0/R1 | Window16 warm R0/R1 |
@@ -232,17 +232,17 @@ their sums directly to the previous 64-node table.
 | First 59 collective-span sum | 23.928608 / 18.978048 | 20.843232 / 11.472768 | 19.904224 / 11.253248 |
 
 The maximum after ordinal 0 is 0.725568/0.841056 ms cold and
-0.680864/0.790816 ms warm. The old multi-ms post-arrival spike did not merely
+0.680864/0.790816 ms warm. The old multi-ms post-arrival spike did not only
 move to another site in this observed prefix. This control corroborates the
-remedy without custom proxy instrumentation; it does not measure individual
+remedy without custom proxy instrumentation. It does not measure individual
 allocator costs or claim every possible context/concurrency is qualified.
 
 The first collective still lasts 8.119488/0.174176 ms cold and
 6.323040/0.171328 ms warm. Causal alignment bounds rank 0 early arrival at
 7.808352--8.062432 ms cold and 6.010432--6.267424 ms warm. That separate
-rank-entry skew remains; fixing proxy ingestion is not fixing every TP wait.
+rank-entry skew remains. Fixing proxy ingestion is not fixing every TP wait.
 Four actual graph-launch correlations cover this 59-node prefix. Preserve
-the first node in all sums; excluding it would conceal the remaining cost.
+the first node in all sums. Excluding it would conceal the remaining cost.
 
 The retained vLLM rank-1 first two dense-FFN reductions are
 0.239808/0.174592 ms, versus native 0.150624/0.161504 cold here and
@@ -252,7 +252,7 @@ limit differ as documented in the preceding report. No unsafe new full-model
 vLLM load or overall throughput benchmark was attempted.
 
 The no-plugin control reaches GPU maxima 94.2422/94.2705 GiB and host minima
-17.4593/18.1598 GiB. All available owned swap readings are zero; three
+17.4593/18.1598 GiB. All available owned swap readings are zero. Three
 startup/retirement readings are unavailable. NIC error/retry/congestion
 counters remain unchanged. Evidence includes `paired-{cold,warm}-59.json`,
 `prefix-summary.json`, `envelope-network-summary-v2.json`, both SQLite
@@ -270,15 +270,15 @@ serving configuration, not a silently selected experimental policy.
 The qualified `eb152338` LunaFlux GLM configuration is restored through the
 existing LunaNexa lifecycle control. Both user units are active, `/health`
 returns `healthy`, and a fresh backend chat returns **323**, `stop`, 26 input
-and six output tokens. Production remains decode-only collective capture;
-the new exact-row/window policy is opt-in. No route/model/kernel promotion
+and six output tokens. Production remains decode-only collective capture.
+The new exact-row/window policy is opt-in. No route/model/kernel promotion
 or customer-key requalification is claimed.
 
 Startup-through-answer observation in
 `/tmp/lunaflux-glm-nccl-restoration-20261020-v2` records GPU maxima
 **94.1904/94.2188 GiB**, host minima **17.8354/19.5084 GiB**, and zero in all
-available owned swap readings. Startup unavailability is retained separately;
-final active-unit swap peaks are both zero. The original response is
+available owned swap readings. Startup unavailability is retained separately.
+Final active-unit swap peaks are both zero. The original response is
 `/tmp/lunaflux-glm-nccl-restored-answer-20261020-v2.json.reply`.
 
 Completed: the measured cold proxy-ingestion stall has a demonstrated,

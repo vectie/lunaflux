@@ -15,7 +15,7 @@ Do not introduce runtime tuning or change numerical tolerances.
 The second change factors the shared right operand of the query-map dot:
 `map(query, fold(reduction, dot(query, key)))` becomes a reduction fold over
 a tuple of query accumulators. Each accumulator keeps its original reduction
-order. The semantic optimizer records operand sharing; CUDA chooses the
+order. The semantic optimizer records operand sharing. CUDA chooses the
 matrix-fragment granularity and retains one accumulator per query subtile.
 This trades additional accumulator registers for fewer shared K loads, so
 identical-shape paired measurements are required before claiming a benefit.
@@ -24,7 +24,7 @@ identical-shape paired measurements are required before claiming a benefit.
 
 - `02dfd16`: deforest the scale/mask intermediate into its softmax consumer.
 - `67f07be`: add the pure `FactorSharedKeyAcrossQueryMap` pass and its CUDA
-  lowering. The pass is idempotent; tests include order-sensitive floating
+  lowering. The pass is idempotent. Tests include order-sensitive floating
   point inputs to distinguish interchange from reduction reassociation.
 
 Neither change has model-name branches, runtime compilation, request-path
@@ -35,8 +35,8 @@ packages, immutable optimization values, targeted tests, and separate commits.
 ## Detailed physical experiment
 
 RTX 5060 Ti, UUID `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`,
-PCI `00000000:17:00.0`, CUDA 13.1.115. Runs are sequential; no other GPU
-workload was active. The old exporter is `f69e798`; the combined new exporter
+PCI `00000000:17:00.0`, CUDA 13.1.115. Runs are sequential. No other GPU
+workload was active. The old exporter is `f69e798`. The combined new exporter
 is `67f07be`. The numeric fixture, tile dimensions, launch geometry and probe
 are identical within each pair.
 
@@ -47,7 +47,7 @@ synthetic attention timings, not Qwen token throughput.
 
 The final probes use production flags: `-O3 --fmad=false --ftz=false
 --prec-div=true --prec-sqrt=true --maxrregcount=128`. Earlier retained runs
-used the probe's default FMA setting; do not mix their timings with this table.
+used the probe's default FMA setting. Do not mix their timings with this table.
 
 Primary schedule: query tile 32, KV tile 32, head dimension 128, 256 threads,
 45,056 bytes shared memory. Query heads 16, KV heads 4, page size 16.
@@ -69,7 +69,7 @@ Primary schedule: query tile 32, KV tile 32, head dimension 128, 256 threads,
 
 The wider query-tile-64 schedule also improves under these flags: 1.173–1.183x
 for 16-query long-context probes and 1.084–1.091x for 64/128-query probes. This
-does not establish that it beats the query-tile-32 schedule; it does not here.
+does not establish that it beats the query-tile-32 schedule. It does not here.
 
 Disassembly of the default-flags paired probes shows the mechanism:
 
@@ -81,7 +81,7 @@ Disassembly of the default-flags paired probes shows the mechanism:
 These are static opcode counts, not measured dynamic instructions or memory
 transactions. The 32-query probe's registers increase from 40 to 58, with
 zero spill stores/loads. Retaining more independent accumulators has a real
-resource cost; the measured improvement is not evidence of free register use.
+resource cost. The measured improvement is not evidence of free register use.
 
 ## Full Qwen A/B
 
@@ -92,7 +92,7 @@ other modules, weights, release geometry, 256-token chunk bound, greedy
 sampling, and input IDs are held fixed. No measured projection row variants
 are newly installed. Production deployment was not touched.
 
-Qwen3-0.6B BF16, one warmup and two measured trials per cell; means of trial
+Qwen3-0.6B BF16, one warmup and two measured trials per cell. Means of trial
 output throughput include prefill and client overhead but exclude startup.
 Prefix reuse is disabled and EOS is ignored for fixed output counts.
 
@@ -109,35 +109,35 @@ Prefix reuse is disabled and EOS is ignored for fixed output counts.
 
 For the longest prompt, mean TTFT is 214.5 → 204 ms at C1 (−4.90%) and
 1027.875 → 996 ms at C8 (−3.10%). C8 post-first-token spacing is
-31.077 → 30.286 ms; this includes overlap with other requests' prefills, not
+31.077 → 30.286 ms. This includes overlap with other requests' prefills, not
 just isolated decode execution. Short-cell sub-percent changes are noise-scale
-in this small sample; this is not a confidence-interval or tail-latency study.
+in this small sample. This is not a confidence-interval or tail-latency study.
 
 The separately retained score-only A/B (`02dfd16`) improved longest-prompt C8
-throughput by only 0.97%; longest-prompt C1 regressed 1.07%. The combined
+throughput by only 0.97%. Longest-prompt C1 regressed 1.07%. The combined
 result above, not that first isolated change, is the completed implementation.
 
 Against the earlier same-day measurements in
 [the three-engine report](QWEN_PERFORMANCE_DISTANCE_2026-09-08.md), vLLM and
 SGLang remain about **3.41x and 3.23x** faster in longest-prompt C8 throughput.
-Those competitors were not rerun in this compiler A/B; this is an indicative
+Those competitors were not rerun in this compiler A/B. This is an indicative
 cross-run comparison, not a fresh three-engine campaign.
 
 ## Correctness and remaining bottleneck
 
-- 106 affected native tests passed with warnings denied; formatting and
+- 106 affected native tests passed with warnings denied. Formatting and
   interface generation passed. This is not a claim about the unrelated full
   working-tree suite.
 - Paired probe output files are byte-identical at every tested element, for
   three trials across each tested tile schedule. Short/ragged cases use an
-  exhaustive scalar reference; long contexts use deterministic reference
-  sampling. Existing tolerances were not relaxed; nonfinite outputs now fail
+  exhaustive scalar reference. Long contexts use deterministic reference
+  sampling. Existing tolerances were not relaxed. Nonfinite outputs now fail
   explicitly. Production-flags probes cover the two matrix schedules.
 - Memcheck, racecheck, synccheck and initcheck pass for the primary schedule,
   including a repeat under production floating-point flags.
 - Every measured Qwen request completed with the exact requested output count.
   The existing 59/256 C8 cell still has three distinct token sequences in both
-  arms; other cells have one. This does not prove cross-engine equivalence or
+  arms. Other cells have one. This does not prove cross-engine equivalence or
   resolve the pre-existing concurrency-dependent sequence variation.
 
 **The long-prefill problem is reduced, not fixed in full.** The kernel gain
@@ -154,7 +154,7 @@ remove those execution-plan costs.
 
 Remote roots: `/dev/shm/lunaflux-score-fusion-20260908-r1` (score-only) and
 `/dev/shm/lunaflux-score-fusion-20260908-r2` (combined). `production-flags`
-contains the final matched-flags probes; `serving` contains the Qwen A/B.
+contains the final matched-flags probes. `serving` contains the Qwen A/B.
 Raw request JSON/SSE, outputs, source archives, generated kernels, recipes,
 build logs, sanitizer logs, disassembly and MoonBit runners are retained.
 

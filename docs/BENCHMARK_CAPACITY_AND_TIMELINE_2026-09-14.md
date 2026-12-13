@@ -16,9 +16,9 @@ that records submitted plan sizes. All observed kernel calls used graphs.
 | 16 | 126 | 1024 | 5666.62 ms | 149.34 ms |
 
 C16 submitted **94,352 prefill tokens for 65,536 input tokens**, a 43.97%
-amplification. Pure decode reached 15 rows; the problem is not simply absent
+amplification. Pure decode reached 15 rows. The problem is not only absent
 batching. Profiled rates (212.62 / 174.09 tok/s) agree closely with the plain
-measurements (214.69 / 175.32); profiler timings are not replacement scores.
+measurements (214.69 / 175.32). Profiler timings are not replacement scores.
 
 ## Capacity correction
 
@@ -31,7 +31,7 @@ trial cells use the maximum, not the sum. Prefix reuse must not be assumed.
 The physical KV pool and flattened worker page-table envelope must both grow.
 Increasing only the pool fails `WorkerPlanPages` capacity resolution. Fused
 export previously imposed an 8,192-entry ceiling, too small for the 8,320
-live entries in this batch. Its bounded ceiling is now 16,384; regression
+live entries in this batch. Its bounded ceiling is now 16,384. Regression
 coverage includes 8,193, 8,320, 9,216, 16,384 and rejects 16,385. This does not
 increase any allocation automatically or add work to a live token step.
 
@@ -45,7 +45,7 @@ moon run scripts/plan-benchmark-kv-capacity.mbtx -- 8 1 9216 4096 64 16
 
 Insufficient-capacity trials belong in a separately labeled pressure campaign.
 Do not silently change the declared pool while reusing old layout-bound
-artifacts. The new 9,216-page artifacts are regenerated; fresh observations
+artifacts. The new 9,216-page artifacts are regenerated. Fresh observations
 again selected attention candidate 322 over 318 and 324.
 
 ## Decode split is not a blanket fix
@@ -71,7 +71,7 @@ C1 plus one C8 example. These are synthetic operator tests, not serving scores.
 Local service trace and derived per-step tables:
 `/tmp/lunaflux-long-profile-local-20260914`. Remote originals:
 `/tmp/lflong.ZRjL4F/lunaflux`. The trace runner's initial stop command lacked
-its TMPDIR; the trace was recovered and exported, then the exact child
+its TMPDIR. The trace was recovered and exported, then the exact child
 process group was stopped. Do not call the original runner result a pass.
 
 Decode operator results: `/tmp/lfcapacity.3qmhRb/decode.stdout` and
@@ -100,21 +100,21 @@ trials per cell, prefix reuse disabled. Rates are output tokens/second:
 | 4096 / 64 / 8 | 214.69 | 214.42 | 255.36 | 251.85 |
 | 4096 / 64 / 16 | 175.32 | 228.01 | 266.38 | 260.71 |
 
-The pressure-affected cell gains 30.05% throughput; its wall time falls from
+The pressure-affected cell gains 30.05% throughput. Its wall time falls from
 5,840.8 to 4,491 ms. Other cells are essentially unchanged. Token counts
-passed, but not all generated sequences are bitwise identical across engines;
-these results do not establish cross-engine numerical parity.
+passed, but not all generated sequences are bitwise identical across engines.
+These results do not establish cross-engine numerical parity.
 
 Fresh traces confirm C16 prefill work is exactly 65,536 tokens, not 94,352.
-Steps fall from 126 to 96; pure decode uses 63 steps and prefill/mixed uses 33.
+Steps fall from 126 to 96. Pure decode uses 63 steps and prefill/mixed uses 33.
 LunaFlux kernel time is 4,320.19 ms, with 136.98 ms inter-step gaps. Independently
 profiled vLLM/SGLang kernel totals are 3,805.98/3,748.00 ms. All LunaFlux kernel
 calls in this trace use graphs. The remaining difference cannot be explained
 as missing batching or graph fallback alone.
 
 Plain results: `/tmp/lfcomplete.B1rRhK/THREEWAY.json` and `lunaflux/` on the
-test host. Local fixed trace: `/tmp/lunaflux-complete-profile-final-20260914`;
-baseline traces: `/tmp/lunaflux-baseline-profiles-20260914`.
+test host. Local fixed trace: `/tmp/lunaflux-complete-profile-final-20260914`.
+Baseline traces: `/tmp/lunaflux-baseline-profiles-20260914`.
 
 ## Lane-varying rotary basis storage
 
@@ -122,11 +122,11 @@ The pure compiler already computes the rotary basis ahead of time. Its CUDA
 lowering nevertheless placed the lane-indexed table in constant memory.
 Using read-only device storage retains the same basis, operations and rounding
 boundaries while allowing contiguous lane accesses. Both fusion cuts consume
-this shared lowering; there is no model-specific dispatch or runtime tuning.
+this shared lowering. There is no model-specific dispatch or runtime tuning.
 
 Alternated old/new microbenchmarks passed bitwise output and preserved-KV
 checks. At 2,048 tokens / one row the measured duration falls from approximately
-169.47 to 136.76 microseconds; at 1,528 / one row, 96.76 to 71.37. Small one-row
+169.47 to 136.76 microseconds. At 1,528 / one row, 96.76 to 71.37. Small one-row
 decode is unchanged. Separate selected-kernel counters report 598,016 to
 507,904 LDC instructions and 191.46 to 141.95 microseconds under profiling.
 The profiled durations are not substituted for ordinary benchmark timings.
@@ -143,8 +143,8 @@ rates after both fixes are:
 | 4096 / 64 / 8 | 216.25 | 255.36 | 251.85 |
 | 4096 / 64 / 16 | 229.68 | 266.38 | 260.71 |
 
-The rotary storage change adds approximately 0.73% throughput at 4096/C16;
-combined with the capacity correction the gain is approximately 31.0%.
+The rotary storage change adds approximately 0.73% throughput at 4096/C16.
+Combined with the capacity correction the gain is approximately 31.0%.
 This is not the operator's 16–26% gain applied to the whole engine. C16 wall
 time is now 4,458.4 ms, still 16.0% above vLLM and 13.1% above SGLang.
 All 500 measured requests again have the required output length. Existing
@@ -161,7 +161,7 @@ Remote results: `/tmp/lfreadonly.OZNvH2`. Downloaded archives:
 
 Local warning-denied native check and all 3,741 native tests passed. Native C
 allocation-probe macro warnings remain distinct from MoonBit warnings. The
-benchmark server was stopped after completion; no production cutover occurred.
+benchmark server was stopped after completion. No production cutover occurred.
 
 ## Rejected QKV selection-hoisting experiment
 
@@ -170,9 +170,9 @@ outside `stage_operands`, where all columns in these aligned tiles belong to
 one segment. Launch geometry matched the recipe (4,096 CTAs, 256 threads,
 8,192 dynamic shared bytes). Full output bytes and sampled scalar references
 passed at 1, 8, 16, 128, 1,528 and 2,048 tokens. Register count stayed at 72.
-However, 2,048-token timing increased from approximately 438.43 to 453.80 us;
+However, 2,048-token timing increased from approximately 438.43 to 453.80 us.
 1,528-token timing also regressed. No production compiler change was made.
 Fewer source-level selections alone are not evidence of a faster instruction
 schedule. Raw experiment: `/tmp/lfreadonly.OZNvH2/qkv-segment-v2` on the GPU
-host. The first probe build failed because of a diagnostic macro name clash;
-that failed build is preserved separately under `qkv-segment`.
+host. The first probe build failed because of a diagnostic macro name clash.
+That failed build is preserved separately under `qkv-segment`.

@@ -3,8 +3,8 @@
 ## Outcome and scope
 
 The loading trace identifies a real staging allocation and the replacement
-reader removes it. **Full vLLM loading still fails the early reserve guard;
-there is no fresh vLLM decoder trace.** Two projection alternatives substantially
+reader removes it. **Full vLLM loading still fails the early reserve guard.
+There is no fresh vLLM decoder trace.** Two projection alternatives substantially
 reduce instructions, but neither passes the paired latency gate across the
 tested row counts. They are archived, not selected in serving.
 
@@ -15,7 +15,7 @@ This is not an overall throughput benchmark. No payload hashes, relaxed memory
 limits, changed references, arithmetic tolerances or unqualified deployment.
 
 The physical campaign was bounded to two loading trials and two projection
-candidates. Unsuccessful experiments are retained rather than reported as fixes.
+candidates. Unsuccessful experiments are retained instead of reported as fixes.
 
 ## Loading: from suspected lifetime to an observed allocation
 
@@ -32,13 +32,13 @@ With local mode, concurrency 1 and `memory_limit=0`, that buffer is sized for th
 largest tensor across the file list, not for the current tensor. Here its extent
 is **1,268,776,960 bytes (1.182 GiB)**, even while ordinary expert tensors are
 only a few MiB. Rank 0's logged address lies inside the anonymous mapping
-`ee0820600000-ee086c000000`; its size is 1,239,040 KiB and observed RSS/PSS is
+`ee0820600000-ee086c000000`. Its size is 1,239,040 KiB and observed RSS/PSS is
 1,239,024 KiB. The mapping becomes fully resident while loading progresses.
 
 At index 0→15,360, worker anonymous PSS rises 1,618,092→2,923,212 KiB. In the
 same interval, libc arena size changes only 757,702,656→759,865,344 bytes and
 live arena bytes 573,402,272→573,903,472. This directly locates the large reader
-mapping; it is not evidence of a 1.3 GiB growing malloc freelist, tensor-object
+mapping. It is not evidence of a 1.3 GiB growing malloc freelist, tensor-object
 leak, or CUPTI allocation. Shared-memory PSS is not assumed to be POSIX `/dev/shm`
 and is not added to device accounting as independent physical memory.
 
@@ -77,8 +77,8 @@ The owned reader also bypasses Runai's initialization, so the entire PSS delta
 is not attributed exclusively to the buffer. The buffer's own mapping/extent
 is separately observed. The last rank-0 sample reaches index 130,176 with
 1,533,728 KiB anonymous PSS. Large individual tensors still have a transient
-cost: `lm_head.weight` and `embed_tokens.weight` are each 1,268,776,960 bytes;
-rank 0's post-yield anonymous PSS is 2,920,472/2,672,504 KiB at those frontiers.
+cost: `lm_head.weight` and `embed_tokens.weight` are each 1,268,776,960 bytes.
+Rank 0's post-yield anonymous PSS is 2,920,472/2,672,504 KiB at those frontiers.
 The replacement removes permanent maximum-size staging, not all large tensors.
 
 | Loading trial | Host minimum R0/R1, GiB | GPU maximum R0/R1, GiB | Result |
@@ -87,7 +87,7 @@ The replacement removes permanent maximum-size staging, not all large tensors.
 | Independent owned reader | 17.305 / 20.047 | 89.628 / 89.628 | Early guard; retired |
 
 The existing 18 GiB early guard remained unchanged ahead of the user's 16 GiB
-floor. Samples remain above 16 GiB; these are sampled envelopes, not guaranteed
+floor. Samples remain above 16 GiB. These are sampled envelopes, not guaranteed
 continuous minima. Container memory and memory+swap remain 96 GiB, with no
 additional swap. Exit 137 follows requested retirement and is not an OOM claim.
 The owned reader made much more loading progress, but **did not reach readiness**.
@@ -109,19 +109,19 @@ the retained matched reference leaf's 2,293,848 (7.46×). Keeping those baseline
 separate is necessary to avoid inventing a production improvement.
 
 Local source `../vlm/vllm/model_executor/layers/linear.py` routes
-`UnquantizedLinearMethod.apply` through `dispatch_unquantized_gemm`; on this CUDA
+`UnquantizedLinearMethod.apply` through `dispatch_unquantized_gemm`. On this CUDA
 path `layers/utils.py::default_unquantized_gemm` uses `torch.nn.functional.linear`.
 The actual installed selected leaf was measured as
 `nvjet_sm121_tst_mma_128x64x64_4_32x64x64_tmaAB_bz_TNNN`.
-The closed nvjet implementation is not readable source in `../vlm`; its retained
+The closed nvjet implementation is not readable source in `../vlm`. Its retained
 SASS, not a guessed library name, establishes uniform TMA coordinates, swizzled
 loads, fragment reuse and phase waits. Grid 256 alone does not prove a split-K
 factor or its useful output decomposition.
 
 The accepted generated SASS recomputes row/lane validity, swizzled destinations
 and 64-bit source pointers inside each K-epoch copy loop. The new experiment
-represents invariant operand ownership in immutable `MatrixFragmentPipeline`;
-private CUDA lowering computes addresses once, advances only K/slot offsets,
+represents invariant operand ownership in immutable `MatrixFragmentPipeline`.
+Private CUDA lowering computes addresses once, advances only K/slot offsets,
 and unrolls fixed copy atoms. The matrix fold remains ascending K16 F32 with
 BF16 publication and two shared/register slots. There is no new compiler
 reference comparison or model-specific hardware branch.
@@ -192,8 +192,8 @@ All trace loss/error/refused counters are zero (rank records 13,778/22,078).
 
 Both selected passes contain the complete 45-layer decoder and 90 collectives.
 The boundary is first HC pre through final HC post: embedding, vocabulary head,
-sampling and HTTP are excluded. The shared expert runs alongside routed work;
-they join before local combine and one MoE reduction. First three FFNs are dense.
+sampling and HTTP are excluded. The shared expert runs alongside routed work.
+They join before local combine and one MoE reduction. First three FFNs are dense.
 
 | Rank/pass | Decoder, ms | TP union, ms | Shared overlap, ms | Shared uncovered, ms |
 | --- | ---: | ---: | ---: | ---: |
@@ -227,17 +227,17 @@ round deployed no change that could support a production speedup claim.
 
 Paired collective alignment uncertainty is 0.258 ms, so rank arrival differences
 are intervals, not synchronized-clock point estimates. Rank 0's first cold
-collective takes 2.246 ms; 1.448–1.706 ms is bounded as early arrival. Rank 1's
+collective takes 2.246 ms. 1.448–1.706 ms is bounded as early arrival. Rank 1's
 corresponding interval is 0.656 ms. Warm first intervals are 0.583/0.201 ms.
 These are not inferred wire-transfer times.
 
 The first two dense-FFN reductions on rank 1 are 0.193/0.174 ms cold and
 0.200/0.174 ms warm. The old 3 ms stall does not reappear there. Across all sites,
 the largest interval after both ranks start is bounded below 0.798 ms cold and
-0.333 ms warm. Broad summed early-arrival bounds are retained in the JSON; they
+0.333 ms warm. Broad summed early-arrival bounds are retained in the JSON. They
 must not be treated as a precise additive network budget.
 
-Rank-1 decoder→next-chunk handoff is 4.194 ms cold / 3.954 ms warm; 3.860/3.618 ms
+Rank-1 decoder→next-chunk handoff is 4.194 ms cold / 3.954 ms warm. 3.860/3.618 ms
 has no recorded device work. Rank 0 is 3.780/3.806 ms, with 3.447/3.476 ms
 uncovered. This filtered trace alone does not identify the CPU-side cause.
 
@@ -247,7 +247,7 @@ No fresh rank-0 vLLM pass exists. Both fresh loading failures are explicitly
 retained, not replaced by the older trace without a label.
 
 Trace sampled memory maxima: GPU 94.241/94.270 GiB, host minima 17.092/18.911 GiB,
-ranks 0/1; owned swap zero. Failed reference owners and native trace owners were
+ranks 0/1. Owned swap zero. Failed reference owners and native trace owners were
 retired before restarting the accepted GLM service.
 
 ## Validation and remaining work
@@ -255,13 +255,13 @@ retired before restarting the accepted GLM service.
 Owned-reader source tests 2/2, observer 1/1, CPU fixture, and standalone fixture
 check pass. After withdrawing the kernel changes, grouped-matrix/tiled-source
 tests pass 37/37. Native check passes with the existing migration-warning
-exclusions `-20-25-29-35-79-92`; this is not a new clean full-release-suite claim.
+exclusions `-20-25-29-35-79-92`. This is not a new clean full-release-suite claim.
 Scoped `moon info` reports 121 existing migration warnings and zero errors.
-Only the three task scripts were formatted; unrelated migration files remain.
+Only the three task scripts were formatted. Unrelated migration files remain.
 
 Still unresolved: the last loading reserve loss outside the observed reader
 mapping, fresh vLLM two-rank capture, and a projection implementation that
-reduces latency rather than only counters. Next measurement needs simultaneous
+reduces latency instead of only counters. Next measurement needs simultaneous
 allocation ownership during that last host-memory fall and instruction-local
 wait attribution for the dependency/retirement schedule. Neither repeating the
 same geometry nor blindly removing barriers is justified by this evidence.
@@ -270,7 +270,7 @@ Restoration is complete. Evidence is recorded in
 `/tmp/lunaflux-glm-loader-maps-restoration-20261021-v1`: both accepted units are
 active, private health is healthy, and the complete arithmetic response is
 `323` with `finish_reason=stop`. The sampled restoration GPU maxima are
-94.239/94.268 GiB and host minima 17.074/18.947 GiB, ranks 0/1; owned swap is zero.
+94.239/94.268 GiB and host minima 17.074/18.947 GiB, ranks 0/1. Owned swap is zero.
 The observer retired after saving the terminal units, health and answer.
 This verifies service restoration, not a public-key test or broad model quality.
 
@@ -278,20 +278,20 @@ This verifies service restoration, not a public-key test or broad model quality.
 
 This follow-up is a separate bounded campaign: two loading trials and two
 projection schedules. The previous results above are retained, not overwritten.
-**Weight loading now completes; vLLM readiness and a fresh two-rank execution
+**Weight loading now completes. VLLM readiness and a fresh two-rank execution
 trace still do not. Neither new projection schedule qualifies for serving.**
 
 ### Loading completion is not readiness
 
 The first trial adds before-read/before-consumer/consumer-returned snapshots for
 large tensors. The independent process observer captures the API, engine and
-worker PSS categories, not just the worker. Its initial concurrent file writes
-failed; the partial log is retained and cannot explain the final peak. The
+worker PSS categories, not only the worker. Its initial concurrent file writes
+failed. The partial log is retained and cannot explain the final peak. The
 observer is repaired by giving each rank its own file/handle.
 
 The second trial uses an explicit external-loader alternative: independent
 copy-on-write, page-aligned mappings per yielded tensor. Clean pages remain
-file-backed; retained tensors own their mappings and mutations cannot change
+file-backed. Retained tensors own their mappings and mutations cannot change
 the checkpoint or following tensors. The CPU fixture checks retained BF16,
 F32, U8, I64 and E4M3 bytes and mutation isolation. No reusable-buffer alias,
 payload hashing, inference arithmetic, compiler import or serving-default
@@ -304,13 +304,13 @@ while the iterator prepares the next one. Before the embedding consumer runs,
 the owned-reader worker has **4,172,516 KiB anonymous PSS (3.979 GiB)** versus
 **2,055,380 KiB (1.960 GiB)** for the mapped reader, a2.019GiB reduction at that
 frontier. The older post-yield-only samples missed this simultaneous ownership.
-The mapped reader does not allocate anonymous payload pages before yielding;
-its PSS still rises during the consumer. This is not a zero-copy inference claim.
+The mapped reader does not allocate anonymous payload pages before yielding.
+Its PSS still rises during the consumer. This is not a zero-copy inference claim.
 
 Both ranks finish all **150,226 tensors**. Rank 1 reports 88.46 GiB model memory
 and 220.803 seconds loading. This is a loading result, not a throughput test.
 The installed reference's `w1_weight_scale_2`/`w3_weight_scale_2` accuracy warning
-is retained; completion is not a model-correctness pass.
+is retained. Completion is not a model-correctness pass.
 The next stop is during CUDA-graph warmup, after KV setup and kernel warmup.
 The previously implicated worker reader buffer is not an adequate explanation
 for this later phase.
@@ -325,15 +325,15 @@ rank-0 host sample: 16,588,668 KiB = 15.820 GiB, below the requested 16 GiB
 floor. Rank 1 reached 16.852 GiB.** The controller-only table is therefore not
 the full observed envelope. The 18 GiB early guard did request retirement, but
 the process continued allocating during the stop interval. Both containers
-were retired; no third full-model loading trial was attempted. Owned process
-swap is zero in the captured rollups; unrelated system swap is nonzero and
+were retired. No third full-model loading trial was attempted. Owned process
+swap is zero in the captured rollups. Unrelated system swap is nonzero and
 changed. Do not describe this campaign as satisfying the host-memory gate.
 
 At rank 0's lowest independent sample, worker anonymous PSS is 2,285,604 KiB,
 up from roughly 1.44–1.50 million KiB while loading. The API and engine stay
 near 1,156,080 and 691,076 KiB respectively. Rank 1's worker reaches
 2,343,500 KiB. This identifies the growing **process** during warmup, not the
-individual Python/CUDA allocation call. GPU use also rises; PSS and device
+individual Python/CUDA allocation call. GPU use also rises. PSS and device
 accounting must not be summed as disjoint physical memory.
 
 The installed model's weight/scale retention helpers and local
@@ -359,17 +359,17 @@ They are isolated leaves, not full-model graphs or throughput benchmarks.
 
 Native accepted `p1_s0` has 39,712 samples:
 
-- 23,928 long-scoreboard samples; 22,720 (94.95%) occur immediately after
+- 23,928 long-scoreboard samples. 22,720 (94.95%) occur immediately after
   `DEPBAR.LE SB0, 0x1`, the asynchronous operand wait.
-- 8,961 barrier samples; 8,801 (98.21%) occur after the deferred publication
+- 8,961 barrier samples. 8,801 (98.21%) occur after the deferred publication
   barrier. Only 160 are at the shared-reader retirement boundary.
-- 17,119,232 executed warp instructions; profile duration 367.232 us.
+- 17,119,232 executed warp instructions. Profile duration 367.232 us.
 
 The installed vLLM `nvjet_sm121_tst_mma_128x64x64_4_32x64x64_tmaAB_bz_TNNN`
 has 26,252 samples: 3,601 long-scoreboard, 67 barrier and **16,811 sleeping**.
 Its executed SASS contains predicated `UTMALDG.3D`, transaction-phase checks,
 `NANOSLEEP.RAND.WARP.SYNCS`, and independent HMMA accumulators. It executes
-2,293,460 warp instructions; profile duration 340.864 us.
+2,293,460 warp instructions. Profile duration 340.864 us.
 
 Thus the reference has not eliminated waiting: much of its sampled waiting is
 represented as phase-driven sleep. Its smaller scoreboard/barrier counters
@@ -381,7 +381,7 @@ not evidence that the arithmetic operation itself caused memory latency.
 Root: `/tmp/lunaflux-glm-projection-wait-pc-20261021-v1`, including both NCU
 reports, raw metrics and source/SASS CSV. Cache and clocks are uncontrolled and
 the reports retain those warnings. The earlier 4.46x instruction ratio belongs
-to a rejected candidate; this accepted leaf's ratio is approximately 7.46x,
+to a rejected candidate. This accepted leaf's ratio is approximately 7.46x,
 which still does not imply 7.46x execution time.
 
 ### Tested schedule changes and why they were not enabled
@@ -425,16 +425,16 @@ The third epoch regresses the target64-row median55.35%.
 Earlier refill does not materially remove the observed wait shares or traffic.
 More shared buffering lowers the scoreboard share while reducing resident work
 and making completion substantially worse. These controlled non-wins rule out
-these two simple schedule changes; they do not prove that no better ownership,
+these two simple schedule changes. They do not prove that no better ownership,
 bulk-transfer or producer/consumer schedule exists.
 
 All active/inactive outputs pass the existing byte and sampled F64 gates at
 rows0/1/3/22/36/64/65. No sanitizer or serving qualification is claimed for
 these rejected schedules. The initial full-residency source had a misplaced
-preprocessor directive and failed compilation; its v1 artifacts are retained.
+preprocessor directive and failed compilation. Its v1 artifacts are retained.
 Corrected v2 and the separate third-epoch v3 are retained. All compiler/kernel
 edits were withdrawn and archived in
-`benchmarks/experiments/glm_operand_residency_20261021.patch`; no new policy is
+`benchmarks/experiments/glm_operand_residency_20261021.patch`. No new policy is
 selected by serving and there is no permanent experimental IR/API burden.
 
 Roots: `/tmp/lunaflux-glm-projection-staging-resident-20261021-v2` and `-v3`,
@@ -447,7 +447,7 @@ and preserves the precise generated alternatives for reproduction.
 cold and warm, one complete64-token chunk across45 layers/90 collectives per
 window. Selected execution remains scales+bulk, local MoE combine, BF16 TP,
 accepted fragment pipeline and16-site collective graph windows. No rejected
-candidate was deployed. The fixed prompt has7,973 uncached tokens; the response
+candidate was deployed. The fixed prompt has7,973 uncached tokens. The response
 drain is not an overall benchmark. The separate correctness request returns323.
 Final trace records are12,942/24,207, with dropped/invalid/errors/refused all0.
 
@@ -467,15 +467,15 @@ Final trace records are12,942/24,207, with dropped/invalid/errors/refused all0.
 
 The historical column is the retained October19 trace, not a fresh matched
 control or a rate/throughput comparison. The warm native trace is close to
-the earlier accepted-path warm275.810ms; this unchanged executable is not a
+the earlier accepted-path warm275.810ms. This unchanged executable is not a
 new optimization win. The cold capture shows broad rank1 compute elongation,
-not just a single TP kernel. No clock/power/page-fault attribution was collected
-for that event, so its cause remains unassigned rather than guessed.
+not only a single TP kernel. No clock/power/page-fault attribution was collected
+for that event, so its cause remains unassigned instead of guessed.
 
 Clock-alignment uncertainty is0.244ms cold /0.249ms warm. Across cold TP sites,
 rank0 early-arrival waiting totals80.186–98.373ms of its107.244ms collective
-intervals. Its first collective is1.060ms with0.498–0.741ms early arrival;
-rank1's first collective is0.439ms. The first two dense-FFN reductions onrank1
+intervals. Its first collective is1.060ms with0.498–0.741ms early arrival.
+Rank1's first collective is0.439ms. The first two dense-FFN reductions onrank1
 are0.176/0.167ms cold and0.171/0.171ms warm. Maximum residual intervals after
 both ranks start are bounded above2.185/2.068ms cold and0.707/0.711ms warm,
 ranks0/1. These are overlap bounds, not isolated network wire times.
@@ -483,8 +483,8 @@ ranks0/1. These are overlap bounds, not isolated network wire times.
 No compute/TP overlap is observed. Shared-expert covered/uncovered times are
 107.485/0.142ms and126.916/0.194ms cold,108.845/0.091ms and108.253/0.096ms warm,
 ranks0/1. Adding the shared stream's entire duration to MoE would double-count.
-Decoder→next-chunk handoff is2.564/2.715ms cold and1.584/1.728ms warm;
-uncovered device intervals are2.085/2.225ms and1.251/1.388ms respectively.
+Decoder→next-chunk handoff is2.564/2.715ms cold and1.584/1.728ms warm.
+Uncovered device intervals are2.085/2.225ms and1.251/1.388ms respectively.
 The filtered trace does not assign those intervals to a specific CPU cause.
 
 The native trace stays within the requested sampled envelope: GPU maxima
@@ -493,10 +493,10 @@ erase the separate reference warmup reserve violation described above.
 
 After withdrawing both experiments, affected grouped-matrix/tiled-source tests
 pass37/37 and warning-denied native check passes with the existing migration
-exclusions. Loader-source tests pass3/3; the observer and fixture runner check
+exclusions. Loader-source tests pass3/3. The observer and fixture runner check
 successfully, and the mapped-reader CPU fixture passes. Scoped `moon info`
-reports121 existing migration warnings,0errors. Task scripts were formatted;
-unrelated dirty migration files remain untouched. No new full-release-suite or
+reports121 existing migration warnings,0errors. Task scripts were formatted.
+Unrelated dirty migration files remain untouched. No new full-release-suite or
 sanitizer success is claimed for the rejected experiments.
 
 Restoration evidence: `/tmp/lunaflux-glm-process-waits-restoration-20261021-v1`.
@@ -504,5 +504,5 @@ Both accepted GLM units are active, private health is healthy, and the fresh
 answer is323 with `finish_reason=stop`. GPU maxima94.239/94.268GiB, host
 minima17.526/19.287GiB, owned swap0. No experimental projection was installed.
 The loading lifetime improvement is retained only in the external reference
-loader; warmup allocations and a qualified projection wait reduction remain
+loader. Warmup allocations and a qualified projection wait reduction remain
 open. No overall benchmark or payload hash was run.

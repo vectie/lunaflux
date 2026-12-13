@@ -5,7 +5,7 @@ Implementation: `c04b9de`. This follows
 
 The compact two-stage implementation improves the isolated decode attention
 operator over the preceding vectorized compiler kernel. It is not yet selected
-by the production AOT adapters; no new Qwen serving tokens/s result or new
+by the production AOT adapters. No new Qwen serving tokens/s result or new
 vLLM/SGLang comparison is claimed here. Production was not changed.
 
 ## Compiler changes
@@ -27,7 +27,7 @@ vLLM/SGLang comparison is claimed here. Production was not changed.
 
 This is a functional compiler scheduling optimization: preserve the pure
 map/fold result while changing the realization of storage and effects. It is
-not a claim that every functional program can be pipelined automatically; this
+not a claim that every functional program can be pipelined automatically. This
 realization currently covers grouped split-subgroup decode attention.
 
 ## Experiment that did not work
@@ -40,8 +40,8 @@ many split8 shapes regressed substantially. More stages alone are not a win.
 
 The first 32-token experiment recovered the storage footprint, but also moved
 split boundaries. The bitwise check failed at context 59 in split8. This run
-was retained as failed; it was not benchmarked or relabeled successful. The
-generic partition-grain separation fixed the numerical grouping rather than
+was retained as failed. It was not benchmarked or relabeled successful. The
+generic partition-grain separation fixed the numerical grouping instead of
 loosening the comparison. The corrected run passes bitwise comparisons.
 
 | Resource | Vector K64 | Async K64 x2 | Async K32 x2 |
@@ -56,14 +56,14 @@ Actual occupancy and stall-counter attribution were not recollected this run.
 
 ## Measured operator latency
 
-RTX 5060 Ti, BF16, Q16/KV8/head128/page8; deterministic scattered-page fixture.
+RTX 5060 Ti, BF16, Q16/KV8/head128/page8. Deterministic scattered-page fixture.
 Three independent trials per shape/version, 200 launches captured in a CUDA
 graph, three warm replays and one timed replay, reversed version order in the
 middle trial. The GPU had no competing compute process. Times are means in
 microseconds, and speedup is old latency divided by new latency.
 
 The table uses the corrected K32 campaign's interleaved vector control. B1
-split8 includes its partial and merge kernels; B8 direct is a single kernel.
+split8 includes its partial and merge kernels. B8 direct is a single kernel.
 These routes match the previous serving experiment, not a newly changed
 dispatch policy. Full direct/split8/partial/merge matrices are in `summary.csv`.
 
@@ -81,9 +81,9 @@ dispatch policy. Full direct/split8/partial/merge matrices are in `summary.csv`.
 | 8 | 4096 | direct | 624.959 | 531.473 | 1.176x |
 
 For context, the four implementation variants on B8 direct are below. Scalar,
-vector and K64 pipeline were interleaved in campaign A; vector and K32 pipeline
+vector and K64 pipeline were interleaved in campaign A. Vector and K32 pipeline
 were interleaved in campaign B. The two vector columns expose cross-campaign
-variation rather than pretending all four were one interleaved experiment.
+variation instead of pretending all four were one interleaved experiment.
 
 | Context | Scalar A | Vector A | Async K64 A | Vector B | Async K32 B |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -103,7 +103,7 @@ variation rather than pretending all four were one interleaved experiment.
   explicit resource teardown pass. These deterministic fixtures do not prove
   bitwise equivalence for every possible input.
 - memcheck, racecheck, synccheck and initcheck pass at B8/context128, covering
-  buffer reuse; racecheck reports zero hazards. No sanitizer timings enter the
+  buffer reuse. Racecheck reports zero hazards. No sanitizer timings enter the
   performance table. No new soak or production campaign was run.
 
 ## Reproduction and remaining integration
@@ -133,5 +133,5 @@ CUDA 13.1.115 nvcc hash:
 
 Next: wire measured, device/shape-scoped selection into the serving AOT
 adapters and rerun Qwen end-to-end with unchanged token vectors. Production
-adapters still explicitly request synchronous, one-stage capabilities; this
+adapters still explicitly request synchronous, one-stage capabilities. This
 commit must not be reported as an already deployed serving improvement.

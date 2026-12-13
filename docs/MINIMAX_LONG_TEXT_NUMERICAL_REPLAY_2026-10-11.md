@@ -19,13 +19,13 @@ independent embedding match at all 716,800 values. First divergence is layer 1.
 | Layer 50 | 0.9633% | 22.1058% |
 
 Layer 50 has RMSE 0.9991901 and maximum absolute difference 224. Row 139's
-relative L2 is 1.2314%; row 5's cosine is 0.9763587. Large channels dominate
+relative L2 is 1.2314%. Row 5's cosine is 0.9763587. Large channels dominate
 the global norm, so global relative L2 alone conceals substantial row errors.
 These are measured differences, not an acceptance tolerance or parity claim.
 
 Turning off reduced-precision BF16 projection reductions in the reference
 produces the **same final 716,800 BF16 values** for this shape. That setting
-does not explain this case's full-prefix discrepancy; the earlier three-token
+does not explain this case's full-prefix discrepancy. The earlier three-token
 sample's 11% RMSE reduction must not be generalized to longer inputs.
 
 ## Same-input layer 7 replay
@@ -51,7 +51,7 @@ issue, but rules out attributing this jump solely to a layer-7 indexing bug.
 ## Where input differences amplify
 
 Compare all sixteen snapshots from the two independent reference layer replays.
-Only their input hidden states differ; weights and arithmetic stay identical.
+Only their input hidden states differ. Weights and arithmetic stay identical.
 
 | Operator frontier | Row 5 relative L2 |
 | --- | --- |
@@ -74,7 +74,7 @@ remain necessary before defining acceptance.
 Two new independent probes consume the respective captured layer-7 operator
 inputs. Each executes Q/K/V, output, gate, up and down with library BF16,
 full-reduction BF16, F32 and F64 projection arithmetic. Original layer-7 weights
-are used; all four outputs are rounded to the **same BF16 output boundary**.
+are used. All four outputs are rounded to the **same BF16 output boundary**.
 The probes do not form a full F64 encoder or an unrounded F64 MLP chain.
 
 | Row-5 comparison | Gate relative L2 | Up relative L2 | Down relative L2 |
@@ -90,15 +90,15 @@ down's projection precision as the explanation for this row's large jump.
 Gate/up projections themselves show much smaller differences than their
 13.5684% activation-product difference. That localizes the next investigation
 to how changed operands combine through SiLU/product and propagate from earlier
-layers, rather than changing every projection's accumulation policy blindly.
+layers, instead of changing every projection's accumulation policy blindly.
 It does not establish full-model quality or prove all native operators correct.
 
 Both precision probes exit 0, are not OOM-killed, report zero retained tensors,
 and leave no GPU owner. Each retains at most the enforced 2-GiB tensor budget
-inside an 8-GiB/no-swap container; actual container peak was not captured.
+inside an 8-GiB/no-swap container. Actual container peak was not captured.
 The twenty-four MLP comparisons are CPU-only. Their comparator also fixes an
 unrelated diagnostic defect: nonzero error against an all-zero reference now
-reports infinite relative error rather than zero. Existing 140-token norms are
+reports infinite relative error instead of zero. Existing 140-token norms are
 nonzero, so this fix does not change the previously recorded measurements.
 
 ## Gate versus up operand factorization
@@ -107,7 +107,7 @@ The unchanged reference SiLU/product now evaluates both original gate/up pairs
 and both cross-input pairs. Each original pair reproduces its earlier captured
 reference activation **bitwise at all 3,584,000 values**. This establishes the
 recombination's identity before interpreting the hybrids. Ten CPU comparisons
-then separate gate changes from up changes; relative norms are not additive.
+then separate gate changes from up changes. Relative norms are not additive.
 
 | Row-5 operand substitution | Relative L2 |
 | --- | --- |
@@ -131,7 +131,7 @@ One channel accounts for **99.9496% of row 5's squared activation error**:
 | SiLU/product output | 113 | 131 |
 
 BF16 and F64 preceding projections round to the same gate/up values at this
-channel. Changing only gate reproduces 113 versus 131; changing only up does
+channel. Changing only gate reproduces 113 versus 131. Changing only up does
 not alter this channel. A small global gate norm difference therefore conceals
 a larger relative change in this particular gate, multiplied by a large up
 value. This is measured propagated-input sensitivity in the independent
@@ -141,7 +141,7 @@ followed by diverse caption and media-quality comparisons.
 
 The eight-output activation probe exits 0, reports retained bytes zero, is not
 OOM-killed and leaves no GPU owner. It uses the same 2-GiB retained-tensor and
-8-GiB/no-swap limits; actual peak memory was not captured. Its roughly one-second
+8-GiB/no-swap limits. Actual peak memory was not captured. Its roughly one-second
 container lifetime is not a throughput benchmark. Production arithmetic, native
 ABI and model dependencies remain unchanged.
 
@@ -157,7 +157,7 @@ to the same 1.6796875/1.8828125 BF16 values as the earlier GPU projection probes
 | Sum of absolute products | 152.4096744 | 152.4689463 |
 | Absolute-product sum / absolute dot | 90.8687 | 80.8861 |
 
-The measured signed dot-product change is 0.207732529; the sum of absolute
+The measured signed dot-product change is 0.207732529. The sum of absolute
 changed contributions is 0.942438704. Substantial positive/negative cancellation
 makes this particular gate sensitive to the changed BF16 input. Its row-level
 input relative L2 is 0.764746%, consistent with the captured normalization
@@ -169,23 +169,23 @@ A fifty-layer hidden-channel trace shows row 5/channel 1,496 identical through
 layer 4. It first differs at layer 5 (16 versus 16.125), remains different at
 layer 6 (19.25 versus 19.375), and reaches the stated 24/24.25 values after
 layer-7 attention residual and MLP normalization. The trace localizes a frontier,
-not which native operator caused the divergence; matched-input layer replay is
+not which native operator caused the divergence. Matched-input layer replay is
 needed to separate local differences from propagation.
 
 Two subsequent complete layer-5 replays perform that separation. Reference
 layer 5 on reference hidden-4 reproduces all 716,800 propagated hidden-5 values
 bitwise. At row 5/channel 1,496, native layer 5 and reference layer 5 on the
-**same native hidden-4** both produce 16; reference layer 5 on reference
+**same native hidden-4** both produce 16. Reference layer 5 on reference
 hidden-4 produces 16.125. Thus this particular offset is reproduced by changing
 the earlier whole-row input, not by a local discrepancy in the matched layer-5
 output coordinate. The full row's local relative L2 is 0.099589%, versus
-0.387955% between the two reference input replays; these norms are not additive.
+0.387955% between the two reference input replays. These norms are not additive.
 This does not eliminate other local layer-5 differences or identify which
 earlier operator originally perturbed the input.
 
 Both layer replays exit 0 without OOM, report retained bytes zero and leave
 no GPU owner. They use 8-GiB/no-swap containers and the existing 2-GiB retained
-tensor limit; actual peaks were not captured. Their lifetimes are not a matched
+tensor limit. Actual peaks were not captured. Their lifetimes are not a matched
 throughput benchmark.
 
 The CPU container exits 0 without OOM, retains no tensors, and uses a 1-GiB
@@ -197,8 +197,8 @@ hash weights. No production arithmetic changes follow from this diagnostic.
 The native run uses the existing `e704acf5` ARM binary, an exact 140-row text
 AOT compiled for `sm_121`, a 60-GiB device budget and an 80-GiB/no-swap user
 unit. It reports 51,506,191,840 weight bytes and 16,702,016 request bytes,
-finite final output and successful exit. Unit runtime is 71.128 seconds;
-reported cgroup host-memory peak is 2.8 GiB and swap peak is zero. That host
+finite final output and successful exit. Unit runtime is 71.128 seconds.
+Reported cgroup host-memory peak is 2.8 GiB and swap peak is zero. That host
 peak does **not** measure all CUDA unified-memory residency.
 
 The independent encoder and layer replays use an 8-GiB/no-swap container and
@@ -230,8 +230,8 @@ Hidden-channel trajectory:
 `/tmp/lunaflux-minimax-layer7-activation-comparison-20261011-v1/hidden-row5-channel1496.txt`.
 
 The driver lives in the separate `benchmarks/checkpoint_aten_reference` module.
-`scripts/replay-minimax-encoder-layer.mbtx` collects one-layer outputs;
+`scripts/replay-minimax-encoder-layer.mbtx` collects one-layer outputs.
 `scripts/compare-minimax-encoder-operators.mbtx` accepts an explicit comparison
 scope and `input-hidden` frontier. Variable-row native collection requires exact
-matching `SOURCES.v1` geometry and computes output extents before execution;
-it does no artifact checksum scan. These tools are not startup prerequisites.
+matching `SOURCES.v1` geometry and computes output extents before execution.
+It does no artifact checksum scan. These tools are not startup prerequisites.

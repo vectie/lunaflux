@@ -31,7 +31,7 @@ requests per trial. They are candidate gates, not substitutes for the complete
 The padded-matrix experiment was stopped after its first complete eight-request
 trial because the regression was far outside run-to-run noise. Padding M=1 to
 M=16 spent matrix throughput on fifteen dead rows and added a shared-memory
-barrier for every reduction tile; fewer launches did not compensate for that
+barrier for every reduction tile. Fewer launches did not compensate for that
 work amplification.
 
 ## Latest accepted token vector
@@ -39,7 +39,7 @@ work amplification.
 The accepted compiler-only LunaFlux result is source commit `608db7a`, source
 archive SHA-256 `205a7c1c…7e1aa`. Each row is one `(input tokens, maximum
 output tokens, concurrency)` point. `Change` compares LunaFlux with the prior
-`72e53a6` vector; positive values are faster.
+`72e53a6` vector. Positive values are faster.
 
 | Input | Output | Concurrency | LunaFlux tok/s | Change | vLLM tok/s | SGLang tok/s | llama.cpp tok/s | LunaFlux TTFT | LunaFlux ITL |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -61,7 +61,7 @@ joins, 202 have the same complete output-token hash and 694 diverge. The latter
 include rows where all four engines have different greedy hashes, so the
 published harness correctly marks `speed_comparison_valid=false`. The numbers
 above are descriptive throughput and latency measurements until correctness is
-compared against a numerical/reference tolerance rather than requiring every
+compared against a numerical/reference tolerance instead of requiring every
 long greedy continuation to remain bit-identical.
 
 ## Interpretation
@@ -73,7 +73,7 @@ long greedy continuation to remain bit-identical.
   and MLP now dominate.
 - LunaFlux remains behind vLLM and SGLang, especially at c32 and long prefill.
   The next structural work is a distinct prefill ABI with batch-wide tiled
-  projection/MLP and long-prefill tiled attention; the cooperative projection
+  projection/MLP and long-prefill tiled attention. The cooperative projection
   kernel must not be forced through the decode entry point.
 - A candidate is accepted only when the full token vector improves without a
   material regression in another region. Source-size reductions or isolated

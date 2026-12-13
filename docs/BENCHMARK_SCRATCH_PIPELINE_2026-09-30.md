@@ -1,6 +1,6 @@
 # Scratch lifetime reuse and decode readiness pipelines
 
-This follow-up implements the source-level diagnosis rather than adding another
+This follow-up implements the source-level diagnosis instead of adding another
 IR layer or forcing a new kernel family to win. Completed end-to-end and fresh
 pinned reference measurements are recorded below. It does not close every gap
 identified in the source review.
@@ -22,25 +22,25 @@ identified in the source review.
    This new numerical family is **not yet a production runtime split route**.
 4. **Selection:** bounded offline measurements compare all legal finalists,
    including the existing schedules. Typed canonical exports are used for the
-   runtime entry points; diagnostic symbols cannot be substituted into a serving
+   runtime entry points. Diagnostic symbols cannot be substituted into a serving
    bundle. Candidates absent under the resource cap are skipped, not fabricated.
 
 The semantic and physical plans are immutable MoonBit values. GPU writes,
 barriers and asynchronous readiness remain explicit lowering effects. No model
 builder or scheduler imports CUDA-specific scheduling decisions. These changes
-are general compiler mechanisms exercised with a Qwen3-0.6B workload; they do
+are general compiler mechanisms exercised with a Qwen3-0.6B workload. They do
 not establish equal benefit across all models and devices.
 
 Kernel source snapshot: `466ede5c`, archive SHA-256
 `1882919d5c6757c39c929dde146df3fbd2fcc786be84be022bdb36759558089c`.
 Calibration availability fix: `9d4ea9a3`. Canonical export and isolated campaign
 packaging fixes: `8cfb7fc1`, `0fa441b0`, `0d5eee11`. Spark-only target substitutions
-are sm121/CUDA 13.0.88; unrelated working-tree changes are excluded.
+are sm121/CUDA 13.0.88. Unrelated working-tree changes are excluded.
 
 ## Calibration
 
 Spark GB10, 48 SMs, UUID `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`.
-Five paired unprofiled samples per candidate/cell; runtime-bucket geometry.
+Five paired unprofiled samples per candidate/cell. Runtime-bucket geometry.
 Ten cells cover short/long prefill, 1/8/16 decode rows and 127/4095 history.
 Resources and candidate source identities accompany the workload-scoped records.
 
@@ -55,7 +55,7 @@ Resources and candidate source identities accompany the workload-scoped records.
 
 In the paired C1/history4095 probe, c452 improves blockwise c450 from
 1005.899 to 724.478 µs (28.0%). It does not beat every existing decode schedule.
-Its reported local allocation is 192 bytes/thread; register and local-memory
+Its reported local allocation is 192 bytes/thread. Register and local-memory
 cost must not be hidden behind the asynchronous-copy label. Candidate c453 is
 absent from the 48 KiB serving frontier, not a failed numerical experiment.
 
@@ -76,18 +76,18 @@ reached model serving, and none is relabeled as a performance result.
 
 Primary run directory:
 `/home/wlc004s/lunaflux-scratch-pipeline-v2-20260930.3g24CVOM`.
-Selected package: `selection-v2`; serving: `serving-v4`; completed calibration:
+Selected package: `selection-v2`. Serving: `serving-v4`. Completed calibration:
 `calibration-final`. GPU workloads are serialized. LunaFlux runs have a 64 GiB
 unit ceiling, no swap growth and a 32 GiB available-memory reserve. Pinned
 reference containers have an 80 GiB ceiling and no swap growth, plus the same
-reserve monitor; their limits are not claimed to be identical to LunaFlux's.
+reserve monitor. Their limits are not claimed to be identical to LunaFlux's.
 
 ## End-to-end LunaFlux result
 
 `serving-v4` completed all nine cells, acknowledged drain, exited the worker
 with code zero and closed it. Runtime stderr is empty. Same Qwen3-0.6B BF16
 model and token-ID workload as the previous selected run: one warm-up, three
-measured trials, medians; greedy, ignore EOS, prefix reuse disabled.
+measured trials, medians. Greedy, ignore EOS, prefix reuse disabled.
 
 | Input/output | C | Previous fastest wall ms | Current wall ms | Current output tok/s |
 | --- | ---: | ---: | ---: | ---: |
@@ -102,23 +102,23 @@ measured trials, medians; greedy, ignore EOS, prefix reuse disabled.
 | 4096/256 | 16 | 14261 | 14083 | 290.85 |
 
 The largest throughput gain against the previous fastest package is 3.8% at
-4096/64 C16; 4096/256 C16 gains 1.3%. The comparator is historical, not a
+4096/64 C16. 4096/256 C16 gains 1.3%. The comparator is historical, not a
 contemporaneous old/new serving A/B. This is a modest improvement, not parity
 or an explanation that all remaining time is projection overhead. In particular,
 the row64 versus current row32 calibration differs by only 1.6%.
 
-TTFT p50/p95 at 4096/64 C16 is 1469/2601 ms; ITL is 45/162 ms. At
+TTFT p50/p95 at 4096/64 C16 is 1469/2601 ms. ITL is 45/162 ms. At
 4096/256 C16 these are 1482/2632 ms and 46/48 ms. The selected package restores
-the prior split-decode ABI rather than treating a faster unsplit blockwise
+the prior split-decode ABI instead of treating a faster unsplit blockwise
 probe as proof of an equally fast serving graph.
 
 ## Fresh pinned reference comparison
 
 vLLM and SGLang completed the identical nine-cell token workload sequentially,
 after LunaFlux drained. The existing stopped benchmark containers were started,
-inspected and stopped again; no image or framework configuration was changed.
+inspected and stopped again. No image or framework configuration was changed.
 These are pinned NVIDIA 26.01 reference configurations from the preceding
-campaign (vLLM v0.13.0 build / FlashAttention; SGLang / FlashInfer), not a claim
+campaign (vLLM v0.13.0 build / FlashAttention. SGLang / FlashInfer), not a claim
 to compare every current framework release or optimal configuration.
 
 Completion medians, milliseconds, lower is better:
@@ -141,7 +141,7 @@ LunaFlux is faster at C1 in these cells but takes 23.0%/21.8% more time at
 
 All 225 measured sequences match the previous fastest LunaFlux package exactly.
 Against each fresh framework reference, 216/225 sequences match exactly and
-225/225 first tokens match; all 150 long-input sequences match. Short-input
+225/225 first tokens match. All 150 long-input sequences match. Short-input
 greedy divergences remain and are not silently described as numerical identity.
 
 ## Partitioned blockwise experiment
@@ -165,7 +165,7 @@ Production already has a split-decode path at small batch: the 3.0× result is
 **not an incremental serving speedup**. Binding this F32 blockwise ABI into the
 runtime and comparing it with that existing full chain remain separate work.
 All six per-cell finalists also pass memcheck with leak checking, racecheck
-and synccheck (18 checks); no memory, race or synchronization errors are reported.
+and synccheck (18 checks). No memory, race or synchronization errors are reported.
 
 ## Paired selected-kernel counters
 
@@ -173,7 +173,7 @@ and synccheck (18 checks); no memory, race or synchronization errors are reporte
 the current package on query2048/rows8/history2048. Exactly two matching kernel
 launches are captured per operation. Profiler timings are not substituted into
 the serving table. The prior run did not retain a standalone paired decode
-module; no prior decode artifact was invented.
+module. No prior decode artifact was invented.
 
 | Ingress metric | Prior fastest | Current |
 | --- | ---: | ---: |
@@ -194,11 +194,11 @@ reported as zero or inferred from another column.
 Current prefill remains approximately the same: 94,723,968 → 95,081,344 warp
 instructions, 809.824 → 825.152 µs profiled time, 43.75% → 42.98% tensor
 activity, zero local load/store sectors. A single profiled replay cannot establish
-a 1.9% regression; it does show no large reduction in supporting instructions.
+a 1.9% regression. It does show no large reduction in supporting instructions.
 
 Thus ingress improved, but this capture does not account for the whole serving
 gap. Attention/MLP/head execution and the concurrent serving graph remain to be
-attributed with a fresh full-model timeline; unchanged source alone is not proof
+attributed with a fresh full-model timeline. Unchanged source alone is not proof
 of their precise shares. More IR layers alone will not remove the known
 schedule/lowering costs. Remaining work is explicit:
 
@@ -209,7 +209,7 @@ schedule/lowering costs. Remaining work is explicit:
 - Blockwise partial+merge exists and passes probes/sanitizers, but its new
   numerical ABI is not a production split route. It needs full-chain comparison
   with existing split decode before binding.
-- Workload-scoped measurements exist; automatic per-cell serving dispatch is
+- Workload-scoped measurements exist. Automatic per-cell serving dispatch is
   not implemented by the offline selector.
 
 No parity, complete removal of the diagnosed gaps, or production promotion is
@@ -219,7 +219,7 @@ claimed.
 
 Minimum sampled available memory: LunaFlux 104,594,888 KiB (99.75 GiB),
 vLLM 56,276,836 KiB (53.67 GiB), SGLang 57,110,668 KiB (54.46 GiB).
-All exceed the 32 GiB reserve. No OOM occurred; no benchmark GPU process
+All exceed the 32 GiB reserve. No OOM occurred. No benchmark GPU process
 remained after completion. Failed profiler setup attempts (expired sudo cache
 and missing standalone prior decode artifact) remain separately preserved.
 

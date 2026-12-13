@@ -5,7 +5,7 @@ BF16 Q/K normalization and rotary stages, then library causal SDPA. It explicitl
 enables cuDNN SDPA but does not force a backend. The independent ATen bridge now
 mirrors that preference and records the actual selected backend. The 140-row,
 64-head, dimension-128 run on Spark `.179` selected **Flash (backend 1)**, not
-cuDNN; changing this flag alone cannot be claimed as a native numerical fix.
+cuDNN. Changing this flag alone cannot be claimed as a native numerical fix.
 Reference: `/tmp/lunaflux-minimax-aten-reference-original-sdpa-20261011-v2`.
 
 Native text attention previously only represented per-key online F32 softmax,
@@ -13,7 +13,7 @@ without an intermediate BF16 probability boundary. The precision IR now
 distinguishes `OrderedOnlineF32`, `GlobalF32`, and `OnlineBf16(block_tokens)`.
 The text plan explicitly carries the law into its shared causal/GQA CUDA
 lowering. This preserves the functional compiler boundary: immutable numerical
-semantics → source lowering; neither the generic lowering nor precision IR
+semantics → source lowering. Neither the generic lowering nor precision IR
 contains a model-family or prompt-specific branch.
 
 The existing **ordered-online default remains unchanged**. The offline exporter
@@ -48,7 +48,7 @@ The worst final-token relative L2 errors are:
 | Digits, 56 rows | 3.1238% | 17.3256% | 17.3256% |
 
 Block 128 slightly reduces the long tensor's global relative L2 from 0.8006%
-to 0.7883%; it does not change the worst row. These results reject a blanket
+to 0.7883%. It does not change the worst row. These results reject a blanket
 BF16-probability rollout, despite component correctness. The ordered-online
 default remains selected. This is propagated library alignment, not a relaxed
 acceptance criterion or a media-quality pass.
@@ -56,7 +56,7 @@ acceptance criterion or a media-quality pass.
 Roots: `/tmp/lunaflux-minimax-source-norm-prob64-20261011-v1` and
 `/tmp/lunaflux-minimax-source-norm-prob128-20261011-v1`. The original SDPA preference
 rerun at the 140-row shape is bitwise identical to the previous reference at all
-716,800 final BF16 values; enabling the original cuDNN preference alone did not
+716,800 final BF16 values. Enabling the original cuDNN preference alone did not
 explain or fix the mismatch. Local native suite: **5,002/5,002**.
 
 ## Independent matched-operand probability oracle — 2026-10-12
@@ -66,7 +66,7 @@ check, not a repeated blanket fifty-layer rollout. The MoonBit two-pass F64
 oracle now exposes exact, normalized-BF16 and unnormalized-BF16 probability
 hypotheses on the captured native Q/K rotary and V operands. Causal masking,
 64 query heads / 8 KV heads and dimension 128 are unchanged. The latter law
-rounds `exp(score-max)` before P×V, retaining the unrounded denominator; it is
+rounds `exp(score-max)` before P×V, retaining the unrounded denominator. It is
 distinct from rounding normalized probabilities or declaring the original
 Flash kernel uses this exact global two-pass reduction schedule.
 
@@ -89,6 +89,6 @@ differences at 140 rows are not assigned to an unmeasured reduction schedule.
 
 Roots: `/tmp/lunaflux-minimax-encoder-attention-laws-caption-20261012-v1` and
 `/tmp/lunaflux-minimax-encoder-attention-laws-long-20261012-v1`.
-The oracle's four regressions pass. No production precision selection changes;
-the mixed full-encoder BF16 ablation findings above remain valid, and no
+The oracle's four regressions pass. No production precision selection changes.
+The mixed full-encoder BF16 ablation findings above remain valid, and no
 complete encoder or media-quality pass follows from this local agreement.

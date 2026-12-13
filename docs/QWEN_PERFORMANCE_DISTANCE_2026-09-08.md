@@ -10,14 +10,14 @@ No simultaneous GPU benchmark or profiler was running.
 - Greedy generation, fixed output lengths, EOS ignored, prefix/radix reuse off.
 - Workload vector: input/output pairs `(59,256)`, `(128,128)`, `(512,64)`,
   `(1528,32)`, each at concurrency 1 and 8.
-- One warmup and two measured trials per cell; arithmetic mean of trial output
+- One warmup and two measured trials per cell. Arithmetic mean of trial output
   tokens/sec. Throughput includes prefill and client/server overhead, excluding
   model startup. TTFT and decode spacing are client-observed means across the
   measured requests. Decode spacing excludes the first token.
 - This is a short closed-loop comparison, not a saturation curve, tail-latency
   study, or statistically strong estimate of small percentage differences.
 
-LunaFlux executable code is commit `f69e798`; HEAD `3160a72` differs only in
+LunaFlux executable code is commit `f69e798`. HEAD `3160a72` differs only in
 documentation. The four release executables were rebuilt from that exact source.
 The Qwen AOT bundle is the validated aligned-partial bundle from `8b1f8f5`.
 The new row-variant infrastructure is present, but new measured row variants
@@ -31,7 +31,7 @@ comparison against arbitrary versions or differently tuned deployments.
 
 ## Throughput
 
-Output tokens/sec; higher is better. Ratios are competitor / LunaFlux, not
+Output tokens/sec. Higher is better. Ratios are competitor / LunaFlux, not
 percentage latency reductions.
 
 | Input | Output | C | LunaFlux | vLLM | SGLang | vLLM / LF | SGLang / LF |
@@ -46,7 +46,7 @@ percentage latency reductions.
 | 1528 | 32 | 8 | 126.3 | 443.7 | 419.7 | 3.51x | 3.32x |
 
 LunaFlux is essentially unchanged from the previous full-Qwen run. This is
-consistent with using the same Qwen kernel bundle; artifact selection support
+consistent with using the same Qwen kernel bundle. Artifact selection support
 alone does not turn a microbenchmark winner into a serving optimization.
 
 ## Latency breakdown
@@ -65,7 +65,7 @@ Each triple is LunaFlux / vLLM / SGLang. All values are milliseconds.
 | 1528/32 | 8 | 1028.4 / 223.9 / 245.9 | 31.13 / 10.83 / 11.60 |
 
 The highest priority remains long-prefill concurrent execution: its C8 TTFT is
-4.59x vLLM and 4.18x SGLang; post-first-token spacing is 2.88x and 2.68x.
+4.59x vLLM and 4.18x SGLang. Post-first-token spacing is 2.88x and 2.68x.
 These are end-to-end symptoms, not isolated kernel attribution. This run does
 not distinguish attention, projection, batching, or queueing costs by itself.
 
@@ -85,5 +85,5 @@ archive, release executables, summary, and file hashes are retained.
 
 Local archive: `/private/tmp/lunaflux-distance-results-20260908-r1.tar.gz`.
 SHA-256: `6486b139a4edb03d0ecd0f232a093fabe3102a87bbf7753fb5386eb79790faf3`.
-All owned benchmark server groups were stopped; the final GPU process list is
+All owned benchmark server groups were stopped. The final GPU process list is
 empty. Production deployment was not changed.

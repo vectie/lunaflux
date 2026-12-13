@@ -18,7 +18,7 @@ Use measured shape/device selection, not a global async preference.
 Candidates 316/317 preserve the same ordered KV fold, QK/softmax/PV operation
 sequence, reductions, and BF16 rounding as synchronous 312/314. The change is
 one-element transfer lookahead with independent ring-slot ownership. Generic
-candidate scheduling and storage lifetimes express that dependency; only the
+candidate scheduling and storage lifetimes express that dependency. Only the
 CUDA source backend emits cp.async, commit, wait, and shared-address conversion.
 
 The next K/V tile is issued before current-tile QK begins. Predicated tail
@@ -31,20 +31,20 @@ copies. This is actual generated overlap, not an unused planner option.
 Compiler implementation commit: 9190fee. The physical source was regenerated
 after the helper extraction and compared byte-for-byte with the uploaded input.
 The follow-up probe-only LF_BOUNDED_SANITIZER switch reduces instrumented case
-count; it does not alter timed cases or generated kernels.
+count. It does not alter timed cases or generated kernels.
 
 - Device: RTX 5060 Ti, UUID GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6,
   PCI 00000000:17:00.0.
 - CUDA 13.1.115, sm_120, O3, fmad=false, ftz=false, precise division/sqrt,
   maxrregcount=128.
 - Head dimension 128, KV tile 32, block 256 threads.
-- Each timing: 10 warmups, 9 samples of 40 iterations; CUDA-event median.
+- Each timing: 10 warmups, 9 samples of 40 iterations. CUDA-event median.
 - Sequential isolated order: synchronous Q32, async Q32, synchronous Q64,
   async Q64. These are kernel microbenchmarks, not end-to-end Qwen or a fresh
   vLLM/SGLang comparison.
 - Query/context lengths are independent vectors, including tails and ragged rows.
 
-All times are μs; speedup is synchronous time divided by async time.
+All times are μs. Speedup is synchronous time divided by async time.
 
 | Case | Sync Q32 | Async Q32 | Speedup | Sync Q64 | Async Q64 | Speedup |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -75,21 +75,21 @@ All times are μs; speedup is synchronous time divided by async time.
 | 317 pipeline | Q64/KV32 | 94,480 | 126 | 0 / 0 |
 
 The larger Q32 shared footprint reduces the number of CTAs that can fit within
-the device's shared-memory budget. This is consistent with the Q128 regression;
-no profiler-based attribution percentage is claimed. The next optimization
+the device's shared-memory budget. This is consistent with the Q128 regression.
+No profiler-based attribution percentage is claimed. The next optimization
 should reduce overlapping storage/retain fragments in registers or use an
-epoch-aware slot alias, rather than increasing pipeline depth blindly.
+epoch-aware slot alias, instead of increasing pipeline depth blindly.
 
 ## Correctness and checks
 
 - All four candidates passed the 16-case deterministic scalar-oracle matrix.
-  Small/tail/ragged cases are exhaustive; long cases use deterministic sampling.
+  Small/tail/ragged cases are exhaustive. Long cases use deterministic sampling.
 - All 32 paired BF16 output files matched bit-for-bit (312 vs 316 and 314 vs 317).
 - Both async candidates passed memcheck, racecheck, initcheck, and synccheck.
   Instrumented cases: single16, single65, single128, ragged17+65, and Q17 with
-  context257 (repeated ring-slot reuse and both query/KV tails); no timing loops.
+  context257 (repeated ring-slot reuse and both query/KV tails). No timing loops.
 - ptxas reported zero spill loads/stores for all four candidates.
-- Final GPU process inventory was empty; the exclusive test lease was released.
+- Final GPU process inventory was empty. The exclusive test lease was released.
 - Focused compiler/strategy/storage/lowering/source packages: 55/55 tests passed.
 
 ## Reproduction and artifacts

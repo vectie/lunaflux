@@ -34,9 +34,9 @@ norm, Query-B, BF16 head norm, shared KV and learned KV norm. Its
 `DeepSeekAttentionInputs` owner appends full-head rotary and KV simulation to
 the same ordered executor. A backend-neutral precision plan distinguishes
 compression-zero base RoPE from compressed-layer YaRN and excludes the rotary
-suffix from block-64 E4M3/power-of-two simulation. Outputs remain BF16; these
+suffix from block-64 E4M3/power-of-two simulation. Outputs remain BF16. These
 effects do not own or commit persistent KV state. GPU component correctness,
-determinism and three sanitizers pass on GB10; no whole-checkpoint generation
+determinism and three sanitizers pass on GB10. No whole-checkpoint generation
 or throughput result follows. Current detailed results are in `STATUS.md`.
 
 The subsequent `DeepSeekWindowAttention` owner now binds the actual learned
@@ -44,16 +44,16 @@ sink and commits request-owned retained window state for compression-zero
 layers. Twelve prepared launches preserve one containing queue and exact
 startup accounting. Chunked prefill larger than the retained window, successive
 decode, reset and invalid-position isolation have component GPU/sanitizer
-coverage. Its output remains before inverse RoPE and learned output projections;
-compressed layers are rejected rather than replaced with window-only attention.
+coverage. Its output remains before inverse RoPE and learned output projections.
+Compressed layers are rejected instead of replaced with window-only attention.
 The full compressed-state plan and complete decoder remain unfinished.
 
 The subsequent `DeepSeekWindowSublayer` joins inverse suffix RoPE, grouped
 Output-A and Output-B to those twelve effects, producing hidden-width output
 in one fifteen-stage prepared queue. Generic immutable precision plans own
-geometry, numerical semantics and scratch budgets; CUDA source owns lowering,
+geometry, numerical semantics and scratch budgets. CUDA source owns lowering,
 and the model adapter alone supplies checkpoint names. Output-A's decoded FP8
-parameter is rounded to BF16 before multiplication; Output-B instead uses
+parameter is rounded to BF16 before multiplication. Output-B instead uses
 dynamic block-128 FP8 activation scaling. The GB10 small-fixture correctness,
 deterministic replay and memory/race/synchronization checks pass. This closes
 the single-rank compression-zero attention/output slice, not the learned
@@ -83,7 +83,7 @@ BF16 pooled publication and learned F32 RMSNorm. Small GB10 fixtures for ratio
 `DeepSeekCompressorPool` now connects each layer's attention or indexer pool to
 the actual BF16 `wkv`/`wgate`, F32 `ape` and BF16 learned norm parameters. It
 streams into final device banks with a single containing queue and checked
-weights/state/frame accounting; no host F32 weight expansion is introduced.
+weights/state/frame accounting. No host F32 weight expansion is introduced.
 Output RoPE/cache quantization, compressed-cache publication and learned index
 query/scoring/selection remain open. Checkpoint-plane fixture binding is not a
 whole-checkpoint numerical result.
@@ -93,7 +93,7 @@ standalone `RotaryCachePrecision` / prepared frame: group-start YaRN rotation
 followed by prefix-only block-64 E4M3/power-of-two simulation, retaining BF16
 storage. Both operations reuse the existing frequency/simulation lowering and
 join the same seven-effect queue without redundant query work. Native software
-validation is recorded in `STATUS.md`; new whole-chain GPU numerics remain
+validation is recorded in `STATUS.md`. New whole-chain GPU numerics remain
 pending. Compressed-cache publication and the indexer's distinct Hadamard/FP4
 transform are still not implemented by this owner.
 
@@ -109,6 +109,6 @@ and compiler-execution provenance, live loader/launch ownership for inert
 uploaded plans, qualified AOT implementations for already-declared numeric
 operations, and full-profile differential fixtures also remain open. Official
 `torch.topk` tie parity remains
-explicitly unqualified because PyTorch does not promise stable tied indices;
+explicitly unqualified because PyTorch does not promise stable tied indices.
 LunaFlux fixes lower expert IDs deterministically. Indexed attention,
 hyper-connections, and MoE must not be treated as dense Llama operations.

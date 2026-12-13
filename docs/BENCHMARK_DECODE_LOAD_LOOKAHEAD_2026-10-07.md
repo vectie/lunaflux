@@ -4,13 +4,13 @@ The blockwise source validator now derives its minimum shared extent from a
 pure physical-IR storage plan instead of unconditionally adding sixteen bytes.
 Two arithmetic-preserving load-lookahead experiments did **not** produce a
 reliable speedup. Neither is selected for production. This repairs a compiler
-legality bug; it does not close the remaining serving performance gap.
+legality bug. It does not close the remaining serving performance gap.
 
 ## Compiler repair
 
 `compiler/attention_physical_ir/BlockwiseTileStorage` describes staged BF16 K/V
 operands, F32 score exchange and optional shared validity cells. Region sizes
-and offsets are pure computations; invalid geometry and signed launch-byte
+and offsets are pure computations. Invalid geometry and signed launch-byte
 overflow are rejected before multiplication. The CUDA renderer supplies the
 validity ownership already proven by its physical effect plan.
 
@@ -36,7 +36,7 @@ only by white-box tests, and a redundant enum qualification rejected by warning
 The frozen selected decode module contains ordinary candidate 468 and split
 partial/merge entries 3903/3904. The ordinary schedule is owned8 blockwise F32,
 KV32, two independent operand stages, BF16 storage and F32 probabilities. The
-split chain uses eight partitions and includes its merge; a partial-only win
+split chain uses eight partitions and includes its merge. A partial-only win
 cannot qualify the serving chain.
 
 The two diagnostic variants preload two or four independent score products,
@@ -50,7 +50,7 @@ and mandatory bitwise control equality. All 60 captured pairs have
 `bitwise=true` and `maxabs=0`. The decision requires at least 1% gain in **every**
 pair. A positive median alone does not establish a reliable gain.
 
-Positive values below mean shorter completion time; values are median paired
+Positive values below mean shorter completion time. Values are median paired
 gains, not ratios of independent medians. Envelope is the spec's maximum-row
 domain, distinct from useful rows.
 
@@ -61,7 +61,7 @@ domain, distinct from useful rows.
 | 1 / 1 / 127 | 0.00%, inconclusive | +0.03%, inconclusive | -1.33%, regression | +0.84%, inconclusive |
 
 Neither candidate clears the gate in any cell. Some independent medians look
-more favorable because they discard pairing; they must not replace the paired
+more favorable because they discard pairing. They must not replace the paired
 decision. This is selected-kernel testing, not a new end-to-end benchmark.
 
 ## Why lookahead did not help
@@ -85,15 +85,15 @@ block 64, history 4095, identical 33040-byte reservation and operands.
 
 Instruction count rises 0.17%. Short dependency waits rise 7.65%, eligible work
 does not increase, and replay duration rises 0.41%. Stall ratios are cycles per
-active issue, **not percentages of wall time**; their changes are not additive
+active issue, **not percentages of wall time**. Their changes are not additive
 attributions of completion time. Both captures report zero source-correlated
 excessive shared wavefronts. Compilation reports zero register spills.
 
 SASS counts retain 4,194,304 `LDS.U16` instructions, 8,945,408 `FMUL` and
 9,207,296 `FADD` instructions. The source preload spelling changes register
 allocation but does not create a materially better executed shared-load
-schedule. This falsifies this local lookahead implementation as the remedy;
-it does not prove that all latency-hiding designs are ineffective.
+schedule. This falsifies this local lookahead implementation as the remedy.
+It does not prove that all latency-hiding designs are ineffective.
 
 Combined with the previous packet and reservation ablations, the remaining
 target is consumer/data-reuse scheduling that increases useful eligible work
@@ -112,7 +112,7 @@ conservative reservations, unsupported geometry and overflow. `moon info`
 regenerated the owned package interface.
 
 The load-lookahead MoonBit automation passed warning-denied check and its
-transformation test (1/1); the evidence finisher passed warning-denied check.
+transformation test (1/1). The evidence finisher passed warning-denied check.
 All GPU diagnostic units finished successfully. No production kernel or
 runtime default was changed by these experiments.
 
@@ -145,11 +145,11 @@ controls, raw trial output, Nsight report/source counters and unit journals.
 Remote archive:
 `/home/wlc004s/lunaflux-decode-load-lookahead-20261007.5ggIhQYP.verified.tar.gz`.
 SHA-256: `8f959d5f354c0658bcbcf366707b1f3b63650be515d66a50180f278fe7a9bee7`.
-Local copy: `/tmp/lunaflux-lookahead-evidence-20261007.wadgG9Cb/`;
-archive hash and all 136 manifest entries verified after extraction into a
+Local copy: `/tmp/lunaflux-lookahead-evidence-20261007.wadgG9Cb/`.
+Archive hash and all 136 manifest entries verified after extraction into a
 fresh directory. Original artifacts were not overwritten.
 
 Workloads were serialized, with user-systemd 8 GiB memory, zero process swap
 and 900-second limits. Counter containers used an 8 GiB limit. Host monitoring
-reserved 32 GiB; no memory-limit failure occurred. No inference deployment,
+reserved 32 GiB. No memory-limit failure occurred. No inference deployment,
 runtime JIT or concurrent GPU benchmark was introduced.

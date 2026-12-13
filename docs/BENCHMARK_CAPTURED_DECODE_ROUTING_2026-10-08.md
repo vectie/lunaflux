@@ -23,8 +23,8 @@ layer or request-time tuning mechanism.
   owner. No measurements are parsed, kernels compiled, or identities checked in
   the token step.
 
-The compiler still provides immutable alternatives; offline effects produce
-observations; pure selection constructs startup route tables; prepared execution
+The compiler still provides immutable alternatives. Offline effects produce
+observations. Pure selection constructs startup route tables. Prepared execution
 performs the GPU effects. Neither model semantics nor scheduler policy acquires
 NVIDIA-specific branches.
 
@@ -33,7 +33,7 @@ NVIDIA-specific branches.
 Spark .179 / GB10 sm121, UUID `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`,
 PCI `0000000F:01:00.0`. CUDA 13.0.88 and compute-sanitizer hashes are pinned to
 the preceding experiment. The source is `2566e452` plus the seven-file repair
-overlay; the serving worker and exporter are rebuilt from that isolated source.
+overlay. The serving worker and exporter are rebuilt from that isolated source.
 Unrelated dirty-worktree changes are not in this snapshot.
 
 The same selected c468/KV32/two-stage module supplies both alternatives, with
@@ -52,7 +52,7 @@ history or mixed-phase tuning.
 ## Independent captured controls
 
 Five alternating pairs per row. History excludes the current token. Percentages
-are medians of paired latency improvements; positive is faster.
+are medians of paired latency improvements. Positive is faster.
 
 | Rows / history | Unsplit median µs | Split-chain median µs | Paired improvement |
 | --- | ---: | ---: | ---: |
@@ -71,20 +71,20 @@ improvements persist in every pair.
 ## Serving verification
 
 The A/B experiment uses identical newly built workers and the same modules.
-Control binds the real baseline-only calibration records; routed binds both
+Control binds the real baseline-only calibration records. Routed binds both
 alternatives' records. It does not fabricate measurements or reuse a route
 scope from another module. Prefill, ingress, normalization and projection
 artifacts are held constant. The serving package includes the existing opt-in
-reference prefill and vendor projection paths; this is not an all-default
+reference prefill and vendor projection paths. This is not an all-default
 compiler-kernel performance claim.
 
 Four fresh service sessions run in control/routed/routed/control order, each
 with one warmup and three measured waves per workload. Inputs are deterministic
-varied token vectors; output is exactly 64 greedy tokens per request with EOS
+varied token vectors. Output is exactly 64 greedy tokens per request with EOS
 ignored. The three cells are 512/C8, 8,192/C8 and 32,512/C1. Numerical bounds and
 token counts do not alone establish cross-framework output-quality parity.
 
-Six measured waves per arm; median completion time, with aggregate generated
+Six measured waves per arm. Median completion time, with aggregate generated
 tokens divided by that median:
 
 | Input / output / concurrency | Unsplit ms | Routed ms | Unsplit tok/s | Routed tok/s | Completion change |
@@ -94,17 +94,17 @@ tokens divided by that median:
 | 32,512 / 64 / 1 | 5222.5 | 4077.5 | 12.25 | 15.70 | **21.92% faster** |
 
 C8 differences are below 1% and should not be presented as a convincing gain.
-For C1, the two control-session medians are 5209/5232 ms; routed are 4086/4068
+For C1, the two control-session medians are 5209/5232 ms. Routed are 4086/4068
 ms. Median request TTFT is essentially unchanged (2428 versus 2431 ms), while
 post-first-token mean interval falls from 44.00 to 25.84 ms. The complete-service
 gain is 28.08% in output throughput, not the isolated chain's 50% latency gain.
 
 All C1 output vectors are exactly equal between the paired arm samples. C8
-output vectors are not all equal; changing batching/tail routes and permitted
+output vectors are not all equal. Changing batching/tail routes and permitted
 reduction ordering is not a bitwise guarantee. Repetition within the same arm
 also differs: short-C8 control matches 40/40 row comparisons to its first wave,
-routed 37/40; long-C8 control matches 30/40, routed 28/40. C1 matches 5/5 for
-each arm. Thus C8 variation is not exclusive to the new route; this does not
+routed 37/40. Long-C8 control matches 30/40, routed 28/40. C1 matches 5/5 for
+each arm. Thus C8 variation is not exclusive to the new route. This does not
 establish its exact numerical cause or excuse a future quality regression.
 This campaign verifies fixed
 token work and the stated kernel-level numerical bound, **not model-quality
@@ -112,7 +112,7 @@ equivalence for those C8 outputs**.
 
 This is causal comparison with the **same module forced unsplit**, not a claim
 to beat every previously measured package. The earlier report's best C1 result
-was 16.35 tok/s with a different module/route configuration; this increment does
+was 16.35 tok/s with a different module/route configuration. This increment does
 not supersede that best result or establish a new cross-framework lead. A fixed
 two-partition realization is not a proof of the optimal partition count at C1.
 No new vLLM/SGLang benchmark or production rollout is claimed.
@@ -122,7 +122,7 @@ No new vLLM/SGLang benchmark or production rollout is claimed.
 Nsight node traces are filtered to the second request wave's wall-clock window,
 excluding startup/capture and warmup. The table counts attention layers, not
 requests. Qwen has 28 layers and each 64-output request wave has 63 pure-decode
-steps; 28 × 63 = 1,764 layer invocations.
+steps. 28 × 63 = 1,764 layer invocations.
 
 | Request window | Control unsplit calls | Routed unsplit calls | Routed partial + merge pairs |
 | --- | ---: | ---: | ---: |
@@ -132,21 +132,21 @@ steps; 28 × 63 = 1,764 layer invocations.
 
 Every partial launch has `gridZ=2`. C1 uses `(1,8,2)` partial and `(1,16,1)`
 merge grids. C8 partial launches use row envelopes 8 or 1 as the active batch
-shrinks; a grid of 8 does not imply eight active requests. The route is therefore
+shrinks. A grid of 8 does not imply eight active requests. The route is therefore
 not globally split, nor inferred from the presence of unused captured graphs.
 
 In the C1 request window, ordinary attention sums to 2349.623 ms. Routed partials
 sum to 1194.411 ms and merges 4.273 ms, a 1150.939 ms difference. That independently
 matches the scale of the 1145 ms unprofiled completion reduction. Profiled sums
 are not substituted for unprofiled throughput and do not prove a new instruction-
-or memory-counter explanation; this experiment isolates execution decomposition.
+or memory-counter explanation. This experiment isolates execution decomposition.
 
 The initial profiler attempt preserved the normal closed child environment and
 collected no worker CUDA events. That failed trace is retained. The successful
 trace uses a separate current-source parent with only profiler-environment
 inheritance changed, following the existing diagnostic method. The deployed
 worker, bundle and AOT modules are unchanged. This temporary parent is explicitly
-non-deployable; no production environment policy is weakened.
+non-deployable. No production environment policy is weakened.
 
 ## Validation and resource safety
 
@@ -154,17 +154,17 @@ non-deployable; no production environment policy is weakened.
   **3,474/3,474**, using the existing migration exclusions
   `-79-20-29-25-92-14`. This is not an unrestricted warning-clean claim.
 - Local affected native packages: **254/254**. Materializer and assembler
-  automation: **1/1 each**; route-calibration automation: **8/8**. Host probe
+  automation: **1/1 each**. Route-calibration automation: **8/8**. Host probe
   geometry passes a warning-denied C++ build/run.
 - Captured memcheck/leak, racecheck and synccheck pass at the bounded maximum
-  contexts for rows 1, 2 and 16; captured initcheck additionally passes C1/32K.
+  contexts for rows 1, 2 and 16. Captured initcheck additionally passes C1/32K.
   The unchanged selected module's deterministic compilation and earlier complete
   sanitizer record remain in the preceding report.
-- GPU workloads are serialized. Probe units have an 8 GiB limit; build units
-  16 GiB; serving 64 GiB and bridge 2 GiB, with no swap. A live guard requires
+- GPU workloads are serialized. Probe units have an 8 GiB limit. Build units
+  16 GiB. Serving 64 GiB and bridge 2 GiB, with no swap. A live guard requires
   32 GiB MemAvailable reserve and stops the owned trial on a breach. Completion
   requires drain acknowledgement, child reap, empty runtime stderr and an idle
-  GPU. All four unprofiled sessions satisfy those checks; their minimum observed
+  GPU. All four unprofiled sessions satisfy those checks. Their minimum observed
   MemAvailable is **99.09 GiB**. No production service is changed.
 
 Remote campaign:
@@ -172,7 +172,7 @@ Remote campaign:
 The archive preserves source/overlay inputs, scripts, generated modules, serving
 manifests/binaries, raw paired measurements, sanitizer logs, unprofiled token
 vectors, both profiler attempts and the actual-dispatch report. Model weights,
-dependency caches and build/source checkouts are excluded; source archives and
+dependency caches and build/source checkouts are excluded. Source archives and
 artifact identities are retained.
 
 Archive SHA-256:

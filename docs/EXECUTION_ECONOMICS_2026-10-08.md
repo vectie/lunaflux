@@ -8,7 +8,7 @@ budget/order queries. Both selectors chose the lower independent-validation
 median. A four-line diagnostic backport into the old generator emits the exact
 new KV64 source, including the previously measured service winner. Thus that
 speedup does not establish a benefit of the frontier redesign. Current callers
-use `Materialized`; consumer-specific continuation classes remain unexercised
+use `Materialized`. Consumer-specific continuation classes remain unexercised
 by production callers. The design below is a direction and partially connected
 capability, not proof of automatic performance improvement.
 
@@ -16,7 +16,7 @@ The [connected follow-up](BENCHMARK_CONNECTED_SELECTION_2026-10-09.md) adds an
 opt-in real exporter integration: compose executable regions and bind the
 measured attention/projection/route configuration together. Its four plans
 still share a materialized BF16 boundary. Old/new selectors agree 3/3 with
-equal complete-plan observations; held-out serving does not demonstrate an
+equal complete-plan observations. Held-out serving does not demonstrate an
 additional speedup. A final intermediate decode-policy mismatch also prevents
 an isolated attention/projection attribution. Alternative nonmaterialized
 consumer layouts and their performance advantage remain unproved.
@@ -40,10 +40,10 @@ run. A 20% reduction in completion time is a different target: 3,596.8 ms.
 
 A nearby, separately profiled control attributed about 62% of GPU-plus-gap
 time to attention. Its roughly 129 ms of GPU gaps cannot explain a potential
-946 ms improvement. These observations prioritize experiments; they are not
+946 ms improvement. These observations prioritize experiments. They are not
 independent causal savings that can be added. The measured runtime includes
 opt-in reference attention and vendor projection routes, not an all-default,
-all-compiler-kernel claim. The comparison fixes token work; it does not prove
+all-compiler-kernel claim. The comparison fixes token work. It does not prove
 cross-framework output-quality parity.
 
 ## Three kinds of constraint
@@ -53,14 +53,14 @@ cross-framework output-quality parity.
    An optimization must preserve them.
 2. **Hardware constraints:** instruction shapes, memory capacity, bandwidth,
    register/shared-memory limits and supported synchronization. A backend
-   describes these; model builders and the scheduler do not.
+   describes these. Model builders and the scheduler do not.
 3. **Implementation choices:** fusion cuts, tiles, staging buffers, ownership
    changes, launch boundaries, layout conversions and pipeline depth. These
    are alternatives to search, not requirements to preserve indefinitely.
 
 An existing implementation's reduction order is binding only under its exact
 numerical contract. Reassociation or reduced precision requires a separately
-admitted policy and accuracy tests; it is not a layout-only transformation.
+admitted policy and accuracy tests. It is not a layout-only transformation.
 
 ## Ask these questions in order
 
@@ -73,8 +73,8 @@ admitted policy and accuracy tests; it is not a layout-only transformation.
 | Can the remaining instructions run better? | Backend pipeline and instruction selection | Selected-kernel counters plus unprofiled paired timing |
 
 These are priorities, not permission to delete state or overlap dependent
-work. Recomputing a cheap pure value can be preferable to retaining it; fusion
-can lose by restricting GEMM geometry; asynchronous copy can lose by increasing
+work. Recomputing a cheap pure value can be preferable to retaining it. Fusion
+can lose by restricting GEMM geometry. Asynchronous copy can lose by increasing
 address work. The compiler must be able to represent both choices.
 
 ## Architecture: preserve alternatives until their context is known
@@ -94,8 +94,8 @@ Semantic graph + explicit numerical policy
 The arrows describe information flow, not a requirement that each box become
 a new package. Existing domain dialects remain distinct: projection is not
 online softmax, and token publication is not a matrix epilogue. Feedback from
-compilation and measurement supplies new immutable inputs to another selection;
-it does not mutate semantic meaning or introduce ambient global state.
+compilation and measurement supplies new immutable inputs to another selection.
+It does not mutate semantic meaning or introduce ambient global state.
 
 A locally slower producer must survive if it exposes a better consumer layout,
 retains fewer bytes, or enables a cheaper legal continuation. Compare complete
@@ -107,8 +107,8 @@ That contract includes the complete live-value layout and ownership handoff,
 numerical policy, observable/effect obligations and cost-relevant continuation
 context, including cache/residency and launch assumptions. Layout equality
 alone does not prove that two producers leave an equally cheap continuation.
-When that context is unknown, keep separate classes or measure the whole chain;
-do not prune using an unjustified equivalence. It is not merely a dtype
+When that context is unknown, keep separate classes or measure the whole chain.
+Do not prune using an unjustified equivalence. It is not only a dtype
 or a tensor shape. A caller-owned class ID is scoped to one comparison, never
 a globally meaningful ABI identifier or a source of execution authority.
 
@@ -132,8 +132,8 @@ automatically discover latency hiding. The compiler must have executable
 alternatives, consume its own plans during lowering, and select the right
 artifact. NVIDIA instructions and library calls remain backend details.
 
-Production stays AOT and content-addressed. Offline exploration may be broad;
-startup selects admitted implementations; token steps use preallocated state
+Production stays AOT and content-addressed. Offline exploration may be broad.
+Startup selects admitted implementations. Token steps use preallocated state
 and prepared dispatch. No JIT, profiling, tuning search, filesystem validation,
 or benchmark-record parsing enters the request path.
 
@@ -141,7 +141,7 @@ or benchmark-record parsing enters the request path.
 
 This increment separates whole-partition frontier construction from final
 selection in `compiler/fusion_regions`. The existing ingress selection path
-uses the same implementation through `select_partition`; it is not a second,
+uses the same implementation through `select_partition`. It is not a second,
 unused selector. Existing materialized ingress boundaries occupy continuation
 class `Materialized`. New callers can retain different `Scoped` classes and
 resolve them only after the consumer contract is known. Resource limits remain
@@ -161,15 +161,15 @@ Next executable work, in priority order:
 
 1. Expose complete decode alternatives jointly over history partition, grouped
    query reuse, accumulator ownership, matrix/SIMT realization and merge cost.
-   These features already exist individually; their joint selection is the task.
+   These features already exist individually. Their joint selection is the task.
 2. Compare ingress plus attention plus output-projection continuations, retaining
-   compatible ownership/layout alternatives rather than independent winners.
+   compatible ownership/layout alternatives instead of independent winners.
 3. Represent necessary submission/publication dependencies separately from
-   incidental host sequencing. Evaluate real batch overlap, not merely moving
+   incidental host sequencing. Evaluate real batch overlap, not only moving
    completion metadata work earlier.
 4. Feed exact workload vectors and whole-region measurements into those
    choices. Include row/history diversity, cache state, padding, mixed steps,
-   concurrency and output length; do not optimize one uniform benchmark only.
+   concurrency and output length. Do not optimize one uniform benchmark only.
 
 Each step is complete only when its prepared artifact is actually selected and
 its complete chain passes correctness and physical measurement. A search
@@ -182,12 +182,12 @@ exporter. The portable compiler enumerates the explicit candidate/workgroup
 target cross product instead of retaining only one independently ranked kernel
 per target. The retained candidates carry grouped-query sharing, score/accumulator
 ownership, SIMT or matrix realization, KV tile and pipeline depth. The optimizer
-derives legal partition counts; the CUDA adapter emits both partial and merge
+derives legal partition counts. The CUDA adapter emits both partial and merge
 entry points and their workspace. Existing numerical permissions remain binding.
 
 Whole-chain selection uses `compiler/fusion_regions`, not another cost model.
 It compares complete partial-plus-merge measurements for the same compilation,
-device, toolchain/flags and workload; scratch and local-storage budgets remain
+device, toolchain/flags and workload. Scratch and local-storage budgets remain
 final selection constraints. A measured winner returns its original AOT value,
 including source bytes, symbols and launch geometry. Ordinary single-kernel
 autotune records cannot discard alternatives in this search.
@@ -203,13 +203,13 @@ The lists are comma-separated. For a 16-query-head/4-KV-head shape at C8,
 `8 4096 452,480,482 64,128,256` explores three existing SIMT/matrix schedules
 at workgroup targets yielding 2, 4 and 8 partitions. This is an example search
 domain, not a recommended performance policy. It opts into the compiler's
-existing alternative-softmax numerical domain for offline evaluation; it does
+existing alternative-softmax numerical domain for offline evaluation. It does
 not prove that those laws meet a model's production accuracy requirements.
 
 Each `decode-chain-vN` directory contains a real `kernel.cu` and `kernel.recipe`.
 The recipe records the exact compiler flags, source/compilation identity,
 workspace and distinct partial/merge grids. Grouped partial work launches over
-KV heads; merge work launches over query heads. A timing input additionally
+KV heads. Merge work launches over query heads. A timing input additionally
 publishes the selected source pair to `decode-chain-selected`, without replacing
 `reusable-qwen-decode-attention`. Outputs use the existing non-overwriting writer.
 
@@ -224,8 +224,8 @@ chain COMPILATION_SHA256 WHOLE_CHAIN_NS SAMPLES
 
 Use literal tabs, not the spaces shown above. `COMPILER_FLAGS` is the exact
 `chain_compiler_flags` recipe value. All observations in one comparison must
-use the same inputs, cache/warmup protocol and unprofiled timing boundary;
-the schema checks identity, not the honesty of a supplied measurement. Scope
+use the same inputs, cache/warmup protocol and unprofiled timing boundary.
+The schema checks identity, not the honesty of a supplied measurement. Scope
 does not transfer these standalone timings to captured mixed-serving graphs.
 Unknown compilations, duplicate records, mismatched workloads/flags and fewer
 than three samples are rejected. Long-chain latency uses checked Int64 values.
@@ -235,16 +235,16 @@ export. It does **not** change a serving default, add new GPU instructions or
 claim a speedup. Single-launch versus partitioned execution, ragged/history
 vectors, broader explicit partition counts beyond the existing optimizer's
 legal envelope, and automatic binding of measured winners to serving buckets
-remain separate work. Joint selection is available for physical experiments;
-priority 1 is not yet physically complete under the criterion above.
+remain separate work. Joint selection is available for physical experiments.
+Priority 1 is not yet physically complete under the criterion above.
 
 ## Measured decode binding upgrade
 
 The candidate exporter now accepts `--bind-decode-chain` alongside an explicit
 search and digest-pinned whole-chain timing file. The opt-in carries the selected
-immutable compilation into the composed decode module, rather than exporting a
+immutable compilation into the composed decode module, instead of exporting a
 winner that serving cannot consume. Terminal symbol adaptation keeps its
-lowering, ABI and workspace; a different arithmetic law or storage geometry
+lowering, ABI and workspace. A different arithmetic law or storage geometry
 cannot silently replace the ordinary entry's contract.
 
 The module builder forwards the exact law, KV tile, pipeline stages and
@@ -260,7 +260,7 @@ complete chains, verifies actual selected symbols and composed-module output,
 and includes short and long controls. Crucially, the same compiled module's
 two-partition chain improves C1/32K decode by about 50%, but regresses C8/8K and
 C8/short. An apparent C8 gain against an older frozen kernel also occurs for the
-new unsplit entry; it is not a partitioning gain. The frozen source uses a
+new unsplit entry. It is not a partitioning gain. The frozen source uses a
 different score-ownership realization despite the same candidate ID.
 
 Consequently this upgrade does **not** enable split decode globally. Priority 1
@@ -277,14 +277,14 @@ exclusions `-79-20-29-25-92-14`. The builder's automation test and host probe
 geometry tests pass. The selected composed chain passes deterministic CUBIN
 recompilation, independent sampled FP64 checks and memcheck/leak, racecheck,
 initcheck and synccheck. The short partition control is not bitwise equal to the
-unsplit reduction; that failed stricter check is preserved, not reported as a pass.
+unsplit reduction. That failed stricter check is preserved, not reported as a pass.
 
 ## Captured workload-route propagation repair
 
 The [follow-up experiment](BENCHMARK_CAPTURED_DECODE_ROUTING_2026-10-08.md)
 compares unsplit and partial-plus-merge execution from the same composed module
 in captured graphs. Forty-two bounded row/history measurements feed the existing
-pure startup route selector. Unsplit winners override split heuristics; split
+pure startup route selector. Unsplit winners override split heuristics. Split
 winners select already-prepared partial/merge owners. No new IR, request-time
 search, or global mutable compiler state is needed.
 
@@ -295,13 +295,13 @@ Regressions now cover a real exported two-partition bundle through bootstrap and
 vendor-option-preserving route rebinding, not only candidate selection in isolation.
 
 In a same-module serving A/B, 32,512-input/64-output/C1 completion falls from
-5222.5 to 4077.5 ms, with unchanged output token vectors; C8 changes stay below
+5222.5 to 4077.5 ms, with unchanged output token vectors. C8 changes stay below
 1%. This establishes a workload-specific benefit over forcing that module
 unsplit, **not improvement over every previous best package**. A single fixed
 partition count, representative homogeneous calibration and bounded numerical
 checks are not an exhaustive mixed-workload or quality result. Per-workload
-partition-count alternatives and larger continuation regions remain opportunities;
-do not reinterpret the C1 improvement as a general 20% lead over competitors.
+partition-count alternatives and larger continuation regions remain opportunities.
+Do not reinterpret the C1 improvement as a general 20% lead over competitors.
 
 The isolated source passes all 3,474 native tests with the existing migration
 warning exclusions. GPU calibration, sanitizer controls, serving drain/reap,
@@ -312,16 +312,16 @@ follow-up report. The production deployment is unchanged.
 
 The [C1/32K follow-up](BENCHMARK_WORKLOAD_DECODE_SELECTION_2026-10-09.md)
 measures two/four/eight partitions on the actual single-row long-context domain,
-rather than reusing a count selected at C8/8K. Four partitions win that complete
+instead of reusing a count selected at C8/8K. Four partitions win that complete
 captured chain and reach serving through the existing typed descriptor. Fresh
 module-bound route calibration retains unsplit winners for other buckets.
 
 Crucially, the new full package only ties the previous best on all three serving
-cells; it recovers the recent two-partition regression, not an overall lead.
+cells. It recovers the recent two-partition regression, not an overall lead.
 The existing matrix alternative also loses the exact C1 probe. Preserve both
 the losing observations and the prior best package. A local selector's winner
 must still pass whole-service comparison against the best historical control,
-not merely against the immediately preceding or deliberately unsplit artifact.
+not only against the immediately preceding or deliberately unsplit artifact.
 
 ### Prefill storage-geometry follow-up
 
@@ -334,9 +334,9 @@ though the exporter tests and isolated kernel passed.
 
 Against the actual previous best, counterbalanced serving completion improves
 5.22% at 32K/C1 and 2.47% at 8K/C8. The short-C8 change is below 1% and is not
-a clear win. The 32K saving is in prefill/TTFT; decode remains essentially
+a clear win. The 32K saving is in prefill/TTFT. Decode remains essentially
 unchanged. Broader geometry, hardware and generation-quality coverage remain
-necessary; the best-so-far GB10 package is not a universal portable default.
+necessary. The best-so-far GB10 package is not a universal portable default.
 
 ## Experiment discipline
 
@@ -345,7 +345,7 @@ necessary; the best-so-far GB10 package is not a universal portable default.
 - Hold model, numerical policy, token work, GPU, memory reserve, toolchain,
   selected artifacts and timing boundaries fixed. Keep frozen baselines.
 - Use counters to distinguish redundant work, latency, bandwidth, conversion,
-  synchronization and host gaps. Counters explain candidates; completion time
+  synchronization and host gaps. Counters explain candidates. Completion time
   chooses the winner.
 - Alternate paired unprofiled trials, report variability and losing shapes,
   and verify selected symbols/owners. A profiler replay is not serving time.
@@ -372,10 +372,10 @@ workload-specific goal, not an architectural entitlement.
 - A clean snapshot of `24ef8d5f` plus only this increment passes native checking
   and the full 3,460/3,460 native suite with the same exclusions. Full formatting
   checking and interface generation also complete. The unrestricted repository-wide warning-denied
-  check still fails on pre-existing migration warnings; it is not reported as
+  check still fails on pre-existing migration warnings. It is not reported as
   warning-clean.
 - Formatting and generated interfaces are reviewed. No kernel/native ABI or
-  token-step behavior changes; no fresh GPU benchmark, sanitizer result, or
+  token-step behavior changes. No fresh GPU benchmark, sanitizer result, or
   performance improvement is claimed here.
 
 ## Validation of joint decode selection
@@ -388,7 +388,7 @@ workload-specific goal, not an architectural entitlement.
 - A clean snapshot of `4f00312a` plus only this upgrade passes formatting,
   native checking and the full 3,470/3,470 native suite, with the existing
   migration-warning exclusions `-79-20-29-25-92-14`. Generated interfaces and
-  the isolated diff are reviewed; unrelated worktree changes are excluded.
+  the isolated diff are reviewed. Unrelated worktree changes are excluded.
 - No GPU campaign ran for this offline selection upgrade. Existing kernel
   renderers, native ABI and serving defaults are unchanged. Physical
   correctness, whole-chain timing and serving-bucket binding remain necessary

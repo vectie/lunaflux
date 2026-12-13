@@ -13,8 +13,8 @@ This is not a statistically established or output-equivalent speedup.
   loopback native-framed runtime plus token-ID SSE bridge.
 - RTX 5060 Ti, CUDA 13.1.115, driver 590.48.01. GPU UUID
   `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`, PCI `00000000:17:00.0`.
-  The RTX 2080 was not used; there were no concurrent GPU jobs.
-- Token vectors: (59,256), (128,128), (512,64), (1528,32); concurrency 1/8/32.
+  The RTX 2080 was not used. There were no concurrent GPU jobs.
+- Token vectors: (59,256), (128,128), (512,64), (1528,32). Concurrency 1/8/32.
   Each point ran three sequential trials, with 8/8/32 measured requests
   respectively. Each trial excluded one expected-output learning request and
   one additional warmup.
@@ -34,7 +34,7 @@ This is not a statistically established or output-equivalent speedup.
 
 Units are output tokens/s. `Different` counts measured outputs differing
 from the current trial's excluded single-request greedy sequence, across all
-three trials; it is not an independent numerical-reference verdict.
+three trials. It is not an independent numerical-reference verdict.
 
 | Input | Output | Concurrency | Historical ef1da84 | New median | New range | Observed change | Different |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -61,13 +61,13 @@ No production deployment was changed.
 ## Output consistency limitation
 
 329/576 measured requests differ from their trial's single-request sequence.
-All these differences are in concurrent points; all 96 measured c1 requests
+All these differences are in concurrent points. All 96 measured c1 requests
 match their own learned sequence. The historical baseline already had
 116/192 such differences, so this is not a newly observed phenomenon, but
 neither run establishes numerical correctness of the divergent continuations.
 
 The new c1 outputs are stable across all three trials. Compared with the
-historical c1 hashes, the 59→256 and 128→128 continuations changed; the 512→64
+historical c1 hashes, the 59→256 and 128→128 continuations changed. The 512→64
 and 1528→32 continuations did not. Thus `--learn-expected` must not be read as
 an external correctness check or proof of semantic equivalence. No numerical
 reference/tolerance comparison was performed here, and no causality for the
@@ -101,7 +101,7 @@ symbol**, SHA-256
 `f2dc5a565c4653cf1f9ae1f9d0dc5112a1b340379560b766fd883ca802f9e6e0`.
 They do not provide two different tile implementations for this workload.
 The presence of partitioned modules does not prove a particular measured
-request selected them; dispatch/individual-kernel activity was not profiled.
+request selected them. Dispatch/individual-kernel activity was not profiled.
 
 The projection CSE/DCE increment also leaves the current elaborated Qwen
 projection graphs at a fixed point, as documented in
@@ -126,8 +126,8 @@ native check, and 41 bootstrap/admission tests passed. The rebuilt remote
 release worker passed compilation and the live benchmark smoke. This does
 not replace the separate sanitizer or full release campaigns.
 
-Only committed source was uploaded; unrelated dirty/untracked model-family
-work was excluded. Kernel artifacts were compiled from `68a8690`; the later
+Only committed source was uploaded. Unrelated dirty/untracked model-family
+work was excluded. Kernel artifacts were compiled from `68a8690`. The later
 three commits fix consumption/bootstrap and do not change those kernels.
 The remote source directory retains its original `68a8690` name.
 
@@ -148,4 +148,4 @@ The remote source directory retains its original `68a8690` name.
 
 With the user's cleanup approval, four obsolete remote `_build` caches were
 removed, freeing approximately 1 GB. Source, model, production and historical
-result directories were preserved; those build caches are regenerable.
+result directories were preserved. Those build caches are regenerable.

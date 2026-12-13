@@ -2,7 +2,7 @@
 
 This work follows the measured gaps in `OPERATION_PROFILE_2026-09-08.md`.
 Changes are evaluated independently before a combined Qwen serving comparison.
-Compiler policies remain shape/capability based; CUDA mapping stays in lowering.
+Compiler policies remain shape/capability based. CUDA mapping stays in lowering.
 
 ## Residual launch bounds
 
@@ -17,7 +17,7 @@ change. The full-envelope fallback is preserved.
 The new regressions cover C1/C8 through the full envelope, ABI exclusion,
 undersized source envelopes, and rule remapping across attention expansion.
 The initial device-step native suite passed 174/174. The combined physical
-serving comparison below includes this change; its isolated contribution is
+serving comparison below includes this change. Its isolated contribution is
 not inferred from that combined gain.
 
 ## Combined serving benchmark
@@ -50,7 +50,7 @@ the latest upstream releases. Numbers are tok/s, not pure decode-kernel rates.
 Optimized throughput between the two orders differs by no more than 0.51%
 in these samples. All 144 timed optimized request sequences match their paired
 LunaFlux control exactly, and all requested output-token counts are correct.
-Cross-framework token sequences are **not uniformly identical**; this measures
+Cross-framework token sequences are **not uniformly identical**. This measures
 equal token-count workloads, not independently established numerical or quality
 equivalence. No confidence interval or workload-wide aggregate speedup is claimed.
 
@@ -72,15 +72,15 @@ Their speedups cannot be added or multiplied to predict request throughput.
 
 The functional compiler changes work distribution and operand lifetimes,
 not model-family semantics: the head uses an immutable K128 storage-strip
-plan around the existing ordered K16 matrix folds; projection choices are
-device/shape-scoped offline measurements; sampling is an associative summary
+plan around the existing ordered K16 matrix folds. Projection choices are
+device/shape-scoped offline measurements. Sampling is an associative summary
 reduction with deterministic tie handling. The executor derives row-local
 residual launch bounds at startup. NVIDIA workgroup, copy and matrix details
 remain in CUDA lowering. No request-path JIT or new token-step allocation is
 introduced.
 
 Attention now preserves incomparable transfer schedules for measurement and
-uses the compiler-selected schedule rather than forcing the widest query tile.
+uses the compiler-selected schedule instead of forcing the widest query tile.
 The deep partition policy excludes already-parallel query tile distributions.
 However, async-copy schedule316 was 20–24% slower than synchronous312 on the
 measured Qwen geometry. It remains available but is deliberately not selected.
@@ -90,7 +90,7 @@ This is not a claim that the long-prefill attention bottleneck is solved.
 
 The separately captured trace uses the same final worker and kernel bundle,
 with a diagnostic supervisor for child tracing. The following values are
-cumulative GPU milliseconds in the first timed C8 request window; they are
+cumulative GPU milliseconds in the first timed C8 request window. They are
 not the uninstrumented throughput measurements above. Control is the earlier
 fixed-worker r3 trace. Different launch counts must not be treated as isolated
 kernel latency ratios.
@@ -105,7 +105,7 @@ kernel latency ratios.
 | Sampling | 36.605 | 3.820 | 4.990 | 0.493 |
 | MLP | 459.203 | 462.607 | 520.137 | 520.506 |
 
-The head uses grid9496/block32/shared9216; sampling executes the partial
+The head uses grid9496/block32/shared9216. Sampling executes the partial
 grid32×38 and merge grid32. Residual uses grid8 for 14,280 short decode calls,
 but its active kernel still takes about 4.53 µs versus 4.56 µs previously.
 The launch-bound fix therefore yields **no material residual speedup**: it
@@ -118,9 +118,9 @@ A subsequent isolated residual ablation tested exact-tree subgroup transport,
 register retention, bounded static unrolling, and their combinations. Width1024
 C8 remained effectively unchanged (3.133 µs baseline versus 3.132 µs for the
 combined variant). C1 improved about 4.6% and C32 about 3.7%, but C8 at other
-tested widths regressed. Bitwise checks, memcheck and racecheck passed; lack of
+tested widths regressed. Bitwise checks, memcheck and racecheck passed. Lack of
 target-workload benefit, not correctness, rejected the change. Experimental
-planner/emitter additions were removed rather than retained as unused public
+planner/emitter additions were removed instead of retained as unused public
 APIs. The benchmarked production runtime is unchanged. The original launch
 bound fix remains, but no residual-kernel speedup is claimed for this pass.
 
@@ -141,7 +141,7 @@ for operation methodology, correctness and sanitizer results.
 The checked-in measured tuning snapshot is
 `benchmarks/operation_optimization_20260908/projection-tuning.v1`. Head bound256
 records measure eight actual selected rows inside a separately compiled
-256-token-capable kernel; they are not 256-row latency measurements. The earlier
+256-token-capable kernel. They are not 256-row latency measurements. The earlier
 MLP record is retained unchanged. No new C1 head strategy is forced.
 
 Source archive SHA-256:

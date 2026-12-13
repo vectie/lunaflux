@@ -30,14 +30,14 @@ The source copy gains route tags and the existing synchronous logit readbacks.
 The only route intervention is disabling ordinary/deep prefill partition
 selection. Decode, model weights, kernels, graph capture, chunk budgets and
 accuracy tolerances are unchanged. The optional wide-query owner is absent
-in this bundle; the experiment uses the ordinary unsplit owner, not a new
+in this bundle. The experiment uses the ordinary unsplit owner, not a new
 wide-query artifact. The initially named `--wide-only` diagnostic option has
 therefore been renamed `--unsplit-prefill` in the committed runner.
 
 Route tag 15 identifies the split slot owner as 63, deep owner 72, no wide
 slot owner, minimum split context 256 and partition count 2. At the final
-2K bucket (246), the intervention selects unsplit owner 27 instead of 63;
-the 8K bucket (288) remains owner 33. These indices refer to this exact build.
+2K bucket (246), the intervention selects unsplit owner 27 instead of 63.
+The 8K bucket (288) remains owner 33. These indices refer to this exact build.
 
 Two saved 32,512-input/64-output prompts are run sequentially, twice per
 chunk arm: eight 64-token vectors, 512 outputs total.
@@ -57,7 +57,7 @@ equality, arbitrary-input accuracy, concurrency parity or vLLM/SGLang parity.
 The synchronous readbacks make these runs unsuitable for timing claims.
 
 Build, preflight, capacity regeneration and replay finish successfully.
-The preparation unit uses 12 GiB/no swap/600 seconds; serving uses
+The preparation unit uses 12 GiB/no swap/600 seconds. Serving uses
 48 GiB/no swap/600 seconds. MemAvailable before serving is 122,822,032 KiB.
 
 ## .178: identical-input selected-chain comparison
@@ -70,7 +70,7 @@ CUDA 13.0.88 compiler SHA-256:
 
 The probe compares ordinary c322 (query/KV tiles 64/64) against the admitted
 two-part prefill chain (64/128), including its partial and merge launches and
-136,314,880-byte workspace. Partial consumes tile metadata; merge consumes
+136,314,880-byte workspace. Partial consumes tile metadata. Merge consumes
 separate CSR row offsets, exactly as the runtime does. Immutable synthetic
 queries/KV, positions and nontrivial physical-page mapping are shared.
 
@@ -90,13 +90,13 @@ Five alternating paired trials per workload, median complete-chain GPU time:
 
 All pairs pass the unchanged 0.003 differential/sampled FP64-oracle bounds,
 with unchanged KV and empty stderr. The first shape has maximum pairwise
-error 0.000488281 and sampled oracle error 0.000342709; it is not bitwise
+error 0.000488281 and sampled oracle error 0.000342709. It is not bitwise
 equal. The split partial reports 255 registers, one resident block/SM and
 zero local bytes. Those resource observations do not, by themselves,
-attribute the entire timing gap; no new Nsight stall-counter capture is made.
+attribute the entire timing gap. No new Nsight stall-counter capture is made.
 
-The runner requires a 32 GiB MemAvailable reserve before/after every workload;
-observed available memory remains above 123,048,844 KiB. External unit limits
+The runner requires a 32 GiB MemAvailable reserve before/after every workload.
+Observed available memory remains above 123,048,844 KiB. External unit limits
 are 8 GiB/no swap/600 seconds. Native MoonBit automation is built on .179 and
 transferred to .178, which has no Moon installation.
 
@@ -104,11 +104,11 @@ transferred to .178, which has no Moon installation.
 
 Reject split-2 for these populated query frontiers. It is slower and changes
 the model's BF16 trajectory when selected across chunk policies. Preserve
-partitioned attention for under-populated frontiers rather than deleting its
+partitioned attention for under-populated frontiers instead of deleting its
 capability or globally forcing one kernel.
 
 The pure fallback currently decides from context/query bucket bounds and a
-derived context threshold; it does not account for these measured chain costs.
+derived context threshold. It does not account for these measured chain costs.
 The next production change should feed the existing startup route table with
 whole-chain workload/resource/numerical results, retaining the compiler's
 semantic → legal schedules → measured selection → effects → lowering layers.
@@ -119,15 +119,15 @@ required before claiming a whole-engine speedup or changing a runtime default.
 Automation additions: diagnostic route tagging/intervention, compact audit
 summary, prefill-partitioned support in the existing selected-policy probe,
 and nested probe retention in the archive helper. Focused warning-denied
-native script checks/tests pass; no public production API changes.
+native script checks/tests pass. No public production API changes.
 
 .179 archive SHA-256:
 `86b20efa20c431b7ae36196345f92554baec2c150d961ff19fbb2ef6e41dd5d0`.
 Downloaded without overwriting to
-`/tmp/lunaflux-prefill-route-transfer-20261005.pAAPJ9ZC/unsplit-serving.tar.gz`;
-the local hash matches. The .178 provisional and corrected outputs are retained
-together; the corrected trial is explicitly authoritative. Its corrected
-executable is `runtime-geometry/probe`; immutable kernel/spec arguments still
+`/tmp/lunaflux-prefill-route-transfer-20261005.pAAPJ9ZC/unsplit-serving.tar.gz`.
+The local hash matches. The .178 provisional and corrected outputs are retained
+together. The corrected trial is explicitly authoritative. Its corrected
+executable is `runtime-geometry/probe`. Immutable kernel/spec arguments still
 point to the original experiment root (identical copied artifacts also remain
 under `runtime-geometry`). Do not interpret the path prefix as old probe code.
 

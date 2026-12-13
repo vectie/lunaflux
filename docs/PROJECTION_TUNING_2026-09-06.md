@@ -11,7 +11,7 @@ The Qwen exporter and release binder accept an optional trailing
 `--projection-tuning ROOT RELATIVE_FILE SHA256 DEVICE_ID`. Both reconstruct
 the same candidates from the same snapshot. Omission preserves static policy.
 The independently supplied device identity is a build target, not a live-device
-attestation; deployment must still assign that target. Source and launch
+attestation. Deployment must still assign that target. Source and launch
 geometry are derived together from selected schedules.
 
 The current artifact producer freezes one schedule at the admitted maximum

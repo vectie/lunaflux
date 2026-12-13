@@ -29,7 +29,7 @@ Host: Spark GB10, sm121, GPU UUID
 
 Source-bound prepared deployment:
 `/home/wlc004s/lunaflux-ako-query-chunks-20261005.PCwRF4kW`.
-Both arms reuse its same 8K-capacity AOT bundle and binaries; only the
+Both arms reuse its same 8K-capacity AOT bundle and binaries. Only the
 scheduling chunk ceiling differs. Runtime bundle SHA-256:
 `dfb6e35a8940c4e060b8c6d7397f11bbb86360d03b4e6a78dcd72144e4973ac9`.
 
@@ -51,7 +51,7 @@ graph or effective batch size. Submission order is not a server execution
 order guarantee. No per-step server trace was collected in this replay.
 Both arms complete, emit full 64-element token/timing vectors, acknowledge
 drain and release their GPU processes. The 32 GiB MemAvailable reserve is
-retained; an observed serving snapshot had 102,157,656 KiB available.
+retained. An observed serving snapshot had 102,157,656 KiB available.
 
 | Comparison | Result |
 | --- | --- |
@@ -113,17 +113,17 @@ No production dependency, runtime JIT or driver setting was introduced.
 Added MoonBit automation:
 
 - `benchmarks/gpu_pipeline/ako_batch_replay.mbtx`: exact saved-input replay and
-  first-token handoff; bodies are loaded as runtime JSON, not embedded as AST.
+  first-token handoff. Bodies are loaded as runtime JSON, not embedded as AST.
 - `ako_batch_replay_report.mbtx`: preserves complete vectors, checks 64-token
   completeness, and reports solo/repeat/cross-chunk first divergences.
 - `ako_phase_parity.mbtx`: bounded cross-phase synthetic diagnostic, retaining
-  numerical failures rather than relabeling them as passes.
+  numerical failures instead of relabeling them as passes.
 - `selected_policy_probe.cu`: explicit check-only cross-phase mode. Existing
   production sources and numeric contracts are untouched.
 
 The first .179 attempt failed before requests: embedding two 32K bodies as
 Moon source exhausted the compiler stack. Its complete failure logs are
-preserved under `campaign`; corrected results are under `campaign-r2`.
+preserved under `campaign`. Corrected results are under `campaign-r2`.
 
 Remote archives and verified local SHA-256:
 
@@ -136,7 +136,7 @@ Both were downloaded without overwrite into
 `/tmp/lunaflux-phase-parity-transfer-20261005.WRiQ0kOq`, and local archive
 hashes match. Build caches are excluded from the serving archive, but scripts,
 failure logs, raw successful outputs, memory observations and audit are kept.
-Focused native warning-denied checks pass for all three scripts; replay and
+Focused native warning-denied checks pass for all three scripts. Replay and
 report regression tests pass. The diagnostic CUDA fixture compiles on sm121.
 
 The next meaningful experiment is a disposable, selected-route/logit-margin

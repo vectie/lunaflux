@@ -19,7 +19,7 @@ Model operation graph
 ```
 
 All planning and selection happen before serving. GPU submission, KV writes and
-resource release remain explicit runtime effects; no compiler interpreter,
+resource release remain explicit runtime effects. No compiler interpreter,
 record parsing, or tuning search is added to the token-step path. CUDA lane
 widths, instructions and launch limits belong to the CUDA implementation, not
 model builders or the scheduler.
@@ -36,8 +36,8 @@ model builders or the scheduler.
 | Projection domain physical refinement | `kernels/luna_projection_tile_compiler` | Mandatory `PhysicalProjectionTileCompilation` consumed by CUDA emission |
 
 The common abstraction is not “everything is a GEMM.” Attention keeps its
-online state law; stochastic sampling keeps its ordered probability fold;
-matrix operations retain fragment and operand lifetimes. Their common boundary
+online state law. Stochastic sampling keeps its ordered probability fold.
+Matrix operations retain fragment and operand lifetimes. Their common boundary
 is an immutable physical program with explicit ownership and effects, followed
 by device-specific realization. This avoids both disconnected metadata plans
 and a universal instruction vocabulary too weak to express those algorithms.
@@ -46,7 +46,7 @@ and a universal instruction vocabulary too weak to express those algorithms.
 
 In particular, residual+RMSNorm keeps the BF16 rounding of the residual result
 before its F32 sum of squares. Its shared-owner binary tree is distinct from a
-subgroup reduction; replacing one with the other is a numerical policy change,
+subgroup reduction. Replacing one with the other is a numerical policy change,
 not an innocent storage rewrite. Both diagnostic and production emitters now
 consume the retained normalization program. The production ABI still excludes
 the diagnostic canary pointer, atomic increment and final diagnostic barrier.
@@ -65,7 +65,7 @@ a latency objective.
 
 Fusion selection preserves the supplied topological order and checks values used
 outside a region, observable outputs and effect boundaries. It chooses among
-actual supplied implementations; this does not synthesize an executable fused
+actual supplied implementations. This does not synthesize an executable fused
 kernel for every possible subgraph. Region costs and whole-partition measurements
 are different inputs: summing isolated timings does not reproduce every cache
 and launch interaction. Measured and estimated costs must not silently compete.
@@ -78,9 +78,9 @@ artifact and remains an evaluation route, not an automatically measured winner.
 Existing projection fold records and attention resource feedback remain in use.
 The new resource-policy path fills the ingress gap and exposes the exact scope
 and candidate source identities needed to collect offline observations. A
-comparison needs a matching baseline; a stale source record cannot select a
+comparison needs a matching baseline. A stale source record cannot select a
 different kernel. The CUDA ingress ABI still fixes its worker count, so the
-candidate set varies supported accumulator windows rather than pretending any
+candidate set varies supported accumulator windows instead of pretending any
 arbitrary thread count is executable.
 
 ## Validation record
@@ -94,19 +94,19 @@ separate advanced-model candidates or to new device backends.
 - An isolated staged-source snapshot passes 373/373 affected native tests,
   including existing attention and the new projection, row-domain, fusion,
   tuning and exporter paths. This check excludes existing repository warning
-  categories 79, 25, 29 and 20; it is not a repository-wide warning-clean claim.
+  categories 79, 25, 29 and 20. It is not a repository-wide warning-clean claim.
 - The complete isolated snapshot passes native type checking with warnings
   denied and the same four legacy-warning exclusions. The detokenizer's 7/7
   tests and formatting check also pass in this snapshot.
 - The broad working-tree native suite passes 4,167/4,167 tests with warning
   categories 79 and 25 excluded (remaining warnings reported, not denied).
-  This includes other in-progress work and is not the clean-commit test count;
-  the isolated results above are the scoped integration checks. The small
+  This includes other in-progress work and is not the clean-commit test count.
+  The isolated results above are the scoped integration checks. The small
   detokenizer compatibility correction is additionally covered by its isolated
   7-test run.
 - All 42 committed-baseline projection/ingress source snapshots remain
   byte-identical. Residual normalization retains its two qualification and
-  production digests; sampling and post-projection ingress snapshots also
+  production digests. Sampling and post-projection ingress snapshots also
   preserve their existing emitted source.
 - Review regressions cover unsupported CUDA vector/subgroup geometry,
   consistent async copy/commit/wait planning, KV extent overflow, externally

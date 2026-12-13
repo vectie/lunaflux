@@ -5,12 +5,12 @@ The larger native run is dispatched separately on Spark `.178`:
 
 - Root/unit: `/tmp/lunaflux-minimax-joint-quality128-20261011-v1` /
   `lunaflux-minimax-joint-quality128-20261011-v1.service`.
-- Committed media executable: `de9e1ec8`; AOT geometry is 128×128 and five
+- Committed media executable: `de9e1ec8`. AOT geometry is 128×128 and five
   seconds, with 1,024 packed denoiser rows.
-- Literal caption: `A red cat`, three original tokenizer IDs; seed 17.
+- Literal caption: `A red cat`, three original tokenizer IDs. Seed 17.
 - Schedule: twenty evaluations from twenty-one original inclusive-zero F32
   points, all fifty DiT blocks and both original-weight decoder paths.
-- Declared device budget: 96 GiB; unit swap limit zero; six-hour timeout.
+- Declared device budget: 96 GiB. Unit swap limit zero. Six-hour timeout.
 - Canonical terminal latents are captured before decoder mean/std conversion.
 
 The exact user unit completes at **22:41:17 CST**, after **4 h 8 m 25 s**,
@@ -19,13 +19,13 @@ of 34,053,476,352 bytes (not a complete CUDA-residency measurement). All twenty
 denoising evaluations, fifty blocks, and both decoders execute. Downloaded
 video is `[1,3,124,128,128]` (24,379,392 F32 bytes), and stereo audio contains
 165,600 samples/channel at 32 kHz. Both arrays and both terminal latents are
-finite. Buffered diagnostic logs were empty during execution; they are now
+finite. Buffered diagnostic logs were empty during execution. They are now
 retained under `terminal/`.
 
 **Visual quality fails:** twelve sampled frames show scrambled colored patches
 and no recognizable cat. Successful execution and finite arrays are not a
 semantic-quality pass. Native outputs are retained at
-`/tmp/lunaflux-minimax-media-quality128-20261011-v1`; the contact sheet and WAV
+`/tmp/lunaflux-minimax-media-quality128-20261011-v1`. The contact sheet and WAV
 are at `/tmp/lunaflux-minimax-preview-quality128-20261011-v1`. Audio has not
 been independently listened to or judged for prompt correspondence.
 
@@ -38,9 +38,9 @@ encoder adequacy follows from a blurred 32×32 output alone.
 
 Future diagnostic launches use process-level line-buffered stdout/stderr, so
 the existing stage prints become visible during long execution. This changes
-only the offline runner's I/O; no callback, synchronization, host readback or
+only the offline runner's I/O. No callback, synchronization, host readback or
 logging is added to production token/kernel execution. The already running
-quality128 unit is left unchanged rather than losing its completed computation.
+quality128 unit is left unchanged instead of losing its completed computation.
 
 ## Geometry-correct original decoder reference
 
@@ -55,19 +55,19 @@ An original standardized-zero replay of the **larger shape** completes on Spark
 `.179`, exits zero without OOM, releases its GPU and produces
 `[1,3,124,128,128]`: **24,379,392 F32 bytes**. This validates reference geometry
 and execution, not generated-latent numerical parity or caption fidelity.
-Cgroup peak metrics were not retained for this short original decoder run;
-the 32-GiB/no-swap Docker limit is not a measurement of complete CUDA residency.
+Cgroup peak metrics were not retained for this short original decoder run.
+The 32-GiB/no-swap Docker limit is not a measurement of complete CUDA residency.
 
 Reference root: `/tmp/lunaflux-minimax-upstream-video-quality128-zero-20261011-v1`.
-Source tests pass; the original bridge compiles with `-Wall -Wextra -Werror` in
+Source tests pass. The original bridge compiles with `-Wall -Wextra -Werror` in
 the installed ARM reference image. After native completion, its literal generated
 latent is replayed through the original VideoVAE in
 `/tmp/lunaflux-minimax-upstream-video-quality128-captured-20261011-v1`.
 That run exits zero, releases its GPU, and produces the same pixel extent.
 Relative L2 is **0.0428699%**, RMSE **0.000149684**, maximum pixel difference
 **0.00272679**. The original contact sheet also shows scrambled colored patches.
-This localizes the failed appearance upstream of the native video decoder;
-it does not yet distinguish denoiser arithmetic, conditioning, or an unsupported
+This localizes the failed appearance upstream of the native video decoder.
+It does not yet distinguish denoiser arithmetic, conditioning, or an unsupported
 quality geometry. Full original-denoiser input matching is still required.
 Do not substitute a zero latent or the same integer RNG seed for identical
 initial noise.
@@ -78,7 +78,7 @@ native extent. Relative waveform L2 is **0.0982279%**, RMSE **0.0000386479**,
 maximum difference **0.00150323**. Root:
 `/tmp/lunaflux-minimax-upstream-audio-quality128-captured-20261011-v2`.
 This is matched-latent decoder agreement, not a listening or audio-quality pass.
-The incomplete `v1` weight-copy attempt was stopped and preserved; `v2` reuses
+The incomplete `v1` weight-copy attempt was stopped and preserved. `v2` reuses
 the already staged original checkpoint instead of transferring it again.
 
 Source review of the installed original denoiser confirms that CFG-distilled
@@ -88,11 +88,11 @@ original text boundary is unnormalized `hidden_states[50]`. Native planning
 already expresses these contracts. They are not demonstrated causes of the
 failed picture, so this review does not introduce speculative fixes there.
 Remaining encoder differences and matched original denoiser comparison remain
-open; neither is waived because the two VAEs agree.
+open. Neither is waived because the two VAEs agree.
 
 ## Literal first DiT block
 
-**Correction — 2026-10-12:** the converted-checkpoint comparison below used
+**Correction: 2026-10-12:** the converted-checkpoint comparison below used
 the same incorrect MLP half-order assumption as native packing. It is not an
 independent numerical pass. The raw FL2VA checkpoint, loaded through the
 installed original converter, differs by **25.1320251% relative L2** on the
@@ -103,7 +103,7 @@ and raw `mlp.fc1.weight` is [gate,up]. After exchanging the halves, all
 bitwise-confirmed ordering. Native packing was swapping already-converted
 halves, reversing gate/up throughout the denoiser and both refiners.
 
-The shared pure packing plan now preserves converted [up,gate]; regression
+The shared pure packing plan now preserves converted [up,gate]. Regression
 tests cover block and refiner source offsets. The offline original bridge
 translates converted [up,gate] to original [gate,up], without changing original
 arithmetic. This is a source-layout fix, not a CUDA special case or added
@@ -118,7 +118,7 @@ The first native denoising evaluation now captures its packed input, unique
 time table, rotary positions, row/time mapping and document boundaries. An
 offline bridge loads the same converted checkpoint tensors into the installed,
 unmodified original DiT block. The omitted rotary buffer is supplied from the
-exact original FL2VA table already used by native execution; it is not
+exact original FL2VA table already used by native execution. It is not
 recomputed. The original module runs in its real vLLM configuration and
 single-rank process-group context. Setup failures are retained separately.
 
@@ -131,14 +131,14 @@ under a 12-GiB/no-swap limit. Root:
 | All 1,024 packed rows | 6.3001196% | Includes 15 alignment-padding rows |
 | All 1,009 real text/audio/video rows | 0.1335998% | Matched original inputs and weights |
 
-The original attention backend unpads the alignment rows; native execution
+The original attention backend unpads the alignment rows. Native execution
 attends them as a separate document. That difference dominates the full-array
 norm but cannot cross the document boundary into real rows. Both reports are
-preserved, rather than silently discarding the padding discrepancy. Real-row
+preserved, instead of silently discarding the padding discrepancy. Real-row
 RMSE is 0.0286172 and cosine similarity is 0.999999108. This is one block at
 the first step, not fifty-block/twenty-step parity or a media-quality pass.
 The next comparison must trace the complete denoiser on identical noise and
-conditioning; the failed native video is not repaired by this diagnostic.
+conditioning. The failed native video is not repaired by this diagnostic.
 
 The full initial-evaluation replay is now implemented: native captures each of
 the fifty retired blocks, and the installed original executes each block twice,
@@ -146,7 +146,7 @@ on its literal native predecessor and its propagated original predecessor.
 Only one original block's weights reside on CUDA at a time. This separates
 local implementation error from accumulated drift without exceeding the
 machine's unified-memory budget. Implementation is not a completed numerical
-or quality result; first-step input embedding/refiner parity also remains open.
+or quality result. First-step input embedding/refiner parity also remains open.
 
 ```sh
 moon run scripts/run-minimax-upstream-video.mbtx prepare NEW_REFERENCE_ROOT CAPTURED_VIDEO_LATENT_F32 --latent-shape 37 8 8
@@ -160,8 +160,8 @@ successful standardized-zero reference do not complete those checks.
 
 ## Repaired fifty-block replay — 2026-10-12
 
-Committed packing fix `b97acf10` completes the native initial evaluation;
-the corrected original runs both matched-native-predecessor and propagated
+Committed packing fix `b97acf10` completes the native initial evaluation.
+The corrected original runs both matched-native-predecessor and propagated
 original-predecessor chains through all fifty blocks. Inputs, time table,
 rotary table and document boundaries are literal captures, not a regenerated
 noise fixture. Both runs terminate successfully with empty execution stderr.
@@ -169,12 +169,12 @@ noise fixture. Both runs terminate successfully with empty execution stderr.
 First-block primary-document relative L2 falls from **25.1320251%** against the
 raw original to **0.07388181%** after the packing repair. The final propagated
 fifty-block error is **3.467995%**, versus **347.544392%** for the wrong-packed
-chain. All fifty matched-input block errors are retained; the largest primary
+chain. All fifty matched-input block errors are retained. The largest primary
 document error is **0.2582222%** at block 49. This is a major correction, not
 bitwise equality or a media-quality acceptance threshold.
 
 Global norms are insufficient to assess the modalities separately. Literal
-captured AdaLN tags identify 3 text, 414 audio and 592 video rows; 15 padding
+captured AdaLN tags identify 3 text, 414 audio and 592 video rows. 15 padding
 rows remain a separate document in the preserved raw captures. At block 49:
 
 | Modality | Matched-input block relative L2 | Propagated fifty-block relative L2 |
@@ -184,20 +184,20 @@ rows remain a separate document in the preserved raw captures. At block 49:
 | Text | 0 | 1.3556040% |
 
 Root: `/tmp/lunaflux-minimax-upstream-block-repaired50-20261012-v1`.
-`modality-reports.tsv` retains modality attribution at seven block frontiers;
-the ordinary reports retain every row of every block. The initial container
-attempt failed because host-path symlinks were not visible inside its mount;
-the successful retry uses hard-linked immutable weight payloads, preserving
+`modality-reports.tsv` retains modality attribution at seven block frontiers.
+The ordinary reports retain every row of every block. The initial container
+attempt failed because host-path symlinks were not visible inside its mount.
+The successful retry uses hard-linked immutable weight payloads, preserving
 the failed logs. Desktop collection was interrupted by disk exhaustion, then
 resumed at block 29. Only reproducible row slices were removed, with recovery
-ledgers; full raw tensors and numerical reports remain. The comparator can now
+ledgers. Full raw tensors and numerical reports remain. The comparator can now
 select primary rows directly without creating duplicate tensor files.
 
 A fresh repaired full-media run executes at
 `/tmp/lunaflux-minimax-joint-mlp-order-quality128-20261012-v1` on `.178`, using
 128×128, 120 requested frames, 21 original schedule points (20 model updates),
 the actual caption encoding and terminal latent capture. Its declared residency
-plan is **82,132,052,256 bytes**, under the 96-GiB device limit; no competing GPU
+plan is **82,132,052,256 bytes**, under the 96-GiB device limit. No competing GPU
 work runs on that host. Its terminal and quality findings are recorded below. Text-encoder
 drift and input/refiner parity are not waived by the packing improvement.
 
@@ -208,14 +208,14 @@ unmodified `MiniMaxH3TokenRefinerBlock` forwards now consume the **same three
 BF16 caption rows** as the repaired native run. This does not substitute a
 different encoder or regenerate the caption. Canonical checkpoint loading
 uses the corrected converted-up/gate adapter shared with the original DiT
-replay; original kernels and arithmetic remain unchanged.
+replay. Original kernels and arithmetic remain unchanged.
 
 Native post-refiner text rows are extracted from the literal packed initial
 denoiser input. Against original final-normalized conditioning, **11,095/16,128**
 BF16 values agree, global relative L2 is **0.3540210%**, and the maximum absolute
 difference is **0.09375**. Individual row errors are 0.0849923%, 0.4535983% and
 0.3983551%. These are not acceptance thresholds. The adapter retains context,
-both block outputs and final normalization; the native prefix presently
+both block outputs and final normalization. The native prefix presently
 retains only their complete final result, so this comparison does **not** yet
 assign the conditioning error to an individual native operator.
 
@@ -223,7 +223,7 @@ Root: `/tmp/lunaflux-minimax-original-refiner-actual-20261012-v2`.
 Original execution terminates zero and releases CUDA. Its stderr retains the
 installed vLLM/Omni version and Gloo hostname warnings, not an empty-stderr
 claim. The first preparation attempt lacked the container's output UID and
-failed compilation before GPU execution; its `v1` logs are retained. The
+failed compilation before GPU execution. Its `v1` logs are retained. The
 successful bounded replay uses the existing owner UID, 8-GiB/no-swap limits
 and no concurrent workload on `.179`.
 
@@ -243,7 +243,7 @@ open. No new hardening or speculative precision change was introduced.
 The shared layout adapter is independently checked by reexecuting original
 block 0 on the preserved full literal input: **5,505,024/5,505,024 BF16 values
 match bitwise**, including the separately retained padding document. Both
-original adapters compile with `-Wall -Wextra -Werror`; runner regressions pass
+original adapters compile with `-Wall -Wextra -Werror`. Runner regressions pass
 (refiner 1/1, block 2/2). This verifies reference preservation, not native parity.
 
 ## Repaired media terminal and decoder controls — 2026-10-12
@@ -260,7 +260,7 @@ latents have no nonfinite values. Collection retains their original bytes at
 contact sheet shows colored lattice-like patches, no recognizable red cat and
 no intelligible depicted scene. The original VideoVAE on these exact repaired
 latents shows the same failed appearance. Thus decoder implementation drift
-does not explain this visual failure; conditioning, complete denoiser/head,
+does not explain this visual failure. Conditioning, complete denoiser/head,
 flow evolution and the nonrepresentative smoke geometry still need attribution.
 
 | Original decoder on identical repaired latents | Relative L2 | RMSE | Maximum absolute difference |
@@ -272,7 +272,7 @@ Reference roots are
 `/tmp/lunaflux-minimax-upstream-video-mlp-order-captured-20261012-v1` and
 `/tmp/lunaflux-minimax-upstream-audio-mlp-order-captured-20261012-v1`.
 They run serially on `.179`, terminate successfully and release GPU ownership.
-Their installed-module warnings are preserved; empty stderr is claimed only
+Their installed-module warnings are preserved. Empty stderr is claimed only
 for the native media run. The original waveform comparison is numerical, not
 a listening, content, or audiovisual synchronization pass. Native contact
 sheet/WAV are at `/tmp/lunaflux-minimax-mlp-order-media-preview-20261012-v1`.
@@ -284,7 +284,7 @@ from its prepared source instead of guessing kernel positions. An independent
 adapter calls the installed original final layer on literal native block-49
 output and calls the original scheduler on literal native velocity. No observer,
 host readback or new validation is added to ordinary serving. These comparisons
-are now measured below; they do not establish full-trajectory equivalence.
+are now measured below. They do not establish full-trajectory equivalence.
 
 The same independent replay additionally tests the original F32 video/audio
 input projections and original time embedder on the captured initial states
@@ -294,18 +294,18 @@ head/flow error without reintroducing an independently generated noise fixture.
 Task compatibility was checked against both the installed original pipeline
 and the actual partition's `model_index.json`: the `fl2va` **checkpoint partition
 supports both `t2va` and `fl2va` tasks**. This caption-only diagnostic follows
-`t2va`; the original uses the verbatim caption without special tokens and no
+`t2va`. The original uses the verbatim caption without special tokens and no
 first-frame anchors. The lack of an image is therefore not a task mismatch.
 This does not establish that 128×128 and twenty updates are sufficient for
 representative output quality.
 
-The native final-head/flow diagnostic is committed and pushed as `6a29cc6e`;
-its clean ARM build succeeds. First dispatch passed the campaign root instead
+The native final-head/flow diagnostic is committed and pushed as `6a29cc6e`.
+Its clean ARM build succeeds. First dispatch passed the campaign root instead
 of its `aot` subdirectory. A preserved `openat` trace locates `ENOENT` precisely
-at `video_pack.cubin`, after successful checkpoint loading—not a weight-reader
+at `video_pack.cubin`, after successful checkpoint loading, not a weight-reader
 or numerical failure. Corrected run
-`/tmp/lunaflux-minimax-joint-head-flow-20261012-v2` uses the actual `aot` directory;
-it terminates successfully with empty native stderr and zero unit swap peak.
+`/tmp/lunaflux-minimax-joint-head-flow-20261012-v2` uses the actual `aot` directory.
+It terminates successfully with empty native stderr and zero unit swap peak.
 No existing evidence or production artifact was overwritten.
 
 ### Literal first-evaluation controls — completed
@@ -313,7 +313,7 @@ No existing evidence or production artifact was overwritten.
 The new capture's packed input and block-49 tensor match the preserved repaired
 fifty-block replay **bitwise**. Observation does not change the native body.
 Installed-original replay root is
-`/tmp/lunaflux-minimax-original-head-actual-20261012-v3`; local native operands
+`/tmp/lunaflux-minimax-original-head-actual-20261012-v3`. Local native operands
 are at `/tmp/lunaflux-minimax-head-flow-capture-20261012-v2`.
 
 | Original operator on literal native inputs | Exact values | Relative L2 | Maximum absolute difference |
@@ -330,7 +330,7 @@ These controls exclude a large **first-evaluation** input/head/update error.
 They neither waive accumulated body/conditioning error nor prove representative
 quality. Text and padding inherit **video time**, audio inherits audio time.
 The diagnostic's initial-time reconstruction was corrected accordingly in
-`3f8f7321`, with compile-time cases for unequal times; production already used
+`3f8f7321`, with compile-time cases for unequal times. Production already used
 that convention. The installed original warnings remain preserved.
 
 ### Full original trajectory control — completed, original smoke also fails
@@ -342,8 +342,8 @@ twenty-update sigma schedule, original checkpoint and rotary table. It compares
 packed positions, document boundaries and initial modality ownership before
 execution, records all twenty post-update states, and unpacks terminal latents
 using installed original helpers. The independently generated original sigma
-routine is also reported; the integration comparison uses captured native
-points rather than silently changing its inputs.
+routine is also reported. The integration comparison uses captured native
+points instead of silently changing its inputs.
 
 The model is instantiated **directly on CUDA** to avoid a second full CPU
 weight copy. Checkpoint tensors are supplied one at a time. Neither the 51-GB
@@ -358,10 +358,10 @@ exit zero, all twenty updates, and releases the GPU. Original warnings are
 retained. Root:
 `/tmp/lunaflux-minimax-original-trajectory-quality128-20261012-v2`.
 Packed F32 positions, document boundaries and initial modality ownership all
-match exactly. The reference consumes the literal native sigma points; the
+match exactly. The reference consumes the literal native sigma points. The
 original independently generated 21-point schedule differs by at most
 2.98023224e-8 at one video point and two audio points, explicitly reported
-rather than called bitwise-equivalent. Its original time/flow routines remain
+instead of called bitwise-equivalent. Its original time/flow routines remain
 unchanged.
 
 | Complete original trajectory, matched noise/caption/geometry | Relative L2 | Maximum absolute difference |
@@ -372,19 +372,19 @@ unchanged.
 | Terminal standardized audio latent versus native | 1.62026389% | 0.13460186 |
 
 All compared values are finite. The first-update differences include the
-complete producer/body/head chain; they are not the isolated head or scheduler
+complete producer/body/head chain. They are not the isolated head or scheduler
 errors above. Terminal errors accumulate over repeated nonlinear evaluations.
 These are measured differences, not acceptance thresholds or quality claims.
 All twenty original updated video/audio states are retained locally without
 duplicating model weights. The original decoder is now testing these **original
-trajectory latents**, not merely decoding native latents again.
+trajectory latents**, not only decoding native latents again.
 
 The initial trajectory preparation lacked a desktop rotary-table copy and
-stopped before compile/GPU execution. Its incomplete `v1` directory is preserved;
+stopped before compile/GPU execution. Its incomplete `v1` directory is preserved.
 `v2` copies the exact already-retained host rotary buffer. The first original
 trajectory video preparation also stopped during management-source copying
 before GPU admission. The runner can now reuse the already retained unchanged
-reference source in a fresh directory; this avoids unrelated source re-fetching
+reference source in a fresh directory. This avoids unrelated source re-fetching
 without changing decoder arithmetic.
 
 The installed original VideoVAE subsequently decodes these **original** terminal
@@ -396,7 +396,7 @@ sampled frames were actually inspected at
 they also show colored lattice-like patterns and no recognizable red cat.
 Thus the native-only body is not sufficient to explain the failed smoke
 appearance. This original control retains the identical supplied **native
-encoder rows**, not an independently re-encoded caption; it cannot yet exclude
+encoder rows**, not an independently re-encoded caption. It cannot yet exclude
 the shared caption input or establish which larger geometry succeeds. Neither
 run earns a media-quality pass.
 
@@ -421,7 +421,7 @@ observation does not change the arithmetic.
 
 The original refiner replay in
 `/tmp/lunaflux-minimax-original-refiner-stages-20261012-v3` supplies each literal
-native predecessor independently, rather than propagating a different original
+native predecessor independently, instead of propagating a different original
 output and misattributing accumulated error to the next operator.
 
 | Local original stage on identical native predecessor | Exact BF16 / 16,128 | Relative L2 |
@@ -432,9 +432,9 @@ output and misattributing accumulated error to the next operator.
 | Final RMSNorm on native block 1 | 16,128 | 0, bitwise |
 
 All values are finite. Complete conditioning's earlier 0.354021% difference
-includes propagation through the nonlinear blocks; it is not a demonstrated
+includes propagation through the nonlinear blocks. It is not a demonstrated
 final-normalization bug. Local block-0 row-relative errors reach 0.21775% and
-block-1 0.21080%; the global norm is dominated by the large first caption row.
+block-1 0.21080%. The global norm is dominated by the large first caption row.
 Original warnings are retained. The reported 11.4-MB user-unit memory peak is
 the Docker client measurement, **not** complete CUDA/container residency.
 No precision change or correctness acceptance follows merely from these sizes.
@@ -448,7 +448,7 @@ three rows for the same caption. It retains native initial noise, literal
 All twenty updates complete and release CUDA. This is explicitly a
 **changed-caption-input control**, not an identical-caption local comparison.
 Versus native terminal latents, video/audio relative L2 are
-**3.30244827% / 3.43541439%**; all finite, not quality acceptance.
+**3.30244827% / 3.43541439%**. All finite, not quality acceptance.
 
 The original VideoVAE subsequently completes at
 `/tmp/lunaflux-minimax-upstream-video-original-caption-20261012-v1` with actual
@@ -465,7 +465,7 @@ points / 49 updates**, same original encoder caption/noise/128 geometry. Root
 completed all 49 updates serially on `.179` under the same bounded-memory setup. Changed
 schedule is labeled explicitly and cannot earn matched twenty-update parity.
 Its larger step count does not make 128×128 representative-quality evidence.
-Audio remains quantitatively compared but not listened to; no audio-quality
+Audio remains quantitatively compared but not listened to. No audio-quality
 pass is claimed.
 
 Its installed-original VideoVAE completes in
@@ -480,10 +480,10 @@ original control, not claim that native rounding alone caused this appearance.
 The next native diagnostic derives named norm/QKV/QK-norm/attention/projection,
 residual and gate/up/down frontiers from the **same immutable refiner launch
 description** used by ordinary binding. Scratch ownership/layout remains in
-`engine/joint_diffusion_device`; offline readback consumes a retired stage and
+`engine/joint_diffusion_device`. Offline readback consumes a retired stage and
 does not enter ordinary execution. This adds operator-level attribution rather
 than another guessed precision change. Warning-denied native checking and
-affected tests pass **55/55**, full native suite **5,022/5,022**; physical
+affected tests pass **55/55**, full native suite **5,022/5,022**. Physical
 operator measurements remain pending.
 
 ### Operator observation geometry correction
@@ -493,8 +493,8 @@ The first original operator replay at
 norm1 with `component extent differs`. Inspection identifies a new diagnostic
 bug: the native observer sized planar Q/K/V and attention output using hidden
 width 5,376, but this checkpoint has **56 heads × 128 = 7,168** attention
-channels. Production launch binding already uses the correct head geometry;
-this is not evidence of a serving QKV geometry defect.
+channels. Production launch binding already uses the correct head geometry.
+This is not evidence of a serving QKV geometry defect.
 
 The corrected observer derives byte ranges from the prepared workspace's
 head count and head dimension. For three text rows, planar Q/K/V requires
@@ -502,7 +502,7 @@ head count and head dimension. For three text rows, planar Q/K/V requires
 state remains 32,256 bytes. A regression uses unequal hidden and attention
 widths. The original adapter reads head geometry from its installed module,
 not an assumed `hidden/head_dimension` ratio. Failed original output and
-truncated diagnostic captures are preserved; fresh captures and comparisons
+truncated diagnostic captures are preserved. Fresh captures and comparisons
 are required before interpreting any operator-level result.
 
 Even the first observer's final conditioning is bitwise unchanged: all
@@ -512,7 +512,7 @@ did not change execution, not that its scratch readback ranges were correct.
 The corrected committed observer `2fcd361f` completes with empty stderr in
 `/tmp/lunaflux-minimax-joint-refiner-operators-width-quality128-20261012-v1`.
 All corrected scratch extents are retained locally in
-`/tmp/lunaflux-minimax-refiner-operators-width-native-20261012-v1`; final
+`/tmp/lunaflux-minimax-refiner-operators-width-native-20261012-v1`. Final
 conditioning remains bitwise identical to the prior native result. Full native
 suite passes **5,023/5,023**. Original operator replay `...operators-20261012-v2`
 completes serially on `.179`, releases CUDA and retains its installed warnings.
@@ -540,7 +540,7 @@ adds on native norm2/MLP frontiers, not whole original refiner blocks.
 The independent MoonBit F64 oracle reads each layer's **literal native planar
 Q/K/V** and evaluates complete noncausal three-row softmax. It does not call
 either CUDA backend or re-encode the caption. Native attention matches its
-BF16 output in **21,503/21,504** and **21,502/21,504** values; relative L2 is
+BF16 output in **21,503/21,504** and **21,502/21,504** values. Relative L2 is
 0.000005536% / 0.000574302%. The installed original backend differs from this
 F64 result by 0.05662997% / 0.09536477%.
 
@@ -562,12 +562,12 @@ not a tolerance waiver or a new runtime dependency. CPU oracle root:
 `/tmp/lunaflux-minimax-refiner-attention-oracle-20261012-v1`.
 
 The shared literal initial-noise fixture also has no obvious scale/correlation
-defect: video 56,832 samples have mean 0.0038243, variance 1.0027756; audio
+defect: video 56,832 samples have mean 0.0038243, variance 1.0027756. Audio
 13,248 samples mean -0.0118228, variance 0.9994523. Absolute tested lag
 correlations (1,2,32,96) are below 0.008. These are distribution diagnostics,
 not equivalence to the original RNG, a model-input quality pass, or proof that
 the failed 128 geometry is the sole cause. Installed t2va presentation explicitly
-uses verbatim prompt tokens without a chat template; adding a guessed system
+uses verbatim prompt tokens without a chat template. Adding a guessed system
 prompt is not justified by its source.
 
 ### Exact-source CUDA probability intervention
@@ -583,14 +583,14 @@ capture bitwise, confirming that this intervention tests the executed source.
 | Layer 1 exact original values | 19,511 / 21,504 | **21,503 / 21,504** |
 | Layer 1 relative L2 | 0.09536291% | **0.00459427%** |
 
-The remaining layer-1 value differs by 0.03125; it is retained and reported,
+The remaining layer-1 value differs by 0.03125. It is retained and reported,
 not waived. Memcheck plus full leak checking report zero errors/zero bytes
 leaked, racecheck zero hazards, synccheck zero errors. CUDA resources are
 released between serial checks. This proves a local reference-matching
 improvement, not full encoder/conditioning parity or a media-quality pass.
 
-The refiner builder now accepts the same explicit generic probability law;
-the default remains F32. Its regression verifies that selecting the BF16 law
+The refiner builder now accepts the same explicit generic probability law.
+The default remains F32. Its regression verifies that selecting the BF16 law
 changes only the numerator's probability conversion, preserving every other
 generated operation and symbol. A separate whole-conditioning AOT experiment
 uses that source without replacing the original bundle or changing production
@@ -599,26 +599,26 @@ unchanged by this isolated experiment.
 
 Whole conditioning now completes with this single changed probability law in
 `/tmp/lunaflux-minimax-joint-refiner-probability-quality128-20261012-v1`.
-It exits zero, empty stderr, no unit swap; captured operators and conditioning
+It exits zero, empty stderr, no unit swap. Captured operators and conditioning
 are preserved under `/tmp/lunaflux-minimax-refiner-probability-native-20261012-v1`.
 Against the same original full conditioning/encoded caption, **relative L2 is
 0.35584173% versus baseline 0.35402103%**, and exact BF16 values are
 11,030 versus 11,095 out of 16,128. Thus the local attention improvement does
-**not** improve this whole-chain comparison; production remains unchanged.
+**not** improve this whole-chain comparison. Production remains unchanged.
 This negative result is not silently relabeled as a completed encoder fix.
 An original propagated-refiner replay beginning at the literal native context
-projection will isolate projection drift from subsequent original arithmetic;
-unlike per-block interventions, its second block consumes its own first output.
+projection will isolate projection drift from subsequent original arithmetic.
+Unlike per-block interventions, its second block consumes its own first output.
 
 That control completes at
 `/tmp/lunaflux-minimax-original-refiner-native-context-20261012-v1`, using the
 installed original two refiners and final norm with the **same initial native
 context** as both native alternatives. Context is bitwise unchanged. Baseline
-final conditioning differs by **0.34671401%**; the BF16-probability candidate
+final conditioning differs by **0.34671401%**. The BF16-probability candidate
 differs by **0.29873496%** (11,978 versus 10,997 exact values). Thus the
 refiner-only propagated comparison improves about 13.8% in relative-error norm,
 while the complete original-projection-plus-refiner comparison above does not.
-These are different interventions; neither replaces the other. The candidate
+These are different interventions. Neither replaces the other. The candidate
 has a genuine local and same-context-chain benefit, not a demonstrated complete
 conditioning or media-quality fix. Original projection and remaining refiner
 GEMM/reduction/storage behavior still require independent attribution.
@@ -626,7 +626,7 @@ GEMM/reduction/storage behavior still require independent attribution.
 Full native suite passes **5,026/5,026**, affected compiler/source packages
 **64/64**, and offline refiner/oracle/noise/bundle regressions pass. Existing
 toolchain migration-warning exclusions are unchanged. The refiner adapter
-continues calling installed original operations; new context-chain mode changes
+continues calling installed original operations. New context-chain mode changes
 only its supplied initial input and propagates original outputs thereafter.
 
 ### Bounded original RNG / larger-canvas control
@@ -637,7 +637,7 @@ independent check of the installed pipeline's noise/patchifier route. A new
 explicit **original-only quality control** calls the installed
 `MiniMaxH3Pipeline._initial_noise` unchanged, with seed 17, the actual original
 three-row caption, 256×256 canvas and fifty original sigma points / 49 updates.
-It uses the same installed original full DiT and checkpoint weights; the task
+It uses the same installed original full DiT and checkpoint weights. The task
 remains text-to-video/audio. Neither a seed nor a shared caption asserts
 identical noise after the canvas changes.
 
@@ -646,15 +646,15 @@ Root / exact user unit on `.179`:
 / `lunaflux-minimax-original-trajectory-original-rng-quality256-20261012-v1.service`.
 The original DiT completes all **49 updates**, exits zero, releases CUDA and
 has `MemorySwapPeak=0`. It has a 96-GiB
-resident-memory limit, zero unit swap and a two-hour timeout; no other GPU
-work is admitted there. Video has 2,368 patch rows, audio 414, caption 3;
-the canonical terminal video latent is `[1,24,37,16,16]`. Actual decoded
+resident-memory limit, zero unit swap and a two-hour timeout. No other GPU
+work is admitted there. Video has 2,368 patch rows, audio 414, caption 3.
+The canonical terminal video latent is `[1,24,37,16,16]`. Actual decoded
 geometry and semantic content are checked after the original DiT releases
 the GPU and the original VAE runs separately. Original VideoVAE root
 `/tmp/lunaflux-minimax-upstream-video-original-rng256-20261012-v1` also exits
 zero, releases CUDA and reports zero unit swap. Its literal output is
 **`[1,3,124,256,256]`, 97,517,568 F32 bytes**. Installed original warnings remain
-in the logs; stderr is not relabeled empty.
+in the logs. Stderr is not relabeled empty.
 
 The twelve-frame contact sheet now shows a **recognizable reddish-brown cat**,
 unlike the failed 128×128 controls. However, it also shows conspicuous lattice
@@ -677,12 +677,12 @@ lattice and **no recognizable cat**:
 This restores the old canvas while using the installed original noise route.
 The 128 failure is therefore not unique to LunaFlux's random generator. The
 256 control provides recognizable prompt content, but neither original control
-is a clean quality pass; changing canvas also changes actual sampled input
+is a clean quality pass. Changing canvas also changes actual sampled input
 positions, so the experiment does not identify geometry as the sole cause.
 It is not a native numerical parity replay or a production RNG selection change.
 
 The offline bridge now makes observer extents and unpatchification geometry
-explicit rather than retaining hard-coded 592-row / 8×8 assumptions. Existing
+explicit instead of retaining hard-coded 592-row / 8×8 assumptions. Existing
 matched 128×128 replays keep their literal captured noise, packing identity
 checks and output extents. Changed-noise/geometry runs cannot enter the native
 parity collector: `collect-quality` downloads only original initial operands
@@ -697,9 +697,9 @@ The native checkpoint diagnostic now has explicit `run-joint-*-literal` modes.
 They read the two complete original initial tensors before opening CUDA, using
 the prepared latent plan for their extents, then upload them once into the
 existing owned latent arena. Canonical NCTHW video still passes through the
-ordinary native patchifier; original token-major audio is copied unchanged.
+ordinary native patchifier. Original token-major audio is copied unchanged.
 The seed is explicitly not used in this mode. Normal seeded initialization,
-model semantics, kernels and serving defaults are unchanged; no filesystem or
+model semantics, kernels and serving defaults are unchanged. No filesystem or
 reference operation is added to denoising steps.
 
 `scripts/unpatch-minimax-original-noise.mbtx` performs only an exact byte
@@ -707,7 +707,7 @@ permutation from original `[T,H/2,W/2,C,2,2]` video rows to canonical `[C,T,H,W]
 retaining original F32 bits and original audio rows. Regressions cover spatial,
 channel and time ownership. `scripts/run-minimax-joint.mbtx` accepts a final,
 explicit `--initial-noise DIRECTORY` control, preserving separate prefix,
-full-prefix and terminal-latent modes. This closes an input-matching gap; it
+full-prefix and terminal-latent modes. This closes an input-matching gap. It
 does not repair encoder arithmetic or establish media quality. A fresh native
 256×256 prefix must verify its captured initial rows against original rows
 before any downstream numerical comparison is interpreted.
@@ -718,20 +718,20 @@ reusing 23 identical modules and compiling 8 changed-geometry modules in a new
 directory. The first launch
 `/tmp/lunaflux-minimax-joint-original-noise256-prefix-20261012-v1` fails **before
 CUDA setup**: diagnostic metadata newlines entered the command, truncating its
-argument list. That root/unit and logs are preserved; it is not a numerical or
+argument list. That root/unit and logs are preserved. It is not a numerical or
 memory-pressure failure. The launcher now isolates initial-output arguments
 from metadata and passes a regression rejecting embedded metadata lines.
-The revised runner has **10/10** tests; original-noise unpatchification has
+The revised runner has **10/10** tests. Original-noise unpatchification has
 **1/1**. A fresh `v2` prefix will reuse the same committed native executable,
 original operands and newly compiled AOT modules without overwriting `v1`.
 
 The corrected `v2` native prefix exits zero with empty stderr, zero unit swap
 and one completed DiT block. Its planned resident total is **82,890,073,512
-bytes**, below the existing 96-GiB budget; literal startup mode is recorded and
+bytes**, below the existing 96-GiB budget. Literal startup mode is recorded and
 the seed is not used. This is not a terminal media run. The diagnostic prefix
 now also retains actual initial video/audio rows after native patchification,
 even when stopping after one block, so a fresh capture can demonstrate byte
-identity with original rows rather than relying on supplied filenames alone.
+identity with original rows instead of relying on supplied filenames alone.
 
 The original block adapter's old 1,024 packed / 1,009 real-row constants are
 removed. It derives packed row count, primary document and maximum document
@@ -768,16 +768,16 @@ It completes one block, not a full trajectory or terminal media run.
 | Exact real-row BF16 values | 11,502,428 / 14,972,160 | 12,050,986 / 14,972,160 |
 
 Probability storage explains part of the local difference, not all of it.
-The combined norm is dominated by large text features; modality attribution
-is retained rather than using that aggregate as a quality claim. This is not
+The combined norm is dominated by large text features. Modality attribution
+is retained instead of using that aggregate as a quality claim. This is not
 a full-stack, all-timestep, encoder, performance or media-quality pass.
 The production/default probability law remains F32. The source builder merely
-forwards the existing explicit numeric contract; unchanged timestep/output
+forwards the existing explicit numeric contract. Unchanged timestep/output
 source and byte-identical baseline source have regression coverage.
 
 The audio inspection tool in this conversation does not support audio input.
-The WAV is retained, but listening quality has **not** been assessed here;
-finite arrays and close decoder outputs cannot substitute for that assessment.
+The WAV is retained, but listening quality has **not** been assessed here.
+Finite arrays and close decoder outputs cannot substitute for that assessment.
 
 The next native prefix observer retires the first block's actual bound stream
 at named norm/affine, QKV, QK-normalization/RoPE, attention, projection and MLP
@@ -786,7 +786,7 @@ whole-executor completion event at an intermediate frontier or replays input
 producers. The normal serving path remains observer-free. An offline original
 adapter consumes each captured native predecessor independently for attention,
 output projection, gate/up and down. This distinguishes local arithmetic from
-propagated conditioning/block differences; results are pending, not a new
+propagated conditioning/block differences. Results are pending, not a new
 correctness claim. All captures stay in separate non-overwriting roots.
 
 This first-block capture now completes at
@@ -810,13 +810,13 @@ unchanged. Actual real-row differences are:
 | Down | 0.0272605% | 0.0200258% | 0.0271991% |
 
 These isolate attention as the largest of these four local differences for
-this block/input; they do not prove it is the largest source across all layers
+this block/input. They do not prove it is the largest source across all layers
 or denoising timesteps. Norm, modulation, QKV/RoPE and conditioning still need
 their own matched attribution. No media-quality pass follows from this table.
 
 The exact candidate translation unit is independently replayed for its **first
 attention CTA only** on captured Q/K/V. All 256 BF16 outputs reproduce the
-native capture in 10 repeats; ordinary CUDA-event mean is **12.2842 ms** for
+native capture in 10 repeats. Ordinary CUDA-event mean is **12.2842 ms** for
 this partial work domain (not whole-kernel or serving performance). Allocations
 and events are explicitly released. Memcheck/full leak check reports zero
 errors/leaks, racecheck zero hazards/errors/warnings, synccheck zero errors.
@@ -841,7 +841,7 @@ values**. Padding is not used to rank the alternatives.
 
 The global BF16 oracle also reproduces **4,604/4,608** native candidate values.
 This identifies a strong rounding/partition explanation for the residual
-attention difference on this subset; it does not prove the original backend's
+attention difference on this subset. It does not prove the original backend's
 tile geometry from SASS or establish other inputs. The oracle uses F64 dot,
 rescaling, denominator and PV accumulation, unlike production F32 arithmetic.
 File: `subset-attention-laws.tsv` in the matched-operator root above.
@@ -853,13 +853,13 @@ old numerator/denominator mass, rounds only the tile P operand and handles
 document tails without integer-overflow-prone loop increments. The previous
 global translation unit remains byte-identical, including the default route.
 The candidate's numerical contract records the partition. A fresh 64-key
-first-block experiment now completes; it is not production-selected or a
+first-block experiment now completes. It is not production-selected or a
 full-model/media correctness result. No reference arithmetic or tolerance
 is changed to make that experiment pass.
 
 Root: `/tmp/lunaflux-minimax-joint-block-online64-256-prefix-20261012-v1`.
 Packed input and the complete normalized/rotated QKV operands are bitwise
-equal to the earlier candidate. Initial original noise matches again; stderr
+equal to the earlier candidate. Initial original noise matches again. Stderr
 is empty and CUDA owners retire. Compared with the same installed-original
 attention output on these identical operands:
 
@@ -880,7 +880,7 @@ can amplify or cancel. Norm/modulation, QKV/RoPE and complete trajectory
 correctness remain unresolved.
 
 The exact online64 translation unit's first-CTA probe reproduces 256/256
-captured BF16 outputs in ten repeats; memcheck/full leak, racecheck and
+captured BF16 outputs in ten repeats. Memcheck/full leak, racecheck and
 synccheck report zero errors/leaks/hazards. Ordinary event mean is 11.3831 ms
 for that one CTA, not the entire attention operation or serving workload.
 The same partial-domain sanitizer limitation applies as before. Probe root:
@@ -897,7 +897,7 @@ The original256 terminal audio latent also decodes separately through the
 installed original AudioVAE at
 `/tmp/lunaflux-minimax-upstream-audio-original-rng256-20261012-v1`. Literal
 output is `[1,2,165600]` F32, 1,324,800 bytes, **5.175 seconds at 32 kHz**.
-Execution exits zero and releases CUDA; installed warnings are retained.
+Execution exits zero and releases CUDA. Installed warnings are retained.
 Objective signal statistics are finite, RMS 0.1920855, peak 1.0, zero values
 outside the PCM range. The audio-only renderer preserves a WAV for listening,
 but these metrics establish neither semantic content nor listening quality.
@@ -916,7 +916,7 @@ inside the adapter, and local oracle outputs are not fed into later operations.
 
 The modality comparator explicitly handles planar Q/K/V ownership, retaining
 all three planes and excluding only each plane's declared padding rows. Large
-input and oracle tensors transfer over the existing cluster link; CPU reduction
+input and oracle tensors transfer over the existing cluster link. CPU reduction
 runs on the cluster under a 2-GiB/no-swap limit and returns only small reports.
 This avoids consuming the desktop's remaining disk space or overlapping GPU
 work. New front-operator numerical results are pending, not a correctness fix
@@ -950,7 +950,7 @@ channels at this unique timestep. All compared values are finite.
 This excludes a large first-block parameter permutation, affine rounding or
 gated-residual formula mismatch on this input. It does not establish other
 blocks/timesteps, encoder parity or media quality. Remaining local projection
-and attention discrepancies propagate nonlinearly; their norms are not an
+and attention discrepancies propagate nonlinearly. Their norms are not an
 additive whole-chain error budget. The ordinary production arithmetic and
 probability selection remain unchanged.
 
@@ -963,10 +963,10 @@ Roots:
 
 The diagnostic CPU runner now uses the native target and a task-local SDK copy
 without cloning the old SDK's incompatible dependency cache. Earlier Wasm/cache
-failures are retained; they occurred before numerical comparison, not in model
+failures are retained. They occurred before numerical comparison, not in model
 execution. Large arrays remain on the cluster, and report units use a 2-GiB,
 zero-swap limit. No GPU work overlaps these CPU reductions. Original installed
-warnings remain recorded; native prefix stderr is empty.
+warnings remain recorded. Native prefix stderr is empty.
 
 ### Online64 complete-stack intervention in progress
 
@@ -974,13 +974,13 @@ The next isolated experiment runs the same 256×256, original-encoder caption,
 literal original initialization and first timestep through **all 50 denoiser
 blocks**, followed by the actual output heads and first Euler update. It does
 not run a full denoising trajectory or decode media. Only the shared DiT
-probability source is the unselected online64 candidate; refiner, projection,
+probability source is the unselected online64 candidate. Refiner, projection,
 modulation, residual, head and flow sources stay unchanged.
 
 Native root `/tmp/lunaflux-minimax-joint-online64-256-full-prefix-20261012-v1`,
 exact user unit
 `lunaflux-minimax-joint-online64-256-full-prefix-20261012-v1.service`, started
-2026-10-12 08:36:04 CST. Source-pinned executable is from `f50b4ce3`; the AOT
+2026-10-12 08:36:04 CST. Source-pinned executable is from `f50b4ce3`. The AOT
 is `/tmp/lunaflux-minimax-request-aot-block-online64-256-20261012-v2/aot`.
 The planned weight/workspace/reserve total is 82,890,073,512 bytes, below the
 96-GiB device ceiling. The user unit has a 96-GiB memory cap, zero swap and
@@ -1018,7 +1018,7 @@ Cluster-only report root:
 Each error is modality-specific relative L2 over all real rows, never the
 padding document. All values are finite. This confirms remaining propagated
 differences despite the earlier local attention improvement. There is **no
-same-geometry 256×256 default full-stack control yet**; the older 128×128
+same-geometry 256×256 default full-stack control yet**. The older 128×128
 3.467995% result cannot establish a whole-stack benefit for this experiment.
 The original series checks blocks only, not the newly captured heads/first
 update. No trajectory/media-quality pass or production selection follows.
@@ -1064,7 +1064,7 @@ than replacing its reference.
 
 ### Full 256×256 literal-noise trajectory dispatched — 2026-10-12
 
-The larger native media control is now running, rather than stopping after one
+The larger native media control is now running, instead of stopping after one
 evaluation. Exact `.178` user unit:
 `lunaflux-minimax-joint-online64-original-noise-quality256-20261012-v1.service`.
 Root: `/tmp/lunaflux-minimax-joint-online64-original-noise-quality256-20261012-v1`.
@@ -1075,9 +1075,9 @@ frames and 50 inclusive-zero sigma points / 49 denoising updates, with terminal
 latent capture. No default production source or precision selection changes.
 
 Startup preflight remains 82,890,073,512 planned bytes against the 96-GiB
-device limit; the user unit has a 96-GiB memory cap, no swap and a 48-hour cap.
+device limit. The user unit has a 96-GiB memory cap, no swap and a 48-hour cap.
 Its initial application stderr is empty. The earlier first evaluation required
-43 minutes, so this is a long-running experiment; there is no measured complete
+43 minutes, so this is a long-running experiment. There is no measured complete
 trajectory duration or quality result yet. Never overlap GPU work on `.178`.
 `.179` remains available for serialized numerical comparisons.
 
@@ -1099,4 +1099,4 @@ establish intelligible speech, recognizable cat-related content, caption
 alignment, or video quality. The still-running online64/original-noise 256×256
 experiment has no terminal clip yet, so this feedback is **not** assigned to
 that run. Earlier statements that listening was unassessed describe the state
-before this feedback; audio and video conclusions remain separate.
+before this feedback. Audio and video conclusions remain separate.

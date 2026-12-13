@@ -9,11 +9,11 @@ changed numerical folds are not bundled into this experiment.
 `grouped_matrix_ir` owns the stable job-to-padded-row materialization and its
 bounded payload/scale regions. `physical_tile_ir` owns a finite publication/
 retirement ring with disjoint producer and consumer owners. Numerical IR stays
-unchanged. CUDA lowering chooses thread roles and synchronization instructions;
-the model, routing, and scheduler contain no NVIDIA-specific decisions.
+unchanged. CUDA lowering chooses thread roles and synchronization instructions.
+The model, routing, and scheduler contain no NVIDIA-specific decisions.
 
 Quantization precedes byte-preserving row/scale packing. Gate/up reads the
-packed input; its original-job-order BF16 publication is unchanged. Product
+packed input. Its original-job-order BF16 publication is unchanged. Product
 quantization then precedes packing for down. The two packed planes reuse one
 startup allocation only after the earlier consumer retires. Global scale is
 borrowed from the original quantizer. Invalid/padded rows are zero-filled.
@@ -31,13 +31,13 @@ Measure the entire grouping/quantization/packing/gate-up/down/combine chain,
 not matrix-only timing. Require exact retained outputs and quantized operands,
 independent padded-row mapping tests, tails, sanitizer/leak checks, actual
 generated-source selection, counters and unprofiled full-model timing. Compare
-vLLM outside the compiler; record differing KV/timing policies and output counts.
+vLLM outside the compiler. Record differing KV/timing policies and output counts.
 No favorable microbenchmark alone promotes the default.
 
 Both original GLM containers may be stopped temporarily and must be restored
 unchanged afterward. Benchmark owners remain below 100 GiB per Spark, with
 16 GiB independently observed host reserve and no task swap. The original
-restored service already falls below that reserve; do not confuse restoration
+restored service already falls below that reserve. Do not confuse restoration
 of its unchanged configuration with a compliant benchmark. Preserve NFS and
 all unrelated dirty source/toolchain files.
 
@@ -48,7 +48,7 @@ GLM recurrent/sparse stage construction, exported symbols, launch metadata,
 workspace budgets and frame binding. `LUNA_GLM_EXPERT_TRANSPORT=packed|pipeline`
 selects the same policy in the offline preparer and full-model runner. The
 ordinary indexed policy is unchanged. The two extra launches materialize
-quantized input and product rows; shared experts and arithmetic stay unchanged.
+quantized input and product rows. Shared experts and arithmetic stay unchanged.
 
 The first named-barrier implementation is rejected: wrapped K-tail racecheck
 reported shared-memory hazards despite bitwise outputs. Its earlier timings
@@ -56,8 +56,8 @@ are not a validated winner. Phase-counted publication/retirement barriers
 replace that handshake. The wrapped 704/576, three-chunk probe v2 passes
 memcheck/full leak, racecheck and synccheck at R3/capacity under 2 GiB/no swap.
 The final full-width producer-consumer-v3 probe passes all four gates at R1
-(memcheck capacity; race/sync trimmed) under 8 GiB/no swap. No check is disabled.
-Racechecker CPU workers and outstanding launches are bounded to one; this
+(memcheck capacity. Race/sync trimmed) under 8 GiB/no swap. No check is disabled.
+Racechecker CPU workers and outstanding launches are bounded to one. This
 reduces checker bookkeeping, not intra-kernel synchronization coverage.
 The failed full-width 8 GiB and wrapped 2 GiB checker OOMs remain retained.
 
@@ -66,26 +66,26 @@ compares retained output/quantized workspaces directly, and independently
 checks both packed payload/scale planes against the stable job mapping. No
 hashing is involved. CPU validation: 44 compiler/source/frame tests and 27 GLM
 integration tests pass. Targeted info has 1084 pre-existing migration warnings,
-zero errors; warning-denied check passes with the unchanged migration warning
+zero errors. Warning-denied check passes with the unchanged migration warning
 exclusions. Unqualified check still fails on those existing migration warnings.
 
 Raw roots: `/tmp/lunaflux-glm-fp4-performance-producer-consumer-20261017-v{1,2,3}`,
 `/tmp/lunaflux-glm-fp4-performance-pipeline-wrap-20261017-v{1,2}` and
 `/tmp/lunaflux-glm-fp4-performance-packed-20261017-v1`.
-Full-model and final counter results follow below; no default promotion.
+Full-model and final counter results follow below. No default promotion.
 
 ## Corrected pipeline component result
 
 The final v3 source uses phase-counted barriers with explicit invalidation
 before shared storage reuse. All eight R1/R3/R22/R64 × capacity/trimmed trials
 pass bitwise chain/workspace comparison and the independent packed-row oracle.
-At R22/capacity the median complete chain changes 6.796→7.040 ms (+3.58%);
+At R22/capacity the median complete chain changes 6.796→7.040 ms (+3.58%).
 R64/capacity 13.182→13.577 ms (+3.00%). The earlier unsafe named-barrier timing
-is explicitly excluded. Packed-only also regresses; its R3 full-bank capacity
+is explicitly excluded. Packed-only also regresses. Its R3 full-bank capacity
 memcheck/leak/race/sync gates all pass with bounded checker bookkeeping.
 
 Selected v3 Nsight replay (same synthetic 288 distinct banks and actual
-generated native kernels; not a serving trace):
+generated native kernels, not a serving trace):
 
 | Metric | Indexed gate/up | Pipeline gate/up | Indexed down | Pipeline down |
 |---|---:|---:|---:|---:|
@@ -99,10 +99,10 @@ generated native kernels; not a serving trace):
 | Static shared bytes/block | 13,824 | 27,712 | 6,912 | 13,856 |
 
 This is not a win from lower barrier counters. The generated phase waits
-execute retry loops and copy owners still issue many `cp.async` instructions;
-they are not the installed CUTLASS bulk-TMA producer. Packed padding also
+execute retry loops and copy owners still issue many `cp.async` instructions.
+They are not the installed CUTLASS bulk-TMA producer. Packed padding also
 changes zero-fill copies into reads of materialized zero rows. The higher
-instruction/read counts and doubled shared storage are measured costs; their
+instruction/read counts and doubled shared storage are measured costs. Their
 individual contributions to elapsed time have not been independently isolated.
 Down's replay benefit is insufficient to win the unprofiled complete chain.
 Raw counters: v3 `matrix.ncu-rep` and `matrix-raw.stdout`.
@@ -117,7 +117,7 @@ kernel invocation in vLLM serving, and cannot account for the whole-model gap.
 
 Implementation `e461b17f` is pushed. Its clean commit-pinned ARM native build
 passes with 786.5 MiB reported peak and zero swap. The full-model export logs
-explicitly select `expert_operand_transport=pipeline`; unprofiled full-model
+explicitly select `expert_operand_transport=pipeline`. Unprofiled full-model
 validation remains below. No experiment has been promoted to the default.
 
 ## Full-model native run
@@ -126,10 +126,10 @@ Clean pinned runtime/AOT:
 `/tmp/lunaflux-glm-expert-tp-pipeline-20261017-v1`.
 Matched run:
 `/tmp/lunaflux-model-bench-glm-expert-pipeline-20261017-v1`.
-Both export and execution select the explicit pipeline mode; recurrent and
+Both export and execution select the explicit pipeline mode. Recurrent and
 sparse routed expert families contain the new packing symbols and phase waits.
 Both TP ranks close CUDA successfully. Planned bytes are 99,441,446,188 and
-100,710,859,052, below 100 GiB each; cgroup caps remain 100 GiB/no swap.
+100,710,859,052, below 100 GiB each. Cgroup caps remain 100 GiB/no swap.
 Observed host minimum is 21.8604 GiB. Startup and one warmup are excluded.
 
 | Prompt input tokens | Output tokens | Retained completion ms | Pipeline completion ms | Pipeline TTFT ms |
@@ -142,10 +142,10 @@ Observed host minimum is 21.8604 GiB. Startup and one warmup are excluded.
 | 36 | 3 | 585 | 601 | 408 |
 
 All six native output ID arrays are unchanged. Completion totals 4.572 s vs
-retained 4.507 s (+1.44% in these cohorts); TTFT totals 2.035 s vs 1.992 s.
+retained 4.507 s (+1.44% in these cohorts). TTFT totals 2.035 s vs 1.992 s.
 This single full-model cohort establishes no reliable win. The independent
 alternating-order component trials also regress. Leave the indexed default
-unchanged rather than introducing a default slowdown. These short C1 prompts
+unchanged instead of introducing a default slowdown. These short C1 prompts
 do not establish long-context or concurrent-serving performance or quality.
 
 Full native suite: **5165/5165 pass**, with unchanged migration exclusions
@@ -163,19 +163,19 @@ All six requests complete with HTTP 200 after one excluded warmup. Times are
 array remains identical to the retained native array.
 
 The new reference fact answer emits five tokens, not the four in the earlier
-reference cohort; arithmetic remains four versus native three. Do not reuse
+reference cohort. Arithmetic remains four versus native three. Do not reuse
 the earlier five-case equal-count subset. The four equal-reported-output-count
 cases (Chinese/JSON/code/retrieval) total **3.455 s native vs 2.366571 s vLLM**:
 native completion is **45.99% longer**. The six-case totals are 4.572 vs
 3.206898 s (42.57% longer), but contain unequal generated work. Even the
 equal-count subset is not identical hidden-state work or a quality certificate.
-Native timing includes CLI completion/retirement; reference uses buffered HTTP.
+Native timing includes CLI completion/retirement. Reference uses buffered HTTP.
 Native BF16 expanded KV and reference FP8 MLA KV remain different.
 
-Reference minimum observed host available memory is 17.0544 GiB; native minimum
+Reference minimum observed host available memory is 17.0544 GiB. Native minimum
 21.8604 GiB. Reference containers are capped at 96 GiB/no task swap, native at
-100 GiB/no task swap. The query controller requests shutdown after all responses;
-head exits zero and worker 137. The watcher subsequently flags the stopped
+100 GiB/no task swap. The query controller requests shutdown after all responses.
+Head exits zero and worker 137. The watcher subsequently flags the stopped
 worker, with both hosts already above 117 GiB available. This is deliberate
 teardown, not a demonstrated OOM or a reserve breach. Both GPU owner lists are
 empty before restoration of the original containers.
@@ -235,7 +235,7 @@ profiled family sums into fractions of the unprofiled 45.99% gap.
    uses `valid = local >= 0`, so it reads the materialized zeros. This is an
    exact source/domain deduction, not a claim of 14.09× total DRAM traffic:
    weight traffic and cache reuse are different. Measured total L2 reads rise
-   about 60%; attribution of that increase still needs an isolated control.
+   about 60%. Attribution of that increase still needs an isolated control.
 2. **Role separation alone is insufficient.** Gate/up barrier stalls fall
    19.23→2.63%, yet instructions rise 96.53M→282.30M and GPU replay time rises.
    Retained arithmetic and outputs are unchanged. We have moved costs into
@@ -244,14 +244,14 @@ profiled family sums into fractions of the unprofiled 45.99% gap.
    does not prove TMA alone would fix them.
 3. **Our KDA “fusion” is weaker than the reference's merged matrix.**
    `tiled_matrix_cuda_source/segmented.mbt` calls separate device regions from
-   one kernel; it saves launches but does not make their input operands one
+   one kernel. It saves launches but does not make their input operands one
    shared matrix tile. The 6→1 launch count is not evidence of equal reuse.
 4. **Our collective coalescing is not output reduction.**
    `packed_expert_mlp/program.mbt` joins `hidden * selected` and `hidden`.
    Actual AOT `glm_moe_combine_3_collective_pack` writes `rows * 36864` words.
    At H4096/top8 this is 147,456 bytes/token/MoE site before network-protocol
    accounting. Combining to H F32 would be 16,384 bytes, but changes the
-   reduction/publication order. The source gap is real; a 9× network-time or
+   reduction/publication order. The source gap is real. A 9× network-time or
    end-to-end speedup is **not** implied. A separate declared numerical law
    and output validation would be needed, not a hidden reassociation.
 5. **No exact additive explanation of the whole cross-framework gap exists
@@ -265,13 +265,13 @@ Two qualifications prevent further overstatement. First, native expanded
 history in the actual layer-3 AOT stores 8,192 BF16 keys and 8,192 BF16 values
 per token/rank, plus indexer state. The reference wrapper passes compressed
 KV to MLA. The difference is therefore representation **and** precision, not
-just BF16 versus FP8 bytes; its payoff depends on history length and execution
+just BF16 versus FP8 bytes. Its payoff depends on history length and execution
 algorithm. Second, the chosen native KDA delta body is token-sequential and
 uses three convolution invocations per layer. The old chunk experiment lost
 at 16/32 rows and was deliberately not promoted
 ([results](GLM_CHUNK_KDA_2026-10-13.md)). The current source's two largest KDA
-projection roles take 22.255+9.271 ms prefill and 16.660+5.896 ms decode;
-the delta update takes only 1.457/.711 ms. Treating recurrence as the dominant
+projection roles take 22.255+9.271 ms prefill and 16.660+5.896 ms decode.
+The delta update takes only 1.457/.711 ms. Treating recurrence as the dominant
 short-prompt cause would contradict those observations.
 
 These checks also rule out stale diagnoses: grouping is no longer quadratic
@@ -285,8 +285,8 @@ cost and launch context matter more than the presence of a serial loop.
 ### Compiler direction and next bounded tests
 
 Keep comparison outside the compiler. Numerical IR owns scale, reduction and
-rounding laws; region IR owns legal shared-input and deferred-publication
-composition; physical plans own valid-row domains, materialization, transfer
+rounding laws. Region IR owns legal shared-input and deferred-publication
+composition. Physical plans own valid-row domains, materialization, transfer
 granularity, consumer geometry, two-level operand lifetimes and persistent work
 assignment. Parallel IR owns independent branches, collective domains and
 capture boundaries. CUDA alone implements TMA descriptors, warp roles and
@@ -294,21 +294,21 @@ barriers. More IR names without those executable compositions would not help.
 
 Before further optimization, test complete regions, not isolated attractive
 counters: (a) separate padding traffic from phase-polling costs on identical
-packed data; (b) evaluate bulk-transfer + consumer/lookahead geometry including
-packing, scale conversion and epilogues; (c) independently measure real merged
-KDA/BF16 matrix lowering and HC post/pre fusion; (d) measure collective bytes,
-rank arrival skew and graph cuts before changing reduction semantics; (e)
-confirm reference shared-stream/finalize selection rather than assuming it.
+packed data. (b) evaluate bulk-transfer + consumer/lookahead geometry including
+packing, scale conversion and epilogues. (c) independently measure real merged
+KDA/BF16 matrix lowering and HC post/pre fusion. (d) measure collective bytes,
+rank arrival skew and graph cuts before changing reduction semantics. (e)
+confirm reference shared-stream/finalize selection instead of assuming it.
 For latency attribution, use matching logical boundary timestamps and critical
 paths, not sums of overlapping kernel durations. Do not launch more profiler
 loads that previously breached the reserve without first reducing the capture's
 memory overhead. Long history, greater prefill rows, skewed routing and mixed
-batches need separate cases; six short C1 prompts cannot select a universal
+batches need separate cases. Six short C1 prompts cannot select a universal
 winner. In particular, capture real per-layer expert occupancy and quantized
 operands: the synthetic R22 155-group distribution is a useful control, not
 proof of the model's actual distribution. Separate fixed-work replay from
 free-running output-quality tests, and report repeated latency distributions
-rather than choosing the best cohort. These are identified next experiments,
+instead of choosing the best cohort. These are identified next experiments,
 **not implemented wins**.
 
 ## Original GLM restored
@@ -318,13 +318,13 @@ After both benchmark GPU-owner lists became empty, the original worker
 `2bd8297b9569` at 15:34:24. They were not recreated or reconfigured. At
 15:42:57, `/health` has returned HTTP 200 and `/v1/models` reports
 `GLM-5.3-Flash-EXL3` with its original 850,000-token maximum. Both original
-containers are running with `OOMKilled=false`; `glm53-nfs` has remained
+containers are running with `OOMKilled=false`. `glm53-nfs` has remained
 running since October 14. Only the original vLLM workers own GPU memory.
 
 Restoration is not another benchmark: the original EXL3/DFlash2 configuration
 remains unchanged. This snapshot uses 102,144/102,142 MiB GPU allocation and
 has 9,549,144/11,665,040 KiB host memory available, about 9.1/11.1 GiB. Its
 original configuration is below the benchmark's 16 GiB host reserve. The task
-benchmarks respected that reserve; no benchmark remains running beside the
+benchmarks respected that reserve. No benchmark remains running beside the
 restored service. The requested default preservation/restoration does not
 justify claiming that the original deployment meets the benchmark envelope.

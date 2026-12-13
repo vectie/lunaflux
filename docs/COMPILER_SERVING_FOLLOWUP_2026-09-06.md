@@ -4,8 +4,8 @@
 
 - `5dbcecf`: distinguish semantic online-fold updates from transfer tiles in
   the generic attention cost model. Enable the CUDA backend's asynchronous
-  decode capability under a 48-KiB occupancy budget; the serving exporter now
-  selects schedule 441 through the compiler rather than pinning its ID.
+  decode capability under a 48-KiB occupancy budget. The serving exporter now
+  selects schedule 441 through the compiler instead of pinning its ID.
 - `cf44a8e`: predicate captured pure-suffix arithmetic from model output demand.
   Retain the prefix through the last persistent-state operation. Baseline and
   residual-fused steps share a stable zero-work descriptor view for entirely
@@ -18,19 +18,19 @@
   32-position asynchronous kernel with the 64-position split kernel had exposed
   a macro-redefinition failure. The corrected combined module builds.
 - `dc2368c`: align worker admission with the executor's residual-only/unfused
-  ingress choice. A lone valid residual module is accepted; incomplete ingress
+  ingress choice. A lone valid residual module is accepted. Incomplete ingress
   pairs and invalid residual operation seeds remain rejected.
 
-Planning stays pure and model-neutral where applicable; asynchronous-copy and
+Planning stays pure and model-neutral where applicable. Asynchronous-copy and
 CUDA source composition details remain in the backend. None of these changes
 adds token-step filesystem access or identity verification.
 
 ## Same-workload Qwen measurement
 
 Qwen3-0.6B BF16, RTX 5060 Ti, same token-ID requests and fixed output lengths.
-One warmup and two measured repetitions per cell; rates below are arithmetic
+One warmup and two measured repetitions per cell. Rates below are arithmetic
 means of the two measured throughput values. No concurrent GPU workload.
-Old is `9402e1b`; new full and partial are `9be6973`. This is a small paired
+Old is `9402e1b`. New full and partial are `9be6973`. This is a small paired
 comparison, not a confidence-interval study or a rerun of other engines.
 
 | Input → output tokens | C | Old full tok/s | New full tok/s | Full gain | Partial evaluation tok/s | Unfused fallback tok/s |
@@ -46,13 +46,13 @@ comparison, not a confidence-interval study or a rerun of other engines.
 
 The two integrated optimizations were measured together, not separately ablated.
 Seven full-path cells have identical token arrays. The 59→256 C8 cell still
-contains three sequences; every new sequence already occurs in the old run,
+contains three sequences. Every new sequence already occurs in the old run,
 but request-ordinal assignment varies. Batch-invariant generation is not proved.
 
 Partial fusion is **not selected as the serving default**. Six cells contain
 new sequences relative to the full path. Code inspection identifies different
 QKNorm reduction trees and different RoPE arithmetic: partial uses block-128
-reduction and per-token division/pow; full uses subgroup-32 reduction and
+reduction and per-token division/pow. Full uses subgroup-32 reduction and
 compiler-hoisted inverse-frequency multiplication. These are concrete semantic
 differences to align or numerically qualify, not proof of the sole cause of
 every token divergence. A faster timing alone is insufficient for selecting an
@@ -60,9 +60,9 @@ equivalent schedule. No measured-winner record was manufactured from these runs.
 
 The first unfused evaluation aborted before readiness. The worker still
 required an ingress/read-only pair even though the exporter and executor
-supported residual-only bundles. `dc2368c` fixes that inconsistency; the physical
+supported residual-only bundles. `dc2368c` fixes that inconsistency. The physical
 retest completes all eight cells. Unfused uses `dc2368c` (only worker admission
-and its regression differ from `9be6973`; the attention module hashes match).
+and its regression differ from `9be6973`. The attention module hashes match).
 Five unfused cells also contain new token sequences relative to full fusion.
 The original failed evaluation
 has no throughput result. The unfused fallback also removes compiler read-only
@@ -70,7 +70,7 @@ attention, so its throughput must not be interpreted as an ingress-only ablation
 
 ## Validation and records
 
-Warning-denied native check passed; focused tests: 223/223. The full repository
+Warning-denied native check passed. Focused tests: 223/223. The full repository
 suite is not claimed here (the previously recorded unrelated FP8 regression is
 outside this change).
 
@@ -94,7 +94,7 @@ sanitizers also passed the captured descriptor mixed/empty-frame regression.
   The final `FILES.v2.sha256` verifies after shutdown. The first archive was
   captured before the shutdown log flush and is superseded, not overwritten.
 
-All isolated benchmark servers were stopped; the GPU has no compute processes.
+All isolated benchmark servers were stopped. The GPU has no compute processes.
 Production deployments were not changed.
 
 ## Still open

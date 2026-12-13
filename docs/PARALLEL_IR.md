@@ -11,9 +11,9 @@ vocabulary and does not replace non-greedy sampling semantics.
 
 The bound effect distinguishes fixed output-domain record counts from live
 query rows. `ReductionBoundary::fixed_gather` carries distinct send/receive
-storage and an explicit all-gather kind; startup verifies the communicator
+storage and an explicit all-gather kind. Startup verifies the communicator
 contract and allocation extents. Existing live-row all-reduce effects remain
-unchanged. Graph replay and deferred submission preserve both kinds; resources
+unchanged. Graph replay and deferred submission preserve both kinds. Resources
 outlive every graph and collective.
 
 `AdjacentFusion` is a pure launch-coordinate rewrite. It rejects overlapping
@@ -21,13 +21,13 @@ pairs and any collective/fork cut inside a pair, then remaps all surviving
 effect and producer coordinates. HC owners supply the numerical and storage
 proofs before constructing a fused launch. The rewrite itself knows neither
 model names nor CUDA. Performance and vLLM comparison remain offline in
-`GLM_HC_AND_VOCABULARY_TP_2026-10-18.md`; existence of these plans is not proof
+`GLM_HC_AND_VOCABULARY_TP_2026-10-18.md`. Existence of these plans is not proof
 of a performance win.
 
 ## Original parallel milestone
 
 Branch: `parallel`. Compiler lowering and opt-in CUDA/NCCL dispatch are
-implemented; physical overlap performance and two-Spark qualification remain open.
+implemented. Physical overlap performance and two-Spark qualification remain open.
 The original milestone below concerns compute/communication queues. The later
 independent compute-producer integration has a separate measured scope, below.
 
@@ -63,7 +63,7 @@ Lowering has two explicit policies:
 
 The existing TP execution planner projects its admitted kernel operands and
 collectives into this representation. Physical activation aliasing and scratch
-reuse remain authoritative; lowering cannot manufacture additional overlap by
+reuse remain authoritative. Lowering cannot manufacture additional overlap by
 ignoring those constraints. Existing execution-plan identity continues to bind
 the physical inputs from which the IR is deterministically derived.
 
@@ -72,7 +72,7 @@ and `tensor_parallel_execution_plan.parallel_group(plans)`. Projection is
 opt-in: existing admission does not build the additional graph. Call
 `Program.lower(Ordered)` or `Program.lower(ComputeCommunicationOverlap)` to
 obtain immutable `Execute`, `Record`, and `Wait` commands. `Execute.step`
-indexes the program's compute-operation or collective action; event IDs index
+indexes the program's compute-operation or collective action. Event IDs index
 `Schedule.event_producers()`. Backends must wait for every
 `Schedule.completion_steps()` tail before retiring an invocation, and must not
 reuse its events for another overlapping invocation.
@@ -105,13 +105,13 @@ ordered executors, streams and completion events at startup. It records input
 readiness on the primary queue, issues the second range on its auxiliary
 queue, retains the first range's primary order and waits for both before the
 common consumer/collective. The original serial combine and reduction order
-is unchanged. Capture preserves the cross-stream dependency DAG; graph and
+is unchanged. Capture preserves the cross-stream dependency DAG. Graph and
 branch resources remain leased until terminal completion or explicit drain.
 The enqueue/reset path uses scalar cursors without per-step allocation.
 
 The generic packed-expert owner supplies one such span for independent routed
 and shared experts, before their existing F32 TP publication. GLM forwards an
-explicit startup choice; model semantics and kernel arithmetic do not name
+explicit startup choice. Model semantics and kernel arithmetic do not name
 CUDA streams. Ordered execution remains the default. This does not establish
 compute/NCCL overlap or a general automatic scheduling/cost model.
 
@@ -130,13 +130,13 @@ They do not qualify every parallel-IR policy or model/shape combination.
 The CUDA/NCCL adapter is selected by an explicit startup policy. Ordered
 execution remains the default. Overlap preparation owns a second stream and
 one reusable CUDA event with timing disabled per lowered producer. MoonBit dispatches the immutable
-queues using scalar cursors; graph analysis and resource creation stay outside
+queues using scalar cursors. Graph analysis and resource creation stay outside
 the invocation path. Cross-stream waits are submitted only after the matching
 event record has been issued, avoiding CUDA's unrecorded-event no-op behavior.
 
 The NCCL owner retains one outstanding collective. A nonblocking submission
-must reach NCCL async success before recording its CUDA completion dependency;
-device completion remains the sole collective sequence-commit point. Compute
+must reach NCCL async success before recording its CUDA completion dependency.
+Device completion remains the sole collective sequence-commit point. Compute
 can continue while submission or device completion is pending. A later
 collective waits for the previous collective to retire. Both lanes must retire
 before descriptor, memory, or event reuse. Fault cleanup aborts NCCL, drains
@@ -149,19 +149,19 @@ For embedding, pass `parallel_policy=ComputeCommunicationOverlap` to
 `tensor_parallel_device_worker.prepare`, `prepare_configured_rank_child`, or
 `tensor_parallel_rank_child.run`. `worker.parallel_policy()` reports the
 selection. Kernel graph telemetry continues to describe eager versus captured
-kernel execution; the queue policy is separate.
+kernel execution. The queue policy is separate.
 
 For deployment, build `cmd/tensor_parallel_overlap_rank_child` with
 `moon build --target native --release cmd/tensor_parallel_overlap_rank_child`
 and select its digest-pinned executable using the existing rank-child launch
 configuration. It uses the same inherited control channel
-and startup admission as `cmd/tensor_parallel_rank_child`; it is not a standalone
+and startup admission as `cmd/tensor_parallel_rank_child`. It is not a standalone
 listener. The original executable and default API policy remain ordered.
 
 For the two-Spark TLS worker, append `--overlap` on both machines:
 `two_spark_worker ABSOLUTE_DEPLOYMENT_ROOT CONFIG_SHA256 --overlap`.
-The existing digest-pinned deployment and network admission remain required;
-the flag changes only the local queue policy. Embedders can likewise pass
+The existing digest-pinned deployment and network admission remain required.
+The flag changes only the local queue policy. Embedders can likewise pass
 `parallel_policy=ComputeCommunicationOverlap` to `ops/two_spark_worker.run`.
 
 Tests cover alias hazards, initialization, collective agreement, deterministic
@@ -181,7 +181,7 @@ The TP execution-plan, device-worker and worker-bootstrap packages pass all
 25 native regression tests. Package formatting, interface generation and the
 core architecture boundary check pass. Repository-wide warning-denied native
 check/test commands stop on existing warning 79 (`implicit_impl_as_method`)
-deprecations outside this package; this milestone does not suppress them.
+deprecations outside this package. This milestone does not suppress them.
 
 Executor integration validation additionally runs the real MoonBit worker
 against delayed fake CUDA/NCCL boundaries in both policies. Each policy warms
@@ -200,4 +200,4 @@ CUDA and NCCL ASan/UBSan gates and full warmed allocation gate pass. The ABI
 scan excludes generated `**/_build/**` copies. Cleanup evidence includes abort
 with work in flight and retry after a dependency-event close failure. Strict
 warning-denied worker check/test remains blocked by existing warning 79 in
-dependencies; no warning suppression or broad migration is included.
+dependencies. No warning suppression or broad migration is included.

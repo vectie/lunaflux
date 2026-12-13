@@ -17,7 +17,7 @@ TLS server dependency also needs resolution before production release.
 
 Two explicitly assigned DGX Sparks connected through ConnectX-7 form one
 LunaFlux instance: one scheduler and two rank workers. This is a post-v1
-capability; it does not change the same-host admission boundary of Phase 7.
+capability. It does not change the same-host admission boundary of Phase 7.
 Deployment owns process launch, local files and endpoints. LunaFlux does not
 add SSH, artifact distribution, fleet placement or automatic discovery.
 
@@ -33,7 +33,7 @@ are reused. No production Python or runtime JIT is introduced.
 
 Node identity qualifies device ordinal: node A/device 0 and node B/device 0
 are distinct devices. The two memory pools remain separate. Each rank must fit
-its own system reserve and runtime ceiling; logical KV capacity is bounded by
+its own system reserve and runtime ceiling. Logical KV capacity is bounded by
 the smaller aligned rank allocation. Declared NICs and budgets are not evidence
 of observed RDMA bandwidth or available physical memory.
 
@@ -52,15 +52,15 @@ of observed RDMA bandwidth or available physical memory.
 - `runtime/remote_tls`: bounded full-duplex TLS frames with hostname/CA
   verification and a startup credential bound to the exact rank contract.
   `runtime/remote_session` drives heartbeat/acknowledgment and a graceful
-  goodbye handshake. The older raw TCP channel remains a transport primitive;
-  it is not used as authenticated serving transport.
+  goodbye handshake. The older raw TCP channel remains a transport primitive.
+  It is not used as authenticated serving transport.
 - `runtime/remote_mailbox`, `engine/remote_group`, `rank_child_control`:
   fixed mailboxes carry the existing Configure/Ready, Submit/Poll/Complete,
   graph sidecar, Drain/Close protocol. Completion requires both ranks and the
   original rank-group semantic owner validates scheduler retirement.
 - `engine/remote_rank_worker`: reuses the admitted rank child execution
   machine. Authenticated heartbeats renew the actual device owner's local
-  lease; idle control turns also poll it. Transport/lease failure aborts the
+  lease. Idle control turns also poll it. Transport/lease failure aborts the
   communicator and releases resources through the existing owner.
 - `engine/worker_service.prepare_owned_remote` and
   `service/online_session.prepare_remote_luna_online_instance`: publish the
@@ -70,8 +70,8 @@ of observed RDMA bandwidth or available physical memory.
 - `engine/remote_release`: a separate authenticated recovery connection can
   acknowledge only a closed worker. Service recovery waits for both receipts,
   retires scheduler work, invalidates device state and activates a complete
-  fresh group. Failed replacement resources have their own receipt obligation;
-  their generations cannot be reused.
+  fresh group. Failed replacement resources have their own receipt obligation.
+  Their generations cannot be reused.
 
 ## Coordinator composition
 
@@ -87,14 +87,14 @@ generation-scoped async body. That body polls the pending preparation to Ready
 and drives normal service progress and cooperative shutdown maintenance. It
 must return after the group is Closed. A failed session cancels this body and
 invalidates the group. An API loop intended to survive replacement must live
-outside that cancellation scope; catch the generation driver's failure and
+outside that cancellation scope. Catch the generation driver's failure and
 drive the existing service recovery maintenance from the retained owner.
 If scheduler publication is backpressured after a completion was already
 accepted, drain output and finish that exact service commit first. A concurrent
 disconnect preserves accepted-result retirement and publishes an idle group
-failure after commit; it cannot revoke already completed computation.
+failure after commit. It cannot revoke already completed computation.
 
-Recovery uses fresh TLS connections and `remote_release.receive`; pass the
+Recovery uses fresh TLS connections and `remote_release.receive`. Pass the
 receipts to `RemoteWorkerServiceControl.confirm_release`. After scheduler
 retirement/invalidation, `prepare_replacement` returns the new group for its
 own sessions and Ready handshake. Then the service's normal restart transition
@@ -103,7 +103,7 @@ replacement cleanup maintenance before another attempt. Socket closure or
 lease expiry alone never proves native cleanup.
 
 A dead process cannot supply a receipt. Deployment must retire the instance
-when release cannot be established; this branch does not implement external
+when release cannot be established. This branch does not implement external
 process-kill attestations or reconnect an old generation into execution.
 
 These are framework composition APIs. The standard `lunaflux run` deployment
@@ -141,10 +141,10 @@ match `CONFIG_SHA256`. Its exact schema is `lunaflux.two-spark-worker.v1`:
 Every pinned reference is `{ "path": "relative/path", "sha256": "64 hex characters" }`.
 All numeric fields, including nested ordinals/budgets, are decimal **strings**
 to preserve exact 64-bit values. The source and envelopes use the existing
-binary encoders; they are not JSON translations. Deployment pins the running
-executable and supplies the matching full model files/AOT artifacts locally;
-the worker uploads only its assigned shard. The rank entry currently uses the
-existing `source.execution()` bootstrap route; other quantized bootstrap
+binary encoders. They are not JSON translations. Deployment pins the running
+executable and supplies the matching full model files/AOT artifacts locally.
+The worker uploads only its assigned shard. The rank entry currently uses the
+existing `source.execution()` bootstrap route. Other quantized bootstrap
 variants require their corresponding explicit admission route.
 
 Before launch set `LUNAFLUX_NODE_ID` to the declared node, `NCCL_NET=IB`,
@@ -152,15 +152,15 @@ Before launch set `LUNAFLUX_NODE_ID` to the declared node, `NCCL_NET=IB`,
 This validates configuration, not successful hardware transport selection.
 Start/connect both ranks within the lease window. After a session ends, the
 process closes its worker and retains a release-only listener at the same
-address. A new generation requires fresh processes; deployment retires old
+address. A new generation requires fresh processes. Deployment retires old
 listeners after collecting receipts.
 
 ## Performance and release limits
 
 Artifact hashing, certificate/credential admission and canonical deployment
 checks occur during startup. The scheduler uses preallocated mailboxes and a
-reusable monotonic clock reader. GPU execution reuses the existing executor;
-there is no per-token artifact hashing or filesystem validation.
+reusable monotonic clock reader. GPU execution reuses the existing executor.
+There is no per-token artifact hashing or filesystem validation.
 
 TLS framing still encrypts and copies control messages, and async mailbox
 drivers currently yield/poll at 1 ms when idle. These have real latency and CPU
@@ -176,8 +176,8 @@ fixtures and must not be deployed.
 
 ## Validation and machine gates
 
-On 2026-09-26, the final complete native run passes **4083/4083 tests**;
-the final targeted run passes **167/167**. The rank executable builds and its
+On 2026-09-26, the final complete native run passes **4083/4083 tests**.
+The final targeted run passes **167/167**. The rank executable builds and its
 captured usage diagnostic is verified. Both existing release-mode warmed
 allocation executables (TP device worker and local rank-child control) pass.
 Formatting and scoped interface generation pass. Core, rank-child control,
@@ -191,7 +191,7 @@ async remote transport. The final logs are
 Warning-denied root check/test stop on existing warning-79 migration errors
 (142/178 diagnostics in these runs). The aggregate service-boundary script
 also retains failures in existing claim/framed-surface expectations and scans
-of generated integration build copies; its online-TCP sub-gate passes after
+of generated integration build copies. Its online-TCP sub-gate passes after
 admitting exactly the two new private-buffer transport callers. These are not
 reported as clean release gates, and no warning suppression was added.
 
@@ -199,14 +199,14 @@ Host tests cover pure capacity/startup admission, real loopback TLS, idle lease
 renewal, exact framing, both-rank startup/close, synthetic prefill/decode through
 the real scheduler/service, and recovery/replacement receipt ownership. Mock
 rank tokens test protocol composition, not inference numerics. Strict root
-validation also encounters pre-existing MoonBit warning-79 migration issues;
-the TLS provider emits its internal-API warning. No warning suppression is
+validation also encounters pre-existing MoonBit warning-79 migration issues.
+The TLS provider emits its internal-API warning. No warning suppression is
 added to hide these limitations.
 
 When the machines arrive:
 
-- Pin ARM64 runtime, CUDA/NCCL, `sm121` AOT/model/tokenizer artifacts and NICs;
-  verify actual NCCL RDMA transport selection and measure both directions.
+- Pin ARM64 runtime, CUDA/NCCL, `sm121` AOT/model/tokenizer artifacts and NICs.
+  Verify actual NCCL RDMA transport selection and measure both directions.
 - Compare single-node and two-node logits/tokens, then run a supported model
   exceeding one node's weight budget.
 - Exercise prefill/decode, mixed batches, prefix reuse, cancellation,

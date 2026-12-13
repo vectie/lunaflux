@@ -10,7 +10,7 @@ LunaFlux uses two separate meanings of model support:
    numerical corpus, physical resource-balance evidence, and benchmark gate.
 
 Semantic admission never implies executable support. A missing operation or
-storage encoding is a typed startup rejection; LunaFlux does not reinterpret a
+storage encoding is a typed startup rejection. LunaFlux does not reinterpret a
 new family as Llama or Mistral and does not add a family branch to scheduler or
 KV policy.
 
@@ -184,4 +184,4 @@ numeric capability has one typed generic plan representation, exact weight
 binding/materialization, AOT catalog and launch contract, deterministic
 reference/correctness corpus, physical sanitizer/resource-balance campaign,
 and benchmark evidence. The capability set changes only after those components
-exist; documentation or profile recognition alone cannot make admission pass.
+exist. Documentation or profile recognition alone cannot make admission pass.

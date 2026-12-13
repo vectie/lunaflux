@@ -4,13 +4,13 @@
 
 This continues the measured-prefill dispatch experiment, not a fresh framework
 comparison. Both Sparks are usable and performed separate work concurrently:
-.179 reproduced real serving trajectories; .178 measured the existing decode
+.179 reproduced real serving trajectories. .178 measured the existing decode
 chains with runtime bucket geometry.
 
 **The C2 differences are not a GPU sampler/readback disagreement.** All 3,072
 observed GPU tokens agree with independent CPU argmax over the final BF16
 logits. Small pre-token logit differences become exact ties, which greedy
-sampling resolves by the lowest token ID; subsequent differing histories
+sampling resolves by the lowest token ID. Subsequent differing histories
 amplify one first decision into many different output tokens.
 
 **Disabling partitioned decode does not solve batch invariance.** Preserve
@@ -22,7 +22,7 @@ producer or a proven memory race.
 
 On .178, the existing eight-part decode chain is faster than ordinary decode
 on all three tested long-history cells. This is a kernel-chain result, not a
-new serving speedup; measurements from .178 must not become .179 route records.
+new serving speedup. Measurements from .178 must not become .179 route records.
 
 ## .179: real saved-input replay
 
@@ -47,13 +47,13 @@ only the pure-decode partition-choice branch, retaining all other choices.
 The normal starts' solo vectors and six tracked BF16 logits repeat exactly
 within and across chunk budgets. Pair trajectories depend on which samples
 execute solo, mixed or with two decode rows. Even the 8192 arm exhibits
-solo/pair differences here; its previously stable four C2 repeats were a
+solo/pair differences here. Its previously stable four C2 repeats were a
 finite capture, not a proof of general batch invariance.
 
 The analysis reconciles client vectors with request-ID/generation margin
-groups by their entire 64-token vector, rather than assuming request arrival
+groups by their entire 64-token vector, instead of assuming request arrival
 order. Ambiguity is retained explicitly if vectors are identical. All records
-require complete unique sample indices; the final JSON retains every record.
+require complete unique sample indices. The final JSON retains every record.
 
 ### First differing decisions, before generated histories diverge
 
@@ -66,8 +66,8 @@ Representative first normal 2048 start:
 | Prompt 1, solo | 2 | token 389 = 18.250; 13 = 18.125 | 389 |
 | Prompt 1, reversed pair | 2 | token 13 = 18.250; 389 = 18.250 | 13 |
 
-Prompt 0's paired sample 4 differs in 41/64 output positions after propagation;
-the reversed-pair prompt 1 differs in 28/64. Those are not 41 or 28 independent
+Prompt 0's paired sample 4 differs in 41/64 output positions after propagation.
+The reversed-pair prompt 1 differs in 28/64. Those are not 41 or 28 independent
 kernel errors. Both first decisions have identical preceding generated tokens.
 Tracked logits can already differ before the first differing selected token.
 
@@ -88,7 +88,7 @@ The new measured table covered **prefill**, not this **mixed** bucket. Source:
 This is an identified coverage gap, but not yet proof that it uniquely causes
 the later sample-4 difference.
 
-Pure solo decode normally selects owner 85; disabling split choice selects
+Pure solo decode normally selects owner 85. Disabling split choice selects
 owner 75. The two-row decode retains owner 77. The source fallback caps the
 blockwise partition route at one row because prior measurements justified only
 that case: `engine/device_step/paged_decode_split_prepare.mbt`. Changing that
@@ -104,10 +104,10 @@ generated histories differ, with matching semantic inputs and selected chains.
 
 Same selected c468 module bytes as the frozen .179 serving exporter:
 `b4e24a7bd1014106c55f0eb215a4dff2cfa7c29e4c33ee2edb60b97fc4a5dd7a`.
-Recipe law: `owned8-blockwise-f32-probability-v4`; partial/merge use the module's
+Recipe law: `owned8-blockwise-f32-probability-v4`. Partial/merge use the module's
 v3 symbols, not the separately emitted legacy v2 artifact. Both launches and
-workspace are included. Geometry: ordinary X = rows, Y = 8, Z = 1;
-partitioned X = rows, Y = 8, Z = 8, plus merge. No full-capacity overlaunch.
+workspace are included. Geometry: ordinary X = rows, Y = 8, Z = 1.
+Partitioned X = rows, Y = 8, Z = 8, plus merge. No full-capacity overlaunch.
 
 | Rows / history | Ordinary median ms | Partitioned median ms | Median-time reduction |
 | --- | ---: | ---: | ---: |
@@ -117,8 +117,8 @@ partitioned X = rows, Y = 8, Z = 8, plus merge. No full-capacity overlaunch.
 
 Five alternating-order pairs per cell, unchanged artifact hashes, empty stderr,
 unchanged KV, bitwise equal complete outputs, and sampled independent FP64
-error within 0.003. Registers/thread = 124; predicted resident blocks = 2;
-local bytes = 0. These static resource values are not new Nsight stall counters.
+error within 0.003. Registers/thread = 124. Predicted resident blocks = 2.
+Local bytes = 0. These static resource values are not new Nsight stall counters.
 Bitwise equality here does not imply arbitrary-input or whole-model parity.
 
 The first .178 attempt failed before GPU launch because the emitted-source
@@ -137,12 +137,12 @@ Preparation: 16 GiB/no swap/1200 seconds. .179 supervising replays: 48 GiB/no
 swap, with the existing bounded serving/bridge units and 32 GiB MemAvailable
 reserve. Minimum sampled available memory is 101,776,520 KiB for the three
 normal starts and 101,200,564 KiB for the intervention. .178 probes: 8 GiB/no
-swap/600 seconds; minimum before/after reserve is 122,212,380 KiB. Both GPUs
+swap/600 seconds. Minimum before/after reserve is 122,212,380 KiB. Both GPUs
 are idle after cleanup. No production kernel bytes, scheduler, numerical
 contract or runtime policy were modified.
 
 All three archives downloaded without overwrite to
-`/tmp/lunaflux-c2-decode-transfer-20261005.1wZj4owK`; local archive hashes and
+`/tmp/lunaflux-c2-decode-transfer-20261005.1wZj4owK`. Local archive hashes and
 all manifest entries verify:
 
 | Experiment / remote root suffix | Archive SHA-256 | Manifest entries |
@@ -155,5 +155,5 @@ Automation: bounded replay/intervention, identity-safe margin report, exact
 decode contract, and an explicit ordinary-versus-partitioned probe option.
 Focused warning-denied checks and four native script tests pass. This is not a
 whole-repository phase boundary or a fresh vLLM/SGLang run. The prior measured
-C1 gains remain the latest valid end-to-end performance result; no diagnostic
+C1 gains remain the latest valid end-to-end performance result. No diagnostic
 readback timing is counted as a new speedup.

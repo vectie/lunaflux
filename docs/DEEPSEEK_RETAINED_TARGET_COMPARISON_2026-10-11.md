@@ -3,13 +3,13 @@
 This comparison uses the installed original DeepSeek-V4-Flash-0731 implementation,
 not another LunaFlux execution as the numerical reference. Both implementations
 consume the same 144 literal prompt IDs in one-logical-row prefill calls. Native
-AOT capacity remains six physical rows; the compared prompt frontier is row zero.
+AOT capacity remains six physical rows. The compared prompt frontier is row zero.
 
 Native source: `b0dceaa0cc742ba524a147bb55bf0ddf79d708f3`.
 Native binary/AOT replay: `/tmp/lunaflux-dspark-run-target-capture-20261011-v2`.
 Original MP2 replay: `/tmp/lunaflux-deepseek-upstream-reference-sampler-20261011-v2`.
 Original GB10 sparse-attention lowering uses the previously documented 16-head
-tiles; this does not change the original numerical contract. Both original ranks'
+tiles. This does not change the original numerical contract. Both original ranks'
 129,280 logits and all three retained means are bitwise identical to each other.
 
 ## Actual samples, not a reporting marker
@@ -28,14 +28,14 @@ This closes sequence/EOS agreement for this literal prompt, not full-logit
 equivalence or broad multi-prompt accuracy.
 
 Report: `/tmp/lunaflux-deepseek-actual-target-eos-comparison-20261011-v1.txt`.
-The command is `run-deepseek-dspark-two-spark.mbtx ... target ...`; this ordinary
+The command is `run-deepseek-dspark-two-spark.mbtx ... target ...`. This ordinary
 target mode neither requires a speculative run nor treats native-to-native
 agreement as an independent original-model comparison.
 
 ## Difference is already present before the vocabulary head
 
 The decoder already retains target-layer means 40/41/42 for DSpark. The diagnostic
-reads those allocations only after normal execution retires; no new scan or
+reads those allocations only after normal execution retires. No new scan or
 readback is added to production token steps. The original observer captures the
 same `h.mean(dim=2)` outputs before the head.
 

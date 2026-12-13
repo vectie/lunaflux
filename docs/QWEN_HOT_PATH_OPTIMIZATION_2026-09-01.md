@@ -20,8 +20,8 @@ claim that production dispatch uses the kernel.
   record selection. CUDA-specific subgroup and matrix-tile capabilities are
   adapted only inside `luna_cuda_projection_aot`.
 - `luna_attention_strategy` owns independent prefill and decode plans. The CUDA
-  backend emits distinct phase entry points and recipes rather than only one
-  mixed source. The current CUDA ABI advertises one KV split; the generic plan
+  backend emits distinct phase entry points and recipes instead of only one
+  mixed source. The current CUDA ABI advertises one KV split. The generic plan
   supports split/merge selection but no recipe claims an unimplemented split.
 - `luna_execution_graph_strategy` maps phase, batch rows, query tokens, and
   context length to a power-of-two graph slot. `device_step` selects and seals
@@ -33,13 +33,13 @@ claim that production dispatch uses the kernel.
   read-only attention launch. Startup expands the three-launch sequence over
   every shape-identical Qwen layer and loads each compiled module once. The
   same bundle can retain the already-working residual/RMSNorm fusion. Worker
-  plans keep only typed spans; Llama and Mistral reject this Qwen-only bundle.
+  plans keep only typed spans. Llama and Mistral reject this Qwen-only bundle.
 - The Qwen postprocess CUDA lowering launches one block per token and projected
   head. Q/K heads perform RMSNorm and positioned RoPE, K/V heads update the
   paged cache, and the projection weights are never read by this kernel.
 - Decode split-K paged attention now has a production ordered partial/merge
-  executor path. Its workspace is validated and allocated once at startup;
-  token-step dispatch only selects a prebuilt owner. Prefill and mixed phases
+  executor path. Its workspace is validated and allocated once at startup.
+  Token-step dispatch only selects a prebuilt owner. Prefill and mixed phases
   retain their independent baseline paths.
 - `luna_sampling_strategy` now owns a bounded, backend-neutral stochastic
   sampling plan and fixed workspace ABI. The CUDA backend lowers temperature,
@@ -65,8 +65,8 @@ claim that production dispatch uses the kernel.
    production still uses its deterministic default capability plan until those
    records are supplied at startup.
 5. Add parameter, workspace, and result operands to the sampling manifest and
-   executor before binding stochastic v2. It remains `manifest_bindable=false`;
-   pure full-vocabulary top-p continues to use the canonical host route.
+   executor before binding stochastic v2. It remains `manifest_bindable=false`.
+   Pure full-vocabulary top-p continues to use the canonical host route.
 6. Quantized Qwen routing and speculative draft/verify execution remain later
    work. No benchmark claim is made by this document.
 

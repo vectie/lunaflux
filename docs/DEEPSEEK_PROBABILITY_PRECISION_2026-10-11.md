@@ -12,9 +12,9 @@ floating-point algorithms even when they represent the same real-valued formula.
 
 `compiler/precision_ir/AttentionProbabilityLaw` now declares either `GlobalF32`
 or `OnlineBf16(block_tokens)`. Existing unrelated callers keep GlobalF32. The
-DeepSeek builder selects the original KV64 law; the shared CUDA lowering
+DeepSeek builder selects the original KV64 law. The shared CUDA lowering
 contains no model-family branch. Maxima, rescaling, denominator and value sums
-remain F32; each block's P rounds once to BF16. Sink enters after all blocks.
+remain F32. Each block's P rounds once to BF16. Sink enters after all blocks.
 Empty masked blocks preserve the recurrence without NaN. Logical window slots
 stay padded before the compressed read set, preserving block boundaries rather
 than moving compressed values into future-token holes.
@@ -23,7 +23,7 @@ Actual generated window, learned-compressed and all-causal kernels pass
 **10,416** component outputs on Spark `.179`: early causal rows, 64-block crossing,
 window rollover, retained/current KV, masked compressed slots, large sink,
 inactive rows and invalid-frame clearing. The independent host recurrence uses
-the same explicit numerical law, with a one-BF16-ULP comparison allowance; it
+the same explicit numerical law, with a one-BF16-ULP comparison allowance. It
 does not claim bitwise Tensor Core reduction equivalence. CUDA memcheck/leak,
 racecheck and synccheck report zero errors under 2-GiB/no-swap limits.
 Artifacts: `/tmp/lunaflux-online-probability-20261011-v1`.
@@ -35,7 +35,7 @@ floating-point partitioning, and scalar versus matrix reductions can differ.
 The fresh full-model retest used commit `4ecd2040`, newly exported AOT kernels,
 and the identical 144 literal token IDs as the original MP2 reference. Both
 native ranks retired successfully, with GPU contexts released. Evidence:
-`/tmp/lunaflux-dspark-run-probability-20261011-v2`; the reference remains
+`/tmp/lunaflux-dspark-run-probability-20261011-v2`. The reference remains
 `/tmp/lunaflux-deepseek-upstream-reference-20261011-v9`.
 
 | Matched final-prefill row, 129,280 logits | Previous native | Corrected native | Original reference |
@@ -47,13 +47,13 @@ native ranks retired successfully, with GPU contexts released. Evidence:
 | Maximum absolute error | 3.86580 | 4.36326 | — |
 
 The single observed generated-token mismatch is fixed, but the complete logit
-distribution is still materially different; maximum error actually increased.
+distribution is still materially different. Maximum error actually increased.
 This is **one matched greedy token**, not EOS agreement, multi-prompt acceptance,
 or full-model numerical equivalence. The original CLI always appends a reporting
 EOS, so that marker alone does not prove sampling. The preserved original
 command requests eight new tokens with a 144-token prompt and 256-token
 capacity. Stopping after one content token therefore implies a sampled EOS on
-the following step under the original generation loop, rather than exhaustion
+the following step under the original generation loop, instead of exhaustion
 of either limit. The native run requested only one generated token and cannot
 establish EOS agreement. Streaming partition and
 matrix/scalar reduction differences remain to be isolated.
@@ -64,8 +64,8 @@ Both original MP2 ranks completed
 `/tmp/lunaflux-deepseek-upstream-reference-token-prefill-20261011-v1` with exit
 zero, `OOMKilled=false`, all 36,943 tensors loaded, and identical rank logit
 outputs. The 144 literal prompt tokens match the native prompt. Only the
-initial prompt is partitioned into 144 calls of the original one-token forward;
-the original numerical kernels and subsequent generation remain unchanged.
+initial prompt is partitioned into 144 calls of the original one-token forward.
+The original numerical kernels and subsequent generation remain unchanged.
 Both the whole-prompt and one-token references generate content token `33310`.
 
 | Final-prefill vocabulary comparison | RMSE | Relative L2 | Maximum absolute difference |
@@ -85,7 +85,7 @@ valid comparison: its decode read-set helpers assume one query row. The valid
 one-row experiment must not be presented as an exact native-shape reference.
 
 Reports `NATIVE_VS_TOKEN_PREFILL.txt` and `TOKEN_VS_WHOLE_PREFILL.txt` preserve all
-129,280-value comparisons; no production execution or acceptance threshold was
+129,280-value comparisons. No production execution or acceptance threshold was
 changed for this experiment.
 
 The native frontend replay now supports an explicit `--prefill-rows 1..6`
@@ -109,10 +109,10 @@ six. The captured frontier is therefore physical row **zero**, not row five.
 The matched logical partition does **not** close the full-logit discrepancy.
 The earlier native-six-row versus original-one-row comparison is a different
 experiment and remains preserved. Matching the first token is not distribution
-equivalence. This diagnostic requests one generated token to capture logits;
-the prepared eight-token/EOS envelope still needs its separate native replay.
+equivalence. This diagnostic requests one generated token to capture logits.
+The prepared eight-token/EOS envelope still needs its separate native replay.
 Full outputs and the exact row selection are recorded in
-`MATCHED_ONE_ROW_LOGITS.txt`; no correctness threshold is relaxed.
+`MATCHED_ONE_ROW_LOGITS.txt`. No correctness threshold is relaxed.
 
 The complete local native suite after this change passed **4,997/4,997**, using
 the existing toolchain-migration warning exclusions `-20-25-29-35-79-92`.
@@ -122,4 +122,4 @@ directly observes the original sampled EOS and localizes a material difference
 before the vocabulary head. Native EOS agreement and full-distribution parity
 must still be distinguished from the agreeing first content token. The latest
 full local native suite passes **5,004/5,004**, with the same migration warning
-exclusions; this software result is not physical numerical equivalence.
+exclusions. This software result is not physical numerical equivalence.

@@ -7,7 +7,7 @@ Implementation: `e541841`.
 The backend-neutral output-demand analysis already identifies the last
 persistent effect. The ordered-executor consumer now specializes a second
 immutable launch list ending at that effect and captures that shorter list.
-Previously only eager execution omitted the suffix; captures still launched
+Previously only eager execution omitted the suffix. Captures still launched
 the suffix's predicated kernels.
 
 The hot path selects a startup-owned executor by index when output rows are
@@ -22,7 +22,7 @@ CUDA's private graph-storage bytes. Existing specializations with declared
 graph-memory bounds do not acquire extra captures: their byte contracts must
 be extended before enabling this optimization. Unsupported capture remains
 unchanged. Exhaustion or optional capture creation failure retains the full
-executor; an eager fallback is never substituted for an existing capture.
+executor. An eager fallback is never substituted for an existing capture.
 
 All variants lease the existing functions, stream, and allocations. Ownership
 is recorded before releasing a failed optional capture, so normal construction
@@ -32,7 +32,7 @@ cleanup can retry a failed close.
 
 - Native warning-denied check and formatting passed.
 - `engine/device_step`: 158 local tests passed. GPU-gated tests return without
-  CUDA on the local machine; this is not a physical-validation claim.
+  CUDA on the local machine. This is not a physical-validation claim.
 - Execution-graph strategy: 3 tests passed, including immutable budget
   reservation and independent graph/node exhaustion.
 - Linux warning-denied check and release build passed for the exact committed
@@ -42,7 +42,7 @@ cleanup can retry a failed close.
   counters, exercises budget exhaustion, and closes all shared leases.
 - CUDA memcheck, racecheck, synccheck, and initcheck all passed. The first test
   build emitted an existing dependency C warning about
-  `posix_spawn_file_actions_addchdir_np`; sanitizer runs reported zero errors.
+  `posix_spawn_file_actions_addchdir_np`. Sanitizer runs reported zero errors.
 
 ## Qwen3-0.6B BF16 comparison
 
@@ -67,7 +67,7 @@ These small differences do **not** establish an end-to-end speedup. The
 functional optimization is implemented, but this workload remains dominated
 by other costs. All output sequences belonged to their baseline cell's
 previously observed set. Both runs have three unique sequences at 59/256 C8
-and one in each other cell; this is not request-ordinal equality or a claim
+and one in each other cell. This is not request-ordinal equality or a claim
 that the existing batch-dependent variation is fixed.
 
 No new GPU kernel was introduced: this change specializes the execution graph
@@ -78,7 +78,7 @@ Remote results: `/dev/shm/lunaflux-graph-pruning-e541841-20260907-r1` and
 
 Result archive: `/private/tmp/lunaflux-graph-pruning-results-20260907.tar.gz`.
 SHA-256: `51b337c6177b94faa28b5058dd32c0234c55aa49180428902c32a4b9f33d8dcb`.
-The isolated server was stopped after the run; the final GPU process list is
+The isolated server was stopped after the run. The final GPU process list is
 empty. Production deployment was not changed.
 
 ## Remaining scope

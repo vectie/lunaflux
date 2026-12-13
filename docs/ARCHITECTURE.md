@@ -1,7 +1,7 @@
 # LunaFlux architecture
 
 This document defines the target architecture. Implemented evidence and open
-gates are recorded in [STATUS.md](STATUS.md); present-tense topology below does
+gates are recorded in [STATUS.md](STATUS.md). Present-tense topology below does
 not by itself claim physical-CUDA readiness or release performance.
 
 ## System context
@@ -11,7 +11,7 @@ keeps optimization in the existing typed chain: semantic/numeric program →
 legal schedule domain → resource/measured selection → ownership, storage and
 effects → terminal device lowering. Instruction geometry, CTA row ownership
 and complete-head epilogue ownership are independent choices. Address sharing
-and publication coalescing must be represented before emission; a renderer
+and publication coalescing must be represented before emission. A renderer
 must not silently change a reduction law or infer a different ownership map.
 Source coverage and physical performance completion are tracked separately.
 
@@ -22,18 +22,18 @@ rewrites and empirically evaluated **different programs** are distinct. Comparis
 cannot prove correctness and never authorizes compiler transformations.
 Typed scalar expressions, ordered folds and a closed rewrite checker now live
 in precision IR and are consumed by learned-compressor lowering. Its effect
-schedule reuses parallel IR; eight semantic replay ports are offline-only.
-Quality evaluation and measured plan selection live outside the compiler;
-dependency checks prohibit the reverse import. This introduces neither a global
+schedule reuses parallel IR. Eight semantic replay ports are offline-only.
+Quality evaluation and measured plan selection live outside the compiler.
+Dependency checks prohibit the reverse import. This introduces neither a global
 numeric policy nor token-step diagnostics, and does not prove model quality.
-Device cost calibration may rank already-legal schedules; it cannot certify
+Device cost calibration may rank already-legal schedules. It cannot certify
 arithmetic equivalence or authorize a different numerical program.
 
 The [DeepSeek/GLM head integration](NUMERICAL_MODEL_INTEGRATION_2026-10-12.md)
 now consumes those same scalar/fold semantics and parallel effects in actual
 prepared model heads. Learned collapse and stream mean remain different
 programs, not interchangeable rewrites. Offline descriptors expose already
-materialized logits and exact count/local-row metadata; comparison and absolute
+materialized logits and exact count/local-row metadata. Comparison and absolute
 position mapping remain external. No compiler dependency on evaluation or extra
 request-path readback is introduced. Decoder-wide expression migration and
 whole-checkpoint quality evaluation remain separate work.
@@ -67,16 +67,16 @@ page/capability recipe, feeds each result into the next decode, and stops at
 length, EOS or cancellation. It owns no CUDA, model-family or network state.
 `integration/serial_decoder_pipeline` owns two-rank execution and commits one
 completion only after activation transfer and both ranks retire. The caller
-drains/releases request state before reuse; GLM adapters only bind checkpoint
+drains/releases request state before reuse. GLM adapters only bind checkpoint
 layers and device effects. This diagnostic path does not replace the shared
 continuous-batching scheduler or claim real-checkpoint numerical validation.
 
 The bounded GLM/DeepSeek diagnostic queues separate session and request lifetimes.
 The common `integration/serial_prompt_file` adapter parses bounded queue metadata
-and snapshots all prompts before device startup; no model-family queue parser
+and snapshots all prompts before device startup. No model-family queue parser
 or payload authentication lives in either CLI. Resident
 rank, stream, AOT, activation edge, connection and verification-snapshot owners
-live in the outer rank session; immutable prompts are prepared under one
+live in the outer rank session. Immutable prompts are prepared under one
 aggregate host budget before CUDA. Individual ordinary or speculative requests
 retire shared rank frontiers only after the remote receipt. A speculative
 release then resets the ordinary coordinator's publication frontier locally,
@@ -85,7 +85,7 @@ position zero while transport epochs continue monotonically. Final session
 teardown still drains activation/model effects before closing borrowed state
 and rank allocations. No payload hash or request-path authentication is part
 of this lifetime transition. Physical coverage is recorded separately in the
-DSpark report; sequential reuse is not continuous batching or concurrency.
+DSpark report. Sequential reuse is not continuous batching or concurrency.
 
 The post-v1 [two-Spark workstream](TWO_SPARK.md) retains this ownership model
 across two explicitly assigned nodes. Its pure topology/capacity compiler,
@@ -95,7 +95,7 @@ remote mode enforces a local lease. Authenticated remote sessions carry the
 existing rank protocol through fixed mailboxes into the same worker service
 and online API owners. Recovery requires release of both old ranks before a
 fresh group is activated. The operator-launched rank entry point and host
-protocol tests exist; physical two-node execution is not yet qualified. See
+protocol tests exist. Physical two-node execution is not yet qualified. See
 the workstream document for deployment and TLS-provider limitations.
 
 ~~~mermaid
@@ -144,7 +144,7 @@ Any non-terminal scheduling state may become Cancelled or Failed.
 
 Outer protocol validation establishes the admitted request and the tokenizer
 owns the `Tokenizing` transition. It produces an immutable token buffer before
-the scheduler receives a `TokenizedRequest`; scheduler-owned slot state begins
+the scheduler receives a `TokenizedRequest`. Scheduler-owned slot state begins
 at `Waiting`. Before taking that slot, the scheduler validates selected model
 identity, context and physical-page envelopes, deadline viability, and the
 already-bounded request options it supports. It never tokenizes text.
@@ -157,27 +157,27 @@ request metadata.
 
 The scheduler is a deterministic, single-writer state machine. Inputs are:
 
-- waiting requests;
-- completion records;
-- cancellations and deadlines;
-- page availability;
+- waiting requests.
+- completion records.
+- cancellations and deadlines.
+- page availability.
 - resolved runtime capacity and authenticated prefill/decode row capability
-  recipes;
+  recipes.
 - the configured step token budget.
 
 Each iteration:
 
-1. retire the completed plan and commit generated tokens;
-2. release terminal request pages and prefix references;
-3. preserve the configured emergency decode-page reserve;
-4. continue eligible decode rows, subject to fairness;
-5. admit prefix-rich waiting requests;
-6. use remaining token budget for chunked prefill;
-7. apply the provenance-bound capability recipe for each selected row;
+1. retire the completed plan and commit generated tokens.
+2. release terminal request pages and prefix references.
+3. preserve the configured emergency decode-page reserve.
+4. continue eligible decode rows, subject to fairness.
+5. admit prefix-rich waiting requests.
+6. use remaining token budget for chunked prefill.
+7. apply the provenance-bound capability recipe for each selected row.
 8. write the next immutable plan and submit it.
 
 Policy is decode-first with bounded waiting-time aging. Initial preemption is
-recompute-only; host KV swapping is excluded. The same scheduler snapshot and
+recompute-only. Host KV swapping is excluded. The same scheduler snapshot and
 inputs must produce the same plan.
 
 The current scheduler implements the bounded host-control portion of this
@@ -214,20 +214,20 @@ binds the exact model identity, an admitted-bootstrap SHA-256 derived from
 graph/artifact evidence, a bootstrap-source SHA-256 derived from canonical
 `EncodedBootstrapSource` bytes, process-visible device ordinal, model
 generation, predecessor, worker limits, and inference
-limits; the supervisor publishes protocol readiness only after an identical
+limits. The supervisor publishes protocol readiness only after an identical
 Ready response. The admitted-bootstrap SHA-256 is derived from the admitted full-graph blueprint
 and artifact bundle's canonical module, symbol, launch, layout, operand,
 device-step envelope, and exact assignment evidence. The service retains a
 backend-neutral identity containing model identity and generation,
 bootstrap-source digest, worker limits, and inference limits. Single-worker
 bootstrap digest/ordinal and tensor-parallel rank/topology evidence stay in
-private physical bindings rather than being synthesized into one public shape;
-the scheduler predecessor completes the comparison at join and replacement.
+private physical bindings instead of being synthesized into one public shape.
+The scheduler predecessor completes the comparison at join and replacement.
 
 Plan construction fills one scalar row draft and its retained
 token/page/capability tables in a single pass. Startup-sized open-addressed
-identity tables provide `O(1)` duplicate and completion-slot lookup;
-the worker validates one received frame once, stages it directly, and publishes
+identity tables provide `O(1)` duplicate and completion-slot lookup.
+The worker validates one received frame once, stages it directly, and publishes
 completion against the same retained epoch.
 
 The deployment approval verifier key is not a public runtime input. Startup
@@ -237,7 +237,7 @@ before child activation. The deployment key never crosses into the child.
 After verification, the parent derives a fresh per-child one-shot attestation
 bound to the exact manifest, approved source, executable launch identity,
 generation, and ordinal. Missing, stale, substituted, and replayed records fail
-closed; absent external approval preserves the standalone baseline path.
+closed. Absent external approval preserves the standalone baseline path.
 
 The canonical paged-Llama v2 execution source is admitted synchronously by
 `engine/execution_manifest_file` through a caller-owned approved root. Its
@@ -247,7 +247,7 @@ filesystem or device resource.
 
 Filesystem authority is separate from bootstrap-source path labels. The host
 independently opens deployment-approved model and kernel roots into opaque
-capabilities; strict relative descendants are resolved component-by-component
+capabilities. Strict relative descendants are resolved component-by-component
 without following symlinks and remain pinned across namespace replacement.
 The production spawn boundary duplicates those neutral internal capabilities
 into fixed child descriptor roles and retains the same pinned pair across
@@ -262,7 +262,7 @@ derives the canonical bootstrap. Preparation compares the complete received
 startup contract, opens the assigned ordinal and verifies its semantic target,
 completely re-admits the retained inspected file without repeating inspection,
 and prepares the complete paged executor. It exposes only the readiness
-contract, and only while context, weights, and executor are all live; cleanup
+contract, and only while context, weights, and executor are all live. Cleanup
 retries in executor-to-weights-to-context order. Device/model loading completes
 before a production child sends Ready. Before initial root-bound pair
 activation or spawn, each encoded absolute model/kernel label must match the
@@ -271,13 +271,13 @@ no-follow opaque identity admission. Replacement continues from the retained
 pair and does not re-resolve ambient labels. The root-bound service admits one
 physical plan because the production child reads, executes, and publishes
 completion serially. During that flight the scheduler may construct and retain
-exact plan N+1 in the other A/B owner; a later call submits it only after N is
+exact plan N+1 in the other A/B owner. A later call submits it only after N is
 retired from both scheduler and process. Concurrent physical two-slot exchange
 remains legacy transport evidence and future event-loop work. A failed child is closed and
 reaped before the service commits each exact submitted plan as a scheduler worker failure and
 retires its supervisor obligation in sequence order. The service then
 terminally invalidates every remaining device-backed request and
-releases its host KV identities; waiting requests own no device state and may
+releases its host KV identities. Waiting requests own no device state and may
 survive. Only then can the supervisor derive the next non-reusing predecessor
 for a replacement. The implemented thread-confined worker service owns this
 join: it retains a single production flight identity, records a plan before
@@ -285,17 +285,17 @@ transport, pins validated
 responses through scheduler backpressure, and exposes request/event methods so
 callers do not retain a separate mutable scheduler API alias. Production
 construction now starts from an immutable scheduler blueprint and ordinary
-approved roots, constructing both mutable owners internally; the old
+approved roots, constructing both mutable owners internally. The old
 alias-taking constructor is explicitly fixture-only. Its independent binding
 is retained unchanged across replacements. An explicit immutable online
 restart policy now applies capped exponential delay only after exact child
 cleanup, scheduler obligation retirement, and device invalidation. The
-existing lease clock drives cooperative cached scalar wake bounds; no owner
+existing lease clock drives cooperative cached scalar wake bounds. No owner
 sleeps. Attempts use private non-reusing generations, fail closed on clock,
 timestamp, generation, or attempt drift, and reset only after a committed
 sequence later than the current replacement's authenticated predecessor equals
 the scheduler's retired sequence beyond the stability deadline. One serialized
-spawned-child physical request has passed; concurrent physical child traffic
+spawned-child physical request has passed. Concurrent physical child traffic
 remains open. Global scheduler fairness,
 recompute-only preemption, and compressed prefix reuse are implemented.
 The owned service
@@ -310,18 +310,18 @@ preparation boundary consumes a trusted receipt into a revocable
 quantum owner advances retained UTF-8 tokenization, token copying, and
 incremental-output setup. The claim binds the model, tokenizer digest,
 inference envelope, absolute deadline, and generation-leased token/output
-storage; its lane returns only after lower scheduler retirement or terminal
+storage. Its lane returns only after lower scheduler retirement or terminal
 close. The online instance retains no tokenizer, pool, or raw receipt state.
-Busy, draining, and exhausted-epoch outcomes precede destructive claim transfer;
-foreign preparation bindings fail before semantic-event or scheduler mutation.
+Busy, draining, and exhausted-epoch outcomes precede destructive claim transfer.
+Foreign preparation bindings fail before semantic-event or scheduler mutation.
 Begin also preflights exact event-epoch headroom before publishing Accepted or
 consuming the claim. Each transferred claim is authenticated by an opaque Luna
 ticket. One global event credit serializes caller-visible publication across
-lanes; its view grants read authority and its ACK alone advances the exact
+lanes. Its view grants read authority and its ACK alone advances the exact
 semantic owner. Framed and other protocol adapters receive only that view.
 Token decoding, cancellation, deadline enforcement, and terminal failure remain
 owned by the instance. Final acknowledgement plus authenticated lower
-retirement recycles only that lane; other lanes, the lease epoch, publication
+retirement recycles only that lane. Other lanes, the lease epoch, publication
 history, plan predecessor, and worker remain live. Explicit instance drain owns
 healthy worker close. Authenticated worker, protocol, or device failure
 cooperatively restarts the worker before publishing the affected request's
@@ -330,11 +330,11 @@ canonical request-frame scanner, and request-preparation pool have reusable
 operation-budgeted Luna work. The pool captures trusted receipt time before
 byte one and imports a validated frame view directly into its preallocated
 token, semantic, and output owners without object-form request materialization.
-The object materializer remains a synchronous compatibility path; adapter
+The object materializer remains a synchronous compatibility path. Adapter
 dispatch and network transport remain above this aggregate. Native one-shot,
 reusable max-one, fixed-lane pipeline, serialized OpenAI HTTP, and bounded
 OpenAI connection-pool owners compose that boundary. The pool provides exact
-fixed-capacity concurrent-client arbitration; none of these owners claims an
+fixed-capacity concurrent-client arbitration. None of these owners claims an
 unbounded or fleet reactor.
 The production runtime chooses between those owners from the authenticated
 preparation lane count: one lane keeps the singleton compatibility owner, while
@@ -346,15 +346,15 @@ inference listener also serves the exact bounded `/healthz`, `/readyz`, and
 `/metrics` routes, so inference and observation have one origin and there is no
 second control listener. Native-framed mode retains a separate loopback-only
 HTTP control listener. Authenticated `private_network_plaintext` mode is
-limited to OpenAI on `0.0.0.0` or `::` inside an isolated deployment network;
+limited to OpenAI on `0.0.0.0` or `::` inside an isolated deployment network.
 LunaNexa maps that wildcard publication to an inspected private container
 address. This grants neither public exposure nor TLS authority.
-Child ownership, executable and fixed handshake storage are preallocated; native
+Child ownership, executable and fixed handshake storage are preallocated. Native
 spawn, scalar handshake
 validation and cleanup, and owner publication allocate no managed objects
 while rooted authority is live.
-Capability IDs are copied from authenticated model-generation recipes;
-scheduler policy does not inspect model operations or select kernels.
+Capability IDs are copied from authenticated model-generation recipes.
+Scheduler policy does not inspect model operations or select kernels.
 
 The scheduler package may depend on request, KV, prefix, and capability types.
 It may not depend on API, tokenizer implementation, model-family adapters,
@@ -365,11 +365,11 @@ CUDA, or kernel implementation packages.
 The worker preallocates a device KV arena at startup. The scheduler owns a
 matching fixed-size page table:
 
-- page ID: index plus generation;
-- intrusive free-page queue;
-- per-request dense block table;
-- reference count for active requests and cached prefixes;
-- deterministic eviction metadata;
+- page ID: index plus generation.
+- intrusive free-page queue.
+- per-request dense block table.
+- reference count for active requests and cached prefixes.
+- deterministic eviction metadata.
 - no per-step page object allocation.
 
 An allocation is valid only when index and generation match. Reusing a released
@@ -387,7 +387,7 @@ The implemented radix uses fixed startup arenas for path-compressed token
 edges, immutable full-page anchors, copied security/cache scope bytes, active
 references, and deterministic priority/LRU eviction metadata. It never stores
 a GPU tensor or device pointer. Scheduler lookup is bounded by the last fully
-reusable page before the request-private tail; acquired references and block
+reusable page before the request-private tail. Acquired references and block
 tables are transactional, and cache publication occurs only after final
 prefill. Aged fairness remains absolute while unaged requests may use reusable
 depth as a deterministic priority.
@@ -395,26 +395,26 @@ depth as a deterministic priority.
 Only full pages are shared in v1. A partial tail remains request-private.
 Eviction removes only zero-reference cached runs. Prefix identity is salted by:
 
-- model artifact and model-plan digest;
-- tokenizer digest;
-- adapter identity when adapters are introduced;
-- RoPE/scaling configuration;
-- KV layout and page-size version;
-- cache security scope;
+- model artifact and model-plan digest.
+- tokenizer digest.
+- adapter identity when adapters are introduced.
+- RoPE/scaling configuration.
+- KV layout and page-size version.
+- cache security scope.
 - hashes of non-text inputs when such inputs are later supported.
 
 The experimental [streaming workstream](STREAMING.md) adds a worker-local
 pinned-host payload tier beneath prefix matching. Its immutable plans and pure
 residency transitions are interpreted through fixed storage and explicit CUDA
-owners. Restores copy complete K/V pages into the existing stable device arena;
-graph staging is fenced while any copy is outstanding. The scheduler must retain
+owners. Restores copy complete K/V pages into the existing stable device arena.
+Graph staging is fenced while any copy is outstanding. The scheduler must retain
 the matching page-generation reservation until completion or proven drain.
 Explicit versioned runtime descriptors for BF16, I8, FP8, Qwen3, Mistral and
 tensor parallel admit the capability through startup v5. The neutral
 [streaming IR](STREAMING_ARCHITECTURE.md) drives cooperative
 worker commands and atomic multi-page restore publication in the existing radix.
-Cancellation retains reservations until completion or post-reap invalidation;
-replacement binds a new child or whole-group epoch. The immutable all-rank
+Cancellation retains reservations until completion or post-reap invalidation.
+Replacement binds a new child or whole-group epoch. The immutable all-rank
 barrier retains each completed shard until the group transaction resolves.
 Physical model parity and performance
 qualification remain release gates.
@@ -428,11 +428,11 @@ RoPE parameters, tensor names, byte ranges, and total materialization size.
 A model-family builder converts a validated ModelSpec into an immutable
 ModelPlan:
 
-- tensor placements and sharding;
-- ordered operator graph;
-- KV layout;
-- workspace bounds;
-- legal batch and sequence shape classes;
+- tensor placements and sharding.
+- ordered operator graph.
+- KV layout.
+- workspace bounds.
+- legal batch and sequence shape classes.
 - required kernel capabilities.
 
 The scheduler sees only ModelPlan capabilities. Model-family branching ends at
@@ -444,18 +444,18 @@ project into `compiler/parallel_ir`: byte-range aliases determine dependencies,
 collective sequences determine rank agreement, and startup lowering emits
 ordered or compute/communication queues with explicit completion events.
 The default executor remains ordered. An opt-in CUDA/NCCL adapter binds these
-queues to separate streams and preallocated events; physical qualification is
+queues to separate streams and preallocated events. Physical qualification is
 still required. No parallel graph analysis enters the
 request scheduler or token-step path.
 
 An independent compute-producer extension uses immutable `ForkJoinSpan`
 intervals within the same parallel IR. Binding owners establish disjoint
-branch writes; startup validation prevents a collective from bisecting those
+branch writes. Startup validation prevents a collective from bisecting those
 producers. The collective-kernel owner preserves the fork/join dependencies
 in eager and captured execution and retains both branches until completion or
 drain. The packed-expert owner uses this for explicit shared/routed overlap,
-without changing numerical combine order. This is not compute/NCCL overlap;
-the bounded implementation and qualification scope are recorded in
+without changing numerical combine order. This is not compute/NCCL overlap.
+The bounded implementation and qualification scope are recorded in
 [the prefill/overlap report](GLM_PREFILL_AND_BRANCH_OVERLAP_2026-10-18.md).
 
 Weights are streamed or mapped into their final device destination. A
@@ -468,19 +468,19 @@ Its inspection reads bounded headers and validates the selected-model tensor
 vocabulary and placement before opening the destination arena. Loading reads
 only selected tensor ranges into final aligned regions, with no complete-file
 hashing, copied-byte hashing, or per-tensor checksums. Sharded loading reads
-only the rank's actual source segments rather than scanning other ranks' bytes.
+only the rank's actual source segments instead of scanning other ranks' bytes.
 The family-neutral sharded reader uses this same no-payload-hash rule for GLM,
 DeepSeek and MiniMax. Supplied inventory hashes are declared labels, not
-runtime-verified payload identities; optional acquisition verification is an
+runtime-verified payload identities. Optional acquisition verification is an
 external concern. `label:HEX` inventory entries explicitly carry a supplied
 checkpoint label without representing a shard checksum.
-Inspection-based preparation retains geometry and locators; loading rechecks
+Inspection-based preparation retains geometry and locators. Loading rechecks
 bounded structure and same-file metadata, not cryptographic integrity.
 Payload I/O reuses caller-owned fixed host
 storage apart from the bounded immutable safetensors header required by the
 parser. No model-sized host snapshot or ambient path authority is retained.
 Terminal source-file close must succeed before readiness is published. If it
-fails, the otherwise-ready allocation is closed; a simultaneous allocation-
+fails, the otherwise-ready allocation is closed. A simultaneous allocation-
 close failure returns retryable cleanup authority at the distinct
 `SourceClose` stage.
 
@@ -515,27 +515,27 @@ Launch-file and two-Spark startup readers also consume supplied labels without
 payload hashing. Executable activation opens the staged regular executable and
 retains its descriptor without reading the complete binary or copying it into
 a sealed memfd. Materialized executable inspection reads metadata only.
-Deployment must keep the opened inode immutable; this path does not protect
+Deployment must keep the opened inode immutable. This path does not protect
 against in-place binary mutation or claim verified payload integrity.
 Qwen/Mistral descriptor and worker bootstrap configuration reads do not repeat
-that work. Existing digest fields remain supplied labels for compatibility;
-they do not authenticate snapshots. Bounded parsing, model/shape/rank joins,
+that work. Existing digest fields remain supplied labels for compatibility.
+They do not authenticate snapshots. Bounded parsing, model/shape/rank joins,
 capacity planning and deterministic close remain execution correctness checks.
 The family-neutral GLM-hybrid, advanced-decoder and joint-diffusion artifact joins, fused
 runtime sidecars, row variants and paged-composite loader also do not hash
 opaque module payloads or repeat sidecar integrity scans. Offline exporters may
-still create cache/plan identities; loading consumes their supplied labels.
+still create cache/plan identities. Loading consumes their supplied labels.
 The Qwen token-ID bridge does not read its own executable, launch or capacity
-receipt for integrity checks. Only tokenizer parsing requires a file read;
-the supplied tokenizer digest remains a label, not a verified checksum.
+receipt for integrity checks. Only tokenizer parsing requires a file read.
+The supplied tokenizer digest remains a label, not a verified checksum.
 Token-step worker plan/completion traffic has no full-frame checksum scan at
 encoding, greedy continuation, publication or reception. Legacy checksum words
 are written as zero and ignored on reception. Structural validation and
-generation/sequence/KV ownership remain mandatory; parent and worker binaries
-are upgraded together rather than mixing checksum-enforcing old receivers.
+generation/sequence/KV ownership remain mandatory. Parent and worker binaries
+are upgraded together instead of mixing checksum-enforcing old receivers.
 The same no-checksum-scan rule applies to rank-group control/payload frames
-and graph telemetry sidecars. Rank identity format parsing occurs on Configure;
-steady frames compare the locked binding without repeating hexadecimal-format
+and graph telemetry sidecars. Rank identity format parsing occurs on Configure.
+Steady frames compare the locked binding without repeating hexadecimal-format
 validation. Bounds, sequencing and ownership checks remain, and checksum-field
 compatibility requires coordinated parent/child upgrades.
 
@@ -543,7 +543,7 @@ Native-framed service traffic follows the same rule: request reception,
 text-request encoding and per-token event encoding have no checksum state or
 whole-frame FNV pass. They retain bounded parsing, UTF-8, sampling and explicit
 semantic event lifetimes. The five-byte token event regression reduces charged
-CPU steps from 428 to 215; this is not an end-to-end throughput result.
+CPU steps from 428 to 215. This is not an end-to-end throughput result.
 
 Startup Configure/Ready, rank-envelope and selected-topology frames also omit
 redundant FNV scans. Rank Configure no longer computes/verifies a frame-wide
@@ -551,10 +551,10 @@ SHA-256, reconstructs an entire canonical frame or compares it byte by byte.
 Its legacy digest slot carries the already-admitted worker contract identity,
 checked against the locked binding, not a checksum of transport bytes. Decode
 snapshots once after its structural and binding checks. Parent-approval records
-do not self-hash their transport tail; one-time launch/manifest authorization
+do not self-hash their transport tail. One-time launch/manifest authorization
 remains separate. Source identity binding at startup, compiler/cache identities
 and algorithmic token/prefix hashing are not payload-hardening scans. All
-startup peers must upgrade together; no mixed-version compatibility is claimed.
+startup peers must upgrade together. No mixed-version compatibility is claimed.
 Bootstrap source construction likewise performs no frame snapshot or SHA pass:
 its legacy footer carries the existing manifest association label. Roots,
 capacity, execution target and approval fields are serialized and parsed
@@ -565,7 +565,7 @@ No one item is execution evidence by itself. Before launch, a prepared executor
 must prove identity, device target, catalog version, exact operation order, and
 every launch operand against the actual token, weight, activation, and
 workspace allocation regions. Dispatch may then consume only precomputed
-records; it must not allocate, inspect model-family names, or reinterpret
+records. It must not allocate, inspect model-family names, or reinterpret
 manifest byte claims.
 
 Two execution contracts coexist. The stateless `FullPrefill` and
@@ -583,21 +583,21 @@ allocation-instrumentation, sampling/readback, and serving gates.
 The engine begins with a kernel catalog, not a universal compiler.
 
 Performance specialization is shape- and capability-driven. Model builders
-produce semantic operations and legal shape classes; they do not choose CUDA,
+produce semantic operations and legal shape classes. They do not choose CUDA,
 WMMA, a warp count, or a vendor library. LunaTile strategy selection separates
 decode GEMV, small-row tiled GEMM, large-row tiled GEMM, prefill attention, and
 decode attention before backend lowering. A backend may then use generated
 tiles or an AOT vendor implementation. Likewise, an execution-graph bucket is
-the portable contract; CUDA Graph is one backend realization. See
+the portable contract. CUDA Graph is one backend realization. See
 [PERFORMANCE_ROADMAP.md](PERFORMANCE_ROADMAP.md) for the current measured gaps
 and optimization order.
 
 The constrained LunaTile IR describes:
 
-- typed tensor views with shape, strides, dtype, address space, and alignment;
-- tile loops and parallel mappings;
-- load, store, asynchronous copy, barrier, and pipeline stages;
-- matrix multiply-accumulate;
+- typed tensor views with shape, strides, dtype, address space, and alignment.
+- tile loops and parallel mappings.
+- load, store, asynchronous copy, barrier, and pipeline stages.
+- matrix multiply-accumulate.
 - reductions, broadcasts, and elementwise expressions.
 
 Compilation stages are:
@@ -630,11 +630,11 @@ RoPE parameters, quantization codebooks, expert strides, and profile-specific
 entry points. It then emits deterministic AOT input plus a content-addressed
 specialization record containing:
 
-- every typed input identity and semantic version;
-- the baked constants and layout/codebook digests;
-- the compiler, flags, target, and stable entry points;
+- every typed input identity and semantic version.
+- the baked constants and layout/codebook digests.
+- the compiler, flags, target, and stable entry points.
 - the declared floating-point contract: bit-exact operation order or a named
-  tolerance and token-agreement policy;
+  tolerance and token-agreement policy.
 - references to differential, real-tensor, dispatch-canary, numerical, and
   benchmark evidence.
 
@@ -649,7 +649,7 @@ The evidence ladder follows the same boundary: an independent scalar referee,
 adversarial synthetic blocks, admitted real tensor rows, proof that the
 specialized dispatch actually ran, logits and deterministic token agreement,
 then an end-to-end mixed-workload benchmark. Strict floating-point builds may
-claim bit equality only when operation ordering is preserved; reassociating or
+claim bit equality only when operation ordering is preserved. Reassociating or
 vendor paths require an explicit tolerance contract. A microbenchmark win is
 insufficient when the operation is not an end-to-end hotspot.
 
@@ -666,39 +666,39 @@ full model-plan coverage while producing canonical schema-v2 manifest bytes and
 a content-addressed module inventory. Greedy sampling may use a separately
 authenticated AOT device reducer that publishes one fixed result cell per
 producing row. Temperature, top-k, and top-p retain an explicit startup-selected
-host mode; the authenticated bootstrap records that placement and it is never
+host mode. The authenticated bootstrap records that placement and it is never
 chosen inside the token step.
 
 Runtime manifest admission independently rederives the complete model, memory,
 KV, launch, and artifact contract before loading exact module bytes. The paged
 executor can use ordered eager execution or an explicitly selected startup-only
 capture policy. The BF16 production worker derives capture with validated eager
-fallback only from authenticated capture-safe Luna graph metadata; absent or
+fallback only from authenticated capture-safe Luna graph metadata. Absent or
 capture-unsupported metadata remains ordered eager. The current I8 production-
 worker constructor retains the eager default. Symmetric-I8 weight-only and
 finite-E4M3 FP8 software target admission is closed over exact `sm89`, `sm90`,
-and `sm120`; adjacent architectures remain rejected. I8 materialization,
+and `sm120`. Adjacent architectures remain rejected. I8 materialization,
 catalog-v4 contracts, manifest/bootstrap joins, and the same serialized
 executor/service path also exist as typed software control paths. FP8 likewise
 has authenticated materialization, AOT launch, reusable paged-executor,
 descriptor, worker, and service joins. These are software capabilities, not
 physical quantized correctness or performance claims. External deployment
 approval remains binding evidence. LunaFlux does not independently validate
-the deployment's detached-signature scheme; it privately authenticates the
+the deployment's detached-signature scheme. It privately authenticates the
 startup-supplied approval binding and never accepts caller-constructed approval
 claims.
 
 Optional production-fast-path V2 spans are executable in both the legacy Llama
 and generic numeric-BF16/Mistral worker APIs. Residual plus RMSNorm is replaced
-by one prepared launch; positioned QKV/RoPE/KV-write plus read-only paged
+by one prepared launch. Positioned QKV/RoPE/KV-write plus read-only paged
 attention is replaced by two. Startup authenticates the exact catalog,
 modules, plan adjacency, fallback identities, raw-pointer ABIs, and live device.
 Token execution performs no artifact authentication, filesystem validation,
 canary transfer, or qualification scan. Residual V2 preserves the authenticated
-CUDA graph policy; the diagnostic qualification ABI remains eager-only.
+CUDA graph policy. The diagnostic qualification ABI remains eager-only.
 Descriptor-pinned optional artifacts cross the exact runtime
-descriptor/bootstrap into deployed children for both Llama and numeric BF16;
-the QKV composite is admitted only after the child authenticates its live
+descriptor/bootstrap into deployed children for both Llama and numeric BF16.
+The QKV composite is admitted only after the child authenticates its live
 device identity. Missing artifacts preserve the standalone graph.
 Current-source physical CUDA/performance qualification remains an open gate.
 
@@ -706,7 +706,7 @@ A lower production-V2 physical harness and a literal spawned
 `device-greedy`/`device-greedy-fused-v2` harness now reach these production
 boundaries and compare the fixed eight-byte device result with an independent
 host full-logits referee. Only their software/static gates have run in this
-worktree; they carry no current physical or performance result.
+worktree. They carry no current physical or performance result.
 
 Paged profile-priority capture binds the exact launch set, target/profile,
 mixed row/cache/position/page geometry, diagnostic page-table trace digest, and
@@ -733,8 +733,8 @@ The initial catalog uses a narrow cuBLASLt path only where one semantic
 operation is representable by its single-GEMM ABI, and uses custom AOT families
 for the remaining admitted operations. A content-addressed module may contain
 multiple semantic families and profile-specific stable entry points. Launch
-contracts bind those entry points to exact shapes and ordered operands;
-artifact admission binds them to digest-verified module bytes and bounded
+contracts bind those entry points to exact shapes and ordered operands.
+Artifact admission binds them to digest-verified module bytes and bounded
 function symbols. Production startup selects exact artifacts by GPU
 architecture, dtype, layout, and shape. Missing support is a startup error.
 
@@ -768,20 +768,20 @@ and request admission. The route constructs no JSON tree, `String`/`Bytes`
 prompt copy, canonical request frame, `GenerateRequest`, or `TextInput`.
 
 API tasks are asynchronous and bounded. Slow clients receive bounded buffering
-and eventually backpressure or cancellation. They cannot hold scheduler locks;
-the scheduler owns no asynchronous socket operation.
+and eventually backpressure or cancellation. They cannot hold scheduler locks.
+The scheduler owns no asynchronous socket operation.
 
 ## Configuration and capability resolution
 
 Configuration is parsed into focused records. Startup constructs an immutable
 ResolvedPlan containing:
 
-- effective model and tokenizer identity;
-- device inventory and memory budget;
-- KV capacity;
-- maximum supported context and concurrency envelope;
-- selected kernels and reasons;
-- unsupported requested capabilities;
+- effective model and tokenizer identity.
+- device inventory and memory budget.
+- KV capacity.
+- maximum supported context and concurrency envelope.
+- selected kernels and reasons.
+- unsupported requested capabilities.
 - safety reserves and graph-capture shape classes.
 
 The compatibility command `lunaflux legacy-config-plan` prints this structure before model
@@ -793,7 +793,7 @@ reader, focused immutable records, deterministic startup decisions,
 capacity checks scheduler, cache/prefix, model-shape, worker-protocol, page,
 block-table, and output-publication envelopes and materializes bounded
 host-owner limits. The explicitly named `legacy-*` model-root commands admit
-the model root and report an explicit not-ready result rather than fabricating
+the model root and report an explicit not-ready result instead of fabricating
 resolution. Their separate-root forms accept separately
 approved model/kernel roots and an independently digest-pinned strict runtime
 descriptor. That startup-only boundary composes model metadata, weight
@@ -817,11 +817,11 @@ checks the exact assigned CUDA target before process/listener activation, and
 passes model/kernel authority into the existing online service exactly once.
 The worker executable is opened componentwise without following symlinks and
 snapshot-hashed through that same descriptor. Linux live admission copies the
-authenticated bytes into an exactly sealed private memfd; process activation
+authenticated bytes into an exactly sealed private memfd. Process activation
 duplicates the opaque capability and uses `fexecve` without a second pathname
 open or hash. The retained path and digest remain deployment evidence only.
-Live activation fails closed on platforms without this pinned execution route;
-root-free materialization evidence is a distinct type that no spawn API accepts.
+Live activation fails closed on platforms without this pinned execution route.
+Root-free materialization evidence is a distinct type that no spawn API accepts.
 
 Opaque CLI inference authentication is admitted through a deployment-created,
 preconnected Unix stream at inherited descriptor 6, separate from the
@@ -830,12 +830,12 @@ channel is closed, and source scratch is wiped before model, device, worker, or
 listener construction. Digest-bound instance-policy v3 supplies the complete
 OpenAI Responses construction contract, including the maximum accepted
 credential length. Its transport is either exact loopback plaintext or exact
-private-network plaintext on a wildcard container listener; native v1/v2
+private-network plaintext on a wildcard container listener. Native v1/v2
 reject credentials and OpenAI v2 remains fail-closed. Neither mode establishes
 TLS or public routing.
 The retained opaque API-auth policy has one idempotent full-buffer close shared
 by every verifier alias. OpenAI server/pool terminal drain and startup rejection
-propagate that close; HTTP reuse wipes prior used head/body cells and terminal
+propagate that close. HTTP reuse wipes prior used head/body cells and terminal
 close wipes its complete fixed request storage. Constant-time credential
 comparison touches the configured credential length, not the larger maximum
 input capacity, while retaining bounded preallocated storage.
@@ -848,7 +848,7 @@ host. Only mapped descriptor, policy, tokenizer, and worker-file loaders may
 borrow this view. They reconstruct the same launch-selected semantic recipe
 with final target labels while reading exact staged bytes. The no-overwrite
 materializer keeps the output beneath an authenticated cleanup claim until the
-root-free join evidence and exact bundle both verify; failure deletes only that
+root-free join evidence and exact bundle both verify. Failure deletes only that
 claim. Live startup continues to require real target-namespace identity.
 
 ## Advanced workload isolation
@@ -858,7 +858,7 @@ claim. Live startup continues to require real target-namespace identity.
 Text output also preserves family-neutral numerical planning. A learned
 residual-stream head is an immutable precision operation, separate from the
 ordinary final RMSNorm/vocabulary projection/sample operation. CUDA lowering
-composes these contracts; a prepared text frame owns only bounded scratch and
+composes these contracts. A prepared text frame owns only bounded scratch and
 function resources and lends its launches to the decoder queue. DeepSeek's
 adapter binds the learned function/base/scale checkpoint planes, while GLM
 retains its unweighted mean. Invalid learned controls cannot reuse old output.
@@ -867,21 +867,21 @@ Neither the precision IR nor warmed queue dispatch branches on model names.
 LunaFlux remains one framework and repository. Autoregressive and diffusion
 execution are separate engines over shared model storage, LunaTile compilation,
 device allocation, AOT kernels, execution graphs, and lifecycle primitives.
-They may be packaged into separate binaries; neither imports the other's
+They may be packaged into separate binaries. Neither imports the other's
 scheduler. Diffusion iterations are not synthetic token-decode steps.
 
 The autoregressive engine owns token admission, prefill/decode, KV and prefix
 reuse. The diffusion engine owns conditioning, joint latent state, denoising
 iterations and VAE decode. Model builders describe these stages as immutable
-plans. Pure transformations select layouts, lifetime reuse and schedules;
-prepared backends own explicit buffer writes, submission, completion and close.
+plans. Pure transformations select layouts, lifetime reuse and schedules.
+Prepared backends own explicit buffer writes, submission, completion and close.
 CUDA-specific choices remain in device lowering, not family builders.
 
 For H3, video and audio use distinct shifted-flow timestep grids but one joint
 denoiser evaluation per iteration. Both predictions must observe the old joint
 state before either latent is updated. Allocate latent/prediction/workspace
-storage before iteration, retain invariant conditioning, and reuse storage;
-functional planning must not imply full-latent copies each iteration. A failed
+storage before iteration, retain invariant conditioning, and reuse storage.
+Functional planning must not imply full-latent copies each iteration. A failed
 partial iteration is terminal, never replayed against partly updated state.
 Cancellation stops new submissions but cannot release in-flight resources.
 
@@ -922,7 +922,7 @@ non-overlapping compressed-KV preparation, MoE sigmoid/correction, grouped MoE
 routing, selected-expert SwiGLU, BF16 binary composition, indexed parameter
 banks, 97-stage audio AMP workspace planning, and packed or separate-weight
 SwiGLU MLP are independent
-renderers; thin workload lowerers authenticate only their
+renderers. Thin workload lowerers authenticate only their
 requirement identity, exact geometry, launch ABI, target/compiler policy, and
 inert evidence. DeepSeek mHC is decomposed into versioned block-control,
 pre-reduce, post-combine, and head-reduce semantics. Block control has an exact
@@ -932,7 +932,7 @@ own six-operand BF16/F32 source. Replicated Query-A and the separate replicated
 pre-normalization KeyValue projection now reuse the same family-neutral
 block-FP8 renderer as Output-B with profile-owned storage/layout binding.
 Independent inert joins authenticate each storage boundary without granting
-interpretation, materialization, upload, or launch authority; artifact
+interpretation, materialization, upload, or launch authority. Artifact
 admission accepts KeyValue and then fails closed at Query-B. Ratio-128
 deterministic compressed indexing likewise has
 a dedicated bounded I32 producer. Downstream compressed attention is split
@@ -974,7 +974,7 @@ group from its top two corrected scores, selects groups and eight experts from
 corrected scores, then gathers, normalizes, and scales only the uncorrected
 scores. Separate routed-expert, shared-expert, and routed/shared-add candidates
 now consume that result. A generic indexed layout authenticates the exact
-per-expert checkpoint names, ordinals, shapes, and bank offsets; a thin GLM
+per-expert checkpoint names, ordinals, shapes, and bank offsets. A thin GLM
 join binds all six bank digests and operand sizes without owning packing,
 upload, or execution. Full then uses an exact non-aliasing BF16 outer residual
 add. Flash instead uses the official four-stream mHC composition
@@ -985,11 +985,11 @@ sources: learned function/base/scale projection plus collapse, followed by an
 explicit positive-matrix Sinkhorn stage with one initial column normalization
 and 19 alternating row/column passes. Their ABIs keep post, initial matrix,
 collapsed state, and final combination storage distinct. They grant no live
-state, cache, artifact, or launch authority; lower-ID tie ordering is explicit
+state, cache, artifact, or launch authority. Lower-ID tie ordering is explicit
 and not claimed equivalent to PyTorch's unsorted `topk`.
 The DSA path then uses a family-neutral bit-exact K/V assembly source. Full
 splits packed KV-B `[T,64,448]`, broadcasts the rotated shared 64-wide suffix,
-and produces contiguous K/V `[T,64,256]`; Flash uses a distinct four-operand
+and produces contiguous K/V `[T,64,256]`. Flash uses a distinct four-operand
 zero-suffix ABI to split packed `[T,64,512]`. This owns no cache handoff,
 allocation, or execution authority.
 MiniMax's joint plan binds attention rotary width and Q/K RMS epsilon instead
@@ -1048,13 +1048,13 @@ recorded in [MODEL_FAMILY_SUPPORT.md](MODEL_FAMILY_SUPPORT.md).
 Metrics are bounded by model-plan identity and instance identity, never raw
 request IDs as metric labels. Required signals include:
 
-- TTFT and inter-token latency distributions;
-- queue, tokenization, prefill, decode, and stream-blocked time;
-- scheduled prefill/decode tokens per step;
-- batch rows and token-budget utilization;
-- KV pages free, active, cached, hit, evicted, and preempted;
-- worker submission, execution, synchronization, and kernel timing;
-- cancellation, deadline, validation, worker, and device failures;
+- TTFT and inter-token latency distributions.
+- queue, tokenization, prefill, decode, and stream-blocked time.
+- scheduled prefill/decode tokens per step.
+- batch rows and token-budget utilization.
+- KV pages free, active, cached, hit, evicted, and preempted.
+- worker submission, execution, synchronization, and kernel timing.
+- cancellation, deadline, validation, worker, and device failures.
 - model load, warm-up, graph-capture, and readiness time.
 
 Tracing may carry opaque request correlation, but payload capture is opt-in and
@@ -1070,8 +1070,8 @@ source package alone emits FP8 conversion, reduction and device instructions.
 `integration/quantized_query_kv_frame` prepares explicit buffers/functions and
 borrows six launches into a caller-owned decoder queue. The DeepSeek adapter
 alone resolves official tensor names and model dimensions. Learned F32 RMSNorm
-and unweighted BF16-expression head normalization are distinct semantic stages;
-neither may silently replace the other. This prefix does not own rotary, KV
+and unweighted BF16-expression head normalization are distinct semantic stages.
+Neither may silently replace the other. This prefix does not own rotary, KV
 cache mutation, compression, attention, tensor-parallel placement or serving.
 
 ### Intra-kernel physical planning
@@ -1081,18 +1081,18 @@ operand-storage and copy-ownership plans in `compiler/physical_tile_ir` before
 CUDA instruction emission. The attention schedule owns a closed physical
 program covering direct, grouped, split-key, shared-score and query-fragment
 terminals. Scalar and query-fragment online-softmax state dialects live in
-`compiler/attention_physical_ir`; storage and effect choices are retained
-through backend lowering rather than reconstructed by source emitters.
+`compiler/attention_physical_ir`. Storage and effect choices are retained
+through backend lowering instead of reconstructed by source emitters.
 Single-launch and partitioned attention share this dispatch. The inter-launch parallel/execution IR remains
 separate: it cannot describe a kernel's register liveness or shared-memory
 publication by itself. See [the migration status](PHYSICAL_TILE_IR_2026-09-29.md)
-for exact coverage and remaining families; this is not a claim that every
+for exact coverage and remaining families. This is not a claim that every
 backend path has been unified.
 
 Projection emission now requires a retained `PhysicalProjectionTileCompilation`.
 Row-domain normalization, rotary/KV writes and sampling retain distinct programs
 in `compiler/elementwise_physical_ir`. `compiler/fusion_regions` validates
-observable outputs and ordered effects before choosing executable partitions;
+observable outputs and ordered effects before choosing executable partitions.
 `compiler/resource_policy` separates resource eligibility, measured choices and
 explicitly unmeasured fallback. These are AOT planning layers, not token-path
 interpreters. See [completion scope and validation](COMPILER_ARCHITECTURE_COMPLETION_2026-09-29.md).
@@ -1108,8 +1108,8 @@ internal/cuda ← device only
 
 Forbidden edges are enforced by a repository script once those packages exist:
 
-- scheduler → api, model-family, device, internal/cuda;
-- contracts → any implementation package;
-- model → api or scheduler policy;
-- public packages → concrete internal types;
+- scheduler → api, model-family, device, internal/cuda.
+- contracts → any implementation package.
+- model → api or scheduler policy.
+- public packages → concrete internal types.
 - any package → LunaNexa or another MoonSuite repository.

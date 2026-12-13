@@ -14,7 +14,7 @@ For the measured BF16 `K=1024, N=151936` head, shared storage falls from
 40,960 bytes (current eight-warp full-input residency) to 9,216 bytes. The
 one-warp variant launches 9,496 CTAs instead of 1,187. This is functional
 strip mining and lifetime reduction, not reassociation or a Qwen-name branch.
-The ordinary one-row strategy remains unchanged; no bucket-1 record is added.
+The ordinary one-row strategy remains unchanged. No bucket-1 record is added.
 
 ## Measurements
 
@@ -22,7 +22,7 @@ RTX 5060 Ti, CUDA 13.1.115, exclusive GPU. Three independent runs, each with
 three warmup graph replays and ten timed launches. The 311,164,928-byte weight
 matrix exceeds the 33,554,432-byte L2 cache. Medians below are kernel latency
 in microseconds, not total request latency. Kernel order within a trial was
-fixed; this is not an order-balanced statistical campaign.
+fixed. This is not an order-balanced statistical campaign.
 
 | Compiled variant bound | Actual tokens / selected rows | Current resident group8 | New strip group1 | Speedup |
 | ---: | ---: | ---: | ---: | ---: |
@@ -44,9 +44,9 @@ alone, is essential to this result.
 
 All six full-output runs passed bitwise comparisons against the existing
 kernel, including empty, single-row, ragged, projected-padding and row-tail
-cases. Bounded full-stride memcheck reported zero errors; racecheck reported
+cases. Bounded full-stride memcheck reported zero errors. Racecheck reported
 zero hazards, errors or warnings. Resources were explicitly released and the
-final GPU process list was empty. Compiler tests: 26/26; AOT tests: 22/22.
+final GPU process list was empty. Compiler tests: 26/26. AOT tests: 22/22.
 
 ## Tuning handoff
 
@@ -55,7 +55,7 @@ numeric1 = BF16, shape `(1024,151936,0)`, stable strategy1001, matrix class3,
 tile `(16,16,16)`, output groups1, residency1 = reduction-tile streaming.
 The K128 lifetime is separately bound into the compiler schedule identity.
 Latencies convert measured median microseconds to integer nanoseconds by
-truncation; sample count3. These are workload-scoped measurements, not universal
+truncation. Sample count3. These are workload-scoped measurements, not universal
 performance guarantees for every occupancy accepted by a compiled bound.
 
 ```text
@@ -66,8 +66,8 @@ record	4	1	1024	151936	0	1001	8	3	16	16	16	1	1	767948	3
 Scope: `cuda-aot-v1`, `sm_120`, device
 `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`, toolchain digest
 `1ebf9cc2850735f80ce09a6d7bfbff2371916a3e0bbab81c182f09c4eb8ccbb7`.
-The bound256 record replaces the previous stable3008 resident-head selection;
-do not retain stale competing measurements as if measured in this campaign.
+The bound256 record replaces the previous stable3008 resident-head selection.
+Do not retain stale competing measurements as if measured in this campaign.
 
 Remote results: `/dev/shm/lunaflux-head-strip-20260908-r2-results`.
 Downloaded results: `/private/tmp/lunaflux-head-strip-20260908-r2-results-downloaded`.

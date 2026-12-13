@@ -16,8 +16,8 @@ EOS and completes the requested output count. Client tokenization is excluded.
 The LunaFlux runtime is the immutable October 1 qualified serving overlay,
 including the terminal reader handoff correction. It is **not** a deployment
 of the unrelated dirty working tree. Its worker SHA-256 is
-`97d6f5d884e48eab93abcb3ea7a3844be3ca7c7798987a908048ae17a4f86aed`;
-launch SHA-256 is
+`97d6f5d884e48eab93abcb3ea7a3844be3ca7c7798987a908048ae17a4f86aed`.
+Launch SHA-256 is
 `9f72414d12f3dd48dda201e1379c3b7353e0483146d3ce57bcd3e28cba1a0ece`.
 The selected split partial entry is compiler c452, not the old per-key decoder.
 
@@ -29,13 +29,13 @@ The reference image identities are:
 The ordinary timing campaign rotates engine order across three fresh starts:
 vLLM/LunaFlux/SGLang, SGLang/vLLM/LunaFlux, LunaFlux/SGLang/vLLM.
 Each cell has one warm-up and one measured trial per start. GPU workloads are
-serialized. Reference memory fractions remain 0.5; counter-replay fractions
+serialized. Reference memory fractions remain 0.5. Counter-replay fractions
 are not substituted into throughput results. Memory cgroups disallow additional
 swap, and a 32 GiB host reserve is checked every 500 ms. Minimum MemAvailable
 was 56,105,416 KiB for timing and 53,097,128 KiB for tracing, both above reserve.
 
 Only C16 is freshly measured here. The token vector is 128/32, 4096/64 and
-4096/256; no fresh C1 or C8 result is implied. Three trials report repeatability
+4096/256. No fresh C1 or C8 result is implied. Three trials report repeatability
 and ranges, not statistical significance across machines or realistic prompts.
 
 ## Ordinary timing results
@@ -65,7 +65,7 @@ profiled long-input sequences also agree for all 32 paired comparisons.
 
 Seven of the 96 short-input comparisons differ. Each first divergence is at
 zero-based token index 2, token 624 versus 382. SGLang differs on rows 0 and
-12 in all three rounds; vLLM differs on row 0 in round zero and agrees in
+12 in all three rounds. VLLM differs on row 0 in round zero and agrees in
 the next two rounds. vLLM therefore also changes that sequence across fresh
 starts. This does not establish which numerical implementation is wrong.
 Logit margins and matched-operation accuracy tests are required before
@@ -75,7 +75,7 @@ report does not turn this short-case difference into an accuracy pass.
 ## Additive activity accounting
 
 Fresh Nsight Systems captures cover the same 4096/256 C16 request vector.
-The diagnostic LunaFlux launcher retains the profiler environment; its worker
+The diagnostic LunaFlux launcher retains the profiler environment. Its worker
 and selected cubins remain unchanged. The launcher is not deployable.
 Profiler durations below are not substituted for ordinary timing above.
 
@@ -105,18 +105,18 @@ are needed to distinguish queueing, submission, completion and transport.
 
 All 65,456 LunaFlux kernel calls have graph node identities. This capture does
 not support graph fallback as the explanation for the gap. vLLM has 112,650
-kernel calls and SGLang 109,073; fewer launches alone do not make us faster.
+kernel calls and SGLang 109,073. Fewer launches alone do not make us faster.
 
 ## What the fresh comparison establishes
 
 Against vLLM, the exclusive differences are approximately 724 ms in attention,
 551 ms in projections/post-ops and 190 ms without observed GPU activity.
 Against SGLang they are 652, 439 and 365 ms. Unknown and overlapping reference
-activity remains explicit; these differences must not be summed as causal
+activity remains explicit. These differences must not be summed as causal
 speedup predictions or applied directly to the unprofiled timing trial.
 
-The selected LunaFlux split partial contributes 8441.141 ms over 7140 calls;
-its merge contributes 43.139 ms. The selected ordinary blockwise decoder adds
+The selected LunaFlux split partial contributes 8441.141 ms over 7140 calls.
+Its merge contributes 43.139 ms. The selected ordinary blockwise decoder adds
 451.753 ms over 532 calls, while matrix-prefill configurations add 662.110 ms.
 SGLang's main decode kernel contributes 8621.264 ms over 7168 calls, with
 364.789 ms in its ragged-prefill kernels and 24.169 ms in its state merge.
@@ -148,7 +148,7 @@ ablations demonstrating an end-to-end benefit. The older synthetic selected
 cubin counters do not become fresh live-serving counters through this report.
 No bandwidth roofline, exact hardware stall cause, or performance closure is
 claimed. This replaces the stale-baseline and partial-chain ambiguity with
-fresh whole-service measurements; it does not replace causal testing.
+fresh whole-service measurements. It does not replace causal testing.
 
 ## Archived results
 
@@ -157,12 +157,12 @@ Trace root: `/home/wlc004s/lunaflux-matched-traces-r3-20261003.mWbdq63D`.
 The latter references the completed LunaFlux capture under
 `lunaflux-matched-traces-v2-20261003.1d3oHwLB/luna-full` without modifying it.
 Earlier bridge-readiness and container-name harness failures are preserved
-separately; they are not production failures or measured timing trials.
+separately. They are not production failures or measured timing trials.
 
 Archive: `/home/wlc004s/lunaflux-matched-archive-20261003.n0qj0eTj/matched-timing-traces.tar.gz`.
 SHA-256: `6320de51a8a4fa11cbca1365814fecbe6296656ae5f3f953f53273659138c545`.
-The archive includes raw requests, summaries, traces and command records;
-duplicate source/build caches, deployment copies and toolchain installations
+The archive includes raw requests, summaries, traces and command records.
+Duplicate source/build caches, deployment copies and toolchain installations
 are excluded, not deleted. The prior qualified runtime archive remains intact.
 The download at `/private/tmp/lunaflux-matched-20261003.uEpVBQHS/matched-timing-traces.tar.gz`
 has the same verified SHA-256. The GPU returned idle and both completed campaign

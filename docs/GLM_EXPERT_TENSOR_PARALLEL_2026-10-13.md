@@ -9,14 +9,14 @@ full-model comparison. The results below preserve the preceding TP milestone.
 FP4 expert path and a 64-row AOT envelope completes the six matched prompts in
 **10.197 s**, versus a fresh vLLM **3.151630 s** (**3.235×** completion-time ratio).
 The retained LunaFlux PP2 cohort was 16.509 s. The new run has one excluded
-warmup; the old cohort included its first request. All six output counts match
+warmup. The old cohort included its first request. All six output counts match
 the fresh reference, but only four rendered responses match. This is neither
 full-model numerical parity nor production-quality qualification. Implementation
 and numerical comparison remain separate. Details and limitations follow at
 the end of this chronological report.
 
 The measured starting point is 16.509 s for the six GLM prompts, versus
-3.144176 s for the retained vLLM run. LunaFlux uses PP2/TP1; vLLM uses TP2/PP1.
+3.144176 s for the retained vLLM run. LunaFlux uses PP2/TP1. VLLM uses TP2/PP1.
 This is not an equivalent distribution of work. Routed experts account for
 431.8384 ms of the 1003.280928 ms two-stage diagnostic GPU trace. See
 `GLM_SMALL_GROUP_SPARSE_2026-10-13.md` for measurement qualifications.
@@ -34,11 +34,11 @@ Keep three distinct concerns:
    scale planes must be sliced together, without dequantization or whole-model
    host copies. A tensor-wide scale remains replicated.
 3. Effect plans and device owners perform bounded startup transfers and ordered
-   collectives. An expert-ID partition is EP, not intermediate-axis TP; a layer
+   collectives. An expert-ID partition is EP, not intermediate-axis TP. A layer
    partition is PP, not TP. Runtime reports must retain those distinctions.
 
 The same partition representation must support dense projections and attention
-heads. Model adapters bind checkpoint names; CUDA/NCCL details stay in lowering.
+heads. Model adapters bind checkpoint names. CUDA/NCCL details stay in lowering.
 External framework comparisons and quality evaluation remain outside compiler
 selection. No payload hashing is added.
 
@@ -50,7 +50,7 @@ lost and are not repeated. New candidates must state their arithmetic contract,
 test live and padded groups, and show selected source, correctness, memory
 safety, and timing. A faster synthetic fixture is not full-model validation.
 
-Sparks are exclusive per GPU; numerical probes use 2 GiB/no swap. Full-model
+Sparks are exclusive per GPU. Numerical probes use 2 GiB/no swap. Full-model
 work remains within 96 GiB per node, with at least 16 GiB host headroom. No new
 end-to-end speedup or complete TP implementation is claimed by this design.
 
@@ -77,7 +77,7 @@ quality or performance. v3 retained a diagnosed bootstrap failure from generatin
 the rendezvous ID in a process that had already exited. v4 fixes that lifetime.
 v6's host CUDA-13.0 sanitizer cannot instrument the CUDA-13.4 NCCL image: it
 fails inside NCCL initialization with `cudaErrorNoKernelImageForDevice`. That
-gate remains open; it is not a clean sanitizer result. Earlier v1/v2/v5 setup
+gate remains open. It is not a clean sanitizer result. Earlier v1/v2/v5 setup
 failures are retained alongside their output.
 
 ### Grouped kernels: paired experiments, not promoted regressions
@@ -100,7 +100,7 @@ The scalar singleton attempt (`...grouped-performance-20261013-singleton-v1`)
 lost, and was removed. A register-only BF16 MMA singleton experiment
 (`...grouped-pair-20261013-register-v1`) also passes bitwise intermediate/output
 checks but regresses row-one median from 1468.240 to 4189.978 us. It too is
-removed from selectable compiler code; frozen generated source and binary stay
+removed from selectable compiler code. Frozen generated source and binary stay
 in the experiment root. Row16 was approximately unchanged. Fewer barriers do
 not imply less execution time.
 
@@ -140,13 +140,13 @@ Clean ARM compilation of pinned `9d5c0393` completed at
 The CPU-only preparation `/tmp/lunaflux-glm-expert-tp-20261013-v1` stopped before
 GPU allocation: compact routed-expert shards plus replicated non-expert
 weights/state/workspace require **106,146,621,756 bytes per rank including the
-2 GiB reserve**, or **98.86 GiB**. The configured limit remains **96 GiB**;
-the shortfall is 3,067,406,652 bytes, approximately **2.86 GiB per rank**.
+2 GiB reserve**, or **98.86 GiB**. The configured limit remains **96 GiB**.
+The shortfall is 3,067,406,652 bytes, approximately **2.86 GiB per rank**.
 
 The separate metadata-only export
 `/tmp/lunaflux-glm-expert-tp-metadata-only-20261013-v1` used a larger *planning*
-ceiling solely to reveal the footprint. It was CPU-only under 4 GiB/no swap;
-that number is not an authorized GPU budget or a runnable benchmark profile.
+ceiling solely to reveal the footprint. It was CPU-only under 4 GiB/no swap.
+That number is not an authorized GPU budget or a runnable benchmark profile.
 No full-model expert-TP benchmark was started. The last valid matched full-model
 result is still the PP2 result at the beginning of this report.
 
@@ -162,17 +162,17 @@ reported as fully fixed.
 
 The user has explicitly raised this experiment's ceiling to **100 GiB per
 Spark**, with zero task swap. The old 96 GiB rejection remains a historical
-result, not the current limit. Preserve at least 16 GiB host-available memory;
-the larger cap does not authorize overlapping GPU workloads.
+result, not the current limit. Preserve at least 16 GiB host-available memory.
+The larger cap does not authorize overlapping GPU workloads.
 
 Non-expert TP partitions independent attention heads and FFN intermediate
-channels. Column-parallel producers retain full hidden inputs; row-parallel
+channels. Column-parallel producers retain full hidden inputs. Row-parallel
 consumers produce F32 partial sums, then an explicit collective precedes BF16
 publication and residual updates. Small controls and normalization parameters
 may remain replicated. Partition plans describe logical axes and rounding
-boundaries; device instructions and collective ownership stay in their private
+boundaries. Device instructions and collective ownership stay in their private
 lowering/runtime layers. Test source selection and compact checkpoint slices,
-not merely the presence of a plan in the compiler.
+not only the presence of a plan in the compiler.
 
 The low-bit grouped alternative must express activation quantization explicitly.
 NVFP4-weight/BF16-activation WMMA and native W4A4 are different numerical
@@ -186,11 +186,11 @@ correctness oracle. No payload hashes or integrity scans are part of this work.
 `TensorAxisPartition` and `ProjectionPublication` now carry head/channel slices
 and the F32-before-BF16 collective boundary. KDA Q/K/V, expansions, convolution
 history and recurrence state are head-sharded. Sparse Q-B/KV-B, KV history and
-output projection are head-sharded; sparse indexing and low-rank inputs remain
+output projection are head-sharded. Sparse indexing and low-rank inputs remain
 replicated. Dense and shared FFNs shard intermediate channels. Compact uploads
 reuse the packed rectangular-slice materializer, including strided output
-weights. Rank zero no longer loads or computes a discarded vocabulary head;
-token embedding and small controls are deliberately replicated.
+weights. Rank zero no longer loads or computes a discarded vocabulary head.
+Token embedding and small controls are deliberately replicated.
 
 Each full decoder has 132 explicit reduction sites: two per dense block and
 three per MoE block. The decoder composes ordered compute/reduction/publication
@@ -200,12 +200,12 @@ its collective. F32 reduction changes grouping and is not claimed to be bitwise
 equivalent to the unpartitioned arithmetic on arbitrary inputs.
 
 Warning-denied native check passes using the existing warning exclusions.
-Two targeted batches pass (104/104 and 44/44; these overlap and are not summed).
+Two targeted batches pass (104/104 and 44/44. These overlap and are not summed).
 The tests include all logical axis partitions, F32 scratch accounting, the
 full 132-site contract, both attention source paths, dense/shared integration,
 and text egress ownership. These are not yet GPU correctness, sanitizer, or
 matched full-model timing results. The explicit TP benchmark now uses the
-authorized 100 GiB planning/runtime ceiling; other benchmark modes retain their
+authorized 100 GiB planning/runtime ceiling. Other benchmark modes retain their
 previous 96 GiB limit.
 
 ### Native block-scaled expert implementation and first physical results
@@ -216,7 +216,7 @@ kernel binding. Input/product global-amax and block-16 quantization are explicit
 GPU stages, not implicit changes inside a GEMM. CUDA lowering uses native E2M1
 block-scaled matrix instructions, with E4M3 block scales and separate global
 scale publication. The eight-stage grouped path retains F32 partial output for
-TP before collective/BF16 publication. Routed weights remain packed; there is
+TP before collective/BF16 publication. Routed weights remain packed. There is
 no persistent BF16 expansion. Defaults are unchanged. Per-rank product
 quantization is an explicit numerical choice, not claimed to be bitwise equal
 to unpartitioned BF16 activation execution.
@@ -231,39 +231,39 @@ Independent scalar packed-arithmetic fixtures passed on Spark .179:
 
 CUDA 13.0 requires architecture-specific cubin compilation for these operations:
 `--generate-code arch=compute_121a,code=sm_121a`. Plain sm121 and sm121a with a
-generic fallback PTX target failed compilation; failed probe roots are retained.
+generic fallback PTX target failed compilation. Failed probe roots are retained.
 
 The first complete non-expert TP run, pinned to `9c6d11fe`, compiled both rank
 modules and loaded below the 100 GiB cap, but failed at the first NCCL launch
 with `invalid resource handle`. Both ranks released their contexts and had zero
 task swap. Root: `/tmp/lunaflux-model-bench-glm-fulltp-20261013-v1`. No prompt
 timing from that attempt is valid. A runtime-primary-context alternative and a
-small real-ABI two-rank context A/B probe are implemented; the context explanation
+small real-ABI two-rank context A/B probe are implemented. The context explanation
 is a hypothesis until that identical-communicator experiment runs. Retain/release
 ownership is explicit, with no primary-context reset or driver configuration change.
 
 The subsequent real-ABI context A/B confirms this cause. Pinned `1f75a105` uses
 the same NCCL library and four 32-element F32 all-reduces in both modes:
 `/tmp/lunaflux-tensor-context-private-20261013-v1` reproduces CUDA error 400 at
-the first collective on both ranks; `/tmp/lunaflux-tensor-context-runtime-20261013-v1`
+the first collective on both ranks. `/tmp/lunaflux-tensor-context-runtime-20261013-v1`
 exits successfully, all 32 outputs exact in all four repetitions on both ranks.
 Runtime-context peak memory is 1,814,523,904 / 1,815,592,960 bytes, below the
 2 GiB per-rank diagnostic limit, with task swap disabled. The full model is
-still pending; the A/B is not a throughput result.
+still pending. The A/B is not a throughput result.
 
 The independent grouped fixture also passes the F32-partial/deferred-publication
 variant in `/tmp/lunaflux-native-fp4-partial-20261013-v1` at the same six row/reuse
 states with all sanitizers clean. This tests the actual generated partial path,
 not a complete two-rank matrix comparison. Latest affected native tests pass
-162/162; warning-denied native check and both benchmark runner checks pass.
+162/162. Warning-denied native check and both benchmark runner checks pass.
 
 ### Completed full-model comparisons (TP and native FP4)
 
-Implementation is pinned to `1f75a105`; the clean ARM build is
+Implementation is pinned to `1f75a105`. The clean ARM build is
 `/tmp/lunaflux-checkpoint-build-glm-fp4tp-20261013-v1`. All successful native
 cohorts log both selected arithmetic and all 132 collective sites, exit zero,
 and report explicit context closure on both ranks. The old default arithmetic
-is unchanged; the native FP4 numerical program is explicit, not an automatic
+is unchanged. The native FP4 numerical program is explicit, not an automatic
 replacement based on agreement with another framework.
 
 | Runtime and artifact | Six completion times, seconds | Sum |
@@ -281,16 +281,16 @@ The BF16 TP control instead produces three tokens on the second prompt, so its
 For the three equal-length eight-token requests, FP4/rows16 is approximately
 3.3%, 5.8%, and 6.7% faster than the BF16 TP control. The table does not establish
 a large independent FP4 end-to-end gain. Numerical changes affect autoregressive
-outputs; they must remain visible rather than being hidden by timing totals.
+outputs. They must remain visible instead of being hidden by timing totals.
 
 The 64-row profile uses the same compiler and numerical choices but fits each
-prompt in one prefill pass, rather than two or three. Its six first-token times
+prompt in one prefill pass, instead of two or three. Its six first-token times
 are `[0.548,0.567,0.550,0.586,0.593,0.739]` seconds. It is 38.2% less completion
 time than the retained PP2 cohort (1.619× speed), but still 3.235× vLLM's time.
 It represents 3.43 output tokens/request-second including prefill, versus 11.11
-for vLLM; these are **not decode-only throughput**. These are individual cohorts,
-not confidence intervals. The BF16 KV / reference FP8-MLA KV distinction remains;
-native recurrence is the explicit ordered-token profile in these runs, not a
+for vLLM. These are **not decode-only throughput**. These are individual cohorts,
+not confidence intervals. The BF16 KV / reference FP8-MLA KV distinction remains.
+Native recurrence is the explicit ordered-token profile in these runs, not a
 claim that every possible optimization/profile has been enabled.
 
 The native rows64 cold warmup itself takes 4.733 s (first token 4.044 s). Both
@@ -307,18 +307,18 @@ Completed roots:
 - `/tmp/lunaflux-model-bench-glm-lowbit-tp-rows64-20261013-v1`
 - `/tmp/lunaflux-reference-bench-vllm-glm-fp4tp-20261013-v1`
 
-The BF16 control v2 failed before loading with `Address already in use`; its
+The BF16 control v2 failed before loading with `Address already in use`. Its
 logs and zero-swap release are retained. The v3 retry uses a fresh directory
 after the socket clears. vLLM completes all six HTTP requests, then the requested
 paired stop exits ingress normally and terminates headless rank1 with status137.
-The watcher reports that nonzero teardown; this is not recorded as a clean
+The watcher reports that nonzero teardown. This is not recorded as a clean
 vLLM shutdown or an inference failure. Both GPUs are verified released before
 the next native run. Minimum observed reference host-available memory is
-17.405 GiB; no watchdog memory-floor breach occurs.
+17.405 GiB. No watchdog memory-floor breach occurs.
 
 The rows64 native plan is 98,252,360,500 / 99,521,773,364 bytes (both below
-100 GiB). Its systemd memory peaks are 59,306,721,280 / 59,637,116,928 bytes;
-task swap peaks are zero and minimum host-available memory is 23.047 GiB.
+100 GiB). Its systemd memory peaks are 59,306,721,280 / 59,637,116,928 bytes.
+Task swap peaks are zero and minimum host-available memory is 23.047 GiB.
 Cgroup accounting and planned GPU residency are distinct measurements, not
 additive or interchangeable. There is no overlapping GPU workload or payload
 hash/integrity scan.
@@ -327,7 +327,7 @@ hash/integrity scan.
 
 The fresh two-rank Nsight Systems trace is
 `/tmp/lunaflux-model-bench-glm-lowbit-tp-trace-20261013-v1`. It is a **rows16**
-diagnostic with two requests (one warmup), two model steps each; it is not the
+diagnostic with two requests (one warmup), two model steps each. It is not the
 rows64 end-to-end timing above. Actual kernel names show native grouped matrix,
 quantization, and NCCL execution. Per-rank sums are:
 
@@ -341,7 +341,7 @@ quantization, and NCCL execution. Per-rank sums are:
 | Shared experts | 129.244 ms / 8.01% | 133.102 ms / 8.18% |
 
 These are duration sums, not an additive explanation of the completion-time gap.
-Collective kernel duration includes peer-readiness waiting; it is not pure CX7
+Collective kernel duration includes peer-readiness waiting. It is not pure CX7
 wire time. The two ranks overlap and must not be summed as serial execution.
 The next measured targets are collective submission/readiness and native FP4
 matrix scheduling, not activation packing alone. A smaller kernel instruction
@@ -358,8 +358,8 @@ completion, text comparisons and throughput remain separate validation levels.
 The actual-source FP4 deferred-publication fixture was also exported with
 capacity64, matching the final AOT envelope. In
 `/tmp/lunaflux-native-fp4-partial64-20261013-v1`, live rows 1, 3, 16, 17, 64,
-zero rows and reuse match the independent scalar packed-arithmetic oracle;
-memcheck/full-leak, racecheck and synccheck report zero errors. The fixture has
+zero rows and reuse match the independent scalar packed-arithmetic oracle.
+Memcheck/full-leak, racecheck and synccheck report zero errors. The fixture has
 hidden64/intermediate128/two experts, so this is capacity/ownership coverage,
 not an independent full-model accuracy proof.
 
@@ -388,7 +388,7 @@ The fixtures now check these independent size formulas and the exact new launch
 counts, still execute every stage, and retain no-hot-allocation, cancellation,
 resource-release and aggregate-budget assertions. A new one-byte-under-physical-
 budget rejection check also verifies no allocation occurred. The entire affected
-integration package passes 119/119; no numerical tolerance or reference output
+integration package passes 119/119. No numerical tolerance or reference output
 was changed. External comparison and timeline-summary script tests pass, and
 the capacity-selectable runtime preparation script passes its native check.
 

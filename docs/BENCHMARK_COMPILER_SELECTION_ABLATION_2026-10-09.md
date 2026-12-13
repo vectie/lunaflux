@@ -4,8 +4,8 @@
 
 **Not in this controlled test.** Old and new selectors chose the same kernel
 for all eight GPU-measured workloads and agreed on all 64 resource-budget /
-candidate-order queries. Choices were frozen before a separate validation run;
-both chose its lower median in all eight cases.
+candidate-order queries. Choices were frozen before a separate validation run.
+Both chose its lower median in all eight cases.
 
 The latest schedule improvement is real, but it does not establish an advantage
 of the execution-frontier redesign. A four-line manual backport into an isolated
@@ -24,7 +24,7 @@ the current prefill speedup or the equal-information selection experiment.
 The predeclared protocol and executable diagnostics are in
 [`benchmarks/compiler_selection_ablation`](../benchmarks/compiler_selection_ablation/README.md).
 AKO was used to hold executable identity, workload, numerical permission and
-measurement budget fixed; it did not introduce another production optimization.
+measurement budget fixed. It did not introduce another production optimization.
 
 | Component | Control |
 | --- | --- |
@@ -43,17 +43,17 @@ measurement budget fixed; it did not introduce another production optimization.
 Both selectors receive identical measured costs and resources. They do not
 generate new kernels in this experiment. Four budgets times two orders times
 eight shapes gives 64 selection queries, **not 64 independent GPU experiments**.
-Lower budgets make only KV64 feasible; the main timing table allows both.
+Lower budgets make only KV64 feasible. The main timing table allows both.
 
 Selection is frozen from calibration, uploaded before validation, then evaluated
 without reselecting. Validation uses the same shapes at a later time: this is
 not an unseen-shape generalization test. Candidate timing pairs share a workload
-and process; no claim of formal statistical significance follows from five pairs.
+and process. No claim of formal statistical significance follows from five pairs.
 
 ## Independent validation results
 
-Median kernel time in microseconds. KV length includes the current query span;
-query count is the current chunk, not total prompt length. These are kernel
+Median kernel time in microseconds. KV length includes the current query span.
+Query count is the current chunk, not total prompt length. These are kernel
 workloads, not eight complete model-serving benchmarks.
 
 | Rows | Queries / row | KV length / row | KV128 us | KV64 us | Both select | Reduction versus fixed KV128 |
@@ -100,12 +100,12 @@ This is also the hash of `selected.cu` from the
 [previous complete-service experiment](BENCHMARK_REFERENCE_PREFILL_SCHEDULE_2026-10-09.md),
 which measured 5.22% lower completion time for 32,512-input / 64-output / C1.
 That result was not rerun here. Source identity demonstrates the old generator
-can express this winning device implementation; it does not prove the complete
+can express this winning device implementation. It does not prove the complete
 old worker admits or deploys that bundle without its own integration changes.
 
 The old backport is a diagnostic control only. It is not automatic tuning, a
 safe replacement for every adapter, or a change to production. The new typed
-schedule keeps specialization, rounding and resources consistent; that is a
+schedule keeps specialization, rounding and resources consistent. That is a
 real maintenance benefit, distinct from a demonstrated optimizer speedup.
 
 ## Why the architecture did not distinguish itself
@@ -151,8 +151,8 @@ question. This report does not implement that next experiment.
 All fresh probes passed the existing independent sampled scalar oracle, full
 pairwise output tolerance (0.003), deterministic rerun, read-only operand and
 inactive-output checks. Numerical permission remains BF16 probabilities and
-base-two softmax; no bitwise or model-quality equivalence is claimed. Cubins are
-unchanged from the prior qualified experiment; sanitizers were not rerun for a
+base-two softmax. No bitwise or model-quality equivalence is claimed. Cubins are
+unchanged from the prior qualified experiment. Sanitizers were not rerun for a
 diagnostic selector comparison.
 
 Actual GPU processes ran under user-systemd `MemoryMax=8G`, `MemorySwapMax=0`
@@ -161,7 +161,7 @@ available-memory reserve. Minimum sampled available host memory was 119,970,108
 KiB (about 114.4 GiB), not a continuously measured peak. Cgroup accounting is
 not a measurement of all GPU allocation. The initial outer-process-only cgroup
 attempt is preserved but excluded from the primary results. The GPU was idle
-at completion; production was unchanged.
+at completion. Production was unchanged.
 
 Validation:
 
@@ -172,7 +172,7 @@ Validation:
 - Verification asserts 8/8 decisions, 64/64 budget/order queries, 8/8 validation
   medians, memory reserve and unchanged versioned selector package bytes.
 - Full source-export builds use existing migration warning exclusions
-  `-79-20-29-25-92-14`; the strict selector checks above use no exclusions.
+  `-79-20-29-25-92-14`. The strict selector checks above use no exclusions.
 
 Remote evidence: `/home/wlc004s/lunaflux-compiler-value-20261009.nH0Su3Wh`.
 Primary measurements are `bounded/calibration` and `bounded/validation`.
@@ -184,8 +184,8 @@ Remote archive SHA-256:
 Local experiment: `/tmp/lunaflux-compiler-value-20261009.ehIbrw`, including
 `frozen.json`, `results.json`, `summary.json`, actual selector snapshots/binaries,
 `source-control` and `remote-evidence/verified`. The original raw timing records
-and all losing cases remain available. Harness source is tracked separately;
-no experiment outputs or extracted compiler copies enter the production tree.
+and all losing cases remain available. Harness source is tracked separately.
+No experiment outputs or extracted compiler copies enter the production tree.
 
 Local selector/source bundle: `selection-source-evidence-v1.tar.gz` in that
 experiment directory, SHA-256

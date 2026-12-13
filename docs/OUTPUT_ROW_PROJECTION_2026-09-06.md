@@ -8,8 +8,8 @@ The descriptor writer builds both views in its existing single pass.
 
 Storage is appended to the existing count allocation: the original five I32
 counts remain at offset zero, five output counts begin at byte 20, and selected
-row ends begin at byte 40. The count upload publishes both views in one call;
-there is no extra allocation or transfer call in a token step. This adds
+row ends begin at byte 40. The count upload publishes both views in one call.
+There is no extra allocation or transfer call in a token step. This adds
 `20 + 4 * (maximum_rows + 1)` bytes to that startup allocation. Existing public
 descriptor arguments still expose exactly their original 20-byte count region.
 
@@ -17,7 +17,7 @@ Captures keep the same graph topology and pointers. With zero producing rows,
 the head and sampler return before arithmetic. Mixed frames use compact
 terminal rows but retain all KV effects. A one-output frame that originally
 had multiple rows retains the matrix arithmetic branch using one zero-padded
-inactive row; compaction must not silently replace its matrix dot with the
+inactive row. Compaction must not silently replace its matrix dot with the
 single-row GEMV reduction tree. Padding has no request, RNG or publication slot.
 
 This eliminates head/sampling arithmetic, not every upstream pure operation in

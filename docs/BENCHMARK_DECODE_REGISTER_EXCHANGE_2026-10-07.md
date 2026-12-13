@@ -10,13 +10,13 @@ changed, and this is not an end-to-end throughput improvement.
 
 The previous [lookahead experiment](BENCHMARK_DECODE_LOAD_LOOKAHEAD_2026-10-07.md)
 left eligible work unchanged. This experiment isolates the cost of exchanging
-F32 scores and probabilities through shared memory rather than changing operand
+F32 scores and probabilities through shared memory instead of changing operand
 staging, arithmetic or launch geometry.
 
 Two finite-budget alternatives were tested against the same frozen selected
 module: ordinary candidate 468 and split partial/merge 3903/3904. Both use KV32,
 owned8 blockwise F32 arithmetic, D128, GQA2 and two independent operand stages.
-The split control has eight partitions with partition grain 32; timings include
+The split control has eight partitions with partition grain 32. Timings include
 both partial and merge. Neither variant changes the merge.
 
 - `probability`: retain each lane's F32 probability and broadcast it to the PV
@@ -36,14 +36,14 @@ The transformations are offline diagnostic automation, not production
 source-string compiler passes. They do not relabel the numerical contract or
 enable reassociation, fast math or FMA. Production integration, if justified by
 a future whole-chain result, belongs in a pure ownership/transport plan consumed
-by CUDA lowering—not in the model builder, scheduler or token-step path.
+by CUDA lowering, not in the model builder, scheduler or token-step path.
 
 ## Matched timings
 
 Each cell has five alternating control/candidate pairs, unchanged independent
 scalar-oracle checks and mandatory bitwise control equality. All **60** pairs
 passed with `bitwise=true` and `maxabs=0`. The acceptance rule requires at least
-1% gain in every pair; a favorable median alone is insufficient.
+1% gain in every pair. A favorable median alone is insufficient.
 
 Positive values mean shorter completion time. Envelope is the spec's maximum-row
 domain, not the number of useful rows. Values are median paired gains, not ratios
@@ -56,7 +56,7 @@ of independently selected medians.
 | 1 / 1 / 127 | +0.08%, inconclusive | +0.73%, inconclusive | -1.50%, regression | +0.78%, inconclusive |
 
 The ordinary long full-row cell's minimum paired gain is +2.40%. Its independent
-median times are 1429.905 and 1368.429 microseconds; their ratio must not replace
+median times are 1429.905 and 1368.429 microseconds. Their ratio must not replace
 the paired 3.24% decision. The split long control is already faster than this
 ordinary winner in these samples, so the ordinary improvement is not grounds
 to switch the serving chain.
@@ -65,7 +65,7 @@ to switch the serving chain.
 
 Paired Nsight captures profile the actual ordinary control and full-row CUBINs,
 with block 64 and identical operands, reservation and grid per workload. C16 uses
-grid 16 x 8; the two-row long-history probe retains envelope eight and grid 8 x 8.
+grid 16 x 8. The two-row long-history probe retains envelope eight and grid 8 x 8.
 Profile replay is a diagnostic measurement, not the primary paired timing gate.
 
 | Counter | C16 control | C16 full row | Long C2 control | Long C2 full row |
@@ -99,13 +99,13 @@ The executed instruction exchange is concrete:
 The control packs probability reads into 128-bit shared loads. Replacing each
 logical probability broadcast with a scalar shuffle removes shared exchange but
 introduces many more indexed shuffles. Both workloads retain 4,194,304
-`LDS.U16` operand instructions and 1,048,576 `LDS.64` instructions; FADD and FMUL
+`LDS.U16` operand instructions and 1,048,576 `LDS.64` instructions. FADD and FMUL
 counts are unchanged within each pair. Compilation reports no register spills.
 
 For C16, total instructions rise 2.37%, short dependencies rise about 18%, and
 eligible work does not increase. Replay is effectively unchanged. In long C2,
 instructions also rise about 2.38%, but eligible work rises and short dependencies
-fall; replay is 3.69% shorter, consistent in direction with the unprofiled win.
+fall. Replay is 3.69% shorter, consistent in direction with the unprofiled win.
 The differing outcome demonstrates why a transport choice needs workload-aware
 selection. It does not establish that fewer registers, fewer shared accesses or
 more shuffles are universally better.
@@ -125,13 +125,13 @@ synccheck, both variants and chains, histories 0, 32 and 4096. Exit failures are
 not accepted even if a log contains a zero-error substring.
 
 The experiment automation passed warning-denied check and **3/3** ownership/
-transformation tests; the boundary/sanitizer runner and finisher passed
+transformation tests. The boundary/sanitizer runner and finisher passed
 warning-denied checks. This is not a new full-repository native test result.
-The source-storage legality repair remains in commit `ca0d3def`; this campaign
+The source-storage legality repair remains in commit `ca0d3def`. This campaign
 does not change production CUDA lowering or defaults.
 
 GPU work was serialized. User-systemd jobs had 8 GiB memory limits, zero process
-swap and 900-second limits; counter containers also had 8 GiB limits. Monitoring
+swap and 900-second limits. Counter containers also had 8 GiB limits. Monitoring
 retained a 32 GiB host-memory reserve. No memory-limit failure occurred.
 
 The last verified 4096-input/64-output C16 serving rate remains **225.600 output
@@ -169,7 +169,7 @@ Three failed preparation attempts are retained: an incorrect expected source
 barrier spelling, an unused score pointer rejected by nvcc, and a macro spelling
 mismatch. These were automation/build failures before GPU execution, not accepted
 candidate results. Actual frozen-source validation and both final CUDA builds
-passed. Initial sealing also referenced an absent helper; the missing helper was
+passed. Initial sealing also referenced an absent helper. The missing helper was
 uploaded and sealing completed without rerunning measurements or overwriting
 artifacts. The committed finisher checks sealer availability before snapshots.
 
@@ -180,5 +180,5 @@ Archive SHA-256:
 Local copy: `/tmp/lunaflux-register-exchange-evidence-20261007.kcCpgSDM/`.
 Archive hash and all **468** manifest entries verified after extraction into a
 fresh directory. Recipes, sources, binaries, paired results, boundary/sanitizer
-logs, both raw Nsight reports and unit statuses/journals are retained; original
+logs, both raw Nsight reports and unit statuses/journals are retained. Original
 artifacts were not overwritten.

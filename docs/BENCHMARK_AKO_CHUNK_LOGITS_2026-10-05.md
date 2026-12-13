@@ -5,7 +5,7 @@
 This follows `BENCHMARK_AKO_BATCH_ISOLATION_2026-10-05.md`. It uses .179
 for complete-model logit traces and .178 for independent identical-input
 attention checks. No two GPU workloads run concurrently on either device.
-Frozen model and AOT artifacts are reused; there is no production kernel,
+Frozen model and AOT artifacts are reused. There is no production kernel,
 selection-policy, numeric-contract or scheduling-default change in this round.
 
 The full-model mismatch is a reproducible BF16 logit difference, not a
@@ -25,7 +25,7 @@ Both arms reuse the source-bound frozen 8K-capacity runtime from
 `/home/wlc004s/lunaflux-ako-query-chunks-20261005.PCwRF4kW`, including bundle
 SHA-256 `dfb6e35a8940c4e060b8c6d7397f11bbb86360d03b4e6a78dcd72144e4973ac9`.
 Only the disposable worker gains synchronous diagnostics. Prepared worker
-receipts are regenerated for that binary; no frozen deployment is modified.
+receipts are regenerated for that binary. No frozen deployment is modified.
 
 The two saved 32,512-input/64-output bodies are replayed sequentially,
 prompt 0 then prompt 1, twice per arm. Chunks are 2,048 and 8,192.
@@ -46,7 +46,7 @@ tracked logit bit patterns per sample. There are 512 sampled outputs total.
 Sample indices are zero-based. At sample 2 both arms have consumed the same
 generated prefix `[315,279]` and use the same recorded decode bucket 1779,
 executor owner 85, one row/one token and position 32513. The 2K arm selects
-the lower token ID on an exact tie; the 8K arm ranks 389 one BF16 step higher.
+the lower token ID on an exact tie. The 8K arm ranks 389 one BF16 step higher.
 The later 44/64 differing tokens are not independent errors: changed outputs
 change subsequent inputs. Tracked logit differences already occur at sample
 0 for both prompts, even though prompt 0's complete greedy vector stays equal.
@@ -55,11 +55,11 @@ This trace does not expose per-layer intermediates or prove that both
 prefill arms use the same complete executable chain. A matching decode owner
 at the first token difference does not prove matching cached KV.
 Projection geometry, prefill variant selection and earlier activations/KV
-remain candidates; none is established as the sole cause here.
+remain candidates. None is established as the sole cause here.
 
 The first report compared whole tracked-logit objects, accidentally including
-physical packed-row offsets. The corrected report compares BF16 bits only;
-a regression test requires equal bits at different row offsets to compare
+physical packed-row offsets. The corrected report compares BF16 bits only.
+A regression test requires equal bits at different row offsets to compare
 equal. `trace-audit.json` is retained, with corrected reports in
 `trace-audit-bits.json` and `trace-audit-confirmed.json`, without overwriting
 the earlier report. Both corrected comparisons still find real logit
@@ -79,12 +79,12 @@ The unchanged c322 prefill artifact uses
 `lunaflux_attention_prefill_tile_compiler_v1`, query/KV tiles 64/64 and
 `strict-natural-exponential-v1`. Each check compares a full submission with
 the same query/KV split into 2K or 4K submissions. Dense-current inputs become
-paged-history inputs at each chunk boundary; global positions, logical-to-
+paged-history inputs at each chunk boundary. Global positions, logical-to-
 physical page mapping, causal visibility and immutable KV values are kept.
 All launches use the runtime bucket/metadata geometry, not a compact grid.
 
 Finite grid: `(queries,prior_history)` = `(8192,0)`, `(8192,24576)`,
-`(7936,24576)`; chunks 2048/4096; two repeats. The last shape includes the
+`(7936,24576)`. Chunks 2048/4096. Two repeats. The last shape includes the
 real 32,512-token request's partial final chunk.
 
 All 12 checks exit zero with empty stderr, unchanged KV, **bitwise-equal
@@ -95,13 +95,13 @@ model accuracy. In particular, this does not test all possible serving
 attention variants or actual per-layer Qwen activations.
 
 The process is externally bounded by user-systemd: MemoryMax 8 GiB, zero
-swap, 900 seconds; each invocation requires at least 32 GiB MemAvailable.
+swap, 900 seconds. Each invocation requires at least 32 GiB MemAvailable.
 The MoonBit runner is built natively on .179 and transferred to .178, which
 does not have Moon installed. Production runtime dependencies are unchanged.
 
 Memcheck passes the full `(7936,24576,2048)` fixture with zero errors.
-Large-shape race instrumentation was stopped after memcheck rather than
-waiting on disproportionate instrumentation cost; that incomplete attempt
+Large-shape race instrumentation was stopped after memcheck instead of
+waiting on disproportionate instrumentation cost. That incomplete attempt
 is not a sanitizer pass. Separate focused racecheck and synccheck runs use
 `(129,1024,64)`, exercising chunk boundaries and a one-token tail. Both pass
 with zero hazards/errors and empty stderr, under 8 GiB/zero-swap/120-second
@@ -113,28 +113,28 @@ uses these explicit per-tool fixtures to keep future diagnostics bounded.
 New diagnostics: `ako_chunk_trace.mbtx`, `ako_chunk_trace_report.mbtx`, and
 `ako_chunk_parity.mbtx`. `install_logit_margin_trace.mbtx` accepts 1–32 unique
 explicit tracked token IDs while retaining its previous default.
-`selected_policy_probe.cu` adds a check-only chunk-parity mode; it cannot
+`selected_policy_probe.cu` adds a check-only chunk-parity mode. It cannot
 produce paired timing samples. `seal_domain_trial.mbtx` now retains spec,
 geometry-header and bare probe/runner artifacts, with coverage in its test.
 
 Focused native warning-denied checks/tests pass. The fixture compiles with
-`-O3 -arch=sm_121 --fmad=false`; unchanged AOT kernels are not regenerated.
+`-O3 -arch=sm_121 --fmad=false`. Unchanged AOT kernels are not regenerated.
 
 .179 archive SHA-256:
 `e606734e49c9984d86b543caba7557120f7ecbb04abd14c8829bf1f0fcc7431d`.
 Downloaded without overwrite to
-`/tmp/lunaflux-chunk-trace-transfer-20261005.mjetUZcQ/chunk-trace.tar.gz`;
-the local hash matches. Raw command/result files, complete SSE/client vectors,
+`/tmp/lunaflux-chunk-trace-transfer-20261005.mjetUZcQ/chunk-trace.tar.gz`.
+The local hash matches. Raw command/result files, complete SSE/client vectors,
 diagnostic worker binaries, installer sources and corrected reports are kept.
 
 .178 archive SHA-256:
 `76f26e7b2d04c7d28cebe4c4a139cd1486f26d8251bc78e5836b0d8eb65060dc`.
 Downloaded without overwrite to the same local transfer directory as
-`chunk-attention.tar.gz`, with a matching local hash; extracted separately
+`chunk-attention.tar.gz`, with a matching local hash. Extracted separately
 under `attention/`. Successful numerical/memcheck/focused sanitizer output
 and the incomplete large racecheck command/memory snapshot are retained.
 
 Next: compare actual selected prefill chains and layer intermediates before
 altering the compiler. The existing measured 8K timing improvement remains
-separate from this round's accuracy investigation; this round claims no new
+separate from this round's accuracy investigation. This round claims no new
 speed gain and no concurrent numerical-equivalence admission.

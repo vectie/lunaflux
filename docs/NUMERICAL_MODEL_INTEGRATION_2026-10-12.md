@@ -12,19 +12,19 @@ arithmetic, supported geometry, invalid-row behavior and allocation budgets.
 Comparison is outside this path. No reference framework, measured score,
 tolerance, payload digest or calibration result authorizes a compiler rewrite.
 Tests and physical fixtures validate the integration, not universal correctness
-or full-checkpoint quality. The earlier compressor integration remains in use;
-this iteration does not claim every decoder operator has been migrated.
+or full-checkpoint quality. The earlier compressor integration remains in use.
+This iteration does not claim every decoder operator has been migrated.
 
 ## Implemented
 
 1. Move final normalization, vocabulary projection and learned stream collapse
    arithmetic into immutable numerical programs consumed by existing generators.
-2. Derive the prepared head execution order from explicit read/write effects;
-   keep the decoder boundary between embedding and egress, not a false direct
+2. Derive the prepared head execution order from explicit read/write effects.
+   Keep the decoder boundary between embedding and egress, not a false direct
    dependency from embedding to output.
 3. Expose borrowed offline replay ports at generic frames and both model owners.
    Include output count, selected local rows and input count. A selected local
-   row is not an absolute token position; the offline caller owns that mapping
+   row is not an absolute token position. The offline caller owns that mapping
    and must retire the producing queue before reading.
 4. Validate default source preservation, selection/rounding contracts, lifetime
    rejection and allocation-free warm execution, followed by bounded physical
@@ -46,10 +46,10 @@ task, never a compiler dependency.
 | Offline replay | Five ports | Six ports including collapsed rows |
 
 `TextIoPrecision::expression/fold` and
-`LearnedStreamCollapsePrecision::expression/fold` define arithmetic; the CUDA
-generator consumes them rather than copying a model-specific formula. The
-existing parallel compiler derives ordering from actual read/write dependencies;
-prepared frames bind its schedule once. The warm path has the same launches,
+`LearnedStreamCollapsePrecision::expression/fold` define arithmetic. The CUDA
+generator consumes them instead of copying a model-specific formula. The
+existing parallel compiler derives ordering from actual read/write dependencies.
+Prepared frames bind its schedule once. The warm path has the same launches,
 buffers, allocation behavior and queue completion boundary. `projection_suffix`
 borrows all head work except greedy sampling for teacher-forced evaluation.
 
@@ -59,7 +59,7 @@ count port. This replaces the earlier compressor-specific append-index field.
 DeepSeek's compressor owner also forwards its existing eight actual replay ports.
 No capture, comparison, hashing or new device/host synchronization is performed
 by these accessors. Borrowed ports remain valid only while their owning frame and
-caller allocations remain alive; capture must precede reuse. Invalid selection
+caller allocations remain alive. Capture must precede reuse. Invalid selection
 and count metadata must be rejected by the offline caller, not silently relabeled
 as absolute positions or padded logits.
 
@@ -75,9 +75,9 @@ parenthesized negation of compound operands.
 Validation: 103/103 affected native tests, 5,095/5,095 full working-tree native
 tests and both runner regressions pass. The transitive compiler dependency check
 passes. `moon info` completes with 947 existing migration warnings and zero
-errors; existing native warning exclusions remain `-20-25-29-35-79-92`. The full
+errors. Existing native warning exclusions remain `-20-25-29-35-79-92`. The full
 suite includes unrelated in-progress toolchain/TLS changes, which are neither
-staged nor committed here; this is not a clean commit-only suite claim. One old
+staged nor committed here. This is not a clean commit-only suite claim. One old
 generated-source snapshot changed because of redundant negation parentheses and
 was refreshed after direct source/arithmetic inspection. No payload hashing or
 integrity scan was added.
@@ -104,8 +104,8 @@ CUDA-event samples of 500 suffix launches after 50 warmups. This small,
 launch-sensitive timing is not full-size GEMM or serving throughput.
 
 Median suffix time over 21 samples (microseconds): mean head old **10.237440**,
-new **10.237312**; learned head old **20.473087**, new **20.471552**. These are
-effectively unchanged; no speedup is claimed. Reproduce the summary with
+new **10.237312**. Learned head old **20.473087**, new **20.471552**. These are
+effectively unchanged. No speedup is claimed. Reproduce the summary with
 `scripts/summarize-text-numeric-preservation.mbtx` on the preservation root.
 
 Earlier incomplete preservation roots `v1`/`v2` are retained: they diagnosed

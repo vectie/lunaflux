@@ -9,16 +9,16 @@ No production kernel, numerical law, selector or deployment was changed.
 
 ## Capture scope
 
-NVIDIA GB10, sm121, 48 SMs, CUDA 13.0.88, Nsight Compute 2025.3.1;
+NVIDIA GB10, sm121, 48 SMs, CUDA 13.0.88, Nsight Compute 2025.3.1.
 UUID `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`. Qwen3-0.6B, head dimension
 128, 8 KV heads, 16 query heads. Selected decode kernels only, not prefill
 or a new end-to-end throughput campaign.
 
 LunaFlux replays the unchanged qualified owned8 c468 module twice with
 16 active rows, a 32-row launch bucket, history 4096 and synthetic fragmented
-pages. References execute live C16 4096/64 requests; one launch is captured
+pages. References execute live C16 4096/64 requests. One launch is captured
 per engine using the preceding near-envelope selection recipe. vLLM uses
-global matching-launch skip 924; SGLang uses skip zero. Their exact history
+global matching-launch skip 924. SGLang uses skip zero. Their exact history
 vectors were **not freshly instrumented**. Retained `work-vectors.json` belongs
 to the earlier trace, not these new launches. Kernel grids establish selected
 geometry, not equality of operands, page locality or exact history lengths.
@@ -26,10 +26,10 @@ geometry, not equality of operands, page locality or exact history lengths.
 All captures flush caches (`--cache-control all`). Nsight replay durations
 are diagnostic, not ordinary latency. They must not be substituted into the
 previous matched serving comparison. GPU work was serialized. Luna counter
-containers were capped at 8 GiB; reference containers at 64 GiB, without swap.
+containers were capped at 8 GiB. Reference containers at 64 GiB, without swap.
 Minimum sampled host MemAvailable was 82,370,528 KiB for vLLM and 79,837,684 KiB
 for SGLang, above the 32 GiB reserve. Both reference containers report
-`OOMKilled=false`; exit 137 follows the recorded bounded diagnostic shutdown.
+`OOMKilled=false`. Exit 137 follows the recorded bounded diagnostic shutdown.
 The final GPU compute-process query is empty.
 
 ## Fresh hardware counters
@@ -62,8 +62,8 @@ work prevent using them as additive milliseconds. NVIDIA documents these
 semantics in the [Nsight Compute profiling guide](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html).
 Fewer instructions can increase cycles/issued-instruction without increasing
 absolute waiting time. High occupancy does not imply many eligible warps.
-DRAM byte/throughput metrics are unavailable in these captures, not zero;
-this round does not prove bandwidth saturation.
+DRAM byte/throughput metrics are unavailable in these captures, not zero.
+This round does not prove bandwidth saturation.
 
 ## vLLM: amortize work and overlap two dependency chains
 
@@ -76,22 +76,22 @@ Exact device source was recovered read-only from the pinned vLLM image, not
 inferred from a different checkout. Its unmasked mainloop in
 `flash_fwd_kernel.h:957–1007` does the following:
 
-1. Wait for current K; issue current V's async copy, then compute QK MMA.
-2. Wait for V and retire K readers; issue next K's async copy.
+1. Wait for current K. Issue current V's async copy, then compute QK MMA.
+2. Wait for V and retire K readers. Issue next K's async copy.
 3. Compute softmax and PV while next K is in flight.
 
 `utils.h:139–184` additionally loads the next shared-memory fragment before
 issuing the current fragment's MMA. `kernel_traits.h:74–144` defines swizzled
 producer/consumer layouts and 128-bit copy ownership. Its paged copy assigns
 contiguous row slices to each thread to amortize page lookup. These are
-executable dataflow decisions, not merely stage-count metadata.
+executable dataflow decisions, not only stage-count metadata.
 
 Fresh SASS confirms 544,768 `LDGSTS...128` warp instructions, 4,325,376 BF16
 HMMA instructions and `LDSM` fragment loads. It does **not** establish TMA or
 warp-specialized Hopper/Blackwell execution for this selected path.
 Total instructions are 2.34× fewer than LunaFlux, but these are distinct
 SIMT/tensor schedules and numerical laws, not a same-law compiler speedup.
-Probabilities are converted to BF16 for PV; softmax uses log2 scaling/exp2.
+Probabilities are converted to BF16 for PV. Softmax uses log2 scaling/exp2.
 
 The hottest sampled reference PCs are barriers immediately after
 `DEPBAR.LE 0`, with long-load wait samples. Another hotspot is a page-index
@@ -109,11 +109,11 @@ same partition count.
 The retained pinned `flashinfer-decode.cuh` explains the distinct ownership:
 
 - Q and eight output components remain in thread-local vector state.
-- QK uses vector BF16 loads and 16-lane reductions; scores remain in local
+- QK uses vector BF16 loads and 16-lane reductions. Scores remain in local
   `s[]` state and feed PV without a separate shared score publication.
-- Two-stage K/V copies commit independently. Next K overlaps PV; next V
+- Two-stage K/V copies commit independently. Next K overlaps PV. Next V
   overlaps the following QK. Future page offsets are prepared in epochs.
-- More history segments provide independent CTAs; small shared/register
+- More history segments provide independent CTAs. Small shared/register
   footprints allow more resident work.
 
 This is still SIMT, not a selected tensor-core decode kernel. Fresh SASS shows
@@ -137,7 +137,7 @@ uses distributed QK score ownership, shared score/probability exchange,
 strict F32 probabilities and ordered value accumulation. Its SASS executes
 4,202,496 `LDS.U16`, 5,914,112 `IMAD.U32`, 9,221,376 `FADD` and 8,958,208
 `FMUL`. More fine-grained shared consumption and address/arithmetic work
-are concrete differences; MIO and short-scoreboard counters warrant attention.
+are concrete differences. MIO and short-scoreboard counters warrant attention.
 Zero source-excess wavefronts does not remove those costs.
 
 However, the preceding [five ablations](BENCHMARK_DECODE_DEPENDENCY_EXPERIMENTS_2026-10-04.md)
@@ -148,11 +148,11 @@ experiments, not proven remedies or the full 10% serving-gap attribution.
 
 The strongest next comparison is a common standalone workload/oracle for
 all selected entries: identical query/history vectors, page mapping, precision
-contract and output semantics; alternating unprofiled repeats; counters for
+contract and output semantics. Alternating unprofiled repeats. Counters for
 the same invocation. Vary vector ownership, tile extent and segmentation
-jointly, rather than adding stages in isolation. Include combine cost and
+jointly, instead of adding stages in isolation. Include combine cost and
 the actual selected serving route. Any altered association/FMA/BF16 law must
-be explicit; it cannot be presented as a bitwise-preserving transform.
+be explicit. It cannot be presented as a bitwise-preserving transform.
 
 ## Serving context: previous, not remeasured here
 
@@ -177,11 +177,11 @@ campaign was imposed.
 Successful root: `/home/wlc004s/lunaflux-reference-hiding-v2-20261004.Rrij83wt`.
 The first root, `lunaflux-reference-hiding-20261004.NVi5qUlu`, contains a
 Docker diagnostic-name collision before reference GPU work. Unique names
-fixed the harness; failed logs and previous containers were not removed.
+fixed the harness. Failed logs and previous containers were not removed.
 The seal includes both roots, 435 readable files and 632 build exclusions.
 
 Pinned images: vLLM
-`73e1b0f3230a9377a3109d20be7f8607963a41a715eb3000bc647f5f73c198ff`;
+`73e1b0f3230a9377a3109d20be7f8607963a41a715eb3000bc647f5f73c198ff`.
 SGLang `3a9d399434923689565e1a72f5c3fc409323ce039b65bdbe5c2d6ed14abad3a9`.
 The vLLM headers were copied from retained container
 `lunaflux-remeasure-vllm-53deab59`, whose image matches the profiled image.

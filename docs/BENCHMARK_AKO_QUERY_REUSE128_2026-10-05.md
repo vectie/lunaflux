@@ -4,16 +4,16 @@
 
 Reject Q128/K64 for the tested family. All six cells regress by 8.08–19.10%
 against the accepted Q64/K64 page-batch artifact. The fixed gate remains five
-paired reductions each at least 3%; no threshold or workload was changed.
+paired reductions each at least 3%. No threshold or workload was changed.
 Production frontier, ownership and fixtures are restored exactly. No serving
 bundle was rebound. This is a kernel experiment, not an end-to-end speedup or
 a fresh vLLM/SGLang comparison.
 
 One finite schedule family, three workload cells on each of .178 and .179,
 five alternating pairs per cell, 30 event repeats per pair. Timings ran on both
-hosts concurrently; subsequently .179 collected selected-kernel counters while
+hosts concurrently. Subsequently .179 collected selected-kernel counters while
 .178 ran short sanitizer checks and long-context memcheck. GPU jobs were
-serialized per host; CPU compilation did not overlap unprofiled measurements.
+serialized per host. CPU compilation did not overlap unprofiled measurements.
 Both GPUs were idle at completion.
 
 ## Hypothesis and functional compiler boundary
@@ -22,12 +22,12 @@ Extend the pure query-owned legal frontier from Q32/Q64 to Q128, retaining
 16-row subgroup ownership, K64, D128, one pipeline stage and the existing
 split-copy effect plan. Q128 reuses a KV tile across eight query subgroups
 instead of four. Existing physical IR, fragment fold and CUDA terminal lowering
-already express this geometry; no new CUDA renderer was required.
+already express this geometry. No new CUDA renderer was required.
 
 Experimental changes were limited to `query_owned_frontier.mbt`,
 `compiler_ownership.mbt` and their fixtures in `kernels/luna_attention_strategy`,
 plus a source-emission regression covering dense/paged and partitioned/non-
-partitioned variants. Stable ID 1022 identifies the strict candidate; 31022
+partitioned variants. Stable ID 1022 identifies the strict candidate. 31022
 identifies the explicit `approx-base2-f32-v1` law. Resource tests verified
 256-thread admission and the exact 65,552-byte shared-memory boundary. No
 model-name policy, public API, request-path JIT or benchmark dependency was
@@ -38,7 +38,7 @@ The measured result supports that reduction but rejects the performance claim.
 
 ## Unprofiled paired results
 
-Q2048, runtime rows envelope 32. Q64 uses block128/grid63×16×1; Q128 uses
+Q2048, runtime rows envelope 32. Q64 uses block128/grid63×16×1. Q128 uses
 block256/grid47×16×1, including inactive runtime-envelope CTAs. Reported gain is
 the median paired ratio, not a ratio of medians. Negative reduction is slower.
 
@@ -91,8 +91,8 @@ independent workgroups can hide each other's collective waits. Active-warps
 occupancy itself does not fall, so attributing the result simply to "lower
 occupancy" would be wrong. These observations support a collective/dependency-
 overlap problem, but do not independently prove that the resident-CTA change
-alone causes the regression. This capture does not include DRAM-byte counters;
-halving async instructions is not a claim that measured DRAM traffic halved.
+alone causes the regression. This capture does not include DRAM-byte counters.
+Halving async instructions is not a claim that measured DRAM traffic halved.
 
 The hottest sampled load-dependent PC remains the historical-page identity
 comparison, `ISETP.GE.U32.AND ... 0x4000`, in both kernels. Moving/removing copy
@@ -108,7 +108,7 @@ arithmetic is not supported as the next production change.
 
 All 30 timing pairs are bitwise equivalent, maxabs zero against the accepted
 artifact, and satisfy the 0.003 sampled BF16 oracle ceiling. Short Q129/R2/H128
-memcheck, racecheck and synccheck pass with zero errors/hazards; oracle maxabs
+memcheck, racecheck and synccheck pass with zero errors/hazards. Oracle maxabs
 0.000330008. Long Q2048/R2/H28672 memcheck passes with zero errors and oracle
 maxabs 0.000377474. Candidate reports 236 registers, one resident CTA and zero
 local bytes. This is not whole-model quality admission.
@@ -116,11 +116,11 @@ local bytes. This is not whole-model quality admission.
 Experimental affected tests passed 191/191: strategy31, source89, schedule39,
 physicalIR32. Restored production passes 189/189: strategy30, source88,
 schedule39, physicalIR32. Offline helper tests passed 6/6.
-Scoped warning-denied native checks use existing exclusions 20/79/29/25; this
+Scoped warning-denied native checks use existing exclusions 20/79/29/25. This
 is not a clean-whole-tree claim. `moon info` changed no owned public API.
 An initial remote build used an invalid Moon working-directory option and was
 corrected before GPU work. A new source fixture initially used byte
-reinterpretation rather than UTF-8 decoding and was corrected before passing.
+reinterpretation instead of UTF-8 decoding and was corrected before passing.
 
 Both GB10/sm121 devices were checked:
 
@@ -129,7 +129,7 @@ Both GB10/sm121 devices were checked:
 
 GPU units: MemoryMax16GiB, MemorySwapMax0, bounded tasks and 600-second runtime.
 Minimum paired before/after MemAvailable was 121,940,724KiB, above the 32GiB
-reserve. Existing host swap is not asserted to be zero; outer helper unit
+reserve. Existing host swap is not asserted to be zero. Outer helper unit
 peaks are not whole-serving peak memory.
 
 Baseline cubin `7b42b3531466f5fe22c59e5aac2883db68984907c49a5637ac5f1358ad2eab57`.

@@ -9,7 +9,7 @@ The offline source probe changes only that publication operation. Compensated
 square accumulation, ordered projection dots, original weights, literal input
 IDs, BF16 normalization/product boundaries and all fifty layers remain fixed.
 The 128-wide head normalization is unchanged. Four exact-row AOT modules run
-serially on Spark `.179`; the independent reference is the installed original
+serially on Spark `.179`. The independent reference is the installed original
 encoder, already verified against all 204 reconstructed hidden tensors.
 
 | Input | Rows | Selected global relative L2 | Reciprocal global relative L2 | Reciprocal worst final-row relative L2 |
@@ -22,7 +22,7 @@ encoder, already verified against all 204 reconstructed hidden tensors.
 Caption and English final outputs are bitwise identical to the selected native
 default. Digits retains 225,024/286,720 identical values and long retains
 602,166/716,800. Their worst final-row errors are unchanged. The few global-norm
-changes do not fix the remaining propagated encoder differences; this variant
+changes do not fix the remaining propagated encoder differences. This variant
 is **not selected for production**. It must not be described as a correctness
 fix merely because it resembles one library operation more closely.
 
@@ -32,7 +32,7 @@ download phase overlapped the next digits unit after the long GPU had already
 retired. That global snapshot was not evidence of a leaked long-run allocation.
 Commit `10262d14` fixes the offline collector to check its exact user unit's
 MainPID, execution status and retired state. It still checks GPU availability
-before dispatch. Three collector regressions pass; no token-step check or
+before dispatch. Three collector regressions pass. No token-step check or
 production hardening is added. The original failed collection receipt remains.
 
 ## Reproduction

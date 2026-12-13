@@ -8,16 +8,16 @@ pass the declared 3% improvement gate in every pair. The short control also
 contains regressions. Production selection remains unchanged.
 
 Fresh instruction samples locate distributed fixed-dependency waiting at tensor
-instructions and NOPs, rather than primarily at exponential instructions. A
+instructions and NOPs, instead of primarily at exponential instructions. A
 single hottest PC is insufficient to describe this distribution. These samples
-identify waiting consumers; they are not additive elapsed-time contributions
+identify waiting consumers. They are not additive elapsed-time contributions
 or proof of a particular producer dependency.
 
 This is one bounded offline lowering experiment, not a serving optimization or
 a new vLLM/SGLang comparison. The [October 6 end-to-end report](BENCHMARK_DECODE_ROUTE_AND_FAIRNESS_FIX_2026-10-06.md)
 remains authoritative: 4096/64/C16 is 225.13 tok/s versus 243.03/241.85, and
 32512/64/C2 is 16.95 versus 17.58/18.85. Concurrent numerical parity remains
-unresolved; isolated bitwise kernel agreement does not settle that issue.
+unresolved. Isolated bitwise kernel agreement does not settle that issue.
 
 ## Selected workload and capture
 
@@ -63,8 +63,8 @@ unchanged. The terminal CUDA lowering emits the corresponding PTX sequence.
 This tests column operand lifetime, not the previously rejected paired-half
 product ordering or larger-tile schedules. It adds no model-name rule, runtime
 JIT, request-path validation or production strategy API. The exact selected
-baseline comes from the pinned exporter, with an identical baseline CUBIN;
-stable candidate IDs alone are not considered proof of equal lowering.
+baseline comes from the pinned exporter, with an identical baseline CUBIN.
+Stable candidate IDs alone are not considered proof of equal lowering.
 
 Offline compilation uses CUDA 13.0.88, O3, `fmad=false`, FTZ off, precise
 division/square root and a 255-register ceiling. Emitted code changes, with a
@@ -86,9 +86,9 @@ those extra sites. They show that this is not an instruction-count reduction.
 
 ## Paired timings
 
-Five alternating pairs per cell, 30 CUDA event repetitions per member; all
+Five alternating pairs per cell, 30 CUDA event repetitions per member. All
 pairs are retained. Positive gain means faster. Median paired gain and the
-ratio of latency medians are different statistics; the short control shows why
+ratio of latency medians are different statistics. The short control shows why
 they must not be substituted for one another.
 
 | Workload | Baseline median µs | Candidate median µs | Median paired gain | Worst pair gain | Decision |
@@ -108,11 +108,11 @@ GPU work is serialized with an 8 GiB/no-swap process scope, 900-second timeout
 and a 32 GiB MemAvailable reserve. The minimum available memory recorded during
 timing is 121,390,092 KiB. The terminal GPU is idle. Later controller hardening
 adds an explicit pinned-probe hash and per-sanitizer UUID, idle and reserve
-checks; that revision is preserved separately from the executed commands.
+checks. That revision is preserved separately from the executed commands.
 
 ## Remaining dependency problem
 
-Operand lookahead alone does not establish a robust win. A next experiment
+Operand lookahead alone does not establish a reliable win. A next experiment
 must identify which QK/PV accumulator, fragment-transfer or output-rescale
 dependencies serialize the consumer, and test that exact chain under an
 explicit live-register budget. More buffering, wider tiles and a new IR layer

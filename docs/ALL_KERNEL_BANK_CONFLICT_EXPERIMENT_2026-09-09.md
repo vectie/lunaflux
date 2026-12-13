@@ -30,7 +30,7 @@ Instruction profiling found additional address/rearrangement and synchronization
 work in the explicit-fragment implementations. Replacing `ldmatrix` with packed
 scalar loads reduced QKV's executed instruction count from 96,485,376 (r3) to
 80,691,200 (r5), but did not recover latency. Consequently those observations
-are not a complete causal explanation of the slowdown; further per-instruction
+are not a complete causal explanation of the slowdown. Further per-instruction
 and memory-pipeline attribution is needed before choosing another lowering.
 
 ## Attention experiment: not accepted

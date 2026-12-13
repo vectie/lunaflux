@@ -3,7 +3,7 @@
 ## Outcome and correction
 
 Both Sparks worked concurrently: .179 collected serving timelines and a
-route-only serving ABBA; .178 collected detailed selected-prefill counters
+route-only serving ABBA. .178 collected detailed selected-prefill counters
 and independently repeated the decode-chain experiment. Each GPU's work was
 serialized. No production instance, runtime default, model semantics or
 numerical tolerance changed.
@@ -13,7 +13,7 @@ bundle's pure C2 uses ordinary decode. The previous mixed-companion report
 misidentified numeric owner 77. A numeric owner alone is not kernel identity.
 The new Nsight symbols establish the distinction, and source explains it:
 `paged_decode_split_prepare.mbt` defaults the blockwise partition route to
-one row; an explicit measured candidate 4 can override this fallback through
+one row. An explicit measured candidate 4 can override this fallback through
 `measured_attention_routes.mbt` and the existing graph owners.
 
 The representative eight-row C2 envelope improves by 21.0% on .179 and 19.7%
@@ -26,10 +26,10 @@ production/model-quality pass. No vLLM/SGLang rerun occurred this round.
 
 ## Frozen workload and budget
 
-Qwen3-0.6B BF16; each request has 32,512 input tokens and exactly 64 greedy
+Qwen3-0.6B BF16. Each request has 32,512 input tokens and exactly 64 greedy
 output tokens. C1/C2 use the saved varied token-ID prompts, a 2048-token
 scheduler/prefill chunk, unchanged worker and AOT modules. The model's admitted
-context remains 32768; these runs do not establish 64K/1M serving.
+context remains 32768. These runs do not establish 64K/1M serving.
 
 Initial budget: two profiled serving cells and two selected c322 captures.
 The discovered pure-C2 selection gap justified one five-pair exact-envelope
@@ -80,7 +80,7 @@ probe was inadequate for registering this serving bucket.
 
 `selected_policy_probe.cu` now accepts a diagnostic-only explicit captured
 query bound. `--query-bucket-bound 8` retains two active rows plus inactive
-capture slots on **both** sides; it cannot be combined with a mixed, parity or
+capture slots on **both** sides. It cannot be combined with a mixed, parity or
 full-capacity replay mode. The pure geometry helper rejects undersized,
 non-power-of-two and over-capacity bounds, with a C++ regression test.
 
@@ -94,12 +94,12 @@ and correctness checks are untimed. Both use the same immutable KV and module.
 | .178 / 2 / 8 / 32513 | 1449.645 | 1183.265 | 19.69% | 17.01% |
 
 Both clear the declared 3% threshold in every pair. .179 full differential
-output is bitwise equal for these synthetic operands; sampled independent
+output is bitwise equal for these synthetic operands. Sampled independent
 FP64 oracle maximum error is 0.000237117. This does not prove bitwise equality
 for real model activations. The .179 exact eight-row contract passes memcheck,
-racecheck and synccheck with zero errors/hazards; raw commands and outputs are
-saved. Its early generic sanitizer result caption still says mixed-chain;
-the saved contract/command proves this invocation was pure decode. The adapter
+racecheck and synccheck with zero errors/hazards. Raw commands and outputs are
+saved. Its early generic sanitizer result caption still says mixed-chain.
+The saved contract/command proves this invocation was pure decode. The adapter
 caption is corrected in source.
 
 Only .179 observations enter .179's table. The additive binder retains all
@@ -112,8 +112,8 @@ table baseline is candidate 1, not candidate 3: the first bind attempt using
 
 Fresh-start order is baseline, candidate, candidate, baseline. Each start
 runs C1/C2 with one excluded warmup and three measured waves per cell. The
-report validates identical saved request bodies and all 64-token outputs;
-full individual timing/vector arrays are retained.
+report validates identical saved request bodies and all 64-token outputs.
+Full individual timing/vector arrays are retained.
 
 | Cell | Baseline completion, ms | Candidate completion, ms | Reduction | Baseline / candidate TTFT, ms | Baseline / candidate output tok/s |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -121,22 +121,22 @@ full individual timing/vector arrays are retained.
 | C2 | 9467.5 | 8949.5 | 5.47% | 4718.5 / 4747.5 | 13.520 / 14.302 |
 
 C1 is unchanged within noise. C2 median per-request mean TPOT improves from
-74.508 to 65.960 ms, while TTFT does not improve—consistent with a decode-only
+74.508 to 65.960 ms, while TTFT does not improve, consistent with a decode-only
 change. Throughput counts output tokens, not input-plus-output tokens.
 
 The independent candidate timeline shows 3528 partitioned partial and 3528
 merge calls across two C2 waves, replacing the 3472 ordinary paired calls plus
 56 pre-existing solo partials. Mixed companions remain ordinary (56 calls).
-Pure-decode sum goes from **5254.736 to 4164.915 ms**, about 545 ms per wave;
-uninstrumented completion improves 518 ms. This agreement supports the
-decode-route attribution, rather than extrapolating a microbenchmark alone.
+Pure-decode sum goes from **5254.736 to 4164.915 ms**, about 545 ms per wave.
+Uninstrumented completion improves 518 ms. This agreement supports the
+decode-route attribution, instead of extrapolating a microbenchmark alone.
 Candidate prefill attention is 8186.485 ms across those two traced waves, not
 an optimized prefill path. Profiled timing is not substituted for the ABBA.
 
-All baseline repeats are stable in this capture; C1 candidate repeats also
+All baseline repeats are stable in this capture. C1 candidate repeats also
 match. Candidate C2 has 41 changed positions in some same-row repeats and
 41–51 positions different from baseline. Earlier margin investigation found
-pre-token BF16 logit differences and ties; it is not established that this
+pre-token BF16 logit differences and ties. It is not established that this
 new variation is a race or that partitioning uniquely causes it. The numerical
 gate remains open, so the table is benchmark-only, not a promoted default.
 
@@ -162,7 +162,7 @@ These percentages use explicit warp-latency denominators, not fractions of
 wall time. Fixed dependency wait is now larger than global-load dependency or
 barriers. R2 executes 1.125 billion warp instructions. Source-correlated totals
 include 119.669M HMMA, 123.408M FMUL, 99.101M FADD, 102.764M MOV and 64.229M
-FFMA. HMMA locations receive 110,088 fixed-latency samples; this is a sampled
+FFMA. HMMA locations receive 110,088 fixed-latency samples. This is a sampled
 dependency attribution, not proof that every HMMA is redundant. Async
 `LDGSTS.E.BYPASS.128` executes 14.959M times: this is not the old synchronous
 c318 route. Zero source-derived excessive wavefronts does not prove every
@@ -206,11 +206,11 @@ hashes and extracted per-member manifests verified:
 | chain178.tar.gz | `5847981f5c1dac70a105626c51952816ed93b16ef870886b046c722592fabefd` |
 
 The .178 installed MoonBit runtime lacks its core library. Two interpreter
-attempts and an incorrectly chosen helper executable failed before GPU work;
-the exact current ARM trial binary built on .179 completed the replication.
+attempts and an incorrectly chosen helper executable failed before GPU work.
+The exact current ARM trial binary built on .179 completed the replication.
 No toolchain, driver permissions or user workloads were globally modified.
 
 The AKO loop influenced this change by requiring runtime capture geometry,
 whole-chain timings, actual kernel propagation and explicit losing/numerically
-unstable results. The measured records remain offline startup inputs; no
+unstable results. The measured records remain offline startup inputs. No
 profiler, hashing or diagnostic scan enters the token hot path.

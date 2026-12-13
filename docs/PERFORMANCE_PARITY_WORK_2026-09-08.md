@@ -34,10 +34,10 @@ each at concurrency 1 and 8. Report output tokens/s, time to first token,
 inter-token spacing, completed requests, actual emitted token counts, and
 output-token agreement. Include every cell, not only the best improvement.
 
-First compare each change independently against its exact-source control;
-then compare the combined implementation against both baselines. Reuse the
+First compare each change independently against its exact-source control.
+Then compare the combined implementation against both baselines. Reuse the
 existing request corpus and model. Run GPU work serially, with warmup excluded
-from timing, and retain repeated measurements rather than only a best sample.
+from timing, and retain repeated measurements instead of only a best sample.
 Sanitizer/instrumented timings are not serving-performance results.
 
 Existing September 8 measurements in
@@ -45,7 +45,7 @@ Existing September 8 measurements in
 measurements of these changes. The 1024-token profile also changed LM-head
 residency selection, so its difference from the compact profile is not a pure
 prefill-chunk experiment. Refresh matched baseline measurements before claiming
-parity; literal equality of noisy timing samples is not an acceptance criterion.
+parity. Literal equality of noisy timing samples is not an acceptance criterion.
 
 ## Completion boundary
 
@@ -60,10 +60,10 @@ changes and commit the independent changes separately.
 
 ## Current checkpoints
 
-- `9190fee`: asynchronous prefill compiler schedules; affected packages 55/55.
-- `590ecef`: measured head/MLP row-variant export and startup consumers;
-  exporter 19/19, focused projection consumer tests 12/12.
-- `59f822e`: mixed-phase immutable execution rewrite; device-step 169/169 and
+- `9190fee`: asynchronous prefill compiler schedules. Affected packages 55/55.
+- `590ecef`: measured head/MLP row-variant export and startup consumers.
+  Exporter 19/19, focused projection consumer tests 12/12.
+- `59f822e`: mixed-phase immutable execution rewrite. Device-step 169/169 and
   device package 18/18. These ordinary tests do not run the opt-in GPU fixture.
 
 Isolated physical results, not end-to-end serving improvements:
@@ -90,7 +90,7 @@ correctness checks, shared-memory tradeoff, and result archive.
 
 The runtime-only mixed-phase Qwen A/B uses committed source `59f822e` and
 unchanged earlier 1024-profile kernel artifacts, at scheduler budgets 256 and
-1024. This isolates execution routing; it does not measure newly exported
+1024. This isolates execution routing. It does not measure newly exported
 projection variants or enable the async prefill candidates. Its source archive
 SHA-256 is `42d464d989f3d41fd32f2f6dfa10fb1b2269d867b6f095ba3bed9f9147c5a1bf`.
 That initial runtime A/B is **invalid as a performance improvement**: long-input
@@ -102,7 +102,7 @@ buffer directly and did not exercise this seam.
 Fix `07a3c33` moves phase counts into fixed prefix cells 15–19 and shifts the
 output-row suffix to cell 20. The same single upload now includes them, without
 another transfer. A real descriptor `stage`/`stage_frame` upload regression was
-added; device-step tests pass 170/170. The original r1 results remain preserved
+added. Device-step tests pass 170/170. The original r1 results remain preserved
 and excluded from improvement claims. The corrected r2 runtime A/B uses
 source archive SHA-256
 `b4d9700a91993bcfa81c67c64361506a37aa5e3cc3ab51383c0c84672c726040`.
@@ -110,14 +110,14 @@ The corrected GPU descriptor/executor tests pass 2/2, including actual submitted
 and wire-frame uploads, projected/unprojected output modes, zero-output frames,
 eager/captured execution, and budget fallback. Memcheck and racecheck report
 zero errors/hazards. The fixture results remain on the host under
-`/dev/shm/lunaflux-parity-mixed-20260908-r2/phase-fixture`; downloading its archive
+`/dev/shm/lunaflux-parity-mixed-20260908-r2/phase-fixture`. Downloading its archive
 was permission-blocked and was not retried through another route.
 
 ### Corrected runtime-only Qwen comparison
 
 Same 1024-profile kernel bundle, scheduler budget/chunk 256/256. Means of the
-two timed trials (one warmup excluded). The prior same-day control is `510d07b`;
-this is not a fresh vLLM/SGLang measurement.
+two timed trials (one warmup excluded). The prior same-day control is `510d07b`.
+This is not a fresh vLLM/SGLang measurement.
 
 | Input/output tokens | Concurrency | Control tok/s | Fixed tok/s | Speedup |
 | --- | ---: | ---: | ---: | ---: |
@@ -131,12 +131,12 @@ this is not a fresh vLLM/SGLang measurement.
 | 1528/32 | 8 | 112.825 | 117.377 | 1.040x |
 
 All 72 timed request sequences match a sequence observed in the corresponding
-control cell; all emitted token counts match their requested budgets. The
+control cell. All emitted token counts match their requested budgets. The
 59/256 C8 control had three distinct sequences, while this run had one (present
 in that control set), so this is set membership, not a claim of deterministic
 request-index equality across different arrival orders. Long C8 had one exact
-sequence in each run. Long-C8 mean TTFT improves 1136.313 to 1103.250 ms;
-mean inter-token spacing improves 35.222 to 33.464 ms.
+sequence in each run. Long-C8 mean TTFT improves 1136.313 to 1103.250 ms.
+Mean inter-token spacing improves 35.222 to 33.464 ms.
 
 Same comparison with scheduler budget/chunk 1024/1024:
 
@@ -152,7 +152,7 @@ Same comparison with scheduler budget/chunk 1024/1024:
 | 1528/32 | 8 | 132.988 | 133.682 | 1.005x |
 
 All 72 timed sequences in this arm also belong to their corresponding control
-set; counts are correct. The long-C8 control had seven distinct sequences and
+set. Counts are correct. The long-C8 control had seven distinct sequences and
 this run one, present in the control set. Long-C8 TTFT is 1281.688 to 1278.125 ms,
 spacing 20.111 to 19.873 ms. Changes below 1% in this two-trial experiment are
 not persuasive performance gains. Both benchmark servers stopped and the final

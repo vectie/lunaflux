@@ -2,21 +2,21 @@
 
 Starting point: `e5e1ce8f`, matched six-prompt completion 21.016 s versus
 vLLM 3.144176 s (6.684x). This is PP2 versus TP2, not equal parallel execution.
-Single-request PP2 runs successive layer ranges on different GPUs; TP2 shards
+Single-request PP2 runs successive layer ranges on different GPUs. TP2 shards
 each layer and joins its partial results. Pipeline capacity does not imply
 simultaneous use of both devices for one token. The current host-staged PP edge
 also does not use CX7 as an intra-layer collective. Kernel and topology gaps
-must be reported separately; neither is inferred as a fixed speedup multiplier.
+must be reported separately. Neither is inferred as a fixed speedup multiplier.
 
 The selected 16-input/2-output trace attributes 433.744 ms to routed experts
 and 379.340 ms to the **whole sparse chain**. Its named output/Q-B projections
-remain scalar; index selection still repeats scoring during each top-k pass.
+remain scalar. Index selection still repeats scoring during each top-k pass.
 The attention probability/value kernel is not synonymous with that whole sum.
 
 Plan: at most two expert schedule variants and two sparse-chain variants,
 followed by selected-route, matched full-model and hardware-counter checks.
-Keep arithmetic authorization in precision IR; tile ownership in pure physical
-plans; CUDA instructions and synchronization in private lowering. Comparisons
+Keep arithmetic authorization in precision IR. Tile ownership in pure physical
+plans. CUDA instructions and synchronization in private lowering. Comparisons
 remain offline. Do not silently switch matrix arithmetic to scalar arithmetic
 for small groups. Preserve tails, explicit ownership and deterministic expert
 combination. No payload hashing. Probes: 2 GiB/no swap. Full model: 96 GiB per
@@ -55,7 +55,7 @@ means staging removal alone is not a demonstrated remedy.
 Retained index scores are a separate measured improvement. The 16-query,
 256-history, 4-head, dimension-32 probe compares the actual renderer against
 the retained ordered oracle, and checks stable ascending ties independently.
-Ten boundary/mask cases match bitwise; full memcheck/leak, racecheck and
+Ten boundary/mask cases match bitwise. Full memcheck/leak, racecheck and
 synccheck pass at 2 GiB/no swap. Its all-visible timing is ~105.88 ms serial
 versus ~0.19485 ms retained. This is a deliberately complete candidate-set
 microbenchmark, **not a model speedup**. Root:
@@ -68,14 +68,14 @@ maximum of both lifetimes. Stable selection, causal/tail filtering and
 component/head arithmetic remain unchanged. Sparse projection precision now
 explicitly selects existing matrix lowering for all eight projection leaves
 and output, with launch metadata propagated into the prepared frame. Scalar
-projection remains the explicit default; the `tiled-grouped` profile selects
+projection remains the explicit default. The `tiled-grouped` profile selects
 matrix arithmetic. No reference dependency enters either compiler plan.
 
 ## Matched full-model result
 
 Committed runtime/AOT `918c64a0`, prepared at
-`/tmp/lunaflux-checkpoint-build-glm-sparse-matrix-20261013-v1`;
-native run `/tmp/lunaflux-model-bench-glm-sparse-matrix-20261013-v1`.
+`/tmp/lunaflux-checkpoint-build-glm-sparse-matrix-20261013-v1`.
+Native run `/tmp/lunaflux-model-bench-glm-sparse-matrix-20261013-v1`.
 The same-day vLLM result is **retained**, not rerun in this iteration:
 `/tmp/lunaflux-reference-bench-vllm-glm-tiled-20261013-v1`.
 The comparison checks literal input token IDs, maximum eight output tokens
@@ -95,15 +95,15 @@ Completion time falls 21.4456% (1.2730x throughput for this fixed workload).
 The remaining completion-time ratio is **5.25066x**, not parity. Aggregate
 output tokens per request-second including prefill: 2.12006 native versus
 11.13169 reference. These are **not decode-only token rates**. Four native
-token sequences are unchanged; Chinese and JSON differ after the explicit
-matrix projection selection. Chinese now matches the retained reference text;
-agreement is not a proof of correctness. The eight-token cap truncates some
+token sequences are unchanged. Chinese and JSON differ after the explicit
+matrix projection selection. Chinese now matches the retained reference text.
+Agreement is not a proof of correctness. The eight-token cap truncates some
 answers, so this campaign cannot establish broader output quality.
 
 Native minimum host available memory: **22.731735 GiB**. Both user units exit
 zero, explicitly close CUDA, report zero process swap, and release GPU owners.
 The comparison preserves the timing/topology caveats: native resident CLI
-includes completion output/retirement and its first request is cold; vLLM
+includes completion output/retirement and its first request is cold. VLLM
 buffered HTTP excludes one warmup. Native PP2/BF16 expanded history differs
 from vLLM TP2/compressed FP8 MLA. No payload hashes were computed.
 
@@ -126,18 +126,18 @@ the selected NVFP4 backend's measured schedule**.
 
 The next architectural work is executable tensor partitioning for the GLM
 operator graph: immutable output/input/head partitions, quantization-block-aligned
-weight slices, explicit collective effects and rank-local KV/state ownership;
-then bind the existing collective backend. It must not be simulated by renaming
+weight slices, explicit collective effects and rank-local KV/state ownership.
+Then bind the existing collective backend. It must not be simulated by renaming
 PP2 to TP2. Separately, native packed-quantized matrix consumption needs an
-explicit activation-quantization contract; decoding every weight to BF16 is
+explicit activation-quantization contract. Decoding every weight to BF16 is
 not the same algorithm as the selected reference backend. Neither improvement
 has been implemented or benchmarked here, and a guaranteed 2x TP speedup cannot
 be inferred without collective/overlap measurements.
 
 ## Validation
 
-Affected native suite: 120/120 before the IndexShare lifetime refinement;
-its additional scratch-focused tests pass 6/6. Native check with the existing
+Affected native suite: 120/120 before the IndexShare lifetime refinement.
+Its additional scratch-focused tests pass 6/6. Native check with the existing
 warning exclusions passes. `moon info`/format performed. Unexcluded full native
 check/test were attempted and remain blocked by existing migration warnings
 (including state-snapshot derived methods and unqualified scheduler tests).
@@ -146,7 +146,7 @@ The broader sparse integration filter is 3/6: the same previously documented
 suppression, fixture waiver or unrelated migration was committed.
 
 Final source-package follow-up tests pass 5/5. The selected native run and
-profile both retire their GPU owners; both Sparks are idle after the last
+profile both retire their GPU owners. Both Sparks are idle after the last
 counter capture. Nonzero pre-existing host swap is not process swap: all
 task units retain a zero swap limit and reported zero process swap.
 
@@ -179,14 +179,14 @@ are produced from the actual ingress/egress Nsight Systems reports.
 
 The sparse chain saves **315.496096 ms**, accounting for almost all of the
 **315.747904 ms** reduction in summed kernel time. Thus the implemented matrix
-projection and retained-score plans reach the executed path; the improvement
+projection and retained-score plans reach the executed path. The improvement
 is not inferred from source presence or the much larger index microbenchmark
 speedup. The attention core itself is essentially unchanged.
 
 Routed experts now occupy **43.04%** of recorded native GPU kernel time, followed
 by KDA projections (15.83%), dense FFN (12.96%), shared experts (7.74%) and the
 sparse chain (6.36%). The small expert time difference between these captures
-is not evidence of an expert optimization; its implementation is unchanged.
+is not evidence of an expert optimization. Its implementation is unchanged.
 These percentages do not allocate the full 5.25x end-to-end vLLM gap: that
 requires matched reference family durations and collective/overlap accounting.
 
@@ -198,7 +198,7 @@ executes the preserved **v3 baseline binary**, with arguments `1 matrix`.
 The rejected larger-K capture is `v7/matrix.ncu-rep`, also `1 matrix`. Both
 observe `matrix_gate_up` with grid 4096 and block 128 on Spark .179. The earlier
 v3 counter report used 16 rows and is not the comparator here. Captures run
-serially under scoped administrator Nsight, with a 2 GiB/no-swap limit; no
+serially under scoped administrator Nsight, with a 2 GiB/no-swap limit. No
 driver setting changes or payload hashes are involved.
 
 | Counter | Retained N64/K32 | Rejected N64/K128 |
@@ -219,13 +219,13 @@ driver setting changes or payload hashes are involved.
 The larger-K variant reduces instructions, sectors and barrier samples, yet
 increases execution time. Its larger shared allocation reduces concurrent
 resident work and its observed occupancy/tensor activity fall. This supports
-the resource-pressure explanation for this rejected candidate; it does not
+the resource-pressure explanation for this rejected candidate. It does not
 prove every expert bottleneck is occupancy. PC sample counts are not percentages
 of average warp latency, and replayed kernel duration is not the unprofiled
 gate/up/down/combination chain time in the earlier table.
 
 The remaining implementation gap is substantive: packed NVFP4 matrix consumption
-and useful small-group ownership, rather than another unbounded N/K knob search.
+and useful small-group ownership, instead of another unbounded N/K knob search.
 That arithmetic requires explicit activation-quantization semantics. In parallel,
 true layer-wise TP needs the partition/collective/state plan described above.
 Neither is claimed complete by this sparse-chain change. The finite experiment

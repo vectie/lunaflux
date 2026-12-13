@@ -15,7 +15,7 @@ it: each component may compete for the same execution resources.
 
 Keep the selected prefill, decode-partial and merge artifacts, grids, row
 vectors and numerical laws fixed. Compare captured ordered execution with a
-captured fork/join: prefill writes only prefill rows; decode partial writes its
+captured fork/join: prefill writes only prefill rows. Decode partial writes its
 private workspace, then merge writes only decode rows. Both must complete
 before the downstream output projection or any workspace reuse.
 
@@ -30,8 +30,8 @@ new kernel schedules. A no-win remains a diagnostic result.
 
 If retained, independence belongs to a pure startup execution plan. CUDA
 streams/events are terminal lowering, not model or scheduler policy. The
-executor retains all allocations and functions through the joined completion;
-cancellation never releases an in-flight branch. No analysis, allocation,
+executor retains all allocations and functions through the joined completion.
+Cancellation never releases an in-flight branch. No analysis, allocation,
 capture or extra host readback enters the token-step path. Ordered execution
 remains a numerically identical legal schedule, not a second model engine.
 
@@ -42,11 +42,11 @@ to justify adding production stream/event ownership as the main repair. One
 additional, bounded hypothesis was then tested: use the existing matrix
 attention artifact for a single ragged worklist containing **all** query rows,
 instead of a prefill worklist followed by a separate split-decode chain. This
-changes decode's numerical execution; it is not labeled bitwise-equivalent.
+changes decode's numerical execution. It is not labeled bitwise-equivalent.
 
 Both comparisons replay the same 29 exact mixed vectors, fragmented page
-mapping, runtime launch bounds, and frozen cubins. Both arms are graph-captured;
-removing host launch overhead cannot be counted as the candidate's gain.
+mapping, runtime launch bounds, and frozen cubins. Both arms are graph-captured.
+Removing host launch overhead cannot be counted as the candidate's gain.
 
 | Complete-chain replay | Ordered sum of medians, µs | Candidate sum, µs | Reduction | Per-vector decisions |
 | --- | ---: | ---: | ---: | --- |
@@ -94,9 +94,9 @@ has one excluded warmup and three measured waves, giving six waves per arm.
 | Frozen control | 4,917 | 104.13 | 1,501 | 50.33 |
 | Unified diagnostic | 4,791 | 106.87 | 1,456 | 49.14 |
 
-**Observed completion time fell 2.56%; output throughput increased 2.63%,
+**Observed completion time fell 2.56%. Output throughput increased 2.63%,
 but this serving result is invalidated by missing decode-row writes.** Control
-wave range was 4,886–4,950 ms; unified was 4,780–4,808 ms. This is a real
+wave range was 4,886–4,950 ms. Unified was 4,780–4,808 ms. This is a real
 timing change from an incorrect implementation, not a valid serving gain or
 closure of the remaining performance gap.
 
@@ -104,7 +104,7 @@ The immediately preceding matched vLLM/SGLang measurements were 4,494/4,545.5
 ms (113.93/112.64 tok/s). The incorrect diagnostic's timing corresponds to
 6.61%/5.40% longer completion time, but these are **not valid competitive
 performance gaps** because the diagnostic does not produce complete outputs.
-References were not restarted in this experiment; this is not a new matched
+References were not restarted in this experiment. This is not a new matched
 three-engine campaign or a result for every context length.
 
 ### Dispatch really changed
@@ -113,7 +113,7 @@ A separate Nsight Systems capture includes warmup and one measured wave:
 192 graph launches, 66 prefill/mixed graphs and 126 single-query graphs.
 **No prefill graph contains a separate decode-attention companion.** The
 existing partitioned prefill tail remains selected where its graph requires
-it; the experiment does not falsely report every prefill as one identical
+it. The experiment does not falsely report every prefill as one identical
 kernel. Single-query graphs retain their original decode routes. The trace
 contains 39,688 kernel invocations over both waves.
 
@@ -126,7 +126,7 @@ The workload generator uses the same deterministic token input for each row
 across trials. Compared with each arm's first measured wave, full output
 sequences repeated in **35/40 control comparisons versus 4/40 unified**.
 Only 4/48 cross-arm sequences were identical. Admission order and phase/shape
-selection can change between concurrent waves; this is **not proof of a data
+selection can change between concurrent waves. This is **not proof of a data
 race**, and random-token performance prompts are not a quality corpus.
 The follow-up now identifies a concrete diagnostic rewrite error: the
 partitioned merge retained its prefill-only write domain. Every one of the
@@ -157,14 +157,14 @@ coverage must precede another serving performance conclusion.
   [the matched comparison](BENCHMARK_EXECUTION_GRAPH_COMPARISON_2026-10-07.md).
 - Fork/join: `/home/wlc004s/lunaflux-mixed-fork-join-20261008.ZOVMDIUS`.
 - Unified replay: `/home/wlc004s/lunaflux-mixed-unified-20261008.kASJ9zTj`.
-- Serving: `/home/wlc004s/lunaflux-mixed-serving-20261008.fZfbeldp`;
-  completed ABBA is `timing-v2`, selected trace is `profile`.
+- Serving: `/home/wlc004s/lunaflux-mixed-serving-20261008.fZfbeldp`.
+  Completed ABBA is `timing-v2`, selected trace is `profile`.
 - Failed script setup attempts are preserved and excluded: an initial
   `.mbtx` array conversion, a receipt written to the wrong diagnostic path,
   and a retry-script parse error. They are not GPU timing results.
 
-GPU workloads were serialized. Serving was limited to 64 GiB/no swap;
-controllers/probes to 8 GiB and bridges to 2 GiB. Both serving arms retained
+GPU workloads were serialized. Serving was limited to 64 GiB/no swap.
+Controllers/probes to 8 GiB and bridges to 2 GiB. Both serving arms retained
 more than 99 GiB MemAvailable (32 GiB floor). All measured requests completed.
 
 The local changes are offline probes, MoonBit experiment/report helpers, and
@@ -177,7 +177,7 @@ measured route selection, not hide a model-name condition in CUDA lowering.
 
 All three archives were downloaded into a fresh, non-overwriting directory:
 `/tmp/lunaflux-mixed-chain-verified-20261008.JV0wzFfT`.
-Local archive hashes match the remote seals; every extracted `FILES.sha256`
+Local archive hashes match the remote seals. Every extracted `FILES.sha256`
 entry verifies (172 fork/join, 335 unified replay, 770 serving files).
 
 | Archive basename | SHA-256 |
@@ -188,13 +188,13 @@ entry verifies (172 fork/join, 335 unified replay, 770 serving files).
 
 The archives retain diagnostic sources, commands, outputs, failed setup
 attempts, the diagnostic worker, and the serving trace. They exclude copied
-model/deployment trees and build caches; frozen dependencies remain identified
+model/deployment trees and build caches. Frozen dependencies remain identified
 by their recorded paths and hashes. The sealed report predates this download
 index, avoiding a circular archive hash.
 
 The final self-contained probe source was rebuilt and reran all 29 unified
 vectors plus the four sanitizer tools successfully. MoonBit helper checks and
-focused tests passed, including the four AKO harness tests; the C++ launch
+focused tests passed, including the four AKO harness tests. The C++ launch
 geometry test passed with warnings treated as errors. This is not a full
 repository suite result: no production package was changed, and unrelated
 working-tree changes were preserved.

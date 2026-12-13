@@ -20,7 +20,7 @@ not repeated entries in the source/SASS export. A missing or reordered merge
 fails the collector instead of yielding a misleading complete-chain result.
 The collector also explicitly requests L2 read/write sectors.
 
-The earlier chain capture ran the initial complete-chain collector; the final
+The earlier chain capture ran the initial complete-chain collector. The final
 evidence transaction independently verified its four raw launches. Both cache
 captures ran the strengthened launch-verifying collector. Source snapshots are
 retained to distinguish these versions.
@@ -29,7 +29,7 @@ The selected ordinary control is candidate 468,
 `lunaflux_attention_decode_tile_compiler_v1_owned8_blockwise_f32_v4`. It uses
 KV32, D128, GQA2, block 64, two independently refilled K/V slots and the explicit
 `owned8-blockwise-f32-probability-v4` numerical law. Split partial 3903 has eight
-partitions; merge 3904 completes the chain. The C16 launch geometry is 16 x 8
+partitions. Merge 3904 completes the chain. The C16 launch geometry is 16 x 8
 for ordinary decode, 16 x 8 x 8 for partial and 16 x 16 for merge.
 
 ## Split merge is not the main cost
@@ -46,7 +46,7 @@ times, not alternating unprofiled acceptance samples.
 Merge accounts for approximately **1.06%** of this control chain. Partial has
 0.08 eligible warps per scheduler cycle in both captures. Its register count
 rises from 146 to 153 without a material replay improvement. This confirms the
-previous unprofiled non-win; it does not qualify the candidate.
+previous unprofiled non-win. It does not qualify the candidate.
 
 The serving trace discussed in the
 [route report](BENCHMARK_DECODE_ROUTE_AND_FAIRNESS_FIX_2026-10-06.md) is dominated
@@ -58,7 +58,7 @@ serving launch frequency are separate measurements and must both guide priority.
 
 The offline diagnostic changes only the 16-byte operand-copy policy:
 `cp.async.ca` becomes `cp.async.cg`. Both ordinary and split-partial entries are
-transformed; merge is unchanged. All 32 copy sites are checked, 16 per entry.
+transformed. Merge is unchanged. All 32 copy sites are checked, 16 per entry.
 The key/component order, shuffle tree, softmax, PV fold, page addressing,
 layout, stage lifetimes, synchronization and launch reservation remain fixed.
 No FMA, fast-math or numerical-tolerance change is allowed.
@@ -69,7 +69,7 @@ non-overwriting root contains the corrected 32-site transform. Failed evidence
 is not relabeled as a completed GPU run.
 
 Five alternating pairs per cell produce these results. Gains are **median
-paired completion-time gains**; a positive value means faster. Acceptance
+paired completion-time gains**. A positive value means faster. Acceptance
 requires every pair to gain at least 1%. Independent medians are not used to
 override a paired non-win.
 
@@ -85,7 +85,7 @@ override a paired non-win.
 All **30** samples passed bitwise equality, the independent scalar oracle and
 KV integrity checks. The accepted ordinary long-C2 cell does not justify a
 global default: the existing split control is already faster in that workload,
-and the split bypass candidate fails the robust acceptance rule.
+and the split bypass candidate fails the reliable acceptance rule.
 
 ## C16 waits move rather than disappear
 
@@ -119,7 +119,7 @@ location, not evidence that removing the barrier is safe or beneficial.
 
 Stall ratios are cycles per active issue, **not additive wall-time shares**.
 L2 sectors describe 32-byte requests, not bytes necessarily read from DRAM.
-The GB10b profiler does not expose the requested DRAM-byte counter; its absence
+The GB10b profiler does not expose the requested DRAM-byte counter. Its absence
 must not be reported as zero traffic or used to claim DRAM saturation.
 
 ## Long, low-batch behavior differs
@@ -159,9 +159,9 @@ synchronization by inspection. This experiment does not yet prove that such a
 schedule wins.
 
 Last verified serving remains **225.600 output tokens/s**, 4096-input/64-output
-C16. Historical matched vLLM/SGLang controls are 243.03/241.85; they were not
+C16. Historical matched vLLM/SGLang controls are 243.03/241.85. They were not
 rerun here. The end-to-end parity gate remains open. The broader **“fix all”**
-request is incomplete; no new whole-engine improvement is claimed.
+request is incomplete. No new whole-engine improvement is claimed.
 
 ## Evidence and reproduction
 

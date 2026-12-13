@@ -3,7 +3,7 @@
 This is the current integration inventory. Earlier entries in
 [the execution workstream](MINIMAX_H3_EXECUTION.md) are chronological records,
 not a current list of missing modules. This round implements numerical code
-and native orchestration; it does not claim a successful GPU generation.
+and native orchestration. It does not claim a successful GPU generation.
 
 ## Implemented composition
 
@@ -29,8 +29,8 @@ not a substitute for executable kernels.
 ## Checkpoint-to-request bootstrap — 2026-10-10
 
 The remaining full-request work connects actual checkpoint components to those
-prepared owners. Startup retains each model-owned packing next to its allocation;
-typed denoiser borrowing resolves input, timestep, output, context, refiners and
+prepared owners. Startup retains each model-owned packing next to its allocation.
+Typed denoiser borrowing resolves input, timestep, output, context, refiners and
 all DiT layers without reconstructing fixed allocation-index tables in a CLI.
 This is preparation-time metadata selection, not payload validation or hashing.
 All consumers retain an explicit weight lease until their queues are drained.
@@ -39,12 +39,12 @@ Real text encoding and standalone audio/video decoding have executed on Spark,
 but they do not prove joint generation. Full execution must consume genuine
 encoded conditioning, initialize explicit noise, run every scheduled prediction
 and both RF updates, then feed the resulting latents to both real decoders.
-Reference-media inputs must be encoded; fabricated hidden conditioning is not an
+Reference-media inputs must be encoded. Fabricated hidden conditioning is not an
 acceptable substitute. Component weights, modules and scratch have separate
 lifetimes and must fit the cumulative per-host memory budget.
 
 `PredictionSources` is the common immutable geometry used by both AOT export
-and program bootstrap; it preserves the existing CUDA bytes and symbol names.
+and program bootstrap. It preserves the existing CUDA bytes and symbol names.
 `PredictionPrograms` prepares all schedule-derived variants once and preflights
 the sum of their exact block/timestep/output workspace layouts before touching
 the device. A partial prepare retains each program for reverse cleanup. It
@@ -73,26 +73,26 @@ the producer has already executed.
 ## Correctness and lifecycle changes
 
 - BF16 learned-position interpolation follows the pinned reference's rounding
-  after coefficients, products and ordered additions, rather than one F32 sum.
+  after coefficients, products and ordered additions, instead of one F32 sum.
 - Video inverse normalization preserves reference subtraction/division order,
   and the output path performs the final clamp and crop.
 - Audio output preserves the reference's rounded latent duration. At 124 video
-  frames, 207 latent frames decode to 165,600 samples per channel; the requested
+  frames, 207 latent frames decode to 165,600 samples per channel. The requested
   duration's 165,333 samples must not be used to reject or silently trim this.
-- Request cancellation is sticky; failed stages cannot be replayed. Reverse
+- Request cancellation is sticky. Failed stages cannot be replayed. Reverse
   cleanup retains its cursor after a failed drain or release, including partial
   preparation. A release retry does not drain a partly released owner again.
 - Every supplied decoder and conditioning owner is retained before fallible
-  denoising queue construction; consumers close before producers.
+  denoising queue construction. Consumers close before producers.
 - Plan equality alone is insufficient to connect device buffers. Startup joins
   must also check the actual latent allocation and region, including decoder
-  phase, rather than accepting a same-shaped different request.
+  phase, instead of accepting a same-shaped different request.
 
 ## Remaining execution qualification
 
 Native tests cover planning, source structure, metadata, lifecycle failures,
 packing and reference fixtures. They do not execute generated CUDA. Several new
-encoders/decoders are correctness-oriented scalar CUDA lowerings; no performance
+encoders/decoders are correctness-oriented scalar CUDA lowerings. No performance
 equivalence to an optimized H3 engine is asserted.
 
 The next physical boundary is to compile the exported modules, bind a real
@@ -104,12 +104,12 @@ this implementation round.
 Media inputs are decoded numeric arrays with explicit grids/timestamps. Container
 decoding, audio resampling and file output muxing are outside these numeric
 adapters. Request bootstrap/serving must not silently fabricate conditioning,
-noise or unsupported media. Reference posterior sampling accepts explicit noise;
-matching another runtime's RNG byte stream requires its corresponding input.
+noise or unsupported media. Reference posterior sampling accepts explicit noise.
+Matching another runtime's RNG byte stream requires its corresponding input.
 
 Reference encoder startup retains a lightweight weight manifest after upload,
 not its host tensor payloads. Its current segmented VAE allocation is separate
-from packed decoder weights; both copies count against the explicit device
+from packed decoder weights. Both copies count against the explicit device
 budget. Program workspaces, AOT modules and normalized audio-weight caches have
 their own owners and budgets and must also be included in deployment sizing.
 

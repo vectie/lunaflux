@@ -2,7 +2,7 @@
 
 Update: the [all-new selected benchmark](BENCHMARK_ALL_NEW_SELECTED_2026-09-30.md)
 now measures these paths in serving. They are active, but the forced new-family
-selection regresses; the 190.48 tok/s result below remains the prior selection,
+selection regresses. The 190.48 tok/s result below remains the prior selection,
 not the performance of this implementation.
 
 This implementation continues the [selected-schedule repair](BENCHMARK_SELECTED_SCHEDULES_2026-09-30.md).
@@ -34,10 +34,10 @@ optional bucket routes, and query metadata in one canonical record.
 Blockwise decode is not the old ordered per-key FP32 recurrence. It carries a
 distinct numeric identity, symbol and runtime ABI. Startup rejects a symbol/law
 mismatch and does not infer split-K entry points from the blockwise module.
-Its different reduction order requires numerical validation; merely retaining
+Its different reduction order requires numerical validation. Merely retaining
 F32 storage does not establish bitwise equivalence.
 
-Measurements refine selection; they must not require calibration of every
+Measurements refine selection. They must not require calibration of every
 physical GPU. Device identity is measurement provenance, while reuse eligibility
 is a compatible hardware/configuration class plus compiler, numeric law, source
 and exact workload. Absence of compatible observations retains an explicit
@@ -48,7 +48,7 @@ unmeasured legal selection. Per-cell kernel wins are not whole-serving wins.
 Each workstream needs pure-plan and actual-source regression tests. Integration
 tests cover sidecar round trips, incompatible ownership, numerical-law mismatch
 and graph-bucket launch propagation. Hardware checks are serialized and preserve
-at least 32 GiB available memory; bounded kernel probes do not load a model.
+at least 32 GiB available memory. Bounded kernel probes do not load a model.
 
 ## Implemented paths
 
@@ -67,7 +67,7 @@ at least 32 GiB available memory; bounded kernel probes do not load a model.
 - V2 calibration records preserve ten independent workload cells, actual and
   captured geometry, source/toolchain identity, performance compatibility class,
   and UUID provenance. The real exporter consumes workload-scoped observations.
-  A named cell supplies the selected AOT package; automatic cross-cell runtime
+  A named cell supplies the selected AOT package. Automatic cross-cell runtime
   dispatch is not introduced here. See
   [calibration usage](../benchmarks/gpu_pipeline/SELECTED_POLICY_CALIBRATION.md).
 
@@ -85,8 +85,8 @@ formatting were regenerated/checked. The runtime builder script type-checks.
 A repository-wide warning-denied check additionally encountered two unrelated
 working-tree warnings: `fragile_catch_all` in
 `engine/joint_diffusion_execution/pipeline.mbt:91`, and `alert_internal` in
-`runtime/remote_tls/channel.mbt:174`. Those other workstreams were left intact;
-this is not a claim of a clean full-repository check.
+`runtime/remote_tls/channel.mbt:174`. Those other workstreams were left intact.
+This is not a claim of a clean full-repository check.
 
 No new end-to-end serving performance or production-readiness claim is made.
 
@@ -95,7 +95,7 @@ No new end-to-end serving performance or production-readiness claim is made.
 Implementation commit: `7b6f0468`. Tests ran sequentially on GB10 `sm_121`,
 UUID `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`, CUDA 13.0.88. The harness
 required an idle GPU and at least 32 GiB `MemAvailable` before each bounded
-subprocess. No model was loaded; the GPU was idle after completion.
+subprocess. No model was loaded. The GPU was idle after completion.
 
 | Path | Numerical coverage | Result |
 | --- | --- | --- |
@@ -107,16 +107,16 @@ subprocess. No model was loaded; the GPU was idle after completion.
 
 A separate packed-ingress checksum pass produced **80 records, 32 matching
 dimension/token groups, zero mismatches** between h1/h2/h4 where available.
-This checks output and complete KV bytes in addition to the independent oracle;
-it does not establish bitwise equality outside the tested inputs.
+This checks output and complete KV bytes in addition to the independent oracle.
+It does not establish bitwise equality outside the tested inputs.
 
 Remote result directories under `/home/wlc004s/`:
 
-- `lunaflux-four-paths.rto0GQsL` — packed ingress sanitizers.
-- `lunaflux-four-decode.FxpIJgjm` — decode oracle and sanitizers.
-- `lunaflux-four-prefill.VNlLKcBC` — bounded prefill oracle and sanitizers.
-- `lunaflux-head-checksums.mcqpsgAF` — packed checksums and calibration probe build.
-- `lunaflux-four-prefill-full.w8zga3c6` — extended-history prefill oracle.
+- `lunaflux-four-paths.rto0GQsL`: packed ingress sanitizers.
+- `lunaflux-four-decode.FxpIJgjm`: decode oracle and sanitizers.
+- `lunaflux-four-prefill.VNlLKcBC`: bounded prefill oracle and sanitizers.
+- `lunaflux-head-checksums.mcqpsgAF`: packed checksums and calibration probe build.
+- `lunaflux-four-prefill-full.w8zga3c6`: extended-history prefill oracle.
 
 Sources, binaries and results were archived without replacing prior runs and
 downloaded to

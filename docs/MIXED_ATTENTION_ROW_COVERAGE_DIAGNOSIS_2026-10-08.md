@@ -18,7 +18,7 @@ Relevant source:
 - `kernels/luna_cuda_attention_tile_source/source_query_metadata.mbt`: matrix
   partial consumes explicit tile records.
 - `kernels/luna_cuda_attention_tile_source/partitioned_source.mbt`: prefill
-  merge enumerates only prefill rows; decode merge owns decode rows.
+  merge enumerates only prefill rows. Decode merge owns decode rows.
 - `engine/device_step/attention_phase_executor.mbt`: original startup rewrite
   retains a decode companion after the final attention writer.
 - `benchmarks/gpu_pipeline/mixed_unified_serving.mbtx`: the prior diagnostic
@@ -41,7 +41,7 @@ vector: `106:8086,1:8215,1:8211,1:8207,1:8203,1:8199,1:8195,1:8220`.
 Queries/keys are zero and each request's V is its row index plus one. Every
 output element therefore has an independent exact constant-row oracle.
 Physical pages are permuted. Before each of eight repeats, every output is
-poisoned with alternating +1024/-1024; valid outputs cannot equal either.
+poisoned with alternating +1024/-1024. Valid outputs cannot equal either.
 
 | Executed chain | Unwritten output elements per invocation | Incorrect prefill values | Numerical result |
 | --- | ---: | ---: | --- |
@@ -59,7 +59,7 @@ The first reproduction used the probe's narrow tail grid. The final-source
 recheck uses the actual captured grids: wide `63×16×1`, tail partial
 `64×16×8` plus merge `64×16×1`, decode partial `8×8×8` plus merge `8×16×1`.
 The source guard permits reusing the probe's ABI loader without another main
-function; production binaries and kernels are not changed.
+function. Production binaries and kernels are not changed.
 
 ## Saved serving results corroborate the cause
 
@@ -72,10 +72,10 @@ missing write appear to be output nondeterminism.
 
 The tail index is inferred from the existing per-request timestamps: the
 decode token issued with the final request's first token. Timestamp matching
-is bounded to 20 ms; this is correlation with the physical reproduction, not
+is bounded to 20 ms. This is correlation with the physical reproduction, not
 a replacement for a captured per-request execution ID. The remaining 4/40
 unified comparisons are identical. Control has 5/40 differences, none starting
-at that predicted tail index; their cause is not established by this audit.
+at that predicted tail index. Their cause is not established by this audit.
 
 ## Why prior gates did not catch it
 
@@ -94,8 +94,8 @@ at that predicted tail index; their cause is not established by this audit.
 The earlier 2.63% serving throughput increase is withdrawn as a valid
 optimization result. It is a timing observation from an incorrect worker.
 The unchanged control's 104.13 tok/s remains valid for its measured workload.
-The ordinary-kernel synthetic chain measurements remain limited replay data;
-they do not validate this serving substitution or whole-model quality.
+The ordinary-kernel synthetic chain measurements remain limited replay data.
+They do not validate this serving substitution or whole-model quality.
 
 ## Architectural repair direction
 
@@ -136,7 +136,7 @@ remaining vLLM/SGLang performance gap.
 
 Only diagnostic probes/reporting changed locally. GPU work is serialized under
 an 8 GiB/no-swap user-systemd limit and a 32 GiB MemAvailable admission floor.
-The initial runner parse failure is retained; it performed no GPU work.
+The initial runner parse failure is retained. It performed no GPU work.
 
 ## Completed validation
 

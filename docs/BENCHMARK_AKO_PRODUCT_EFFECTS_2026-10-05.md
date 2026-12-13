@@ -3,7 +3,7 @@
 ## Decision
 
 Do not enable this candidate. Both machines ran the three timing cells
-concurrently; paired reductions range from −0.02% to +1.02%. None passes the
+concurrently. Paired reductions range from −0.02% to +1.02%. None passes the
 unchanged five-pair, 3%-per-pair threshold. Production sources and selection
 remain unchanged. This is a measured rejection, not a new serving speedup.
 
@@ -24,7 +24,7 @@ This tests compiler scheduling freedom, not removal of necessary read effects
 or synchronization. The helper is a pure source transformation with regression
 tests, in an offline MoonBit driver. It adds no request JIT, model-specific
 branch, runtime check or new production IR. Its recipe explicitly says
-production_admission=false; retained baseline lowering identities are not
+production_admission=false. Retained baseline lowering identities are not
 presented as an authentic production receipt for the transformed artifact.
 
 Both hosts use CUDA13.0.88, sm121, fixed compiler flags and the same frozen
@@ -40,7 +40,7 @@ Executable text changes78,208→78,592 bytes:
 - Baseline SHA: 62e5de8dd753c52009f7b9385a6b14a2350024fbd422cadc684edbc75719f65c.
 - Candidate SHA: a1be8ae5ca5b433d351f3938baa39bf9fc2e2da30eb137b9d3efe34667761e8e.
 
-Candidate executable text matches across hosts; whole cubin hashes differ
+Candidate executable text matches across hosts. Whole cubin hashes differ
 because independently compiled debug/source paths differ. Each host's two
 candidate compiles match exactly. Registers remain234 (240 allocated), zero
 spills/stack, two resident register/shared-limited CTAs. Launch block128,
@@ -79,8 +79,8 @@ Matched .179 Q2048/R2/H28672 counters:
 | Barrier / average warp latency | 3.08% | 5.57% |
 
 Arithmetic and matrix-read counts do not decrease. Address/control support
-increases: LOP3 +3,739,648; IMAD.SHL +2,785,280; IADD3 +936,960; S2UR/UMOV/ULEA
-each +934,912; SHF.R +915,456, along with MOV/NOP increases. Total instructions
+increases: LOP3 +3,739,648. IMAD.SHL +2,785,280. IADD3 +936,960. S2UR/UMOV/ULEA
+each +934,912. SHF.R +915,456, along with MOV/NOP increases. Total instructions
 grow1.46%. Lower wait/throttle fractions are not acceptance evidence when
 unprofiled time stays flat and other costs increase.
 
@@ -93,9 +93,9 @@ acceptance.
 The result rejects simply loosening this assembly boundary as the main remedy.
 It does not show that all MMA scheduling is optimal. The next intervention
 must reduce the real operand/address/publication critical path without adding
-support work; another maximum/guard cleanup or blanket assembly qualifier
+support work. Another maximum/guard cleanup or blanket assembly qualifier
 change is not justified by this data. Any explicit product pipeline must
-demonstrate changed issue/load dependencies and whole-chain time, rather than
+demonstrate changed issue/load dependencies and whole-chain time, instead of
 assuming freedom alone produces better code.
 
 ## Correctness, bounded memory and reproduction
@@ -106,13 +106,13 @@ Q2048/R2/H28672 memcheck pass with zero errors/hazards. This is kernel diagnosti
 coverage, not whole-model quality or untested shape admission.
 
 Minimum observed MemAvailable122,200,532KiB exceeds the33,554,432KiB reserve.
-CPU units8GiB/no swap/TasksMax128/300s; GPU units16GiB/no swap/TasksMax64/600s.
+CPU units8GiB/no swap/TasksMax128/300s. GPU units16GiB/no swap/TasksMax64/600s.
 Both GPUs are idle at terminal checks. No million-token/model allocation occurs.
 
-Helpers: ako_product_effects.mbtx prepares the frozen baseline transformation;
-ako_long_schedule.mbtx handles contract/validation/profile/finish with
-product-effects-v1; ako_trial.mbtx performs fixed paired trials;
-ako_code_identity.mbtx compares symbol text; ako_long_schedule_report.mbtx
+Helpers: ako_product_effects.mbtx prepares the frozen baseline transformation.
+Ako_long_schedule.mbtx handles contract/validation/profile/finish with
+product-effects-v1. Ako_trial.mbtx performs fixed paired trials.
+Ako_code_identity.mbtx compares symbol text. Ako_long_schedule_report.mbtx
 reduces the raw timing/SASS counters. Standalone warning-denied checks and
 tests pass: product1, schedule1, report2. No unrelated dirty changes are staged.
 
@@ -126,6 +126,6 @@ tests pass: product1, schedule1, report2. No unrelated dirty changes are staged.
 - .178 archive: 97fdcd7fc4d962239db30fd979aebd5364e82e5a435fc2db66bcc00abbe90bf5.
 - .179 archive: b382c3f52d8811aec5173dd2e179e791b956ffaa08bad2be9d6063c4ea974c7a.
 
-Downloaded archives use unique paths; archive hashes and each measurement
+Downloaded archives use unique paths. Archive hashes and each measurement
 manifest entry verify locally. Raw generated source, recipe, exact probe/spec,
 timing pairs, profiler report/SASS and sanitizer logs are preserved.

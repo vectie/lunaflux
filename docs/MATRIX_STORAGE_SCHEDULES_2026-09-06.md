@@ -10,12 +10,12 @@ benchmark or a comparison with vLLM/SGLang. Static serving defaults are unchange
 schedule choices. They preserve the ordered reduction. The projection compiler
 passes these choices into source generation, local-storage accounting and graph
 launch geometry. The BF16 artifact producer consumes optional typed offline
-records; no request-time benchmarking or new runtime JIT is introduced.
+records. No request-time benchmarking or new runtime JIT is introduced.
 
 Selected-row residency gathers an input row tile once outside the reduction
 fold. This is a storage-placement decision, not an unconditional consequence of
 CSE. Inactive output groups still participate in shared-memory gathering and
-barriers; masked stores handle the partial vocabulary tile.
+barriers. Masked stores handle the partial vocabulary tile.
 
 The matrix-tiled MLP now describes its actual 16x16x16 primitive separately from
 its output distribution. Its maximum launch envelope also covers the decode
@@ -26,7 +26,7 @@ envelope could leave intermediate decode columns uncomputed.
 
 RTX 5060 Ti, BF16, input width 1024. Dense output width 1024, standalone QKV
 output width 4096, MLP intermediate width 3072, vocabulary 151936. Means of
-three paired trials; CUDA Graph replay, 50 iterations for distribution and 10
+three paired trials. CUDA Graph replay, 50 iterations for distribution and 10
 for resident-head tests. Both variants use identical data and output checks.
 
 | Kernel / schedule | Rows | Previous µs | New µs | Speedup |
@@ -61,7 +61,7 @@ not an independent model-quality reference test.
 ## Reproduction and remaining work
 
 GPU UUID `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`, PCI
-`00000000:17:00.0`; CUDA 13.1.115, `--fmad=false --maxrregcount=128`.
+`00000000:17:00.0`. CUDA 13.1.115, `--fmad=false --maxrregcount=128`.
 The archive contains generated source, cubins, probes, MoonBit automation,
 per-trial logs, sanitizer logs and full CSV vectors, including losing choices:
 
@@ -78,5 +78,5 @@ architecture-only target key is not enough to generalize these timings to all
 GPUs sharing an instruction-set target.
 
 Affected package tests and warning-denied native compilation pass. The full
-suite aborts in the FP8 projection identity test; the same abort reproduces on
+suite aborts in the FP8 projection identity test. The same abort reproduces on
 the untouched starting commit `5713b2c`. No full-suite pass is claimed.

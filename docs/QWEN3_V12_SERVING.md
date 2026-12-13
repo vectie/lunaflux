@@ -38,7 +38,7 @@ scripts/materialize-qwen3-bf16-v12-launch.sh ... LISTEN_PORT NEW_OUTPUT openai-r
 ```
 
 Materialize the two profiles into different new output directories. Each
-invocation prints its exact launch SHA-256; the runtime argument is the output
+invocation prints its exact launch SHA-256. The runtime argument is the output
 directory suffixed with that digest.
 
 ## Opaque CLI descriptor contract

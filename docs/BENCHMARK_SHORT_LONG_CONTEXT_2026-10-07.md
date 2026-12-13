@@ -4,7 +4,7 @@ Fresh Qwen3-0.6B BF16 measurements on Spark .179 show a workload-dependent
 gap, not a uniform LunaFlux slowdown. At 128-token input and concurrency one,
 LunaFlux completes approximately 20% sooner than both references. At 4K/C16
 it takes 8.39%/7.40% longer than vLLM/SGLang. The largest measured gap is
-8K/C8: 52.35%/48.95% longer. At 32K/C1 it is approximately level with vLLM;
+8K/C8: 52.35%/48.95% longer. At 32K/C1 it is approximately level with vLLM.
 SGLang has lower first-token latency, while LunaFlux has faster subsequent
 token delivery. A 256-token output reverses that total-time comparison.
 
@@ -14,8 +14,8 @@ engine. The measurements do not establish numerical or language-quality parity.
 
 The subsequent [mixed calibration repair](BENCHMARK_MIXED_CALIBRATION_REPAIR_2026-10-07.md)
 reduces 8K/C8 LunaFlux completion time to 4972 ms and raises throughput to
-102.98 tok/s. The original frozen-selection measurements below remain intact;
-the repair is a separate alternating campaign with selected-route verification.
+102.98 tok/s. The original frozen-selection measurements below remain intact.
+The repair is a separate alternating campaign with selected-route verification.
 
 ## Workload and timing boundary
 
@@ -27,16 +27,16 @@ vLLM → LunaFlux → SGLang, then SGLang → LunaFlux → vLLM. GPU work is ser
 
 All engines use the same pinned model weights and exactly matching input
 token-ID vectors, greedy sampling, no early EOS, and fixed output lengths.
-Prefix caching is disabled in the references; the LunaFlux route is uncached.
+Prefix caching is disabled in the references. The LunaFlux route is uncached.
 Inputs are deterministic, row-specific pseudorandom selections from twelve
 low token IDs. The additional 32K diverse control selects from 1,000 IDs.
-Neither distribution is a natural-language corpus. Tokenization is excluded;
-client submission, adapter/serving, streaming and response completion are included.
+Neither distribution is a natural-language corpus. Tokenization is excluded.
+Client submission, adapter/serving, streaming and response completion are included.
 
 Throughput is aggregate **output tokens divided by median complete-wave wall
 time**, including prefill. It is not input-plus-output throughput or standalone
 decode speed. Positive completion deltas mean LunaFlux takes longer. Context
-length is per request; C denotes concurrent requests. For example, 8K/C8 is
+length is per request. C denotes concurrent requests. For example, 8K/C8 is
 an eight-element input vector of 8,192 tokens, not one 65,536-token context.
 
 ## Complete request results
@@ -56,18 +56,18 @@ an eight-element input vector of 8,192 tokens, not one 65,536-token context.
 | 32512 diverse / 64 / 1 | 16.16 | 16.05 | 17.15 | −0.65% / +6.15% |
 
 Median complete-wave times, in LunaFlux/vLLM/SGLang order, are 446/556.5/551 ms
-for 128/64/C1; 4562.5/4209.5/4248 ms for 4K/C16;
-6876.5/4513.5/4616.5 ms for 8K/C8; and 7624.5/7276.5/6800.5 ms for 32K/C2.
+for 128/64/C1. 4562.5/4209.5/4248 ms for 4K/C16.
+6876.5/4513.5/4616.5 ms for 8K/C8, and 7624.5/7276.5/6800.5 ms for 32K/C2.
 The 8K/C8 measured ranges are 6862–6890, 4498–4539 and 4572–4653 ms:
-the large gap appears across both starts rather than coming from one slow wave.
-The 32K/C1 difference against vLLM is below 1%; no significance or universal
+the large gap appears across both starts instead of coming from one slow wave.
+The 32K/C1 difference against vLLM is below 1%. No significance or universal
 winner is inferred from six waves.
 
 ## First token and token delivery
 
 TTFT p50/p95 pools individual requests across the six measured waves.
 Mean TPOT is each request's first-to-last token interval divided by
-output_count−1; the table gives the median of those request means. Quantiles
+output_count−1. The table gives the median of those request means. Quantiles
 use linear interpolation, R7. All times are milliseconds.
 
 | Input / output / C | LunaFlux TTFT p50 / p95 | vLLM TTFT p50 / p95 | SGLang TTFT p50 / p95 | Mean TPOT p50 LunaFlux / vLLM / SGLang |
@@ -85,7 +85,7 @@ use linear interpolation, R7. All times are milliseconds.
 | 32512 diverse / 64 / 1 | 2488 / 2495.5 | 2463 / 2468.75 | 2161.5 / 2168 | 23.04 / 23.87 / 24.61 |
 
 At 8K/C8, both TTFT and subsequent delivery are slower. Pooled stream-interval
-p95 is 213.85 ms for LunaFlux, 97 ms for vLLM and 41 ms for SGLang; p50 is
+p95 is 213.85 ms for LunaFlux, 97 ms for vLLM and 41 ms for SGLang. P50 is
 40/38/39 ms. A median inter-token interval alone would conceal this tail.
 At 32K/C2 the corresponding p95 is 197.5/188.25/40 ms.
 These are client SSE arrival times, including batching and stream buffering,
@@ -102,7 +102,7 @@ Neither control removes the batched 8K gap.
 Agreement counts below compare each entire wave's ordered generated token
 vectors against LunaFlux: six paired waves per reference. One unequal request
 makes the wave unequal. Within-engine counts compare individual request
-vectors with that row's first measured vector across both starts; denominators
+vectors with that row's first measured vector across both starts. Denominators
 exclude that first vector.
 
 | Input / output / C | Whole-wave agreement vLLM / SGLang | Within-engine changed vectors LunaFlux / vLLM / SGLang |
@@ -120,7 +120,7 @@ exclude that first vector.
 | 32512 diverse / 64 / 1 | 6/6 / 6/6 | 0/5 / 0/5 / 0/5 |
 
 Identical inputs and counts pass for every measured request. The differing
-vectors remain a correctness/quality question; timing cannot explain them.
+vectors remain a correctness/quality question. Timing cannot explain them.
 This campaign neither relaxes accuracy requirements nor attributes all
 differences to floating-point rounding without replay evidence.
 
@@ -132,10 +132,10 @@ The device is Spark .179's GB10, sm121, 48 SMs, UUID
 LunaFlux uses the current **selected frozen serving configuration**, not a
 dirty-tree rebuild or the later unpromoted typed-prefill/synchronization
 prototypes. Runtime SHA-256:
-`619140a64d70d77d9f6494de4e1e8103b6e1565750fc2015cbf687c0e534f8e8`;
-worker SHA-256:
-`7da40e6f9f8c07f4152baa1796871651057ff4c9579b9c97fe1ebfa2d3f1ac70`;
-selected bundle SHA-256:
+`619140a64d70d77d9f6494de4e1e8103b6e1565750fc2015cbf687c0e534f8e8`.
+Worker SHA-256:
+`7da40e6f9f8c07f4152baa1796871651057ff4c9579b9c97fe1ebfa2d3f1ac70`.
+Selected bundle SHA-256:
 `651b0d05ad38074bdd1a63ab608f5add41b5c81c16c9e8fade5a9c228a1c9858`.
 The selected bundle and execution manifest are copied into the evidence.
 
@@ -147,7 +147,7 @@ for SGLang. New containers reuse these exact images and recorded commands.
 Both use BF16, at most 32 running sequences, a 40,960-token context limit,
 and 0.4 static/GPU memory fractions. LunaFlux has a 32,768-token per-request
 context limit and 131,072-token aggregate KV capacity. These memory allocation
-policies are recorded, not presented as identical. Largest input is 32,512;
+policies are recorded, not presented as identical. Largest input is 32,512,
 with 256 output tokens it fits LunaFlux's context limit exactly. No 1M context
 support or larger-model performance follows from these results.
 
@@ -155,7 +155,7 @@ Serving processes/containers are capped at 64 GiB, bridge at 2 GiB and
 controller at 8 GiB, with zero additional swap. A 500 ms memory monitor enforces
 a 32 GiB host MemAvailable reserve. Minimum observed available memory across
 each engine's two starts is 99.68 GiB for LunaFlux, 65.75 GiB for vLLM and
-63.71 GiB for SGLang. The reserve is never breached; these host values are not
+63.71 GiB for SGLang. The reserve is never breached. These host values are not
 per-engine allocation measurements. Both LunaFlux starts drain, close their
 child, exit zero and have empty runtime stderr. The controller exits zero and
 the terminal GPU has no compute process. Production is unchanged.
@@ -178,7 +178,7 @@ full extraction into that directory's `extracted` subdirectory.
 
 Raw request bodies, SSE, complete token/timestamp vectors, memory samples,
 start commands and outcomes remain preserved. `comparison.json` contains six
-wave samples per engine/cell; `timing-vectors-summary.json` contains per-request
+wave samples per engine/cell. `timing-vectors-summary.json` contains per-request
 quantiles, pooled stream intervals and repeatability counts. Automation is
 `benchmarks/gpu_pipeline/short_long_serving_20261007.mbtx`,
 `short_long_metrics_20261007.mbtx` and the reused
@@ -190,7 +190,7 @@ The next diagnostic workload should be **8K/64/C8**, with 4K/C16 and 32K/C2
 as controls. Its TTFT and token-delivery tail both worsen even though the
 aggregate prompt count matches 4K/C16. Selected-workload traces and counters
 are needed to separate scheduling/chunk geometry, kernel execution and
-submission waits; this timing-only run does not identify their causal shares.
+submission waits. This timing-only run does not identify their causal shares.
 Short C1 is already faster in these cells, so a universal claim that every
 path is 20% slower is not supported. These results also cannot be labeled a
 gain from the unpromoted prototypes, which this campaign does not execute.

@@ -13,7 +13,7 @@ inside the upstream stb header, and one vague filename.
 
 - Split 34 MoonBit files into focused files in their existing packages. A
   preservation check confirms that all 510 declaration blocks remain exactly
-  once and unchanged; public names, ownership, visibility and signatures stay
+  once and unchanged. Public names, ownership, visibility and signatures stay
   the same.
 - Extract vendor capture-budget reservation and two export-receipt printers
   from the two functions that exceeded a file budget by themselves. Inlining
@@ -30,16 +30,16 @@ inside the upstream stb header, and one vague filename.
   stays inside the first-party audit.
 - Replace the 1,587-line advanced-model shell validator with a small MoonBit
   runner and explicit data retaining all 588 predicates and 107 validation
-  packages. Production dependency checks distinguish test-only imports;
-  hostile fixtures prove forbidden runtime imports still reject.
+  packages. Production dependency checks distinguish test-only imports.
+  Hostile fixtures prove forbidden runtime imports still reject.
 - Move canonical physical-campaign record verification into a bounded MoonBit
   helper. Twelve valid/hostile records agree with the original Bash oracle.
   The campaign's argument admission, stage ordering, process groups, sealing
   and exact evidence checks remain in place.
 - Update source guards to inspect the declarations' new locations, including
   all newly separated hot-path files. Repair stale `Int` and environment-name
-  anchors to match the existing `Int32` declarations and C implementation;
-  no execution constant, native ABI or runtime implementation changes.
+  anchors to match the existing `Int32` declarations and C implementation.
+  No execution constant, native ABI or runtime implementation changes.
 
 `moon info` reports no generated-interface changes. No CUDA arithmetic,
 numerical tolerance, fixture size, lifecycle transition or test was weakened.
@@ -48,7 +48,7 @@ numerical tolerance, fixture size, lifecycle transition or test was weakened.
 
 The initial whole-checkout audit also encountered 159 oversized files and 77
 upstream/generated marker findings under ignored artifact trees. These are
-preserved outside the maintained source tree rather than deleted, edited or
+preserved outside the maintained source tree instead of deleted, edited or
 given new audit exemptions:
 
 | Compatibility path | Preserved sibling artifact directory |
@@ -58,8 +58,8 @@ given new audit exemptions:
 | `benchmarks/qwen3_comparison/results` | `../lunaflux-artifacts/structural-debt-20261120/qwen3-comparison-results` |
 
 Before relocation, Git confirmed that each tree contained no tracked files
-and was already ignored. Same-filesystem renames preserve all artifact bytes;
-local symbolic links keep existing producer and replay paths usable. The
+and was already ignored. Same-filesystem renames preserve all artifact bytes.
+Local symbolic links keep existing producer and replay paths usable. The
 external `relocations.json` records the exact destinations. The existing
 ignore entries now handle directories and their compatibility links. No
 absolute local link is committed, and `moon clean` cannot delete the archive.
@@ -75,13 +75,13 @@ no diff.
 The full Linux AArch64 native suite passes **5,546/5,546 tests**. The converted
 advanced-model validator passes its full default flow: all **588 predicates**,
 formatting and warning-denied checking of **107 packages**, and **824/824 native
-tests**. The ten existing optional model-asset notices are unchanged; no new
+tests**. The ten existing optional model-asset notices are unchanged. No new
 skip condition was added.
 
 The tested code is committed through
 `96e13642b0495b887973f3602c584ead2a35d2d8`. The source archive has SHA-256
-`0712fc6cf32f3d7f44a68d2b7851aee497e9d9609d540f714d6da2f0078794cf`;
-subsequent closure documentation changes no tested code. The native run uses
+`0712fc6cf32f3d7f44a68d2b7851aee497e9d9609d540f714d6da2f0078794cf`.
+Subsequent closure documentation changes no tested code. The native run uses
 the matched MoonBit `v0.10.15+943464bfa` toolchain. The converted-validator
 container adds ripgrep to the same base image. Both runs disable networking
 and pass no hardware devices through.
@@ -94,9 +94,9 @@ The codec ASan/UBSan probe passes its PNG/JPEG, buffered-entropy, truncation and
 allocation-balance checks. The debt-policy hostile self-tests, advanced-model
 hostile fixtures, canonical-evidence equivalence, token-step/no-hashing,
 physical-transport, process-ABI and current-source campaign boundary checks
-also pass. These are software checks; no powered robot or new physical GPU
+also pass. These are software checks. No powered robot or new physical GPU
 campaign was run.
 
 Git's whitespace check reports two pre-existing trailing-whitespace lines in
 the relocated third-party header. They remain unchanged to preserve upstream
-bytes; no whitespace exception or debt-policy relaxation was added.
+bytes. No whitespace exception or debt-policy relaxation was added.

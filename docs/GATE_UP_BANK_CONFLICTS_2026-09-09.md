@@ -6,7 +6,7 @@ full-row shared-memory pitches. This change maps input, gate and up operands
 to compact 16×16 tiles, including both asynchronous producers and WMMA
 consumers. The immutable layout and its address renderer are private CUDA
 lowering helpers. The compiler's pure sibling/row partition and ordered K
-fold remain unchanged; no model-family branch or public API is introduced.
+fold remain unchanged. No model-family branch or public API is introduced.
 
 There is no storage growth: static shared remains 24,576 bytes, dynamic
 scratch 16,384 bytes, and register count 92 for the measured kernel. The
@@ -35,7 +35,7 @@ These are not whole-model or serving throughput measurements.
 ## Fresh selected-kernel counters
 
 Nsight Compute full collection, 40 passes per kernel, cache control `all`,
-clock control `none`; 1024-token launch. Barrier/stall metrics are average
+clock control `none`. 1024-token launch. Barrier/stall metrics are average
 warp-stalled cycles per issued instruction, not wall-time percentages.
 
 | Metric | Previous | Compact layout |
@@ -49,7 +49,7 @@ warp-stalled cycles per issued instruction, not wall-time percentages.
 | Local load/store sectors | 0/0 | 0/0 |
 
 Load conflicts decrease **66.6%**, and combined load/store conflicts decrease
-**66.1%**. They are not zero; this fixes the previous lack of aggregate
+**66.1%**. They are not zero. This fixes the previous lack of aggregate
 conflict reduction without claiming optimal memory behavior. This paired
 experiment changes only operand layout, retaining sibling distribution and
 epilogue order, so it isolates the layout change from the earlier reuse work.
@@ -60,7 +60,7 @@ The two affected packages pass **65/65** tests, including exhaustive compact
 address bijection, copy-vector alignment and matrix-fragment mapping across
 multiple tile widths. Warning-denied native checking, formatting and interface
 generation pass. The full repository suite is not rerun for this scoped
-lowering edit; the preceding batch passed3639/3639.
+lowering edit. The preceding batch passed3639/3639.
 
 The changed kernel passes memcheck, racecheck, initcheck and synccheck at
 1024 tokens: zero errors, and zero race warnings.

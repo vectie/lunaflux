@@ -25,7 +25,7 @@ shape before any summary can become release evidence. It requires all three
 engines, all nine workload profiles, three trials per engine/profile, complete
 request-outcome accounting, correctness evidence before speed, independently
 bound raw events and summaries, and a counterbalanced engine order. It emits a
-canonical digest only; admission is not a performance result or promotion.
+canonical digest only. Admission is not a performance result or promotion.
 
 The separate `benchmarks/runner` package now owns executable, startup-bounded
 request lifecycle collection for one trial. It samples the process-monotonic
@@ -53,10 +53,10 @@ accept the physical comparison.
 
 Pin exact revisions or container digests for:
 
-- LunaFlux;
-- vLLM;
-- SGLang;
-- CUDA driver and toolkit;
+- LunaFlux.
+- vLLM.
+- SGLang.
+- CUDA driver and toolkit.
 - model and tokenizer artifacts.
 
 The same GPU power mode, clocks policy, visible devices, model precision,
@@ -66,12 +66,12 @@ context limit, and request corpus apply to all engines.
 
 For each model/kernel change:
 
-1. compare loaded tensor metadata and checksums;
-2. compare intermediate operator fixtures where practical;
-3. compare logits against the named reference tolerance;
-4. compare deterministic greedy tokens;
+1. compare loaded tensor metadata and checksums.
+2. compare intermediate operator fixtures where practical.
+3. compare logits against the named reference tolerance.
+4. compare deterministic greedy tokens.
 5. test boundary shapes, empty/short inputs, maximum supported context,
-   cancellation, and exhausted capacity;
+   cancellation, and exhausted capacity.
 6. run native sanitizer and leak campaigns.
 
 A faster result with an unexplained output difference fails.
@@ -80,14 +80,14 @@ A faster result with an unexplained output difference fails.
 
 At minimum:
 
-- latency: 128 input, 128 output, concurrency 1;
-- chat: mixed 128–4096 input, 64–512 output;
-- long prefill: 16K or maximum supported input, short output;
-- decode-heavy: short input, 2K output;
-- prefix-rich: repeated system prefix with varied suffixes;
-- prefix-cold: unique prompts with equivalent lengths;
-- saturation: increasing concurrency through queue formation;
-- churn: cancellations and disconnects during prefill and decode;
+- latency: 128 input, 128 output, concurrency 1.
+- chat: mixed 128–4096 input, 64–512 output.
+- long prefill: 16K or maximum supported input, short output.
+- decode-heavy: short input, 2K output.
+- prefix-rich: repeated system prefix with varied suffixes.
+- prefix-cold: unique prompts with equivalent lengths.
+- saturation: increasing concurrency through queue formation.
+- churn: cancellations and disconnects during prefill and decode.
 - mixed: deterministic distribution of all supported profiles.
 
 Token lengths are measured after each engine's tokenizer and verified to match.
@@ -95,17 +95,17 @@ Report tokenizer-included and engine-only results separately.
 
 ## Metrics
 
-- request throughput and generated tokens per second;
-- TTFT p50, p95, p99;
-- inter-token latency p50, p95, p99;
-- end-to-end latency;
-- queue and tokenization time;
-- prefill and decode tokens per scheduler step;
-- batch and token-budget utilization;
-- GPU utilization and memory high-water mark;
-- KV capacity, hit rate, eviction, and recomputation;
-- CPU utilization, scheduler time, and allocations;
-- model load, warm-up, graph-capture, and readiness time;
+- request throughput and generated tokens per second.
+- TTFT p50, p95, p99.
+- inter-token latency p50, p95, p99.
+- end-to-end latency.
+- queue and tokenization time.
+- prefill and decode tokens per scheduler step.
+- batch and token-budget utilization.
+- GPU utilization and memory high-water mark.
+- KV capacity, hit rate, eviction, and recomputation.
+- CPU utilization, scheduler time, and allocations.
+- model load, warm-up, graph-capture, and readiness time.
 - failure, deadline, cancellation, and output-backpressure rates.
 
 ## Measurement protocol
@@ -120,7 +120,7 @@ Report tokenizer-included and engine-only results separately.
 
 ## Phase gates
 
-- Reference phase: correctness only; no throughput claim.
+- Reference phase: correctness only. No throughput claim.
 - Online phase: stable behavior and bounded resource use under saturation.
 - Paged-KV phase: within ten percent of the best pinned baseline on the
   supported workload envelope.

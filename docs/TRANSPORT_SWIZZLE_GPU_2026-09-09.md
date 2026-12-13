@@ -1,8 +1,8 @@
 # Producer/consumer swizzle GPU experiment
 
-Scratch experiment only; production source and deployment are unchanged.
+Scratch experiment only. Production source and deployment are unchanged.
 RTX 5060 Ti, UUID `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`, PCI
-`00000000:17:00.0`; GPU idle before measurement. CUDA 13.1 toolchain, sm120,
+`00000000:17:00.0`. GPU idle before measurement. CUDA 13.1 toolchain, sm120,
 O3, fmad disabled, max registers 128, matching the preceding experiment.
 
 The r5 compact operand layout was replaced in scratch QKV/output sources with
@@ -13,7 +13,7 @@ without changing the numerical fold.
 
 ## Paired timings
 
-Three trials, 30 repeats per trial; values are median CUDA-event microseconds.
+Three trials, 30 repeats per trial. Values are median CUDA-event microseconds.
 Baseline is the retained accepted kernel, not the rejected compact experiment.
 The faster tested `.cg` variant is shown:
 
@@ -31,8 +31,8 @@ The faster tested `.cg` variant is shown:
 Both kernels under both policies passed bitwise comparisons for
 `1,7,17,63,64,65,255,256,257,504,1024`. Short shapes below the pipeline threshold
 remain effectively unchanged. The `.ca` medians at 1024 were 385.08 µs for QKV
-and 186.47 µs for output; `.cg` is preferable in this measured experiment.
-Clocks were not locked; QKV's `.cg` trials ranged 380.39–385.03 µs, with paired
+and 186.47 µs for output. `.cg` is preferable in this measured experiment.
+Clocks were not locked. QKV's `.cg` trials ranged 380.39–385.03 µs, with paired
 baseline 415.66–420.45 µs. This is an isolated-kernel improvement, not an
 end-to-end serving or baseline-framework comparison.
 
@@ -53,9 +53,9 @@ This is faster despite more instructions: it removes the transport amplification
 identified in the prior diagnosis. The zero values are copy-instruction metrics,
 not an assertion that every shared access in the kernel is conflict-free.
 
-Output's async-copy read sectors are 6,291,456; L2 TEX read requests 1,572,918;
-long-scoreboard ratio 0.160; barrier ratio 0.492. Output register use increases
-from 96 to 118 per thread; static shared memory stays at 30,720 bytes. The
+Output's async-copy read sectors are 6,291,456. L2 TEX read requests 1,572,918.
+Long-scoreboard ratio 0.160. Barrier ratio 0.492. Output register use increases
+from 96 to 118 per thread. Static shared memory stays at 30,720 bytes. The
 resource change must be considered before wider-shape or production adoption.
 
 ## Scope and next boundary

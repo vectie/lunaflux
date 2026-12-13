@@ -8,7 +8,7 @@ No production kernel, selector, numerical contract or deployment was changed.
 
 ## Scope and timing
 
-DGX Spark GB10, sm121, 48 SMs, CUDA 13.0.88;
+DGX Spark GB10, sm121, 48 SMs, CUDA 13.0.88.
 UUID `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`. Qwen3-0.6B,
 16 requests, each with exactly 4096 explicit input tokens and 256 output tokens.
 GPU runs were serialized. All 16 output token-ID sequences agree across engines.
@@ -35,7 +35,7 @@ time 8.3% / 6.7% higher. Do not substitute profiled durations into that matrix.
 ## Additive window accounting
 
 Each row is exclusive wall time. Overlap between different chains is its own
-row; individual kernel-duration sums are retained separately and are not
+row. Individual kernel-duration sums are retained separately and are not
 added to this table. Unclassified activity remains visible.
 
 | Exclusive activity, ms | LunaFlux | vLLM | SGLang | Luna−vLLM | Luna−SGLang |
@@ -73,14 +73,14 @@ one-query row is classified as such, not presumed to be decode from its grid.
 | Multi-query-only / mixed steps | 14 / 19 | 2 / 31 | 9 / 0 |
 
 SGLang performs one extra query per request and packs work differently.
-LunaFlux/vLLM have ten common exact query/history vectors; LunaFlux/SGLang
+LunaFlux/vLLM have ten common exact query/history vectors. LunaFlux/SGLang
 have none. Whole-window comparisons are useful but cannot be presented as
 identical per-step work. Query/history equality alone also does not establish
 identical page locality, operands, or floating-point association/precision.
 
 ## Exact-work examples against vLLM
 
-Notation is `query_count:prior_history`; a comma separates active rows.
+Notation is `query_count:prior_history`. A comma separates active rows.
 Times are whole 28-layer chain kernel sums for the matched vector, not single
 kernel time or exclusive wall time.
 
@@ -106,7 +106,7 @@ zero projection/head time, or used to claim a 34× LunaFlux projection slowdown.
 
 Kernel activity is joined to actual graph correlations or same-thread CPU work
 markers. A running maximum of prior end times prevents overlap double counting.
-These gaps can contain transfers, synchronization or profiler overhead; they
+These gaps can contain transfers, synchronization or profiler overhead. They
 are not automatically CPU scheduler cost.
 
 | Envelope measurement, ms | LunaFlux | vLLM | SGLang |
@@ -115,7 +115,7 @@ are not automatically CPU scheduler cost.
 | Leading window edge | 7.565 | 12.526 | 11.227 |
 | Trailing window edge | 10.528 | 13.455 | 0.662 |
 
-SGLang's step envelopes overlap or nearly touch; this does not mean all its
+SGLang's step envelopes overlap or nearly touch. This does not mean all its
 kernels have zero internal gaps. LunaFlux's no-activity time lies mostly between
 steps, not at client-window edges. These envelope numbers are a second lens,
 not additional rows to add to the exclusive budget. All 59,248 observed LunaFlux
@@ -131,7 +131,7 @@ kernel calls are graph nodes: generic eager fallback is not the explanation.
    from avoidable drains and missing submission overlap.
 3. Measure matched mixed-attention paths separately from pure prefill and
    recurring C16 one-query paths. Include split/combine and numerical-law
-   differences; do not re-propose already implemented async retirement.
+   differences. Do not re-propose already implemented async retirement.
 
 This ordering follows measured time, not a promise that another pipeline-stage
 change will close the whole gap. The preceding
@@ -143,11 +143,11 @@ serving milliseconds.
 
 Runner: `benchmarks/gpu_pipeline/measure_current_full_step.mbtx`.
 Offline summaries: `summarize_full_step_measurement.mbtx` and
-`measure_current_step_gaps.mbtx`; post-campaign checks:
+`measure_current_step_gaps.mbtx`. Post-campaign checks:
 `finalize_current_full_step.mbtx`. These use MoonBit automation. The MoonBit
-guide influenced tooling only; production execution was untouched.
+guide influenced tooling only. Production execution was untouched.
 The runner requires the pinned serving tree and helper sources recorded in the
-archive, including `profile_reference_gap.mbtx`; it is not a standalone
+archive, including `profile_reference_gap.mbtx`. It is not a standalone
 fresh-checkout benchmark. The archive preserves the exact executed helper
 versions and CPU-marker reference patches.
 Affected scripts passed formatting and warning-denied native checks. Memory
@@ -155,7 +155,7 @@ limit, query-phase/unknown classification and memory-minimum regressions passed
 (one test each). Existing interval/work-ledger self-tests also passed.
 
 Reference containers were limited to 64 GiB memory without swap and report
-`OOMKilled=false`; minimum sampled host MemAvailable was 53,113,472 KiB,
+`OOMKilled=false`. Minimum sampled host MemAvailable was 53,113,472 KiB,
 above the 32 GiB reserve. The final compute-process query is empty.
 
 Unchanged serving worker SHA-256:
@@ -163,19 +163,19 @@ Unchanged serving worker SHA-256:
 CPU-marker diagnostic worker:
 `bc5088f26100ff8c8cc5ce29d86916565f1376ba17ff2a4398cc8114d62b2b9e`.
 Pinned images: vLLM
-`73e1b0f3230a9377a3109d20be7f8607963a41a715eb3000bc647f5f73c198ff`;
+`73e1b0f3230a9377a3109d20be7f8607963a41a715eb3000bc647f5f73c198ff`.
 SGLang `3a9d399434923689565e1a72f5c3fc409323ce039b65bdbe5c2d6ed14abad3a9`.
 
 First root: `/home/wlc004s/lunaflux-full-step-measure-20261004.4iNCg48j`.
-Its Luna capture completed; the first reference launcher failed on slash-containing
+Its Luna capture completed. The first reference launcher failed on slash-containing
 container names before reference GPU work. The corrected launcher replaces
-every slash, not just the first. The completed Luna capture was reused without
+every slash, not only the first. The completed Luna capture was reused without
 rerunning or overwriting it in the successful comparison root:
 `/home/wlc004s/lunaflux-full-step-measure-v2-20261004.tIVT3hCB`.
-An initially expensive offline SQLite join was stopped; the retained query was
+An initially expensive offline SQLite join was stopped. The retained query was
 replaced by bounded, materialized marker joins. No GPU capture was interrupted.
 
-Both roots are preserved. The archive contains 541 readable files; build,
+Both roots are preserved. The archive contains 541 readable files. Build,
 dependency, deployment/model copies are explicitly excluded in its inventory,
 not deleted. Local summaries, raw traces and inventory:
 [`benchmarks/results/full-step-20261004.yctDvljQ`](../benchmarks/results/full-step-20261004.yctDvljQ/).

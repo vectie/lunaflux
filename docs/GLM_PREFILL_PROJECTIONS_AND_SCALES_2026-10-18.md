@@ -1,8 +1,8 @@
 # GLM prefill projections, distributed activation scales, and serving
 
-Status: eight full-model ablations completed; candidate numerical stability is
+Status: eight full-model ablations completed. Candidate numerical stability is
 not established and full serving integration is incomplete. Baseline is
-`a8d8fb87`; the prior deferred-HC
+`a8d8fb87`. The prior deferred-HC
 candidate did not demonstrate an end-to-end win and is not the new baseline.
 
 ## Correctness acceptance clarification
@@ -10,7 +10,7 @@ candidate did not demonstrate an end-to-end win and is not the new baseline.
 The user's 18 October clarification makes final output correctness the goal,
 not bitwise imitation of an installed engine. Apply the existing policy in
 `NUMERICAL_CORRECTNESS_RETHINK_2026-10-12.md`: LunaFlux, vLLM and SGLang can each
-have bugs; their agreement is differential evidence, not a correctness proof.
+have bugs. Their agreement is differential evidence, not a correctness proof.
 Internal tensor differences alone do not fail model acceptance. Conversely,
 agreement on a few generated answers does not excuse a demonstrated race,
 wrong mask, corrupted request state, or a violated numerical program.
@@ -18,7 +18,7 @@ wrong mask, corrupted request state, or a violated numerical program.
 Use independent task checks where possible: arithmetic answers, retrieved
 facts from the supplied context, parsed JSON/schema constraints, and executable
 code tests. Open-ended responses require task-quality assessment, not identical
-wording. Generation must have enough output budget to finish; a length-truncated
+wording. Generation must have enough output budget to finish. A length-truncated
 JSON/code answer is inconclusive, not a quality pass. Pin tokenizer/template,
 checkpoint interpretation, generation settings and input context for comparisons.
 
@@ -29,7 +29,7 @@ wrong answer: report its semantic consequence and, where needed, the final-head
 margin on the same prefix. Stochastic paths need seeded and distributional
 checks, not universal token-for-token identity with a different implementation.
 Keep all comparisons and scoring outside the compiler. Its numerical/effect
-contracts remain explicit; no tolerance or reference is relaxed by this decision.
+contracts remain explicit. No tolerance or reference is relaxed by this decision.
 
 Pre/post-TP snapshots are bounded causal diagnostics for the observed overlap
 variation, not a new requirement that all intermediates equal vLLM. Do not keep
@@ -40,7 +40,7 @@ required before enabling the endpoint.
 ## Experiment contract
 
 Keep numerical programs unchanged. Finite nonnegative maxima admit exact
-partitioning; floating-point sums and matrix publication retain their declared
+partitioning. Floating-point sums and matrix publication retain their declared
 laws. Physical IR owns partition coverage, scratch placement and producer/read
 lifetimes. CUDA lowering alone owns workgroup and instruction details. No
 comparison, profiler or payload hashing enters the compiler/request path.
@@ -60,8 +60,8 @@ and executed symbols must agree before a path is considered selected.
 
 Keep the two existing ordered launches. The first partitions the finite scan
 and publishes private partial maxima beyond the numeric packed-buffer extent.
-The pack launch reads all partials and derives the same scalar independently;
-only its first lane publishes the scalar for subsequent matrix consumers.
+The pack launch reads all partials and derives the same scalar independently.
+Only its first lane publishes the scalar for subsequent matrix consumers.
 No pack workgroup reads another pack workgroup's write. Scratch remains live
 until every reader finishes, and is disjoint from packed payload and scales.
 One-row work retains the single-partition arithmetic path. All allocation and
@@ -73,14 +73,14 @@ The user now requests LunaFlux as the GLM serving engine, superseding the prior
 instruction to restore vLLM afterward. Preserve the existing endpoint/model
 contract and original container configuration as a recoverable fallback.
 The original EXL3/DFlash service reports an 850000 context limit and exceeds
-both the 100 GiB device budget and 16 GiB host reserve; a 64-context NVFP4 CLI
+both the 100 GiB device budget and 16 GiB host reserve. A 64-context NVFP4 CLI
 benchmark is not a drop-in replacement or proof of production readiness.
 Inspect and test the actual resident HTTP/tokenization/cancellation path before
 cutover, and disclose any model-format, context or API difference explicitly.
 
 All GPU work is serialized per Spark, with 100 GiB/process and device ceilings,
 zero experiment swap and at least 16 GiB host MemAvailable. Comparison stays
-outside the compiler; no tolerance, reference or checkpoint changes are allowed.
+outside the compiler. No tolerance, reference or checkpoint changes are allowed.
 
 ## Isolated physical results (not end-to-end results)
 
@@ -119,8 +119,8 @@ shapes and rows0/1/3/22/36/64/65.
 
 Root: `/tmp/lunaflux-glm-prefill-pipelines-20261018-v1`. Larger K is not a
 universal improvement:4096×8192 at64 rows rises from431.951 µs(K32) to632.288
-(K64) and884.551(K128). Resource/occupancy attribution requires counters;
-timings alone do not prove the cause. The first full-model ablation therefore uses
+(K64) and884.551(K128). Resource/occupancy attribution requires counters.
+Timings alone do not prove the cause. The first full-model ablation therefore uses
 K32 for sparse projections and leaves the already-buffered recurrent schedule
 unchanged. K128 memory/leak/race/sync checks pass. The separate K32 gate at
 `/tmp/lunaflux-glm-prefill-pipelines-k32-20261018-v1` also passes those checks
@@ -142,7 +142,7 @@ The current GLM execution path still has these demonstrated seams:
 
 1. `SerialDecoderFrame::stage` accepts exactly one request and greedy mode.
    General serving needs per-request frame/state ownership, selected output rows
-   and the existing sampling contract—not removal of its correctness checks.
+   and the existing sampling contract, not removal of its correctness checks.
 2. `GlmDecoderStage` fixes one sequence/cache slot, and sparse layers retain a
    single contiguous history. Introduce slot/page-addressed sparse and recurrent
    state together, including cancellation, reuse and prefix lifetime tests.
@@ -164,7 +164,7 @@ interleaved clients, mixed prefill/decode, seeded sampling, streaming vs
 nonstreaming agreement, cancellation/client disconnect, state reuse, long
 context and exhaustion/recovery, and rank loss/drain. Monitor the100GiB/rank
 ceiling and16GiB host reserve throughout. Full service is not yet implemented
-or deployed; the two kernel changes do not establish those capabilities.
+or deployed. The two kernel changes do not establish those capabilities.
 
 ### Batch ownership implementation boundary
 
@@ -172,9 +172,9 @@ The first serving change is a model/backend-neutral `BatchedDecoderFrame`.
 It consumes the existing immutable worker plan, assigns stable request slots
 independently of the current batch order, and stages fixed-capacity ports for
 mixed prefill/decode. New requests reset both state families. Continuations
-must use the committed position; retirement is explicit and generation-aware.
+must use the committed position. Retirement is explicit and generation-aware.
 State advances only after the whole GPU submission retires. Sampling retains
-the original wire descriptors and output-to-plan mapping; no greedy fallback.
+the original wire descriptors and output-to-plan mapping. No greedy fallback.
 This is a runtime effect owner, not a new compiler numerical policy.
 
 The host owner is implemented with nine passing native regressions covering
@@ -188,7 +188,7 @@ Adding this frame alone does not enable production concurrency or deployment.
 The API audit also found streaming-only inbound support and startup-fixed output
 budgets. Per-request output limits are now implemented: Chat accepts `max_tokens`
 and `max_completion_tokens` (the latter takes precedence independent of key
-order); Responses accepts `max_output_tokens`. Omission restores the startup
+order). Responses accepts `max_output_tokens`. Omission restores the startup
 default, while explicit values may exceed that default within admitted engine
 limits. Zero temperature maps explicitly to native Greedy, and top-k 0/-1 maps
 to an absent filter. Invalid filters are still rejected before normalization.
@@ -206,20 +206,20 @@ The remaining sequence is:
 2. Connect vocabulary-sharded logits to the existing request-owned sampling
    contract. Test seeds, stop/EOS handling and cancellation without greedy
    substitution or a diagnostic completion-file handoff.
-3. Add the GLM runtime recipe to the ordinary online worker lifecycle and API;
-   complete non-streaming, streaming and template behavior in that shared path.
+3. Add the GLM runtime recipe to the ordinary online worker lifecycle and API.
+   Complete non-streaming, streaming and template behavior in that shared path.
 4. Establish a measured context/concurrency envelope, including exhaustion and
    recovery, with both ranks at or below100GiB and host reserve at least16GiB.
 5. Run interleaved clients, disconnect/cancel/reuse, rank-loss/drain and matched
    prompt quality tests before pointing the existing endpoint at LunaFlux.
 
-Those hardware memory bounds remain in force; withdrawing the limited-service
+Those hardware memory bounds remain in force. Withdrawing the limited-service
 approval does not authorize exceeding physical memory or silently truncating
 requests. EXL3's advertised850000 context is not an NVFP4 capacity measurement.
 The original GLM containers are retained but stopped. No LunaFlux HTTP endpoint
 has been deployed and there is currently no replacement inference listener.
 The user explicitly chose to leave the endpoint offline until the full
-LunaFlux service is ready; do not restore the old containers after this campaign.
+LunaFlux service is ready. Do not restore the old containers after this campaign.
 
 ### Full-model ablation caveat discovered during repeats
 
@@ -227,10 +227,10 @@ The isolated packed-byte equivalence checks are not a complete-model
 determinism proof. The scale-only first run changed prompt0's output from eight
 tokens to four. The combined reverse-order repeat also changed prompt1 and
 prompt3 token IDs, as well as prompt0, relative to the retained control. These
-are identical-input native runs; candidate promotion is withheld. Request0
+are identical-input native runs. Candidate promotion is withheld. Request0
 was excluded from the fixed five-request timing cohort before repeats because
 its control already had unequal work versus vLLM. A new mismatch within that
-fixed cohort invalidates its comparable-work claim; do not remove more prompts
+fixed cohort invalidates its comparable-work claim. Do not remove more prompts
 post hoc to obtain a favorable summary. Preserve the raw timing/token vectors.
 
 The whole-model candidate is not yet proven, even though isolated scale and
@@ -243,11 +243,11 @@ Source `cceebe88`, controller root
 `/tmp/lunaflux-glm-prefill-ablation-20261018-v2`, completed all four alternatives
 in forward then reverse order, each with one warmup and the same six literal
 prompts. The original scale preparation failed before GPU launch because its
-manifest predated the added selection fields; preserve the failed root and the
+manifest predated the added selection fields. Preserve the failed root and the
 successful `glm-prefill-scales-matched-20261018-r1-retry1` separately.
 
 The final control repeat retained every native token ID, as did both
-projection-only runs. Scale-only r2 changed prompt2 as well as prompt0; the
+projection-only runs. Scale-only r2 changed prompt2 as well as prompt0. The
 combined r2 changed prompts0/1/3. Thus the observed instability is associated
 with runs selecting distributed scales in this campaign, but the first
 divergent arithmetic or resource-lifetime boundary has not been established.
@@ -266,21 +266,21 @@ requests after observing candidate results.
 | Distributed scales32 |not a comparable-work aggregate|not claimed|not claimed|changed|
 | Both |not a comparable-work aggregate|not claimed|not claimed|changed|
 
-The frozen vLLM fixed-five sum is 2.790644s. Control mean 3.0925s is 10.82% longer;
-projection-only mean 3.074s is 10.15% longer. The latter is an observed 0.60%
+The frozen vLLM fixed-five sum is 2.790644s. Control mean 3.0925s is 10.82% longer.
+Projection-only mean 3.074s is 10.15% longer. The latter is an observed 0.60%
 reduction versus control, not a proven significant win with two repetitions.
 Its 39.5ms lower first-token sum is partially offset by 21ms more time after the
 first token. These are completion intervals, not an isolated GPU or decode
 throughput attribution. The unchanged raw all-six vectors and invalid
-candidate vectors are emitted by `scripts/summarize-glm-prefill-ablation.mbtx`;
-it exits unsuccessfully when a fixed-cohort output changes instead of promoting
+candidate vectors are emitted by `scripts/summarize-glm-prefill-ablation.mbtx`.
+It exits unsuccessfully when a fixed-cohort output changes instead of promoting
 an attractive aggregate.
 
 Native comparison is resident CLI completion (including diagnostic output-file
-retirement); vLLM is HTTP completion. Both use the same NVFP4 model and TP2,
+retirement). VLLM is HTTP completion. Both use the same NVFP4 model and TP2,
 but native KV is BF16 and reference MLA KV is FP8. The reference is a performance
 comparison, not a correctness oracle. No new hardware-counter attribution is
-claimed. Host reserve stayed above 22GiB in native runs; all child units retired
+claimed. Host reserve stayed above 22GiB in native runs. All child units retired
 successfully with zero experiment swap under their 100GiB caps. Existing system
 swap was not zero and must not be confused with experiment swap.
 
@@ -292,12 +292,12 @@ leave-offline decision, not a failed or completed LunaFlux cutover.
 ### Validation and committed serving prerequisite
 
 `be153e0a` commits the batch frame owner and per-request API budgets/sampling
-normalization. The affected native packages pass 52/52 tests; the full native
+normalization. The affected native packages pass 52/52 tests. The full native
 suite passes 5221/5221. Native checks and tests use the existing repository
-migration exclusions `-20-25-29-35-79-92` with `--deny-warn`; no new exclusion
+migration exclusions `-20-25-29-35-79-92` with `--deny-warn`. No new exclusion
 was added. A bare warning-denied invocation still reports those pre-existing
 migration warnings and is not claimed to pass. Targeted `moon info` completed
-with 797 existing warnings and zero errors; `moon fmt` and `git diff --check`
+with 797 existing warnings and zero errors. `moon fmt` and `git diff --check`
 pass. The comparison-summary regression passes 1/1 and its actual campaign run
 correctly rejects the changed-output aggregate.
 
@@ -313,7 +313,7 @@ The actual two-rank scale candidate was run under initcheck at
 uninitialized one-byte reads in `glm_routed_3_prepare_bank`: the startup
 permutation copied the entire aligned expert stride, although checkpoint
 transfer initializes only payload, scale and global-scalar planes. Both exact
-user units were stopped after this finding; this was not a completed model run
+user units were stopped after this finding. This was not a completed model run
 or a memory-limit failure. The local `initcheck-178.log` and
 `initcheck-179.log` retain the reports. There is not yet evidence that these
 padding reads caused the changed generated tokens.
@@ -328,10 +328,10 @@ and physical scratch size, independently captured graphs, varying live counts,
 route occupancy and BF16 magnitudes. It compares input packing, gate/up,
 activation packing, down and combination directly. The 44-step graph run at
 `/tmp/lunaflux-glm-expert-scales-20261018-v4` (4096 hidden, 1024 local intermediate,
-64-row capacity) is bitwise at all five frontiers; memcheck/full-leak and
+64-row capacity) is bitwise at all five frontiers. Memcheck/full-leak and
 initcheck pass. The input bank deliberately leaves alignment padding
 uninitialized. The race checker hit its 2GiB process limit, not a numerical
-failure; that result is preserved and not counted as a pass. A fresh v5 run
+failure. That result is preserved and not counted as a pass. A fresh v5 run
 uses an 8GiB diagnostic cap and a 24GiB admission reserve. These are synthetic
 component inputs, not whole-model correctness evidence.
 
@@ -349,7 +349,7 @@ ranks released their memory, with zero experiment swap. No limit was raised.
 Two uninstrumented fresh runs at
 `/tmp/lunaflux-model-bench-glm-defined-bank-scales-20261018-r1` and `-r2`
 completed and closed both contexts. Only prompts 4 and 5 have identical output
-IDs; prompts 0–3 differ. Therefore the padding fix does **not** resolve the
+IDs. Prompts 0–3 differ. Therefore the padding fix does **not** resolve the
 distributed-scale instability. Aggregate elapsed time is not comparable as
 equal work. An explicit eager/no-shared-overlap control is being tested before
 attributing the remaining failure to either scale arithmetic or execution order.
@@ -367,10 +367,10 @@ model comparison, hash scan or CUDA type is added to the semantic plan.
 The GPU component at `/tmp/lunaflux-paged-sparse-20261018-v2` exercises five
 mixed/chunked frames, reordered sequences, noncontiguous pages and physical
 page reuse with a new generation. Appended values/stamps and ordered logical
-selection are exact; all attention BF16 outputs match independently executed
+selection are exact. All attention BF16 outputs match independently executed
 contiguous histories on the same operands. Unused selection-slot holes may
-differ and are not semantic indices. The v1 failure retained that distinction;
-the corrected harness compares ordered visible selections, not neutral holes.
+differ and are not semantic indices. The v1 failure retained that distinction.
+The corrected harness compares ordered visible selections, not neutral holes.
 Memcheck/full leak, racecheck, synccheck and initcheck pass on `.179` at a 2 GiB
 cap with no swap. This is bounded component coverage, not a whole-model or
 performance claim.
@@ -379,12 +379,12 @@ The prepared batched rank owns metadata DMA and output/error retirement, while
 whole-step commit stays with the coordinator. Its native transfer-double tests
 cover memory rejection, teardown, peer-failure poisoning and zero warmed heap
 allocation. Initial tests caught a test-fixture generation mismatch and an
-allocating iterator in metadata staging; both are corrected rather than waived.
+allocating iterator in metadata staging. Both are corrected instead of waived.
 Paged history and rank ports are committed as `5dbfb418`. The generic batched
 TP transport/coordinator now carries selected output vectors, waits for both
 ranks and the commit receipt, and retires request identity plus generation.
 Native tests include delayed local retirement, partial prefill, reordered
-requests, reuse and stale cancellation; the complete affected transfer-double
+requests, reuse and stale cancellation. The complete affected transfer-double
 package passes 129/129. These are not real two-Spark concurrent service tests.
 Stochastic vocabulary sampling, buffered HTTP delivery and full-model service
 acceptance are still outstanding. The public endpoint remains offline.
@@ -402,12 +402,12 @@ release with zero experiment swap and the 16GiB reserve maintained.
 This contrasts with 2/6 identical fresh outputs when graph replay AND expert
 overlap are enabled. It narrows the defect to an execution-path interaction,
 not yet a proof of which interaction. The first graph-only/no-overlap run also
-matches all six controls; its fresh repeat is pending. Component graph
+matches all six controls. Its fresh repeat is pending. Component graph
 correctness alone was insufficient to demonstrate the full-model path.
 
 The normal warning-denied native check (existing migration exclusions) and
 19 affected source-package tests pass. The full service remains offline. The
-batch frame is still a prerequisite, not GPU/service integration; sparse
+batch frame is still a prerequisite, not GPU/service integration. Sparse
 history paging, batched model binding, sharded sampling and buffered HTTP
 response delivery still need end-to-end validation before cutover.
 
@@ -429,7 +429,7 @@ chains on independent streams with disjoint scratch, shared read-only bank,
 and the existing 44 varying frames. It remains bitwise at all five frontiers.
 This does not reproduce the whole-model shared/routed schedule and cannot
 exonerate that binding. The preceding serial sanitizer results remain scoped
-to their documented runs; the concurrent run is numerical, not a sanitizer pass.
+to their documented runs. The concurrent run is numerical, not a sanitizer pass.
 
 `VocabularyPublication` now expresses the consumer requirement in parallel IR:
 greedy candidates or all logits. Full-logit publication uses equal-width
@@ -453,7 +453,7 @@ initially measured 48 heap allocations per two-output step. Generated native
 code traced these to boxed mutable locals in the canonical sampler. Loop-carried
 values and immutable RNG intermediates remove them without changing arithmetic,
 candidate ordering or seeded selections. The repeated batched sampling test
-now measures zero warmed allocations and no blocking synchronization; all
+now measures zero warmed allocations and no blocking synchronization. All
 151 sampling/transfer-double tests pass. Full-model mixed batching, buffered
 HTTP delivery and production service acceptance remain unproven. The public
 endpoint remains offline, and no memory limit or numerical tolerance was relaxed.
@@ -494,18 +494,18 @@ This localizes the first divergence, not its cause: router arithmetic, routed
 and shared producers, and TP publication must still be distinguished. Added
 an opt-in retired MoE leaf observer for one selected layer, with named startup
 buffer bindings and the same host budget. Packed scratch includes inactive
-capacity; differences there alone are not mathematical output differences.
+capacity. Differences there alone are not mathematical output differences.
 The observer does not insert device operations into the execution schedule.
 
 ### Full-service HTTP presentation
 
 Non-streaming JSON now accumulates every visible token delta and final tail in
-a startup-sized buffer. Omitted `stream` and `stream:false` select JSON; `true`
+a startup-sized buffer. Omitted `stream` and `stream:false` select JSON. `true`
 retains SSE. Both presentations use the same canonical internal token events,
 request ownership, scheduler and compiler. The connection pool copies large
 JSON bodies across bounded immutable output flights, retaining the semantic
 terminal until its final chunk is copied. Buffer requirements include text plus
-worst-case JSON escaping; no unbounded response builder is introduced.
+worst-case JSON escaping. No unbounded response builder is introduced.
 
 The three affected HTTP/compatibility packages pass 134 tests, including exact
 decimal Content-Length, bounded progress, deltas/tail/escaping and workspace
@@ -528,14 +528,14 @@ MoonBit. No new authentication policy, payload scan or token-step validation is
 introduced. The public channel API does not expose internal native types.
 
 Prepared server identities load certificate/key paths once and retain their
-context for accepted sessions; closing the identity does not invalidate an
+context for accepted sessions. Closing the identity does not invalidate an
 active session. Explicit close remains mandatory. Paths are copied into
-terminated C strings at startup rather than relying on byte-array padding.
+terminated C strings at startup instead of relying on byte-array padding.
 Five native loopback tests pass locally, including failed authentication,
 malformed frames, multi-record transfers, cancelled handshake and identity
 reuse. The exact production C provider passes ASan/UBSan across 16 identity
 lifecycles and 4 MiB duplex data at
-`/tmp/lunaflux-tls-provider-asan-20261018-v1`; this Mac run has leak detection
+`/tmp/lunaflux-tls-provider-asan-20261018-v1`. This Mac run has leak detection
 disabled because its system sanitizer does not support LSan. Linux leak,
 clean service-build and real TCP integration results remain pending.
 
@@ -555,27 +555,27 @@ arrays agree for that prompt. Differences in its leaf tails begin exactly at
 the inactive-row boundary and are not evidence of incorrect live computation.
 Other prompts already differ at layer-7 input, so those downstream leaf
 differences cannot identify the first cause. The literal byte report is
-`/tmp/lunaflux-glm-retired-leaves-20261018-v1.tsv`; no timing is accepted from
+`/tmp/lunaflux-glm-retired-leaves-20261018-v1.tsv`. No timing is accepted from
 these diagnostic runs. Both ranks retire, with zero experiment swap.
 
 An opt-in `all` leaf capture now writes one retired layer at a time before the
 control owner acknowledges commit, retaining the existing host-reserve limit.
 It addresses the moving first-divergence location without keeping all leaves
-in memory. Large leaves remain on the Spark; the collector first retrieves
+in memory. Large leaves remain on the Spark. The collector first retrieves
 only core frontiers, then selected causal-layer leaves. No reference enters
 the compiler, no AOT kernels change, and this remains an offline diagnostic.
 
 The first all-layer attempt (`glm-all-leaves-ordered-scales-20261018-r1`)
 stopped in the observer because layers 0–2 are dense and have no MoE leaves.
-It is a diagnostic failure, not numerical evidence. Both ranks closed CUDA;
-systemd reports 58.3/54.1 GiB peaks and zero swap. The observer now returns an
+It is a diagnostic failure, not numerical evidence. Both ranks closed CUDA.
+Systemd reports 58.3/54.1 GiB peaks and zero swap. The observer now returns an
 empty expert view for a retired dense layer while preserving lifecycle errors.
 The `.179` TLS provider ASan/UBSan/LSan repetition also passes in user unit
 `lunaflux-tls-provider-asan-20261018-v3` (same pinned ARM probe as `.178`).
 
 The post-integration HTTP/compatibility repetition passes all 134 tests at
 `/tmp/lunaflux-http-final-check-20261018-v1`. The local full native suite was
-interrupted during compilation as free disk fell below 4 GiB; it did not
+interrupted during compilation as free disk fell below 4 GiB. It did not
 produce a test-suite result. Only its regenerable native test cache was
 removed (about 5.5 GiB), preserving source, evidence, models, and other build
 logs. Full-suite validation is moving to the pinned ARM source after the
@@ -588,13 +588,13 @@ The core-only collector now expands its fixed file glob in the remote shell:
 GNU tar's `--wildcards` does not expand input paths when creating an archive.
 The failed collection wrote no numerical arrays. Selected-leaf and explicit
 live-byte-extent comparisons remain offline and distinguish inactive scratch
-tails from live mathematical output; neither uses payload hashes.
+tails from live mathematical output. Neither uses payload hashes.
 
 ### Same-run all-layer leaf localization
 
 The corrected ordered `glm-all-leaves-ordered-scales-20261018-r2` and overlap
 `glm-all-leaves-overlap-scales-20261018-r1` captures both complete and release
-CUDA on both ranks. Experiment swap peaks are zero; no run is used as timing
+CUDA on both ranks. Experiment swap peaks are zero. No run is used as timing
 evidence. In prefill order warmup/fact/arithmetic/Chinese/JSON/code/retrieval,
 the first changed MoE branch is at layers 22/35/42/none/11/27/24, with
 31/16/198/0/15/184/1 differing BF16 values. Each first changed branch has an
@@ -613,7 +613,7 @@ the retained leaf buffers, not a different run's guessed layer:
 | Routed weighted F32 result after TP reduction | 32 live values differ | 16 live values differ |
 
 These routed differences are within the live extents (22 and 23 rows), not
-inactive scratch. Warmup affects one row/slot's four eight-column groups;
+inactive scratch. Warmup affects one row/slot's four eight-column groups.
 JSON affects one row/slot's two eight-column groups. Their magnitudes are not
 mere final-rounding ULPs (for example 0.272494912 versus 0.267189503). Reports:
 `/tmp/lunaflux-glm-prefill0-layer22-leaves-20261018-v1.tsv`,
@@ -645,7 +645,7 @@ The full two-rank GPU service still must be validated before going online.
 The isolated generated down kernel first ran with the literal rank-1 warmup
 layer-22 operands but synthetic weight banks, at
 `/tmp/lunaflux-glm-retired-down-20261018-v2`. Both 500 serial and 500 concurrent
-down/down repetitions were identical; memcheck/full leak, racecheck,
+down/down repetitions were identical. Memcheck/full leak, racecheck,
 synccheck and initcheck reported zero errors. This negative control did not
 reproduce the full-model shared/routed overlap and did not test TP.
 
@@ -654,7 +654,7 @@ The stronger fixture at `/tmp/lunaflux-glm-retired-down-20261018-v3` uses all
 NVFP4 down weights, scales and global scales sliced to rank 1's intermediate
 half. The offline `.mbtx` extractor reads selected tensor regions only. It
 performs no payload hashing or integrity traversal. Gate/up planes are zero
-because this fixture executes only down; unselected experts are not exercised.
+because this fixture executes only down. Unselected experts are not exercised.
 The actual compiler exports the 288-expert plan, 48-CTA/288-thread bulk-tiled
 down schedule, two consumer teams and two fragment slots. This is not the old
 eight-bank synthetic mapping, and no kernel arithmetic is rewritten by the
@@ -665,13 +665,13 @@ zero different F32 outputs and zero nonfinite values. CUDA is explicitly
 released, experiment swap is zero, and each run has an 8 GiB process cap with
 at least a 24 GiB host admission reserve. The real-weight fixture also passes
 memcheck/full leak, racecheck, synccheck and initcheck on two concurrent trials
-at the full 22-row live extent; all report zero errors/hazards/leaks. These
+at the full 22-row live extent. All report zero errors/hazards/leaks. These
 sanitizer counts do not describe the full-model schedule. The numerical result is a negative
 reproduction, **not** a fix or a model-parity claim. The fixture has no NCCL,
 no preceding gate/up/pack execution and no simultaneous shared branch. Its
 saved outputs are rank-local partials, unlike the earlier post-TP captures.
 The next causal boundary is each actual rank's pre-reduction partial versus
-the collective's published result; do not blame the collective solely because
+the collective's published result. Do not blame the collective solely because
 this isolated down replay is stable.
 
 ### Final-output reinspection after the acceptance clarification
@@ -685,11 +685,11 @@ That is not evidence of a wrong factual answer. The internal branch differences
 above therefore must not be described as six failed output-correctness cases.
 
 This pair also does not establish six quality passes. Its eight-token output
-ceiling truncates the Japan answer, JSON task and code task; the JSON case is
-still reasoning text rather than a completed JSON response. Raw decoder text
+ceiling truncates the Japan answer, JSON task and code task. The JSON case is
+still reasoning text instead of a completed JSON response. Raw decoder text
 also includes model control tokens, so it is not a validated HTTP presentation.
 These files remain useful performance/diagnostic fixtures, not the full-service
-acceptance corpus. Earlier repeat-run token variations remain preserved; do not
+acceptance corpus. Earlier repeat-run token variations remain preserved. Do not
 infer their semantic severity from mismatch counts alone or erase them based
 on this later pair.
 

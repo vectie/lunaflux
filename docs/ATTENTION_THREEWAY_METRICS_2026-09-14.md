@@ -10,11 +10,11 @@ No production kernel, scheduler, deployment, or baseline installation was change
   128, causal attention, scale `1/sqrt(128)`, no window or soft cap.
 - Same deterministic logical Q/K/V values, per-row query lengths and history
   lengths as the LunaFlux fixture. Physical pages are permuted.
-- `q` is total query tokens, not tokens per row; rows are not HTTP concurrency.
+- `q` is total query tokens, not tokens per row. Rows are not HTTP concurrency.
   Multi-row history is `base + (row % 3) * 8`, including base-zero cases.
 - Six process blocks, five measurements/block, 30 launches/measurement. Baseline
   engine order alternates across blocks. LunaFlux was rerun after the baseline
-  sweep on the same day; it was not interleaved with the two baseline engines.
+  sweep on the same day. It was not interleaved with the two baseline engines.
 - Independent sampled FP64 reference checks cover first/middle/last query and
   heads 0/7/15 in every row for each baseline case. All 288 baseline case-runs
   pass, maximum sampled absolute error below 0.000988 (threshold 0.003).
@@ -32,9 +32,9 @@ SGLang 0.5.2 / torch 2.8.0 / flashinfer-python 0.3.1: installed FlashInfer
 `BatchPrefillWithPagedKVCacheWrapper`, FA2, NHD, page size 8, causal, preallocated
 output. This is a controlled paged-library call, **not** an assertion that
 SGLang selects that exact call for every shape. Saved serving traces also use
-ragged current-token attention and noncausal paged history attention; replaying
+ragged current-token attention and noncausal paged history attention. Replaying
 that complete split/merge composition is also measured below. The cascade test
-uses causal ragged current KV, noncausal paged historical KV and `merge_state`;
+uses causal ragged current KV, noncausal paged historical KV and `merge_state`,
 with no history it uses ragged alone. KV writes and planning are excluded from
 all variants. This follows the installed attention backend, but is not a replay
 of the full serving scheduler.
@@ -46,15 +46,15 @@ launch geometry are deliberately backend-specific, not identical.
 
 Baseline CUDA-event timings cover graph replay of the whole prepared call to
 avoid Python submission gaps. LunaFlux uses the existing native direct-launch
-CUDA-event loop. Small-query comparisons can include different launch overhead;
-do not interpret those ratios as pure arithmetic efficiency. Planning, layout
+CUDA-event loop. Small-query comparisons can include different launch overhead.
+Do not interpret those ratios as pure arithmetic efficiency. Planning, layout
 conversion, JIT compilation and reference checking are outside timing. Reused
-buffers make these warm-cache tests; cold-cache NCU runs are separate.
+buffers make these warm-cache tests. Cold-cache NCU runs are separate.
 
 ## Fresh timing matrix
 
 Median microseconds, 30 observations per cell. Neither LF column is selected
-per shape after the fact; both variants are shown.
+per shape after the fact. Both variants are shown.
 
 | Total q | Rows | History base | LF sync | LF async | vLLM FA2 | SGLang's FlashInfer paged |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -115,8 +115,8 @@ Five representative geometries were profiled: 1528/1/0, 1528/8/0,
 2048/1/2048, 2048/8/2048 and 1528/8/4096. Baseline paged calls have
 20 reports (two engines, five geometries, cache-control all/none), each with
 one kernel record. LF supplemental traffic collection has ten reports
-(two variants, five geometries, cache-control none). NCU timings are diagnostic;
-the ordinary timing matrices above are the performance results.
+(two variants, five geometries, cache-control none). NCU timings are diagnostic.
+The ordinary timing matrices above are the performance results.
 
 The following are cache-control-none measurements, not cold DRAM traffic.
 Instruction counts are executed warp instructions, not scalar-thread counts.
@@ -133,13 +133,13 @@ Instruction counts are executed warp instructions, not scalar-thread counts.
 
 Key conclusions:
 
-1. **The deficit is not simply lower occupancy.** vLLM uses 254 registers/thread
+1. **The deficit is not only lower occupancy.** vLLM uses 254 registers/thread
    and 82,944 bytes shared/block versus LF's 168/173 registers and 50,192 bytes.
    Despite lower occupancy, its Tensor pipeline is substantially more active.
 2. **Async exchanges one class of waits for others and adds work.** At
    1528/8/4096, LF long-scoreboard PC samples fall from 84,427 to 17,193,
    but short-scoreboard samples rise from 17,382 to 35,920 and wait samples
-   from 50,202 to 72,159. Executed instructions rise 33.2%; measured time only
+   from 50,202 to 72,159. Executed instructions rise 33.2%. Measured time only
    improves 8.6%. These sample counts are not percentages of wall time and
    cannot be added up into a predicted speedup.
 3. **Reading fewer DRAM bytes cannot by itself close the gap.** At
@@ -147,7 +147,7 @@ Key conclusions:
    roughly 1.6–1.9x the baseline time. At 1528/8/4096 LF reads about 16% more,
    much less than its timing deficit. Instruction scheduling, data movement
    between memory levels, and useful Tensor work remain the next isolation
-   targets; counters alone do not identify a unique source-level fix.
+   targets. Counters alone do not identify a unique source-level fix.
 4. Small warm-cache DRAM counts, occasional derived L2 hit rates above 100%,
    and an impossible 160.99% merge occupancy measurement
    are replay/counter limitations. Do not interpret them as literal cache
@@ -158,7 +158,7 @@ The SGLang composition collection completed ten additional NCU reports with
 ragged + paged + merge for each remaining case, in both cache modes. At
 1528/8/4096 these three kernels execute 2.881M + 63.034M + 1.076M = 66.991M
 warp instructions, versus LF async's 222.424M. Their diagnostic durations are
-48.90 + 1233.15 + 23.90 microseconds; these are not a replacement for the
+48.90 + 1233.15 + 23.90 microseconds. These are not a replacement for the
 ordinary whole-composition median of 1312.38 microseconds. Including merge
 does not account for LF's excess instruction count.
 
@@ -182,8 +182,8 @@ Remote:
   commands, per-process logs, device snapshots, 32-cell SUMMARY.json.
 - `/tmp/lunaflux-attention-lf-retest-20260914-r1`: fresh LF A/B, correctness,
   artifact/tool hashes, per-process logs, 16-cell SUMMARY.json.
-- `/tmp/lunaflux-attention-baseline-counters-20260914-r1`: 20 NCU reports;
-  use `FULL_SUMMARY.json`, not the earlier partial `SUMMARY.json`.
+- `/tmp/lunaflux-attention-baseline-counters-20260914-r1`: 20 NCU reports.
+  Use `FULL_SUMMARY.json`, not the earlier partial `SUMMARY.json`.
 - `/tmp/lunaflux-attention-traffic-20260914-r1`: ten LF NCU reports and SASS,
   `FULL_SUMMARY.json` with explicit DRAM and memory-sector counters.
 - `/tmp/lunaflux-attention-cascade-timing-20260914-r1`: 96 case-runs,
@@ -193,7 +193,7 @@ Remote:
 
 The temporary pytest dependency was installed into an isolated `/tmp` directory,
 not either baseline environment. Numerical tests use baseline-native tensor
-APIs; orchestration and summaries use `.mbtx` per the MoonBit agent guide.
+APIs. Orchestration and summaries use `.mbtx` per the MoonBit agent guide.
 
 All six result directories were archived and downloaded without overwrite to
 `/tmp/lunaflux-threeway-attention-20260914.2FdhAG/results.tar.gz`.

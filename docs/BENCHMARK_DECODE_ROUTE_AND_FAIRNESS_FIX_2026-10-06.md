@@ -5,11 +5,11 @@
 This is a bounded AKO follow-up to the propagation-repair and remaining-gap
 diagnoses. It changes startup selection and allocation-free scheduler planning,
 not model-specific arithmetic, request-path compilation or production deployment.
-The model is Qwen3-0.6B BF16; the selected strict c468 decode CUBIN is unchanged.
+The model is Qwen3-0.6B BF16. The selected strict c468 decode CUBIN is unchanged.
 
 GB10 on Spark .179: GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6,
-sm121, 48 SMs, CUDA 13.0.88. Servers are bounded at 64 GiB with no swap;
-controllers/probes at 8 GiB. Serving monitoring preserves a 32 GiB
+sm121, 48 SMs, CUDA 13.0.88. Servers are bounded at 64 GiB with no swap.
+Controllers/probes at 8 GiB. Serving monitoring preserves a 32 GiB
 MemAvailable reserve. GPU workloads are serialized.
 
 The finite experiment budget was twelve ordinary-route probes, six full split
@@ -33,13 +33,13 @@ verification. Slower or inconclusive arithmetic candidates were not admitted.
 5. Fresh serving traces exposed a second propagation bug: newly inserted split
    partial/merge steps always received FixedBucketLaunch. A selected eight-row
    graph still launched 32-row attention grids. Prepared companions now retain
-   their own admitted AOT row-domain geometry; the pure expansion remapper
+   their own admitted AOT row-domain geometry. The pure expansion remapper
    preserves that proof into capture. Unknown ABIs remain fixed. Regression
    tests cover both stages, every bound, unrelated operations, duplicate,
    absent and overriding mappings.
 6. Mixed calibration timed only the prefill kernel, excluding the decode
-   companion. The offline probe now supports complete ordinary mixed chains;
-   calibration times ordinary and split decode companions with independent
+   companion. The offline probe now supports complete ordinary mixed chains.
+   Calibration times ordinary and split decode companions with independent
    history. Old prefill-only mixed records are not reused as full-chain
    measurements.
 7. Mandatory measured mixed captures were constructed after optional variants
@@ -52,8 +52,8 @@ verification. Slower or inconclusive arithmetic candidates were not admitted.
    together. Context buckets share a graph only when row/query domains match.
 
 The complete mixed-route export initially failed startup before readiness.
-The parent diagnosis reported inherited-drain binding after its child failed;
-that message alone did not identify the underlying compiler/route defect.
+The parent diagnosis reported inherited-drain binding after its child failed.
+That message alone did not identify the underlying compiler/route defect.
 The row-domain-only runtime started, isolating the failure to mixed-route
 construction. Reserving mandatory captures and propagating the measured wide
 chain restored readiness. The failed startup and diagnostic captures remain
@@ -68,7 +68,7 @@ cryptography, filesystem scan or heap allocation added.
 ## Isolated measurements and numerical boundaries
 
 Five alternating-order pairs per probe, synthetic output/KV correctness and
-FP64 oracle checks; not model-quality equivalence.
+FP64 oracle checks, not model-quality equivalence.
 
 | Workload | Ordinary strict | Whole strict split | Change |
 | --- | ---: | ---: | ---: |
@@ -98,14 +98,14 @@ sides, 2048 total queries, one prefill and one decode request, decode history
 
 All three passed correctness. The bounded route record uses the worst-history
 median for each complete chain, not a prefill-only score. Unmeasured mixed
-records are removed rather than silently trusted. Full mixed-chain memcheck at
+records are removed instead of silently trusted. Full mixed-chain memcheck at
 2048 queries passed with zero errors. The full 2048-query racecheck exceeded
-its 900-second unit limit (exit 143, 932.8 MiB peak, zero swap); this is a
+its 900-second unit limit (exit 143, 932.8 MiB peak, zero swap). This is a
 preserved timeout, not a sanitizer pass. The bounded retry retains 30720/32511
 prefill/decode histories but reduces the query domain to 128 for race and
 synchronization checking. This is narrower coverage, not full-shape racecheck
 success. Both bounded checks passed (zero race hazards/errors/warnings and zero
-synchronization errors); their maxabs was 0.00012207 against the comparison
+synchronization errors). Their maxabs was 0.00012207 against the comparison
 chain and 0.000355219 against the oracle, within the declared approximate law.
 The full-shape check had zero maxabs against the comparison chain.
 
@@ -115,7 +115,7 @@ as a real baseline. Export correctly rejected the incomplete table. The
 publisher now separately measures candidate 1's complete chain and includes
 all three identities without relabeling candidate 2. A regression covers this
 baseline requirement. Failed exports and the bounded preparation-wait timeout
-are preserved; no failed bundle was served. Final results follow below.
+are preserved. No failed bundle was served. Final results follow below.
 
 ## End-to-end ablation before the last two repairs
 
@@ -155,7 +155,7 @@ ordinary decode, totaling roughly 645 ms. All recorded selected calls used
 graphs. This establishes a specific executable-chain gap, not a general claim
 that host waits or bank conflicts explain the remaining difference.
 
-SGLang's new trace uses its explicit CUDA_PROFILER start/stop range; the previous
+SGLang's new trace uses its explicit CUDA_PROFILER start/stop range. The previous
 startup-only trace is not used for this attribution. SGLang also displayed a
 2158 ms first-request token gap while processing the second prompt: throughput
 and inter-token fairness must be reported separately.
@@ -163,9 +163,9 @@ and inter-token fairness must be reported separately.
 ## Final verification
 
 Final repaired serving benchmark and executed-symbol/geometry trace completed.
-Two independent LunaFlux starts, three measured waves per cell after warm-up;
-references are the already-completed six same-session waves above, not new
-interleaved reference runs. Prefix caching is disabled; greedy output length is
+Two independent LunaFlux starts, three measured waves per cell after warm-up.
+References are the already-completed six same-session waves above, not new
+interleaved reference runs. Prefix caching is disabled. Greedy output length is
 fixed with EOS ignored. Numbers count output tokens only and include prefill.
 
 | Input/output/concurrency | Final LunaFlux | vLLM | SGLang | Completion gap vs V / S |
@@ -178,13 +178,13 @@ fixed with EOS ignored. Numbers count output tokens only and include prefill.
 
 Final 32K/C2 completion is 4.4% below the route+fairness intermediate and 5.4%
 below the repaired pre-change baseline. The vLLM completion gap fell from 8.5%
-to 3.7%; SGLang's from 16.4% to 11.3%. C16 did not materially improve. These
-specific bugs are fixed; all performance gaps are **not** eliminated.
+to 3.7%. SGLang's from 16.4% to 11.3%. C16 did not materially improve. These
+specific bugs are fixed. All performance gaps are **not** eliminated.
 
 The final 32K/C2 Nsight Systems wave verifies split partial/merge grids of
 eight rows in the ordinary captured decode bucket and one/two rows in measured
-mixed buckets; no 32-row split grid remains. Sixteen mixed steps now execute
-split partial+merge rather than ordinary decode. The strict c468 CUBIN remains
+mixed buckets. No 32-row split grid remains. Sixteen mixed steps now execute
+split partial+merge instead of ordinary decode. The strict c468 CUBIN remains
 unchanged. The final wide-prefill plan is consumed with wide launch rules.
 
 | 32K/C2 trace family | Before final repairs | Final |
@@ -194,11 +194,11 @@ unchanged. The final wide-prefill plan is consumed with wide launch rules.
 | Other kernels | 1724.98 ms | 1728.74 ms |
 | No GPU activity | 119.26 ms | 131.38 ms |
 
-Decode-chain time fell 16.3% (402 ms); prefill increased about 75 ms in this
+Decode-chain time fell 16.3% (402 ms). Prefill increased about 75 ms in this
 single traced wave. Against the earlier exact reference traces, the remaining
 gap to vLLM is approximately +364 ms decode and +167 ms other kernels, partly
-offset by -243 ms prefill. Against SGLang it is mainly +756 ms prefill;
-decode is approximately equal (-6 ms) and other kernels are lower (-62 ms).
+offset by -243 ms prefill. Against SGLang it is mainly +756 ms prefill.
+Decode is approximately equal (-6 ms) and other kernels are lower (-62 ms).
 These are cross-capture diagnostic differences, not confidence intervals or
 an instruction-level explanation of the remaining kernel stalls. The final
 trace is Nsight Systems, not a new Nsight Compute counter campaign.
@@ -211,20 +211,20 @@ runtime or OCI was deployed.
 Complete output vectors agree with both references for the two short C1
 cases, but not all long/concurrent cases. A same-engine check against the
 intermediate runtime found differences in 1/96 C16 vectors and 6/12 32K/C2
-vectors; the other cases matched. The final runtime's measured vectors are
+vectors. The other cases matched. The final runtime's measured vectors are
 internally consistent. Approximate kernels and near-tie greedy selection can
 change tokens, but this observation alone does not prove that explanation.
-The numerical kernel probes pass their declared laws; this benchmark is not
+The numerical kernel probes pass their declared laws. This benchmark is not
 an independent model-quality qualification or proof of bitwise model parity.
 
 Focused native tests for the final affected packages: 369/369 passed (including
 218 device-step tests) with existing toolchain migration warnings
 disabled only at the command boundary (-79-20-29-25). Whole dirty-tree validation
-has unrelated new-package warnings/errors; this is not a full-suite pass.
+has unrelated new-package warnings/errors. This is not a full-suite pass.
 The existing large unrelated working-tree changes were not staged.
 The whole-tree check was attempted and remains blocked by existing warning 92
 in engine/joint_diffusion_execution/pipeline.mbt and warning 14 in
-runtime/remote_tls/channel.mbt; neither unrelated dirty file was changed.
+runtime/remote_tls/channel.mbt. Neither unrelated dirty file was changed.
 
 The exact prepared-owner GPU fixture passed ordinary eager/captured execution,
 memcheck, racecheck and synccheck after its admitted dimensions were corrected
@@ -260,8 +260,8 @@ final-source receipt were downloaded without overwrite and SHA-256 checked in:
 `/tmp/lunaflux-decode-fix-20261006.xDxuHd9Q`
 
 The final benchmark archive SHA-256 is
-`3f8c46367f08cc55637fd79c303817f3ac1734201b5f03536196f35c82eed0ea`;
-the final trace archive is
+`3f8c46367f08cc55637fd79c303817f3ac1734201b5f03536196f35c82eed0ea`.
+The final trace archive is
 `513a70d12c143d72e6bbff8a518dc36b598194914980e2f22b67d6e57fb29397`.
 The compact source receipt is
 `11cb76db045ce81b19c0e643dca41379303a9d25d0bedc891e258f1af1604db9`.
@@ -273,5 +273,5 @@ Final runtime identities: parent `619140a64d70d77d...`, worker
 `651b0d05ad38074b...`, route records `81983059d5bf6e9b...`.
 Local and remote SHA-256 values match for all three final production planning
 files. Source fixes are locally committed on `parallel` (including fca4153a,
-94d04827, d88c5dea and db24da5d); no unrelated working-tree changes were staged
+94d04827, d88c5dea and db24da5d). No unrelated working-tree changes were staged
 and the branch's unrelated accumulated commits were not pushed.

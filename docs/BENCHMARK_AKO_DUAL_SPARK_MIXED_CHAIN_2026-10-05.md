@@ -5,7 +5,7 @@
 Both GB10/sm121 hosts were reachable and idle. Independent user-systemd jobs
 started on both at 15:48:50 CST: .179 measured three ordinary/partitioned
 decode cells, while .178 measured two complete mixed attention chains. .179
-then independently repeated the mixed measurements; device-local tuning data
+then independently repeated the mixed measurements. Device-local tuning data
 must not be copied from .178 into .179's selector.
 
 Each probe uses MemoryMax=8 GiB, MemorySwapMax=0, RuntimeMaxSec=600 and a
@@ -39,23 +39,23 @@ representative, not a claim that this exact step was observed in that trace.
 | .179 / 2048+1 / 28672,32512 | 9.349 | 22.682 | 58.8% |
 
 Values are medians of unprofiled CUDA-event timings for the **whole attention
-chain**, not the partial kernel alone. The selected unsplit prefill is c322;
-the selected split prefill uses two partitions. Both include the ordinary c468
+chain**, not the partial kernel alone. The selected unsplit prefill is c322.
+The selected split prefill uses two partitions. Both include the ordinary c468
 decode symbol. The mixed 1537-token workload captures a 2048-token runtime
 bucket: unsplit grid 63×16×1, split grid 32×16×2, decode grid 32×8×1.
 
 All four mixed cells passed full differential output/KV checks and a sampled
 independent FP64 oracle under the 0.003 BF16 tolerance. For the traced shape,
 maximum differential error was 0.000488281 and oracle error 0.000373563.
-Outputs were **not bitwise identical**; this is not greedy token-vector parity
+Outputs were **not bitwise identical**. This is not greedy token-vector parity
 or model-quality qualification. Synthetic varied BF16 operands represent the
 traced shape, not a replay of that model's captured layer values.
 
 The traced mixed chain also passed Compute Sanitizer memcheck, racecheck and
 synccheck on .178: zero errors, hazards or warnings. This checks the new offline
 launch composition, not every production shape. No new hardware counters were
-collected; the preceding split-prefill resource/stall capture remains supporting
-context rather than a new mixed-chain counter claim.
+collected. The preceding split-prefill resource/stall capture remains supporting
+context instead of a new mixed-chain counter claim.
 
 ## Independent .179 decode confirmation
 
@@ -79,10 +79,10 @@ Only offline benchmark code changed:
 - `ako_dual_spark_chain.mbtx`: pure workload/contract construction, bounded
   sanitizer capture and terminal verification. No runtime dependencies added.
 
-Warning-denied native script checks passed; the new contract test and three
+Warning-denied native script checks passed. The new contract test and three
 existing paired-trial parser tests passed (4/4). Both CUDA probe builds passed.
 The remote MoonBit dependency's C compiler emitted an existing unused-result
-warning; no full clean-suite claim is made in this unrelated dirty checkout.
+warning. No full clean-suite claim is made in this unrelated dirty checkout.
 
 **No route table, runtime bundle or production kernel was changed.** Next:
 bind .179's own complete mixed-chain observations through the existing startup
@@ -100,7 +100,7 @@ Remote roots:
 
 All three archives were downloaded without overwrite into
 `/tmp/lunaflux-dual-chain-20261005.RiYHkG0W`. Their local SHA-256 hashes match
-the remote hashes; every extracted manifest entry verifies:
+the remote hashes. Every extracted manifest entry verifies:
 
 | Archive | SHA-256 |
 | --- | --- |

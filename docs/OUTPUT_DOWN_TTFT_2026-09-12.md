@@ -8,7 +8,7 @@ independent result-row product are separate scheduling decisions:
 - Long reductions (at least 2048 elements), at most 16 live rows, and at most
   two output tiles use up to sixteen K16 fragments per dense operand transfer,
   or eight for a materialized consumer. The transfer width must divide the
-  reduction extent; other products retain four.
+  reduction extent. Other products retain four.
 - A materialized down-projection consumer uses at most 32 rows per workgroup,
   instead of 64. Its sibling producer, accumulator order, output ownership,
   scalar path, and masking semantics are unchanged.
@@ -40,7 +40,7 @@ Paired output and varied-BF16 checks were bitwise equal with untouched tails.
 Six representative launches passed memcheck (including full leak checking),
 racecheck, and synccheck: 18 successful runs. They cover output-8 and
 down-8/16/17/33/1024. Source-level excessive shared wavefronts and register
-spills are zero in four new profiler captures; aggregate hardware shared
+spills are zero in four new profiler captures. Aggregate hardware shared
 conflict totals are **not** universally zero.
 
 Cold-cache new-kernel captures measured output-8 at 17.888 us, down-8 at
@@ -48,12 +48,12 @@ Cold-cache new-kernel captures measured output-8 at 17.888 us, down-8 at
 the previous report's vLLM output-8/down-8 captures were 13.152/20.256 us.
 That comparison is not a fresh paired baseline run: down is close, output
 still has a gap. New output-8 DRAM throughput was 53.81%, with long-scoreboard
-stall share 17.42%; down-8 reached 69.27% and 37.45%, respectively.
+stall share 17.42%. Down-8 reached 69.27% and 37.45%, respectively.
 
 A follow-up dense-only K256 window reduces output-8 further to 12.325 us
 warm and 16.640 us cold. It keeps varied-BF16 bitwise equality and clean
 memcheck/racecheck/synccheck results. Source-level excessive shared wavefronts
-and spills remain zero; aggregate hardware counters remain nonzero. Cold DRAM
+and spills remain zero. Aggregate hardware counters remain nonzero. Cold DRAM
 throughput is 58.06%, instructions 516,736, registers 95, and total shared
 storage 34,816 bytes. The materialized down window is deliberately not doubled.
 
@@ -83,7 +83,7 @@ The eight initial, single-request, 1024-token prefill steps average 43.01 ms
 GPU span, of which 42.65 ms is kernel duration. Per step, attention is 10.79 ms,
 gate/up 10.13 ms, QKV 7.25 ms, down 5.76 ms, ingress numerics 4.06 ms, and
 output projection 3.78 ms. Later mixed steps take about 59–62 ms. Thus
-Output/down improvements alone cannot close the long-input TTFT gap; this
+Output/down improvements alone cannot close the long-input TTFT gap. This
 trace does not support CPU dispatch being the dominant prefill bottleneck.
 
 The phase trace also exposes delayed final-row demand: eight initial prompt
@@ -101,8 +101,8 @@ separately from the kernel-only improvement.
 All serving results below are unprofiled on the same GPU and Qwen3-0.6B BF16
 weights. The input/output-token vectors are `(59,256)`, `(128,128)`,
 `(512,64)`, and `(1528,32)`, each at concurrency 1/2/4/8/16. Each cell has
-one warm-up and three measured trials. Prompts are identical token IDs;
-generation is greedy with EOS ignored and prefix reuse disabled. Engines run
+one warm-up and three measured trials. Prompts are identical token IDs.
+Generation is greedy with EOS ignored and prefix reuse disabled. Engines run
 serially. Both baselines were rerun on 2026-09-12: vLLM 0.24.0 and SGLang
 0.5.2, the latter with graph maximum batch 32. These are the installed
 versions, not a claim to test the newest available upstream versions.
@@ -118,7 +118,7 @@ The stages are deliberately separate:
    not an additional arithmetic optimization or model-specific compiler rule.
 
 The third stage improves long-C8 mean TTFT from 499.29 to 360.63 ms, but its
-throughput is 295.61 rather than the original 298.25 output tokens/s (and
+throughput is 295.61 instead of the original 298.25 output tokens/s (and
 the kernel-only stage's 306.10). Its per-request mean decode interval rises
 from 11.19 to 15.36 ms: earlier first tokens coexist with the remaining mixed
 prefill work. This is a latency/throughput tradeoff, **not** a free speedup or
@@ -135,8 +135,8 @@ The final 2048-budget profile recovers that throughput loss: long C8 reaches
 TTFT is 28.96% lower, but whole-batch throughput is only 2.43% higher (about
 858 to 838 ms to finish the 256 output tokens). Earlier first output must not
 be represented as a 29% reduction in total computation or completion time.
-Against the fresh baselines, long-C8 TTFT remains 1.57x vLLM / 1.44x SGLang;
-their output throughput remains 1.45x / 1.37x LunaFlux.
+Against the fresh baselines, long-C8 TTFT remains 1.57x vLLM / 1.44x SGLang.
+Their output throughput remains 1.45x / 1.37x LunaFlux.
 
 For deployment reproduction, the 2048 setting requires an exported and
 compiled `max_query_tokens=2048` release. The existing launch materializer
@@ -146,7 +146,7 @@ nor does this commit globally change deployment capacity defaults.
 
 ### Full ordinary throughput matrix
 
-Output tokens/s; higher is better. Numbers are means of the three trials.
+Output tokens/s. Higher is better. Numbers are means of the three trials.
 
 | Input/output | C | Original LF | LF, 2048 budget | vLLM | SGLang | LF change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -173,7 +173,7 @@ Output tokens/s; higher is better. Numbers are means of the three trials.
 
 ### Long-input latency
 
-Mean TTFT in milliseconds; lower is better. Input/output is 1528/32.
+Mean TTFT in milliseconds. Lower is better. Input/output is 1528/32.
 
 | C | Original LF | LF, 2048 budget | vLLM | SGLang |
 | --- | ---: | ---: | ---: | ---: |
@@ -198,7 +198,7 @@ from remaining prefill work**, not isolated steady-state device-step time:
 
 The working-tree native suite passes 3703/3703, including unrelated local work
 that was not included in the benchmark source archives. Exact committed
-source is archived separately for every runtime build; no dirty working-tree
+source is archived separately for every runtime build. No dirty working-tree
 changes enter those GPU builds. Focused compiler/CUDA-generator tests and the
 scheduler allocation boundary pass. The scheduler change adds no heap
 allocation or storage to the token-step selection path.
@@ -219,10 +219,10 @@ from the old runtime, including all 93 long-input sequences. All 496 sequences
 including warm-ups occur in the old same-prompt output pool. That is not a
 claim of batch-invariant generation or independent model-quality validation.
 An interim `d0a678f` short-input sequence did not occur in that pool and is
-preserved in its comparison report rather than silently discarded.
+preserved in its comparison report instead of silently discarded.
 
 The final 2048-budget runtime matches 369/372 named measured sequences,
-including every long-input sequence; all 496 outputs including warm-ups are
+including every long-input sequence. All 496 outputs including warm-ups are
 in the old same-prompt pool. The three named mismatches are at 512/64/C4 and
 are reported explicitly in `token-comparison.json`.
 
@@ -230,21 +230,21 @@ Remote test infrastructure exhausted `/dev/shm` during the full native test
 build. This also interrupted sanitizer log writing. The failed records remain
 separate. Two completed-campaign copies of the numeric weights were removed
 only after matching the preserved original's SHA-256 and checking that they
-were not in use; they are recoverable from that original. The current runtime,
+were not in use. They are recoverable from that original. The current runtime,
 CUBINs, sources, and measured logs were not removed. An incremental retry then
 exposed a zero-byte generated `model_startup.blackbox_test.core` left by the
-out-of-space build, rather than a source change in that package.
+out-of-space build, instead of a source change in that package.
 
 The first seven enlarged-shape cases have all three clean sanitizer results in
-the original directory; the final three are rerun in a new tail directory.
+the original directory. The final three are rerun in a new tail directory.
 Together these cover QKV/output/gate-up/down/head at both 1528 and 2048 tokens,
 with memcheck (full leak checking), racecheck, and synccheck. The interrupted
 directory is not relabeled as a completed campaign.
 
 No production deployment is performed or claimed by this report. Source-level
 shared-wavefront checks and hardware aggregate conflict counters are different
-measurements; the latter are still nonzero in some kernels. Remaining long
-prefill compute includes attention, gate/up, QKV, and ingress numerics; fixing
+measurements. The latter are still nonzero in some kernels. Remaining long
+prefill compute includes attention, gate/up, QKV, and ingress numerics. Fixing
 Output/down alone cannot erase the full baseline gap.
 
 ## Reproduction records
@@ -259,7 +259,7 @@ It contains exact source archives, release binaries, compiled kernels,
 runtime configurations, ordinary runs, kernel experiments (including rejected
 ones), counters, sanitizer logs, validation failures and successful retries,
 and the offline MoonBit drivers. Numeric weight copies and build caches are
-excluded; their source/digests remain recorded.
+excluded. Their source/digests remain recorded.
 
 Fresh baseline profiling is a separate archive with SHA-256
 `80bfc197c32688acb0450888b24614eae17df14621d652e639d1835b85d47da6`.

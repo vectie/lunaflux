@@ -11,7 +11,7 @@ of the additional summed kernel time** in the captured batches.
 The strongest source-level finding is that full ingress fusion constrains the
 projection to a 16-row, per-head work decomposition. Reducing kernel launches
 has not compensated for its much more expensive matrix implementation. This
-is a physical scheduling/fusion-choice problem; more IR layers alone will not
+is a physical scheduling/fusion-choice problem. More IR layers alone will not
 make the selected schedule faster.
 
 No production code or runtime deployment was changed by this diagnosis.
@@ -35,19 +35,19 @@ Three measurement types are deliberately separate:
 
 1. The preceding five-batch E2E median: LunaFlux **6221 ms**, vLLM **4202 ms**,
    SGLang **4229 ms**. LunaFlux takes 48.0% / 47.1% more completion time.
-2. Nsight Systems serving traces: LunaFlux measured batch **6178 ms**;
-   vLLM trace rerun batches **4222 / 4219 ms**. They reproduce the gap.
+2. Nsight Systems serving traces: LunaFlux measured batch **6178 ms**.
+   VLLM trace rerun batches **4222 / 4219 ms**. They reproduce the gap.
 3. Nsight Compute kernel replay: instruction, pipeline, occupancy and stall
    counters. Replay timings are **not** E2E performance measurements.
 
 Nsight Compute 2025.3.1 runs inside isolated SYS_ADMIN-capable containers, with
 clock control and cache flushing disabled. No global driver profiling policy
-was changed. Host driver is 580.178.04; profiling containers use the image's
+was changed. Host driver is 580.178.04. Profiling containers use the image's
 CUDA 13.1 compatibility userspace. This environment difference from native
 serving and replay/cache effects limit direct interpretation of replay timings.
 
 The temporary LunaFlux parent forwards profiling state to the unchanged
-worker. Its diagnostic-only FD/exec changes are preserved separately; kernels,
+worker. Its diagnostic-only FD/exec changes are preserved separately. Kernels,
 worker executable, model and full bundle remain the frozen retest artifacts.
 
 ## Serving-time attribution
@@ -102,11 +102,11 @@ percentage, not achieved TFLOPS or the fraction of instructions that are MMA.
 | LunaFlux exact-CUBIN decode probe, C16/history 4096 | 1305.86 µs | 121.35 M | 0% | 32.21% |
 | vLLM serving decode, grid 1×16×8 | 1207.97 µs | 17.79 M | 12.12% | 8.33% |
 
-The ingress rows do different amounts of epilogue work; the 7.1× instruction
+The ingress rows do different amounts of epilogue work. The 7.1× instruction
 ratio is **not** a same-operation redundancy ratio. The attention rows are
 selected first configurations, not all-layer averages. Their query tiling,
 mixed-step metadata and histories are not identical. The LunaFlux decode
-probe uses synthetic tensors with the exact production CUBIN; the baseline
+probe uses synthetic tensors with the exact production CUBIN. The baseline
 decode counters come from real serving. These qualifications matter: decode's
 6.8× instruction difference does not imply a 6.8× duration gap.
 
@@ -142,8 +142,8 @@ checkout exactly matches the pinned container revision.
 
 **Next experiment:** permit larger projection row/column tiles independently
 of the epilogue ownership region. Compare the full chain against a larger
-projection plus partial fusion. Preserve both semantics; choose by measured
-chain cost rather than making maximum fusion mandatory.
+projection plus partial fusion. Preserve both semantics. Choose by measured
+chain cost instead of making maximum fusion mandatory.
 
 ### 2. Prefill attention: load dependencies and excessive instruction work
 
@@ -160,20 +160,20 @@ code-to-artifact review corrected the initial interpretation: this serving
 bundle selects **synchronous c318**, not the available async c322 alternative.
 Its measured SASS contains `LDG.E.128` followed by `STS.128`, not `LDGSTS`.
 Thus these counters do not establish that the async prefill implementation
-failed to overlap loads; it was not the selected implementation in this run.
+failed to overlap loads. It was not the selected implementation in this run.
 The follow-up also found that the first capture takes the dense-current-token
 path: its paged fallback has zero executed instructions. Page-table traversal
 therefore cannot explain that invocation's long-scoreboard percentage.
 See the [three-agent source review](BENCHMARK_SPARK_THREE_KERNEL_SOURCE_REVIEW_2026-09-29.md).
 
-Long scoreboard means waiting on L1TEX-served dependencies; it is **not proof
+Long scoreboard means waiting on L1TEX-served dependencies. It is **not proof
 of saturated DRAM bandwidth**. The selected LunaFlux L2 hit rate is 94.22%.
 
 **Next experiment:** couple query/KV tile choice, operand ownership, async
 prefetch distance and resource budget in the physical-plan search. Compare
-complete mixed-attention steps, not merely an isolated early prefill tile.
+complete mixed-attention steps, not only an isolated early prefill tile.
 Use PC-level operand-lifetime analysis to determine which remaining waits can
-be moved off the consumer critical path; the present service capture does not
+be moved off the consumer critical path. The present service capture does not
 pin every prefill wait to a unique source instruction.
 
 ### 3. Decode: SIMT fold and synchronization remain expensive, but are not 6× slower
@@ -189,10 +189,10 @@ alone would miss this measured bottleneck.
 The grouped decode lowering folds keys through subgroup shuffle dot products,
 FP32 online-softmax state and explicit shared publication/synchronization.
 `source_decode_pipeline.mbt` produces page-table-derived addresses and separate
-K/V async copy groups; `source_grouped_split.mbt` consumes them in per-key folds.
+K/V async copy groups. `source_grouped_split.mbt` consumes them in per-key folds.
 SASS samples concentrate at the async consumer boundary and page-validity
 comparisons. A sampled `BAR.SYNC.DEFER_BLOCKING` PC can reflect waiting for
-earlier async work; it must not be mislabeled as a global-load instruction.
+earlier async work. It must not be mislabeled as a global-load instruction.
 
 The standalone probe passed its CPU double-precision oracle with maximum
 absolute error **0.00003051**, preserved KV contents and released resources.
@@ -201,8 +201,8 @@ Its ordinary event timing was **1243.71 µs**, compared with approximately
 trace. This is supporting context, not a controlled same-tensor microbenchmark.
 
 **Next experiment:** reduce instructions and synchronization per KV tile using
-a different reduction ownership/partition plan; compare a matrix-based grouped
-decode alternative where profitable. Measure duration and traffic, not simply
+a different reduction ownership/partition plan. Compare a matrix-based grouped
+decode alternative where profitable. Measure duration and traffic, not only
 occupancy or instruction count. Baseline decode is itself strongly
 long-scoreboard-limited, explaining why fewer instructions alone do not yield
 proportional speedup.
@@ -212,19 +212,19 @@ proportional speedup.
 Keep model semantics and the functional compiler architecture. Change what the
 physical plan is allowed to express and select:
 
-1. Larger GEMM tiles with independently planned epilogue ownership; compare full
+1. Larger GEMM tiles with independently planned epilogue ownership. Compare full
    and partial ingress fusion by end-to-end chain cost.
 2. Joint attention tile/transfer/consumer-lifetime search with measured resource
    feedback. Include mixed prefill/decode steps in the objective.
 3. Decode fold/partition alternatives that amortize page addressing and
-   synchronization; retain numeric and KV-update semantics.
+   synchronization. Retain numeric and KV-update semantics.
 4. Then address output/down and other secondary kernel costs. Together the
    non-ingress/non-attention families account for only about 19% of this
    additional kernel time.
 
 The concrete lesson is **semantic fusion must not lock the best GEMM schedule
 out of the search space**. Pure immutable plans and explicit effect boundaries
-are compatible with all of these changes; no Qwen-specific scheduler branching
+are compatible with all of these changes. No Qwen-specific scheduler branching
 is needed. These are proposed experiments, not measured gains or promises to
 close the whole gap.
 
@@ -237,13 +237,13 @@ traces and 0.15 for counters, instead of the preceding E2E run's 0.5. The counte
 configuration still advertised 146,448 KV tokens, above this workload's need.
 
 Services were watched approximately every 200 ms with a 32 GiB available-memory
-cutoff. Minimum observed available RAM was **72.02 GiB** across service campaigns;
-the vLLM counter run minimum was **77.64 GiB**, LunaFlux counter run **83.58 GiB**.
-Swap remained approximately 400 MiB, with no observed growth. No cutoff fired;
-inspected containers report `OOMKilled=false`. Driver memory is not assumed to
+cutoff. Minimum observed available RAM was **72.02 GiB** across service campaigns.
+The vLLM counter run minimum was **77.64 GiB**, LunaFlux counter run **83.58 GiB**.
+Swap remained approximately 400 MiB, with no observed growth. No cutoff fired.
+Inspected containers report `OOMKilled=false`. Driver memory is not assumed to
 be fully charged to cgroups, which is why system availability was watched too.
 
-All diagnostic GPU services/containers are stopped; final GPU compute-process
+All diagnostic GPU services/containers are stopped. Final GPU compute-process
 list is empty. The vLLM counter container needed the timeout kill after
 `stop_profile` and both client batches completed (container exit 137,
 `OOMKilled=false`), so it is not labeled a clean graceful server shutdown.
@@ -259,13 +259,13 @@ Important coverage limitations:
 - The LunaFlux service counter campaign was bounded after three selected launch
   configurations, not a completed service-correctness campaign. Decode has the
   separate successful numeric oracle described above.
-- vLLM replay's first batch took 502,896 ms because of counter passes; it is
+- vLLM replay's first batch took 502,896 ms because of counter passes. It is
   excluded from speed comparisons. The subsequent batch after stopping counters
   completed in 4341 ms. Both returned the requested output lengths.
 - No fresh SGLang counters, exhaustive shapes, or longer-context diagnosis were
   collected here. SGLang values above remain the prior E2E measurements.
-- Frozen artifact hashes and numeric checks are startup/offline diagnostics;
-  no checks were added to production token execution.
+- Frozen artifact hashes and numeric checks are startup/offline diagnostics.
+  No checks were added to production token execution.
 
 ## Retained data
 
@@ -275,7 +275,7 @@ retain sample counts and the original campaign labels.
 
 Remote root: `/home/wlc004s/lunaflux-counter-53deab59.eZThrxoV`.
 Local root: `/tmp/lunaflux-counter-diagnosis.rUW2WBeZ`.
-Downloaded archive: `diagnosis-archive.tar.gz`; local and remote SHA-256 match:
+Downloaded archive: `diagnosis-archive.tar.gz`. Local and remote SHA-256 match:
 `3defb0bf17ea244bfc7ebfb4753a4d4ad46fa0188e2371e394d63a3245c82754`.
 It includes Nsight reports/SQLite traces, raw counters/SASS, client bodies and
 outputs, `.mbtx` orchestration, the diagnostic decode probe, commands and memory

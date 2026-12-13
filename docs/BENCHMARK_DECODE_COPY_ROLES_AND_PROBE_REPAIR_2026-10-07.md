@@ -2,7 +2,7 @@
 
 **The main C16 serving gap remains open.** Dedicated operand-copy warps passed
 correctness and sanitizer checks, but no timing cell passed the paired
-acceptance rule. The experiment is diagnostic only; no serving artifact,
+acceptance rule. The experiment is diagnostic only. No serving artifact,
 compiler default, numerical law or production route changed.
 
 Two genuine diagnostic bugs were fixed: split merge inherited the partial
@@ -20,13 +20,13 @@ the arithmetic fold.
 The frozen selected ordinary entry is
 `lunaflux_attention_decode_tile_compiler_v1_owned8_blockwise_f32_v4`:
 KV32, D128, GQA2, two independent K/V slots, block 64 and shared reservation
-33,040 bytes. Partial entry 3903 uses eight partitions; merge 3904 completes
+33,040 bytes. Partial entry 3903 uses eight partitions. Merge 3904 completes
 the split chain. The numerical law remains
 `owned8-blockwise-f32-probability-v4`.
 
 An offline pure `CopyRoles` mapping assigns the original 64 copy owners to
 threads 64–127. Threads 0–63 retain QK, softmax, PV and output ownership.
-Both compute entries become block 128; merge stays block 64. Producers alone
+Both compute entries become block 128. Merge stays block 64. Producers alone
 commit and wait for asynchronous copies. All warps still join the original
 CTA publication barriers, including uniform invalid-page exits and the final
 drain. Four validity integers occupy the final 16 bytes of the existing shared
@@ -56,8 +56,8 @@ Both frozen control and candidate were rerun with the same repaired probe.
 This is not an asymmetric comparison between two probe versions.
 
 The profiler now scopes a container name by both experiment parent and output
-leaf. Failure cleanup uses only the container ID created by this invocation;
-a name-allocation failure does not authorize stopping an existing container.
+leaf. Failure cleanup uses only the container ID created by this invocation.
+A name-allocation failure does not authorize stopping an existing container.
 An explicit probe-hash override still requires a complete SHA-256 pin.
 
 ## Alternating unprofiled results
@@ -121,13 +121,13 @@ every whole-CTA publication point does not produce an efficient pipeline.
 Long-load wait falls, but synchronization and supporting instructions rise.
 Higher occupancy is not a speedup. The next hypothesis must address the
 producer-to-consumer completion dependency and slot-release lifetime together,
-with explicit effect/ownership plans and matched numerical checks—not add more
+with explicit effect/ownership plans and matched numerical checks, not add more
 warps, delete barriers blindly or repeat a cache-policy ablation.
 
 Stall ratios are not additive wall-time percentages. L2 sectors are 32-byte
 requests, not necessarily DRAM bytes. Missing DRAM-byte counters on this host
 are unavailable data, not zero traffic. Compilation and replay report no
-spills; local spilling requests are zero.
+spills. Local spilling requests are zero.
 
 ## Validation, preserved failures and scope
 
@@ -135,20 +135,20 @@ spills; local spilling requests are zero.
   0, 6, 7, 8, 30, 31, 32, 63, 64, 66 and 4096.
 - Sanitizer checks: **18/18**, memcheck with leak checking, racecheck and
   synccheck, both chains at histories 0, 32 and 4096.
-- Owned MoonBit automation tests: **7/7**, warning-denied native; C++ geometry
+- Owned MoonBit automation tests: **7/7**, warning-denied native. C++ geometry
   regression compiled with `-Wall -Wextra -Werror` and passed.
 - Initial missing-spec setup, incorrect merge launch, container-name collision
   and collector syntax failure remain preserved. The setup, container and
   syntax failures occurred before GPU execution. None is relabeled as a pass.
 - User-systemd and profiler-container limits: 8 GiB, no additional swap,
-  900 seconds; preserve 32 GiB `MemAvailable`. Counter minimum observed:
+  900 seconds. Preserve 32 GiB `MemAvailable`. Counter minimum observed:
   **120,687,288 KiB** (about 115 GiB). GPU idle at the final seal.
 
 No end-to-end serving or reference-framework campaign ran in this iteration.
 The last verified serving value remains **225.600 output tok/s** for
 4096-input/64-output, C16. Historical vLLM/SGLang comparisons are not refreshed
 by these kernel measurements. Full-model parity and the main serving gap are
-still open; this report does not claim that all performance problems are fixed.
+still open. This report does not claim that all performance problems are fixed.
 
 ## Reproduction and sealed evidence
 

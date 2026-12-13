@@ -17,11 +17,11 @@ for a conflict-free shared layout. Finite tested vectors do not prove every
 shape, dtype, device, or unobserved dispatch path is conflict-free.
 
 No production service or deployment is changed. GPU profiling and the three
-servers run serially; normal serving timing is collected without the profiler.
+servers run serially. Normal serving timing is collected without the profiler.
 
 ## Full-runtime integration fixes
 
-The clean committed runtime, rather than isolated exporter fragments, exposed
+The clean committed runtime, instead of isolated exporter fragments, exposed
 four defects corrected and pushed in separate commits:
 
 | Commit | Fix |
@@ -32,8 +32,8 @@ four defects corrected and pushed in separate commits:
 | `13369c5` | Emit prefill warp-count and float-reload helpers from actual lowering demand, removing unused declarations from strict fused compilation. |
 
 These are generic composition, startup planning, and CUDA lowering fixes, not
-Qwen-name branches. The T1 owner uses the existing preallocated dispatch table;
-no new token-step allocation or diagnostic work enters production execution.
+Qwen-name branches. The T1 owner uses the existing preallocated dispatch table.
+No new token-step allocation or diagnostic work enters production execution.
 The MoonBit agent/refactoring skills guided focused regressions and `.mbtx`
 diagnostic orchestration.
 
@@ -48,7 +48,7 @@ does not relabel the original aggregate run as a full pass.
 
 - Projection: QKV, output, gate/up, down, and vocabulary head at
   `(tokens, selected rows)` = `(1,1)`, `(7,1)`, `(8,1)`, `(8,8)`, `(17,8)`,
-  `(32,32)`, `(65,8)`, `(504,8)`, `(1024,32)`; two samples each.
+  `(32,32)`, `(65,8)`, `(504,8)`, `(1024,32)`. Two samples each.
 - Other selected families: residual/RMSNorm, RMSNorm, partial QKNorm/RoPE/KV
   write, segmented greedy partial/merge, and direct/split decode. Decode uses
   contexts 1/17/128/504/1024/1528, row counts 1/8/32, and mixed-row cases.
@@ -73,17 +73,17 @@ All positive-shared samples have both operand-copy and other source excess
 zero. The 32 shared-free cases are not added to positive layout coverage.
 The base and supplemental logical summaries have no outstanding cases and no
 measured nonzero source observation in the retained histories. The first selected campaign completed
-58 cases before its parser rejected an omitted-column shared-free merge;
-the corrected runner completed the remaining 55 unchanged cases. Original
+58 cases before its parser rejected an omitted-column shared-free merge.
+The corrected runner completed the remaining 55 unchanged cases. Original
 reports and absent terminal records remain unchanged.
 
 The selected-path inventory also finds embedding gather statically shared-free
-in its installed SASS; it is not an extra physical counter case in the table.
+in its installed SASS. It is not an extra physical counter case in the table.
 All 56 residual-add/RMSNorm pairs are fused in this runtime. Stored standalone
 residual, QKNorm, RoPE, original attention, full-ingress and compatibility
 sampling artifacts are not additional selected paths in this configuration.
-These observations limit the claim to this runtime and the listed vectors;
-they do not certify every retained artifact or another model's dispatch.
+These observations limit the claim to this runtime and the listed vectors.
+They do not certify every retained artifact or another model's dispatch.
 
 Where Nsight omits both shared-wavefront columns for a statically shared-free
 merge, the classifier additionally checks complete executed SASS, absence of
@@ -93,12 +93,12 @@ positive-shared kernel are still a failure, not a zero result.
 
 Pointwise and decode probes include CPU reference checks. Prefill keeps its
 sampled CPU oracle, all-output finite checks, and unchanged KV bytes. Projection
-launch coverage uses finite/nonzero output checks and NaN sentinels; it is not
+launch coverage uses finite/nonzero output checks and NaN sentinels. It is not
 an independent full numerical oracle. Earlier arithmetic and sanitizer
 campaigns remain separately scoped, not inflated by these counter samples.
 
 The projection logical matrix is complete: **45 cases, 90 valid samples**,
-all source excess zero. Seven cases are shared-free; 38 execute shared
+all source excess zero. Seven cases are shared-free. 38 execute shared
 instructions. The head's scalar branch depends on selected row count, not
 token count: all three R1 head cases are shared-free. Earlier wrong classifier
 expectations are preserved as diagnostic failures, not kernel failures or
@@ -107,7 +107,7 @@ original campaign passes.
 The four unique standard projection CUBINs, compiled-set manifest, and execution
 manifest are byte-identical between the r3 profiling runtime and final r4.
 Their equality was checked before joining r3 non-head and r4 head results.
-This reuse is limited to those checked artifacts; changed fused prefill kernels
+This reuse is limited to those checked artifacts. Changed fused prefill kernels
 require their own r4 replay.
 
 The following current T1024/R32 samples illustrate the distinct hardware
@@ -133,7 +133,7 @@ Arithmetic mean of three measured trials, after one warmup at every coordinate.
 Throughput is output tokens per second over the complete batch, including
 prefill. All 324 measured requests have the required output counts. All kernels
 and serving executables in the LunaFlux arm come from the clean committed
-source; no legacy path was restored to improve the result.
+source. No legacy path was restored to improve the result.
 
 | Input | Output | C | LunaFlux tok/s | vLLM tok/s | SGLang tok/s | vLLM / LF | SGLang / LF |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -161,7 +161,7 @@ Mean client first-token latency and request end-to-end latency, milliseconds:
 
 The short-C8 first-token latency remains competitive while the post-first-token
 spacing is 11.86 ms for LunaFlux versus 4.18/4.26 ms for vLLM/SGLang. This
-places the observed short-C8 regression after first-token generation; it does
+places the observed short-C8 regression after first-token generation. It does
 not by itself isolate a kernel or exclude host/graph overhead. Long-C8 spacing
 is 17.79 versus 10.81/11.56 ms and may include interference from ongoing prefill.
 These client millisecond timestamps are not exact per-kernel or ITL histograms.
@@ -203,7 +203,7 @@ LunaFlux completed every planned trial with `measure.exit=0`. The orchestration
 then exceeded its 60-second shutdown wait and stopped before starting vLLM.
 A subsequent read-only check found the owned process group gone, both benchmark
 listeners closed, and the GPU idle. This is retained as a harness cleanup
-deadline failure, not an inference failure; the exact transient cause was not
+deadline failure, not an inference failure. The exact transient cause was not
 captured. The baseline-only continuation preserved the completed LunaFlux
 records and unchanged measurement client, completed both baselines, and left
 the GPU idle. `RESUME.txt` and the final `RESULT.txt` retain the cleanup history.
@@ -216,7 +216,7 @@ historical approximately 1,423 tok/s in the prior matrix-pipeline campaign.
 That historical comparison is not a same-run causal experiment.
 
 A read-only comparison with the previous optimized runtime found unchanged
-row-variant launch records and a byte-identical tuning record; variants were
+row-variant launch records and a byte-identical tuning record. Variants were
 not silently dropped and tuning was not ignored. The generated implementations
 behind the same strategy labels changed:
 
@@ -233,8 +233,8 @@ These are concrete work/transport changes and plausible regression mechanisms,
 not a measured allocation of the serving-time gap. Old measured tuning
 latencies cannot establish the performance of changed generated code. The
 next optimization should specialize the generic schedule to the actual live
-row extent, remove dead padded tile work, and recover vectorized transport;
-reintroducing an unrelated legacy implementation is not required. Fresh
+row extent, remove dead padded tile work, and recover vectorized transport.
+Reintroducing an unrelated legacy implementation is not required. Fresh
 operation-level paired timing is needed before attributing the full regression
 to any one of these changes.
 
@@ -252,8 +252,8 @@ Timing root:
 The base combined archive contains 6,546 files (296,816,640 bytes), including raw
 NCU reports, failed original classifier attempts, logical joins, probe sources,
 current source archive/CUBINs, launch metadata, all three engines' streamed
-records, and timing summaries. Model weights and build caches are excluded;
-model identity is retained. Archive SHA256:
+records, and timing summaries. Model weights and build caches are excluded.
+Model identity is retained. Archive SHA256:
 `02101dad887974472b083f53fd3f44cf4ad23b9dde3bd9ceea0a0392f98c6da6`.
 
 Downloaded without replacing prior records to
@@ -262,7 +262,7 @@ Local and remote archive size and SHA256 match.
 
 The final p8 supplement contains 149 files (14,274,560 bytes), including its
 six-case/twelve-sample result, raw reports, exact CUBINs, host probes and helpers.
-The base archive and its 172-case summary remain unchanged; the independently
+The base archive and its 172-case summary remain unchanged. The independently
 verified six-case summary raises total coverage to 178 cases / 356 samples.
 Supplement SHA256:
 `2cdc9b1758c7f6a5a929ea8120cc1b2bbc83a06e4282f7a52305a9425cb6d7ee`.
@@ -270,4 +270,4 @@ Supplement SHA256:
 Downloaded without overwrite to
 `/private/tmp/lunaflux-source-counter-benchmark-20260910.HPNeO9/lunaflux-p8-supplement-20260910-r1.tar`.
 Local and remote size and SHA256 match. The test GPU is idle after the final
-supplement; no benchmark server remains running.
+supplement. No benchmark server remains running.

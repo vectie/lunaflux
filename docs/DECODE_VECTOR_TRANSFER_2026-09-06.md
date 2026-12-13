@@ -12,7 +12,7 @@ The scalar control was generated from parent `f698b70` with the same new
 test-only serving-ABI exporter as the vector version. The generated sources
 differ only in the K/V staging loop. This is a stronger isolation than comparing
 against the previously deployed attention module, whose direct entry point
-predates empty-partition merge guards. Both comparisons were run; the table
+predates empty-partition merge guards. Both comparisons were run. The table
 below uses the same-compiler scalar control.
 
 RTX 5060 Ti (`GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`), CUDA 13.1.115,
@@ -42,7 +42,7 @@ Routes here are measured independently, not a new dispatch selection policy.
 In particular, the 128-token B1 split row does not imply that production selects
 split at that exact context. Full raw CSV also includes direct B1, split B8,
 and separate partial/merge measurements. B8 split is still slower than direct
-at 1528 (243.041 versus 240.338 µs); this change does not widen its serving
+at 1528 (243.041 versus 240.338 µs). This change does not widen its serving
 dispatch threshold.
 
 The unchanged merge stage remains about 1.37–1.48 µs at B1 and 2.30–2.36 µs
@@ -54,23 +54,23 @@ reports 1,024 static shared bytes).
 
 ## Correctness and scope
 
-- Warning-denied native check and `moon info` pass; affected package tests:
-  32/32; scoped formatting and diff checks pass.
+- Warning-denied native check and `moon info` pass. Affected package tests:
+  32/32. Scoped formatting and diff checks pass.
 - Scalar/vector full BF16 output buffers compare bit-for-bit at contexts
   1, 7, 8, 9, 59, 63, 64, 65, 128, 256, 512, 1528, 4096 (B1), plus
   mixed prefill/decode at B2/context256 and B8/context1528. Both direct and
   split8 are compared, including empty partitions and untouched prefill rows.
 - An independent double-precision paged-attention referee passes at the
   existing 0.004 absolute tolerance. The broad boundary run's maximum observed
-  error is below 0.000975; bit equality is asserted between compiler versions,
+  error is below 0.000975. Bit equality is asserted between compiler versions,
   not between floating-point orders and the double referee.
 - The timing matrix additionally compares every result to that referee and
   verifies unchanged complete K/V buffers and explicit resource release.
 - Memcheck, racecheck, synccheck and initcheck pass at B8/context59 with the
   exact new module, including its masked tile tail and empty split partitions.
   These sanitizer timings are excluded from performance results.
-- Head64 and non-vector-aligned stride fallback have software source tests;
-  this campaign does not claim physical coverage of every supported shape.
+- Head64 and non-vector-aligned stride fallback have software source tests.
+  This campaign does not claim physical coverage of every supported shape.
 
 This is **general schedule-driven vectorization with CUDA-specific lowering**.
 It is not an additional functional rewrite of softmax, an async-copy pipeline,
@@ -108,8 +108,8 @@ This is a new compiler artifact exercised through the existing whole-model
 serving path, not a claim that unrelated working-tree code was deployed.
 
 Both versions were run afresh, serially, without profiling: one warmup plus two
-measured trials per shape/concurrency. New then old server order was used;
-unlike the operator experiment, these server runs are not counterbalanced.
+measured trials per shape/concurrency. New then old server order was used.
+Unlike the operator experiment, these server runs are not counterbalanced.
 Throughput is completed output tokens divided by batch wall time, including
 prefill. C8 means concurrent requests, not constant batch size every step.
 
@@ -127,14 +127,14 @@ prefill. C8 means concurrent requests, not constant batch size every step.
 C8 mean TTFT stays effectively unchanged: 49.0→49.7, 91.5→92.0,
 342.5→343.1, and 1042.6→1042.1 ms respectively. Prefill has not been optimized
 in this change. The 1.4–1.8× isolated attention speedup must not be described
-as a whole-model speedup; projections, prefill, other kernels and serving
+as a whole-model speedup. Projections, prefill, other kernels and serving
 overhead still account for most execution time.
 
 All requests produced the exact requested token count and terminal event.
 Every C1 old/new sequence matches. At C8, 128/128, 512/64 and 1528/32 each
-match 16/16 request-index sequences across the measured trials; 59/256 matches
+match 16/16 request-index sequences across the measured trials. 59/256 matches
 6/16. Request index does not fix internal scheduling order. The previous report
-already observed within-version C8 sequence variability; this comparison alone
+already observed within-version C8 sequence variability. This comparison alone
 does not attribute the differences to a particular cause or prove quality
 equivalence. The controlled operator inputs independently remain bit-identical.
 
@@ -148,7 +148,7 @@ Raw serving directories are `lunaflux-baselines-20260906-r1-lunaflux-vector-old`
 and `lunaflux-baselines-20260906-r1-lunaflux-vector-new-run2` under `/dev/shm`.
 New-server logs and its startup-only unsuccessful measurement attempt remain
 in the separate `...-vector-new` directory and are excluded. The first offline
-materialization attempt used the wrong working directory and failed; r2
+materialization attempt used the wrong working directory and failed. R2
 corrected it without overwriting r1. Neither startup issue is a kernel failure.
 
 Both benchmark servers drained and closed their children with exit status zero.
@@ -160,4 +160,4 @@ results and logs): `/private/tmp/lunaflux-vector-transfer-20260906-r2.tar.gz`.
 Its SHA-256 matches the remote archive:
 `e47308b27ad916a99edbe16477f8b2b9d73f3d9a90625f4f929c1ea5f74d6fa1`.
 The earlier r1 archive is incomplete because the timing-harness path was
-local-only; it is not the result archive.
+local-only. It is not the result archive.

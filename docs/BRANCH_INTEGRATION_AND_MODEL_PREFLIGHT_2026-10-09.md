@@ -4,7 +4,7 @@
 
 This first section records the initial committed-branch integration. The later
 "Working-tree integration" section records the subsequent user-authorized
-checkpoint and merge of previously uncommitted work; references below to
+checkpoint and merge of previously uncommitted work. References below to
 uncommitted or excluded source describe the initial snapshot, not current main.
 
 The request named three models: GLM 5.3, DeepSeek V4 Flash DSpark, and
@@ -44,20 +44,20 @@ runtime while adding its streaming protocol support.
 
 ## Validation
 
-Toolchain: Moon `0.1.20260920`, moonc `v0.10.14+7d59c7ec9`; native macOS ARM64
+Toolchain: Moon `0.1.20260920`, moonc `v0.10.14+7d59c7ec9`. Native macOS ARM64
 and native Linux ARM64. The Linux run used an isolated source directory on
 `.179`, a user service with an 8 GiB memory ceiling, zero swap allowance,
 four-CPU quota, and a 20-minute time limit. No model weights were loaded.
 
 The unfiltered `moon check --target native --deny-warn` still reports 142
 inherited diagnostics. All 21 diagnostic files are unchanged from `d8750c97`.
-Functional checks use explicit command-line exclusions `-79-25-20-29-92`;
-repository warning policy is unchanged. These are not clean unfiltered release
+Functional checks use explicit command-line exclusions `-79-25-20-29-92`.
+Repository warning policy is unchanged. These are not clean unfiltered release
 gates.
 
 Verified results:
 
-- `moon info` and formatting complete; warning-excluded native check passes on
+- `moon info` and formatting complete. Warning-excluded native check passes on
   both hosts.
 - 83 worker-wire tests pass, including the two new completion-slot regressions.
 - 17 pure streaming/residency/policy tests pass with **no warning exclusions**.
@@ -67,9 +67,9 @@ Verified results:
 - Linux: real spawned echo-worker streaming, service reuse/cancellation,
   rank-group skew/cancellation/restore/eviction, and active-transfer failure
   cleanup/reap all pass. These exercise protocols, not CUDA/NCCL model execution.
-- Streaming C probe: 16,384 ASan/UBSan scenarios pass on macOS; the identical C
+- Streaming C probe: 16,384 ASan/UBSan scenarios pass on macOS. The identical C
   probe also passes GCC ASan/UBSan/LeakSanitizer on Linux. The stock Linux script
-  initially failed because Clang was absent; GCC was used explicitly, without
+  initially failed because Clang was absent. GCC was used explicitly, without
   installing or replacing a system compiler.
 - Separately, the original uncommitted model work passes 11 config tests and
   108 model-family AOT integration tests. These are software/reference tests,
@@ -79,7 +79,7 @@ The final parallel macOS run passed 3,517/3,518, with one `TimeoutError` in the
 unchanged TCP test `zero-wait socket polls retain ready accept and fragmented
 reads`. Its 2,048 empty polls have a 500 ms wall-clock deadline. The affected
 package then passed 54/54 in isolation. A serial full-suite rerun is recorded
-separately below; no test deadline was increased and no failure was erased.
+separately below. No test deadline was increased and no failure was erased.
 
 The serial full native suite then passed **3,518/3,518** with
 `--no-parallelize` and the same explicit warning exclusions. The preceding
@@ -102,15 +102,15 @@ Remote logs and isolated source revisions:
 - `.180` is **absent**, not registered as NotReady in this snapshot.
 - H3 FL2VA and Ref2VA pods are Running on `.176` and `.177`, respectively.
   They were not stopped, redeployed, or given generation requests.
-- `.178:8888` refuses connections; GLM is not serving there.
-- Direct SSH and NVIDIA inspection succeed on `.178/.179`; both expose GB10
+- `.178:8888` refuses connections. GLM is not serving there.
+- Direct SSH and NVIDIA inspection succeed on `.178/.179`. Both expose GB10
   and had no compute applications at inspection.
-- Each enterprise Spark has about 121.7 GiB total unified system memory;
-  available memory was approximately 117.5/116.4 GiB. GPU memory fields from
+- Each enterprise Spark has about 121.7 GiB total unified system memory.
+  Available memory was approximately 117.5/116.4 GiB. GPU memory fields from
   `nvidia-smi` are unavailable on these unified-memory hosts.
 - Model directories and the workspace directory exist on `.175`. A separate
   off-cluster data node and the complete NFS export path were not independently
-  verified. GPU DRA pods show `Init:ImagePullBackOff`; the existing device-plugin
+  verified. GPU DRA pods show `Init:ImagePullBackOff`. The existing device-plugin
   pods run. No cluster configuration was changed.
 
 ## Installed models and actual test blockers
@@ -150,7 +150,7 @@ were retained together. Startup, ownership transfer, teardown, imports, and
 both streaming and event-wait sanitizer entry points were reconciled. Public
 interfaces were regenerated with `moon info`. No branch was reset or deleted.
 Generated build/dependency caches and benchmark results were excluded from
-the commits; source and existing benchmark evidence were not discarded.
+the commits. Source and existing benchmark evidence were not discarded.
 
 The source tested in this stage is `fc8c415c`. Its archive SHA-256 is
 `a04f48f50d349208cc3ccfa325bbe43940a131637267e393f1f5973938554676`.
@@ -165,7 +165,7 @@ Completed checks at this checkpoint:
 - The core architecture/dependency boundary script passes.
 - CUDA ordered-executor and NCCL host ABI ASan/UBSan gates pass.
 - The streaming probe passes 1,024 cycles across 16 scenarios. macOS does not
-  provide LeakSanitizer for this run; that limitation is not a leak-test pass.
+  provide LeakSanitizer for this run. That limitation is not a leak-test pass.
 - The benchmark harness passes its 43 focused and 50 aggregate tests.
 - Linux ARM64 passes 158 targeted model-AOT, parallel-IR, remote startup,
   transport, lease, release, and group tests. These are not physical model
@@ -175,8 +175,8 @@ Completed checks at this checkpoint:
 The first concurrent local full-suite attempts exhausted local disk space.
 Their log writer also failed with `No space left on device`, so no successful
 test totals can be recovered or claimed from those attempts. Only regenerable
-`moon clean` build outputs were removed, freeing approximately 6.7 GiB;
-original source, backups, result directories, and captured logs were kept.
+`moon clean` build outputs were removed, freeing approximately 6.7 GiB.
+Original source, backups, result directories, and captured logs were kept.
 
 The merged `fc8c415c` tree subsequently passed **4,505/4,505** tests on
 Linux ARM64. This full run reached its 8 GiB cgroup ceiling but recorded
@@ -191,7 +191,7 @@ startup still retains retryable cleanup authority. A regression verifies that
 the resident mode is idle, closes idempotently, and cannot grant streaming
 ownership. All eight worker tests and the unchanged ownership boundary pass.
 The initial local full-suite rerun was interrupted before completion to apply
-this fix; it is not counted as a pass.
+this fix. It is not counted as a pass.
 
 The final code archive for `66ad48bb` has SHA-256
 `7465b9c353bb9b8fca3379d5f1bcb1ab78fb6c4bc80a1e8526cfdb46cf9f87c2`.
@@ -214,15 +214,15 @@ The Linux warmed allocation executable also exits successfully. It exercises
 both ordered and overlap policies, positive allocation controls, 65 measured
 cycles per rank, zero warmed allocations/blocking synchronizations, exact
 poll/submit counts, and cleanup against fake native ABIs. The enclosing shell
-gate cannot complete its generated-symbol scan there because `rg` is absent;
-the retained failure is a missing test tool, not a missing-symbol diagnosis.
+gate cannot complete its generated-symbol scan there because `rg` is absent.
+The retained failure is a missing test tool, not a missing-symbol diagnosis.
 No package was installed merely to change this result.
 
 The complete allocation gate, including generated-symbol and fixture-order
 checks, passes on macOS for `66ad48bb`. The unchanged tensor-parallel production
 route boundary passes as well. An unfiltered warning-denied native check was
 rerun and still fails with 142 migration diagnostics before completing the
-dependency graph; normal native compilation and functional test results must
+dependency graph. Normal native compilation and functional test results must
 not be reported as a warning-clean release gate.
 
 The merged source still emits inherited migration warnings. In addition,
@@ -256,7 +256,7 @@ executable. The installed GLM NVFP4/EXL3 formats, DeepSeek mixed quantization
 and compressed/recurrent state, and complete H3 bootstrap/execution each still
 need their respective complete runtime path. Two-node physical CUDA/NCCL
 execution is not qualified, and the remote TLS-provider issue remains open.
-The remote startup envelope also rejects the larger streaming worker schema;
-merging the local streaming owner does not silently enable remote streaming.
+The remote startup envelope also rejects the larger streaming worker schema.
+Merging the local streaming owner does not silently enable remote streaming.
 No checkpoint was loaded, no performance comparison was fabricated, and the
 H3 production services on `.176/.177` were untouched.

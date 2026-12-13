@@ -12,19 +12,19 @@ The subsequent `.179` serving comparison uses one identical 8192-capacity
 AOT bundle for both policies. Completion time decreases **24.10%** at
 16384/64 C1 and **41.15%** at 32512/64 C1. All C1 output vectors match their
 paired controls. At 4096/64 C1, completion time changes by **+0.14%**, not
-a win. C1 decode TPOT is essentially unchanged; the gain is before the first
+a win. C1 decode TPOT is essentially unchanged. The gain is before the first
 token.
 
 The 32512/64 C2 timing decreases 40.56%, **but this cell is not admitted**:
 16 request output vectors differ from the first control. Four differences
 occur in the second **2048 control** run and twelve in the 8192 runs. All
 differences are confined to C2. Production/default serving selection remains
-unchanged; a concurrent/mixed execution numerical investigation is required.
+unchanged. A concurrent/mixed execution numerical investigation is required.
 
 Neither this comparison nor the microbenchmark is a fresh vLLM/SGLang result,
 an independent model-quality validation, or a comparison with the previous
 2048-capacity serving package. Do not add the earlier MLP fragment-window
-gain to these percentages; its saved winning fold record was not explicitly
+gain to these percentages. Its saved winning fold record was not explicitly
 bound into this serving experiment.
 
 ## Fixed contract and parallel work
@@ -37,8 +37,8 @@ bound into this serving experiment.
 Both are GB10/sm121, with CUDA 13.0.88. The nvcc executable SHA-256 is
 `fbb111f057786ddd10ba723d993cc7dd43abf978b6baa32fedd3c9d806dc79e1`.
 The attention probe SHA-256 is
-`014a0eeac3b27a3877eac139a0037e6615775dd0e75f477c41d442c7beccd66d`;
-the reused c322 cubin SHA-256 is
+`014a0eeac3b27a3877eac139a0037e6615775dd0e75f477c41d442c7beccd66d`.
+The reused c322 cubin SHA-256 is
 `9aedf7709b833ad4ba05bf017d54199b33908e89d63c7fae51e73f94cf0a655d`.
 The numerical law remains strict natural exponential with unchanged BF16
 arithmetic. No relaxed arithmetic or model-name schedule branch was added.
@@ -47,7 +47,7 @@ GPU work is serialized **within each host**, not across hosts. Profiling on
 .178 does not interfere with unprofiled timing on .179. The benchmark retains
 a 32 GiB MemAvailable reserve, zero process swap, and externally bounded
 user-systemd owners. The serving supervisor uses a 64 GiB ceiling and the
-bridge 2 GiB; the parent orchestration uses 8 GiB. These are ceilings, not
+bridge 2 GiB. The parent orchestration uses 8 GiB. These are ceilings, not
 measured GPU allocations. Minimum observed serving MemAvailable is
 101,784,796 KiB (about 97.07 GiB), sampled every 500 ms.
 
@@ -57,15 +57,15 @@ captures. No further schedule sweep is implied.
 
 ## Equal-total-work attention
 
-Totals are 32768 and 32512 tokens. Chunks retain all previous history;
-the 32512 tail replaces the final full chunk, not an extra synthetic chunk.
+Totals are 32768 and 32512 tokens. Chunks retain all previous history.
+The 32512 tail replaces the final full chunk, not an extra synthetic chunk.
 Per-head causal score counts are exactly **536,887,296** and **528,531,328**.
 Chunk counts are 16/8/4 at capacities 2048/4096/8192. Tail lengths are
 1792/3840/7936, ending at the same total sequence length.
 
 Each chunk has five alternating repeat pairs, warmup and 30 timed repeats.
 Both pair members use the same cubin. Sum the actual chunk timing vectors
-before taking their median; do not multiply one convenient final-chunk
+before taking their median. Do not multiply one convenient final-chunk
 median by a chunk count. The two pair members are repeat controls, not
 independent baseline/candidate implementations.
 
@@ -84,14 +84,14 @@ deterministic current/history data.
 
 The .179 Q7936/H24576 tail passed memcheck with leak checking, racecheck,
 and synccheck: zero errors/hazards/leaks and empty captured stderr. .178 also
-passed a tail synccheck repeat; it did not repeat all three sanitizer tools.
+passed a tail synccheck repeat. It did not repeat all three sanitizer tools.
 Minimum before/after micro MemAvailable was 121,782,596 KiB on .179 and
 122,322,256 KiB on .178. These observations are not continuous GPU peak
 memory measurements.
 
 ## Startup fixes needed to execute the serving experiment
 
-The frozen source baseline is `9010b280`; captured overlays supply the
+The frozen source baseline is `9010b280`. Captured overlays supply the
 following fixes, without modifying frozen baselines or introducing hot-path
 checks:
 
@@ -102,7 +102,7 @@ checks:
    compile receipts, tuning identity and bootstrap identity. It no longer
    silently assumes sm120 on a Spark sm121 export.
 3. Binder errors report a bounded failure stage. This exposed `MemoryPlan`,
-   rather than a generic publication error: an 8192-row vocabulary output
+   instead of a generic publication error: an 8192-row vocabulary output
    alone exceeds the old 2 GiB activation limit.
 4. `--activation-arena-gib 4` supplies the same immutable budget to planning,
    bootstrap-source identity and the release receipt. The planner reports
@@ -111,7 +111,7 @@ checks:
    the old target and 2 GiB budget.
 5. The capacity-receipt compatibility helper accepts canonical BF16 CUDA
    targets instead of assuming sm120. Receipt digests and native preflight
-   remain responsible for exact identity; accepting a parser value does not
+   remain responsible for exact identity. Accepting a parser value does not
    qualify hardware. Offline tests accept sm80/sm90/sm120/sm121 and reject
    sm75, leading-zero and malformed targets.
 
@@ -123,19 +123,19 @@ The argument changes do not relabel sm120 binaries or perform runtime JIT.
 
 Owned source commits are `c2f8d890`, `0bac7b2c`, `0810a089`, and `412c3bdf`.
 The unrelated dirty working tree was not uploaded or committed as a whole.
-The MoonBit binder tests pass **8/8** locally and on Linux; the existing
+The MoonBit binder tests pass **8/8** locally and on Linux. The existing
 capacity boundary and the additional target fixtures pass. Warning-denied
 checks use the existing migration warning exclusions
-`-79-29-25-20-92-14`; this is not a new full-repository release qualification.
+`-79-29-25-20-92-14`. This is not a new full-repository release qualification.
 
 ## Same-bundle whole serving
 
-Input vectors are `[4096]`, `[16384]`, `[32512]`, `[32512,32512]`; every
+Input vectors are `[4096]`, `[16384]`, `[32512]`, `[32512,32512]`. Every
 request emits 64 tokens with greedy sampling and EOS ignored. Each fresh
 start has one warmup and three measured trials per cell. Each policy has
 six measured trials per cell, with exact matching request bodies. Warmups
 are excluded. All four supervisors acknowledged drain and closed the child
-with exit code zero; runtime stderr is empty and the GPU returned idle.
+with exit code zero. Runtime stderr is empty and the GPU returned idle.
 
 | Input / concurrency | 2K / 8K wall ms | 2K / 8K output tok/s | Wall reduction | 2K / 8K TTFT ms |
 | --- | ---: | ---: | ---: | ---: |
@@ -147,16 +147,16 @@ with exit code zero; runtime stderr is empty and the GPU returned idle.
 C1 median TPOT is 8.619/8.627 ms, 14.897/14.984 ms, and
 23.048/23.056 ms. The improvement does not accelerate long-context decode.
 At C2, the early request's TPOT includes waiting while the other request
-prefills; a per-request median here is not isolated decode-kernel duration.
+prefills. A per-request median here is not isolated decode-kernel duration.
 
 All **36 measured C1 request vectors** match the corresponding first control.
 For C2, 16 of 24 measured request vectors differ: four in the second control,
-twelve in the 8K arms. First differences occur at tokens 2–6; affected
-vectors differ in 1 or 39–41 of their 64 tokens. Thus this is not just a
+twelve in the 8K arms. First differences occur at tokens 2–6. Affected
+vectors differ in 1 or 39–41 of their 64 tokens. Thus this is not only a
 reported throughput rounding difference. The audit preserves exact request
 bodies, token identities, first-difference indices and token timestamps.
 It does not establish whether this is a runtime ownership bug or permitted
-numerical variation under mixed execution; neither is assumed away.
+numerical variation under mixed execution. Neither is assumed away.
 
 The client uses synthetic varied token arrays from a small vocabulary
 alphabet, not a natural-language quality corpus or a broad model suite.
@@ -183,7 +183,7 @@ Both probes still pass their same-module comparison and sampled oracle.
 Missing metrics are unavailable, not zero. The capture does not prove
 reduced memory dependency or barrier stalls, nor explain the whole serving
 gain. Similar per-kernel tensor activity is consistent with chunking changing
-the executed work chain rather than a radically improved latency-hiding
+the executed work chain instead of a radically improved latency-hiding
 pipeline. Fresh whole-chain/step attribution is still needed.
 
 ## Preserved records
@@ -199,7 +199,7 @@ pipeline. Fresh whole-chain/step attribution is still needed.
 - Primary measurement archive SHA-256:
   `b6e927c70a4654073e520745a6d6bb1ef6a73828c5ef8f22bcb88a1c48b27ca9`.
 - Counter report SHA-256, Q2048:
-  `1273c279297a7bb29533cbe87633e1e1ab58d4d2b29d4eb3f55c0da8bd2b93fe`;
+  `1273c279297a7bb29533cbe87633e1e1ab58d4d2b29d4eb3f55c0da8bd2b93fe`.
   Q8192: `fd01c20659547bf036b523662e4fa76136362a381738dc98bdd90fe1d96f6e10`.
 - Local verified downloads: `/tmp/lunaflux-ako-dual-results-20261005.2nlGEAgM`.
 

@@ -3,7 +3,7 @@
 ## Scope and correction
 
 This is a diagnostic measurement, not a production kernel change. The earlier
-approximately 1% end-to-end change used synchronous c318; it was not a serving
+approximately 1% end-to-end change used synchronous c318. It was not a serving
 A/B of c318 against asynchronous c322. It cannot establish that asynchronous
 attention has no production benefit.
 
@@ -73,13 +73,13 @@ register increase halves residency would be incorrect for these launches.
 The async implementation executes roughly 33–35% more instructions in these
 two cases. Higher issue activity therefore does not by itself mean more useful
 work. Its tensor activity decreases in the no-history case and increases in the
-history-heavy case. The measured benefit is workload-dependent; these counters
+history-heavy case. The measured benefit is workload-dependent. These counters
 support investigating the added instruction work, not assuming a universal
 bandwidth or occupancy explanation.
 
 PC stall samples and per-instruction pages are retained for attribution. They
 are samples, not percentages of total kernel elapsed time. Derived local/shared
-spilling requests are zero in the collected summaries; this does not substitute
+spilling requests are zero in the collected summaries. This does not substitute
 for explicit local-memory traffic counters. Exact DRAM read/write totals and
 hardware bank-conflict totals were not explicitly requested in this collection.
 
@@ -89,20 +89,20 @@ hardware bank-conflict totals were not explicitly requested in this collection.
   Ordinary timings are warm-cache measurements. Cache-flushed profiler runs are
   a separate experiment, not ordinary serving latency.
 - NCU replay reports warn about uncontrolled clocks/caches. One derived L2 hit
-  percentage exceeds 100%; it is inconsistent and must not be interpreted as a
+  percentage exceeds 100%. It is inconsistent and must not be interpreted as a
   physical hit rate. Do not use replay timings as replacement benchmark scores.
 - Production trace attempt r1 completed client traffic but exported **no CUDA
   events**. Its successful client exit is not successful trace validation.
   Attempt r2 added periodic flushing and an explicit profiler stop, with the
   stop session recovered using the matching TMPDIR. It also contains no CUDA
   kernel data. Owned diagnostic services were stopped and GPU idle confirmed.
-  Flushing alone therefore does not fix this instrumentation gap; child-process
+  Flushing alone therefore does not fix this instrumentation gap. Child-process
   profiler injection must be checked before another serving trace.
 - Production-selected shapes, per-step row distribution, kernel gaps, host waits,
   and a full synchronous/asynchronous serving A/B remain necessary before making
   an end-to-end async recommendation. The follow-up matched vLLM/SGLang
   attention comparison and explicit traffic counters are now recorded in
-  [the three-way report](ATTENTION_THREEWAY_METRICS_2026-09-14.md); this original
+  [the three-way report](ATTENTION_THREEWAY_METRICS_2026-09-14.md). This original
   collection itself did not include those baselines.
 
 ## Raw results
@@ -121,5 +121,5 @@ Remote and local SHA-256 both:
 `7d93261d936ca2f8fb651755804e56cf52e5cee5c7354370c874a5896f1836f0`.
 
 The immediate conclusion is not “the test set is wrong” or “async is useless”.
-The old aggregate did not test that hypothesis; the expanded A/B demonstrates
+The old aggregate did not test that hypothesis. The expanded A/B demonstrates
 both regressions and improvements depending on query/history geometry.

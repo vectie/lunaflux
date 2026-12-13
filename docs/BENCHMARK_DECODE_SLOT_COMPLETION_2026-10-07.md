@@ -12,12 +12,12 @@ checks pass.
 This follows the [dedicated-copy experiment](BENCHMARK_DECODE_COPY_ROLES_AND_PROBE_REPAIR_2026-10-07.md).
 The finite budget was one structural candidate, six alternating paired cells,
 22 boundary cases, an 18-case sanitizer gate and one C16 counter pair. The
-sanitizer gate stopped on its second case; it did not complete all 18 cases.
+sanitizer gate stopped on its second case. It did not complete all 18 cases.
 
 The ordinary control is
 `lunaflux_attention_decode_tile_compiler_v1_owned8_blockwise_f32_v4`, with
 GQA2, KV32, D128, block 64, two independent K/V slots and 33,040 shared bytes.
-Partial 3903 has eight partitions; merge 3904 completes its chain. The
+Partial 3903 has eight partitions. Merge 3904 completes its chain. The
 `owned8-blockwise-f32-probability-v4` law and strict arithmetic remain fixed.
 The repaired probe launches partial and merge with independent geometry.
 
@@ -28,7 +28,7 @@ the preceding reader release before slot reuse. Consumers release K after QK
 and V after PV. Initialization and final join retain whole-CTA barriers.
 
 The private immutable `SlotEpoch` plan describes slot, generation and preceding
-release; its tests cover 1–16 slots through 1,024 epochs. PTX is restricted to
+release. Its tests cover 1–16 slots through 1,024 epochs. PTX is restricted to
 the offline CUDA diagnostic renderer. This is not a production compiler pass
 or generic generated-kernel coverage: rendering is pinned to one exact module.
 No numerical reassociation, FMA substitution, tolerance change, KV layout
@@ -52,13 +52,13 @@ cannot override paired decisions.
 
 All 30 timing pairs and all 22 numerical boundary cases pass with bitwise
 equality and maximum differential zero. The long split cell has a positive
-median but includes a negative pair; it is not an accepted winner.
+median but includes a negative pair. It is not an accepted winner.
 
 ## Barriers decrease but phase checks add work
 
 The matched C16 capture contains exactly two ordinary launches, grid 16 × 8,
-control block 64 and candidate block 128. Replay durations are diagnostic;
-unprofiled paired samples above determine acceptance.
+control block 64 and candidate block 128. Replay durations are diagnostic.
+Unprofiled paired samples above determine acceptance.
 
 | Metric | Control | Slot completion |
 | --- | ---: | ---: |
@@ -85,7 +85,7 @@ same-pass instruction total or added together.
 Within the source-counter capture, `SYNCS.PHASECHK.TRANS64.TRYWAIT` executes
 13,377,399 times and `BRA` 13,910,761 times. The frozen control executes
 299,776 `BRA` instructions. CTA barrier instructions fall from 131,584 to
-1,024. Mathematical work remains unchanged: `FADD` 9,207,296, `FMUL` 8,945,408;
+1,024. Mathematical work remains unchanged: `FADD` 9,207,296, `FMUL` 8,945,408.
 128-bit copies remain 524,288. The candidate omits speculative tail copies,
 but this does not overcome the waiting overhead.
 
@@ -107,20 +107,20 @@ History-zero ordinary memcheck, including leak checking, passes. The following
 racecheck case reports an asynchronous shared write at kernel offset `0x1fc0`
 against reads beginning at `0x3260`. Disassembly identifies the write as
 `LDGSTS.E.128` and the reads as `LDS.U16`. The gate exits nonzero and preserves
-the report; later sanitizer cases were not run.
+the report. Later sanitizer cases were not run.
 
 The host uses NVCC 13.0.88 and Compute Sanitizer 2025.3.1. NVIDIA documents
 later fixes for `cp.async.mbarrier.arrive` tracking and says full accuracy of
 the distinct async-arrival metadata requires a CUDA 13.1 or newer compiler.
 That makes tool tracking a plausible contributor, not proof of a false positive.
-The hazard remains unresolved and blocked; neither async checking nor the
+The hazard remains unresolved and blocked. Neither async checking nor the
 error exit code was disabled. [NVIDIA sanitizer release notes](https://docs.nvidia.com/compute-sanitizer/ReleaseNotes/index.html)
 
 The PTX contract distinguishes async-copy completion from ordinary shared-store
 publication. The next experiment must preserve both, plus reader retirement,
 while reducing repeated waiting work. A version-pinned minimal protocol test
 should separate a real race from tracking limitations before any promotion.
-The wait instruction's suspension behavior is implementation-dependent; its
+The wait instruction's suspension behavior is implementation-dependent. Its
 name alone does not establish inexpensive waiting. [NVIDIA PTX synchronization](https://docs.nvidia.com/cuda/parallel-thread-execution/)
 
 ## Measurement repair and preservation
@@ -133,14 +133,14 @@ without overwriting either log or rebuilding the candidate.
 
 Build, boundary, resumed timing, counter and sealing units completed. The initial
 timing and sanitizer units retain their diagnosed failures. Qualification is
-explicitly blocked; passing numerical tests do not override the hazard. GPU
+explicitly blocked. Passing numerical tests do not override the hazard. GPU
 work was serialized under 8 GiB limits and no swap, with a 32 GiB available-memory
 reserve. Final MemAvailable was 122,501,088 KiB and no GPU process remained.
 
 No production artifact, route, compiler default or numerical law changed. This
 round does not establish a new token/s result or a fresh vLLM/SGLang comparison.
-The last verified serving value remains 225.600 output token/s for 4096/64 C16;
-the full-model parity gate and serving performance gap remain open.
+The last verified serving value remains 225.600 output token/s for 4096/64 C16.
+The full-model parity gate and serving performance gap remain open.
 
 ## Reproduction identities
 
@@ -163,5 +163,5 @@ All 260 manifest members verified locally. Archive SHA-256:
 
 GPU UUID is `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`, Spark GB10 sm121.
 The sealed source snapshots own the exact executed experiment. Local formatting
-and the corrected wrapper snapshot are separately retained; neither changes
+and the corrected wrapper snapshot are separately retained. Neither changes
 the executed cubin or retrospectively repairs a failed gate.

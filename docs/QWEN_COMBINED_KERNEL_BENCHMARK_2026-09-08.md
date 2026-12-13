@@ -17,20 +17,20 @@ kernel, compiler, scheduler, model, or deployment code.
 ## Matched experiment
 
 - Qwen3-0.6B BF16, identical token-ID inputs, greedy, fixed output budgets,
-  ignore EOS, prefix reuse disabled; RTX 5060 Ti only.
+  ignore EOS, prefix reuse disabled. RTX 5060 Ti only.
 - GPU UUID `GPU-50c44f23-00cd-8871-b4c7-0c5a62d3e7f6`, PCI
   `00000000:17:00.0`, CUDA 13.1.115, sm_120.
-- Both arms use runtime source `07a3c33`; HEAD `8112868` differs from it only
+- Both arms use runtime source `07a3c33`. HEAD `8112868` differs from it only
   in documentation. Unrelated uncommitted model-family work is excluded.
 - Both arms retain the same 1024-token kernel envelope and scheduler
-  budget/chunk 1024/1024. The control uses the old granularity bundle; the
+  budget/chunk 1024/1024. The control uses the old granularity bundle. The
   optimized arm regenerates the source-derived bundle with measured head256
   and MLP8/group2 records. Both use the corrected mixed-phase runtime.
 - One control→optimized pass and one optimized→control pass. Each cell has
   one excluded warmup and two timed trials per pass: **four timed trials per
   cell per arm**. Tables show arithmetic means of per-trial output rates and
   request-level latencies, not confidence intervals.
-- The existing MoonBit streaming client runs on the server host; serving
+- The existing MoonBit streaming client runs on the server host. Serving
   measurements include client/transport overhead and exclude model startup.
   No profiler or sanitizer instrumentation is included in these timings.
 - Same paired runtime, different kernel bundle: this measures the combined
@@ -38,7 +38,7 @@ kernel, compiler, scheduler, model, or deployment code.
 
 ## Throughput
 
-Output tokens/second; C8 is aggregate throughput.
+Output tokens/second. C8 is aggregate throughput.
 
 | Input/output tokens | C | Old kernels | New kernels | Change |
 | --- | ---: | ---: | ---: | ---: |
@@ -51,8 +51,8 @@ Output tokens/second; C8 is aggregate throughput.
 | 1528/32 | 1 | 82.423 | 83.010 | +0.71% |
 | 1528/32 | 8 | 133.716 | 139.112 | +4.03% |
 
-The forward pass alone showed +36.43/+32.52/+17.45/+4.13% at C8;
-the combined order-balanced means retain the same conclusion. Small C1
+The forward pass alone showed +36.43/+32.52/+17.45/+4.13% at C8.
+The combined order-balanced means retain the same conclusion. Small C1
 differences are not persuasive improvements. There is no workload-independent
 overall percentage without specifying workload weights.
 
@@ -76,8 +76,8 @@ experienced request latencies, not isolated kernel timings.
 
 1. **Artifact integration was missing from the earlier test.** The old
    runtime-only A/B did not regenerate head/MLP modules. The new bundle
-   contains the head `_rows256`, MLP `_rows8`, and MLP `_rows8_down` symbols;
-   startup builds bounded execution variants through
+   contains the head `_rows256`, MLP `_rows8`, and MLP `_rows8_down` symbols.
+   Startup builds bounded execution variants through
    `engine/device_step/projection_variants.mbt` and
    `paged_ordered_executor_prepare.mbt`. The measured serving gain now includes
    these changes. No new kernel-level profiling trace was collected, so this
@@ -88,7 +88,7 @@ experienced request latencies, not isolated kernel timings.
    this small-row MLP record. C1 remaining flat is therefore unsurprising.
 3. **Long-prefill execution is essentially unchanged.** Long-C8 TTFT remains
    about 1.28 seconds, while spacing falls by about 2.30 ms. Thirty-one
-   post-first-token intervals save roughly 71 ms per request; this is modest
+   post-first-token intervals save roughly 71 ms per request. This is modest
    beside the unchanged first-token wait. TTFT includes scheduling and other
    model operations, so do not attribute its entire duration to attention.
 4. **Async prefill is not connected to Qwen artifact selection.**
@@ -96,7 +96,7 @@ experienced request latencies, not isolated kernel timings.
    `supports_async_copy=false` in both prefill capability constructions and
    an empty attention autotune table. Compiler candidates 316/317 exist, but
    the exported serving bundle cannot select them. Their isolated gains are
-   also shape-dependent; the Q32 pipeline regresses on Q128 workloads, so a
+   also shape-dependent. The Q32 pipeline regresses on Q128 workloads, so a
    universal async switch is not justified.
 5. **A kernel speedup is not a whole-model multiplier.** Head/MLP improvements
    leave QKV, attention, output projection, prefill scheduling, and transport
@@ -110,7 +110,7 @@ See [the async pipeline matrix](PREFILL_TRANSFER_PIPELINE_2026-09-08.md) and
 ## Remaining comparison to vLLM/SGLang
 
 The following competitors were measured earlier on September 8 with the same
-model/GPU/token vectors; **they were not rerun in this work item**. This is a
+model/GPU/token vectors. **they were not rerun in this work item**. This is a
 reference comparison, not a freshly order-balanced three-engine campaign.
 
 | Input/output | C | New LunaFlux | Earlier vLLM | Earlier SGLang |
@@ -124,27 +124,27 @@ reference comparison, not a freshly order-balanced three-engine campaign.
 | 1528/32 | 1 | 83.0 | 178.3 | 171.6 |
 | 1528/32 | 8 | 139.1 | 443.7 | 419.7 |
 
-Short-C8 competitors are now approximately 1.58×/1.50× LunaFlux rather than
+Short-C8 competitors are now approximately 1.58×/1.50× LunaFlux instead of
 2.14×/2.04× for this matched old profile. Long-C8 remains approximately
 3.19×/3.02× behind. The older compact 256-profile LunaFlux bundle remains
-faster in some C1 cells; this table is not a per-cell blend of the best
+faster in some C1 cells. This table is not a per-cell blend of the best
 historical configurations. [Baseline details](QWEN_PERFORMANCE_DISTANCE_2026-09-08.md).
 
 ## Correctness, scope, and reproduction
 
 All 144 timed optimized request sequences match their corresponding control
-cell's sequence; each cell has one unique sequence across both passes. All
+cell's sequence. Each cell has one unique sequence across both passes. All
 requested token counts and terminal events are correct. This is same-model
 control agreement, not an independent numerical or cross-engine quality
 qualification. The prior isolated variant correctness and sanitizer checks
 remain separately scoped. The final GPU compute-process list is empty.
 
-The existing head256 measured record is retained unchanged; it is not relabeled
+The existing head256 measured record is retained unchanged. It is not relabeled
 as a 1024-token measurement. MLP8/group2 uses the actual median of three prior
 GPU trials: 30.485119, 30.439680, 30.636160 µs, recorded as 30485 ns with
 sample_count=3. No synthetic 1 ns selector fixture was installed. The first
 assembly attempt rejected noncanonical tuning-record ordering before
-execution; it is preserved at `lunaflux-combined-20260908-r1` and excluded.
+execution. It is preserved at `lunaflux-combined-20260908-r1` and excluded.
 
 Remote bundle: `/dev/shm/lunaflux-combined-20260908-r2`.
 
@@ -166,5 +166,5 @@ MoonBit orchestration/analysis scripts are in `/private/tmp` locally and
 `/dev/shm` remotely: `lunaflux-combined-r2-20260908.mbtx` (prepare/setup),
 `lunaflux-combined-e2e-20260908.mbtx` (control then optimized),
 `lunaflux-combined-reverse-20260908.mbtx`, and
-`lunaflux-combined-summary-20260908.mbtx`. Repeating requires new output paths;
-the scripts intentionally refuse overwrite. Production deployment was untouched.
+`lunaflux-combined-summary-20260908.mbtx`. Repeating requires new output paths.
+The scripts intentionally refuse overwrite. Production deployment was untouched.

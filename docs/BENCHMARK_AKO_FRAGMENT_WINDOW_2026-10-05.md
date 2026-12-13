@@ -9,7 +9,7 @@ missed the all-pairs 3% threshold in one confirmation process.
 
 This is a **larger-query-chunk route result**, not a new end-to-end speedup.
 Serving still uses its existing 2048-token chunk and unchanged selected
-artifacts. Five 2048-token confirmation processes do not establish a robust
+artifacts. Five 2048-token confirmation processes do not establish a reliable
 win. Longer retained history does not itself make an MLP query chunk larger.
 No fresh vLLM/SGLang throughput comparison was run.
 
@@ -21,11 +21,11 @@ captures remain in a separate rejected experiment archive.
 ## Fixed experiment contract
 
 GPU: GB10, sm121, UUID `GPU-5b603331-c778-d6ef-7ffa-7c6b774fe4a6`.
-CUDA: 13.0.88; nvcc executable SHA-256
+CUDA: 13.0.88. Nvcc executable SHA-256
 `fbb111f057786ddd10ba723d993cc7dd43abf978b6baa32fedd3c9d806dc79e1`.
 
-Query vector: **[32,129,512,2048,4096,8192]**. Runtime row metadata: 32;
-hidden/intermediate widths: 1024/3072; BF16 with ordered accumulation and
+Query vector: **[32,129,512,2048,4096,8192]**. Runtime row metadata: 32.
+Hidden/intermediate widths: 1024/3072. BF16 with ordered accumulation and
 unchanged activation arithmetic. Every AOT module admits at most 8192 query
 tokens. Each probe uses the module's actual primary and down launch geometry,
 not a common synthetic launch.
@@ -35,10 +35,10 @@ allocations contain identical deterministic values: an address-working-set
 test, not diverse real layer values or model-quality validation.
 
 Each cell has five alternating paired samples for primary, down, and complete
-chain, after warmup; each timing averages 20 repeats. Complete intermediate
+chain, after warmup. Each timing averages 20 repeats. Complete intermediate
 workspace and output compare bitwise, followed by a sampled scalar oracle.
-Only whole-chain time determines the verdict. A robust win requires every
-paired chain reduction to be at least 3%; profiler replay timing is separate.
+Only whole-chain time determines the verdict. A reliable win requires every
+paired chain reduction to be at least 3%. Profiler replay timing is separate.
 
 The predeclared budget was two ownership layouts with two-slot lookahead,
 each compared to the selected control and its one-slot parent, followed by
@@ -55,14 +55,14 @@ transfer size, down program and numerical fold remain unchanged.
 The exporter checks both primary/down capacity guards, emitted priming and
 read-next actions, unchanged down source, and retained bounded row variants.
 All one-slot references and the probe are reused from the previously sealed
-8192-capacity campaign; matching source bytes and cubin hashes are checked.
+8192-capacity campaign. Matching source bytes and cubin hashes are checked.
 
 ### Complete-chain median paired reductions
 
 Positive means lower time. Each entry is **cached / distinct-weight**, in
 percent. These are medians of paired reductions, not ratios of independently
 sorted latency medians. Small-cell noise and every losing pair remain in raw
-records; a favorable median alone is not a robust win.
+records. A favorable median alone is not a reliable win.
 
 | Query tokens | r64-C8 F2 vs selected control | r64-C8 F2 vs F1 parent | coowned C16 F2 vs selected control | coowned C16 F2 vs F1 parent |
 | ---: | ---: | ---: | ---: | ---: |
@@ -111,7 +111,7 @@ most of the earlier gain.
 | Local spilling requests | 0 → 0 | 0 → 0 |
 
 The counters do not establish a universal dependency-stall reduction.
-Coowned lookahead adds **8.17%** instructions; its source-correlated MOV count
+Coowned lookahead adds **8.17%** instructions. Its source-correlated MOV count
 increases from **40,058,880 to 43,008,000**, with identical MMA count
 **25,165,824**. That motivated the one allowed follow-up.
 Ratios are normalized diagnostic statistics, not additive milliseconds or
@@ -123,13 +123,13 @@ Hypothesis: bind both siblings' carried accumulators and operand fan-out in
 one inline-assembly region, preserving half-major/product-minor ordering,
 to avoid repeated native register-tuple copies. This is terminal CUDA register
 binding, not a semantic fusion or a new IR layer. The production change has
-been removed; the archived `.cu` files own the measured executable identity.
+been removed. The archived `.cu` files own the measured executable identity.
 
-References are the exact F2 cubins from experiment 1, rather than regenerated
+References are the exact F2 cubins from experiment 1, instead of regenerated
 parents. Every measured selected primary entry point retains its input bounds,
 launch envelope, ordered arithmetic and down companion. Whole-module source
-also contained experimental changes to unselected bounded row entry points;
-this campaign does **not** qualify those entry points or a serving bundle.
+also contained experimental changes to unselected bounded row entry points.
+This campaign does **not** qualify those entry points or a serving bundle.
 
 ### Joint vs frozen F2 parent: complete-chain reductions
 
@@ -142,7 +142,7 @@ this campaign does **not** qualify those entry points or a serving bundle.
 | 4096 | +0.02% / +0.15% | −1.56% / −1.77% |
 | 8192 | −0.06% / +0.08% | −2.90% / −1.60% |
 
-None establishes a robust improvement. Complete raw cells against the selected
+None establishes a reliable improvement. Complete raw cells against the selected
 control also remain in the archive, but they cannot turn inherited ownership
 gains into evidence that the new joint binding works.
 
@@ -150,7 +150,7 @@ gains into evidence that the new joint binding works.
 
 At 8192 tokens, separate selected-primary counters show **301,252,608 →
 323,026,944 instructions**, or **+7.23%**, still 64 registers/thread with zero
-spilling. Tensor activity decreases **43.94% → 42.86%**; profiler replay time
+spilling. Tensor activity decreases **43.94% → 42.86%**. Profiler replay time
 increases 2.254 → 2.315 ms. Unprofiled paired chain times, not replay, determine
 the rejection.
 
@@ -180,8 +180,8 @@ For the retained F2 experiment, **129 and 8191 query tokens** each pass
 memcheck, racecheck and synccheck with zero errors/hazards/warnings and no leaks.
 No extra sanitizer or serving admission is claimed for the discarded lowering.
 
-Final projection tests: **107/107**. The paired-trial parser passes 3/3;
-geometry, frozen-record renaming, reserve/bitwise sealing and CSV parsing each
+Final projection tests: **107/107**. The paired-trial parser passes 3/3.
+Geometry, frozen-record renaming, reserve/bitwise sealing and CSV parsing each
 pass 1/1. Affected native checks pass with existing migration exclusions
 `-79-29-25-20-92-14`. Scoped `moon info` completes with 912 existing warnings
 and zero errors. This is not a warning-clean whole-repository release.
@@ -205,13 +205,13 @@ their input directories and downloaded without overwriting prior campaigns.
 
 The repeat counter-driver invocation initially hit a create-new filename
 collision before any GPU launch. A separate invocation label and versioned
-driver resolved it; measurement outputs were not overwritten. Native helper
-builds report an existing async C `write` warning; local helper test builds
+driver resolved it. Measurement outputs were not overwritten. Native helper
+builds report an existing async C `write` warning. Local helper test builds
 also report empty-library warnings. Neither is a GPU correctness failure.
 
 Committed changes are offline exporter/measurement support and this report.
 The existing immutable fragment IR and CUDA lowering remain the production
-implementation; no request-path JIT, model-name special case, profiling,
+implementation. No request-path JIT, model-name special case, profiling,
 cryptography, filesystem validation or new heap allocation was introduced.
 Before increasing serving chunks, qualify the entire larger-chunk graph,
 workspace and attention chain, then measure selected-symbol end-to-end latency.
