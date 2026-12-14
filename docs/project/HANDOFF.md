@@ -1,0 +1,52 @@
+# LunaFlux Engineering Handoff
+
+This note collects the main repository entry points, verification commands, and operational constraints needed to pick up engineering work safely.
+
+## Entry Points
+
+- Module manifest: [moon.mod](../../moon.mod) (`vectie/lunaflux`, preferred target `native`).
+- Production CLI: `cmd/lunaflux/` exposes `run`, `doctor`, `plan`, `bench`, `inspect-kernels`, and `reference`, plus visibly named `legacy-*` compatibility commands.
+- Device worker binary: `cmd/device_worker_child/` runs the isolated per-accelerator worker process spawned by the service process.
+- Core control packages: `contracts/`, `config/`, `tokenizer/`, `model/`, `scheduler/`, `kv/`, `prefix/`, `sampling/`, and `service/`.
+- Execution and kernel packages: `engine/`, `kernels/`, `compiler/`, `device/`, and private CUDA bindings under `internal/cuda/`.
+- Auxiliary diagnostics and exporters: additional binaries under `cmd/` (such as `cmd/two_spark_worker/`, `cmd/glm_service/`, and `cmd/lunaflux_bf16_candidate_export/`) support model-family diagnostics, two-Spark runs, and offline AOT candidate export.
+
+## Build and Verification Commands
+
+The macOS workspace is for editing, reading, and file transport only. Run MoonBit builds, checks, tests, and benchmarks on the Linux host `192.168.2.191`, keeping active caches on its NVMe and recovery archives on its archive HDD.
+
+For ordinary package edits, run the focused local wrapper on every affected package:
+
+~~~sh
+scripts/check-local.sh engine/device_step engine/device_worker
+~~~
+
+For completed phase or release boundaries, run the full native suite and static boundary gates:
+
+~~~sh
+moon info
+moon fmt
+moon check --target native --deny-warn
+moon test --target native --deny-warn
+scripts/validate-boundaries.sh
+scripts/validate-cuda-abi.sh
+scripts/validate-oci-packaging.sh
+~~~
+
+For operator preflight against a digest-pinned deployment root (no GPU open, child spawn, or socket bind):
+
+~~~sh
+moon run --target native cmd/lunaflux -- doctor ABSOLUTE_DEPLOYMENT_ROOT#sha256=<64-lowercase-hex>
+moon run --target native cmd/lunaflux -- plan ABSOLUTE_DEPLOYMENT_ROOT#sha256=<64-lowercase-hex>
+~~~
+
+Documentation-only edits require Markdown and fence checks plus `git diff --check`. They do not require MoonBit, sanitizer, hardware, soak, or release campaigns.
+
+## Key Operational and Development Notes
+
+- **Native ABI floor**: the Linux process owner relies on GNU `posix_spawn_file_actions_addclosefrom_np`, so target hosts need glibc 2.34 or newer. Ubuntu 20.04 (glibc 2.31) is unsupported as an execution target.
+- **Startup versus token-step boundary**: authenticate deployment roots, manifests, AOT artifacts, and live device identity once at startup. Token-step scheduling and execution must avoid heap allocation, cryptography, filesystem scans, and diagnostic host/device round trips.
+- **No runtime payload hashing**: runtime loaders treat supplied digest fields as association labels and verify bounded structure, geometry, and ABI compatibility. Acquisition checksum verification belongs to deployment tooling.
+- **Strict package boundaries**: `scheduler/` must never import HTTP, model-family, or device-backend packages, and `internal/cuda/` concrete types must never leak across public APIs. Keep files under 500 lines unless an architecture decision in `docs/DECISIONS.md` justifies an exception.
+- **Evidence scope**: check [STATUS.md](../STATUS.md) and [PLAN.md](../PLAN.md) before citing release readiness. Sealed single-GPU BF16 evidence does not carry over to quantized, tensor-parallel, or newer multi-model diagnostic paths.
+- **Further reading**: see [DEVELOPMENT.md](../DEVELOPMENT.md), [OPERATIONS.md](../OPERATIONS.md), [DEPLOYMENT.md](../DEPLOYMENT.md), and [AGENTS.md](../../AGENTS.md).
