@@ -7,10 +7,11 @@ fn finish_source(program : @physical.FullVocabularySamplingProgram) -> String {
         OrderedSoftmax => "double total=0.0;for(int i=0;i<k;++i) total+=w[i];\n"
         RequireFiniteMass =>
           "if(!(total>0.0) || !isfinite(total)){results[2*r]=-1;results[2*r+1]=-3;return;}\n"
+        // Both scans use the same ordered F64 additions from +0.0. Reuse
+        // the exact prefix accumulator, including the first crossing item.
         MinimalProbabilityPrefix =>
-          "int retained=k;if(p.flags&2){double threshold=p.top_p*total,cumulative=0.0;retained=0;while(retained<k && cumulative<threshold){cumulative+=w[retained];++retained;}retained=max(retained,1);}\n"
-        SumRetainedMass =>
-          "double mass=0.0;for(int i=0;i<retained;++i)mass+=w[i];\n"
+          "int retained=k;double prefix=total;if(p.flags&2){double threshold=p.top_p*total;retained=0;prefix=0.0;do{prefix+=w[retained++];}while(retained<k && prefix<threshold);}\n"
+        SumRetainedMass => "double mass=prefix;\n"
         CounterDraw =>
           "double unit=(double)(counter(p.seed,p.sample_index)>>11)*1.1102230246251565e-16;double target=unit*mass;\n"
         OrderedInverseCdf =>

@@ -1,5 +1,13 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-17 · [Full-logit sampler](../GLM_SAMPLER_2026-12-17.md)
+
+The existing sampler executor can load the new AOT without an ABI change.
+Keep the full logical bitonic schedule. The first warp-local launch owns
+the suffix. Compare both active-row shapes with the paired CPU-checked
+probe before changing the schedule. Profiled kernel sums are not request
+latencies. Use the serving manifest to identify the loaded sampling module.
+
 ## 2026-12-17 · GLM 5.3 Flash on two GB10s
 
 Rank 1 binds only after loading the modules. Start the pair together.

@@ -58,6 +58,7 @@ fn frame(
   rows : Int32,
   live : Int32,
   iteration : Int32,
+  fixed? : @inference.SamplingParameters,
 ) -> @wire.ValidatedPlanFrame raise {
   let limits = @protocol.WorkerProtocolLimits::new(
     max_prefill_rows=rows,
@@ -101,7 +102,10 @@ fn frame(
         tokens=[1],
         pages~,
         capabilities~,
-        sampling=parameters(iteration + row, v),
+        sampling=match fixed {
+          Some(p) => p
+          None => parameters(iteration + row, v)
+        },
         sampling_seed=@inference.SamplingSeed::new((row + 17).to_uint64()),
         sample_index=iteration,
         completion_slot=@protocol.CompletionSlot::new(row, limits),

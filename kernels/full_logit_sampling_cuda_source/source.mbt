@@ -1,7 +1,9 @@
 ///|
 /// AOT-only F32-logit sampler. Parameters and results use the existing 40-byte
 /// sampling row / 8-byte token-status representation. No logits cross the host
-/// boundary. A caller executes init, every IR matching, weights, then finish.
+/// boundary. Keep all launch descriptors compatible with the original AOT.
+/// XOR distances below 32 stay inside a complete warp for N >= 32.
+/// The first such launch of each merge publishes its entire local suffix.
 pub fn source(program : @physical.FullVocabularySamplingProgram) -> String {
   let (vocabulary, padded, rows) = program.geometry()
   let offset = program.weight_offset_bytes()
@@ -38,8 +40,23 @@ pub fn source(program : @physical.FullVocabularySamplingProgram) -> String {
     $|}
     $|extern "C" __global__ void luna_full_sampling_sort(const int* control,void* workspace,const int* stage,const int* results) {
     $|  int r=blockIdx.y; if(r>=control[0] || r>=R || parameters(control)[r].mode==0 || results[2*r+1]!=-1) return;
-    $|  int i=blockIdx.x*blockDim.x+threadIdx.x,j=i^stage[1]; if(i>=N || j<=i) return;
-    $|  C* c=(C*)workspace+(uint64_t)r*N; C a=c[i],b=c[j];
+    $|  int i=blockIdx.x*blockDim.x+threadIdx.x; if(i>=N) return;
+    $|  C* c=(C*)workspace+(uint64_t)r*N;
+    $|  #if N >= 32
+    $|  if(stage[1]<32) {
+    $|    int width=stage[0];
+    $|    if(stage[1]!=min(width/2,16)) return;
+    $|    C a=c[i];
+    $|    for(int d=stage[1]; d; d>>=1) {
+    $|      C b={__shfl_xor_sync(0xffffffffu,a.value,d),__shfl_xor_sync(0xffffffffu,a.token,d)};
+    $|      bool want_first=((i&width)==0)==((i&d)==0);
+    $|      if(want_first?before(b,a):before(a,b)) a=b;
+    $|    }
+    $|    c[i]=a; return;
+    $|  }
+    $|  #endif
+    $|  int j=i^stage[1]; if(j<=i) return;
+    $|  C a=c[i],b=c[j];
     $|  if(before(a,b)!=((i&stage[0])==0)) {c[i]=b;c[j]=a;}
     $|}
     $|extern "C" __global__ void luna_full_sampling_weights(const int* control,void* workspace,const int* results) {

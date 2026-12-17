@@ -4,6 +4,7 @@ import {
   "moonbitlang/core/string",
   "moonbitlang/core/encoding/utf8",
   "vectie/lunaflux/device",
+  "vectie/lunaflux/runtime/monotonic_clock" @clock,
   "vectie/lunaflux/compiler/elementwise_physical_ir" @physical,
   "vectie/lunaflux/kernels/full_logit_sampling_cuda_source" @source,
   "vectie/lunaflux/integration/batched_device_sampling" @gpu,
