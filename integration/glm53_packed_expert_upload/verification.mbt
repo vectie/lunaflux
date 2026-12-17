@@ -44,7 +44,7 @@ pub fn GlmDecoderStage::verification_state(
 }
 
 ///|
-/// Restore the first row after a draft miss. Only recurrent history is
+/// Restore a verified prefix after a draft miss. Only recurrent history is
 /// destructive. Paged KV, ring and pool writes use absolute positions in
 /// serial mode. The next append overwrites the rejected position and
 /// rebuilds that pool before any query can consume it. No prefix is shared.
@@ -52,8 +52,12 @@ pub fn GlmDecoderStage::prepare_first_row_restore(
   self : Self,
   context : @device.Context,
   stream : @device.Stream,
+  prefix~ : Int32 = 1,
 ) -> @device.DeviceCopyBatch raise {
-  guard self.status is Ready && self.decoder.retain_first else {
+  guard self.status is Ready &&
+    self.decoder.retain_first &&
+    prefix > 0 &&
+    prefix < self.decoder.checkpoint_rows else {
     raise @device.DeviceError::InvalidArgument(DeviceCopyCreate)
   }
   let state = []
@@ -63,12 +67,12 @@ pub fn GlmDecoderStage::prepare_first_row_restore(
     }
   }
   let regions = state.map(buffer => {
-    let half = buffer.byte_count() / 2L
+    let stride = buffer.byte_count() / self.decoder.checkpoint_rows.to_int64()
     @device.DeviceCopyRegion::new(
       buffer,
       buffer,
-      source_offset=half,
-      byte_count=half,
+      source_offset=stride * prefix.to_int64(),
+      byte_count=stride,
     )
   })
   context.prepare_device_copy(stream, regions)

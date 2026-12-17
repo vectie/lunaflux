@@ -1,6 +1,6 @@
 ///|
 /// Single-stream experimental heads on rank zero. The decoder owns the target
-/// tables. This owner releases its two launch queues before those tables and
+/// tables. This owner releases its launch queues before those tables and
 /// releases its tap module only after the decoder graphs have been drained.
 priv struct ProposalHead {
   strategy : String
@@ -50,7 +50,7 @@ fn create_head(
     functions: [],
     launches: [],
     queues: [],
-    host: FixedArray::make(144, b'\x00'),
+    host: FixedArray::make(148, b'\x00'),
     used: 0L,
     through: 0,
     taps: None,
@@ -58,7 +58,7 @@ fn create_head(
     result: None,
   }
   errdefer h.close()
-  h.control = Some(h.alloc(144L))
+  h.control = Some(h.alloc(148L))
   h.result = Some(h.alloc(32L))
   if v.strategy == "dflash2" {
     h.taps = Some(h.alloc(32L * 20480L * 2L))
@@ -304,7 +304,15 @@ fn ProposalHead::advance(
     limit <= out.length() else {
     fail("proposal frame mismatch")
   }
+  // Depth two writes one provisional KV at position. The next real
+  // ingestion starts there, before any query can consume that slot.
+  let limit = if self.strategy == "mtp" {
+    limit.min(2049 - position)
+  } else {
+    limit
+  }
   let buf = self.host
+  buf.unsafe_write_uint32_le(144, 0U)
   buf.unsafe_write_uint32_le(0, n.reinterpret_as_uint())
   buf.unsafe_write_uint32_le(4, self.through.reinterpret_as_uint())
   buf.unsafe_write_uint32_le(8, history[position].reinterpret_as_uint())
@@ -315,12 +323,16 @@ fn ProposalHead::advance(
       history[self.through + i + 1].reinterpret_as_uint(),
     )
   }
-  self.context.copy_from_fixed_host(self.control.unwrap(), buf, 0L, 0L, 144L)
+  self.context.copy_from_fixed_host(self.control.unwrap(), buf, 0L, 0L, 148L)
   // Both graphs share a stream. Queue the dependent prediction before
   // retiring either event, so ingestion needs no host round trip.
   launch_head(self.queues[0])
   if limit > 0 {
     launch_head(self.queues[1])
+  }
+  let deeper = self.strategy == "mtp" && limit > 1
+  if deeper {
+    launch_head(self.queues[2])
   }
   finish_head(self.queues[0])
   self.through = position
@@ -328,6 +340,9 @@ fn ProposalHead::advance(
     return 0
   }
   finish_head(self.queues[1])
+  if deeper {
+    finish_head(self.queues[2])
+  }
   self.context.copy_to_fixed_host(
     self.result.unwrap(),
     buf,

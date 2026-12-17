@@ -61,6 +61,7 @@ fn shape_expert_decode(
     return (single_gate, single_down)
   }
   let other_input = "__bfloat162float(input[\{hidden}+inner])"
+  let third_input = "__bfloat162float(input[2*\{hidden}+inner])"
   let pair_gate = @tiled.shape_decode_body(
     inner=hidden,
     columns=intermediate,
@@ -69,6 +70,7 @@ fn shape_expert_decode(
     left="__bfloat162float(input[inner])",
     right="(local<0?0.0f:__bfloat162float(\{symbol}_w0(w0,s0,g0,out,inner)))",
     publish="gates[column%4]=value;",
+    third=("counts[3]==3", third_input, "gates[8+column%4]=last;"),
     pair=(other_input, "gates[4+column%4]=other;"),
   )
   fn activate(index : String, slot : String, value : String) -> String {
@@ -82,6 +84,11 @@ fn shape_expert_decode(
     left="__bfloat162float(input[inner])",
     right="(local<0?0.0f:__bfloat162float(\{symbol}_w1(w1,s1,g1,out,inner)))",
     publish=activate("column", "column%4", "value"),
+    third=(
+      "counts[3]==3",
+      third_input,
+      activate("2*\{intermediate}+column", "8+column%4", "last"),
+    ),
     pair=(
       other_input,
       activate("\{intermediate}+column", "4+column%4", "other"),
@@ -95,14 +102,19 @@ fn shape_expert_decode(
     left="__bfloat162float(activation[inner])",
     right="(local<0?0.0f:__bfloat162float(\{symbol}_w2(w2,s2,g2,out,inner)))",
     publish="weighted[column]=local<0?0.0f:value;",
+    third=(
+      "counts[3]==3",
+      "__bfloat162float(activation[2*\{intermediate}+inner])",
+      "weighted[2*\{hidden}+column]=local<0?0.0f:last;",
+    ),
     pair=(
       "__bfloat162float(activation[\{intermediate}+inner])",
       "weighted[\{hidden}+column]=local<0?0.0f:other;",
     ),
   )
-  let both = "counts[3]==2 && selected_indices[0]==selected_indices[1]"
+  let both = "(counts[3]==2 || (counts[3]==3 && selected_indices[0]==selected_indices[2])) && selected_indices[0]==selected_indices[1]"
   (
-    "\{single_gate}\n#ifdef LF_PAIR_DECODE\nif(\{both}) { __shared__ float gates[8]; { \{pair_gate} } __syncthreads(); { \{pair_up} } return; }\n#endif\n",
+    "\{single_gate}\n#ifdef LF_PAIR_DECODE\nif(\{both}) { __shared__ float gates[12]; { \{pair_gate} } __syncthreads(); { \{pair_up} } return; }\n#endif\n",
     "\{single_down}\n#ifdef LF_PAIR_DECODE\nif(\{both}) { \{pair_down} return; }\n#endif\n",
   )
 }

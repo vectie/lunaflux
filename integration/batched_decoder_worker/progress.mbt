@@ -250,11 +250,12 @@ pub fn BatchedDecoderRank::commit(
 pub fn BatchedDecoderRank::discard_verification(
   self : Self,
   retain_first~ : Bool = false,
+  retained~ : Int32 = 0,
 ) -> Unit raise {
   guard self.state is Retired && !self.failed else {
     raise @frame.BatchFrameError::Busy
   }
-  self.frame.discard_verification(retain_first~)
+  self.frame.discard_verification(retain_first~, retained~)
   self.state = Ready
 }
 

@@ -2,9 +2,10 @@
 fn paged_host(
   physical_pages~ : Int32 = 8,
   serial~ : Bool = false,
+  page_rows~ : Int32 = 2,
 ) -> @batched_decoder_frame.BatchedDecoderFrame raise {
   let domain = @history.PagedHistoryDomain::new(
-    rows_per_page=2,
+    rows_per_page=page_rows,
     physical_pages~,
     maximum_context=8,
     maximum_sequences=3,
@@ -160,4 +161,36 @@ test "transactional decode stages all positions and rollback preserves frontier"
     _ => fail("cross-page speculation")
   }
   bw.abort()
+}
+
+///|
+test "middle draft miss retains two rows and replaces the third" {
+  let host = paged_host(serial=true, page_rows=4, physical_pages=4)
+  defer host.close()
+  let (_, prefill, pw) = plan(
+    [(10UL, 0UL, 0, [1], false, true, false)],
+    page_rows=4,
+  )
+  host.stage(prefill, pw)
+  ignore(host.complete([3], execution_failed=false))
+  let (_, decode, dw) = plan(
+    [(10UL, 0UL, 1, [3], true, false, false)],
+    page_rows=4,
+  )
+  host.stage(decode, dw, draft=[4, 5])
+  assert_eq(port(host, Positions), [1, 2, 3])
+  try host.discard_verification(retained=3) catch {
+    @batched_decoder_frame.BatchFrameError::InvalidCapacity => ()
+    e => raise e
+  } noraise {
+    _ => fail("accepted an invalid prefix")
+  }
+  host.discard_verification(retained=2)
+  let (_, next, nw) = plan(
+    [(10UL, 0UL, 3, [6], true, false, false)],
+    page_rows=4,
+  )
+  host.stage(next, nw)
+  assert_eq(port(host, Positions), [3])
+  ignore(host.complete([7], execution_failed=false))
 }

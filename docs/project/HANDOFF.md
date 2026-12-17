@@ -1,5 +1,22 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-17 · [GLM depth-two verification](../GLM_CHAIN_TP2_2026-12-17.md)
+
+The serial three-row ABI has two private checkpoints. On a mismatch at
+draft index i both ranks retain i+1 input rows and deliver the target's
+correction after the matched samples. Never publish before both restores.
+The second proposal uses a provisional KV entry. Keep the head's committed
+cursor at the start of that entry and overwrite it at the next physical
+ingest. Clip depth at the KV and page boundaries. Slots also size the
+vocabulary gather and sampling module. Re-export both when changing slots.
+
+Compile the larger sm_121a module outside timed trials. A 3 GiB compiler
+cgroup was killed during assembly. A 6 GiB limit worked. Probe one-row
+references using the same module symbols as the three-row run, regardless
+of live row count. Use non-streaming HTTP with explicit effort, sampling
+and seeds to obtain comparable usage from both engines. Check prompt
+length and cache hits before comparing elapsed time.
+
 ## 2026-12-17 · [GLM retained pairs](../GLM_PAIR_VERIFY_2026-12-17.md)
 
 Use the same two-row plan and compiled module on both ranks. In the serial

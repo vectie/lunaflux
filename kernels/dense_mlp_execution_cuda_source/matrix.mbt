@@ -74,6 +74,7 @@ fn matrix_mlp_source(
       publish="const __nv_bfloat16 gate=__float2bfloat16_rn(gate_result[column%4]),up=__float2bfloat16_rn(value); const __nv_bfloat16 activated=\{activation}; product[column]=\{product};",
     )
     let other_input = "__bfloat162float(input[\{hidden}+inner])"
+    let third_input = "__bfloat162float(input[2*\{hidden}+inner])"
     let gate_pair = @tiled.shape_decode_body(
       inner=hidden,
       columns=intermediate,
@@ -81,6 +82,7 @@ fn matrix_mlp_source(
       left="__bfloat162float(input[inner])",
       right="__bfloat162float(gate_weight[(unsigned long long)column*\{hidden}+inner])",
       publish="gate_result[column%4]=value;",
+      third=("live==3", third_input, "gate_result[8+column%4]=last;"),
       pair=(other_input, "gate_result[4+column%4]=other;"),
     )
     let up_pair = @tiled.shape_decode_body(
@@ -90,6 +92,11 @@ fn matrix_mlp_source(
       left="__bfloat162float(input[inner])",
       right="__bfloat162float(up_weight[(unsigned long long)column*\{hidden}+inner])",
       publish="const __nv_bfloat16 gate=__float2bfloat16_rn(gate_result[column%4]),up=__float2bfloat16_rn(value); const __nv_bfloat16 activated=\{activation}; product[column]=\{product};",
+      third=(
+        "live==3",
+        third_input,
+        "const __nv_bfloat16 gate=__float2bfloat16_rn(gate_result[8+column%4]),up=__float2bfloat16_rn(last); const __nv_bfloat16 activated=\{activation}; product[2*\{intermediate}+column]=\{product};",
+      ),
       pair=(
         other_input,
         "const __nv_bfloat16 gate=__float2bfloat16_rn(gate_result[4+column%4]),up=__float2bfloat16_rn(other); const __nv_bfloat16 activated=\{activation}; product[\{intermediate}+column]=\{product};",
@@ -98,7 +105,7 @@ fn matrix_mlp_source(
     (
       $|if(live==1) { { \{gate} } __syncthreads(); { \{up} } return; }
       $|#ifdef LF_PAIR_DECODE
-      $|if(live==2) { { \{gate_pair} } __syncthreads(); { \{up_pair} } return; }
+      $|if(live==2 || live==3) { { \{gate_pair} } __syncthreads(); { \{up_pair} } return; }
       $|#endif
     )
   } else {

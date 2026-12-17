@@ -21,7 +21,8 @@ fn ProposalHead::bind_mtp(
   let kv = self.alloc(32L * 512L * 2L)
   let expanded = self.alloc(32L * 32768L * 2L)
   let cache = self.alloc(2048L * 32768L * 2L)
-  self.op("pair", 32, 1, [
+  let last = self.alloc(8192L)
+  self.op("mtp_pair", 32, 1, [
     residual,
     norm,
     embed,
@@ -29,6 +30,7 @@ fn ProposalHead::bind_mtp(
     self.weight(w, p + "hnorm.weight", [4096L]),
     pair,
     c,
+    last,
   ])
   self.mv(w, p + "eh_proj.weight", 4096, 8192, pair, x, 32)
   self.rms(w, p + "input_layernorm.weight", 4096, x, y, 32)
@@ -36,9 +38,9 @@ fn ProposalHead::bind_mtp(
   self.rms(w, a + "kv_a_layernorm.weight", 512, kv, kv, 32)
   self.mv(w, a + "kv_b_proj.weight", 32768, 512, kv, expanded, 32)
   self.op("store", 128, 32, [expanded, cache, c])
+  let continuation = self.launches.copy()
   self.seal(stream)
   let h = self.alloc(8192L)
-  let last = self.alloc(8192L)
   let q = self.alloc(16384L * 2L)
   let attended = self.alloc(q.byte_count())
   self.op("last", 16, 1, [x, h, c])
@@ -60,9 +62,7 @@ fn ProposalHead::bind_mtp(
     ids,
     mix,
   ])
-  self.op("expert1", 256, 8, [packed, scale, global, ids, last, q])
-  self.op("expert2", 256, 8, [packed, scale, global, ids, last, attended])
-  self.op("gate", 8, 8, [q, attended])
+  self.op("expert_gate_up", 256, 8, [packed, scale, global, ids, last, q])
   self.op("expert0", 512, 8, [packed, scale, global, ids, q, y])
   let shared = m + "shared_experts."
   self.mv(w, shared + "gate_proj.weight", 2048, 4096, last, q, 1)
@@ -73,5 +73,12 @@ fn ProposalHead::bind_mtp(
   self.rms(w, p + "shared_head.norm.weight", 4096, h, last, 1)
   let logits = self.alloc(154880L * 4L)
   self.op("vocab", 19360, 1, [last, lo, hi, logits, c])
-  self.op("best", 1, 1, [logits, self.result.unwrap(), mix, c])
+  let winners = self.alloc(256L * 4L)
+  self.op("mtp_blocks", 256, 1, [logits, winners])
+  self.op("mtp_next", 1, 1, [logits, winners, self.result.unwrap(), c])
+  // Capture the full continuation once. Queuing this after the first two
+  // graphs introduces no per-step device-to-host token transfer.
+  continuation.append(self.launches)
+  self.seal(stream)
+  self.launches.append(continuation)
 }

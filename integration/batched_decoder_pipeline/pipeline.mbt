@@ -107,7 +107,7 @@ pub fn BatchedTensorPipeline::begin(
       draft.is_empty() ||
       (
         self.snapshot is Some(t) &&
-        (!t.retains_first() || draft.length() == 1) &&
+        t.supports(draft.length()) &&
         self.tail.remaining == 0 &&
         epoch <= 0xffffffffffffffffUL - draft.length().to_uint64() &&
         plan.decode_count() == 1 &&
@@ -238,11 +238,10 @@ pub async fn BatchedTensorPipeline::progress(
           }
           for i in 0..<self.extra {
             if self.samples[i] != self.draft[i] {
-              self.remote.rollback(
-                local_now_millis~,
-                retain_first=self.snapshot.unwrap().retains_first(),
-              )
-              self.snapshot.unwrap().restore()
+              let snapshot = self.snapshot.unwrap()
+              let retained = if snapshot.retains_first() { i + 1 } else { 0 }
+              self.remote.rollback(local_now_millis~, retained~)
+              snapshot.restore(retained~)
               // Rebuild only the longest matching prefix. A smaller shape
               // may round differently, so verify again before caching it.
               // Every retry strictly reduces the physical row count.
@@ -268,11 +267,15 @@ pub async fn BatchedTensorPipeline::progress(
       }
       if self.local_ready && self.remote_ready {
         let retain_first = self.snapshot.unwrap().retains_first()
-        self.local_value.discard_verification(retain_first~)
+        self.local_value.discard_verification(
+          retained=if retain_first { self.extra + 1 } else { 0 },
+        )
         self.rejected = true
         if retain_first {
-          // Both ranks rolled back just the suffix. Row zero's target
-          // sample is the correction, not the rejected proposal.
+          // Deliver the matched proposals and the corrective target sample.
+          if self.extra > 0 {
+            self.tail.bind(self.frame.sampling_plan(), self.extra)
+          }
           self.state = Delivering
           return false
         }

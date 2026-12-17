@@ -59,7 +59,7 @@ pub fn BatchedDecoderFrame::complete(Self, ArrayView[Int32], execution_failed~ :
 pub fn BatchedDecoderFrame::completion(Self) -> @worker_wire.ValidatedCompletionFrame raise
 pub fn BatchedDecoderFrame::contains_request(Self, UInt64, UInt64) -> Bool raise BatchFrameError
 pub fn BatchedDecoderFrame::copy_input(Self, BatchInputPort, FixedArray[Byte]) -> Int32 raise BatchFrameError
-pub fn BatchedDecoderFrame::discard_verification(Self, retain_first? : Bool) -> Unit raise
+pub fn BatchedDecoderFrame::discard_verification(Self, retain_first? : Bool, retained? : Int32) -> Unit raise
 pub fn BatchedDecoderFrame::geometry(Self) -> (Int32, Int32, Int32, Int32, Int32)
 pub fn BatchedDecoderFrame::input_capacity(Self, BatchInputPort) -> Int32
 pub fn BatchedDecoderFrame::is_faulted(Self) -> Bool

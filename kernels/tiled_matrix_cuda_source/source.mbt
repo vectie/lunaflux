@@ -190,6 +190,11 @@ fn dense_render(
       left="__bfloat162float(input[inner])",
       right="__bfloat162float(weight[(unsigned long long)column*\{inner}+inner])",
       publish="output[column]=\{if partial_float32 { "value" } else { "__float2bfloat16_rn(value)" }};",
+      third=(
+        "live_rows==3",
+        "__bfloat162float(input[2*\{inner}+inner])",
+        "output[2*\{columns}+column]=\{if partial_float32 { "last" } else { "__float2bfloat16_rn(last)" }};",
+      ),
       pair=(
         "__bfloat162float(input[\{inner}+inner])",
         "output[\{columns}+column]=\{if partial_float32 { "other" } else { "__float2bfloat16_rn(other)" }};",
@@ -199,7 +204,7 @@ fn dense_render(
       $|if(live_rows==1) { \{body}
       $| return; }
       $|#ifdef LF_PAIR_DECODE
-      $|if(live_rows==2) { \{paired}
+      $|if(live_rows==2 || live_rows==3) { \{paired}
       $| return; }
       $|#endif
     )

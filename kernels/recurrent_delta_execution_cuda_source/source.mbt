@@ -18,19 +18,24 @@ pub fn recurrent_delta_source(
 ) -> RecurrentDeltaCudaSource raise {
   let (heads, keys, values) = plan.geometry()
   let (rows, sequences, slots) = plan.capacity()
-  // Slot one is private to this two-row transaction, never scheduler-owned.
+  // Slot zero owns live history. Slot p stores the state after p inputs.
   guard !retain_first ||
     (
-      slots == 2 &&
+      (slots == 2 || slots == 3) &&
       sequences == 1 &&
-      rows >= 2 &&
+      rows >= slots &&
       plan.evaluation() is OrderedTokenFloat32
     ) else {
     raise @precision.PrecisionPlanError::NoImplementation
   }
   let live_slots = if retain_first { 1 } else { slots }
   let checkpoint = if retain_first {
-    "if(rows==2 && row==0) for(int k=0;k<\{keys};++k) state[\{heads}ULL*\{keys}ULL*\{values}ULL+state_base+(unsigned long long)k*\{values}ULL+lane]=memory_state[k];"
+    (if slots == 2 {
+      "if(rows==2 && row==0)"
+    } else {
+      "if(rows<=3 && row+1<rows)"
+    }) +
+    " for(int k=0;k<\{keys};++k) state[(row+1)*\{heads}ULL*\{keys}ULL*\{values}ULL+state_base+(unsigned long long)k*\{values}ULL+lane]=memory_state[k];"
   } else {
     ""
   }

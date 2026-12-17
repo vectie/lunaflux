@@ -241,7 +241,7 @@ fn DecoderStageServer::command(
     self.tentative = flags != 0
     let writer = self.completion.writer_for(plan)
     if verify && self.rank is Batched(rank) {
-      if self.state_transaction is Some(t) && t.retains_first() && seed != 1 {
+      if self.state_transaction is Some(t) && !t.supports(seed) {
         raise StageControlError::InvalidMessage
       }
       for i in 0..<seed {
@@ -319,10 +319,10 @@ fn DecoderStageServer::command(
     self.tentative &&
     !self.rank.execution_failed() &&
     self.state_transaction is Some(transaction) {
-    guard flags == (if transaction.retains_first() { 1 } else { 0 }) else {
+    guard flags == 0 || (flags > 0 && flags < self.rank.output_rows()) else {
       raise StageControlError::InvalidMessage
     }
-    (transaction.begin_restore)()
+    transaction.restore(retained=flags)
     self.phase_deadline = now + self.timeout_millis
     self.state = Restoring
   } else if kind == release_kind && flags == 0 && self.phase is Idle {
@@ -465,7 +465,7 @@ pub async fn DecoderStageServer::poll(
     Restoring =>
       if self.state_transaction is Some(transaction) &&
         (transaction.poll_restore)() {
-        self.rank.rollback_retired(transaction.retains_first())
+        self.rank.rollback_retired(transaction.retained)
         self.tentative = false
         self.phase = Idle
         self.reply(rolled_back_kind, 0, 0, local_now_millis)

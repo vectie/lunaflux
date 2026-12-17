@@ -21,9 +21,13 @@ fn verification_policy(value : Json?) -> VerificationPolicy? raise {
   let maximum_rows = json_int(j, "maximum_rows")
   let dynamic = json_optional_bool(j, "dynamic")
   let retain_first = json_optional_bool(j, "retain_first")
-  guard (!retain_first || maximum_rows == 2) &&
+  guard (
+      !retain_first ||
+      maximum_rows == 2 ||
+      (strategy == "mtp" && maximum_rows == 3)
+    ) &&
     maximum_rows > 1 &&
-    (strategy != "mtp" || maximum_rows == 2) &&
+    (strategy != "mtp" || maximum_rows <= 3) &&
     (strategy != "dflash2" || maximum_rows <= 8) else {
     fail("verification requires multiple output rows")
   }
@@ -285,8 +289,8 @@ test "a verified but costly block shrinks, rollback cost delays retry" {
 }
 
 ///|
-test "native head only chains one position, flash block never exceeds seven proposals" {
-  for (name, rows) in [("mtp", 2), ("dflash2", 8)] {
+test "native head chains up to two positions, flash block never exceeds seven proposals" {
+  for (name, rows) in [("mtp", 2), ("mtp", 3), ("dflash2", 8)] {
     let j : Json = {
       "method": Json::string(name),
       "maximum_rows": Json::number(rows.to_double()),
@@ -298,7 +302,7 @@ test "native head only chains one position, flash block never exceeds seven prop
     assert_eq(policy.maximum_rows, rows)
     assert_true(draft_budget(policy.strategy) > 0L)
   }
-  for (name, rows) in [("mtp", 3), ("dflash2", 9), ("unknown", 2)] {
+  for (name, rows) in [("mtp", 4), ("dflash2", 9), ("unknown", 2)] {
     let j : Json = {
       "method": Json::string(name),
       "maximum_rows": Json::number(rows.to_double()),
@@ -328,6 +332,17 @@ test "paired verification reserves exact two-row graph alongside single decode" 
   assert_true(policy.paired())
   assert_true(policy.replay(32) is CaptureExactCollectives(2))
   assert_false(execution_policy({}).paired())
+  let chained = execution_policy({
+    "verification": {
+      "method": "mtp",
+      "maximum_rows": 3,
+      "retain_first": true,
+      "lookback_tokens": 4096,
+      "minimum_match": 2,
+      "maximum_match": 12,
+    },
+  })
+  assert_true(chained.replay(32) is CaptureExactCollectives(3))
   for
     j in [
       { "verification": v, "collective_replay": "exact-capacity" },

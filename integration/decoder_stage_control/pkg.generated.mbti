@@ -42,7 +42,7 @@ pub fn DecoderStageClient::predict(Self, local_now_millis~ : UInt64, committed_s
 pub fn DecoderStageClient::prepare(Self, @worker_wire.ValidatedPlanFrame, epoch~ : UInt64, local_now_millis~ : UInt64, tentative? : Bool, draft? : ArrayView[Int32]) -> Unit raise
 pub fn DecoderStageClient::release_one(Self, UInt64, UInt64, local_now_millis~ : UInt64) -> Unit raise
 pub fn DecoderStageClient::release_request(Self, local_now_millis~ : UInt64) -> Unit raise
-pub fn DecoderStageClient::rollback(Self, retain_first? : Bool, local_now_millis~ : UInt64) -> Unit raise
+pub fn DecoderStageClient::rollback(Self, retain_first? : Bool, retained? : Int32, local_now_millis~ : UInt64) -> Unit raise
 pub fn DecoderStageClient::run(Self, local_now_millis~ : UInt64) -> Unit raise
 pub fn DecoderStageClient::sampled_token(Self) -> Int32 raise
 pub fn DecoderStageClient::sampled_token_at(Self, Int32) -> Int32 raise
@@ -66,12 +66,13 @@ pub struct StageStateTransaction {
   // private fields
 }
 pub fn StageStateTransaction::keep(Self) -> Unit raise
-pub fn StageStateTransaction::new(retain_first? : Bool, begin_save~ : () -> Unit raise, poll_save~ : () -> Bool raise, commit~ : () -> Unit raise, begin_restore~ : () -> Unit raise, poll_restore~ : () -> Bool raise) -> Self
-pub fn StageStateTransaction::restore(Self) -> Unit raise
+pub fn StageStateTransaction::new(retain_first? : Bool, prefixes? : (Int32, (Int32) -> Unit), begin_save~ : () -> Unit raise, poll_save~ : () -> Bool raise, commit~ : () -> Unit raise, begin_restore~ : () -> Unit raise, poll_restore~ : () -> Bool raise) -> Self
+pub fn StageStateTransaction::restore(Self, retained? : Int32) -> Unit raise
 pub fn StageStateTransaction::restored(Self) -> Bool raise
 pub fn StageStateTransaction::retains_first(Self) -> Bool
 pub fn StageStateTransaction::save(Self) -> Unit raise
 pub fn StageStateTransaction::saved(Self) -> Bool raise
+pub fn StageStateTransaction::supports(Self, Int32) -> Bool
 
 // Type aliases
 

@@ -27,6 +27,11 @@ fn parallel_head_source(
     left="__bfloat162float(hidden[inner])",
     right="__bfloat162float(weight[(unsigned long long)column*\{hidden}+inner])",
     publish="logits[column]=\{publish};",
+    third=(
+      "n==3",
+      "__bfloat162float(hidden[2*\{hidden}+inner])",
+      "logits[2*\{vocabulary}+column]=\{@arithmetic.scalar_expression(plan.expression(Logits), ["last"])};",
+    ),
     pair=(
       "__bfloat162float(hidden[\{hidden}+inner])",
       "logits[\{vocabulary}+column]=\{pair_publish};",
@@ -36,7 +41,7 @@ fn parallel_head_source(
     $|extern "C" __global__ void \{symbol}_head(const int *output_count,const __nv_bfloat16 *hidden,const __nv_bfloat16 *weight,float *logits) {
     $| const int n=output_count[0]; if(n<=0||n>\{outputs}) return;
     $|#ifdef LF_PAIR_DECODE
-    $| if(n==2) { \{paired} return; }
+    $| if(n==2 || n==3) { \{paired} return; }
     $|#endif
     $| for(int row=0;row<n;++row) { \{body} }
     $|}

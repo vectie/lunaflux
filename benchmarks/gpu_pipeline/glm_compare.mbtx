@@ -1,0 +1,147 @@
+----
+import {
+  "moonbitlang/async@0.21.3",
+  "moonbitlang/async@0.21.3/http",
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+}
+----
+
+///|
+/// Generic guidance only. Never include answers, example values or topic names.
+fn guidance(code : Bool) -> String {
+  if code {
+    "Return only the requested MoonBit function. Check boundary cases and types silently. Keep reasoning short."
+  } else {
+    "简短推理，直接作答。核对分母、单位与约束是否一致。区分充分、必要和已证事实，不补充未经证明的推断。严格遵守字数。"
+  }
+}
+
+///|
+/// Same wire contract on both engines, including sampling and effort.
+/// A final non-streaming response supplies usage even without SSE options.
+fn payload(prompt : String, variant : String, seed : Int32) -> Json {
+  let messages : Array[Json] = []
+  if variant == "brief" {
+    messages.push({
+      "role": "system",
+      "content": guidance(prompt.has_prefix("MoonBit.")),
+    })
+  }
+  messages.push({ "role": "user", "content": prompt })
+  {
+    "messages": messages,
+    "model": "glm-5.3",
+    "stream": false,
+    "temperature": if variant == "greedy64" {
+      0
+    } else {
+      1
+    },
+    "top_p": 0.95,
+    "seed": seed,
+    "reasoning_effort": "low",
+    "max_tokens": if variant == "brief" {
+      1024
+    } else {
+      64
+    },
+  }
+}
+
+///|
+async fn request(
+  auth : String,
+  task : Json,
+  variant : String,
+  seed : Int32,
+  output : String,
+) -> Unit {
+  guard task is { "key": String(key), "prompt": String(prompt), .. } else {
+    fail("bad task")
+  }
+  guard !key.is_empty() &&
+    key.iter().all(c => c is ('a'..<='z' | '-' | '0'..<='9')) else {
+    fail("unsafe task key")
+  }
+  let encoded = payload(prompt, variant, seed).stringify()
+  let client = @http.Client(@env.args()[1])
+  defer client.close()
+  let start = @async.now()
+  let response = client.post("/v1/chat/completions", encoded, extra_headers={
+    "Content-Type": "application/json",
+    "Content-Length": @utf8.encode(encoded).length().to_string(),
+    "Authorization": "Bearer " + auth,
+  })
+  guard response.code == 200 else { fail("HTTP \{response.code}") }
+  guard client.read_all().json()
+    is {
+      "choices": Array(
+        [{ "message": Object(message), "finish_reason": String(finish), .. }],
+      ),
+      "usage": Object(_) as usage,
+      ..
+    } else {
+    fail("invalid completion")
+  }
+  let answer = match message.get("content") {
+    Some(String(text)) => text
+    _ => ""
+  }
+  let elapsed = @async.now() - start
+  let label = "\{seed}-\{variant}-\{key}"
+  let report : Json = {
+    "task": key,
+    "seed": seed,
+    "variant": variant,
+    "http": response.code,
+    "elapsed_ms": Json(elapsed.to_double()),
+    "visible_ms": null,
+    "finish": finish,
+    "done": true,
+    "usage": usage,
+    "answer": answer,
+  }
+  @fs.write_file(
+    output + "/" + label + ".json",
+    report.stringify(),
+    create_mode=CreateNew,
+  )
+  println("\{label} \{elapsed} ms")
+  guard response.code == 200 && usage is Object(_) else {
+    fail("incomplete response")
+  }
+  if variant == "sample64" || variant == "greedy64" {
+    guard usage is { "completion_tokens": 64, .. } && finish is "length" else {
+      fail("short or stopped probe cannot enter the fixed-length comparison")
+    }
+  }
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, _, input, output, mode] &&
+    (mode == "fixed" || mode == "brief") else {
+    fail("BASE_URL tasks.json OUTPUT fixed|brief")
+  }
+  let auth = @fs.read_file("backend.credential").text().trim().to_owned()
+  guard @json.parse(@fs.read_file(input).text()) is Array(tasks) else {
+    fail("missing tasks")
+  }
+  for seed in [17, 18, 19] {
+    let order = if mode == "brief" {
+      ["brief"]
+    } else if seed % 2 == 0 {
+      ["greedy64", "sample64"]
+    } else {
+      ["sample64", "greedy64"]
+    }
+    for variant in order {
+      for task in tasks {
+        request(auth, task, variant, seed, output)
+      }
+    }
+  }
+}

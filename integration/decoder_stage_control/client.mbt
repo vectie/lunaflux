@@ -214,11 +214,12 @@ pub fn DecoderStageClient::commit(
 
 ///|
 /// Reject a tentative suffix. The receipt covers both device payloads and
-/// the rank's host frontier. Only a two-row checkpoint may keep the first
-/// row. A failed execution cannot be retried.
+/// the rank's host frontier. The rollback flag encodes the number of
+/// target rows whose state both ranks retain. A failed execution cannot be retried.
 pub fn DecoderStageClient::rollback(
   self : Self,
   retain_first~ : Bool = false,
+  retained~ : Int32 = 0,
   local_now_millis~ : UInt64,
 ) -> Unit raise {
   guard !self.busy &&
@@ -227,13 +228,17 @@ pub fn DecoderStageClient::rollback(
     !self.result_failed else {
     raise StageControlError::InvalidState
   }
+  guard retained >= 0 &&
+    (retained == 0 || (!retain_first && retained < self.expected_rows)) else {
+    raise StageControlError::InvalidState
+  }
   self.command(
     rollback_kind,
     rolled_back_kind,
     if retain_first {
       1
     } else {
-      0
+      retained
     },
     local_now_millis,
   )

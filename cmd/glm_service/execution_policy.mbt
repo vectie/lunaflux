@@ -222,8 +222,10 @@ fn ExecutionPolicy::replay(
   self : Self,
   capacity : Int32,
 ) -> @parallel.ReplayPolicy {
-  if self.paired() && capacity >= 2 {
-    CaptureExactCollectives(2)
+  if self.verification is Some(p) &&
+    p.retain_first &&
+    capacity >= p.maximum_rows {
+    CaptureExactCollectives(p.maximum_rows)
   } else if self.exact_capacity_replay && capacity > 1 {
     if self.collective_window_sites > 0 {
       CaptureWindowedCollectives(capacity, self.collective_window_sites)

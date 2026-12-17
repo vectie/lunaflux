@@ -105,15 +105,16 @@ async fn run_rank(
     @stdio.stderr.write("GLM proposal=\{strategy} retained_bytes=\{h.used}\n")
   }
   let paired = plan.execution.paired()
-  let first = if paired {
-    Some(stage.prepare_first_row_restore(context, stream))
-  } else {
-    None
-  }
-  defer (if first is Some(copy) {
+  let copies : Array[@device.DeviceCopyBatch] = []
+  defer (for copy in copies {
     copy.wait_completion()
     copy.close()
   })
+  if paired {
+    for prefix in 1..<plan.execution.verification.unwrap().maximum_rows {
+      copies.push(stage.prepare_first_row_restore(context, stream, prefix~))
+    }
+  }
   let backup = if !paired && plan.execution.verification is Some(_) {
     Some(
       @snapshot.prepare_device_state_snapshot(
@@ -127,15 +128,17 @@ async fn run_rank(
     None
   }
   defer (if backup is Some(saved) { saved.close_after_retirement() })
-  let transaction = if first is Some(copy) {
+  let transaction = if paired {
+    let mut selected = 0
     Some(
       @control.StageStateTransaction::new(
         retain_first=true,
+        prefixes=(copies.length(), n => selected = n - 1),
         begin_save=() => (),
         poll_save=() => true,
         commit=() => (),
-        begin_restore=() => copy.submit(),
-        poll_restore=() => copy.poll_completion(),
+        begin_restore=() => copies[selected].submit(),
+        poll_restore=() => copies[selected].poll_completion(),
       ),
     )
   } else {
@@ -355,7 +358,11 @@ async fn worker_exchange(
       !cached &&
       (
         draft.is_empty() ||
-        (draft.length() == 1 && verifier is Some(v) && v.policy.retain_first)
+        (
+          verifier is Some(v) &&
+          v.policy.retain_first &&
+          draft.length() + 1 == v.policy.maximum_rows
+        )
       )
     if replayed {
       hits += 1UL

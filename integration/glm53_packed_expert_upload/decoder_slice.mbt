@@ -4,6 +4,7 @@
 /// not an embedding, vocabulary head, sampler or distributed transport owner.
 pub struct GlmDecoderSlice {
   priv retain_first : Bool
+  priv checkpoint_rows : Int32
   priv first_layer : Int32
   priv end_layer : Int32
   priv model_layer_count : Int32
@@ -53,6 +54,7 @@ pub fn GlmDecoderSlice::new(
   matrix_tile_rows~ : Int32 = 16,
   matrix_reuse_minimum_inner~ : Int32 = 0,
   retain_first~ : Bool = false,
+  checkpoint_rows~ : Int32 = 2,
   sparse_matrix_staging~ : @matrix.MatrixStaging = Synchronous,
   sparse_matrix_row_reuse? : @matrix.MatrixRowReuse,
   sparse_accumulation~ : @precision_ir.AttentionAccumulationLaw = OrderedFloat32,
@@ -83,11 +85,16 @@ pub fn GlmDecoderSlice::new(
   }
   let single = paged_history is Some(d) && d.serial_pool_tail()
   guard !retain_first ||
-    (single && recurrent_evaluation is OrderedTokenFloat32 && maximum_rows >= 2) else {
+    (
+      single &&
+      recurrent_evaluation is OrderedTokenFloat32 &&
+      maximum_rows >= checkpoint_rows &&
+      (checkpoint_rows == 2 || checkpoint_rows == 3)
+    ) else {
     raise @precision_ir.PrecisionPlanError::IllegalPlacement
   }
   let recurrent_slots = if retain_first {
-    2
+    checkpoint_rows
   } else if single {
     1
   } else {
@@ -193,6 +200,7 @@ pub fn GlmDecoderSlice::new(
     first_layer,
     end_layer,
     retain_first,
+    checkpoint_rows,
     model_layer_count: spec.layer_count(),
     maximum_rows,
     residual_bytes: maximum_rows.to_int64() *

@@ -54,7 +54,9 @@ pub fn GlmRecurrentLayer::new(
   )
   let source = @block.recurrent_block_source(
     plan,
-    symbol_prefix=(if retain_first {
+    symbol_prefix=(if retain_first && cache_slots == 3 {
+        "glm_triple_recurrent_"
+      } else if retain_first {
         "glm_pair_recurrent_"
       } else {
         "glm_recurrent_"

@@ -326,6 +326,9 @@ fn ServicePlan::stage(
     maximum_text_workspace_bytes=cap,
     accuracy=@precision.Accuracy::new(absolute=0.125, relative=0.125),
     retain_first=self.execution.paired(),
+    checkpoint_rows=self.execution.verification
+      .map(v => v.maximum_rows)
+      .unwrap_or(2),
     recurrent_evaluation=self.execution.recurrent,
     matrix_law=ShapeAwareFloat32,
     matrix_staging=self.execution.staging,

@@ -48,12 +48,44 @@ fn parallel_grouping_kernel(
 ) -> String {
   let jobs = assignment.capacity()
   let tile_rows = assignment.rows_per_group()
+  // Decode usually fits in a warp. Group equal expert ids in register
+  // space and prefix-count leaders in original job order. All lanes in
+  // the first warp take the same path, including inactive padding.
+  let compact = if selected <= tile_rows && jobs >= 1 {
+    (
+      $|  #if __CUDA_ARCH__ >= 700
+      $|  if(live>0 && live<=32) {
+      $|    __syncthreads();
+      $|    if(threadIdx.x<32) {
+      $|      const unsigned lane=threadIdx.x, bit=1u<<lane;
+      $|      const unsigned valid=__ballot_sync(0xffffffffu,lane<live);
+      $|      const int expert=lane<live?indices[lane]:0;
+      $|      const unsigned same=__match_any_sync(0xffffffffu,expert)&valid;
+      $|      const unsigned leaders=__ballot_sync(0xffffffffu,lane<live && !(same&(bit-1)));
+      $|      const bool fits=__all_sync(0xffffffffu,lane>=live || __popc(same)<=\{tile_rows});
+      $|      if(lane==0)meta[0]=fits?__popc(leaders):-1;
+      $|      if(fits && lane<live){
+      $|        const unsigned first=same&-same;
+      $|        const int group=__popc(leaders&(first-1)),rank=__popc(same&(bit-1));
+      $|        if(rank==0)meta[1+group]=expert;
+      $|        meta[1+\{jobs}+group*\{tile_rows}+rank]=lane;
+      $|      }
+      $|    }
+      $|    __syncthreads();
+      $|    if(meta[0]>=0)return;
+      $|  }
+      $|  #endif
+    )
+  } else {
+    ""
+  }
   (
     $|extern "C" __global__ void \{symbol}(const int *counts,const int *indices,__nv_bfloat16 *activation) {
     $|  int *meta=(int *)((unsigned char *)activation+\{metadata}ULL);
     $|  __shared__ int first[\{jobs}],ordinal[\{jobs}],offset[\{jobs}];
     $|  for(int i=threadIdx.x;i<\{1+jobs*17};i+=128) meta[i]=-1;
     $|  int rows=counts[3],live=rows>0&&rows<=\{rows}?rows*\{selected}:0;
+    $|  \{compact}
     $|  for(int job=threadIdx.x;job<live;job+=128) {
     $|    int expert=indices[job],leader=job,rank=0,total=0;
     $|    for(int other=0;other<live;++other) if(indices[other]==expert) {

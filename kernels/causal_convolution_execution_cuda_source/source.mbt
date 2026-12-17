@@ -17,14 +17,20 @@ pub fn causal_convolution_source(
 ) -> CausalConvolutionCudaSource raise {
   let (channels, kernel) = plan.geometry()
   let (rows, sequences, slots) = plan.capacity()
-  // Slot one is private to this two-row transaction, never scheduler-owned.
-  guard !retain_first || (slots == 2 && sequences == 1 && rows >= 2) else {
+  // Slot zero owns live history. Slot p stores the state after p inputs.
+  guard !retain_first ||
+    ((slots == 2 || slots == 3) && sequences == 1 && rows >= slots) else {
     raise @precision.PrecisionPlanError::NoImplementation
   }
   let history = kernel - 1
   let live_slots = if retain_first { 1 } else { slots }
   let checkpoint = if retain_first {
-    "if(rows==2 && row==0) for(int lag=0;lag<\{history};++lag) state[\{channels}ULL*\{history}ULL+state_base+lag]=past[lag];"
+    (if slots == 2 {
+      "if(rows==2 && row==0)"
+    } else {
+      "if(rows<=3 && row+1<rows)"
+    }) +
+    " for(int lag=0;lag<\{history};++lag) state[(row+1)*\{channels}ULL*\{history}ULL+state_base+lag]=past[lag];"
   } else {
     ""
   }

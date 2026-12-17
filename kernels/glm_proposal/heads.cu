@@ -199,18 +199,18 @@ K lf_select(const int*ids,const float*values,const B*g,const B*pred,const B*succ
 }
 // Native next-token layer. Its cache is indexed by absolute *target* row.
 // The assignment for row t uses hidden[t] and the committed token at t+1.
-K lf_pair(const B*res,const B*normw,const B*table,const B*en,const B*hn,B*pair,const int*c){
+K lf_mtp_pair(const B*res,const B*normw,const B*table,const B*en,const B*hn,B*pair,const int*c,const B*prev){
   int r=blockIdx.x,i=threadIdx.x;
   if(r>=c[0])return;
   res+=r*16384;
   B*y=pair+r*8192;
   for(int j=i;j<4096;j+=256){
-    y[4096+j]=b(.25f*(f(res[j])+f(res[j+4096])+f(res[j+8192])+f(res[j+12288])));
+    y[4096+j]=c[36]?prev[j]:b(.25f*(f(res[j])+f(res[j+4096])+f(res[j+8192])+f(res[j+12288])));
     y[j]=(c[1]+r)?table[c[4+r]*4096+j]:b(0);
   }
   __syncthreads();
   norm<4096>(y,en,y);
-  norm<4096>(y+4096,normw,y+4096);
+  if(!c[36])norm<4096>(y+4096,normw,y+4096);
   norm<4096>(y+4096,hn,y+4096);
 }
 K lf_store(const B*kv,B*cache,const int*c){
@@ -246,20 +246,49 @@ K lf_add(B*x,const B*y){
   int j=blockIdx.x*256+threadIdx.x;
   x[j]=b(f(x[j])+f(y[j]));
 }
+// Keep ties stable by vocabulary id, just like lf_best. Only the
+// proposal changes. Every returned position is sampled by the target.
+K lf_mtp_blocks(const float*logits,int*winners){
+  __shared__ float a[256];__shared__ int k[256];
+  float v=-INFINITY;int id=154880;
+  for(int j=blockIdx.x*256+threadIdx.x;j<154880;j+=gridDim.x*256)
+    if(logits[j]>v){v=logits[j];id=j;}
+  max_pair(v,id,a,k);
+  if(!threadIdx.x)winners[blockIdx.x]=id;
+}
+K lf_mtp_next(const float*logits,const int*winners,int*out,int*c){
+  __shared__ float a[256];__shared__ int k[256];
+  int id=winners[threadIdx.x];
+  float v=id<154880?logits[id]:-INFINITY;
+  max_pair(v,id,a,k);
+  if(!threadIdx.x){
+    out[c[36]++]=id;
+    c[1]+=c[0];c[0]=1;
+    // Invalid logits are rejected on host. Never dereference a sentinel.
+    c[4]=id<154880?id:0;
+  }
+}
 K lf_route(const B*g,const float*bias,int*ids,float*mix){
-  if(threadIdx.x)return;
+  __shared__ float a[256];__shared__ int k[256];
+  __shared__ float raw[288],score[288];
+  int t=threadIdx.x;
+  for(int e=t;e<288;e+=256){
+    raw[e]=1.f/(1.f+expf(-f(g[e])));
+    score[e]=raw[e]+bias[e];
+  }
+  __syncthreads();
   float sum=0;
   for(int i=0;i<8;i++){
-    float m=-INFINITY;int id=0;
-    for(int e=0;e<288;e++){
-      bool used=false;
-      for(int k=0;k<i;k++)used|=ids[k]==e;
-      float a=1.f/(1.f+expf(-f(g[e])));
-      if(!used && a+bias[e]>m){id=e;m=a+bias[e];mix[i]=a;}
+    int id=t;
+    if(t<32 && score[t+256]>score[t])id+=256;
+    float v=score[id];
+    max_pair(v,id,a,k);
+    if(!t){
+      ids[i]=id;mix[i]=raw[id];sum+=raw[id];score[id]=-INFINITY;
     }
-    ids[i]=id;sum+=mix[i];
+    __syncthreads();
   }
-  for(int i=0;i<8;i++)mix[i]*=2.5f/sum;
+  if(!t)for(int i=0;i<8;i++)mix[i]*=2.5f/sum;
 }
 // Expert-major [down,gate,up], raw E2M1 pairs and unmodified E4M3 block scales.
 template<int N,int P>
@@ -282,6 +311,26 @@ __device__ void expert(const unsigned char*w,const __nv_fp8_e4m3*scale,const flo
 EXPERT(0,2048)
 EXPERT(1,4096)
 EXPERT(2,4096)
+// One warp owns both dots for the same output. Preserve both BF16
+// roundings, the FP4 pair fold and the lane reduction before SiLU.
+K lf_expert_gate_up(const unsigned char*w,const __nv_fp8_e4m3*s,const float*g,
+                    const int*ids,const B*x,B*y){
+  int col=blockIdx.x*8+threadIdx.x/32,r=blockIdx.y,e=3*ids[r]+1;
+  long long offset=8388608LL*e+col*4096;
+  float acc[2]={};
+  const float lut[8]={0,.5f,1,1.5f,2,3,4,6};
+  for(int j=threadIdx.x%32*2;j<4096;j+=64){
+    float x0=f(x[j]),x1=f(x[j+1]);
+    #pragma unroll
+    for(int p=0;p<2;p++){
+      long long q=offset+j+8388608LL*p;
+      int u=w[q/2];float a=float(s[q/16]);
+      acc[p]+=a*((u&8?-1.f:1.f)*lut[u&7]*x0+(u&128?-1.f:1.f)*lut[(u>>4)&7]*x1);
+    }
+  }
+  float gate=f(b(sum32(acc[0])*g[e])),up=f(b(sum32(acc[1])*g[e+1]));
+  if(!(threadIdx.x%32))y[r*2048+col]=b(f(b(gate/(1.f+expf(-gate))))*up);
+}
 K lf_merge(B*x,const B*shared,const B*partial,const float*mix){
   int i=blockIdx.x*256+threadIdx.x;
   float t=f(shared[i]);
