@@ -1,5 +1,14 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-17 · [GLM verification rounds and TP payload](../GLM_TP_ROUNDS_2026-12-17.md)
+
+Compare delivered tokens per verification round before attributing a speed
+gap to the fabric. The previous TensorFold service used MTP and copies.
+Use `glm_service traffic KERNEL_ROOT MANIFEST` for collective input sizes,
+not elapsed time. One emitting sequence still pays for four vocabulary
+slots. Local BF16 reduction changes rounding and needs matching AOT modules
+on both ranks. The diagnostic does not enable it.
+
 ## 2026-12-17 · [Checkpointed CDF](../GLM_CDF_2026-12-17.md)
 
 The sampler reuses the last weight of each 32-entry tile as a running

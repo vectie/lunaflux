@@ -1,0 +1,12 @@
+resident.traffic:rank=0 reductions=90 attention_bytes_per_row=737280 ffn_bytes_per_row=6242304 largest_reduction_bytes_per_row=147456 vocabulary_bytes_per_step=1239040 single_row_input_bytes=8218624
+hypothesis-tp.traffic:rank=0 reductions=90 attention_bytes_per_row=737280 ffn_bytes_per_row=393216 largest_reduction_bytes_per_row=16384 vocabulary_bytes_per_step=1239040 single_row_input_bytes=2369536
+hypothesis-both.traffic:rank=0 reductions=90 attention_bytes_per_row=368640 ffn_bytes_per_row=368640 largest_reduction_bytes_per_row=8192 vocabulary_bytes_per_step=1239040 single_row_input_bytes=1976320
+resident-traffic.plan:capacity rank=0 planned_total=107012908988 budget=107374182400 context=524288 slots=4 physical_pages=32769 full_context_concurrency=1
+hypothesis-tp-traffic.plan:capacity rank=0 planned_total=106814728124 budget=107374182400 context=524288 slots=4 physical_pages=32769 full_context_concurrency=1
+hypothesis-both.plan:capacity rank=0 planned_total=106789562300 budget=107374182400 context=524288 slots=4 physical_pages=32769 full_context_concurrency=1
+resident.traffic:rank=1 reductions=90 attention_bytes_per_row=737280 ffn_bytes_per_row=6242304 largest_reduction_bytes_per_row=147456 vocabulary_bytes_per_step=1239040 single_row_input_bytes=8218624
+hypothesis-tp.traffic:rank=1 reductions=90 attention_bytes_per_row=737280 ffn_bytes_per_row=393216 largest_reduction_bytes_per_row=16384 vocabulary_bytes_per_step=1239040 single_row_input_bytes=2369536
+hypothesis-both.traffic:rank=1 reductions=90 attention_bytes_per_row=368640 ffn_bytes_per_row=368640 largest_reduction_bytes_per_row=8192 vocabulary_bytes_per_step=1239040 single_row_input_bytes=1976320
+resident-traffic.plan:capacity rank=1 planned_total=107012908988 budget=107374182400 context=524288 slots=4 physical_pages=32769 full_context_concurrency=1
+hypothesis-tp-traffic.plan:capacity rank=1 planned_total=106814728124 budget=107374182400 context=524288 slots=4 physical_pages=32769 full_context_concurrency=1
+hypothesis-both.plan:capacity rank=1 planned_total=106789562300 budget=107374182400 context=524288 slots=4 physical_pages=32769 full_context_concurrency=1

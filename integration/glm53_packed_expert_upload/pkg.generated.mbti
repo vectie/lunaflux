@@ -136,6 +136,7 @@ pub fn GlmDecoderStage::required_device_bytes(Self, @precision_materialize.Packe
 pub fn GlmDecoderStage::source_bytes(Self) -> Bytes
 pub fn GlmDecoderStage::submit(Self, live_rows~ : Int32) -> Unit raise
 pub fn GlmDecoderStage::tensor_contract(Self, @device.TensorCollectiveContractDigest) -> @device.TensorCollectiveContract raise @device.DeviceError
+pub fn GlmDecoderStage::tensor_payload(Self) -> GlmTensorPayload
 pub fn GlmDecoderStage::text_boundary(Self) -> @precision_ir.TextBoundary
 
 pub struct GlmRecurrentLayer {
@@ -170,6 +171,14 @@ pub fn GlmSparseLayer::source_bytes(Self) -> Bytes
 pub fn GlmSparseLayer::state_bytes(Self) -> Int64
 pub fn GlmSparseLayer::submit(Self, live_rows~ : Int32) -> Unit raise @device.DeviceError
 pub fn GlmSparseLayer::workspace_bytes(Self) -> Int64
+
+pub struct GlmTensorPayload {
+  reductions : Int32
+  attention_per_row : Int64
+  ffn_per_row : Int64
+  largest_reduction_per_row : Int64
+  vocabulary_per_step : Int64
+}
 
 pub struct GlmTextIo {
   // private fields

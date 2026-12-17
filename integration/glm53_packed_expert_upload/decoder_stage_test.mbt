@@ -159,3 +159,56 @@ test "matrix law reaches recurrent projection and sparse/recurrent expert owners
   }
   assert_false(source.contains("_delta_solve"))
 }
+
+///|
+test "TP payload separates live rows from fixed output slots on both ranks" {
+  let domain = @history_domain.PagedHistoryDomain::new(
+    rows_per_page=16,
+    physical_pages=8,
+    maximum_context=64,
+    maximum_sequences=4,
+  ).unwrap()
+  for rank in 0..<2 {
+    for
+      placement in [@precision_ir.ExpertPartialsFloat32, LocalCombinedBFloat16] {
+      let stage = @glm53_packed_expert_upload.GlmDecoderStage::new(
+        @glm53_spec.Glm53FlashSpec::official(),
+        @pipeline.DecoderStageRange::new(
+          layer_count=45,
+          first_layer=0,
+          end_layer=45,
+        ),
+        maximum_rows=32,
+        paged_history=domain,
+        maximum_sequences=4,
+        cache_slots=4,
+        maximum_output_rows=4,
+        maximum_history=64,
+        index_layer_norm_epsilon=1.0e-5,
+        maximum_layer_state_bytes=100000000L,
+        maximum_layer_workspace_bytes=100000000L,
+        maximum_layer_expert_bytes=5000000000L,
+        maximum_text_workspace_bytes=100000000L,
+        accuracy=@precision_ir.Accuracy::new(absolute=0.125, relative=0.125),
+        tensor_group=(rank, 2),
+        matrix_law=ShapeAwareFloat32,
+        expert_scaled_dot_law=BlockScaledMatrixFloat32(block_columns=16),
+        moe_reduction=placement,
+        shard_vocabulary=true,
+        vocabulary_publication=FullLogits,
+      )
+      defer stage.close()
+      let payload = stage.tensor_payload()
+      assert_eq(payload.reductions, 90)
+      assert_eq(payload.attention_per_row, 45L * 4096L * 4L)
+      let expert_width = if placement == ExpertPartialsFloat32 {
+        9L * 4L
+      } else {
+        2L
+      }
+      assert_eq(payload.ffn_per_row, (3L * 4L + 42L * expert_width) * 4096L)
+      assert_eq(payload.largest_reduction_per_row, 4096L * expert_width.max(4L))
+      assert_eq(payload.vocabulary_per_step, 4L * 77440L * 4L)
+    }
+  }
+}

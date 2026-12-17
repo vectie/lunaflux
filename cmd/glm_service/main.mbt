@@ -10,7 +10,7 @@ async fn main {
     return
   }
   guard @env.args() is [_, mode, kernel_root, manifest] else {
-    fail("export|rank1|serve KERNEL_ROOT MANIFEST")
+    fail("plan|traffic|export|rank1|serve KERNEL_ROOT MANIFEST")
   }
   let kernels = @approved_fs.ApprovedRoot::open_absolute(kernel_root)
   defer kernels.close()
@@ -18,6 +18,19 @@ async fn main {
   guard plan.kernel_root == kernel_root else { fail("kernel root mismatch") }
   let root = @approved_fs.ApprovedRoot::open_absolute(plan.model_root)
   defer root.close()
+  if mode == "traffic" {
+    let spec = inspect_spec(root)
+    for ordinal in 0..<2 {
+      let stage = plan.stage(spec, ordinal)
+      defer stage.close()
+      let p = stage.tensor_payload()
+      let per_row = p.attention_per_row + p.ffn_per_row
+      println(
+        "rank=\{ordinal} reductions=\{p.reductions} attention_bytes_per_row=\{p.attention_per_row} ffn_bytes_per_row=\{p.ffn_per_row} largest_reduction_bytes_per_row=\{p.largest_reduction_per_row} vocabulary_bytes_per_step=\{p.vocabulary_per_step} single_row_input_bytes=\{per_row+p.vocabulary_per_step}",
+      )
+    }
+    return
+  }
   if mode == "rank1" {
     run_rank(plan, root, kernels, None, None)
     return
