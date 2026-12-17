@@ -24,6 +24,8 @@ pub(all) enum ReplayPolicy {
   // Exact one-row and selected-row effect frames; all other row counts retain
   // ordinary-count interval replay. Never round a partial chunk up to a bucket.
   CaptureExactCollectives(Int32)
+  // Capture all exact widths up to the proposal envelope, then fall back to intervals.
+  CaptureRangeCollectives(Int32)
   // Exact-row replay with a finite collective horizon per ordered graph.
   // Decode retains one graph; unmatched row counts retain interval replay.
   CaptureWindowedCollectives(Int32, Int32)
@@ -53,12 +55,13 @@ pub fn OrderedSubmissionPlan::new(
     is (CapturePaddedCollectives
     | CaptureBucketedCollectives
     | CaptureDecodeCollectives
+    | CaptureRangeCollectives(_)
     | CaptureExactCollectives(_)
     | CaptureWindowedCollectives(_, _))) ||
     retirement == WholeFrame else {
     raise Capacity
   }
-  if replay is CaptureExactCollectives(rows) {
+  if replay is (CaptureExactCollectives(rows) | CaptureRangeCollectives(rows)) {
     guard rows > 1 else { raise Capacity }
   }
   if replay is CaptureWindowedCollectives(rows, sites) {
@@ -127,6 +130,10 @@ pub fn OrderedSubmissionPlan::collective_row_buckets(
   guard capacity > 0 else { raise Capacity }
   match self.replay {
     CaptureDecodeCollectives => [1]
+    CaptureRangeCollectives(rows) => {
+      guard rows <= capacity else { raise Capacity }
+      Array::makei(rows, i => i + 1)
+    }
     CaptureExactCollectives(rows) | CaptureWindowedCollectives(rows, _) => {
       guard rows <= capacity else { raise Capacity }
       [1, rows]
@@ -148,6 +155,7 @@ pub fn OrderedSubmissionPlan::has_collective_graphs(self : Self) -> Bool {
   is (CapturePaddedCollectives
   | CaptureBucketedCollectives
   | CaptureDecodeCollectives
+  | CaptureRangeCollectives(_)
   | CaptureExactCollectives(_)
   | CaptureWindowedCollectives(_, _))
 }
@@ -157,6 +165,7 @@ pub fn OrderedSubmissionPlan::captures_interval_graphs(self : Self) -> Bool {
   self.replay
   is (CaptureIntervals
   | CaptureDecodeCollectives
+  | CaptureRangeCollectives(_)
   | CaptureExactCollectives(_)
   | CaptureWindowedCollectives(_, _))
 }
@@ -168,6 +177,7 @@ pub fn OrderedSubmissionPlan::replay_collectives(
 ) -> Bool {
   live > 0 &&
   (match self.replay {
+    CaptureRangeCollectives(rows) => live <= rows
     CaptureExactCollectives(rows) | CaptureWindowedCollectives(rows, _) =>
       live == 1 || live == rows
     CaptureDecodeCollectives => live == 1
@@ -180,6 +190,8 @@ pub fn OrderedSubmissionPlan::replay_collectives(
 pub fn OrderedSubmissionPlan::interval_queue_offset(self : Self) -> Int32 {
   if self.replay is CaptureWindowedCollectives(_, _) {
     1 + self.collective_window_count(1)
+  } else if self.replay is CaptureRangeCollectives(rows) {
+    rows
   } else if self.replay is CaptureExactCollectives(_) {
     2
   } else if self.replay == CaptureDecodeCollectives {
@@ -194,7 +206,9 @@ pub fn OrderedSubmissionPlan::collective_bucket(
   self : Self,
   live : Int32,
 ) -> Int32 {
-  if self.replay
+  if self.replay is CaptureRangeCollectives(rows) && live > 0 && live <= rows {
+    live - 1
+  } else if self.replay
     is (CaptureBucketedCollectives
     | CaptureExactCollectives(_)
     | CaptureWindowedCollectives(_, _)) &&
@@ -224,7 +238,11 @@ pub fn OrderedSubmissionPlan::replay_reserve_bytes(
     raise Capacity
   }
   let reserve = kernels * bytes_per_kernel + intervals * bytes_per_interval
-  if self.replay
+  if self.replay is CaptureRangeCollectives(rows) {
+    let copies = rows.to_int64() + 1L
+    guard reserve <= 9223372036854775807L / copies else { raise Capacity }
+    reserve * copies
+  } else if self.replay
     is (CaptureExactCollectives(_) | CaptureWindowedCollectives(_, _)) {
     // Two whole effect frames plus interval graphs for unmatched row counts.
     guard reserve <= 3074457345618258602L else { raise Capacity }

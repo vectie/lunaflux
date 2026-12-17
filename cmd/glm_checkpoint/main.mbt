@@ -215,6 +215,8 @@ async fn main {
     PackedBulk(columns=128, consumer_teams=2, workers=48)
   } else if mode.has_suffix("-buffered-experts") {
     IndexedBuffered
+  } else if mode.has_suffix("-warp-pairs") {
+    PackedWarpPairs
   } else if mode.has_suffix("-packed-experts") {
     PackedRows
   } else {
@@ -223,6 +225,7 @@ async fn main {
   let mode = match expert_transport {
     IndexedRows => mode
     IndexedBuffered => mode[:mode.length() - 17].to_owned()
+    PackedWarpPairs => mode[:mode.length() - 11].to_owned()
     PackedRows => mode[:mode.length() - 15].to_owned()
     PackedPipeline => mode[:mode.length() - 16].to_owned()
     PackedBulk(..) => mode[:mode.length() - 13].to_owned()
@@ -368,6 +371,7 @@ async fn main {
   let transport_name = match expert_transport {
     IndexedRows => "indexed"
     IndexedBuffered => "buffered"
+    PackedWarpPairs => "warp-pairs"
     PackedRows => "packed"
     PackedPipeline => "pipeline"
     PackedBulk(..) => "bulk"

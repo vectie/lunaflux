@@ -64,13 +64,34 @@ int main(int argc,char **argv) {
       OK(cuModuleGetFunction(&kernels[a][i],m[a],name));
     }
   }
+  // Keep reference bytes intact for all alternating trials. Match startup
+  // launches and scratch ownership, outside both event ranges.
+  auto candidate=w;
+  CUfunction prepare,copy;
+  auto status=cuModuleGetFunction(&prepare,m[1],"glm_routed_4_prepare_bank");
+  if(status==CUDA_SUCCESS) {
+    OK(cuModuleGetFunction(&copy,m[1],"glm_routed_4_prepare_bank_copy"));
+    candidate=upload(bank);
+    unsigned char *tmp;
+    constexpr size_t stride=7077936;
+    OK(cudaMalloc(&tmp,stride));
+    for(int i=0;i<unique;i++) {
+      auto p=candidate+i*stride;
+      void *pack[]={&p,&tmp},*commit[]={&tmp,&p};
+      OK(cuLaunchKernel(prepare,256,1,1,256,1,1,0,nullptr,pack,nullptr));
+      OK(cuLaunchKernel(copy,256,1,1,256,1,1,0,nullptr,commit,nullptr));
+    }
+    OK(cudaDeviceSynchronize());
+    OK(cudaFree(tmp));
+  } else CHECK(status==CUDA_ERROR_NOT_FOUND);
   auto step=[&](int a) {
+    auto weights=a?candidate:w;
     auto f=kernels[a];
     launch(f[0],1,counts,routing,scratch);
     launch(f[1],256,counts,input,scratch);
-    launch(f[2],256,counts,input,routing,experts,w,scratch);
+    launch(f[2],256,counts,input,routing,experts,weights,scratch);
     launch(f[3],256,counts,product,scratch);
-    launch(f[4],256,counts,product,routing,(float*)nullptr,experts,w,down,scratch);
+    launch(f[4],256,counts,product,routing,(float*)nullptr,experts,weights,down,scratch);
   };
   for(int a=0;a<2;a++) {
     OK(cudaMemset(scratch,0xfa+a,gate.size()));
@@ -114,6 +135,7 @@ int main(int argc,char **argv) {
     OK(cudaEventDestroy(end));
     OK(cudaEventDestroy(start));
   }
+  if(candidate!=w) OK(cudaFree(candidate));
   for(auto mod:m) OK(cuModuleUnload(mod));
   for(void *p : std::vector<void*>{w,input,product,routing,experts,counts,scratch,down}) OK(cudaFree(p));
   OK(cudaDeviceReset());

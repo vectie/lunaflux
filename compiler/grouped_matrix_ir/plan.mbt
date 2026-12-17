@@ -170,6 +170,8 @@ pub(all) enum ExpertTransport {
   IndexedRows
   IndexedBuffered
   PackedRows
+  // Interleaved K64 payload and scale records, one owner per eight outputs.
+  PackedWarpPairs
   PackedPipeline
   PackedBulk(columns~ : Int32, consumer_teams~ : Int32, workers~ : Int32)
   PackedBulkTiles(columns~ : Int32, consumer_teams~ : Int32, workers~ : Int32)
@@ -196,6 +198,10 @@ pub fn ExpertGroupingPlan::new(
     scale_partitions <= 256 &&
     fragment_slots is (1 | 2) &&
     matrix_columns is (16 | 32 | 64) &&
+    (
+      transport != PackedWarpPairs ||
+      (column_tile == 32 && shared_input_staging)
+    ) &&
     (matrix_columns == 64 || transport == IndexedRows) else {
     raise NoImplementation
   }

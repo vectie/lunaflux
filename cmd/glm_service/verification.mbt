@@ -75,6 +75,7 @@ priv struct VerificationSession {
   mut proposed : Int32
   mut accepted : Int32
   mut rejected : Int32
+  mut depth : MtpDepth
   mut verification_ms : UInt64
 }
 
@@ -104,6 +105,7 @@ fn VerificationSession::new(
     proposed: 0,
     accepted: 0,
     rejected: 0,
+    depth: MtpDepth::new(),
     verification_ms: 0UL,
   }
 }
@@ -161,6 +163,35 @@ fn VerificationSession::observe(
   if cached {
     return self.draft[:0]
   }
+  if decode && self.policy.adaptive() {
+    let cap = self.draft
+      .length()
+      .min(self.page_tokens - position % self.page_tokens - 1)
+      .min(self.history.length() - self.end)
+    let copied = self.policy.lookup.copy_continuation(
+      self.history[:self.end],
+      self.draft,
+      limit=cap,
+    )
+    self.depth.copying = copied > 0
+    if head is Some(h) {
+      // Even a copy must ingest the preceding committed KV exactly once.
+      let n = h.advance(
+        self.history,
+        position,
+        self.draft,
+        if copied > 0 {
+          0
+        } else {
+          self.depth.choose(cap)
+        },
+      )
+      if copied == 0 && n >= 0 {
+        return self.draft[:n]
+      }
+    }
+    return self.draft[:copied]
+  }
   let skip = !decode ||
     (self.policy.dynamic && (self.single == 0UL || self.debt_ms > 0UL))
   let limit = (self.width - 1)
@@ -217,6 +248,10 @@ fn VerificationSession::record(
   if retried {
     self.rejected += 1
   }
+  if self.policy.adaptive() {
+    self.depth.record(extra, matched, ms)
+    return
+  }
   if !self.policy.dynamic || self.single == 0UL {
     return
   }
@@ -254,6 +289,7 @@ fn VerificationSession::retire(
   self.proposed = 0
   self.accepted = 0
   self.rejected = 0
+  self.depth = MtpDepth::new()
   self.verification_ms = 0UL
 }
 

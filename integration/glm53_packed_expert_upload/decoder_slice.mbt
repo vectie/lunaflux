@@ -380,6 +380,7 @@ pub fn GlmDecoderSlice::prepare(
       n % 16 == 0 &&
       replay
       is (CaptureDecodeCollectives
+      | CaptureRangeCollectives(_)
       | CaptureExactCollectives(_)
       | CaptureWindowedCollectives(_, _)) else {
       raise @device.DeviceError::InvalidArgument(OrderedExecutorCreate)

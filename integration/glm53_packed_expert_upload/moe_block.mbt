@@ -176,7 +176,7 @@ fn make_moe_ffn(
             selected_experts=routed.geometry().4,
             transport=expert_transport,
             shared_input_staging=expert_transport
-              is (PackedBulk(..) | PackedBulkTiles(..)),
+              is (PackedBulk(..) | PackedBulkTiles(..) | PackedWarpPairs),
             fragment_slots=expert_fragment_slots,
             scale_partitions=expert_scale_partitions,
           ),

@@ -237,11 +237,7 @@ pub fn CollectiveKernelProgram::new(
   }
   for i, rows in graph_rows {
     capture_collective_frame(
-      queues[if i == 0 {
-        0
-      } else {
-        1
-      }:(if i == 0 { 0 } else { 1 }) + plan.collective_window_count(i)],
+      queues[i:i + plan.collective_window_count(i)],
       plan,
       i,
       stream,

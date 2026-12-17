@@ -1,5 +1,22 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-18 · [Warp-packed experts and depth selection](../GLM_WARP_DEPTH_2026-12-18.md)
+
+For the experimental three-row MTP plan, keep fixed depth when comparing
+weight layouts. Pack the candidate bank once at startup, retain independent
+reference bytes during alternating probes and budget one expert of scratch.
+A collective graph for every exact width needs a distinct queue per width
+before the interval queues. Do not alias the third queue to the second.
+
+Dynamic depth changed even the visible greedy prefixes between seeds.
+A lower mean verification time can hide more target frames and unfinished
+answers. Count empty completions, compare repeated fixed-length greedy
+outputs and review each seed before considering promotion. The diagnostic
+plan intentionally reports HTTP 503 on readiness and metrics while serving
+authenticated benchmark requests. Check the metrics body, model identity
+and the worker PID for this case only. Keep normal readiness checks for the
+resident service.
+
 ## 2026-12-17 · [Verification cost and sampler](../GLM_VERIFY_COST_2026-12-17.md)
 
 The 3-slot full sampler now stages 2048 doubles per CTA and keeps one

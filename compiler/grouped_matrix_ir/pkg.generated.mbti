@@ -33,6 +33,7 @@ pub(all) enum ExpertTransport {
   IndexedRows
   IndexedBuffered
   PackedRows
+  PackedWarpPairs
   PackedPipeline
   PackedBulk(columns~ : Int32, consumer_teams~ : Int32, workers~ : Int32)
   PackedBulkTiles(columns~ : Int32, consumer_teams~ : Int32, workers~ : Int32)

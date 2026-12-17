@@ -188,6 +188,7 @@ pub(all) enum ReplayPolicy {
   CaptureBucketedCollectives
   CaptureDecodeCollectives
   CaptureExactCollectives(Int32)
+  CaptureRangeCollectives(Int32)
   CaptureWindowedCollectives(Int32, Int32)
 }
 pub fn ReplayPolicy::equal(Self, Self) -> Bool

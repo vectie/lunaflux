@@ -26,6 +26,10 @@ fn grouped_fp4_source(
   guard tile_columns is (32 | 64 | 128) else {
     raise @precision_ir.PrecisionPlanError::NoImplementation
   }
+  let paired_bank = grouping.transport() == PackedWarpPairs
+  guard !paired_bank || (hidden % 64 == 0 && intermediate % 64 == 0) else {
+    raise @precision_ir.PrecisionPlanError::NoImplementation
+  }
   let tiled = grouping.transport() is PackedBulkTiles(..)
   let bulk = grouping.transport() is (PackedBulk(..) | PackedBulkTiles(..))
   guard !bulk || (hidden % 32 == 0 && intermediate % 32 == 0) else {
@@ -163,7 +167,16 @@ fn grouped_fp4_source(
     weight_scales : Int64,
     paired : Int64?,
   ) -> String {
-    if bulk {
+    if paired_bank {
+      fp4_warp_body(
+        stage,
+        k,
+        n,
+        input_scales,
+        symbol,
+        grouping.fragment_slots(),
+      )
+    } else if bulk {
       fp4_bulk_pipeline(
         stage,
         k,
@@ -310,7 +323,13 @@ fn grouped_fp4_source(
   }
   let text = quantizers.join("\n") +
     prefix +
-    (if tiled { fp4_tile_bank_source(plan, tile_columns, symbol) } else { "" }) +
+    (if paired_bank {
+      fp4_warp_bank(plan, symbol)
+    } else if tiled {
+      fp4_tile_bank_source(plan, tile_columns, symbol)
+    } else {
+      ""
+    }) +
     grouping_kernel(symbol + "_group", rows, selected, metadata) +
     (match packed_rows {
       None => ""
@@ -410,7 +429,7 @@ fn grouped_fp4_source(
       maxima[0].map(p => p.allocation_bytes()).unwrap_or(numeric_bytes.0),
       maxima[1].map(p => p.allocation_bytes()).unwrap_or(numeric_bytes.1),
     ),
-    bank_preparation: if tiled {
+    bank_preparation: if tiled || paired_bank {
       Some(symbol + "_prepare_bank")
     } else {
       None

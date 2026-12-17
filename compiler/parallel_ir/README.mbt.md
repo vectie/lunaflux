@@ -67,6 +67,12 @@ and use whole-frame retirement/cancellation. This is an explicit alternative,
 not a default performance claim; profiler/comparison evidence remains outside
 the compiler.
 
+`CaptureRangeCollectives(rows)` reserves one graph for each exact count
+from 1 through `rows` and a separate interval fallback. A live count `n`
+in range selects queue `n - 1`. This lets one stream change proposal
+depth without padding a shorter verification or recapturing a graph.
+The reserve grows with the number of counts.
+
 `CaptureWindowedCollectives(rows, maximum_sites)` additionally bounds the
 communication horizon of each exact-prefill graph. Windows partition existing
 joined collective cuts, preserving reductions and the final compute tail.

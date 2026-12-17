@@ -25,7 +25,10 @@ pub fn OrderedSubmissionPlan::collective_window(
   window : Int32,
 ) -> (Int32, Int32, Int32, Int32) raise ParallelError {
   guard bucket >= 0 &&
-    bucket <= 1 &&
+    (
+      bucket <= 1 ||
+      (self.replay is CaptureRangeCollectives(rows) && bucket < rows)
+    ) &&
     window >= 0 &&
     window < self.collective_window_count(bucket) else {
     raise Capacity
@@ -90,6 +93,29 @@ test "bounded prefill preserves exact sites, tail, decode and fallback" {
       _ => true
     },
   )
+}
+
+///|
+test "exact range owns a separate queue per width and one interval fallback" {
+  let p = OrderedSubmissionPlan::new(
+    kernel_count=8,
+    [2, 5],
+    retirement=WholeFrame,
+    replay=CaptureRangeCollectives(3),
+  )
+  assert_eq(p.collective_row_buckets(32), [1, 2, 3])
+  assert_eq(p.interval_queue_offset(), 3)
+  assert_eq(
+    p.replay_reserve_bytes(bytes_per_kernel=10L, bytes_per_interval=2L),
+    344L,
+  )
+  for live in 1..<=3 {
+    assert_true(p.replay_collectives(live))
+    assert_eq(p.collective_queue_first(live), live - 1)
+    assert_eq(p.collective_window(live - 1, 0), (0, 8, 0, 2))
+  }
+  assert_false(p.replay_collectives(4))
+  assert_false(p.replay_collectives(0))
 }
 
 ///|

@@ -42,6 +42,7 @@ fn execution_policy(j : Json) -> ExecutionPolicy raise {
   let transport : @matrix.ExpertTransport = match
     fields.get("expert_transport") {
     None | Some(String("packed-rows")) => PackedRows
+    Some(String("warp-pairs")) => PackedWarpPairs
     Some(String("bulk-tiles-128x2x48")) =>
       PackedBulkTiles(columns=128, consumer_teams=2, workers=48)
     _ => fail("unsupported expert_transport")
@@ -225,7 +226,11 @@ fn ExecutionPolicy::replay(
   if self.verification is Some(p) &&
     p.retain_first &&
     capacity >= p.maximum_rows {
-    CaptureExactCollectives(p.maximum_rows)
+    if p.dynamic && p.strategy == "mtp" && p.maximum_rows > 2 {
+      CaptureRangeCollectives(p.maximum_rows)
+    } else {
+      CaptureExactCollectives(p.maximum_rows)
+    }
   } else if self.exact_capacity_replay && capacity > 1 {
     if self.collective_window_sites > 0 {
       CaptureWindowedCollectives(capacity, self.collective_window_sites)
@@ -310,6 +315,10 @@ test "sparse projection workset selection is independent of fused recurrent scra
 
 ///|
 test "HTTP compiler alternatives compose independently without implicit selection" {
+  assert_true(
+    execution_policy({ "expert_transport": "warp-pairs" }).transport
+    is PackedWarpPairs,
+  )
   let scales = execution_policy({ "expert_scale_partitions": 32 })
   assert_eq(scales.scale_partitions, 32)
   assert_true(scales.transport is PackedRows)
