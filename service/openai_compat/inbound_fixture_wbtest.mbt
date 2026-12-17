@@ -47,6 +47,8 @@ fn inbound_workspace(
   document_prefix~ : FixedArray[Byte] = [],
   required_stop_tokens~ : ArrayView[Int32] = [],
   template_response_input~ : Bool = false,
+  alternate_model~ : Bytes = b"",
+  fixed_reasoning_effort~ : Bytes = b"",
 ) -> LunaOpenAIInboundWorkspace raise {
   let model = inbound_bytes("model-x")
   LunaOpenAIInboundWorkspace::new(
@@ -56,6 +58,8 @@ fn inbound_workspace(
       max_messages~,
       required_stop_tokens~,
       template_response_input~,
+      alternate_model~,
+      fixed_reasoning_effort~,
     ),
     inbound_template(inference, maximum=template_maximum, document_prefix~),
     model,
@@ -218,5 +222,47 @@ fn inbound_text(
   match request.input() {
     Text(text) => text.text()
     _ => abort("OpenAI inbound produced non-text input")
+  }
+}
+
+///|
+test "deployment accepts its exact alternate name and fixed effort only" {
+  let inference = openai_wb_fixture_limits()
+  fn body(name : String, effort : String) -> String {
+    let value : Json = {
+      "model": name,
+      "reasoning_effort": effort,
+      "stream": false,
+      "messages": [{ "role": "user", "content": "x" }],
+    }
+    value.stringify()
+  }
+  inbound_expect_json_failure(2, body("model-x", "low"))
+  for
+    (name, effort, valid) in [
+      ("model-x", "low", true),
+      ("model-x.flash", "low", true),
+      ("model-x.f", "low", false),
+      ("model-x.flashy", "low", false),
+      ("model-x", "high", false),
+      ("model-x", "lo", false),
+    ] {
+    let ws = inbound_workspace(
+      inference,
+      1,
+      alternate_model=b"model-x.flash",
+      fixed_reasoning_effort=b"low",
+    )
+    let req = inbound_http_view(2, body(name, effort), chunk=1)
+    let work = ws.begin(req, @inference.RequestId::new(1UL))
+    while work.state() == LunaOpenAIInboundPending {
+      ignore(work.progress())
+    }
+    if valid {
+      work.take_view().release()
+    } else {
+      assert_eq(work.failure(), LunaOpenAICompatInvalid(LunaOpenAICompatJson))
+      work.abort()
+    }
   }
 }

@@ -60,7 +60,8 @@ fn luna_known_byte(group : Int32, candidate : Int32, index : Int32) -> Int32 {
     (1, 9) => b"stop_token_ids"
     (1, 10) => b"max_tokens"
     (1, 11) => b"max_completion_tokens"
-    (1, _) => b"max_output_tokens"
+    (1, 12) => b"max_output_tokens"
+    (1, _) => b"reasoning_effort"
     (2, 0) => b"role"
     (2, _) => b"content"
     (3, 0) => b"system"
@@ -87,7 +88,8 @@ fn luna_known_length(group : Int32, candidate : Int32) -> Int32 {
     (1, 9) => 14
     (1, 10) => 10
     (1, 11) => 21
-    (1, _) => 17
+    (1, 12) => 17
+    (1, _) => 16
     (2, 0) => 4
     (2, _) => 7
     (3, 0) => 6
@@ -109,7 +111,7 @@ fn LunaOpenAIInboundWorkspace::accept_string_byte(
     _ => 0
   }
   if group != 0 {
-    let maximum = if group == 1 { 13 } else if group == 2 { 2 } else { 3 }
+    let maximum = if group == 1 { 14 } else if group == 2 { 2 } else { 3 }
     for candidate in 0..<maximum {
       let bit = 1 << candidate
       if (self.string_candidates & bit) != 0 &&
@@ -121,7 +123,18 @@ fn LunaOpenAIInboundWorkspace::accept_string_byte(
   } else if self.string_purpose == LUNA_STRING_MODEL {
     if self.string_decoded_index >= self.model_alias_length ||
       self.model_alias[self.string_decoded_index] != byte {
-      self.string_candidates = 0
+      self.string_candidates = self.string_candidates & 2
+    }
+    let alt = self.limits.alternate_model
+    if self.string_decoded_index >= alt.length() ||
+      alt[self.string_decoded_index] != byte {
+      self.string_candidates = self.string_candidates & 1
+    }
+  } else if self.string_purpose == LUNA_STRING_EFFORT {
+    let expected = self.limits.fixed_reasoning_effort
+    if self.string_decoded_index >= expected.length() ||
+      expected[self.string_decoded_index] != byte {
+      raise LunaOpenAICompatInvalid(LunaOpenAICompatJson)
     }
   } else if self.string_purpose == LUNA_STRING_STOP {
     if self.stop_string_count >= self.inference.max_stop_strings() ||
@@ -156,10 +169,15 @@ fn LunaOpenAIInboundWorkspace::start_string(
   self.string_start = self.cursor + 1
   self.string_decoded_index = 0
   self.string_candidates = match purpose {
-    LUNA_STRING_TOP_KEY => 8191
+    LUNA_STRING_TOP_KEY => (1 << 14) - 1
     LUNA_STRING_MESSAGE_KEY => 3
     LUNA_STRING_ROLE => 7
-    LUNA_STRING_MODEL => 1
+    LUNA_STRING_MODEL =>
+      if self.limits.alternate_model.length() > 0 {
+        3
+      } else {
+        1
+      }
     _ => 0
   }
   self.escape_state = 0
@@ -225,7 +243,7 @@ fn LunaOpenAIInboundWorkspace::finish_string(
   match self.string_purpose {
     LUNA_STRING_TOP_KEY => {
       let mut found = -1
-      for candidate in 0..<13 {
+      for candidate in 0..<14 {
         if (self.string_candidates & (1 << candidate)) != 0 &&
           self.string_decoded_index == luna_known_length(1, candidate) {
           if found >= 0 {
@@ -264,8 +282,19 @@ fn LunaOpenAIInboundWorkspace::finish_string(
       self.current_key = found
     }
     LUNA_STRING_MODEL =>
-      if self.string_candidates == 0 ||
-        self.string_decoded_index != self.model_alias_length {
+      if (
+          (self.string_candidates & 1) == 0 ||
+          self.string_decoded_index != self.model_alias_length
+        ) &&
+        (
+          (self.string_candidates & 2) == 0 ||
+          self.string_decoded_index != self.limits.alternate_model.length()
+        ) {
+        raise LunaOpenAICompatInvalid(LunaOpenAICompatJson)
+      }
+    LUNA_STRING_EFFORT =>
+      if self.string_decoded_index !=
+        self.limits.fixed_reasoning_effort.length() {
         raise LunaOpenAICompatInvalid(LunaOpenAICompatJson)
       }
     LUNA_STRING_INPUT => {

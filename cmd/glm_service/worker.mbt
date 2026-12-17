@@ -57,18 +57,9 @@ async fn run_rank(
     a.close()
     b.close()
   })
-  let (connection, rendezvous) = match listeners {
-    Some((a, b)) => {
-      let (c, _) = a.accept()
-      let (r, _) = b.accept()
-      (c, r)
-    }
-    None =>
-      (
-        @socket.Tcp::connect(@socket.Addr::parse(plan.control_address)),
-        @socket.Tcp::connect(@socket.Addr::parse(plan.rendezvous_address)),
-      )
-  }
+  let (connection, rendezvous) = @async.with_timeout(300000, () =>
+    pair_rank_channels(listeners, plan.control_address, plan.rendezvous_address)
+  )
   defer connection.close()
   defer rendezvous.close()
   let collective = connect_collective(context, stage, rendezvous, ordinal)

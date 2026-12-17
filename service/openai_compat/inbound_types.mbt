@@ -128,7 +128,12 @@ const LUNA_STRING_CONTENT : Int32 = 6
 const LUNA_STRING_STOP : Int32 = 7
 
 ///|
+const LUNA_STRING_EFFORT : Int32 = 8
+
+///|
 pub struct LunaOpenAIInboundLimits {
+  priv alternate_model : Bytes
+  priv fixed_reasoning_effort : Bytes
   priv template_response_input : Bool
   priv max_messages : Int32
   priv required_stop_tokens : ReadOnlyArray[Int32]
@@ -139,8 +144,13 @@ pub fn LunaOpenAIInboundLimits::new(
   max_messages~ : Int32,
   required_stop_tokens~ : ArrayView[Int32] = [],
   template_response_input~ : Bool = false,
+  alternate_model~ : Bytes = b"",
+  fixed_reasoning_effort~ : Bytes = b"",
 ) -> Self raise LunaOpenAICompatError {
-  if max_messages <= 0 || max_messages > 64 {
+  if max_messages <= 0 ||
+    max_messages > 64 ||
+    alternate_model.length() > 256 ||
+    fixed_reasoning_effort.length() > 32 {
     raise LunaOpenAICompatInvalid(LunaOpenAICompatLimits)
   }
   guard required_stop_tokens.length() <= 64 &&
@@ -155,6 +165,8 @@ pub fn LunaOpenAIInboundLimits::new(
     }
   }
   {
+    alternate_model,
+    fixed_reasoning_effort,
     max_messages,
     template_response_input,
     required_stop_tokens: ReadOnlyArray::from_array(

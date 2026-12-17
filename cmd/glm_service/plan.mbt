@@ -12,6 +12,7 @@ priv struct ServicePlan {
   rendezvous_address : String
   listen_address : String
   production_ready : Bool
+  use_generation_config : Bool
   executable : String
   model_label : String
   runtime_label : String
@@ -21,6 +22,7 @@ priv struct ServicePlan {
   slots : Int32
   admission_lanes : Int32
   context : Int32
+  max_new_tokens : Int32
   history_capacity : @history.ResidentHistoryCapacity
   sparse_accumulation : @precision.AttentionAccumulationLaw
   index_scoring : @precision.IndexScoringLaw
@@ -70,6 +72,12 @@ fn parse_plan(bytes : Bytes) -> ServicePlan raise {
   let rows = json_int(j, "rows")
   let slots = json_int(j, "slots")
   let context = json_int(j, "context")
+  let max_new_tokens = if j is Object(fields) &&
+    fields.contains("max_new_tokens") {
+    json_int(j, "max_new_tokens")
+  } else {
+    context
+  }
   let admission_lanes = service_admission_lanes(j, slots)
   let history_capacity = service_history_capacity(j, slots, context)
   let p = ServicePlan::{
@@ -83,6 +91,7 @@ fn parse_plan(bytes : Bytes) -> ServicePlan raise {
     rendezvous_address: json_string(j, "rendezvous_address"),
     listen_address: json_string(j, "listen_address"),
     production_ready: json_optional_bool(j, "production_ready"),
+    use_generation_config: json_optional_bool(j, "use_generation_config"),
     executable: json_string(j, "executable"),
     model_label: json_string(j, "model_label"),
     runtime_label: json_string(j, "runtime_label"),
@@ -92,6 +101,7 @@ fn parse_plan(bytes : Bytes) -> ServicePlan raise {
     slots,
     admission_lanes,
     context,
+    max_new_tokens,
     history_capacity,
     sparse_accumulation: service_sparse_accumulation(j),
     index_scoring: service_index_scoring(j),
@@ -191,6 +201,7 @@ fn ServicePlan::inference(
   glm_inference_limits(
     self.context,
     spec.vocabulary_size(),
+    max_new_tokens=self.max_new_tokens,
     maximum_token_bytes=tokenizer.maximum_decoded_piece_bytes(),
   )
 }
@@ -199,13 +210,14 @@ fn ServicePlan::inference(
 fn glm_inference_limits(
   context : Int32,
   vocabulary : Int32,
+  max_new_tokens? : Int32,
   maximum_token_bytes~ : Int32 = 4096,
 ) -> @inference.InferenceLimits raise {
   let maximum_stop_bytes = 256
   @inference.InferenceLimits::new(
     max_text_bytes=1048576,
     max_input_tokens=context,
-    max_new_tokens=context,
+    max_new_tokens=max_new_tokens.unwrap_or(context),
     max_context_tokens=context,
     max_token_id=vocabulary - 1,
     max_stop_token_ids=32,
@@ -234,6 +246,24 @@ test "service decoding envelope includes declared stop prefixes and UTF8 carry" 
   let exact = glm_inference_limits(8192, 154880, maximum_token_bytes=128)
   assert_eq(exact.max_decoded_delta_bytes(), 128 + 256 + 3)
   assert_eq(exact.max_new_tokens(), 8192)
+}
+
+///|
+test "a long prompt does not reserve an equally long completion" {
+  let limits = glm_inference_limits(524288, 154880, max_new_tokens=32768)
+  assert_eq(limits.max_input_tokens(), 524288)
+  assert_eq(limits.max_context_tokens(), 524288)
+  assert_eq(limits.max_new_tokens(), 32768)
+  try glm_inference_limits(524289, 154880, max_new_tokens=32768) catch {
+    _ => ()
+  } noraise {
+    _ => fail("accepted a context above the protocol ceiling")
+  }
+  try glm_inference_limits(8192, 154880, max_new_tokens=32768) catch {
+    _ => ()
+  } noraise {
+    _ => fail("accepted generation above context")
+  }
 }
 
 ///|

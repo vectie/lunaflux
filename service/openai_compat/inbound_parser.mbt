@@ -164,6 +164,12 @@ fn LunaOpenAIInboundWorkspace::progress_parse(
           self.phase = LUNA_INBOUND_TRUE
         }
         4 => self.phase = LUNA_INBOUND_MESSAGES_START
+        14 => {
+          if byte != b'"' || self.limits.fixed_reasoning_effort.length() == 0 {
+            raise LunaOpenAICompatInvalid(LunaOpenAICompatJson)
+          }
+          self.start_string(LUNA_STRING_EFFORT, LUNA_INBOUND_TOP_AFTER)
+        }
         5 | 6 | 7 | 8 | 11 | 12 | 13 =>
           self.start_number(self.current_key, LUNA_INBOUND_TOP_AFTER)
         9 =>

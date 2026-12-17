@@ -307,5 +307,10 @@ async fn run_cli(arguments : ArrayView[String]) -> Unit {
 
 ///|
 async fn main {
-  try! run_cli(@env.args())
+  run_cli(@env.args()) catch {
+    error => {
+      @stdio.stderr.write("LunaFlux command failed: \{Repr(error)}\n")
+      @process.exit_failure()
+    }
+  }
 }

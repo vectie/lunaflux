@@ -5,13 +5,7 @@ fn bytes(text : String) -> FixedArray[Byte] {
 }
 
 ///|
-fn model_stops(
-  root : @approved_fs.ApprovedRoot,
-  vocabulary : Int32,
-) -> Array[Int32] raise {
-  let j = @json.parse(
-    @utf8.decode(read_bounded(root, "generation_config.json", 1048576L)),
-  )
+fn model_stops(j : Json, vocabulary : Int32) -> Array[Int32] raise {
   guard j is Object(fields) && fields.get("eos_token_id") is Some(ids) else {
     fail("missing model EOS declaration")
   }
@@ -34,6 +28,42 @@ fn model_stops(
     fail("model EOS count")
   }
   stops
+}
+
+///|
+// Preserve greedy qualification plans. A serving plan may opt into the
+// checkpoint's temperature and nucleus probability. Explicit request
+// settings still override defaults through the OpenAI adapter.
+fn deployment_sampling(
+  settings : Json,
+  limits : @inference.InferenceLimits,
+  enabled : Bool,
+) -> @inference.SamplingParameters raise {
+  if !enabled {
+    return @inference.SamplingParameters::greedy()
+  }
+  guard settings is { "temperature": Number(t, ..), "top_p": Number(p, ..), .. } else {
+    fail("GLM sampling requires temperature and top_p")
+  }
+  @inference.SamplingParameters::sample(temperature=t, top_p=p, limits)
+}
+
+///|
+test "GLM sampling is opt-in and validates the checkpoint before opening CUDA" {
+  let limits = glm_inference_limits(8192, 154880)
+  let config : Json = { "temperature": 0.7, "top_p": 0.92 }
+  let sampling = deployment_sampling(config, limits, true)
+  assert_eq(sampling.temperature(), 0.7)
+  assert_eq(sampling.top_p(), Some(0.92))
+  assert_true(deployment_sampling(config, limits, false).mode() is Greedy)
+  let invalid : Array[Json] = [{}, { "temperature": 1.0, "top_p": 1.1 }]
+  for bad in invalid {
+    try deployment_sampling(bad, limits, true) catch {
+      _ => ()
+    } noraise {
+      _ => fail("invalid generation defaults")
+    }
+  }
 }
 
 ///|
@@ -64,7 +94,15 @@ async fn serve(
   let spec = inspect_spec(root)
   let tokenizer = plan.load_tokenizer(root, spec)
   let inference = plan.inference(spec, tokenizer)
-  let stops = model_stops(root, spec.vocabulary_size())
+  let settings = @json.parse(
+    @utf8.decode(read_bounded(root, "generation_config.json", 1048576L)),
+  )
+  let stops = model_stops(settings, spec.vocabulary_size())
+  let sampling = deployment_sampling(
+    settings,
+    inference,
+    plan.use_generation_config,
+  )
   let credential = read_bounded(kernels, plan.credential_file, 4096L)
   let secret = FixedArray::makei(credential.length(), i => credential[i])
   let auth = @auth.LunaApiAuthPolicy::new(
@@ -124,6 +162,8 @@ async fn serve(
         max_messages=64,
         required_stop_tokens=stops,
         template_response_input=true,
+        alternate_model=b"glm-5.3.flash",
+        fixed_reasoning_effort=b"low",
       ),
       glm_template(inference),
       model,
@@ -133,9 +173,9 @@ async fn serve(
       response_id_prefix_offset=0,
       response_id_prefix_length=prefix.length(),
       @inference.CacheScope::from_ascii(b"glm", inference),
-      max_new_tokens=512,
+      max_new_tokens=Int32::min(512, inference.max_new_tokens()),
       context_ceiling=plan.context,
-      @inference.SamplingParameters::greedy(),
+      sampling,
       @inference.SamplingSeed::new(17UL),
       @inference.DeadlineBudget::from_milliseconds(3600000UL, inference),
       production_ready=plan.production_ready,

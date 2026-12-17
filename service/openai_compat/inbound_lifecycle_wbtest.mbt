@@ -138,6 +138,8 @@ test "Luna OpenAI inbound sizing is exact and forged limits fail before allocati
   )
   assert_eq(LunaOpenAIInboundWorkspace::required_reference_cells(), 9UL)
   let forged : LunaOpenAIInboundLimits = {
+    alternate_model: b"",
+    fixed_reasoning_effort: b"",
     max_messages: 2147483647,
     required_stop_tokens: [],
     template_response_input: false,

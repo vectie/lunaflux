@@ -1,5 +1,7 @@
 import {
   "moonbitlang/async",
+  "moonbitlang/async/stdio",
+  "vectie/lunaflux/internal/process",
   "vectie/lunaflux/cmd/lunaflux_plan",
   "vectie/lunaflux/contracts",
   "vectie/lunaflux/device" @hardware,

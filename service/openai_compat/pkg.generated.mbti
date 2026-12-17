@@ -115,7 +115,7 @@ pub fn LunaOpenAICompatWorkspace::required_reference_cells(@inference.InferenceL
 pub struct LunaOpenAIInboundLimits {
   // private fields
 }
-pub fn LunaOpenAIInboundLimits::new(max_messages~ : Int32, required_stop_tokens? : ArrayView[Int32], template_response_input? : Bool) -> Self raise LunaOpenAICompatError
+pub fn LunaOpenAIInboundLimits::new(max_messages~ : Int32, required_stop_tokens? : ArrayView[Int32], template_response_input? : Bool, alternate_model? : Bytes, fixed_reasoning_effort? : Bytes) -> Self raise LunaOpenAICompatError
 
 #derive(Eq, @debug.Debug)
 pub(all) enum LunaOpenAIInboundProgress {

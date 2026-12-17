@@ -1,5 +1,24 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-17 · GLM 5.3 Flash on two GB10s
+
+Rank 1 binds only after loading the modules. Start the pair together.
+Rank 0 now tolerates refused connects inside the existing startup deadline.
+It never replays an established channel. A successful plan alone does not
+establish readiness. Check both processes, the served model and an actual
+authenticated turn, including the former client alias `glm-5.3.flash`.
+
+Use separate `context` and `max_new_tokens` in a long-context service plan.
+For 524288 / 32768 the measured pair used 32 rows, 4 slots, 4 lanes,
+32769 pages of 16, latent BF16, row-scaled E4M3, 102400 MiB per rank and
+1280 MiB reserve. One full window fits the plan. Full-window throughput
+was not measured. Regenerate both AOT modules after a geometry change.
+The canonical GLM template uses low effort. Other explicit efforts are
+rejected. `use_generation_config=true` opts into the checkpoint temperature
+and top_p defaults. Qualification plans retain greedy decoding when absent.
+Inspect finish reason and visible content. A greedy 1024-token completion
+exhausted its budget inside reasoning and returned HTTP 200 with no answer.
+
 ## 2026-12-17 · Qwen3 short windows on Spark
 
 Reconvert numeric weights and rebind the plan after changing the context
