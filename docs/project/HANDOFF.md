@@ -1,5 +1,21 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-17 · [Verification cost and sampler](../GLM_VERIFY_COST_2026-12-17.md)
+
+The 3-slot full sampler now stages 2048 doubles per CTA and keeps one
+ordered FP64 accumulator. All threads of a live stochastic row must enter
+finish before any per-lane return. Retain the final status-read barrier for
+short top-k rows. Test both sides of 2048 and 4096 with full_sampling_probe.
+Export the sampler separately even when rank source hashes are unchanged.
+The rank 1 sampler owns the decision. An update only on rank 0 cannot
+demonstrate an end-to-end improvement.
+
+Do not compare a TensorFold decode/round with LunaFlux verification_ms as
+if they time the same region. Count actual draft launches to separate
+1/2/3-row work, including page tails. Profiled calls are never timed
+acceptance runs. Direct register reads of packed FP4 fragments regressed
+all six shapes. Reuse the layer-4 paired probe before changing transport.
+
 ## 2026-12-17 · [GLM depth-two verification](../GLM_CHAIN_TP2_2026-12-17.md)
 
 The serial three-row ABI has two private checkpoints. On a mismatch at

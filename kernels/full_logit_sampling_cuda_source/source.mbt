@@ -66,7 +66,7 @@ pub fn source(program : @physical.FullVocabularySamplingProgram) -> String {
     $|  w[i]=exp(((double)c[i].value-(double)c[0].value)/p.temperature);
     $|}
     $|extern "C" __global__ void luna_full_sampling_finish(const int* control,void* workspace,int* results) {
-    $|  int r=blockIdx.x;if(r>=control[0] || r>=R || threadIdx.x!=0 || parameters(control)[r].mode==0 || results[2*r+1]!=-1)return;
+    $|  int r=blockIdx.x;if(r>=control[0] || r>=R || parameters(control)[r].mode==0 || results[2*r+1]!=-1)return;
     $|  P p=parameters(control)[r]; int k=(p.flags&1)?min(p.top_k,V):V;
     $|  C* c=(C*)workspace+(uint64_t)r*N;double* w=(double*)((char*)workspace+\{offset}ULL)+(uint64_t)r*V;
   prefix + "\n" + finish_source(program) + "\n}\n"

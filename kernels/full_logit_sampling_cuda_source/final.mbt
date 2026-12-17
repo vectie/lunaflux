@@ -4,6 +4,8 @@ fn finish_source(program : @physical.FullVocabularySamplingProgram) -> String {
   for step in program.final_steps() {
     out.write_string(
       match step {
+        // Cooperate on reads only. One lane owns the sequential F64 sum.
+        // The final barrier also orders status reads on sub-batch rows.
         // The last weight of each tile becomes the exact cumulative
         // mass through that item. Replay starts at the preceding checkpoint
         // and never adds a checkpoint as if it were an individual weight.
@@ -11,7 +13,24 @@ fn finish_source(program : @physical.FullVocabularySamplingProgram) -> String {
           (
             #|constexpr int tile=32;
             #|double total=0.0;
+            #|constexpr int batch=2048;
+            #|__shared__ double staged[batch];
             #|int start=0;
+            #|for(;start+batch<=k;start+=batch) {
+            #|  for(int i=threadIdx.x;i<batch;i+=blockDim.x) staged[i]=w[start+i];
+            #|  __syncthreads();
+            #|  if(threadIdx.x==0) {
+            #|    #pragma unroll 1
+            #|    for(int i=0;i<batch;i+=tile) {
+            #|      #pragma unroll
+            #|      for(int j=0;j<tile;++j) total=__dadd_rn(total,staged[i+j]);
+            #|      w[start+i+tile-1]=total;
+            #|    }
+            #|  }
+            #|  __syncthreads();
+            #|}
+            #|__syncthreads();
+            #|if(threadIdx.x!=0) return;
             #|for(; start+tile<=k; start+=tile) {
             #|  #pragma unroll
             #|  for(int j=0;j<tile;++j) total=__dadd_rn(total,w[start+j]);

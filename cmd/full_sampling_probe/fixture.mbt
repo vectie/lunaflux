@@ -1,10 +1,17 @@
 ///|
+/// Each probe case uses its ordinal as the sample index.
+let boundary_k : Array[Int32] = [2047, 2048, 2049, 4095, 4096, 4097]
+
+///|
+let probe_positions : Int32 = 28 + boundary_k.length()
+
+///|
 fn inference(v : Int32) -> @inference.InferenceLimits raise {
   @inference.InferenceLimits::new(
     max_text_bytes=128,
     max_input_tokens=16,
-    max_new_tokens=32,
-    max_context_tokens=32,
+    max_new_tokens=probe_positions,
+    max_context_tokens=probe_positions,
     max_token_id=v - 1,
     max_stop_token_ids=1,
     max_stop_strings=1,
@@ -68,7 +75,7 @@ fn frame(
     max_plan_pages=rows,
     max_capabilities=rows,
     max_completion_slots=rows,
-    max_sequence_tokens=32,
+    max_sequence_tokens=probe_positions,
     max_token_id=v - 1,
   )
   let owner = @protocol.SchedulePlanBuffer::new(limits)
@@ -136,10 +143,23 @@ fn run_cases(
   let limits = @sampling.SamplingLimits::new(rows, v)
   let scratch = @sampling.SamplerScratch::new(v, limits)
   let expected = FixedArray::make(rows, -1)
-  for iteration in 0..<28 {
+  // A complete cooperative read, a second one, and the scalar remainder
+  // must all agree with the independent CPU fold, including their edges.
+  let edges = boundary_k.filter(k => k <= v)
+  let cases = 28 + edges.length()
+  for iteration in 0..<cases {
     // Uniform logits put 0.5 exactly on a CDF entry. Check the two
-    // neighbours as well. The last case has a long tail of zero weights.
-    let fixed = if iteration >= 24 {
+    // neighbours as well. Case 27 has a long tail of zero weights.
+    let fixed = if iteration >= 28 {
+      Some(
+        @inference.SamplingParameters::sample(
+          temperature=0.9,
+          top_k=edges[iteration - 28],
+          top_p=0.95,
+          inference(v),
+        ),
+      )
+    } else if iteration >= 24 {
       let top_p = match iteration {
         24 => 0.5
         25 => 0.49999999999999994
@@ -169,7 +189,7 @@ fn run_cases(
         // Many ties, signed values and F32 increments lost by BF16 conversion.
         let x = if iteration == 27 && token >= 2 {
           -1000.0F
-        } else if iteration == 8 || iteration >= 24 {
+        } else if iteration == 8 || (iteration >= 24 && iteration <= 27) {
           0.0F
         } else {
           (Float::from_int((token * 17 + row * 13) % 29) - 14.0F) * 0.03125F +
@@ -230,6 +250,6 @@ fn run_cases(
     }
   }
   println(
-    "cases=28 repeats=2 full_f32=true unrestricted_k=true top_p=true nonfinite=true zero_output=true",
+    "cases=\{cases} repeats=2 full_f32=true unrestricted_k=true top_p=true nonfinite=true zero_output=true",
   )
 }

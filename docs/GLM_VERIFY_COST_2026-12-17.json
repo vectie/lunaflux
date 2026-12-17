@@ -1,0 +1,2487 @@
+{
+  "device": "GB10 TP2",
+  "http_variant": "MoonTown brief & fixed 64, non-streaming, low effort, top_p=0.95, temperature=1 or 0 for greedy",
+  "usage": "HTTP completion_tokens includes reasoning. No reasoning content stored.",
+  "order": "Fixed samples S17 G17 G18 S18 S19 G19. Then majority, interval, coverage, boundary within each seed.",
+  "units": "HTTP and LunaFlux times in ms, TensorFold server timings (ttft, decode, elapsed, queued) in seconds. Port deltas in bytes.",
+  "variants": {
+    "lfchain": {
+      "port_fixed": {
+        "elapsed_ms": 25522,
+        "tx_bytes": 2925542028,
+        "rx_bytes": 2925542584
+      },
+      "port_brief": {
+        "elapsed_ms": 100751,
+        "tx_bytes": 10195984152,
+        "rx_bytes": 10195893696
+      },
+      "records": [
+        {
+          "task": "boundary",
+          "seed": 17,
+          "variant": "sample64",
+          "http": 200,
+          "elapsed_ms": 3864,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "",
+          "verification": {
+            "attempted": 23,
+            "proposed": 45,
+            "matched": 39,
+            "rollbacks": 5,
+            "verification_ms": 2743,
+            "singles": 2,
+            "baseline_ms": 156
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 17,
+          "variant": "greedy64",
+          "http": 200,
+          "elapsed_ms": 4216,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "限1时联合上界4.",
+          "verification": {
+            "attempted": 28,
+            "proposed": 54,
+            "matched": 35,
+            "rollbacks": 12,
+            "verification_ms": 3125,
+            "singles": 2,
+            "baseline_ms": 139
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 18,
+          "variant": "greedy64",
+          "http": 200,
+          "elapsed_ms": 4198,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "限1时联合上界4.",
+          "verification": {
+            "attempted": 28,
+            "proposed": 54,
+            "matched": 35,
+            "rollbacks": 12,
+            "verification_ms": 3108,
+            "singles": 2,
+            "baseline_ms": 137
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 18,
+          "variant": "sample64",
+          "http": 200,
+          "elapsed_ms": 4908,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "限偏差≤1时，联合上界4.889880",
+          "verification": {
+            "attempted": 31,
+            "proposed": 60,
+            "matched": 32,
+            "rollbacks": 16,
+            "verification_ms": 3685,
+            "singles": 1,
+            "baseline_ms": 77
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 19,
+          "variant": "sample64",
+          "http": 200,
+          "elapsed_ms": 3881,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "",
+          "verification": {
+            "attempted": 22,
+            "proposed": 43,
+            "matched": 40,
+            "rollbacks": 2,
+            "verification_ms": 2684,
+            "singles": 3,
+            "baseline_ms": 237
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 19,
+          "variant": "greedy64",
+          "http": 200,
+          "elapsed_ms": 4360,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "限1时联合上界4.",
+          "verification": {
+            "attempted": 28,
+            "proposed": 54,
+            "matched": 35,
+            "rollbacks": 12,
+            "verification_ms": 3125,
+            "singles": 2,
+            "baseline_ms": 137
+          }
+        },
+        {
+          "task": "majority",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 2842,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 81,
+            "cached_tokens": 0,
+            "completion_tokens": 47,
+            "total_tokens": 128
+          },
+          "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total / 2\n}",
+          "verification": {
+            "attempted": 16,
+            "proposed": 32,
+            "matched": 29,
+            "rollbacks": 2,
+            "verification_ms": 1894,
+            "singles": 1,
+            "baseline_ms": 78
+          }
+        },
+        {
+          "task": "interval",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 2778,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 82,
+            "cached_tokens": 0,
+            "completion_tokens": 41,
+            "total_tokens": 123
+          },
+          "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+          "verification": {
+            "attempted": 14,
+            "proposed": 27,
+            "matched": 26,
+            "rollbacks": 1,
+            "verification_ms": 1665,
+            "singles": 1,
+            "baseline_ms": 80
+          }
+        },
+        {
+          "task": "coverage",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 9771,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 123,
+            "cached_tokens": 0,
+            "completion_tokens": 142,
+            "total_tokens": 265
+          },
+          "answer": "保证比例：2351/10777≈21.8%，未过严格过半标准。共用系数前后均为1088+1263=2351，无改善。8426个未获保证者只是未被该标准保证，不能由此证明收盘集中成交。",
+          "verification": {
+            "attempted": 66,
+            "proposed": 129,
+            "matched": 70,
+            "rollbacks": 35,
+            "verification_ms": 8070,
+            "singles": 5,
+            "baseline_ms": 392
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 34409,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 133,
+            "cached_tokens": 0,
+            "completion_tokens": 598,
+            "total_tokens": 731
+          },
+          "answer": "能判断不超过5%：若上界证书在“每段≤1”下有效，则可行值≤4.889880%<5%。不能确定真实临界恰为1.514162：它只是乘子证书值，未证紧；5.695880%是无边际限制构造，不适用。",
+          "verification": {
+            "attempted": 258,
+            "proposed": 498,
+            "matched": 321,
+            "rollbacks": 114,
+            "verification_ms": 31149,
+            "singles": 19,
+            "baseline_ms": 1553
+          }
+        },
+        {
+          "task": "majority",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 3377,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 81,
+            "cached_tokens": 0,
+            "completion_tokens": 55,
+            "total_tokens": 136
+          },
+          "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}",
+          "verification": {
+            "attempted": 19,
+            "proposed": 38,
+            "matched": 33,
+            "rollbacks": 5,
+            "verification_ms": 2271,
+            "singles": 3,
+            "baseline_ms": 236
+          }
+        },
+        {
+          "task": "interval",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 2597,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 82,
+            "cached_tokens": 0,
+            "completion_tokens": 41,
+            "total_tokens": 123
+          },
+          "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+          "verification": {
+            "attempted": 14,
+            "proposed": 27,
+            "matched": 26,
+            "rollbacks": 1,
+            "verification_ms": 1648,
+            "singles": 1,
+            "baseline_ms": 77
+          }
+        },
+        {
+          "task": "coverage",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 7040,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 123,
+            "cached_tokens": 0,
+            "completion_tokens": 114,
+            "total_tokens": 237
+          },
+          "answer": "原保证2351/10777≈21.8%，远低于严格过半（需≥5388），不过关。共用系数后2351恰等于1088+1263之和，无改善。未获保证部分仅为“未保证”，不能由此证明收盘集中成交。",
+          "verification": {
+            "attempted": 47,
+            "proposed": 90,
+            "matched": 64,
+            "rollbacks": 17,
+            "verification_ms": 5621,
+            "singles": 2,
+            "baseline_ms": 157
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 8888,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 133,
+            "cached_tokens": 0,
+            "completion_tokens": 130,
+            "total_tokens": 263
+          },
+          "answer": "不能超过5%。证书给出上界4.889880%，可行构造5.695880%因违反偏差≤1的约束而失效，故偏差限制1时联合上界低于5%。1.514162仅是证书的临界值，真实临界≤该值，不能确定恰好相等。",
+          "verification": {
+            "attempted": 61,
+            "proposed": 119,
+            "matched": 65,
+            "rollbacks": 36,
+            "verification_ms": 7243,
+            "singles": 3,
+            "baseline_ms": 232
+          }
+        },
+        {
+          "task": "majority",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 4301,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 81,
+            "cached_tokens": 0,
+            "completion_tokens": 65,
+            "total_tokens": 146
+          },
+          "answer": "```moonbit\nfn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}\n```",
+          "verification": {
+            "attempted": 27,
+            "proposed": 53,
+            "matched": 35,
+            "rollbacks": 12,
+            "verification_ms": 3195,
+            "singles": 3,
+            "baseline_ms": 234
+          }
+        },
+        {
+          "task": "interval",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 2604,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 82,
+            "cached_tokens": 0,
+            "completion_tokens": 41,
+            "total_tokens": 123
+          },
+          "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+          "verification": {
+            "attempted": 14,
+            "proposed": 27,
+            "matched": 26,
+            "rollbacks": 1,
+            "verification_ms": 1655,
+            "singles": 1,
+            "baseline_ms": 76
+          }
+        },
+        {
+          "task": "coverage",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 7647,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 123,
+            "cached_tokens": 0,
+            "completion_tokens": 123,
+            "total_tokens": 246
+          },
+          "answer": "原保证比例2351/10777≈21.81%，未过半，不过关。共用系数后合计仍为1088+1263=2351，比例不变，无改善。未获保证仅说明未达严格保证，不能证明收盘集中成交。",
+          "verification": {
+            "attempted": 53,
+            "proposed": 101,
+            "matched": 68,
+            "rollbacks": 22,
+            "verification_ms": 6242,
+            "singles": 2,
+            "baseline_ms": 153
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 14304,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 133,
+            "cached_tokens": 0,
+            "completion_tokens": 231,
+            "total_tokens": 364
+          },
+          "answer": "不能超过5%：证书给出偏差限1时联合上界4.889880%<5%，是充分上界。不能确定真实临界偏差恰为1.514162：5.695880%的构造需偏差达1.514162，在限制1下不可行，只证明临界≤1.514162，下界未证，无证据表明其恰好取到。",
+          "verification": {
+            "attempted": 103,
+            "proposed": 196,
+            "matched": 120,
+            "rollbacks": 49,
+            "verification_ms": 12325,
+            "singles": 7,
+            "baseline_ms": 567
+          }
+        }
+      ]
+    },
+    "vtf": {
+      "port_fixed": {
+        "elapsed_ms": 16474,
+        "tx_bytes": 1489884640,
+        "rx_bytes": 1489793908
+      },
+      "port_brief": {
+        "elapsed_ms": 48688,
+        "tx_bytes": 4542495344,
+        "rx_bytes": 4549223052
+      },
+      "records": [
+        {
+          "task": "boundary",
+          "seed": 17,
+          "variant": "sample64",
+          "http": 200,
+          "elapsed_ms": 2760,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 64
+            }
+          },
+          "answer": "",
+          "verification": {
+            "prompt": 94,
+            "cached": 0,
+            "tokens": 64,
+            "rounds": 34,
+            "accepted": "29/46",
+            "ttft": 0.317,
+            "decode": 2.442,
+            "elapsed": 2.759,
+            "queued": 0,
+            "seed": 17
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 17,
+          "variant": "greedy64",
+          "http": 200,
+          "elapsed_ms": 2790,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 9
+            }
+          },
+          "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+          "verification": {
+            "prompt": 94,
+            "cached": 0,
+            "tokens": 64,
+            "rounds": 36,
+            "accepted": "27/43",
+            "ttft": 0.316,
+            "decode": 2.473,
+            "elapsed": 2.789,
+            "queued": 0
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 18,
+          "variant": "greedy64",
+          "http": 200,
+          "elapsed_ms": 2792,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 9
+            }
+          },
+          "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+          "verification": {
+            "prompt": 94,
+            "cached": 0,
+            "tokens": 64,
+            "rounds": 36,
+            "accepted": "27/43",
+            "ttft": 0.316,
+            "decode": 2.475,
+            "elapsed": 2.791,
+            "queued": 0
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 18,
+          "variant": "sample64",
+          "http": 200,
+          "elapsed_ms": 2819,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 60
+            }
+          },
+          "answer": "不能超过5%",
+          "verification": {
+            "prompt": 94,
+            "cached": 0,
+            "tokens": 64,
+            "rounds": 36,
+            "accepted": "28/44",
+            "ttft": 0.315,
+            "decode": 2.502,
+            "elapsed": 2.818,
+            "queued": 0,
+            "seed": 18
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 19,
+          "variant": "sample64",
+          "http": 200,
+          "elapsed_ms": 2432,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 60
+            }
+          },
+          "answer": "偏差限制1时",
+          "verification": {
+            "prompt": 94,
+            "cached": 0,
+            "tokens": 64,
+            "rounds": 27,
+            "accepted": "37/54",
+            "ttft": 0.316,
+            "decode": 2.115,
+            "elapsed": 2.431,
+            "queued": 0,
+            "seed": 19
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 19,
+          "variant": "greedy64",
+          "http": 200,
+          "elapsed_ms": 2794,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 9
+            }
+          },
+          "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+          "verification": {
+            "prompt": 94,
+            "cached": 0,
+            "tokens": 64,
+            "rounds": 36,
+            "accepted": "27/43",
+            "ttft": 0.316,
+            "decode": 2.477,
+            "elapsed": 2.793,
+            "queued": 0
+          }
+        },
+        {
+          "task": "majority",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 1477,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 81,
+            "completion_tokens": 38,
+            "total_tokens": 119,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 13
+            }
+          },
+          "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed * 2 > total\n}",
+          "verification": {
+            "prompt": 81,
+            "cached": 0,
+            "tokens": 38,
+            "rounds": 14,
+            "accepted": "23/36",
+            "ttft": 0.314,
+            "decode": 1.163,
+            "elapsed": 1.477,
+            "queued": 0,
+            "seed": 17
+          }
+        },
+        {
+          "task": "interval",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 1211,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 82,
+            "completion_tokens": 41,
+            "total_tokens": 123,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+          "verification": {
+            "prompt": 82,
+            "cached": 0,
+            "tokens": 41,
+            "rounds": 10,
+            "accepted": "31/35",
+            "ttft": 0.313,
+            "decode": 0.898,
+            "elapsed": 1.211,
+            "queued": 0,
+            "seed": 17
+          }
+        },
+        {
+          "task": "coverage",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 4264,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 123,
+            "completion_tokens": 120,
+            "total_tokens": 243,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 65
+            }
+          },
+          "answer": "原保证比例：2351/10777≈21.8%，远低于50%，不过关。共用系数后合计仍2351个，比例不变，无改善。未获保证仅表明未达冻结标准，不构成收盘集中成交的证明。",
+          "verification": {
+            "prompt": 123,
+            "cached": 0,
+            "tokens": 120,
+            "rounds": 49,
+            "accepted": "71/107",
+            "ttft": 0.346,
+            "decode": 3.918,
+            "elapsed": 4.263,
+            "queued": 0,
+            "seed": 17
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 6831,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 133,
+            "completion_tokens": 176,
+            "total_tokens": 309,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 90
+            }
+          },
+          "answer": "不能超过5%：限制偏差≤1个点时联合上界4.889880%<5%，这是已证上界，故不可行。不能断定临界恰为1.514162：它只是证书界（充分条件）；5.695880%仅在无边际限制下构造，两者约束不同，真实临界值落在其间，未被证明等于该数。",
+          "verification": {
+            "prompt": 133,
+            "cached": 0,
+            "tokens": 176,
+            "rounds": 88,
+            "accepted": "87/139",
+            "ttft": 0.365,
+            "decode": 6.466,
+            "elapsed": 6.83,
+            "queued": 0,
+            "seed": 17
+          }
+        },
+        {
+          "task": "majority",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 2616,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 81,
+            "completion_tokens": 61,
+            "total_tokens": 142,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 37
+            }
+          },
+          "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}",
+          "verification": {
+            "prompt": 81,
+            "cached": 0,
+            "tokens": 61,
+            "rounds": 32,
+            "accepted": "28/48",
+            "ttft": 0.31,
+            "decode": 2.305,
+            "elapsed": 2.615,
+            "queued": 0,
+            "seed": 18
+          }
+        },
+        {
+          "task": "interval",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 1217,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 82,
+            "completion_tokens": 41,
+            "total_tokens": 123,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+          "verification": {
+            "prompt": 82,
+            "cached": 0,
+            "tokens": 41,
+            "rounds": 10,
+            "accepted": "31/35",
+            "ttft": 0.309,
+            "decode": 0.906,
+            "elapsed": 1.216,
+            "queued": 0,
+            "seed": 18
+          }
+        },
+        {
+          "task": "coverage",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 4772,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 123,
+            "completion_tokens": 125,
+            "total_tokens": 248,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 72
+            }
+          },
+          "answer": "2351/10777≈21.8%，未过半，不达标。共用系数合计2351=1088+1263，无改善。未获保证仅说明缺乏该保证，不能证明收盘集中成交（那是未证推断）。",
+          "verification": {
+            "prompt": 123,
+            "cached": 0,
+            "tokens": 125,
+            "rounds": 60,
+            "accepted": "64/96",
+            "ttft": 0.345,
+            "decode": 4.426,
+            "elapsed": 4.771,
+            "queued": 0,
+            "seed": 18
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 6174,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 133,
+            "completion_tokens": 171,
+            "total_tokens": 304,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 79
+            }
+          },
+          "answer": "限1内不能超5%：联合上界4.889880%<5%是已证上界，覆盖所有可行构造。不能断定真实临界偏差恰为1.514162：该值仅是乘子证书给出的上界（充分条件），未证明其紧性；5.695880%的构造是不限边际时的，不适用于限1情形，缺乏下界匹配。",
+          "verification": {
+            "prompt": 133,
+            "cached": 0,
+            "tokens": 171,
+            "rounds": 75,
+            "accepted": "97/146",
+            "ttft": 0.367,
+            "decode": 5.806,
+            "elapsed": 6.173,
+            "queued": 0,
+            "seed": 18
+          }
+        },
+        {
+          "task": "majority",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 5984,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 81,
+            "completion_tokens": 160,
+            "total_tokens": 241,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 135
+            }
+          },
+          "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total / 2\n}",
+          "verification": {
+            "prompt": 81,
+            "cached": 0,
+            "tokens": 160,
+            "rounds": 74,
+            "accepted": "86/137",
+            "ttft": 0.311,
+            "decode": 5.672,
+            "elapsed": 5.983,
+            "queued": 0,
+            "seed": 19
+          }
+        },
+        {
+          "task": "interval",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 1329,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 82,
+            "completion_tokens": 40,
+            "total_tokens": 122,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\nlo1 <= hi2 && lo2 <= hi1\n}",
+          "verification": {
+            "prompt": 82,
+            "cached": 0,
+            "tokens": 40,
+            "rounds": 12,
+            "accepted": "28/35",
+            "ttft": 0.313,
+            "decode": 1.015,
+            "elapsed": 1.328,
+            "queued": 0,
+            "seed": 19
+          }
+        },
+        {
+          "task": "coverage",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 5705,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 123,
+            "completion_tokens": 147,
+            "total_tokens": 270,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 73
+            }
+          },
+          "answer": "原保证2351/10777≈21.8%，未过半，不过关。上偏+下偏=1088+1263=2351，共用系数仅与互斥之和持平，无改善。未获保证部分不能证明收盘集中成交——偏移仅是集中的必要相关，非充分证明，属未证推断。",
+          "verification": {
+            "prompt": 123,
+            "cached": 0,
+            "tokens": 147,
+            "rounds": 72,
+            "accepted": "75/119",
+            "ttft": 0.345,
+            "decode": 5.359,
+            "elapsed": 5.704,
+            "queued": 0,
+            "seed": 19
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 6999,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 133,
+            "completion_tokens": 171,
+            "total_tokens": 304,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 81
+            }
+          },
+          "answer": "不能超过5%：约束1个百分点下证书联合上界4.889880%<5%，这是充分上界，任何可行构造都不会超过5%（5.695880%构造不满足该约束，不适用）。不能断定真实临界偏差恰为1.514162：那只是无约束乘子证书的临界值，约束问题缺少匹配的下界构造，未证明二者相等。",
+          "verification": {
+            "prompt": 133,
+            "cached": 0,
+            "tokens": 171,
+            "rounds": 93,
+            "accepted": "78/123",
+            "ttft": 0.363,
+            "decode": 6.635,
+            "elapsed": 6.998,
+            "queued": 0,
+            "seed": 19
+          }
+        }
+      ]
+    },
+    "vfast": {
+      "port_fixed": {
+        "elapsed_ms": 24878,
+        "tx_bytes": 2925751856,
+        "rx_bytes": 2925822596
+      },
+      "port_brief": {
+        "elapsed_ms": 97167,
+        "tx_bytes": 10197118792,
+        "rx_bytes": 10197059952
+      },
+      "records": [
+        {
+          "task": "boundary",
+          "seed": 17,
+          "variant": "sample64",
+          "http": 200,
+          "elapsed_ms": 4006,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "",
+          "verification": {
+            "attempted": 23,
+            "proposed": 45,
+            "matched": 39,
+            "rollbacks": 5,
+            "verification_ms": 2686,
+            "singles": 2,
+            "baseline_ms": 148
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 17,
+          "variant": "greedy64",
+          "http": 200,
+          "elapsed_ms": 4124,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "限1时联合上界4.",
+          "verification": {
+            "attempted": 28,
+            "proposed": 54,
+            "matched": 35,
+            "rollbacks": 12,
+            "verification_ms": 3039,
+            "singles": 2,
+            "baseline_ms": 138
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 18,
+          "variant": "greedy64",
+          "http": 200,
+          "elapsed_ms": 4152,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "限1时联合上界4.",
+          "verification": {
+            "attempted": 28,
+            "proposed": 54,
+            "matched": 35,
+            "rollbacks": 12,
+            "verification_ms": 3061,
+            "singles": 2,
+            "baseline_ms": 138
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 18,
+          "variant": "sample64",
+          "http": 200,
+          "elapsed_ms": 4624,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "限偏差≤1时，联合上界4.889880",
+          "verification": {
+            "attempted": 31,
+            "proposed": 60,
+            "matched": 32,
+            "rollbacks": 16,
+            "verification_ms": 3597,
+            "singles": 1,
+            "baseline_ms": 74
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 19,
+          "variant": "sample64",
+          "http": 200,
+          "elapsed_ms": 3720,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "",
+          "verification": {
+            "attempted": 22,
+            "proposed": 43,
+            "matched": 40,
+            "rollbacks": 2,
+            "verification_ms": 2545,
+            "singles": 3,
+            "baseline_ms": 226
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 19,
+          "variant": "greedy64",
+          "http": 200,
+          "elapsed_ms": 4154,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "限1时联合上界4.",
+          "verification": {
+            "attempted": 28,
+            "proposed": 54,
+            "matched": 35,
+            "rollbacks": 12,
+            "verification_ms": 3045,
+            "singles": 2,
+            "baseline_ms": 137
+          }
+        },
+        {
+          "task": "majority",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 2789,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 81,
+            "cached_tokens": 0,
+            "completion_tokens": 47,
+            "total_tokens": 128
+          },
+          "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total / 2\n}",
+          "verification": {
+            "attempted": 16,
+            "proposed": 32,
+            "matched": 29,
+            "rollbacks": 2,
+            "verification_ms": 1847,
+            "singles": 1,
+            "baseline_ms": 72
+          }
+        },
+        {
+          "task": "interval",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 2533,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 82,
+            "cached_tokens": 0,
+            "completion_tokens": 41,
+            "total_tokens": 123
+          },
+          "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+          "verification": {
+            "attempted": 14,
+            "proposed": 27,
+            "matched": 26,
+            "rollbacks": 1,
+            "verification_ms": 1594,
+            "singles": 1,
+            "baseline_ms": 75
+          }
+        },
+        {
+          "task": "coverage",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 9224,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 123,
+            "cached_tokens": 0,
+            "completion_tokens": 142,
+            "total_tokens": 265
+          },
+          "answer": "保证比例：2351/10777≈21.8%，未过严格过半标准。共用系数前后均为1088+1263=2351，无改善。8426个未获保证者只是未被该标准保证，不能由此证明收盘集中成交。",
+          "verification": {
+            "attempted": 66,
+            "proposed": 129,
+            "matched": 70,
+            "rollbacks": 35,
+            "verification_ms": 7600,
+            "singles": 5,
+            "baseline_ms": 370
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 33125,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 133,
+            "cached_tokens": 0,
+            "completion_tokens": 598,
+            "total_tokens": 731
+          },
+          "answer": "能判断不超过5%：若上界证书在“每段≤1”下有效，则可行值≤4.889880%<5%。不能确定真实临界恰为1.514162：它只是乘子证书值，未证紧；5.695880%是无边际限制构造，不适用。",
+          "verification": {
+            "attempted": 258,
+            "proposed": 498,
+            "matched": 321,
+            "rollbacks": 114,
+            "verification_ms": 30217,
+            "singles": 19,
+            "baseline_ms": 1475
+          }
+        },
+        {
+          "task": "majority",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 3268,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 81,
+            "cached_tokens": 0,
+            "completion_tokens": 55,
+            "total_tokens": 136
+          },
+          "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}",
+          "verification": {
+            "attempted": 19,
+            "proposed": 38,
+            "matched": 33,
+            "rollbacks": 5,
+            "verification_ms": 2182,
+            "singles": 3,
+            "baseline_ms": 222
+          }
+        },
+        {
+          "task": "interval",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 2551,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 82,
+            "cached_tokens": 0,
+            "completion_tokens": 41,
+            "total_tokens": 123
+          },
+          "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+          "verification": {
+            "attempted": 14,
+            "proposed": 27,
+            "matched": 26,
+            "rollbacks": 1,
+            "verification_ms": 1604,
+            "singles": 1,
+            "baseline_ms": 74
+          }
+        },
+        {
+          "task": "coverage",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 6747,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 123,
+            "cached_tokens": 0,
+            "completion_tokens": 114,
+            "total_tokens": 237
+          },
+          "answer": "原保证2351/10777≈21.8%，远低于严格过半（需≥5388），不过关。共用系数后2351恰等于1088+1263之和，无改善。未获保证部分仅为“未保证”，不能由此证明收盘集中成交。",
+          "verification": {
+            "attempted": 47,
+            "proposed": 90,
+            "matched": 64,
+            "rollbacks": 17,
+            "verification_ms": 5349,
+            "singles": 2,
+            "baseline_ms": 149
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 8672,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 133,
+            "cached_tokens": 0,
+            "completion_tokens": 130,
+            "total_tokens": 263
+          },
+          "answer": "不能超过5%。证书给出上界4.889880%，可行构造5.695880%因违反偏差≤1的约束而失效，故偏差限制1时联合上界低于5%。1.514162仅是证书的临界值，真实临界≤该值，不能确定恰好相等。",
+          "verification": {
+            "attempted": 61,
+            "proposed": 119,
+            "matched": 65,
+            "rollbacks": 36,
+            "verification_ms": 7045,
+            "singles": 3,
+            "baseline_ms": 221
+          }
+        },
+        {
+          "task": "majority",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 4218,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 81,
+            "cached_tokens": 0,
+            "completion_tokens": 65,
+            "total_tokens": 146
+          },
+          "answer": "```moonbit\nfn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}\n```",
+          "verification": {
+            "attempted": 27,
+            "proposed": 53,
+            "matched": 35,
+            "rollbacks": 12,
+            "verification_ms": 3086,
+            "singles": 3,
+            "baseline_ms": 219
+          }
+        },
+        {
+          "task": "interval",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 2541,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 82,
+            "cached_tokens": 0,
+            "completion_tokens": 41,
+            "total_tokens": 123
+          },
+          "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+          "verification": {
+            "attempted": 14,
+            "proposed": 27,
+            "matched": 26,
+            "rollbacks": 1,
+            "verification_ms": 1600,
+            "singles": 1,
+            "baseline_ms": 74
+          }
+        },
+        {
+          "task": "coverage",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 7501,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 123,
+            "cached_tokens": 0,
+            "completion_tokens": 123,
+            "total_tokens": 246
+          },
+          "answer": "原保证比例2351/10777≈21.81%，未过半，不过关。共用系数后合计仍为1088+1263=2351，比例不变，无改善。未获保证仅说明未达严格保证，不能证明收盘集中成交。",
+          "verification": {
+            "attempted": 53,
+            "proposed": 101,
+            "matched": 68,
+            "rollbacks": 22,
+            "verification_ms": 6101,
+            "singles": 2,
+            "baseline_ms": 149
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 13819,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 133,
+            "cached_tokens": 0,
+            "completion_tokens": 231,
+            "total_tokens": 364
+          },
+          "answer": "不能超过5%：证书给出偏差限1时联合上界4.889880%<5%，是充分上界。不能确定真实临界偏差恰为1.514162：5.695880%的构造需偏差达1.514162，在限制1下不可行，只证明临界≤1.514162，下界未证，无证据表明其恰好取到。",
+          "verification": {
+            "attempted": 103,
+            "proposed": 196,
+            "matched": 120,
+            "rollbacks": 49,
+            "verification_ms": 11873,
+            "singles": 7,
+            "baseline_ms": 539
+          }
+        }
+      ]
+    }
+  },
+  "source": {
+    "lfchain": "baseline transcribed from GLM_CHAIN_TP2_2026-12-17.json (68e7bb3c)",
+    "vtf": "fresh",
+    "vfast": "fresh"
+  },
+  "paired": [
+    {
+      "label": "active-1",
+      "samples": {
+        "baseline_us": [
+          8104.166666666667,
+          8104.166666666667,
+          8104.166666666667,
+          8104.166666666667,
+          8104.166666666667
+        ],
+        "candidate_us": [
+          5312.5,
+          5333.333333333333,
+          5333.333333333333,
+          5312.5,
+          5333.333333333333
+        ],
+        "paired_gain": [
+          0.34447300771208234,
+          0.3419023136246787,
+          0.3419023136246787,
+          0.34447300771208234,
+          0.3419023136246787
+        ]
+      },
+      "baseline_median_us": 8104.166666666667,
+      "candidate_median_us": 5333.333333333333,
+      "candidate_min_us": 5312.5,
+      "candidate_max_us": 5333.333333333333,
+      "median_paired_gain": 0.3419023136246787,
+      "minimum_paired_gain": 0.3419023136246787,
+      "decision": "improved"
+    },
+    {
+      "label": "active-2",
+      "samples": {
+        "baseline_us": [
+          8395.833333333334,
+          8375,
+          8375,
+          8375,
+          8375
+        ],
+        "candidate_us": [
+          5583.333333333333,
+          5583.333333333333,
+          5583.333333333333,
+          5604.166666666667,
+          5604.166666666667
+        ],
+        "paired_gain": [
+          0.33498759305210923,
+          0.33333333333333337,
+          0.33333333333333337,
+          0.3308457711442786,
+          0.3308457711442786
+        ]
+      },
+      "baseline_median_us": 8375,
+      "candidate_median_us": 5583.333333333333,
+      "candidate_min_us": 5583.333333333333,
+      "candidate_max_us": 5604.166666666667,
+      "median_paired_gain": 0.33333333333333337,
+      "minimum_paired_gain": 0.3308457711442786,
+      "decision": "improved"
+    },
+    {
+      "label": "active-3",
+      "samples": {
+        "baseline_us": [
+          8750,
+          8708.333333333334,
+          8729.166666666666,
+          8729.166666666666,
+          8729.166666666666
+        ],
+        "candidate_us": [
+          5916.666666666667,
+          5937.5,
+          5895.833333333333,
+          5958.333333333333,
+          5916.666666666667
+        ],
+        "paired_gain": [
+          0.32380952380952377,
+          0.31818181818181823,
+          0.32458233890214794,
+          0.3174224343675418,
+          0.32219570405727915
+        ]
+      },
+      "baseline_median_us": 8729.166666666666,
+      "candidate_median_us": 5916.666666666667,
+      "candidate_min_us": 5895.833333333333,
+      "candidate_max_us": 5958.333333333333,
+      "median_paired_gain": 0.32219570405727915,
+      "minimum_paired_gain": 0.3174224343675418,
+      "decision": "improved"
+    },
+    {
+      "label": "r1u8",
+      "samples": {
+        "baseline_us": [
+          358.488007,
+          350.54599,
+          348.334015,
+          339.764008,
+          340.216003
+        ],
+        "candidate_us": [
+          460.697998,
+          485.095001,
+          467.554993,
+          462.802002,
+          464.401001
+        ],
+        "paired_gain": [
+          -0.28511411540749254,
+          -0.38382698658170367,
+          -0.3422605110787127,
+          -0.36212780371957476,
+          -0.3650180970470105
+        ]
+      },
+      "baseline_median_us": 348.334015,
+      "candidate_median_us": 464.401001,
+      "candidate_min_us": 460.697998,
+      "candidate_max_us": 485.095001,
+      "median_paired_gain": -0.36212780371957476,
+      "minimum_paired_gain": -0.38382698658170367,
+      "decision": "regression"
+    },
+    {
+      "label": "r2u12",
+      "samples": {
+        "baseline_us": [
+          493.651001,
+          495.876984,
+          521.82605,
+          500.944977,
+          496.271027
+        ],
+        "candidate_us": [
+          695.267029,
+          696.950012,
+          685.888977,
+          674.953003,
+          695.191956
+        ],
+        "paired_gain": [
+          -0.40841814883709704,
+          -0.4054897373498585,
+          -0.31440156542587316,
+          -0.3473595584131388,
+          -0.4008312357110462
+        ]
+      },
+      "baseline_median_us": 496.271027,
+      "candidate_median_us": 695.191956,
+      "candidate_min_us": 674.953003,
+      "candidate_max_us": 696.950012,
+      "median_paired_gain": -0.4008312357110462,
+      "minimum_paired_gain": -0.40841814883709704,
+      "decision": "regression"
+    },
+    {
+      "label": "r3u8",
+      "samples": {
+        "baseline_us": [
+          341.473999,
+          342.644989,
+          360.498993,
+          356.611023,
+          339.756989
+        ],
+        "candidate_us": [
+          463.961975,
+          485.977997,
+          479.555023,
+          503.997986,
+          462.725983
+        ],
+        "paired_gain": [
+          -0.3587036680939213,
+          -0.4183134515356943,
+          -0.3302534329131954,
+          -0.41329895458671806,
+          -0.36193219854559056
+        ]
+      },
+      "baseline_median_us": 342.644989,
+      "candidate_median_us": 479.555023,
+      "candidate_min_us": 462.725983,
+      "candidate_max_us": 503.997986,
+      "median_paired_gain": -0.36193219854559056,
+      "minimum_paired_gain": -0.4183134515356943,
+      "decision": "regression"
+    },
+    {
+      "label": "r3u17",
+      "samples": {
+        "baseline_us": [
+          709.56897,
+          724.508972,
+          702.749023,
+          702.687988,
+          724.170044
+        ],
+        "candidate_us": [
+          1012.274048,
+          1016.605042,
+          992.750977,
+          987.177002,
+          975.815002
+        ],
+        "paired_gain": [
+          -0.42660416506093823,
+          -0.4031641860744273,
+          -0.41266788641270025,
+          -0.40485822848589814,
+          -0.34749429375733754
+        ]
+      },
+      "baseline_median_us": 709.56897,
+      "candidate_median_us": 992.750977,
+      "candidate_min_us": 975.815002,
+      "candidate_max_us": 1016.605042,
+      "median_paired_gain": -0.40485822848589814,
+      "minimum_paired_gain": -0.42660416506093823,
+      "decision": "regression"
+    },
+    {
+      "label": "r3u24",
+      "samples": {
+        "baseline_us": [
+          971.454956,
+          973.438965,
+          994.286987,
+          983.322998,
+          982.744995
+        ],
+        "candidate_us": [
+          1409.218994,
+          1390.9021,
+          1385.375,
+          1386.288086,
+          1403.514038
+        ],
+        "paired_gain": [
+          -0.45062721158221164,
+          -0.428853939496864,
+          -0.3933351417783366,
+          -0.40979931194490393,
+          -0.4281568923177268
+        ]
+      },
+      "baseline_median_us": 982.744995,
+      "candidate_median_us": 1390.9021,
+      "candidate_min_us": 1385.375,
+      "candidate_max_us": 1409.218994,
+      "median_paired_gain": -0.4281568923177268,
+      "minimum_paired_gain": -0.45062721158221164,
+      "decision": "regression"
+    },
+    {
+      "label": "r32u8",
+      "samples": {
+        "baseline_us": [
+          374.695984,
+          374.531006,
+          374.989014,
+          374.60199,
+          375.89801
+        ],
+        "candidate_us": [
+          482.365997,
+          507.177002,
+          508.451996,
+          482.735992,
+          507.175995
+        ],
+        "paired_gain": [
+          -0.2873529944212052,
+          -0.35416559343554055,
+          -0.35591171212285166,
+          -0.28866371478699304,
+          -0.3492383080187096
+        ]
+      },
+      "baseline_median_us": 374.695984,
+      "candidate_median_us": 507.175995,
+      "candidate_min_us": 482.365997,
+      "candidate_max_us": 508.451996,
+      "median_paired_gain": -0.3492383080187096,
+      "minimum_paired_gain": -0.35591171212285166,
+      "decision": "regression"
+    }
+  ],
+  "profile": {
+    "lfchain": {
+      "units": "ms, per GPU spans or kernel sums; see markdown. Probe windows 1-3 sampled, 4 greedy. Not HTTP trials.",
+      "traces_sha256": [
+        "b42a08ee93cdda83c3c83090b3b02bb0e167346d9df31cff1243aa7c01d5fee9",
+        "04a80dd3f166759cb55da5203cc1f4442fbece3fe0597f332d0f02450cbf5105"
+      ],
+      "frames": [
+        {
+          "window": 1,
+          "frame": 5,
+          "proposal": 15.97331,
+          "proposal_vocab": 10.87395,
+          "proposal_to_target": 1.22509,
+          "target": 85.95047,
+          "index_q": 0.68288,
+          "index_scores": 0.87648,
+          "index_selection": 0.03568,
+          "quant_pack": 1.93597,
+          "moe": 40.67389,
+          "kda": 24.68608,
+          "sparse": 11.93776,
+          "dense": 2.09254,
+          "hyper": 2.78573,
+          "routed_gate_up": 20.03703,
+          "routed_down": 9.30349,
+          "recurrent_io": 22.572,
+          "shared_proj": 6.88906,
+          "nccl": 3.25674,
+          "head": 2.78925,
+          "sample": 9.08328,
+          "cdf": 7.39255
+        },
+        {
+          "window": 1,
+          "frame": 6,
+          "proposal": 16.41095,
+          "proposal_vocab": 11.01498,
+          "proposal_to_target": 1.10787,
+          "target": 89.67668,
+          "index_q": 0.68461,
+          "index_scores": 0.87638,
+          "index_selection": 0.04077,
+          "quant_pack": 2.13334,
+          "moe": 43.95729,
+          "kda": 24.44288,
+          "sparse": 11.99911,
+          "dense": 2.21261,
+          "hyper": 2.66435,
+          "routed_gate_up": 21.76823,
+          "routed_down": 9.96263,
+          "recurrent_io": 22.50464,
+          "shared_proj": 7.63773,
+          "nccl": 4.75075,
+          "head": 2.81235,
+          "sample": 9.24536,
+          "cdf": 7.41024
+        },
+        {
+          "window": 1,
+          "frame": 7,
+          "proposal": 16.07798,
+          "proposal_vocab": 10.93942,
+          "proposal_to_target": 1.48275,
+          "target": 88.17319,
+          "index_q": 0.6727,
+          "index_scores": 0.87661,
+          "index_selection": 0.04253,
+          "quant_pack": 1.97382,
+          "moe": 41.0425,
+          "kda": 24.12192,
+          "sparse": 11.95443,
+          "dense": 2.11818,
+          "hyper": 2.61968,
+          "routed_gate_up": 20.7159,
+          "routed_down": 9.60771,
+          "recurrent_io": 22.27786,
+          "shared_proj": 6.26451,
+          "nccl": 5.28819,
+          "head": 2.80359,
+          "sample": 8.96021,
+          "cdf": 7.38877
+        },
+        {
+          "window": 1,
+          "frame": 8,
+          "proposal": 16.02567,
+          "proposal_vocab": 10.8897,
+          "proposal_to_target": 0.57818,
+          "target": 89.75184,
+          "index_q": 0.68368,
+          "index_scores": 0.8768,
+          "index_selection": 0.0407,
+          "quant_pack": 2.08809,
+          "moe": 42.99914,
+          "kda": 24.11584,
+          "sparse": 11.9456,
+          "dense": 2.10429,
+          "hyper": 2.61731,
+          "routed_gate_up": 21.95162,
+          "routed_down": 10.19187,
+          "recurrent_io": 22.27197,
+          "shared_proj": 6.30403,
+          "nccl": 5.01853,
+          "head": 2.76304,
+          "sample": 8.99131,
+          "cdf": 7.41936
+        },
+        {
+          "window": 1,
+          "frame": 9,
+          "proposal": 16.16669,
+          "proposal_vocab": 10.81424,
+          "proposal_to_target": 0.97584,
+          "target": 92.75766,
+          "index_q": 0.67926,
+          "index_scores": 0.87642,
+          "index_selection": 0.04166,
+          "quant_pack": 2.20425,
+          "moe": 48.43465,
+          "kda": 24.48086,
+          "sparse": 12.00243,
+          "dense": 2.33395,
+          "hyper": 2.66563,
+          "routed_gate_up": 23.91152,
+          "routed_down": 10.82749,
+          "recurrent_io": 22.54902,
+          "shared_proj": 8.95478,
+          "nccl": 4.66496,
+          "head": 2.76902,
+          "sample": 8.95966,
+          "cdf": 7.38781
+        },
+        {
+          "window": 2,
+          "frame": 6,
+          "proposal": 17.07078,
+          "proposal_vocab": 11.94486,
+          "proposal_to_target": 1.25395,
+          "target": 93.0745,
+          "index_q": 0.70563,
+          "index_scores": 0.87613,
+          "index_selection": 0.05734,
+          "quant_pack": 2.10534,
+          "moe": 46.0575,
+          "kda": 24.51466,
+          "sparse": 12.43152,
+          "dense": 2.13059,
+          "hyper": 2.73891,
+          "routed_gate_up": 23.52099,
+          "routed_down": 11.09206,
+          "recurrent_io": 22.59856,
+          "shared_proj": 6.82397,
+          "nccl": 4.67987,
+          "head": 2.76157,
+          "sample": 8.96245,
+          "cdf": 7.38864
+        },
+        {
+          "window": 2,
+          "frame": 7,
+          "proposal": 16.46074,
+          "proposal_vocab": 10.98054,
+          "proposal_to_target": 1.74432,
+          "target": 91.09811,
+          "index_q": 0.69229,
+          "index_scores": 0.87648,
+          "index_selection": 0.03658,
+          "quant_pack": 2.10499,
+          "moe": 44.05059,
+          "kda": 24.26966,
+          "sparse": 12.23766,
+          "dense": 2.10131,
+          "hyper": 2.6153,
+          "routed_gate_up": 22.49878,
+          "routed_down": 10.59811,
+          "recurrent_io": 22.43267,
+          "shared_proj": 6.34195,
+          "nccl": 4.84534,
+          "head": 2.77296,
+          "sample": 8.96545,
+          "cdf": 7.38749
+        },
+        {
+          "window": 2,
+          "frame": 8,
+          "proposal": 16.27722,
+          "proposal_vocab": 10.8999,
+          "proposal_to_target": 1.33357,
+          "target": 91.95008,
+          "index_q": 0.68893,
+          "index_scores": 0.87632,
+          "index_selection": 0.04109,
+          "quant_pack": 2.0911,
+          "moe": 44.78851,
+          "kda": 24.20749,
+          "sparse": 12.03917,
+          "dense": 2.09747,
+          "hyper": 2.61277,
+          "routed_gate_up": 23.18848,
+          "routed_down": 10.76458,
+          "recurrent_io": 22.36656,
+          "shared_proj": 6.28096,
+          "nccl": 5.1401,
+          "head": 2.78166,
+          "sample": 8.96216,
+          "cdf": 7.38842
+        },
+        {
+          "window": 2,
+          "frame": 9,
+          "proposal": 16.20118,
+          "proposal_vocab": 10.83363,
+          "proposal_to_target": 1.16253,
+          "target": 90.19018,
+          "index_q": 0.67469,
+          "index_scores": 0.87661,
+          "index_selection": 0.04045,
+          "quant_pack": 2.00013,
+          "moe": 42.96451,
+          "kda": 24.15357,
+          "sparse": 12.00394,
+          "dense": 2.09907,
+          "hyper": 2.61891,
+          "routed_gate_up": 21.98938,
+          "routed_down": 10.23255,
+          "recurrent_io": 22.29542,
+          "shared_proj": 6.2967,
+          "nccl": 5.31978,
+          "head": 2.7896,
+          "sample": 8.96024,
+          "cdf": 7.38675
+        },
+        {
+          "window": 2,
+          "frame": 10,
+          "proposal": 16.46461,
+          "proposal_vocab": 11.06752,
+          "proposal_to_target": 1.2775,
+          "target": 93.01072,
+          "index_q": 0.68573,
+          "index_scores": 0.87645,
+          "index_selection": 0.04208,
+          "quant_pack": 2.19078,
+          "moe": 45.32909,
+          "kda": 24.74509,
+          "sparse": 12.30138,
+          "dense": 2.10397,
+          "hyper": 2.72998,
+          "routed_gate_up": 23.15043,
+          "routed_down": 10.62864,
+          "recurrent_io": 22.88266,
+          "shared_proj": 6.86602,
+          "nccl": 5.3105,
+          "head": 2.77443,
+          "sample": 8.96283,
+          "cdf": 7.39104
+        },
+        {
+          "window": 3,
+          "frame": 5,
+          "proposal": 15.96086,
+          "proposal_vocab": 10.86157,
+          "proposal_to_target": 1.288,
+          "target": 87.56444,
+          "index_q": 0.67536,
+          "index_scores": 0.87661,
+          "index_selection": 0.0409,
+          "quant_pack": 1.92867,
+          "moe": 41.708,
+          "kda": 25.02125,
+          "sparse": 12.17674,
+          "dense": 2.09072,
+          "hyper": 2.7177,
+          "routed_gate_up": 20.31661,
+          "routed_down": 9.22256,
+          "recurrent_io": 23.14265,
+          "shared_proj": 7.74701,
+          "nccl": 4.36893,
+          "head": 2.76515,
+          "sample": 9.00178,
+          "cdf": 7.42947
+        },
+        {
+          "window": 3,
+          "frame": 6,
+          "proposal": 16.32953,
+          "proposal_vocab": 10.81005,
+          "proposal_to_target": 1.71754,
+          "target": 91.12175,
+          "index_q": 0.68746,
+          "index_scores": 0.87629,
+          "index_selection": 0.04064,
+          "quant_pack": 2.08698,
+          "moe": 43.65548,
+          "kda": 24.39923,
+          "sparse": 12.09293,
+          "dense": 2.52006,
+          "hyper": 2.75085,
+          "routed_gate_up": 22.09133,
+          "routed_down": 10.20387,
+          "recurrent_io": 22.53577,
+          "shared_proj": 6.72678,
+          "nccl": 5.13302,
+          "head": 2.78144,
+          "sample": 8.96088,
+          "cdf": 7.38784
+        },
+        {
+          "window": 3,
+          "frame": 7,
+          "proposal": 15.9223,
+          "proposal_vocab": 10.81545,
+          "proposal_to_target": 1.6569,
+          "target": 87.00278,
+          "index_q": 0.68163,
+          "index_scores": 0.8767,
+          "index_selection": 0.04109,
+          "quant_pack": 1.97373,
+          "moe": 40.85222,
+          "kda": 24.08525,
+          "sparse": 11.9552,
+          "dense": 2.10189,
+          "hyper": 2.60838,
+          "routed_gate_up": 20.564,
+          "routed_down": 9.53334,
+          "recurrent_io": 22.25072,
+          "shared_proj": 6.3169,
+          "nccl": 4.40486,
+          "head": 2.75136,
+          "sample": 9.02523,
+          "cdf": 7.4527
+        },
+        {
+          "window": 3,
+          "frame": 8,
+          "proposal": 16.02374,
+          "proposal_vocab": 10.88419,
+          "proposal_to_target": 1.3967,
+          "target": 90.37699,
+          "index_q": 0.69379,
+          "index_scores": 0.87632,
+          "index_selection": 0.04163,
+          "quant_pack": 2.16112,
+          "moe": 45.64016,
+          "kda": 24.70624,
+          "sparse": 12.09466,
+          "dense": 2.16208,
+          "hyper": 3.03174,
+          "routed_gate_up": 22.388,
+          "routed_down": 10.14311,
+          "recurrent_io": 22.79942,
+          "shared_proj": 8.32288,
+          "nccl": 3.71501,
+          "head": 2.77235,
+          "sample": 8.99758,
+          "cdf": 7.42416
+        },
+        {
+          "window": 3,
+          "frame": 9,
+          "proposal": 16.21031,
+          "proposal_vocab": 10.8504,
+          "proposal_to_target": 1.72547,
+          "target": 92.48429,
+          "index_q": 0.67917,
+          "index_scores": 0.87683,
+          "index_selection": 0.0425,
+          "quant_pack": 2.1992,
+          "moe": 46.57754,
+          "kda": 24.22074,
+          "sparse": 12.17354,
+          "dense": 2.07616,
+          "hyper": 2.61622,
+          "routed_gate_up": 23.80368,
+          "routed_down": 10.91853,
+          "recurrent_io": 22.35334,
+          "shared_proj": 7.1247,
+          "nccl": 4.65491,
+          "head": 2.78397,
+          "sample": 8.9563,
+          "cdf": 7.38534
+        },
+        {
+          "window": 3,
+          "frame": 10,
+          "proposal": 16.98522,
+          "proposal_vocab": 11.16602,
+          "proposal_to_target": 1.38979,
+          "target": 92.29293,
+          "index_q": 0.69584,
+          "index_scores": 0.88493,
+          "index_selection": 0.04963,
+          "quant_pack": 2.15542,
+          "moe": 45.0554,
+          "kda": 24.54487,
+          "sparse": 12.5999,
+          "dense": 2.32214,
+          "hyper": 2.72368,
+          "routed_gate_up": 22.8904,
+          "routed_down": 10.71408,
+          "recurrent_io": 22.62103,
+          "shared_proj": 6.74602,
+          "nccl": 4.39978,
+          "head": 2.8607,
+          "sample": 9.22331,
+          "cdf": 7.38637
+        },
+        {
+          "window": 4,
+          "frame": 5,
+          "proposal": 15.96365,
+          "proposal_vocab": 10.78003,
+          "proposal_to_target": 1.53363,
+          "target": 91.47491,
+          "index_q": 0.68259,
+          "index_scores": 0.87661,
+          "index_selection": 0.0353,
+          "quant_pack": 2.12016,
+          "moe": 45.51987,
+          "kda": 24.07779,
+          "sparse": 11.96394,
+          "dense": 2.08643,
+          "hyper": 2.62202,
+          "routed_gate_up": 23.63338,
+          "routed_down": 10.96448,
+          "recurrent_io": 22.22973,
+          "shared_proj": 6.31798,
+          "nccl": 4.23405,
+          "head": 2.7623,
+          "sample": 0.87994,
+          "cdf": 0.00096
+        },
+        {
+          "window": 4,
+          "frame": 6,
+          "proposal": 16.60669,
+          "proposal_vocab": 11.46358,
+          "proposal_to_target": 1.6865,
+          "target": 88.68682,
+          "index_q": 0.68493,
+          "index_scores": 0.87642,
+          "index_selection": 0.03898,
+          "quant_pack": 2.1193,
+          "moe": 43.96365,
+          "kda": 24.07354,
+          "sparse": 11.96438,
+          "dense": 2.09443,
+          "hyper": 2.60797,
+          "routed_gate_up": 22.58192,
+          "routed_down": 10.50819,
+          "recurrent_io": 22.23008,
+          "shared_proj": 6.27987,
+          "nccl": 2.94602,
+          "head": 2.75325,
+          "sample": 0.88001,
+          "cdf": 0.00096
+        },
+        {
+          "window": 4,
+          "frame": 7,
+          "proposal": 15.92557,
+          "proposal_vocab": 10.81382,
+          "proposal_to_target": 1.61789,
+          "target": 90.85402,
+          "index_q": 0.68518,
+          "index_scores": 0.87651,
+          "index_selection": 0.0401,
+          "quant_pack": 2.07626,
+          "moe": 44.00051,
+          "kda": 24.16029,
+          "sparse": 11.9785,
+          "dense": 2.07555,
+          "hyper": 2.61126,
+          "routed_gate_up": 22.63174,
+          "routed_down": 10.50202,
+          "recurrent_io": 22.32509,
+          "shared_proj": 6.31603,
+          "nccl": 5.02349,
+          "head": 2.7809,
+          "sample": 0.87975,
+          "cdf": 0.00096
+        },
+        {
+          "window": 4,
+          "frame": 8,
+          "proposal": 16.15094,
+          "proposal_vocab": 10.7912,
+          "proposal_to_target": 1.4728,
+          "target": 92.10355,
+          "index_q": 0.69117,
+          "index_scores": 0.87674,
+          "index_selection": 0.04166,
+          "quant_pack": 2.07901,
+          "moe": 45.90016,
+          "kda": 24.17987,
+          "sparse": 12.0345,
+          "dense": 2.08829,
+          "hyper": 2.62051,
+          "routed_gate_up": 23.93046,
+          "routed_down": 11.12122,
+          "recurrent_io": 22.33795,
+          "shared_proj": 6.29158,
+          "nccl": 4.23229,
+          "head": 2.79507,
+          "sample": 0.88078,
+          "cdf": 0.00093
+        },
+        {
+          "window": 4,
+          "frame": 9,
+          "proposal": 16.30906,
+          "proposal_vocab": 10.90371,
+          "proposal_to_target": 1.6128,
+          "target": 88.48189,
+          "index_q": 0.68458,
+          "index_scores": 0.87661,
+          "index_selection": 0.04269,
+          "quant_pack": 2.05222,
+          "moe": 43.55187,
+          "kda": 24.22397,
+          "sparse": 12.05216,
+          "dense": 2.10365,
+          "hyper": 2.6177,
+          "routed_gate_up": 22.31376,
+          "routed_down": 10.3895,
+          "recurrent_io": 22.37878,
+          "shared_proj": 6.33165,
+          "nccl": 2.93414,
+          "head": 2.79411,
+          "sample": 0.87684,
+          "cdf": 0.00096
+        },
+        {
+          "window": 4,
+          "frame": 10,
+          "proposal": 16.17114,
+          "proposal_vocab": 10.81024,
+          "proposal_to_target": 1.16246,
+          "target": 92.60934,
+          "index_q": 0.68842,
+          "index_scores": 0.87661,
+          "index_selection": 0.04157,
+          "quant_pack": 2.14109,
+          "moe": 45.5337,
+          "kda": 24.37632,
+          "sparse": 12.06288,
+          "dense": 2.0927,
+          "hyper": 2.73552,
+          "routed_gate_up": 23.56224,
+          "routed_down": 10.81008,
+          "recurrent_io": 22.48358,
+          "shared_proj": 6.30118,
+          "nccl": 4.88518,
+          "head": 2.75472,
+          "sample": 0.8802,
+          "cdf": 0.00112
+        }
+      ]
+    },
+    "vtf": [
+      [
+        "info: glm prof verify 2 rows (64 calls): wall 64.44 ms, gpu 64.32 ms a call; embed 0.02 kda 22.46 mla 7.58 gather_a 1.74 dense 2.07 router 1.95 routed 19.14 shared 5.59 gather_b 1.09 head 2.67",
+        "info: glm prof verify 2 rows (64 calls): wall 64.46 ms, gpu 64.29 ms a call; embed 0.01 kda 22.47 mla 7.58 gather_a 1.69 dense 2.07 router 1.95 routed 19.15 shared 5.58 gather_b 1.13 head 2.67",
+        "info: glm prof verify 3 rows (64 calls): wall 73.90 ms, gpu 73.66 ms a call; embed 0.01 kda 22.63 mla 7.66 gather_a 2.11 dense 2.08 router 1.97 routed 27.01 shared 5.66 gather_b 1.85 head 2.68",
+        "info: glm prof verify 2 rows (64 calls): wall 64.29 ms, gpu 64.11 ms a call; embed 0.01 kda 22.51 mla 7.60 gather_a 1.55 dense 2.07 router 1.95 routed 19.10 shared 5.59 gather_b 1.04 head 2.68",
+        "info: glm prof verify 3 rows (64 calls): wall 73.33 ms, gpu 73.01 ms a call; embed 0.01 kda 22.64 mla 7.69 gather_a 2.03 dense 2.08 router 1.97 routed 26.54 shared 5.66 gather_b 1.69 head 2.69",
+        "info: glm prof verify 2 rows (64 calls): wall 64.88 ms, gpu 64.67 ms a call; embed 0.01 kda 22.51 mla 7.61 gather_a 1.59 dense 2.08 router 1.96 routed 19.49 shared 5.60 gather_b 1.14 head 2.68",
+        "info: glm prof verify 4 rows (64 calls): wall 85.04 ms, gpu 84.51 ms a call; embed 0.01 kda 22.72 mla 7.75 gather_a 3.41 dense 2.10 router 2.04 routed 34.09 shared 5.70 gather_b 4.00 head 2.69",
+        "info: glm prof verify 3 rows (64 calls): wall 72.50 ms, gpu 72.25 ms a call; embed 0.01 kda 22.62 mla 7.67 gather_a 1.59 dense 2.08 router 1.97 routed 26.66 shared 5.64 gather_b 1.32 head 2.69",
+        "info: glm prof verify 2 rows (64 calls): wall 64.99 ms, gpu 64.77 ms a call; embed 0.01 kda 22.55 mla 7.63 gather_a 1.51 dense 2.07 router 1.97 routed 19.65 shared 5.61 gather_b 1.09 head 2.68",
+        "info: glm prof verify 2 rows (64 calls): wall 65.74 ms, gpu 65.46 ms a call; embed 0.01 kda 22.56 mla 7.63 gather_a 1.84 dense 2.07 router 1.96 routed 19.66 shared 5.61 gather_b 1.43 head 2.68"
+      ],
+      [
+        "info: glm prof verify 2 rows (64 calls): wall 64.14 ms, gpu 63.80 ms a call; embed 0.01 kda 22.76 mla 7.72 gather_a 0.60 dense 2.07 router 1.99 routed 19.28 shared 5.61 gather_b 1.16 head 2.61",
+        "info: glm prof verify 2 rows (64 calls): wall 64.12 ms, gpu 63.93 ms a call; embed 0.01 kda 22.85 mla 7.75 gather_a 0.56 dense 2.06 router 1.99 routed 19.30 shared 5.64 gather_b 1.13 head 2.63",
+        "info: glm prof verify 3 rows (64 calls): wall 73.60 ms, gpu 73.34 ms a call; embed 0.01 kda 23.21 mla 7.90 gather_a 0.74 dense 2.09 router 2.04 routed 27.61 shared 5.77 gather_b 1.32 head 2.65",
+        "info: glm prof verify 2 rows (64 calls): wall 63.93 ms, gpu 63.70 ms a call; embed 0.01 kda 22.79 mla 7.71 gather_a 0.59 dense 2.06 router 1.99 routed 19.21 shared 5.60 gather_b 1.11 head 2.62",
+        "info: glm prof verify 3 rows (64 calls): wall 73.07 ms, gpu 72.71 ms a call; embed 0.01 kda 23.20 mla 7.91 gather_a 0.70 dense 2.10 router 2.04 routed 27.02 shared 5.75 gather_b 1.30 head 2.66",
+        "info: glm prof verify 2 rows (64 calls): wall 64.61 ms, gpu 64.34 ms a call; embed 0.01 kda 22.88 mla 7.74 gather_a 0.58 dense 2.06 router 2.01 routed 19.68 shared 5.63 gather_b 1.12 head 2.62",
+        "info: glm prof verify 4 rows (64 calls): wall 84.80 ms, gpu 84.36 ms a call; embed 0.16 kda 24.13 mla 8.31 gather_a 0.79 dense 2.17 router 2.27 routed 36.28 shared 6.06 gather_b 1.38 head 2.80",
+        "info: glm prof verify 3 rows (64 calls): wall 72.30 ms, gpu 71.99 ms a call; embed 0.01 kda 22.99 mla 7.80 gather_a 0.67 dense 2.07 router 2.00 routed 26.93 shared 5.67 gather_b 1.21 head 2.63",
+        "info: glm prof verify 2 rows (64 calls): wall 64.72 ms, gpu 64.45 ms a call; embed 0.01 kda 22.86 mla 7.74 gather_a 0.62 dense 2.06 router 2.01 routed 19.76 shared 5.63 gather_b 1.13 head 2.62",
+        "info: glm prof verify 2 rows (64 calls): wall 65.51 ms, gpu 65.20 ms a call; embed 0.01 kda 23.13 mla 7.84 gather_a 0.61 dense 2.09 router 2.05 routed 19.98 shared 5.71 gather_b 1.13 head 2.66"
+      ]
+    ]
+  }
+}
