@@ -1,5 +1,13 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-17 · [Checkpointed CDF](../GLM_CDF_2026-12-17.md)
+
+The sampler reuses the last weight of each 32-entry tile as a running
+prefix. Never add it a second time during replay. The nucleus search
+includes equality, the draw excludes it. Keep the CPU oracle and the
+serving replay separate. Recover the previous AOT names from each
+rank's resident.pre-cdf.json while stopped as a pair.
+
 ## 2026-12-17 · [Full-logit sampler](../GLM_SAMPLER_2026-12-17.md)
 
 The existing sampler executor can load the new AOT without an ABI change.

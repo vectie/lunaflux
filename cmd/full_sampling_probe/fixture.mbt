@@ -136,7 +136,27 @@ fn run_cases(
   let limits = @sampling.SamplingLimits::new(rows, v)
   let scratch = @sampling.SamplerScratch::new(v, limits)
   let expected = FixedArray::make(rows, -1)
-  for iteration in 0..<24 {
+  for iteration in 0..<28 {
+    // Uniform logits put 0.5 exactly on a CDF entry. Check the two
+    // neighbours as well. The last case has a long tail of zero weights.
+    let fixed = if iteration >= 24 {
+      let top_p = match iteration {
+        24 => 0.5
+        25 => 0.49999999999999994
+        26 => 0.5000000000000001
+        _ => 1.0
+      }
+      Some(
+        @inference.SamplingParameters::sample(
+          temperature=1.0,
+          top_k=8,
+          top_p~,
+          inference(v),
+        ),
+      )
+    } else {
+      None
+    }
     let live = if iteration == 7 {
       0
     } else if iteration % 3 == 0 {
@@ -147,7 +167,9 @@ fn run_cases(
     for row in 0..<rows {
       for token in 0..<v {
         // Many ties, signed values and F32 increments lost by BF16 conversion.
-        let x = if iteration == 8 {
+        let x = if iteration == 27 && token >= 2 {
+          -1000.0F
+        } else if iteration == 8 || iteration >= 24 {
           0.0F
         } else {
           (Float::from_int((token * 17 + row * 13) % 29) - 14.0F) * 0.03125F +
@@ -163,7 +185,10 @@ fn run_cases(
           payload[(row * v + token) * 4 + b] = ((bits >> (b * 8)) & 255U).to_byte()
         }
       }
-      let p = parameters(iteration + row, v)
+      let p = match fixed {
+        Some(p) => p
+        None => parameters(iteration + row, v)
+      }
       expected[row] = if iteration == 9 {
         -1
       } else if p.mode() == Greedy {
@@ -186,7 +211,7 @@ fn run_cases(
       0L,
       payload.length().to_int64(),
     )
-    let input = frame(v, rows, live, iteration)
+    let input = frame(v, rows, live, iteration, fixed?)
     // A repetition must consume the same row seed/index rather than any global RNG.
     for _ in 0..<2 {
       sampler.prepare(input)
@@ -205,6 +230,6 @@ fn run_cases(
     }
   }
   println(
-    "cases=24 repeats=2 full_f32=true unrestricted_k=true top_p=true nonfinite=true zero_output=true",
+    "cases=28 repeats=2 full_f32=true unrestricted_k=true top_p=true nonfinite=true zero_output=true",
   )
 }
