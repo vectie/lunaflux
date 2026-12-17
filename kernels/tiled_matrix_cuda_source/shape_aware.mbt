@@ -9,6 +9,7 @@ pub fn shape_decode_body(
   right~ : String,
   publish~ : String,
   prepare~ : String = "",
+  pair? : (String, String),
   tile_id~ : String = "blockIdx.x",
   tile_count~ : String = "gridDim.x",
 ) -> String {
@@ -35,13 +36,35 @@ pub fn shape_decode_body(
     reduction,
   ).unwrap()
   let (_, _, workers) = fold.geometry()
-  let combine = fold
+  fn combine(name : String) -> String {
+    fold
     .combination_distances()
     .map(distance => {
-      "value=__fadd_rn(value,__shfl_down_sync(0xffffffffU,value,\{distance}));"
+      "\{name}=__fadd_rn(\{name},__shfl_down_sync(0xffffffffU,\{name},\{distance}));"
     })
     .join("\n")
+  }
   let start = if workers == 1 { "0" } else { "lane" }
+  if pair is Some((second, store)) {
+    // Each accumulator follows the single-row fold, including the exact
+    // shuffle tree. Inner indices stay coalesced across adjacent lanes.
+    return (
+      $|const int lane=threadIdx.x%32,warp=threadIdx.x/32;
+      $|for(int column=\{tile_id}*4+warp;column<\{columns};column+=\{tile_count}*4) {
+      $|  \{prepare}
+      $|  float value=0.0f,other=0.0f;
+      $|  #pragma unroll 4
+      $|  for(int inner=\{start};inner<\{inner};inner+=\{workers}) {
+      $|    const float coefficient=\{right};
+      $|    value=__fadd_rn(value,__fmul_rn(\{left},coefficient));
+      $|    other=__fadd_rn(other,__fmul_rn(\{second},coefficient));
+      $|  }
+      $|  \{combine("value")}
+      $|  \{combine("other")}
+      $|  if(lane==0) { { \{publish} } { \{store} } }
+      $|}
+    )
+  }
   (
     $|// Existing projection strategy: decode GEMV; immutable scalar fold.
     $|const int lane=threadIdx.x%32,warp=threadIdx.x/32;
@@ -51,7 +74,7 @@ pub fn shape_decode_body(
     $|  for(int inner=\{start};inner<\{inner};inner+=\{workers}) {
     $|    value=__fadd_rn(value,__fmul_rn(\{left},\{right}));
     $|  }
-    $|  \{combine}
+    $|  \{combine("value")}
     $|  if(lane==0) { \{publish} }
     $|}
   )

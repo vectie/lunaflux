@@ -13,6 +13,7 @@ pub fn GlmRecurrentLayer::with_hyper_connection(
   matrix_staging~ : @matrix.MatrixStaging = Synchronous,
   matrix_tile_rows~ : Int32 = 16,
   matrix_reuse_minimum_inner~ : Int32 = 0,
+  retain_first~ : Bool = false,
   hc_reduction~ : @precision_ir.HyperControlReduction = Ordered,
   tensor_publication~ : @precision_ir.ProjectionPublication = ReduceFloat32BeforeRound,
   tensor_group? : (Int32, Int32),
@@ -29,6 +30,7 @@ pub fn GlmRecurrentLayer::with_hyper_connection(
     matrix_staging~,
     matrix_tile_rows~,
     matrix_reuse_minimum_inner~,
+    retain_first~,
     tensor_publication~,
     tensor_group?,
   )

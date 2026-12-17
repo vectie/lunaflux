@@ -181,7 +181,28 @@ fn dense_render(
       right="__bfloat162float(weight[(unsigned long long)column*\{inner}+inner])",
       publish="output[column]=\{if partial_float32 { "value" } else { "__float2bfloat16_rn(value)" }};",
     )
-    "if(live_rows==1) { \{body}\n return; }"
+    let paired = shape_decode_body(
+      inner~,
+      columns~,
+      maximum_rows=rows,
+      tile_id~,
+      tile_count~,
+      left="__bfloat162float(input[inner])",
+      right="__bfloat162float(weight[(unsigned long long)column*\{inner}+inner])",
+      publish="output[column]=\{if partial_float32 { "value" } else { "__float2bfloat16_rn(value)" }};",
+      pair=(
+        "__bfloat162float(input[\{inner}+inner])",
+        "output[\{columns}+column]=\{if partial_float32 { "other" } else { "__float2bfloat16_rn(other)" }};",
+      ),
+    )
+    (
+      $|if(live_rows==1) { \{body}
+      $| return; }
+      $|#ifdef LF_PAIR_DECODE
+      $|if(live_rows==2) { \{paired}
+      $| return; }
+      $|#endif
+    )
   } else {
     ""
   }

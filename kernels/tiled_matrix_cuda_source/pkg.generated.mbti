@@ -23,7 +23,7 @@ pub fn scalar_partial_source(rows~ : Int32, columns~ : Int32, inner~ : Int32, sy
 
 pub fn segmented_source(@grouped_matrix_ir.SegmentedMatrixPlan, symbol~ : String) -> Bytes raise @precision_ir.PrecisionPlanError
 
-pub fn shape_decode_body(inner~ : Int32, columns~ : Int32, maximum_rows~ : Int32, left~ : String, right~ : String, publish~ : String, prepare? : String, tile_id? : String, tile_count? : String) -> String
+pub fn shape_decode_body(inner~ : Int32, columns~ : Int32, maximum_rows~ : Int32, left~ : String, right~ : String, publish~ : String, prepare? : String, pair? : (String, String), tile_id? : String, tile_count? : String) -> String
 
 // Errors
 

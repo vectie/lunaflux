@@ -213,11 +213,12 @@ pub fn DecoderStageClient::commit(
 }
 
 ///|
-/// Reject a successful tentative execution. The receipt means device payloads
-/// and the rank's host frontier have both been restored; it is not a failure
-/// commit or merely a length reset. A failed execution cannot be retried.
+/// Reject a tentative suffix. The receipt covers both device payloads and
+/// the rank's host frontier. Only a two-row checkpoint may keep the first
+/// row. A failed execution cannot be retried.
 pub fn DecoderStageClient::rollback(
   self : Self,
+  retain_first~ : Bool = false,
   local_now_millis~ : UInt64,
 ) -> Unit raise {
   guard !self.busy &&
@@ -226,7 +227,16 @@ pub fn DecoderStageClient::rollback(
     !self.result_failed else {
     raise StageControlError::InvalidState
   }
-  self.command(rollback_kind, rolled_back_kind, 0, local_now_millis)
+  self.command(
+    rollback_kind,
+    rolled_back_kind,
+    if retain_first {
+      1
+    } else {
+      0
+    },
+    local_now_millis,
+  )
 }
 
 ///|

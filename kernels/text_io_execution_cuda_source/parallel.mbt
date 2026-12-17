@@ -17,9 +17,27 @@ fn parallel_head_source(
     right="__bfloat162float(weight[(unsigned long long)column*\{hidden}+inner])",
     publish="logits[(unsigned long long)row*\{vocabulary}+column]=\{publish};",
   )
+  let pair_publish = @arithmetic.scalar_expression(plan.expression(Logits), [
+    "other",
+  ])
+  let paired = @tiled.shape_decode_body(
+    inner=hidden,
+    columns=vocabulary,
+    maximum_rows=outputs,
+    left="__bfloat162float(hidden[inner])",
+    right="__bfloat162float(weight[(unsigned long long)column*\{hidden}+inner])",
+    publish="logits[column]=\{publish};",
+    pair=(
+      "__bfloat162float(hidden[\{hidden}+inner])",
+      "logits[\{vocabulary}+column]=\{pair_publish};",
+    ),
+  )
   (
     $|extern "C" __global__ void \{symbol}_head(const int *output_count,const __nv_bfloat16 *hidden,const __nv_bfloat16 *weight,float *logits) {
     $| const int n=output_count[0]; if(n<=0||n>\{outputs}) return;
+    $|#ifdef LF_PAIR_DECODE
+    $| if(n==2) { \{paired} return; }
+    $|#endif
     $| for(int row=0;row<n;++row) { \{body} }
     $|}
   )

@@ -39,6 +39,7 @@ pub fn GlmDecoderStage::new(
   matrix_staging~ : @matrix.MatrixStaging = Synchronous,
   matrix_tile_rows~ : Int32 = 16,
   matrix_reuse_minimum_inner~ : Int32 = 0,
+  retain_first~ : Bool = false,
   sparse_matrix_staging~ : @matrix.MatrixStaging = Synchronous,
   sparse_matrix_row_reuse? : @matrix.MatrixRowReuse,
   sparse_accumulation~ : @precision_ir.AttentionAccumulationLaw = OrderedFloat32,
@@ -137,6 +138,7 @@ pub fn GlmDecoderStage::new(
       matrix_staging~,
       matrix_tile_rows~,
       matrix_reuse_minimum_inner~,
+      retain_first~,
       sparse_matrix_staging~,
       sparse_matrix_row_reuse?,
       sparse_accumulation~,
@@ -196,7 +198,17 @@ pub fn GlmDecoderStage::source_bytes(
   self : Self,
   read_ahead_bytes? : Int32,
 ) -> Bytes {
-  let source = self.text.source_bytes() + b"\n" + self.decoder.source_bytes()
+  // One AOT module per plan. Gate paired projection schedules on the
+  // serial verification ABI. Ordinary batching retains its tile schedule.
+  let prefix = if self.decoder.retain_first {
+    b"#define LF_PAIR_DECODE 1\n"
+  } else {
+    b""
+  }
+  let source = prefix +
+    self.text.source_bytes() +
+    b"\n" +
+    self.decoder.source_bytes()
   match read_ahead_bytes {
     None => source
     Some(n) => source + @block.read_ahead_source(n)

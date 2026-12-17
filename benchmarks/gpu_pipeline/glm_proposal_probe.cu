@@ -14,6 +14,20 @@ int main(){
   auto c=buf<int>(36);
   B *x=buf<B>(32768*2),*y=buf<B>(20480*2),*w=buf<B>(32768);
   B *ring=buf<B>(2048*2048);
+  for(int i=0;i<4096;i++)w[i]=B((i%19-8)*.0625f);
+  for(int i=0;i<32*512;i++)x[i]=B((i%23-10)*.25f);
+  for(int rows:{1,2,3,31,32}){
+    c[0]=rows;
+    OK(cudaMemset(y,0,512*sizeof(B)));
+    lf_mv512<<<dim3(1,32),256>>>(w,x,y,c);
+    lf_ingest512<<<1,256>>>(w,x,y+256,c);
+    OK(cudaDeviceSynchronize());
+    for(int j=0;j<256;j++)CHECK(float(y[j])==float(y[j+256]));
+    CHECK(float(y[0])!=0.f);
+  }
+  OK(cudaMemset(w,0,32768*sizeof(B)));
+  OK(cudaMemset(y,0,40960*sizeof(B)));
+  OK(cudaDeviceSynchronize());
   c[0]=2;c[1]=2047;c[2]=7;c[3]=2;
   for(int i=0;i<2*32768;i++)x[i]=B(float(i/4096+1));
   lf_tap<<<dim3(16,2),256>>>(x,y+4*4096,c);

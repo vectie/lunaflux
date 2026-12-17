@@ -14,9 +14,26 @@ pub struct RecurrentDeltaCudaSource {
 pub fn recurrent_delta_source(
   plan : @precision.RecurrentDeltaPrecision,
   symbol~ : String,
+  retain_first~ : Bool = false,
 ) -> RecurrentDeltaCudaSource raise {
   let (heads, keys, values) = plan.geometry()
   let (rows, sequences, slots) = plan.capacity()
+  // Slot one is private to this two-row transaction, never scheduler-owned.
+  guard !retain_first ||
+    (
+      slots == 2 &&
+      sequences == 1 &&
+      rows >= 2 &&
+      plan.evaluation() is OrderedTokenFloat32
+    ) else {
+    raise @precision.PrecisionPlanError::NoImplementation
+  }
+  let live_slots = if retain_first { 1 } else { slots }
+  let checkpoint = if retain_first {
+    "if(rows==2 && row==0) for(int k=0;k<\{keys};++k) state[\{heads}ULL*\{keys}ULL*\{values}ULL+state_base+(unsigned long long)k*\{values}ULL+lane]=memory_state[k];"
+  } else {
+    ""
+  }
   guard keys <= 256 &&
     values <= 256 &&
     heads <= 65535 &&
@@ -104,7 +121,7 @@ pub fn recurrent_delta_source(
     $|  const int sequences=counts[2], rows=counts[3], sequence=blockIdx.x, head=blockIdx.y, lane=threadIdx.x;
     $|  if(sequences<=0||sequences>\{sequences}||rows<=0||rows>\{rows}||sequence>=sequences||head>=\{heads}) return;
     $|  const int begin=offsets[sequence], end=offsets[sequence+1], slot=slots[sequence];
-    $|  if(begin<0||end<=begin||end>rows||slot<0||slot>=\{slots}) return;
+    $|  if(begin<0||end<=begin||end>rows||slot<0||slot>=\{live_slots}) return;
     $|  const unsigned long long state_base=((unsigned long long)slot*\{heads}ULL+head)*\{keys}ULL*\{values}ULL;
     $|  float memory_state[\{keys}];
     $|  if(lane<\{values}) for(int k=0;k<\{keys};++k) memory_state[k]=reset[sequence] ? 0.0f : state[state_base+(unsigned long long)k*\{values}ULL+lane];
@@ -131,6 +148,7 @@ pub fn recurrent_delta_source(
     $|      float result=0.0f;
     $|      for(int k=0;k<\{keys};++k) { memory_state[k]=\{update}; result=\{result}; }
     $|      output[\{output_index}]=\{publish};
+    $|    \{checkpoint}
     $|    }
     $|    __syncthreads();
     $|  }

@@ -1,5 +1,22 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-17 · [GLM retained pairs](../GLM_PAIR_VERIFY_2026-12-17.md)
+
+Use the same two-row plan and compiled module on both ranks. In the serial
+tail layout the second recurrent slot holds a checkpoint after row zero.
+Never expose it as an allocatable request slot. A missed proposal still
+produces a valid target sample. Wait for both physical frontiers before
+publishing it, then ingest only that row on the next proposer call. The
+rejected absolute position is overwritten before the next sparse query.
+Wider windows still need replay of the matching prefix and independent
+target verification, with enough distinct control epochs for every shrink.
+
+Matching a recurrent projection alone does not establish model parity.
+Shared-expert projections have a separate decode branch. Test the exported
+module and compare fixed-seed outputs before accepting a latency result.
+Run the managed-memory probe between model loads on these GB10 hosts.
+The resident model can leave insufficient space for a second CUDA context.
+
 ## 2026-12-17 · [GLM proposal and overlap experiments](../GLM_PROPOSALS_2026-12-17.md)
 
 Keep the serial index tail and single-request admission together. Four

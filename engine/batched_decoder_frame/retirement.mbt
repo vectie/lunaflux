@@ -74,16 +74,26 @@ pub fn BatchedDecoderFrame::retire_stage(
 
 ///|
 /// Both physical state and the peer's tentative step must retire before
-/// reusing this logical position. No published slot fields are changed.
-pub fn BatchedDecoderFrame::discard_verification(self : Self) -> Unit raise {
+/// reusing this logical position. A two-row checkpoint advances the physical
+/// frontier by exactly one. The logical owner publishes the target sample.
+pub fn BatchedDecoderFrame::discard_verification(
+  self : Self,
+  retain_first~ : Bool = false,
+) -> Unit raise {
   self.require_staged()
   guard self.active_sequences == 1 &&
     self.active_rows > 1 &&
+    (!retain_first || self.active_rows == 2) &&
     self.outputs == self.active_rows else {
     raise BatchFrameError::InvalidCapacity
   }
   self.completion.close()
-  self.state = Idle
+  if retain_first {
+    self.pending_ends[0] -= 1
+    self.commit_slots()
+  } else {
+    self.state = Idle
+  }
 }
 
 ///|

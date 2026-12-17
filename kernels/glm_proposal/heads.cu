@@ -43,6 +43,33 @@ MAT(8192)
 MAT(12288)
 MAT(16384)
 MAT(20480)
+// MTP consumes one or two rows on decode and at most 32 on prefill.
+// Keep the original lane sequence and FMA order. Pair adjacent rows
+// inside a warp so a partial final pair never reads padding.
+template<int N>
+__device__ void ingest(const B*w,const B*x,B*y,int rows){
+  const int lane=threadIdx.x%32,k=blockIdx.x*8+threadIdx.x/32;
+  for(int r=0;r<rows;r+=2){
+    float first=0,second=0;
+    const bool paired=r+1<rows;
+    #pragma unroll 4
+    for(int j=lane;j<N;j+=32){
+      const float weight=f(w[k*N+j]);
+      first=fmaf(weight,f(x[r*N+j]),first);
+      if(paired)second=fmaf(weight,f(x[(r+1)*N+j]),second);
+    }
+    first=sum32(first);
+    if(paired)second=sum32(second);
+    if(lane==0){
+      y[r*gridDim.x*8+k]=b(first);
+      if(paired)y[(r+1)*gridDim.x*8+k]=b(second);
+    }
+  }
+}
+#define INGEST(N) K lf_ingest##N(const B*w,const B*x,B*y,const int*c){ingest<N>(w,x,y,c[0]);}
+INGEST(512)
+INGEST(4096)
+INGEST(8192)
 template<int N>
 __device__ void norm(const B*x,const B*w,B*y){
   float s=0;
@@ -66,6 +93,7 @@ K lf_vocab(const B*x,const B*lo,const B*hi,float*logits,const int*c){
   if(r>=c[3])return;
   const B*w=i<77440?lo+i*4096:hi+(i-77440)*4096;
   float v=0;
+  #pragma unroll 8
   for(int j=threadIdx.x%32;j<4096;j+=32)v+=f(w[j])*f(x[r*4096+j]);
   v=sum32(v);
   if(!(threadIdx.x%32))logits[r*154880+i]=v;

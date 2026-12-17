@@ -168,6 +168,14 @@ fn execution_policy(j : Json) -> ExecutionPolicy raise {
         "collective_window_sites requires exact replay and a positive integer",
       )
   }
+  let verification = verification_policy(fields.get("verification"))
+  if verification is Some(p) &&
+    p.retain_first &&
+    (exact_capacity_replay || recurrent is ChunkTriangularFloat32) {
+    fail(
+      "retained pairs require ordered recurrence and a dedicated replay bucket",
+    )
+  }
   {
     recurrent,
     staging,
@@ -182,7 +190,7 @@ fn execution_policy(j : Json) -> ExecutionPolicy raise {
     exact_capacity_replay,
     collective_window_sites,
     read_ahead_bytes,
-    verification: verification_policy(fields.get("verification")),
+    verification,
   }
 }
 
@@ -201,7 +209,12 @@ fn ExecutionPolicy::description(self : Self) -> String {
     FragmentPipeline(row_tile~) => "fragment-pipeline-m\{row_tile}"
   }
   let proposal = self.verification.map(v => v.strategy).unwrap_or("off")
-  "recurrent=\{recurrent} projection_staging=\{staging} recurrent_projection_tile_rows=\{self.recurrent_tile_rows} recurrent_reuse_minimum_inner=\{self.recurrent_reuse_minimum_inner} sparse_projection_staging=\{Repr(self.sparse_staging)} sparse_projection_row_reuse=\{Repr(self.sparse_row_reuse)} expert_transport=\{Repr(self.transport)} expert_scale_partitions=\{self.scale_partitions} moe_reduction=\{Repr(self.moe_reduction)} projection_reduction=\{Repr(self.tensor_publication)} exact_capacity_replay=\{self.exact_capacity_replay} collective_window_sites=\{self.collective_window_sites} read_ahead=\{Repr(self.read_ahead_bytes)} proposal=\{proposal}"
+  "recurrent=\{recurrent} projection_staging=\{staging} recurrent_projection_tile_rows=\{self.recurrent_tile_rows} recurrent_reuse_minimum_inner=\{self.recurrent_reuse_minimum_inner} sparse_projection_staging=\{Repr(self.sparse_staging)} sparse_projection_row_reuse=\{Repr(self.sparse_row_reuse)} expert_transport=\{Repr(self.transport)} expert_scale_partitions=\{self.scale_partitions} moe_reduction=\{Repr(self.moe_reduction)} projection_reduction=\{Repr(self.tensor_publication)} exact_capacity_replay=\{self.exact_capacity_replay} collective_window_sites=\{self.collective_window_sites} read_ahead=\{Repr(self.read_ahead_bytes)} proposal=\{proposal} retain_first=\{self.paired()}"
+}
+
+///|
+fn ExecutionPolicy::paired(self : Self) -> Bool {
+  self.verification is Some(p) && p.retain_first
 }
 
 ///|
@@ -209,7 +222,9 @@ fn ExecutionPolicy::replay(
   self : Self,
   capacity : Int32,
 ) -> @parallel.ReplayPolicy {
-  if self.exact_capacity_replay && capacity > 1 {
+  if self.paired() && capacity >= 2 {
+    CaptureExactCollectives(2)
+  } else if self.exact_capacity_replay && capacity > 1 {
     if self.collective_window_sites > 0 {
       CaptureWindowedCollectives(capacity, self.collective_window_sites)
     } else {

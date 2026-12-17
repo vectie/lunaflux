@@ -147,8 +147,8 @@ test "transactional decode stages all positions and rollback preserves frontier"
     [(10UL, 0UL, 2, [3], true, false, false)],
     page_rows=2,
   )
-  host.stage(again, aw)
-  ignore(host.complete([5], execution_failed=false))
+  host.stage(again, aw, draft=[6])
+  host.discard_verification(retain_first=true)
   let (_, boundary, bw) = plan(
     [(10UL, 0UL, 3, [5], true, false, false)],
     page_rows=2,

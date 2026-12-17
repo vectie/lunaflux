@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub fn recurrent_delta_source(@precision_ir.RecurrentDeltaPrecision, symbol~ : String) -> RecurrentDeltaCudaSource raise
+pub fn recurrent_delta_source(@precision_ir.RecurrentDeltaPrecision, symbol~ : String, retain_first? : Bool) -> RecurrentDeltaCudaSource raise
 
 // Errors
 

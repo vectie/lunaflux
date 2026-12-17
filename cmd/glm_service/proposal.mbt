@@ -187,10 +187,19 @@ fn ProposalHead::mv(
     fail("draft matrix shape")
   }
   let weight = self.weight(w, key, [n.to_int64(), k.to_int64()])
+  let ingest = rows == 32 && self.strategy == "mtp"
   self.op(
-    "mv\{k}",
+    if ingest {
+      "ingest\{k}"
+    } else {
+      "mv\{k}"
+    },
     n / 8,
-    rows,
+    if ingest {
+      1
+    } else {
+      rows
+    },
     [weight, input, output, self.control.unwrap()],
     offsets=[(1, offset)],
   )
@@ -217,7 +226,11 @@ fn ProposalHead::rms(
 ///|
 fn ProposalHead::seal(self : Self, stream : @device.Stream) -> Unit raise {
   self.queues.push(
-    self.context.create_ordered_kernel_executor(stream, self.launches),
+    self.context.create_ordered_kernel_executor(
+      stream,
+      self.launches,
+      policy=OrderedKernelCaptureRequired,
+    ),
   )
   self.launches.clear()
 }
@@ -254,11 +267,13 @@ fn ProposalHead::bind(
 }
 
 ///|
-fn run_head(q : @device.OrderedKernelExecutor) -> Unit raise {
-  for i in 0..<q.kernel_count() {
-    q.enqueue(i)
-  }
+fn launch_head(q : @device.OrderedKernelExecutor) -> Unit raise {
+  q.launch_captured()
   q.record_completion()
+}
+
+///|
+fn finish_head(q : @device.OrderedKernelExecutor) -> Unit raise {
   q.wait_completion()
   q.reset()
 }
@@ -301,12 +316,18 @@ fn ProposalHead::advance(
     )
   }
   self.context.copy_from_fixed_host(self.control.unwrap(), buf, 0L, 0L, 144L)
-  run_head(self.queues[0])
+  // Both graphs share a stream. Queue the dependent prediction before
+  // retiring either event, so ingestion needs no host round trip.
+  launch_head(self.queues[0])
+  if limit > 0 {
+    launch_head(self.queues[1])
+  }
+  finish_head(self.queues[0])
   self.through = position
   if limit == 0 {
     return 0
   }
-  run_head(self.queues[1])
+  finish_head(self.queues[1])
   self.context.copy_to_fixed_host(
     self.result.unwrap(),
     buf,

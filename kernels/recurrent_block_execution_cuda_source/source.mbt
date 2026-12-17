@@ -17,6 +17,7 @@ pub struct RecurrentBlockCudaSource {
 pub fn recurrent_block_source(
   plan : @precision.RecurrentBlockPrecision,
   symbol_prefix~ : String,
+  retain_first~ : Bool = false,
   fuse_input_projections~ : Bool = false,
   matrix_staging~ : @matrix.MatrixStaging = Synchronous,
   matrix_tile_rows~ : Int32 = 16,
@@ -29,10 +30,12 @@ pub fn recurrent_block_source(
   // The recurrent renderer validates the prefix as a CUDA identifier.
   let delta = @delta.recurrent_delta_source(
     plan.delta(),
+    retain_first~,
     symbol=symbol_prefix + "_delta",
   )
   let convolution = @convolution.causal_convolution_source(
     plan.convolution(),
+    retain_first~,
     symbol=symbol_prefix + "_conv",
   )
   let (hidden, rank) = plan.projection_geometry()

@@ -106,9 +106,10 @@ pub fn BatchedTensorPipeline::begin(
     (
       draft.is_empty() ||
       (
-        self.snapshot is Some(_) &&
+        self.snapshot is Some(t) &&
+        (!t.retains_first() || draft.length() == 1) &&
         self.tail.remaining == 0 &&
-        epoch < 0xffffffffffffffffUL &&
+        epoch <= 0xffffffffffffffffUL - draft.length().to_uint64() &&
         plan.decode_count() == 1 &&
         plan.prefill_count() == 0
       )
@@ -237,8 +238,15 @@ pub async fn BatchedTensorPipeline::progress(
           }
           for i in 0..<self.extra {
             if self.samples[i] != self.draft[i] {
-              self.remote.rollback(local_now_millis~)
+              self.remote.rollback(
+                local_now_millis~,
+                retain_first=self.snapshot.unwrap().retains_first(),
+              )
               self.snapshot.unwrap().restore()
+              // Rebuild only the longest matching prefix. A smaller shape
+              // may round differently, so verify again before caching it.
+              // Every retry strictly reduces the physical row count.
+              self.extra = i
               self.local_ready = false
               self.remote_ready = false
               self.state = RollingBack
@@ -259,13 +267,34 @@ pub async fn BatchedTensorPipeline::progress(
         self.remote_ready = self.remote.poll(local_now_millis~)
       }
       if self.local_ready && self.remote_ready {
-        self.local_value.discard_verification()
-        self.extra = 0
+        let retain_first = self.snapshot.unwrap().retains_first()
+        self.local_value.discard_verification(retain_first~)
         self.rejected = true
+        if retain_first {
+          // Both ranks rolled back just the suffix. Row zero's target
+          // sample is the correction, not the rejected proposal.
+          self.state = Delivering
+          return false
+        }
         self.epoch += 1UL
         let plan = self.frame.sampling_plan()
-        self.local_value.begin(plan, self.local_completion.writer_for(plan))
-        self.remote.prepare(plan, epoch=self.epoch, local_now_millis~)
+        let draft = self.draft[:self.extra]
+        self.local_value.begin(
+          plan,
+          self.local_completion.writer_for(plan),
+          draft~,
+        )
+        self.remote.prepare(
+          plan,
+          epoch=self.epoch,
+          local_now_millis~,
+          tentative=self.extra > 0,
+          draft~,
+        )
+        self.saved = false
+        if self.extra > 0 {
+          self.snapshot.unwrap().save()
+        }
         self.local_ready = false
         self.remote_ready = false
         self.state = Preparing

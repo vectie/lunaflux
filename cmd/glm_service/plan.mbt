@@ -325,6 +325,7 @@ fn ServicePlan::stage(
     maximum_layer_expert_bytes=cap,
     maximum_text_workspace_bytes=cap,
     accuracy=@precision.Accuracy::new(absolute=0.125, relative=0.125),
+    retain_first=self.execution.paired(),
     recurrent_evaluation=self.execution.recurrent,
     matrix_law=ShapeAwareFloat32,
     matrix_staging=self.execution.staging,

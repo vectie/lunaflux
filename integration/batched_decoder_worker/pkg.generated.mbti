@@ -20,7 +20,7 @@ pub fn BatchedDecoderRank::bind_executor(Self, @device.Context, submit~ : (Int32
 pub fn BatchedDecoderRank::bind_sampling(Self, BatchedSampling) -> Unit raise
 pub fn BatchedDecoderRank::close(Self) -> Unit raise
 pub fn BatchedDecoderRank::commit(Self, pipeline_failed~ : Bool) -> Unit raise
-pub fn BatchedDecoderRank::discard_verification(Self) -> Unit raise
+pub fn BatchedDecoderRank::discard_verification(Self, retain_first? : Bool) -> Unit raise
 pub fn BatchedDecoderRank::execution_failed(Self) -> Bool raise
 pub fn BatchedDecoderRank::geometry(Self) -> (Int32, Int32, Int32, Int32, Int32)
 pub fn BatchedDecoderRank::input(Self, @batched_decoder_frame.BatchInputPort) -> @device.Allocation raise

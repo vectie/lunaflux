@@ -104,7 +104,17 @@ async fn run_rank(
     w.close()
     @stdio.stderr.write("GLM proposal=\{strategy} retained_bytes=\{h.used}\n")
   }
-  let backup = if plan.execution.verification is Some(_) {
+  let paired = plan.execution.paired()
+  let first = if paired {
+    Some(stage.prepare_first_row_restore(context, stream))
+  } else {
+    None
+  }
+  defer (if first is Some(copy) {
+    copy.wait_completion()
+    copy.close()
+  })
+  let backup = if !paired && plan.execution.verification is Some(_) {
     Some(
       @snapshot.prepare_device_state_snapshot(
         context,
@@ -117,15 +127,28 @@ async fn run_rank(
     None
   }
   defer (if backup is Some(saved) { saved.close_after_retirement() })
-  let transaction = backup.map(saved => {
-    @control.StageStateTransaction::new(
-      begin_save=() => saved.begin(),
-      poll_save=() => saved.poll_completion(),
-      commit=() => saved.commit(),
-      begin_restore=() => saved.rollback(),
-      poll_restore=() => saved.poll_completion(),
+  let transaction = if first is Some(copy) {
+    Some(
+      @control.StageStateTransaction::new(
+        retain_first=true,
+        begin_save=() => (),
+        poll_save=() => true,
+        commit=() => (),
+        begin_restore=() => copy.submit(),
+        poll_restore=() => copy.poll_completion(),
+      ),
     )
-  })
+  } else {
+    backup.map(saved => {
+      @control.StageStateTransaction::new(
+        begin_save=() => saved.begin(),
+        poll_save=() => saved.poll_completion(),
+        commit=() => saved.commit(),
+        begin_restore=() => saved.rollback(),
+        poll_restore=() => saved.poll_completion(),
+      )
+    })
+  }
   // Ready is a two-rank statement. Keep this startup rendezvous outside the
   // token step and do not expose HTTP before the remote weights/ports exist.
   @async.with_timeout(300000, () => {
@@ -295,11 +318,13 @@ async fn worker_exchange(
       None => []
       Some(session) => session.observe(frame, cached, head)
     }
-    let epoch = if verifier is Some(_) {
-      guard frame.sequence_value() < 0x8000000000000000UL else {
+    let epoch = if verifier is Some(session) {
+      let stride = session.policy.maximum_rows.to_uint64()
+      guard frame.sequence_value() <=
+        (0xffffffffffffffffUL - (stride - 1UL)) / stride else {
         fail("stage epoch exhausted")
       }
-      frame.sequence_value() * 2UL
+      frame.sequence_value() * stride
     } else {
       frame.sequence_value()
     }
@@ -318,6 +343,7 @@ async fn worker_exchange(
       session.record(
         draft.length(),
         pipeline.retried(),
+        retained=pipeline.pending_verified(),
         clock.now_millis() - start,
       )
     }
@@ -327,7 +353,10 @@ async fn worker_exchange(
     let replayed = graphs &&
       frame.prefill_count() == 0 &&
       !cached &&
-      draft.is_empty()
+      (
+        draft.is_empty() ||
+        (draft.length() == 1 && verifier is Some(v) && v.policy.retain_first)
+      )
     if replayed {
       hits += 1UL
     } else {

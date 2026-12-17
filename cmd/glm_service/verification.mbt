@@ -4,6 +4,7 @@ priv struct VerificationPolicy {
   maximum_rows : Int32
   lookup : @lookup.PromptLookup
   dynamic : Bool
+  retain_first : Bool
 }
 
 ///|
@@ -19,7 +20,9 @@ fn verification_policy(value : Json?) -> VerificationPolicy? raise {
   }
   let maximum_rows = json_int(j, "maximum_rows")
   let dynamic = json_optional_bool(j, "dynamic")
-  guard maximum_rows > 1 &&
+  let retain_first = json_optional_bool(j, "retain_first")
+  guard (!retain_first || maximum_rows == 2) &&
+    maximum_rows > 1 &&
     (strategy != "mtp" || maximum_rows == 2) &&
     (strategy != "dflash2" || maximum_rows <= 8) else {
     fail("verification requires multiple output rows")
@@ -28,6 +31,7 @@ fn verification_policy(value : Json?) -> VerificationPolicy? raise {
     strategy,
     maximum_rows,
     dynamic,
+    retain_first,
     lookup: @lookup.PromptLookup::new(
       minimum_match=json_int(j, "minimum_match"),
       maximum_match=json_int(j, "maximum_match"),
@@ -193,6 +197,7 @@ fn VerificationSession::record(
   extra : Int32,
   retried : Bool,
   ms : UInt64,
+  retained~ : Int32 = 0,
 ) -> Unit {
   if extra == 0 {
     self.single += 1UL
@@ -203,15 +208,15 @@ fn VerificationSession::record(
   self.attempted += 1
   self.verification_ms += ms
   self.proposed += extra
+  let matched = if retried { retained } else { extra }
+  self.accepted += matched
   if retried {
     self.rejected += 1
-  } else {
-    self.accepted += extra
   }
   if !self.policy.dynamic || self.single == 0UL {
     return
   }
-  let delivered = if retried { 1 } else { extra + 1 }
+  let delivered = matched + 1
   let reference = self.baseline_ms * delivered.to_uint64() / self.single
   if retried || ms >= reference {
     self.width = (self.width - 1).max(2)
@@ -271,6 +276,9 @@ test "a verified but costly block shrinks, rollback cost delays retry" {
   assert_eq(s.debt_ms, 160UL)
   assert_eq(s.accepted, 3)
   assert_eq(s.rejected, 1)
+  s.record(3, true, 285UL, retained=2)
+  assert_eq(s.accepted, 5)
+  assert_eq(s.debt_ms, 45UL)
   s.retire(0UL, 0UL)
   assert_eq(s.proposed, 0)
   assert_eq(s.width, 2)
@@ -302,6 +310,42 @@ test "native head only chains one position, flash block never exceeds seven prop
       _ => ()
     } noraise {
       _ => fail("invalid proposal width")
+    }
+  }
+}
+
+///|
+test "paired verification reserves exact two-row graph alongside single decode" {
+  let v : Json = {
+    "method": "mtp",
+    "maximum_rows": 2,
+    "minimum_match": 2,
+    "maximum_match": 12,
+    "lookback_tokens": 4096,
+    "retain_first": true,
+  }
+  let policy = execution_policy({ "verification": v })
+  assert_true(policy.paired())
+  assert_true(policy.replay(32) is CaptureExactCollectives(2))
+  assert_false(execution_policy({}).paired())
+  for
+    j in [
+      { "verification": v, "collective_replay": "exact-capacity" },
+      { "verification": v, "recurrent_evaluation": "chunk-triangular-f32" },
+      {
+        "verification": {
+          "maximum_rows": 3,
+          "retain_first": true,
+          "minimum_match": 2,
+          "maximum_match": 12,
+          "lookback_tokens": 4096,
+        },
+      },
+    ] {
+    try execution_policy(Json::object(j)) catch {
+      _ => ()
+    } noraise {
+      _ => fail("unsafe paired execution")
     }
   }
 }

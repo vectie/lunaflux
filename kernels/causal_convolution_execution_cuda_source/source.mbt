@@ -13,9 +13,21 @@ pub struct CausalConvolutionCudaSource {
 pub fn causal_convolution_source(
   plan : @precision.CausalConvolutionPrecision,
   symbol~ : String,
+  retain_first~ : Bool = false,
 ) -> CausalConvolutionCudaSource raise {
   let (channels, kernel) = plan.geometry()
   let (rows, sequences, slots) = plan.capacity()
+  // Slot one is private to this two-row transaction, never scheduler-owned.
+  guard !retain_first || (slots == 2 && sequences == 1 && rows >= 2) else {
+    raise @precision.PrecisionPlanError::NoImplementation
+  }
+  let history = kernel - 1
+  let live_slots = if retain_first { 1 } else { slots }
+  let checkpoint = if retain_first {
+    "if(rows==2 && row==0) for(int lag=0;lag<\{history};++lag) state[\{channels}ULL*\{history}ULL+state_base+lag]=past[lag];"
+  } else {
+    ""
+  }
   guard kernel <= 32 &&
     sequences <= 65535 &&
     !symbol.is_empty() &&
@@ -24,7 +36,6 @@ pub fn causal_convolution_source(
     symbol.all(c => c is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '_')) else {
     raise @precision.PrecisionPlanError::NoImplementation
   }
-  let history = kernel - 1
   let fold = plan.projection_fold()
   let past_update = @arithmetic.scalar_expression(fold.update, [
     "sum",
@@ -48,7 +59,7 @@ pub fn causal_convolution_source(
     $|  const unsigned long long channel=(unsigned long long)blockIdx.x*128ULL+threadIdx.x;
     $|  if(sequences<=0||sequences>\{sequences}||rows<=0||rows>\{rows}||sequence>=sequences||channel>=\{channels}ULL) return;
     $|  const int begin=offsets[sequence], end=offsets[sequence+1], slot=slots[sequence];
-    $|  if(begin<0||end<=begin||end>rows||slot<0||slot>=\{slots}) return;
+    $|  if(begin<0||end<=begin||end>rows||slot<0||slot>=\{live_slots}) return;
     $|  const unsigned long long state_base=((unsigned long long)slot*\{channels}ULL+channel)*\{history}ULL;
     $|  __nv_bfloat16 past[\{history}];
     $|  for(int lag=0;lag<\{history};++lag) past[lag]=reset[sequence] ? __float2bfloat16_rn(0.0f) : state[state_base+lag];
@@ -59,6 +70,7 @@ pub fn causal_convolution_source(
     $|    sum=\{current_update};
     $|    output[cell]=\{activation};
     $|    for(int lag=0;lag<\{history - 1};++lag) past[lag]=past[lag+1]; past[\{history - 1}]=current;
+    $|    \{checkpoint}
     $|  }
     $|  for(int lag=0;lag<\{history};++lag) state[state_base+lag]=past[lag];
     $|}

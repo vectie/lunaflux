@@ -13,6 +13,9 @@ pub fn GlmDecoderStage::proposal_tables(
 
 ///|
 pub fn GlmDecoderStage::verification_bytes(self : Self) -> Int64 {
+  if self.decoder.retain_first {
+    return 0L
+  }
   self.decoder.layers.fold(init=0L, (total, layer) => {
     total +
     (match layer {
@@ -27,7 +30,9 @@ pub fn GlmDecoderStage::verification_bytes(self : Self) -> Int64 {
 pub fn GlmDecoderStage::verification_state(
   self : Self,
 ) -> Array[@device.Allocation] raise @device.DeviceError {
-  guard self.status is Ready else { raise InvalidArgument(DeviceCopyCreate) }
+  guard self.status is Ready && !self.decoder.retain_first else {
+    raise InvalidArgument(DeviceCopyCreate)
+  }
   let state = []
   for layer in self.decoder.layers {
     match layer {
@@ -36,4 +41,35 @@ pub fn GlmDecoderStage::verification_state(
     }
   }
   state
+}
+
+///|
+/// Restore the first row after a draft miss. Only recurrent history is
+/// destructive. Paged KV, ring and pool writes use absolute positions in
+/// serial mode. The next append overwrites the rejected position and
+/// rebuilds that pool before any query can consume it. No prefix is shared.
+pub fn GlmDecoderStage::prepare_first_row_restore(
+  self : Self,
+  context : @device.Context,
+  stream : @device.Stream,
+) -> @device.DeviceCopyBatch raise {
+  guard self.status is Ready && self.decoder.retain_first else {
+    raise @device.DeviceError::InvalidArgument(DeviceCopyCreate)
+  }
+  let state = []
+  for layer in self.decoder.layers {
+    if layer is Recurrent(r) {
+      r.program.append_state(state)
+    }
+  }
+  let regions = state.map(buffer => {
+    let half = buffer.byte_count() / 2L
+    @device.DeviceCopyRegion::new(
+      buffer,
+      buffer,
+      source_offset=half,
+      byte_count=half,
+    )
+  })
+  context.prepare_device_copy(stream, regions)
 }

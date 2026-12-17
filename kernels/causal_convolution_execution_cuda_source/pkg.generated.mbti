@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub fn causal_convolution_source(@precision_ir.CausalConvolutionPrecision, symbol~ : String) -> CausalConvolutionCudaSource raise
+pub fn causal_convolution_source(@precision_ir.CausalConvolutionPrecision, symbol~ : String, retain_first? : Bool) -> CausalConvolutionCudaSource raise
 
 // Errors
 

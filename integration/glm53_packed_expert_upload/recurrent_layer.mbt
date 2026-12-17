@@ -36,6 +36,7 @@ pub fn GlmRecurrentLayer::new(
   matrix_staging~ : @matrix.MatrixStaging = Synchronous,
   matrix_tile_rows~ : Int32 = 16,
   matrix_reuse_minimum_inner~ : Int32 = 0,
+  retain_first~ : Bool = false,
   tensor_publication~ : @precision_ir.ProjectionPublication = ReduceFloat32BeforeRound,
   tensor_group? : (Int32, Int32),
 ) -> Self raise {
@@ -53,11 +54,17 @@ pub fn GlmRecurrentLayer::new(
   )
   let source = @block.recurrent_block_source(
     plan,
-    symbol_prefix="glm_recurrent_" + layer_index.to_string(),
+    symbol_prefix=(if retain_first {
+        "glm_pair_recurrent_"
+      } else {
+        "glm_recurrent_"
+      }) +
+      layer_index.to_string(),
     fuse_input_projections=matrix_law == ShapeAwareFloat32,
     matrix_staging~,
     matrix_tile_rows~,
     matrix_reuse_minimum_inner~,
+    retain_first~,
   )
   {
     spec,
