@@ -1,5 +1,16 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-17 · [GLM proposal and overlap experiments](../GLM_PROPOSALS_2026-12-17.md)
+
+Keep the serial index tail and single-request admission together. Four
+output slots can represent four consecutive positions of one sequence.
+Only advance the proposer on physical target frames. The scheduler still
+receives one sampled token per plan, so consuming cached receipts twice
+would duplicate positions. Preserve page generations and the sampled RNG
+offset across those receipts. Reserve the backup and draft weights in
+addition to the base stage. The complete rank-zero MTP bank exceeds the
+100 GiB ceiling at 524288. A smaller trial cannot qualify that context.
+
 ## 2026-12-17 · [Paired decode and F32 local sums](../GLM_TP_PROFILE_2026-12-17.md)
 
 Local F32 addition changes which values round before and after AllReduce.

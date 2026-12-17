@@ -34,6 +34,7 @@ pub fn RecurrentDeltaProgram::with_convolution(
     launch_count: 3 + source.stage_count(),
     status: Fresh,
     cache: None,
+    histories: [],
     functions: [],
     intermediates: [],
     launches: [],

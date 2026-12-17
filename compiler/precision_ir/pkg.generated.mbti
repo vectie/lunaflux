@@ -448,6 +448,7 @@ pub fn IndexedSparseAttentionPrecision::new(index_head_count~ : Int32, index_hea
 pub fn IndexedSparseAttentionPrecision::paged_history(Self) -> @attention_physical_ir.PagedHistoryDomain?
 pub fn IndexedSparseAttentionPrecision::physical_history(Self) -> Int32
 pub fn IndexedSparseAttentionPrecision::program(Self) -> @parallel_ir.Program raise PrecisionPlanError
+pub fn IndexedSparseAttentionPrecision::raw_index_rows(Self) -> Int32
 pub fn IndexedSparseAttentionPrecision::score_dimension(Self) -> Int32
 pub fn IndexedSparseAttentionPrecision::selected_width(Self) -> Int32
 pub fn IndexedSparseAttentionPrecision::shares_key_value(Self) -> Bool

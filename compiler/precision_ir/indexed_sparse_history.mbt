@@ -1,4 +1,17 @@
 ///|
+/// A single append can complete the previous pool as well as fill this
+/// frame. Round the live extent to whole pools so no pool spans the wrap.
+pub fn IndexedSparseAttentionPrecision::raw_index_rows(self : Self) -> Int32 {
+  let h = self.physical_history()
+  guard self.paged_history() is Some(domain) && domain.serial_pool_tail() else {
+    return h
+  }
+  let pool = self.index_geometry().2.to_int64()
+  let live = self.capacity().0.to_int64() + pool - 1L
+  ((live + pool - 1L) / pool * pool).min(h.to_int64()).to_int()
+}
+
+///|
 /// Immutable storage/effect plan for one request's projected sparse history.
 /// Frame rows are appended contiguously; request reset replaces the history.
 /// These BF16 bit-copy effects are independent of attention arithmetic and GPU.
@@ -18,9 +31,10 @@ pub fn IndexedSparseHistoryPrecision::new(
   let (_, dimension, _, _, _) = attention.index_geometry()
   let (_, heads, keys, values) = attention.attention_geometry()
   let h = history.to_int64()
+  let raw = attention.raw_index_rows().to_int64()
   let sizes = [
-    expert_checked_mul(expert_checked_mul(h, dimension.to_int64()), 2L),
-    expert_checked_mul(expert_checked_mul(h, dimension.to_int64()), 2L),
+    expert_checked_mul(expert_checked_mul(raw, dimension.to_int64()), 2L),
+    expert_checked_mul(expert_checked_mul(raw, dimension.to_int64()), 2L),
     expert_checked_mul(
       expert_checked_mul(
         expert_checked_mul(h, heads.to_int64()),

@@ -8,6 +8,7 @@ fn prepare_window_queue(
   forks : ArrayView[@parallel.ForkJoinSpan],
   first : Int32,
   end : Int32,
+  reads : ArrayView[@device.OrderedKernelLaunch],
 ) -> PreparedQueue raise @device.DeviceError {
   let spans = forks.filter_map(span => {
     let (start, _, join) = span.range()
@@ -21,5 +22,5 @@ fn prepare_window_queue(
       None
     }
   })
-  PreparedQueue::new(context, stream, launches[first:end], spans)
+  PreparedQueue::new(context, stream, launches[first:end], spans, reads~)
 }

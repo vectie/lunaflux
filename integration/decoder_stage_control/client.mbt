@@ -87,12 +87,26 @@ pub fn DecoderStageClient::prepare(
   epoch~ : UInt64,
   local_now_millis~ : UInt64,
   tentative~ : Bool = false,
+  draft~ : ArrayView[Int32] = [],
 ) -> Unit raise {
   guard !self.busy && self.state is (Idle | DraftsReady) && epoch > self.epoch else {
     raise StageControlError::InvalidState
   }
   let length = plan.length()
-  guard length <= self.message.length() - control_header_bytes else {
+  guard length <= self.message.length() - control_header_bytes &&
+    draft.length() <=
+    (self.message.length() - control_header_bytes - length) / 4 &&
+    (
+      draft.is_empty() ||
+      (
+        tentative &&
+        self.batched_outputs &&
+        self.outputs_token &&
+        plan.prefill_count() == 0 &&
+        plan.decode_count() == 1 &&
+        draft.all(t => t >= 0 && t <= self.maximum_token)
+      )
+    ) else {
     raise StageControlError::InvalidMessage
   }
   let serial_token = self.outputs_token &&
@@ -100,7 +114,9 @@ pub fn DecoderStageClient::prepare(
       plan.decode_count() == 1 ||
       (plan.prefill_count() == 1 && plan.prefill_row(0).produces_token())
     )
-  let expected_rows = if self.batched_outputs && self.outputs_token {
+  let expected_rows = if !draft.is_empty() {
+    1 + draft.length()
+  } else if self.batched_outputs && self.outputs_token {
     for row in 0..<plan.prefill_count(); count = plan.decode_count() {
       continue count +
         (if plan.prefill_row(row).produces_token() { 1 } else { 0 })
@@ -119,11 +135,26 @@ pub fn DecoderStageClient::prepare(
     raise StageControlError::InvalidMessage
   }
   plan.copy_to(self.message, destination_offset=control_header_bytes)
-  header(self.message, prepare_kind, epoch, if tentative { 1 } else { 0 }, 0)
+  for i, t in draft {
+    write_i32(self.message, control_header_bytes + length + 4 * i, t)
+  }
+  header(
+    self.message,
+    prepare_kind,
+    epoch,
+    if !draft.is_empty() {
+      2
+    } else if tentative {
+      1
+    } else {
+      0
+    },
+    draft.length(),
+  )
   self.state = FailedState
   self.channel.begin_send(
     self.message,
-    length + control_header_bytes,
+    length + control_header_bytes + 4 * draft.length(),
     local_now_millis,
   )
   self.epoch = epoch

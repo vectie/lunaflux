@@ -125,6 +125,6 @@ fn StageRank::release_one(
 fn StageRank::rollback_retired(self : Self) -> Unit raise {
   match self {
     Serial(r) => r.rollback_retired()
-    Batched(_) => raise StageControlError::InvalidMessage
+    Batched(r) => r.discard_verification()
   }
 }

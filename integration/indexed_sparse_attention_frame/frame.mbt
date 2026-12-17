@@ -134,8 +134,16 @@ pub fn IndexedSparseAttentionFrame::prepare(
   let arguments = [
     [
       region(history_counts, 20L, 4L),
-      region(index_keys, h * id.to_int64() * 2L, 2L),
-      region(pool_gate_scores, h * id.to_int64() * 2L, 2L),
+      region(
+        index_keys,
+        plan.raw_index_rows().to_int64() * id.to_int64() * 2L,
+        2L,
+      ),
+      region(
+        pool_gate_scores,
+        plan.raw_index_rows().to_int64() * id.to_int64() * 2L,
+        2L,
+      ),
       region(history_valid, h * 4L, 4L),
       region(pool_ape, pool.to_int64() * id.to_int64() * 2L, 2L),
       region(buffers[0], sizes[0], 2L),

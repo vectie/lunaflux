@@ -10,6 +10,7 @@ pub struct ReductionBoundary {
   priv local_width : Int32
   priv fixed_rows : Int32?
   priv kind : @device.TensorCollectiveKind
+  priv read_ahead : @device.OrderedKernelLaunch?
 }
 
 ///|
@@ -28,12 +29,23 @@ pub fn ReductionBoundary::new(
     receive: buffer,
     local_width: width,
     fixed_rows: None,
+    read_ahead: None,
     kind: if bfloat16 {
       Bf16SumAllReduce
     } else {
       F32SumAllReduce
     },
   }
+}
+
+///|
+/// A startup-bound read from immutable weights only. Never pass a producer
+/// of the collective's send/receive operand here. Decode graphs only.
+pub fn ReductionBoundary::with_read_ahead(
+  self : Self,
+  launch : @device.OrderedKernelLaunch,
+) -> Self {
+  { ..self, read_ahead: Some(launch), }
 }
 
 ///|
@@ -176,13 +188,22 @@ pub fn CollectiveKernelProgram::new(
       }
     }
   }
-  for bucket, _ in graph_rows {
+  for bucket, rows in graph_rows {
     for window in 0..<plan.collective_window_count(bucket) {
-      let (first, end, _, _) = plan.collective_window(bucket, window) catch {
+      let (first, end, start_site, end_site) = plan.collective_window(
+        bucket, window,
+      ) catch {
         _ => raise InvalidArgument(OrderedExecutorCreate)
       }
+      let reads = if rows == 1 {
+        boundaries[start_site:end_site].filter_map(b => b.read_ahead)
+      } else {
+        []
+      }
       queues.push(
-        prepare_window_queue(context, stream, launches, forks, first, end),
+        prepare_window_queue(
+          context, stream, launches, forks, first, end, reads,
+        ),
       )
     }
   }

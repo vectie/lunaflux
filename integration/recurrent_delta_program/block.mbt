@@ -43,6 +43,7 @@ pub fn RecurrentDeltaProgram::with_block(
     (if block.plan().publication() == ReduceFloat32BeforeRound { 1 } else { 0 }),
     status: Fresh,
     cache: None,
+    histories: [],
     functions: [],
     intermediates: [],
     launches: [],

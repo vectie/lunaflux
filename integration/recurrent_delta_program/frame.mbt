@@ -1,4 +1,19 @@
 ///|
+/// Only mutable, recurrent state. Borrowed until the frame is closed.
+pub fn RecurrentDeltaProgram::append_state(
+  self : Self,
+  state : Array[@device.Allocation],
+) -> Unit raise @device.DeviceError {
+  guard self.status is Prepared &&
+    self.cache is Some(cache) &&
+    self.histories.length() == 3 else {
+    raise InvalidArgument(OrderedExecutorCreate)
+  }
+  state.push(cache)
+  state.append(self.histories)
+}
+
+///|
 /// Prepare a complete branch for a caller-owned model queue. Its launch view
 /// borrows this program's functions, intermediates and request state. Close the
 /// caller's queue before closing this frame; abort cannot drain that queue.

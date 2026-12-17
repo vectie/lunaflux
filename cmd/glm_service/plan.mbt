@@ -114,6 +114,15 @@ fn parse_plan(bytes : Bytes) -> ServicePlan raise {
     p.rows <= 256 &&
     p.slots > 0 &&
     p.slots <= p.rows &&
+    (
+      p.execution.verification is None ||
+      p.execution.verification.unwrap().maximum_rows <= p.slots
+    ) &&
+    (
+      p.execution.verification is None ||
+      p.execution.verification.unwrap().strategy == "lookup" ||
+      (p.rows == 32 && !p.production_ready)
+    ) &&
     p.context >= p.rows &&
     p.context <= 1048576 &&
     p.context % 16 == 0 &&
@@ -171,7 +180,12 @@ fn read_bounded(
 
 ///|
 fn ServicePlan::history(self : Self) -> @history.PagedHistoryDomain {
-  self.history_capacity.domain()
+  let domain = self.history_capacity.domain()
+  if self.execution.verification is Some(_) {
+    domain.with_serial_pool_tail()
+  } else {
+    domain
+  }
 }
 
 ///|

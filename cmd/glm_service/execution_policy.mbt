@@ -14,6 +14,8 @@ priv struct ExecutionPolicy {
   tensor_publication : @precision.ProjectionPublication
   exact_capacity_replay : Bool
   collective_window_sites : Int32
+  read_ahead_bytes : Int32?
+  verification : VerificationPolicy?
 }
 
 ///|
@@ -147,6 +149,14 @@ fn execution_policy(j : Json) -> ExecutionPolicy raise {
     Some(String("exact-capacity")) => true
     _ => fail("unsupported collective_replay")
   }
+  let read_ahead_bytes = match fields.get("recurrent_read_ahead_bytes") {
+    None => None
+    Some(Number(n, ..)) if n >= 0.0 &&
+      n <= 2147483632.0 &&
+      n.to_int().to_double() == n &&
+      n.to_int() % 16 == 0 => Some(n.to_int())
+    _ => fail("recurrent_read_ahead_bytes must be a nonnegative multiple of 16")
+  }
   let collective_window_sites = match fields.get("collective_window_sites") {
     None => 0
     Some(Number(n, ..)) if n >= 1.0 &&
@@ -171,6 +181,8 @@ fn execution_policy(j : Json) -> ExecutionPolicy raise {
     tensor_publication,
     exact_capacity_replay,
     collective_window_sites,
+    read_ahead_bytes,
+    verification: verification_policy(fields.get("verification")),
   }
 }
 
@@ -188,7 +200,8 @@ fn ExecutionPolicy::description(self : Self) -> String {
     Buffered(inner_tile~) => "buffered-k\{inner_tile}"
     FragmentPipeline(row_tile~) => "fragment-pipeline-m\{row_tile}"
   }
-  "recurrent=\{recurrent} projection_staging=\{staging} recurrent_projection_tile_rows=\{self.recurrent_tile_rows} recurrent_reuse_minimum_inner=\{self.recurrent_reuse_minimum_inner} sparse_projection_staging=\{Repr(self.sparse_staging)} sparse_projection_row_reuse=\{Repr(self.sparse_row_reuse)} expert_transport=\{Repr(self.transport)} expert_scale_partitions=\{self.scale_partitions} moe_reduction=\{Repr(self.moe_reduction)} projection_reduction=\{Repr(self.tensor_publication)} exact_capacity_replay=\{self.exact_capacity_replay} collective_window_sites=\{self.collective_window_sites}"
+  let proposal = self.verification.map(v => v.strategy).unwrap_or("off")
+  "recurrent=\{recurrent} projection_staging=\{staging} recurrent_projection_tile_rows=\{self.recurrent_tile_rows} recurrent_reuse_minimum_inner=\{self.recurrent_reuse_minimum_inner} sparse_projection_staging=\{Repr(self.sparse_staging)} sparse_projection_row_reuse=\{Repr(self.sparse_row_reuse)} expert_transport=\{Repr(self.transport)} expert_scale_partitions=\{self.scale_partitions} moe_reduction=\{Repr(self.moe_reduction)} projection_reduction=\{Repr(self.tensor_publication)} exact_capacity_replay=\{self.exact_capacity_replay} collective_window_sites=\{self.collective_window_sites} read_ahead=\{Repr(self.read_ahead_bytes)} proposal=\{proposal}"
 }
 
 ///|
@@ -209,6 +222,15 @@ fn ExecutionPolicy::replay(
 
 ///|
 test "exact prefill replay is explicit and does not change numerical choices" {
+  assert_eq(execution_policy({}).read_ahead_bytes, None)
+  assert_eq(
+    execution_policy({ "recurrent_read_ahead_bytes": 0 }).read_ahead_bytes,
+    Some(0),
+  )
+  assert_eq(
+    execution_policy({ "recurrent_read_ahead_bytes": 2097152 }).read_ahead_bytes,
+    Some(2097152),
+  )
   assert_true(execution_policy({}).replay(64) is CaptureDecodeCollectives)
   let p = execution_policy({ "collective_replay": "exact-capacity" })
   assert_true(p.replay(64) is CaptureExactCollectives(64))
@@ -306,6 +328,8 @@ test "unknown execution choices cannot silently use the serving baseline" {
     { "projection_staging": "buffered-k128" },
     { "recurrent_evaluation": "automatic" },
     { "moe_reduction": "automatic" },
+    { "recurrent_read_ahead_bytes": 17 },
+    { "recurrent_read_ahead_bytes": -16 },
     { "projection_reduction": "automatic" },
     { "collective_replay": "automatic" },
     { "collective_window_sites": 16 },

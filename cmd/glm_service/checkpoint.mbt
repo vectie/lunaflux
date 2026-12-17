@@ -21,6 +21,7 @@ fn inspect_checkpoint(
   root : @approved_fs.ApprovedRoot,
   kernels : @approved_fs.ApprovedRoot,
   plan : ServicePlan,
+  draft? : (DraftWeights, String),
 ) -> @materialize.PackedCheckpoint raise {
   let inventory = @inventory.CheckpointInventory::parse(
     @utf8.decode(read_bounded(kernels, plan.inventory, 1048576L)),
@@ -47,14 +48,16 @@ fn inspect_checkpoint(
     @streaming.StreamingSafetensorsDTypeSpec::opaque_one_byte("F8_E4M3"),
     @streaming.StreamingSafetensorsDTypeSpec::opaque_one_byte("F8_E4M3FN"),
   ]
-  @materialize.PackedCheckpoint::new(
-    @streaming.inspect_shards(
-      root,
-      inventory.shards(),
-      dtype_specs=dtypes,
-      limits=checkpoint_limits(plan.budget),
-    ),
+  let inspection = @streaming.inspect_shards(
+    root,
+    inventory.shards(),
+    dtype_specs=dtypes,
+    limits=checkpoint_limits(plan.budget),
   )
+  if draft is Some((w, strategy)) {
+    w.index(root, inventory.shards(), inspection, strategy)
+  }
+  @materialize.PackedCheckpoint::new(inspection)
 }
 
 ///|
@@ -80,8 +83,10 @@ fn prepare_rank(
   stage : @glm.GlmDecoderStage,
   rank : @rank.BatchedDecoderRank,
   collective : @device.TensorCollectiveOwner,
+  head : ProposalHead?,
 ) -> Unit raise {
-  let bytes = stage.required_device_bytes(checkpoint)
+  let bytes = stage.required_device_bytes(checkpoint) +
+    plan.extra_bytes(stage, ordinal)
   guard bytes <= plan.budget - plan.reserve &&
     rank.required_device_bytes() <= plan.reserve / 8L else {
     fail("GLM owner exceeds per-Spark envelope")
@@ -110,6 +115,8 @@ fn prepare_rank(
       replay=plan.execution.replay(plan.rows),
       replay_budget_bytes=plan.reserve / 4L,
       overlap_experts=true,
+      read_ahead_bytes?=plan.execution.read_ahead_bytes,
+      tap?=head.map(h => (index, next, counts) => h.tap(index, next, counts)),
       fuse_hyper=true,
       fuse_controls=true,
       defer_hyper=true,

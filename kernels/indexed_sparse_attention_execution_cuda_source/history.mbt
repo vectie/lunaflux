@@ -31,7 +31,13 @@ pub fn indexed_sparse_history_source(
   }
   let symbols = [
     symbol_prefix + "_begin",
-    symbol_prefix + "_copy",
+    symbol_prefix +
+    (if plan.attention().paged_history() is Some(domain) &&
+      domain.serial_pool_tail() {
+      "_copy_tail"
+    } else {
+      "_copy"
+    }),
     symbol_prefix + "_publish",
   ]
   let source =

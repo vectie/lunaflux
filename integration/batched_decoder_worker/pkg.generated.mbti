@@ -15,11 +15,12 @@ import {
 pub struct BatchedDecoderRank {
   // private fields
 }
-pub fn BatchedDecoderRank::begin(Self, @worker_wire.ValidatedPlanFrame, @worker_wire.CompletionFrameWriter) -> Unit raise
+pub fn BatchedDecoderRank::begin(Self, @worker_wire.ValidatedPlanFrame, @worker_wire.CompletionFrameWriter, draft? : ArrayView[Int32]) -> Unit raise
 pub fn BatchedDecoderRank::bind_executor(Self, @device.Context, submit~ : (Int32) -> Unit raise, poll~ : () -> Bool raise, close~ : () -> Unit raise, append_descriptors~ : ArrayView[@device.Allocation]) -> Unit raise
 pub fn BatchedDecoderRank::bind_sampling(Self, BatchedSampling) -> Unit raise
 pub fn BatchedDecoderRank::close(Self) -> Unit raise
 pub fn BatchedDecoderRank::commit(Self, pipeline_failed~ : Bool) -> Unit raise
+pub fn BatchedDecoderRank::discard_verification(Self) -> Unit raise
 pub fn BatchedDecoderRank::execution_failed(Self) -> Bool raise
 pub fn BatchedDecoderRank::geometry(Self) -> (Int32, Int32, Int32, Int32, Int32)
 pub fn BatchedDecoderRank::input(Self, @batched_decoder_frame.BatchInputPort) -> @device.Allocation raise
@@ -42,7 +43,7 @@ pub fn BatchedDecoderRank::submit(Self) -> Unit raise
 pub struct BatchedSampling {
   // private fields
 }
-pub fn BatchedSampling::new(maximum_outputs~ : Int32, vocabulary_size~ : Int32, prepare~ : (@worker_wire.ValidatedPlanFrame) -> Unit raise, begin~ : () -> Unit raise, poll~ : () -> Bool raise, token_at~ : (Int32) -> Int32 raise, close~ : () -> Unit raise) -> Self raise @batched_decoder_frame.BatchFrameError
+pub fn BatchedSampling::new(maximum_outputs~ : Int32, vocabulary_size~ : Int32, prepare~ : (@worker_wire.ValidatedPlanFrame) -> Unit raise, verify? : (@worker_wire.ValidatedPlanFrame, Int32) -> Unit raise, begin~ : () -> Unit raise, poll~ : () -> Bool raise, token_at~ : (Int32) -> Int32 raise, close~ : () -> Unit raise) -> Self raise @batched_decoder_frame.BatchFrameError
 
 // Type aliases
 

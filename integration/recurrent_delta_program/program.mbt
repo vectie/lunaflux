@@ -22,6 +22,7 @@ pub struct RecurrentDeltaProgram {
   priv mut launch_count : Int32
   priv mut status : State
   priv mut cache : @device.Allocation?
+  priv histories : Array[@device.Allocation]
   priv functions : Array[@device.Function]
   priv intermediates : Array[@device.Allocation]
   priv launches : Array[@device.OrderedKernelLaunch]
@@ -44,6 +45,7 @@ pub fn RecurrentDeltaProgram::new(
     launch_count: source.stage_count(),
     status: Fresh,
     cache: None,
+    histories: [],
     functions: [],
     intermediates: [],
     launches: [],
@@ -203,6 +205,7 @@ fn RecurrentDeltaProgram::prepare_program(
       for i in 0..<3 {
         let history = context.allocate(convolution.plan().state_bytes())
         self.intermediates.push(history)
+        self.histories.push(history)
         initialize_cache(context, history, convolution.plan().state_bytes())
         let convolved = context.allocate(convolution.plan().frame_bytes())
         self.intermediates.push(convolved)

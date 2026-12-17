@@ -196,7 +196,9 @@ pub fn PagedHistoryDomain::new(rows_per_page~ : Int32, physical_pages~ : Int32, 
 pub fn PagedHistoryDomain::pages_for(Self, Int32) -> Int32?
 pub fn PagedHistoryDomain::physical_row(Self, Int32, Int32) -> Int32?
 pub fn PagedHistoryDomain::physical_rows(Self) -> Int32
+pub fn PagedHistoryDomain::serial_pool_tail(Self) -> Bool
 pub fn PagedHistoryDomain::table_capacity(Self) -> Int32
+pub fn PagedHistoryDomain::with_serial_pool_tail(Self) -> Self
 
 #derive(Eq, @debug.Debug)
 pub struct PagedLookupLookahead {

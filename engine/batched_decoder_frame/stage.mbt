@@ -55,6 +55,9 @@ fn BatchedDecoderFrame::reserve_entry(
     guard available >= 0 else { raise CapacityExceeded }
     available
   }
+  if self.history is Some(domain) && domain.serial_pool_tail() {
+    guard entry == 0 && slot == 0 else { raise CapacityExceeded }
+  }
   self.pending_slots[entry] = slot
   self.pending_ids[entry] = id
   self.pending_generations[entry] = generation
@@ -88,6 +91,7 @@ pub fn BatchedDecoderFrame::stage(
   self : Self,
   frame : @wire.ValidatedPlanFrame,
   writer : @wire.CompletionFrameWriter,
+  draft~ : ArrayView[Int32] = [],
 ) -> Unit raise {
   self.require_idle()
   writer.validate_plan(frame)
@@ -96,6 +100,23 @@ pub fn BatchedDecoderFrame::stage(
   }
   let prefills = frame.prefill_count()
   let decodes = frame.decode_count()
+  let extra = draft.length()
+  if extra > 0 {
+    guard prefills == 0 &&
+      decodes == 1 &&
+      frame.token_count() == 1 &&
+      extra < self.sequences &&
+      extra < self.rows &&
+      self.history is Some(domain) &&
+      draft.all(token => token >= 0 && token < self.vocabulary) else {
+      raise BatchFrameError::InvalidCapacity
+    }
+    let row = frame.decode_row(0)
+    let (per_page, _, _, _) = domain.geometry()
+    guard extra < per_page - row.sequence_token_position() % per_page else {
+      raise BatchFrameError::InvalidPages
+    }
+  }
   guard prefills + decodes > 0 &&
     prefills + decodes <= self.sequences &&
     frame.token_count() <= self.rows else {
@@ -137,7 +158,7 @@ pub fn BatchedDecoderFrame::stage(
       row.request_generation_value(),
       row.sequence_token_position(),
       row.token_start(),
-      1,
+      1 + extra,
       false,
       true,
     )
@@ -146,14 +167,24 @@ pub fn BatchedDecoderFrame::stage(
       prefills + index,
       row.page_start(),
       row.page_length(),
-      row.sequence_token_position() + 1,
+      row.sequence_token_position() + 1 + extra,
     )
   }
-  guard self.active_rows == frame.token_count() else {
+  guard self.active_rows == frame.token_count() + extra else {
     raise BatchFrameError::InvalidPosition
   }
-  for token in 0..<self.active_rows {
+  for token in 0..<frame.token_count() {
     store_i32(self.inputs[1], token, frame.token_at(token))
+  }
+  if extra > 0 {
+    for i, token in draft {
+      store_i32(self.inputs[1], i + 1, token)
+    }
+    self.outputs = extra + 1
+    for i in 0..<self.outputs {
+      self.output_entries[i] = 0
+      store_i32(self.inputs[7], i, i)
+    }
   }
   store_i32(self.inputs[0], 0, prefills)
   store_i32(self.inputs[0], 1, decodes)
@@ -202,4 +233,14 @@ fn BatchedDecoderFrame::stage_pages(
     self.active_pages += length
   }
   store_i32(self.inputs[12], entry + 1, self.active_pages)
+}
+
+///|
+/// A scheduler may reserve more pages than today's frontier needs.
+pub fn BatchedDecoderFrame::page_rows(self : Self) -> Int32 {
+  if self.history is Some(domain) {
+    domain.geometry().0
+  } else {
+    0
+  }
 }

@@ -26,6 +26,9 @@ pub fn IndexedSparseAttentionFrame::prepare_retained(
     expected.capacity() == retained.capacity() &&
     expected.paged_history().map(d => d.geometry()) ==
     retained.paged_history().map(d => d.geometry()) &&
+    expected.paged_history().map(d => d.serial_pool_tail()) ==
+    retained.paged_history().map(d => d.serial_pool_tail()) &&
+    expected.raw_index_rows() == retained.raw_index_rows() &&
     expected.index_geometry() == retained.index_geometry() &&
     expected.attention_geometry() == retained.attention_geometry() else {
     raise @device.DeviceError::InvalidArgument(OrderedExecutorCreate)

@@ -27,6 +27,7 @@ pub struct ReductionBoundary {
 pub fn ReductionBoundary::fixed_gather(before_kernel~ : Int32, local_width~ : Int32, world~ : Int32, operation_id~ : Int32, send~ : @device.Allocation, receive~ : @device.Allocation) -> Self raise @device.DeviceError
 pub fn ReductionBoundary::new(before_kernel~ : Int32, width~ : Int32, operation_id~ : Int32, buffer~ : @device.Allocation, bfloat16? : Bool) -> Self
 pub fn ReductionBoundary::remap(Self, @parallel_ir.AdjacentFusion) -> Self raise @parallel_ir.ParallelError
+pub fn ReductionBoundary::with_read_ahead(Self, @device.OrderedKernelLaunch) -> Self
 
 // Type aliases
 

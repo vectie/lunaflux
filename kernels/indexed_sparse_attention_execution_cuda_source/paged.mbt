@@ -11,6 +11,11 @@ fn paged_pool_source(
   let pools = domain.physical_rows() / pool
   let (rows, _) = plan.capacity()
   let (page_rows, pages, history, sequences) = domain.geometry()
+  let source_base = if domain.serial_pool_tail() {
+    "((positions[row]/\{pool})*\{pool}%\{plan.raw_index_rows()})"
+  } else {
+    "first"
+  }
   let logit = @arithmetic.scalar_expression(
     @precision.SparseExpression::PoolLogit.expression(),
     [
@@ -93,10 +98,10 @@ fn paged_pool_source(
     $|  float accumulator=0.0f;
     $|  if(ready){
     $|   float maximum=-INFINITY;
-    $|   for(int offset=0;offset<\{pool};++offset){int raw=first+offset;float logit=\{logit};if(logit>maximum)maximum=logit;}
+    $|   for(int offset=0;offset<\{pool};++offset){int raw=\{source_base}+offset;float logit=\{logit};if(logit>maximum)maximum=logit;}
     $|   float denominator=0.0f;
-    $|   for(int offset=0;offset<\{pool};++offset){int raw=first+offset;float logit=\{logit};denominator=\{denominator};}
-    $|   for(int offset=0;offset<\{pool};++offset){int raw=first+offset;float logit=\{logit};__nv_bfloat16 probability=\{probability};accumulator=\{dot};}
+    $|   for(int offset=0;offset<\{pool};++offset){int raw=\{source_base}+offset;float logit=\{logit};denominator=\{denominator};}
+    $|   for(int offset=0;offset<\{pool};++offset){int raw=\{source_base}+offset;float logit=\{logit};__nv_bfloat16 probability=\{probability};accumulator=\{dot};}
     $|  }
     $|  \{write}
     $| }

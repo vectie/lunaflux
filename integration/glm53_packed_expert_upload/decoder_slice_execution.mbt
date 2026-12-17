@@ -102,6 +102,10 @@ pub fn GlmDecoderSlice::close(self : Self) -> Unit raise @device.DeviceError {
     queue.close()
     self.queue = None
   }
+  if self.read_ahead is Some(function) {
+    function.close()
+    self.read_ahead = None
+  }
   for layer in self.layers.rev() {
     layer.close()
   }

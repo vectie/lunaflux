@@ -73,6 +73,7 @@ pub fn BatchedDeviceSampler::binding(
     maximum_outputs=rows,
     vocabulary_size=vocabulary,
     prepare=plan => self.prepare(plan),
+    verify=(plan, rows) => self.prepare(plan, verification_rows=rows),
     begin=() => self.begin(),
     poll=() => self.poll(),
     token_at=row => self.token_at(row),

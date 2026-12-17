@@ -73,6 +73,20 @@ pub fn BatchedDecoderFrame::retire_stage(
 }
 
 ///|
+/// Both physical state and the peer's tentative step must retire before
+/// reusing this logical position. No published slot fields are changed.
+pub fn BatchedDecoderFrame::discard_verification(self : Self) -> Unit raise {
+  self.require_staged()
+  guard self.active_sequences == 1 &&
+    self.active_rows > 1 &&
+    self.outputs == self.active_rows else {
+    raise BatchFrameError::InvalidCapacity
+  }
+  self.completion.close()
+  self.state = Idle
+}
+
+///|
 /// Release only after the GPU and scheduler have retired the request. A late
 /// cancellation for an old generation cannot release a reused live slot.
 pub fn BatchedDecoderFrame::release_request(

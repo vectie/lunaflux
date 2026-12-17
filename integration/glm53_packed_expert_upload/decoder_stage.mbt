@@ -192,8 +192,15 @@ pub fn GlmDecoderStage::text_boundary(
 }
 
 ///|
-pub fn GlmDecoderStage::source_bytes(self : Self) -> Bytes {
-  self.text.source_bytes() + b"\n" + self.decoder.source_bytes()
+pub fn GlmDecoderStage::source_bytes(
+  self : Self,
+  read_ahead_bytes? : Int32,
+) -> Bytes {
+  let source = self.text.source_bytes() + b"\n" + self.decoder.source_bytes()
+  match read_ahead_bytes {
+    None => source
+    Some(n) => source + @block.read_ahead_source(n)
+  }
 }
 
 ///|
@@ -228,6 +235,8 @@ pub fn GlmDecoderStage::prepare_inputs(
   replay~ : @parallel.ReplayPolicy = Eager,
   replay_budget_bytes~ : Int64 = 0L,
   overlap_experts~ : Bool = false,
+  read_ahead_bytes? : Int32,
+  tap? : (Int32, @device.Allocation, @device.Allocation) -> @device.OrderedKernelLaunch? raise,
   fuse_hyper~ : Bool = false,
   fuse_controls~ : Bool = false,
   defer_hyper~ : Bool = false,
@@ -306,6 +315,8 @@ pub fn GlmDecoderStage::prepare_inputs(
     replay~,
     replay_budget_bytes~,
     overlap_experts~,
+    read_ahead_bytes?,
+    tap?,
     fuse_hyper~,
     fuse_controls~,
     defer_hyper~,

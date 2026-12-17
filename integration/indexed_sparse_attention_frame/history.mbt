@@ -31,6 +31,19 @@ pub fn IndexedSparseHistory::state_bytes(self : Self) -> Int64 {
 }
 
 ///|
+pub fn IndexedSparseHistory::metadata_bytes(self : Self) -> Int64 {
+  let sizes = self.source.plan().buffer_bytes()
+  sizes[4] +
+  sizes[5] +
+  (if self.source.plan().attention().paged_history() is Some(domain) &&
+    domain.serial_pool_tail() {
+    sizes[0] + sizes[1]
+  } else {
+    0L
+  })
+}
+
+///|
 pub fn IndexedSparseHistory::attention_plan(
   self : Self,
 ) -> @precision.IndexedSparseAttentionPrecision {
@@ -97,6 +110,7 @@ pub fn IndexedSparseHistory::prepare(
   let history = self.source.plan().attention().physical_history()
   let r = rows.to_int64()
   let h = history.to_int64()
+  let raw = self.source.plan().attention().raw_index_rows().to_int64()
   let buffers = self.buffers
   let arguments = [
     [
@@ -109,8 +123,8 @@ pub fn IndexedSparseHistory::prepare(
     ],
     [
       region(buffers[6], sizes[6], 4L),
-      region(index_keys, sizes[0] / h * r, 2L),
-      region(pool_gate_scores, sizes[1] / h * r, 2L),
+      region(index_keys, sizes[0] / raw * r, 2L),
+      region(pool_gate_scores, sizes[1] / raw * r, 2L),
       region(keys, sizes[2] / h * r, 2L),
       region(values, sizes[3] / h * r, 2L),
       region(buffers[0], sizes[0], 2L),
@@ -127,6 +141,10 @@ pub fn IndexedSparseHistory::prepare(
   if input_positions is Some(positions) {
     arguments[0].push(region(positions, r * 4L, 4L))
     arguments[0].append(paging)
+    if self.source.plan().attention().paged_history() is Some(domain) &&
+      domain.serial_pool_tail() {
+      arguments[1].push(region(positions, r * 4L, 4L))
+    }
   }
   for stage in 0..<3 {
     let (grid_x, block_x) = self.source.launch(stage)
@@ -160,6 +178,26 @@ pub fn IndexedSparseHistory::launches(
     raise InvalidArgument(OrderedExecutorCreate)
   }
   self.launches[:]
+}
+
+///|
+/// Paged K/V payload is append-only at positions at or past the frontier.
+/// Restore validity generations and counts. A pooled key is visible only
+/// after all of its positions have been rewritten by the causal append.
+pub fn IndexedSparseHistory::append_metadata(
+  self : Self,
+  state : Array[@device.Allocation],
+) -> Unit raise @device.DeviceError {
+  guard self.status is Prepared &&
+    self.source.plan().attention().paged_history() is Some(_) else {
+    raise InvalidArgument(OrderedExecutorCreate)
+  }
+  state.push(self.buffers[4])
+  state.push(self.buffers[5])
+  if self.source.plan().attention().paged_history().unwrap().serial_pool_tail() {
+    state.push(self.buffers[0])
+    state.push(self.buffers[1])
+  }
 }
 
 ///|

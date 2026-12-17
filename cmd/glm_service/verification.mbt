@@ -1,0 +1,307 @@
+///|
+priv struct VerificationPolicy {
+  strategy : String
+  maximum_rows : Int32
+  lookup : @lookup.PromptLookup
+  dynamic : Bool
+}
+
+///|
+fn verification_policy(value : Json?) -> VerificationPolicy? raise {
+  guard value is Some(j) else { return None }
+  let strategy = if j is Object(m) && m.contains("method") {
+    json_string(j, "method")
+  } else {
+    "lookup"
+  }
+  guard strategy == "lookup" || strategy == "mtp" || strategy == "dflash2" else {
+    fail("unsupported GLM draft strategy")
+  }
+  let maximum_rows = json_int(j, "maximum_rows")
+  let dynamic = json_optional_bool(j, "dynamic")
+  guard maximum_rows > 1 &&
+    (strategy != "mtp" || maximum_rows == 2) &&
+    (strategy != "dflash2" || maximum_rows <= 8) else {
+    fail("verification requires multiple output rows")
+  }
+  Some({
+    strategy,
+    maximum_rows,
+    dynamic,
+    lookup: @lookup.PromptLookup::new(
+      minimum_match=json_int(j, "minimum_match"),
+      maximum_match=json_int(j, "maximum_match"),
+      lookback_tokens=json_int(j, "lookback_tokens"),
+    ),
+  })
+}
+
+///|
+fn ServicePlan::extra_bytes(
+  self : ServicePlan,
+  stage : @glm.GlmDecoderStage,
+  ordinal : Int32,
+) -> Int64 {
+  if self.execution.verification is Some(policy) {
+    stage.verification_bytes() +
+    (if ordinal == 0 { draft_budget(policy.strategy) } else { 0L })
+  } else {
+    0L
+  }
+}
+
+///|
+priv struct VerificationSession {
+  policy : VerificationPolicy
+  history : Array[Int32]
+  draft : Array[Int32]
+  page_tokens : Int32
+  mut id : UInt64
+  mut generation : UInt64
+  mut end : Int32
+  mut width : Int32
+  mut baseline_ms : UInt64
+  mut single : UInt64
+  mut debt_ms : UInt64
+  mut attempted : Int32
+  mut proposed : Int32
+  mut accepted : Int32
+  mut rejected : Int32
+  mut verification_ms : UInt64
+}
+
+///|
+fn VerificationSession::new(
+  policy : VerificationPolicy,
+  context : Int32,
+  page_tokens : Int32,
+) -> Self {
+  {
+    policy,
+    history: Array::make(context, 0),
+    draft: Array::make(policy.maximum_rows - 1, 0),
+    page_tokens,
+    id: 0UL,
+    generation: 0UL,
+    end: 0,
+    width: if policy.dynamic {
+      2
+    } else {
+      policy.maximum_rows
+    },
+    baseline_ms: 0UL,
+    single: 0UL,
+    debt_ms: 0UL,
+    attempted: 0,
+    proposed: 0,
+    accepted: 0,
+    rejected: 0,
+    verification_ms: 0UL,
+  }
+}
+
+///|
+fn ServicePlan::verifier(self : ServicePlan) -> VerificationSession? {
+  self.execution.verification.map(policy => {
+    VerificationSession::new(policy, self.context, self.history().geometry().0)
+  })
+}
+
+///|
+/// Only accept history tokens as scheduler-owned inputs. No rejected row,
+/// previous request, cached future output, or reference answer enters lookup.
+fn VerificationSession::observe(
+  self : Self,
+  plan : @wire.ValidatedPlanFrame,
+  cached : Bool,
+  head : ProposalHead?,
+) -> ArrayView[Int32] raise {
+  guard plan.prefill_count() + plan.decode_count() == 1 else {
+    fail("single-stream verification")
+  }
+  let decode = plan.decode_count() == 1
+  let (id, generation, position) = if decode {
+    let r = plan.decode_row(0)
+    (
+      r.request_id_value(),
+      r.request_generation_value(),
+      r.sequence_token_position(),
+    )
+  } else {
+    let r = plan.prefill_row(0)
+    (
+      r.request_id_value(),
+      r.request_generation_value(),
+      r.sequence_token_start(),
+    )
+  }
+  if !decode && position == 0 {
+    self.retire(self.id, self.generation)
+    self.id = id
+    self.generation = generation
+  }
+  guard self.id == id &&
+    self.generation == generation &&
+    position == self.end &&
+    plan.token_count() <= self.history.length() - position else {
+    fail("uncommitted history position")
+  }
+  for i in 0..<plan.token_count() {
+    self.history[position + i] = plan.token_at(i)
+  }
+  self.end += plan.token_count()
+  if cached {
+    return self.draft[:0]
+  }
+  let skip = !decode ||
+    (self.policy.dynamic && (self.single == 0UL || self.debt_ms > 0UL))
+  let limit = (self.width - 1)
+    .min(self.page_tokens - position % self.page_tokens - 1)
+    .min(self.history.length() - self.end)
+  if head is Some(h) {
+    let generated = h.advance(
+      self.history,
+      position,
+      self.draft,
+      if skip {
+        0
+      } else {
+        limit
+      },
+    )
+    if generated >= 0 {
+      return self.draft[:generated]
+    }
+  }
+  if skip {
+    return self.draft[:0]
+  }
+  let n = self.policy.lookup.copy_continuation(
+    self.history[:self.end],
+    self.draft,
+    limit~,
+  )
+  self.draft[:n]
+}
+
+///|
+/// A rejected window includes the measured restore and replay cost. Recover
+/// that time in plain steps before trying again. Widen only when the complete
+/// window beats equal work at this request's measured single-step rate.
+fn VerificationSession::record(
+  self : Self,
+  extra : Int32,
+  retried : Bool,
+  ms : UInt64,
+) -> Unit {
+  if extra == 0 {
+    self.single += 1UL
+    self.baseline_ms += ms
+    self.debt_ms = if self.debt_ms > ms { self.debt_ms - ms } else { 0UL }
+    return
+  }
+  self.attempted += 1
+  self.verification_ms += ms
+  self.proposed += extra
+  if retried {
+    self.rejected += 1
+  } else {
+    self.accepted += extra
+  }
+  if !self.policy.dynamic || self.single == 0UL {
+    return
+  }
+  let delivered = if retried { 1 } else { extra + 1 }
+  let reference = self.baseline_ms * delivered.to_uint64() / self.single
+  if retried || ms >= reference {
+    self.width = (self.width - 1).max(2)
+    self.debt_ms = if ms > reference {
+      ms - reference
+    } else {
+      self.baseline_ms / self.single
+    }
+  } else if self.width == delivered {
+    self.width = (self.width + 1).min(self.policy.maximum_rows)
+  }
+}
+
+///|
+fn VerificationSession::retire(
+  self : Self,
+  id : UInt64,
+  generation : UInt64,
+) -> Unit {
+  if id != self.id || generation != self.generation {
+    return
+  }
+  self.id = 0UL
+  self.generation = 0UL
+  self.end = 0
+  self.width = if self.policy.dynamic { 2 } else { self.policy.maximum_rows }
+  self.baseline_ms = 0UL
+  self.single = 0UL
+  self.debt_ms = 0UL
+  self.attempted = 0
+  self.proposed = 0
+  self.accepted = 0
+  self.rejected = 0
+  self.verification_ms = 0UL
+}
+
+///|
+test "a verified but costly block shrinks, rollback cost delays retry" {
+  let p = verification_policy(
+    Some({
+      "maximum_rows": 4,
+      "dynamic": true,
+      "minimum_match": 2,
+      "maximum_match": 8,
+      "lookback_tokens": 512,
+    }),
+  ).unwrap()
+  let s = VerificationSession::new(p, 1024, 16)
+  s.record(0, false, 80UL)
+  s.record(1, false, 120UL)
+  assert_eq(s.width, 3)
+  s.record(2, false, 270UL)
+  assert_eq(s.width, 2)
+  assert_eq(s.debt_ms, 30UL)
+  s.record(0, false, 80UL)
+  s.record(1, true, 240UL)
+  assert_eq(s.debt_ms, 160UL)
+  assert_eq(s.accepted, 3)
+  assert_eq(s.rejected, 1)
+  s.retire(0UL, 0UL)
+  assert_eq(s.proposed, 0)
+  assert_eq(s.width, 2)
+}
+
+///|
+test "native head only chains one position, flash block never exceeds seven proposals" {
+  for (name, rows) in [("mtp", 2), ("dflash2", 8)] {
+    let j : Json = {
+      "method": Json::string(name),
+      "maximum_rows": Json::number(rows.to_double()),
+      "minimum_match": 2,
+      "maximum_match": 4,
+      "lookback_tokens": 128,
+    }
+    let policy = verification_policy(Some(j)).unwrap()
+    assert_eq(policy.maximum_rows, rows)
+    assert_true(draft_budget(policy.strategy) > 0L)
+  }
+  for (name, rows) in [("mtp", 3), ("dflash2", 9), ("unknown", 2)] {
+    let j : Json = {
+      "method": Json::string(name),
+      "maximum_rows": Json::number(rows.to_double()),
+      "minimum_match": 2,
+      "maximum_match": 4,
+      "lookback_tokens": 128,
+    }
+    try verification_policy(Some(j)) catch {
+      _ => ()
+    } noraise {
+      _ => fail("invalid proposal width")
+    }
+  }
+}

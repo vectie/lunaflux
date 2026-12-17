@@ -3,6 +3,7 @@ pub fn BatchedDecoderRank::begin(
   self : Self,
   plan : @wire.ValidatedPlanFrame,
   writer : @wire.CompletionFrameWriter,
+  draft~ : ArrayView[Int32] = [],
 ) -> Unit raise {
   guard self.state is Ready else { raise @frame.BatchFrameError::Busy }
   guard !self.outputs_token ||
@@ -10,10 +11,16 @@ pub fn BatchedDecoderRank::begin(
     !requires_stochastic(plan) else {
     raise @frame.BatchFrameError::InvalidCapacity
   }
-  self.frame.stage(plan, writer)
+  self.frame.stage(plan, writer, draft~)
   self.state = Failed
   if self.sampling is Some(sampling) {
-    (sampling.prepare)(plan)
+    if draft.is_empty() {
+      (sampling.prepare)(plan)
+    } else if sampling.verify is Some(verify) {
+      verify(plan, draft.length() + 1)
+    } else {
+      raise @frame.BatchFrameError::InvalidCapacity
+    }
   }
   for index in 0..<self.ports.length() {
     let port = self.ports[index]
@@ -237,6 +244,15 @@ pub fn BatchedDecoderRank::commit(
   if !self.frame.is_faulted() {
     self.state = Ready
   }
+}
+
+///|
+pub fn BatchedDecoderRank::discard_verification(self : Self) -> Unit raise {
+  guard self.state is Retired && !self.failed else {
+    raise @frame.BatchFrameError::Busy
+  }
+  self.frame.discard_verification()
+  self.state = Ready
 }
 
 ///|

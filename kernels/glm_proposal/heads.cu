@@ -1,0 +1,262 @@
+// Offline sm_121a module. Every entry point takes device addresses only.
+// One controller per request: previous target row count, absolute start,
+// next input token, draft width, then one successor id per committed row.
+#include <cuda_bf16.h>
+#include <cuda_fp8.h>
+using B = __nv_bfloat16;
+#define K extern "C" __global__ void
+__device__ float f(B x){return __bfloat162float(x);}
+__device__ B b(float x){return __float2bfloat16(x);}
+__device__ float sum32(float x){
+  for(int i=16;i;i/=2)x+=__shfl_xor_sync(0xffffffff,x,i);
+  return x;
+}
+__device__ float total(float v){
+  __shared__ float lanes[8];
+  int i=threadIdx.x;
+  v=sum32(v);
+  if(!(i%32))lanes[i/32]=v;
+  __syncthreads();
+  float t=sum32(i%32<blockDim.x/32?lanes[i%32]:0.f);
+  __syncthreads();
+  return t;
+}
+// Mean over hyperconnection streams, with a separate output slice per tap.
+K lf_tap(const B*x,B*out,const int*counts){
+  int r=blockIdx.y,i=blockIdx.x*256+threadIdx.x;
+  if(r>=counts[3])return;
+  x+=r*16384+i;
+  out[r*20480+i]=b(.25f*(f(x[0])+f(x[4096])+f(x[8192])+f(x[12288])));
+}
+#define MAT(N) K lf_mv##N(const B*w,const B*x,B*y,const int*c){ \
+ int k=blockIdx.x*8+threadIdx.x/32,r=blockIdx.y; \
+ if(gridDim.y==32 && r>=c[0])return; \
+ float v=0; \
+ for(int j=threadIdx.x%32;j<N;j+=32)v=fmaf(f(w[k*N+j]),f(x[r*N+j]),v); \
+ v=sum32(v);if(!(threadIdx.x%32))y[r*gridDim.x*8+k]=b(v); }
+MAT(512)
+MAT(1024)
+MAT(1536)
+MAT(2048)
+MAT(4096)
+MAT(8192)
+MAT(12288)
+MAT(16384)
+MAT(20480)
+template<int N>
+__device__ void norm(const B*x,const B*w,B*y){
+  float s=0;
+  for(int j=threadIdx.x;j<N;j+=256)s+=f(x[j])*f(x[j]);
+  float a=rsqrtf(total(s)/N+1e-5f);
+  for(int j=threadIdx.x;j<N;j+=256)y[j]=b(f(x[j])*a*f(w[j]));
+}
+#define NORM(N) K lf_rms##N(const B*x,const B*w,B*y,const int*c){ \
+ int r=blockIdx.x;if(gridDim.x==32 && r>=c[0])return;norm<N>(x+r*N,w,y+r*N); }
+NORM(4096)
+NORM(1536)
+NORM(512)
+K lf_gate(B*g,const B*u){
+  int i=(blockIdx.y*gridDim.x+blockIdx.x)*256+threadIdx.x;
+  float x=f(g[i]);
+  g[i]=b(f(b(x/(1.f+expf(-x))))*f(u[i]));
+}
+// Use both BF16 vocabulary halves. Leave the target sampler and RNG alone.
+K lf_vocab(const B*x,const B*lo,const B*hi,float*logits,const int*c){
+  int r=blockIdx.y,i=blockIdx.x*8+threadIdx.x/32;
+  if(r>=c[3])return;
+  const B*w=i<77440?lo+i*4096:hi+(i-77440)*4096;
+  float v=0;
+  for(int j=threadIdx.x%32;j<4096;j+=32)v+=f(w[j])*f(x[r*4096+j]);
+  v=sum32(v);
+  if(!(threadIdx.x%32))logits[r*154880+i]=v;
+}
+__device__ void max_pair(float &v,int &id,float *a,int *k){
+  int t=threadIdx.x;
+  a[t]=v;k[t]=id;
+  __syncthreads();
+  for(int i=128;i;i/=2){
+    if(t<i && (a[t+i]>a[t] || (a[t+i]==a[t] && k[t+i]<k[t]))){
+      a[t]=a[t+i];k[t]=k[t+i];
+    }
+    __syncthreads();
+  }
+  v=a[0];id=k[0];
+  __syncthreads();
+}
+K lf_best(float*logits,int*ids,float*values,const int*c){
+  int r=blockIdx.y;
+  if(r>=c[3])return;
+  __shared__ float a[256];__shared__ int k[256];
+  logits+=r*154880;
+  for(int j=0;j<(gridDim.y==1?1:16);j++){
+    float v=-INFINITY;int id=154880;
+    for(int i=threadIdx.x;i<154880;i+=256)if(logits[i]>v){v=logits[i];id=i;}
+    max_pair(v,id,a,k);
+    if(!threadIdx.x){
+      ids[r*16+j]=id;values[r*16+j]=v;
+      if(id<154880)logits[id]=-INFINITY;
+    }
+    __syncthreads();
+  }
+}
+K lf_mask(const B*embedding,B*x,const int*c){
+  int i=blockIdx.x*256+threadIdx.x,r=blockIdx.y;
+  x[r*4096+i]=embedding[(r?154856:c[2])*4096+i];
+}
+template<bool add>
+__device__ void conv(const B*z,const B*d,const B*w,B*y){
+  int r=blockIdx.y,i=blockIdx.x*256+threadIdx.x,j=4096*r+i;
+  d+=1024*r+512*add+i/16;
+  float v=(f(w[i])+f(d[0]))*f(z[j]);
+  if(r)v+=(f(w[i+4096])+f(d[256]))*f(z[j-4096]);
+  y[j]=add?b(f(y[j])+f(b(v))):b(v);
+}
+K lf_pre(const B*z,const B*d,const B*w,B*y){conv<false>(z,d,w,y);}
+K lf_post(const B*z,const B*d,const B*w,B*y){conv<true>(z,d,w,y);}
+__device__ void rotate(const B*x,const B*w,int pos,B*out){
+  int i=threadIdx.x;
+  float u=f(x[i]),v=f(x[i+64]);
+  float a=rsqrtf(total(u*u+v*v)/128+1e-5f);
+  float s,co;sincosf(pos*powf(10000.f,-i/64.f),&s,&co);
+  u*=a*f(w[i]);v*=a*f(w[i+64]);
+  out[i]=b(u*co-v*s);out[i+64]=b(u*s+v*co);
+}
+K lf_remember(const B*k,const B*v,const B*w,B*ring,const int*c){
+  int r=blockIdx.y,h=blockIdx.x,p=c[1]+r;
+  if(r>=c[0])return;
+  int j=r*1024+h*128;
+  B*dst=ring+(p%2048)*1024+h*128;
+  rotate(k+j,w,p,dst);
+  for(int i=threadIdx.x;i<128;i+=64)dst[2048*1024+i]=v[j+i];
+}
+K lf_rotate(B*x,const B*w,const int*c){
+  int r=blockIdx.y;
+  B*p=x+(r*gridDim.x+blockIdx.x)*128;
+  rotate(p,w,c[0]+c[1]+r,p);
+}
+// One warp per query head. The mask block attends bidirectionally, but only
+// to the causal committed prefix in the rolling context cache.
+K lf_flash(const B*q,const B*k,const B*v,const B*ring,B*y,const int*c){
+  int r=blockIdx.y,h=blockIdx.x,j=threadIdx.x;
+  int end=c[1]+c[0],lo=max(0,end+r-2047);
+  int base=(r*32+h)*128+j;
+  float m=-INFINITY,z=0,t[4]={};
+  for(int p=lo;p<end+8;p++){
+    int col=(p<end?p%2048:p-end)*1024+h/4*128+j;
+    const B*key=p<end?ring:k;
+    const B*val=p<end?ring+2048*1024:v;
+    float dot=0;
+    for(int i=0;i<4;i++)dot+=f(q[base+i*32])*f(key[col+i*32]);
+    float score=sum32(dot)*0.08838834765f;
+    float a=fmaxf(score,m),scale=expf(m-a),w=expf(score-a);
+    for(int i=0;i<4;i++)t[i]=scale*t[i]+w*f(val[col+i*32]);
+    z=z*scale+w;m=a;
+  }
+  for(int i=0;i<4;i++)y[base+i*32]=b(t[i]/z);
+}
+K lf_select(const int*ids,const float*values,const B*g,const B*pred,const B*succ,int*out,const int*c){
+  int i=threadIdx.x,prev=c[2];
+  for(int r=0;r<c[3];r++){
+    float high=-INFINITY;int best=-1;
+    for(int j=16*r;j<16*(r+1);j++){
+      int id=ids[j];
+      if(id<0||id>=154880)continue;
+      float s=values[j]+total(f(g[r*256+i])*f(pred[prev*256+i])*f(succ[id*256+i]));
+      if(s>high){high=s;best=id;}
+    }
+    if(!i)out[r]=best;
+    if(best<0)return;
+    prev=best;
+  }
+}
+// Native next-token layer. Its cache is indexed by absolute *target* row.
+// The assignment for row t uses hidden[t] and the committed token at t+1.
+K lf_pair(const B*res,const B*normw,const B*table,const B*en,const B*hn,B*pair,const int*c){
+  int r=blockIdx.x,i=threadIdx.x;
+  if(r>=c[0])return;
+  res+=r*16384;
+  B*y=pair+r*8192;
+  for(int j=i;j<4096;j+=256){
+    y[4096+j]=b(.25f*(f(res[j])+f(res[j+4096])+f(res[j+8192])+f(res[j+12288])));
+    y[j]=(c[1]+r)?table[c[4+r]*4096+j]:b(0);
+  }
+  __syncthreads();
+  norm<4096>(y,en,y);
+  norm<4096>(y+4096,normw,y+4096);
+  norm<4096>(y+4096,hn,y+4096);
+}
+K lf_store(const B*kv,B*cache,const int*c){
+  int r=blockIdx.y,j=blockIdx.x*256+threadIdx.x;
+  if(r<c[0])cache[(c[1]+r)*32768+j]=kv[r*32768+j];
+}
+K lf_last(const B*x,B*y,const int*c){
+  int j=blockIdx.x*256+threadIdx.x;
+  y[j]=x[4096*(c[0]-1)+j];
+}
+// Before the first possible sparse eviction every causal key participates.
+// The controller falls back at that boundary, never discarding old keys.
+K lf_mla(const B*q,const B*cache,B*y,const int*c){
+  int h=blockIdx.x,i=threadIdx.x;
+  float m=-INFINITY,s=0,z=0;
+  __shared__ float score[2048];
+  for(int p=i/32;p<c[0]+c[1];p+=8){
+    float d=0;
+    for(int j=i%32;j<256;j+=32)d+=f(q[h*256+j])*f(cache[p*32768+h*512+j]);
+    d=sum32(d);
+    if(!(i%32))score[p]=d/16.f;
+  }
+  __syncthreads();
+  for(int p=0;p<c[0]+c[1];p++)m=fmaxf(m,score[p]);
+  for(int p=0;p<c[0]+c[1];p++){
+    float w=expf(score[p]-m);
+    z+=w*f(cache[p*32768+h*512+256+i]);
+    s+=w;
+  }
+  y[h*256+i]=b(z/s);
+}
+K lf_add(B*x,const B*y){
+  int j=blockIdx.x*256+threadIdx.x;
+  x[j]=b(f(x[j])+f(y[j]));
+}
+K lf_route(const B*g,const float*bias,int*ids,float*mix){
+  if(threadIdx.x)return;
+  float sum=0;
+  for(int i=0;i<8;i++){
+    float m=-INFINITY;int id=0;
+    for(int e=0;e<288;e++){
+      bool used=false;
+      for(int k=0;k<i;k++)used|=ids[k]==e;
+      float a=1.f/(1.f+expf(-f(g[e])));
+      if(!used && a+bias[e]>m){id=e;m=a+bias[e];mix[i]=a;}
+    }
+    ids[i]=id;sum+=mix[i];
+  }
+  for(int i=0;i<8;i++)mix[i]*=2.5f/sum;
+}
+// Expert-major [down,gate,up], raw E2M1 pairs and unmodified E4M3 block scales.
+template<int N,int P>
+__device__ void expert(const unsigned char*w,const __nv_fp8_e4m3*scale,const float*global,
+                      const int*ids,const B*x,B*y){
+  int k=blockIdx.x*8+threadIdx.x/32,r=blockIdx.y,e=3*ids[r]+P;
+  long long offset=8388608LL*e+k*N;
+  if(P==0)x+=r*N;
+  float v=0;
+  for(int j=threadIdx.x%32*2;j<N;j+=64){
+    int u=w[(offset+j)/2];
+    float a=float(scale[(offset+j)/16]);
+    float lut[8]={0,.5f,1,1.5f,2,3,4,6};
+    v+=a*((u&8?-1.f:1.f)*lut[u&7]*f(x[j])+(u&128?-1.f:1.f)*lut[(u>>4)&7]*f(x[j+1]));
+  }
+  v=sum32(v);
+  if(!(threadIdx.x%32))y[r*8*gridDim.x+k]=b(v*global[e]);
+}
+#define EXPERT(P,N) K lf_expert##P(const unsigned char*w,const __nv_fp8_e4m3*s,const float*g,const int*ids,const B*x,B*y){expert<N,P>(w,s,g,ids,x,y);}
+EXPERT(0,2048)
+EXPERT(1,4096)
+EXPERT(2,4096)
+K lf_merge(B*x,const B*shared,const B*partial,const float*mix){
+  int i=blockIdx.x*256+threadIdx.x;
+  float t=f(shared[i]);
+  for(int k=0;k<8;k++)t+=mix[k]*f(partial[4096*k+i]);
+  x[i]=b(f(x[i])+t);
+}

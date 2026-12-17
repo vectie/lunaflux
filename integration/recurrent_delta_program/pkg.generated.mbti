@@ -36,6 +36,7 @@ pub struct RecurrentDeltaProgram {
   // private fields
 }
 pub fn RecurrentDeltaProgram::abort(Self) -> Unit raise @device.DeviceError
+pub fn RecurrentDeltaProgram::append_state(Self, Array[@device.Allocation]) -> Unit raise @device.DeviceError
 pub fn RecurrentDeltaProgram::close(Self) -> Unit raise @device.DeviceError
 pub fn RecurrentDeltaProgram::launches(Self) -> ArrayView[@device.OrderedKernelLaunch] raise @device.DeviceError
 pub fn RecurrentDeltaProgram::new(@recurrent_delta_execution_cuda_source.RecurrentDeltaCudaSource) -> Self

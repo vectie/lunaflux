@@ -5,6 +5,7 @@
 /// owned and close drains its leases before model allocations are released.
 pub struct BatchedSampling {
   priv prepare : (@wire.ValidatedPlanFrame) -> Unit raise
+  priv verify : ((@wire.ValidatedPlanFrame, Int32) -> Unit raise)?
   priv begin : () -> Unit raise
   priv poll : () -> Bool raise
   priv token_at : (Int32) -> Int32 raise
@@ -18,6 +19,7 @@ pub fn BatchedSampling::new(
   maximum_outputs~ : Int32,
   vocabulary_size~ : Int32,
   prepare~ : (@wire.ValidatedPlanFrame) -> Unit raise,
+  verify? : (@wire.ValidatedPlanFrame, Int32) -> Unit raise,
   begin~ : () -> Unit raise,
   poll~ : () -> Bool raise,
   token_at~ : (Int32) -> Int32 raise,
@@ -28,6 +30,7 @@ pub fn BatchedSampling::new(
   }
   {
     prepare,
+    verify,
     begin,
     poll,
     token_at,

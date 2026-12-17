@@ -21,7 +21,7 @@ pub fn BatchedDeviceSampler::binding(Self) -> @batched_decoder_worker.BatchedSam
 pub fn BatchedDeviceSampler::close(Self) -> Unit raise
 pub fn BatchedDeviceSampler::new(@device.Context, @device.Module, @device.Allocation, @elementwise_physical_ir.FullVocabularySamplingProgram, maximum_device_bytes~ : Int64, maximum_host_bytes~ : Int64) -> Self raise
 pub fn BatchedDeviceSampler::poll(Self) -> Bool raise
-pub fn BatchedDeviceSampler::prepare(Self, @worker_wire.ValidatedPlanFrame) -> Unit raise
+pub fn BatchedDeviceSampler::prepare(Self, @worker_wire.ValidatedPlanFrame, verification_rows? : Int32) -> Unit raise
 pub fn BatchedDeviceSampler::token_at(Self, Int32) -> Int32 raise
 
 // Type aliases

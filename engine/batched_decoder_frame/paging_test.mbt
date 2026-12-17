@@ -1,6 +1,7 @@
 ///|
 fn paged_host(
   physical_pages~ : Int32 = 8,
+  serial~ : Bool = false,
 ) -> @batched_decoder_frame.BatchedDecoderFrame raise {
   let domain = @history.PagedHistoryDomain::new(
     rows_per_page=2,
@@ -15,7 +16,7 @@ fn paged_host(
     maximum_context=8,
     vocabulary_size=16,
     model_generation=9UL,
-    paged_history=domain,
+    paged_history=if serial { domain.with_serial_pool_tail() } else { domain },
   )
 }
 
@@ -109,4 +110,54 @@ test "page DMA never copies stale capacity and counts follow reused requests" {
   assert_eq(port(host, PageOffsets), [0, 1])
   ignore(host.complete([2], execution_failed=false))
   host.close()
+}
+
+///|
+test "transactional decode stages all positions and rollback preserves frontier" {
+  let host = paged_host(serial=true)
+  defer host.close()
+  let (_, prefill, writer) = plan(
+    [(10UL, 0UL, 0, [1, 2], false, true, false)],
+    page_rows=2,
+  )
+  host.stage(prefill, writer)
+  ignore(host.complete([3], execution_failed=false))
+  let (_, extra, ew) = plan(
+    [(20UL, 0UL, 0, [6], false, true, false)],
+    page_rows=2,
+  )
+  try host.stage(extra, ew) catch {
+    @batched_decoder_frame.BatchFrameError::CapacityExceeded => ()
+    e => raise e
+  } noraise {
+    _ => fail("serial history reused by another request")
+  }
+  ew.abort()
+  let (_, decode, dw) = plan(
+    [(10UL, 0UL, 2, [3], true, false, false)],
+    page_rows=2,
+  )
+  host.stage(decode, dw, draft=[4])
+  assert_eq(port(host, TokenIds), [3, 4])
+  assert_eq(port(host, Positions), [2, 3])
+  assert_eq(port(host, SequenceOffsets), [0, 2])
+  assert_eq(port(host, SelectedRows), [0, 1])
+  host.discard_verification()
+  let (_, again, aw) = plan(
+    [(10UL, 0UL, 2, [3], true, false, false)],
+    page_rows=2,
+  )
+  host.stage(again, aw)
+  ignore(host.complete([5], execution_failed=false))
+  let (_, boundary, bw) = plan(
+    [(10UL, 0UL, 3, [5], true, false, false)],
+    page_rows=2,
+  )
+  try host.stage(boundary, bw, draft=[6]) catch {
+    @batched_decoder_frame.BatchFrameError::InvalidPages => ()
+    e => raise e
+  } noraise {
+    _ => fail("cross-page speculation")
+  }
+  bw.abort()
 }

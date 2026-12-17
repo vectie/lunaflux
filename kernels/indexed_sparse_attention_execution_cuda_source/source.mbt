@@ -36,7 +36,12 @@ pub fn indexed_sparse_attention_source(
       }
     })
   let symbols = [
-    symbol_prefix + "_pool",
+    symbol_prefix +
+    (if plan.paged_history() is Some(domain) && domain.serial_pool_tail() {
+      "_pool_tail"
+    } else {
+      "_pool"
+    }),
     symbol_prefix + "_index",
     symbol_prefix + "_attention_retained_scores_v1",
     symbol_prefix + "_index_scores",

@@ -39,6 +39,7 @@ fn capture_collective_frame(
     // The enclosing owner destroys ALL previously captured bucket graphs
     // before aborting the shared communicator and draining operand leases.
     let mut next = first
+    let mut read_index = 0
     for site in first_site..<end_site {
       let boundary = boundaries[site]
       while next < boundary.before_kernel {
@@ -46,6 +47,21 @@ fn capture_collective_frame(
         next += 1
       }
       queue.join_before(next - first)
+      // The extra stream is shared across the window. Re-recording these
+      // events is safe after the previous wait has been submitted. No
+      // host polling or allocation is added to graph replay.
+      let prefetch = rows == 1 && boundary.read_ahead is Some(_)
+      if prefetch {
+        let side = queue.branches[queue.branches.length() - 1]
+        side.ready.record(stream)
+        side.stream.wait_event(side.ready)
+        side.queue.enqueue(read_index)
+        read_index += 1
+        if read_index == side.queue.kernel_count() {
+          side.queue.record_completion()
+        }
+        side.done.record(side.stream)
+      }
       owner.submit(
         generation~,
         plan_sequence=1UL,
@@ -73,6 +89,9 @@ fn capture_collective_frame(
         guard clock.read_into(stamp) && stamp.val - started < timeout_millis else {
           raise Busy(TensorCollectiveExecute)
         }
+      }
+      if prefetch {
+        stream.wait_event(queue.branches[queue.branches.length() - 1].done)
       }
     }
     while next < end {

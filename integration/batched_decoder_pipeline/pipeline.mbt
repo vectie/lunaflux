@@ -5,6 +5,8 @@ priv enum State {
   Dispatching
   Executing
   Committing
+  RollingBack
+  Delivering
   Releasing
   Failed
   Closed
@@ -20,6 +22,12 @@ pub struct BatchedTensorPipeline {
   priv remote : @control.DecoderStageClient
   priv local_completion : @wire.CompletionFrameBuffer
   priv samples : Array[Int32]
+  priv draft : Array[Int32]
+  priv snapshot : @control.StageStateTransaction?
+  priv tail : VerifiedTail
+  priv mut extra : Int32
+  priv mut saved : Bool
+  priv mut rejected : Bool
   priv timeout : UInt64
   priv mut epoch : UInt64
   priv mut last_tick : UInt64
@@ -41,6 +49,7 @@ pub fn BatchedTensorPipeline::new(
   limits : @protocol.WorkerProtocolLimits,
   inference_limits : @inference.InferenceLimits,
   timeout_millis~ : UInt64 = 300000UL,
+  snapshot? : @control.StageStateTransaction,
 ) -> Self raise {
   guard !local_value.outputs_token() &&
     remote.outputs_token() &&
@@ -57,6 +66,12 @@ pub fn BatchedTensorPipeline::new(
     remote,
     local_completion: @wire.CompletionFrameBuffer::new(limits, inference_limits),
     samples: Array::make(frame.geometry().1, 0),
+    draft: Array::make(frame.geometry().1, 0),
+    snapshot,
+    tail: VerifiedTail::new(frame.page_rows()),
+    extra: 0,
+    saved: false,
+    rejected: false,
     timeout: timeout_millis,
     epoch: 0UL,
     last_tick: 0UL,
@@ -78,6 +93,7 @@ pub fn BatchedTensorPipeline::begin(
   writer : @wire.CompletionFrameWriter,
   epoch~ : UInt64,
   local_now_millis~ : UInt64,
+  draft~ : ArrayView[Int32] = [],
 ) -> Unit raise {
   guard !self.busy &&
     self.state is Ready &&
@@ -86,10 +102,46 @@ pub fn BatchedTensorPipeline::begin(
     local_now_millis <= 0xffffffffffffffffUL - self.timeout else {
     raise @frame.BatchFrameError::Busy
   }
+  guard draft.length() < self.samples.length() &&
+    (
+      draft.is_empty() ||
+      (
+        self.snapshot is Some(_) &&
+        self.tail.remaining == 0 &&
+        epoch < 0xffffffffffffffffUL &&
+        plan.decode_count() == 1 &&
+        plan.prefill_count() == 0
+      )
+    ) else {
+    raise @frame.BatchFrameError::InvalidCapacity
+  }
   self.frame.stage(plan, writer)
   self.state = Failed
-  self.local_value.begin(plan, self.local_completion.writer_for(plan))
-  self.remote.prepare(plan, epoch~, local_now_millis~)
+  self.extra = draft.length()
+  self.rejected = false
+  self.saved = false
+  if self.tail.remaining > 0 {
+    self.tail.deliver(plan, self.samples)
+    self.state = Delivering
+    self.epoch = epoch
+    self.last_tick = local_now_millis
+    self.deadline = local_now_millis + self.timeout
+    return
+  }
+  for i, token in draft {
+    self.draft[i] = token
+  }
+  self.local_value.begin(plan, self.local_completion.writer_for(plan), draft~)
+  self.remote.prepare(
+    plan,
+    epoch~,
+    local_now_millis~,
+    tentative=self.extra > 0,
+    draft~,
+  )
+  if self.extra > 0 && self.snapshot is Some(snapshot) {
+    snapshot.save()
+  }
   self.epoch = epoch
   self.last_tick = local_now_millis
   self.deadline = local_now_millis + self.timeout
@@ -104,7 +156,14 @@ pub async fn BatchedTensorPipeline::progress(
   local_now_millis~ : UInt64,
 ) -> Bool {
   guard !self.busy &&
-    self.state is (Preparing | Dispatching | Executing | Committing | Releasing) else {
+    self.state
+    is (Preparing
+    | Dispatching
+    | Executing
+    | Committing
+    | Releasing
+    | RollingBack
+    | Delivering) else {
     raise @frame.BatchFrameError::Busy
   }
   self.busy = true
@@ -119,7 +178,18 @@ pub async fn BatchedTensorPipeline::progress(
   }
   self.last_tick = local_now_millis
   match self.state {
+    Delivering => {
+      ignore(self.frame.complete(self.samples[:1], execution_failed=false))
+      self.state = Ready
+      true
+    }
     Preparing => {
+      if self.extra > 0 && !self.saved && self.snapshot is Some(snapshot) {
+        self.saved = snapshot.saved()
+        if !self.saved {
+          return false
+        }
+      }
       if !self.local_ready {
         self.local_ready = self.local_value.inputs_ready()
       }
@@ -158,15 +228,47 @@ pub async fn BatchedTensorPipeline::progress(
         self.failed = self.local_value.execution_failed() ||
           self.remote.execution_failed()
         if !self.failed {
-          guard self.remote.output_rows() == self.frame.output_rows() else {
+          guard self.remote.output_rows() ==
+            self.frame.output_rows() + self.extra else {
             raise @control.StageControlError::InvalidMessage
           }
-          for row in 0..<self.frame.output_rows() {
+          for row in 0..<(self.frame.output_rows() + self.extra) {
             self.samples[row] = self.remote.sampled_token_at(row)
+          }
+          for i in 0..<self.extra {
+            if self.samples[i] != self.draft[i] {
+              self.remote.rollback(local_now_millis~)
+              self.snapshot.unwrap().restore()
+              self.local_ready = false
+              self.remote_ready = false
+              self.state = RollingBack
+              return false
+            }
           }
         }
         self.remote.commit(pipeline_failed=self.failed, local_now_millis~)
         self.state = Committing
+      }
+      false
+    }
+    RollingBack => {
+      if !self.local_ready {
+        self.local_ready = self.snapshot.unwrap().restored()
+      }
+      if !self.remote_ready {
+        self.remote_ready = self.remote.poll(local_now_millis~)
+      }
+      if self.local_ready && self.remote_ready {
+        self.local_value.discard_verification()
+        self.extra = 0
+        self.rejected = true
+        self.epoch += 1UL
+        let plan = self.frame.sampling_plan()
+        self.local_value.begin(plan, self.local_completion.writer_for(plan))
+        self.remote.prepare(plan, epoch=self.epoch, local_now_millis~)
+        self.local_ready = false
+        self.remote_ready = false
+        self.state = Preparing
       }
       false
     }
@@ -175,6 +277,12 @@ pub async fn BatchedTensorPipeline::progress(
         return false
       }
       self.local_value.commit(pipeline_failed=self.failed)
+      if self.extra > 0 {
+        self.snapshot.unwrap().keep()
+        if !self.failed {
+          self.tail.bind(self.frame.sampling_plan(), self.extra)
+        }
+      }
       ignore(
         self.frame.complete(
           self.samples[:self.frame.output_rows()],
@@ -190,11 +298,25 @@ pub async fn BatchedTensorPipeline::progress(
       }
       self.local_value.retire_request(self.release_id, self.release_generation)
       self.frame.retire_request(self.release_id, self.release_generation)
+      if self.tail.id == self.release_id &&
+        self.tail.generation == self.release_generation {
+        self.tail.remaining = 0
+      }
       self.state = Ready
       true
     }
     _ => raise @frame.BatchFrameError::Busy
   }
+}
+
+///|
+pub fn BatchedTensorPipeline::pending_verified(self : Self) -> Int32 {
+  self.tail.remaining
+}
+
+///|
+pub fn BatchedTensorPipeline::retried(self : Self) -> Bool {
+  self.rejected
 }
 
 ///|

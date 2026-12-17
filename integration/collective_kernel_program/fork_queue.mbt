@@ -33,6 +33,7 @@ fn PreparedQueue::new(
   stream : @device.Stream,
   launches : ArrayView[@device.OrderedKernelLaunch],
   spans : ArrayView[@parallel.ForkJoinSpan],
+  reads~ : ArrayView[@device.OrderedKernelLaunch] = [],
   capture~ : Bool = false,
 ) -> Self raise @device.DeviceError {
   let branches : Array[BranchQueue] = []
@@ -55,19 +56,24 @@ fn PreparedQueue::new(
       _ => ()
     }
   })
-  for span in spans {
-    let (_, split, join) = span.range()
+  fn add_branch(
+    work : ArrayView[@device.OrderedKernelLaunch],
+  ) -> Unit raise @device.DeviceError {
     let auxiliary = context.create_stream()
     errdefer (auxiliary.close() catch { _ => () })
     let ready = context.create_dependency_event()
     errdefer (ready.close() catch { _ => () })
     let done = context.create_dependency_event()
     errdefer (done.close() catch { _ => () })
-    let queue = context.create_ordered_kernel_executor(
-      auxiliary,
-      launches[split:join],
-    )
+    let queue = context.create_ordered_kernel_executor(auxiliary, work)
     branches.push({ queue, stream: auxiliary, ready, done, })
+  }
+  for span in spans {
+    let (_, split, join) = span.range()
+    add_branch(launches[split:join])
+  }
+  if !reads.is_empty() {
+    add_branch(reads)
   }
   let mut tail_join = -1
   for i, launch in launches {

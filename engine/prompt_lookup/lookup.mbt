@@ -41,26 +41,80 @@ pub fn PromptLookup::new(
 /// Future/reference tokens must never be included in this view. A missing
 /// match means ordinary single-token decoding, not an invented fallback.
 pub fn PromptLookup::propose(self : Self, history : ArrayView[Int32]) -> Int32? {
-  let end = history.length()
-  let mut length = self.maximum.min(end - 1)
-  while length >= self.minimum {
-    let suffix = end - length
-    let first = (end - self.lookback).max(0)
-    let mut at = suffix - 1
-    while at >= first {
-      let mut equal = true
-      for i in 0..<length {
-        if history[at + i] != history[suffix + i] {
-          equal = false
-          break
-        }
-      }
-      if equal {
-        return Some(history[at + length])
-      }
-      at -= 1
-    }
-    length -= 1
+  let index = self.continuation(history)
+  if index < 0 {
+    None
+  } else {
+    Some(history[index])
   }
-  None
+}
+
+///|
+/// Copy a continuation into caller-owned storage. If the match overlaps
+/// the suffix, its known period supplies additional draft tokens. Never
+/// inspect uncommitted storage beyond the supplied view.
+pub fn PromptLookup::copy_continuation(
+  self : Self,
+  history : ArrayView[Int32],
+  draft : Array[Int32],
+  limit~ : Int32,
+) -> Int32 {
+  let count = limit.min(draft.length()).max(0)
+  if count == 0 {
+    return 0
+  }
+  let at = self.continuation(history)
+  if at < 0 {
+    return 0
+  }
+  let period = history.length() - at
+  for i in 0..<count {
+    draft[i] = history[at + i % period]
+  }
+  count
+}
+
+///|
+fn PromptLookup::continuation(self : Self, history : ArrayView[Int32]) -> Int32 {
+  let end = history.length()
+  let first = (end - self.lookback).max(0)
+  let mut best = self.minimum - 1
+  let mut result = -1
+  let mut at = end - 1
+  while at - first > best {
+    let mut length = 0
+    while length < self.maximum &&
+          length < at - first &&
+          history[at - length - 1] == history[end - length - 1] {
+      length += 1
+    }
+    if length > best {
+      best = length
+      result = at
+      if length == self.maximum {
+        break
+      }
+    }
+    at -= 1
+  }
+  result
+}
+
+///|
+test "bounded history chooses longest, latest and handles overlap" {
+  let lookup = PromptLookup::new(
+    minimum_match=2,
+    maximum_match=4,
+    lookback_tokens=12,
+  )
+  let draft = Array::make(4, -1)
+  assert_eq(lookup.copy_continuation([1, 2, 1, 2], draft, limit=4), 4)
+  assert_eq(draft, [1, 2, 1, 2])
+  assert_eq(
+    lookup.copy_continuation([3, 4, 5, 6, 4, 5, 7, 3, 4, 5], draft, limit=2),
+    2,
+  )
+  assert_eq(draft, [6, 4, 1, 2])
+  assert_eq(lookup.propose([1, 2, 3, 1, 2, 4, 1, 2]), Some(4))
+  assert_eq(lookup.propose([]), None)
 }

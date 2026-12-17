@@ -1,4 +1,6 @@
 import {
+  "vectie/lunaflux/integration/device_state_snapshot" @snapshot,
+  "vectie/lunaflux/engine/prompt_lookup" @lookup,
   "moonbitlang/async",
   "moonbitlang/async/fs",
   "moonbitlang/async/socket",

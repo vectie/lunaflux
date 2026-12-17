@@ -20,6 +20,7 @@ pub fn LookupError::to_repr(Self) -> @debug.Repr
 pub struct PromptLookup {
   // private fields
 }
+pub fn PromptLookup::copy_continuation(Self, ArrayView[Int32], Array[Int32], limit~ : Int32) -> Int32
 pub fn PromptLookup::new(minimum_match~ : Int32, maximum_match~ : Int32, lookback_tokens~ : Int32) -> Self raise LookupError
 pub fn PromptLookup::propose(Self, ArrayView[Int32]) -> Int32?
 

@@ -2,6 +2,7 @@
 pub fn BatchedDeviceSampler::prepare(
   self : Self,
   plan : @wire.ValidatedPlanFrame,
+  verification_rows~ : Int32 = 1,
 ) -> Unit raise {
   guard self.state is (Ready | Retired) else {
     raise @device.DeviceError::Busy(DeviceCopyCreate)
@@ -9,6 +10,14 @@ pub fn BatchedDeviceSampler::prepare(
   self.state = Failed
   self.count = 0
   let (_, _, maximum_rows) = self.program.geometry()
+  guard verification_rows >= 1 &&
+    verification_rows <= maximum_rows &&
+    (
+      verification_rows == 1 ||
+      (plan.prefill_count() == 0 && plan.decode_count() == 1)
+    ) else {
+    raise @device.DeviceError::InvalidArgument(DeviceCopyCreate)
+  }
   for entry in 0..<(plan.prefill_count() + plan.decode_count()) {
     let prefill = entry < plan.prefill_count()
     if prefill && !plan.prefill_row(entry).produces_token() {
@@ -64,6 +73,20 @@ pub fn BatchedDeviceSampler::prepare(
       )
     }
     self.count += 1
+  }
+  if verification_rows > 1 {
+    let start = plan.decode_row(0).sample_index()
+    guard start <= 2147483647 - (verification_rows - 1) else {
+      raise @device.DeviceError::InvalidArgument(DeviceCopyCreate)
+    }
+    for r in 1..<verification_rows {
+      let offset = 8 + r * 40
+      for j in 0..<40 {
+        self.parameters[offset + j] = self.parameters[8 + j]
+      }
+      put_i32(self.parameters, offset + 32, start + r)
+    }
+    self.count = verification_rows
   }
   put_i32(self.parameters, 0, self.count)
   let bytes = 8 + self.count * 40

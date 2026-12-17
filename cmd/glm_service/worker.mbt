@@ -17,10 +17,20 @@ async fn run_rank(
       fail("GLM startup capacity mismatch")
     }
   }
-  let checkpoint = inspect_checkpoint(root, kernels, plan)
+  let weights = if ordinal == 0 &&
+    plan.execution.verification is Some(v) &&
+    v.strategy != "lookup" {
+    Some((DraftWeights::new(), v.strategy))
+  } else {
+    None
+  }
+  defer (if weights is Some((w, _)) { w.close() })
+  let checkpoint = inspect_checkpoint(root, kernels, plan, draft?=weights)
   let stage = plan.stage(spec, ordinal)
   defer stage.close()
-  guard stage.required_device_bytes(checkpoint) <= plan.budget - plan.reserve else {
+  guard stage.required_device_bytes(checkpoint) +
+    plan.extra_bytes(stage, ordinal) <=
+    plan.budget - plan.reserve else {
     fail("GLM preflight exceeds device budget")
   }
   let context = @device.open_context(0, runtime_interoperable=true)
@@ -57,30 +67,65 @@ async fn run_rank(
     a.close()
     b.close()
   })
-  let (connection, rendezvous) = @async.with_timeout(300000, () =>
+  let (connection, rendezvous) = @async.with_timeout(300000, () => {
     pair_rank_channels(listeners, plan.control_address, plan.rendezvous_address)
-  )
+  })
   defer connection.close()
   defer rendezvous.close()
   let collective = connect_collective(context, stage, rendezvous, ordinal)
+  let mut head : ProposalHead? = None
   defer {
     // Graph user objects retain NCCL callbacks even when no step is in flight.
     // The execution owner first drops graphs and aborts pending communication;
     // worker DMA leases and model allocations are released only afterwards.
     stage.abort_execution()
     collective.abort()
+    if head is Some(h) {
+      h.close()
+    }
     rank.close()
     stage.close()
   }
+  head = create_head(plan, ordinal, context, kernels)
   prepare_rank(
     plan, spec, ordinal, context, stream, aot, sampling, root, checkpoint, stage,
-    rank, collective,
+    rank, collective, head,
   ) catch {
     error =>
       // Record the original failure before teardown can itself fail. This is
       // startup/failure diagnostics, never text on the framed result channel.
       raise report_rank_preparation_failure(ordinal, error)
   }
+  if head is Some(h) && weights is Some((w, strategy)) {
+    if strategy == "dflash2" {
+      w.flash(kernels)
+    }
+    h.bind(w, stage, stream)
+    w.close()
+    @stdio.stderr.write("GLM proposal=\{strategy} retained_bytes=\{h.used}\n")
+  }
+  let backup = if plan.execution.verification is Some(_) {
+    Some(
+      @snapshot.prepare_device_state_snapshot(
+        context,
+        stream,
+        stage.verification_state(),
+        maximum_backup_bytes=stage.verification_bytes(),
+      ),
+    )
+  } else {
+    None
+  }
+  defer (if backup is Some(saved) { saved.close_after_retirement() })
+  let transaction = backup.map(saved => {
+    @control.StageStateTransaction::new(
+      begin_save=() => saved.begin(),
+      poll_save=() => saved.poll_completion(),
+      commit=() => saved.commit(),
+      begin_restore=() => saved.rollback(),
+      poll_restore=() => saved.poll_completion(),
+    )
+  })
   // Ready is a two-rank statement. Keep this startup rendezvous outside the
   // token step and do not expose HTTP before the remote weights/ports exist.
   @async.with_timeout(300000, () => {
@@ -110,6 +155,7 @@ async fn run_rank(
       remote,
       limits,
       inference,
+      snapshot?=transaction,
     )
     defer pipeline.close()
     errdefer {
@@ -122,6 +168,8 @@ async fn run_rank(
       pipeline,
       clock,
       stage.replay_graph_count() > 0,
+      plan.verifier(),
+      head,
     )
   } else {
     let server = @control.DecoderStageServer::new_batched(
@@ -132,6 +180,7 @@ async fn run_rank(
       maximum_buffer_bytes=plan.reserve / 8L,
       timeout_millis=300000UL,
       local_now_millis=clock.now_millis(),
+      state_transaction?=transaction,
     )
     defer server.close()
     println("GLM batched rank 1 ready")
@@ -166,6 +215,8 @@ async fn worker_exchange(
   pipeline : @pipeline.BatchedTensorPipeline,
   clock : @clock.MonotonicClock,
   graphs : Bool,
+  verifier : VerificationSession?,
+  head : ProposalHead?,
 ) -> Unit {
   let startup_owner = @wire.StartupFrameBuffer::new()
   let ready = startup_owner.encode(Ready, startup)
@@ -217,6 +268,15 @@ async fn worker_exchange(
         release.generation,
         local_now_millis=clock.now_millis(),
       )
+      if verifier is Some(session) {
+        if session.id == release.request_id &&
+          session.generation == release.generation {
+          @stdio.stderr.write(
+            "GLM verification strategy=\{session.policy.strategy} attempted=\{session.attempted} proposed=\{session.proposed} matched=\{session.accepted} rollbacks=\{session.rejected} verification_ms=\{session.verification_ms} singles=\{session.single} baseline_ms=\{session.baseline_ms}\n",
+          )
+        }
+        session.retire(release.request_id, release.generation)
+      }
       while !pipeline.progress(local_now_millis=clock.now_millis()) {
         @async.pause()
       }
@@ -229,20 +289,45 @@ async fn worker_exchange(
       frame.sequence_value() == previous + 1UL else {
       fail("GLM worker plan sequence mismatch")
     }
+    let start = clock.now_millis()
+    let cached = pipeline.pending_verified() > 0
+    let draft : ArrayView[Int32] = match verifier {
+      None => []
+      Some(session) => session.observe(frame, cached, head)
+    }
+    let epoch = if verifier is Some(_) {
+      guard frame.sequence_value() < 0x8000000000000000UL else {
+        fail("stage epoch exhausted")
+      }
+      frame.sequence_value() * 2UL
+    } else {
+      frame.sequence_value()
+    }
     pipeline.begin(
       frame,
       completions.writer_for(frame),
-      epoch=frame.sequence_value(),
-      local_now_millis=clock.now_millis(),
+      epoch~,
+      draft~,
+      local_now_millis=start,
     )
     while !pipeline.progress(local_now_millis=clock.now_millis()) {
       @async.pause()
     }
     let completion = pipeline.completion()
+    if verifier is Some(session) && !cached && frame.decode_count() == 1 {
+      session.record(
+        draft.length(),
+        pipeline.retried(),
+        clock.now_millis() - start,
+      )
+    }
     completion.copy_to(output, destination_offset=0)
     channel.write_frame(output, offset=0, byte_count=completion.length())
     previous = frame.sequence_value()
-    let replayed = graphs && frame.prefill_count() == 0
+    let replayed = graphs &&
+      frame.prefill_count() == 0 &&
+      !cached &&
+      draft.is_empty()
     if replayed {
       hits += 1UL
     } else {

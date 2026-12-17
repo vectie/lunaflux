@@ -98,7 +98,11 @@ fn ServicePlan::blueprint(
   let capacity = @resolved.resolve(
     service_scheduler_config(
       self.rows,
-      self.slots,
+      if self.execution.verification is Some(_) {
+        1
+      } else {
+        self.slots
+      },
       self.admission_lanes,
       self.context,
       self.history_capacity.decode_reserve_pages(),

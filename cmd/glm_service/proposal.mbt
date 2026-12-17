@@ -1,0 +1,327 @@
+///|
+/// Single-stream experimental heads on rank zero. The decoder owns the target
+/// tables. This owner releases its two launch queues before those tables and
+/// releases its tap module only after the decoder graphs have been drained.
+priv struct ProposalHead {
+  strategy : String
+  context : @device.Context
+  aot : @device.Module
+  allocations : Array[@device.Allocation]
+  functions : Array[@device.Function]
+  launches : Array[@device.OrderedKernelLaunch]
+  queues : Array[@device.OrderedKernelExecutor]
+  host : FixedArray[Byte]
+  mut used : Int64
+  mut through : Int32
+  mut taps : @device.Allocation?
+  mut control : @device.Allocation?
+  mut result : @device.Allocation?
+}
+
+///|
+fn draft_budget(strategy : String) -> Int64 {
+  match strategy {
+    "mtp" => 5120L * 1048576L
+    "dflash2" => 2944L * 1048576L
+    _ => 0L
+  }
+}
+
+///|
+fn create_head(
+  plan : ServicePlan,
+  ordinal : Int32,
+  context : @device.Context,
+  kernels : @approved_fs.ApprovedRoot,
+) -> ProposalHead? raise {
+  guard ordinal == 0 &&
+    plan.execution.verification is Some(v) &&
+    v.strategy != "lookup" else {
+    return None
+  }
+  let aot = context.load_module(
+    read_bounded(kernels, "proposal.cubin", plan.reserve / 8L),
+  )
+  let h = ProposalHead::{
+    strategy: v.strategy,
+    context,
+    aot,
+    allocations: [],
+    functions: [],
+    launches: [],
+    queues: [],
+    host: FixedArray::make(144, b'\x00'),
+    used: 0L,
+    through: 0,
+    taps: None,
+    control: None,
+    result: None,
+  }
+  errdefer h.close()
+  h.control = Some(h.alloc(144L))
+  h.result = Some(h.alloc(32L))
+  if v.strategy == "dflash2" {
+    h.taps = Some(h.alloc(32L * 20480L * 2L))
+  }
+  Some(h)
+}
+
+///|
+fn ProposalHead::alloc(self : Self, n : Int64) -> @device.Allocation raise {
+  guard n > 0L && n <= draft_budget(self.strategy) - self.used else {
+    fail("proposal exceeds device budget")
+  }
+  let a = self.context.allocate(n)
+  self.allocations.push(a)
+  self.used += n
+  a
+}
+
+///|
+fn ProposalHead::close(self : Self) -> Unit raise {
+  for q in self.queues.rev() {
+    q.abort()
+    q.close()
+  }
+  for fnc in self.functions.rev() {
+    fnc.close()
+  }
+  for a in self.allocations.rev() {
+    a.close()
+  }
+  self.aot.close()
+}
+
+///|
+fn ProposalHead::launch(
+  self : Self,
+  name : String,
+  x : Int32,
+  y : Int32,
+  args : ArrayView[@device.Allocation],
+  threads~ : Int32 = 256,
+  offsets~ : ArrayView[(Int32, Int64)] = [],
+) -> @device.OrderedKernelLaunch raise {
+  let func = self.aot.load_function(@utf8.encode("lf_" + name))
+  self.functions.push(func)
+  let inputs = []
+  for i, a in args {
+    let mut offset = 0L
+    for (slot, start) in offsets {
+      if slot == i {
+        offset = start
+      }
+    }
+    inputs.push(
+      @device.KernelArgument::device_region(
+        a,
+        offset~,
+        byte_count=a.byte_count() - offset,
+        alignment=2L,
+      ),
+    )
+  }
+  @device.OrderedKernelLaunch::new(
+    func,
+    @device.KernelLaunchDimensions::new(
+      grid_x=x,
+      grid_y=y,
+      grid_z=1,
+      block_x=threads,
+      block_y=1,
+      block_z=1,
+      shared_memory_bytes=0,
+    ),
+    @device.KernelArguments::new(inputs),
+  )
+}
+
+///|
+fn ProposalHead::tap(
+  self : Self,
+  index : Int32,
+  x : @device.Allocation,
+  counts : @device.Allocation,
+) -> @device.OrderedKernelLaunch? raise {
+  guard self.taps is Some(out) else { return None }
+  for i, layer in [5, 14, 24, 33, 42] {
+    if layer == index {
+      return Some(
+        self.launch("tap", 16, 32, [x, out, counts], offsets=[
+          (1, i.to_int64() * 8192L),
+        ]),
+      )
+    }
+  }
+  None
+}
+
+///|
+fn ProposalHead::op(
+  self : Self,
+  name : String,
+  x : Int32,
+  y : Int32,
+  args : ArrayView[@device.Allocation],
+  threads~ : Int32 = 256,
+  offsets~ : ArrayView[(Int32, Int64)] = [],
+) -> Unit raise {
+  self.launches.push(self.launch(name, x, y, args, threads~, offsets~))
+}
+
+///|
+fn ProposalHead::mv(
+  self : Self,
+  w : DraftWeights,
+  key : String,
+  n : Int32,
+  k : Int32,
+  input : @device.Allocation,
+  output : @device.Allocation,
+  rows : Int32,
+  offset~ : Int64 = 0L,
+) -> Unit raise {
+  guard n % 8 == 0 &&
+    input.byte_count() - offset >= 2L * rows.to_int64() * k.to_int64() &&
+    output.byte_count() >= 2L * rows.to_int64() * n.to_int64() else {
+    fail("draft matrix shape")
+  }
+  let weight = self.weight(w, key, [n.to_int64(), k.to_int64()])
+  self.op(
+    "mv\{k}",
+    n / 8,
+    rows,
+    [weight, input, output, self.control.unwrap()],
+    offsets=[(1, offset)],
+  )
+}
+
+///|
+fn ProposalHead::rms(
+  self : Self,
+  w : DraftWeights,
+  key : String,
+  n : Int32,
+  input : @device.Allocation,
+  output : @device.Allocation,
+  rows : Int32,
+) -> Unit raise {
+  self.op("rms\{n}", rows, 1, [
+    input,
+    self.weight(w, key, [n.to_int64()]),
+    output,
+    self.control.unwrap(),
+  ])
+}
+
+///|
+fn ProposalHead::seal(self : Self, stream : @device.Stream) -> Unit raise {
+  self.queues.push(
+    self.context.create_ordered_kernel_executor(stream, self.launches),
+  )
+  self.launches.clear()
+}
+
+///|
+fn ProposalHead::bind(
+  self : Self,
+  w : DraftWeights,
+  stage : @glm.GlmDecoderStage,
+  stream : @device.Stream,
+) -> Unit raise {
+  let (embed, norm, lo) = stage.proposal_tables()
+  guard lo.byte_count() == 77440L * 8192L &&
+    embed.byte_count() == 154880L * 8192L &&
+    norm.byte_count() == 8192L else {
+    fail("GLM proposal requires contiguous TP2 tables")
+  }
+  let hi = self.alloc(lo.byte_count())
+  w.copy(
+    self.context,
+    "lm_head.weight",
+    "BF16",
+    [154880L, 4096L],
+    hi,
+    0L,
+    upper_half=true,
+  )
+  if self.strategy == "mtp" {
+    self.bind_mtp(w, stream, stage.output_residual(), embed, norm, lo, hi)
+  } else {
+    self.bind_flash(w, stream, embed, lo, hi)
+  }
+  self.seal(stream)
+}
+
+///|
+fn run_head(q : @device.OrderedKernelExecutor) -> Unit raise {
+  for i in 0..<q.kernel_count() {
+    q.enqueue(i)
+  }
+  q.record_completion()
+  q.wait_completion()
+  q.reset()
+}
+
+///|
+/// Consume only the last *physical* target frame. On rollback its taps have
+/// already been overwritten by replay. Cached scheduler receipts do not write
+/// the ring. The first prefill of a new request hides all previous entries.
+fn ProposalHead::advance(
+  self : Self,
+  history : Array[Int32],
+  position : Int32,
+  out : Array[Int32],
+  limit : Int32,
+) -> Int32 raise {
+  if position == 0 {
+    self.through = 0
+    return 0
+  }
+  if self.strategy == "mtp" && position > 2048 {
+    return -1
+  }
+  let n = position - self.through
+  guard n > 0 &&
+    n <= 32 &&
+    position < history.length() &&
+    limit >= 0 &&
+    limit <= out.length() else {
+    fail("proposal frame mismatch")
+  }
+  let buf = self.host
+  buf.unsafe_write_uint32_le(0, n.reinterpret_as_uint())
+  buf.unsafe_write_uint32_le(4, self.through.reinterpret_as_uint())
+  buf.unsafe_write_uint32_le(8, history[position].reinterpret_as_uint())
+  buf.unsafe_write_uint32_le(12, limit.reinterpret_as_uint())
+  for i in 0..<n {
+    buf.unsafe_write_uint32_le(
+      16 + 4 * i,
+      history[self.through + i + 1].reinterpret_as_uint(),
+    )
+  }
+  self.context.copy_from_fixed_host(self.control.unwrap(), buf, 0L, 0L, 144L)
+  run_head(self.queues[0])
+  self.through = position
+  if limit == 0 {
+    return 0
+  }
+  run_head(self.queues[1])
+  self.context.copy_to_fixed_host(
+    self.result.unwrap(),
+    buf,
+    0L,
+    0L,
+    limit.to_int64() * 4L,
+  )
+  for i in 0..<limit {
+    let p = i * 4
+    let id = buf[p].to_int() |
+      (buf[p + 1].to_int() << 8) |
+      (buf[p + 2].to_int() << 16) |
+      (buf[p + 3].to_int() << 24)
+    guard id >= 0 && id < 154880 else { fail("nonfinite draft logits") }
+    out[i] = id
+  }
+  limit
+}

@@ -53,7 +53,8 @@ async fn main {
     for ordinal in 0..<2 {
       let stage = plan.stage(spec, ordinal)
       defer stage.close()
-      let required = stage.required_device_bytes(checkpoint)
+      let required = stage.required_device_bytes(checkpoint) +
+        plan.extra_bytes(stage, ordinal)
       println(
         "capacity rank=\{ordinal} planned_total=\{required+plan.reserve} budget=\{plan.budget} context=\{plan.context} slots=\{plan.slots} physical_pages=\{plan.history().geometry().1} full_context_concurrency=\{plan.history_capacity.resident_sequences_at(plan.context).unwrap()}",
       )
@@ -65,7 +66,7 @@ async fn main {
       }
       @fs.write_file(
         kernel_root + "/rank\{ordinal}.cu",
-        stage.source_bytes(),
+        stage.source_bytes(read_ahead_bytes?=plan.execution.read_ahead_bytes),
         create_mode=CreateNew,
       )
       println(

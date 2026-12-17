@@ -22,23 +22,30 @@ fn fuse_hyper_sites(
   post_square~ : Bool,
   control_tail~ : Bool,
   deferred~ : Bool,
+  tapped_after~ : ArrayView[Int32] = [],
 ) -> (Array[@device.OrderedKernelLaunch], @parallel.AdjacentFusion) raise {
   let spans = []
   let fused = []
   for i, (square, _, consumer) in sites {
     if (post_square || deferred) && i > 0 {
       let (_, post, producer) = sites[i - 1]
-      guard post + 1 == square else {
-        raise @precision_ir.PrecisionPlanError::IllegalPlacement
+      if tapped_after.contains(post) {
+        guard post + 2 == square else {
+          raise @precision_ir.PrecisionPlanError::IllegalPlacement
+        }
+      } else {
+        guard post + 1 == square else {
+          raise @precision_ir.PrecisionPlanError::IllegalPlacement
+        }
+        spans.push((post, if deferred { 3 } else { 2 }))
+        fused.push(
+          if deferred {
+            producer.fuse_deferred_post_pre(consumer, aot)
+          } else {
+            producer.fuse_post_square(consumer, aot)
+          },
+        )
       }
-      spans.push((post, if deferred { 3 } else { 2 }))
-      fused.push(
-        if deferred {
-          producer.fuse_deferred_post_pre(consumer, aot)
-        } else {
-          producer.fuse_post_square(consumer, aot)
-        },
-      )
     }
     if control_tail {
       spans.push((square + 2, 2))

@@ -9,6 +9,7 @@ pub struct PagedHistoryDomain {
   priv context : Int32
   priv sequences : Int32
   priv pages_per_sequence : Int32
+  priv serial_pool_tail : Bool
 }
 
 ///|
@@ -37,7 +38,20 @@ pub fn PagedHistoryDomain::new(
     context: maximum_context,
     sequences: maximum_sequences,
     pages_per_sequence: logical_pages,
+    serial_pool_tail: false,
   })
+}
+
+///|
+/// Opt-in only for an admission policy with exactly one resident request.
+/// Every completed pool retains its compressed key in the paged table.
+pub fn PagedHistoryDomain::with_serial_pool_tail(self : Self) -> Self {
+  { ..self, serial_pool_tail: true, }
+}
+
+///|
+pub fn PagedHistoryDomain::serial_pool_tail(self : Self) -> Bool {
+  self.serial_pool_tail
 }
 
 ///|

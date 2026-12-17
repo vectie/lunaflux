@@ -1,4 +1,17 @@
 ///|
+pub fn IndexedSparseDecoderFrame::metadata_bytes(self : Self) -> Int64 {
+  self.history.metadata_bytes()
+}
+
+///|
+pub fn IndexedSparseDecoderFrame::append_metadata(
+  self : Self,
+  state : Array[@device.Allocation],
+) -> Unit raise @device.DeviceError {
+  self.history.append_metadata(state)
+}
+
+///|
 /// Complete sparse attention sublayer. The caller owns the single executor;
 /// all weights, input/output, reset/counts and pool APE remain borrowed.
 pub struct IndexedSparseDecoderFrame {

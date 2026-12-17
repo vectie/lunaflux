@@ -20,6 +20,7 @@ pub fn ReductionBoundary::fixed_gather(
     receive,
     local_width,
     fixed_rows: Some(1),
+    read_ahead: None,
     kind: F32AllGather,
   }
 }

@@ -9,6 +9,10 @@ import {
 }
 
 // Values
+pub fn read_ahead_source(Int32) -> Bytes
+
+pub fn read_ahead_symbol(Int32) -> Bytes
+
 pub fn recurrent_block_source(@precision_ir.RecurrentBlockPrecision, symbol_prefix~ : String, fuse_input_projections? : Bool, matrix_staging? : @grouped_matrix_ir.MatrixStaging, matrix_tile_rows? : Int32, matrix_reuse_minimum_inner? : Int32) -> RecurrentBlockCudaSource raise
 
 // Errors

@@ -10,6 +10,7 @@ pub struct GlmDecoderSlice {
   priv residual_bytes : Int64
   priv buffer_count : Int32
   priv layers : Array[GlmDecoderLayer]
+  priv mut read_ahead : @device.Function?
   priv buffers : Array[@device.Allocation]
   priv scratch_plan : @parallel.SerialScratch
   priv scratch_buffers : Array[@device.Allocation]
@@ -78,6 +79,7 @@ pub fn GlmDecoderSlice::new(
       raise @precision_ir.PrecisionPlanError::IllegalPlacement
     }
   }
+  let single = paged_history is Some(d) && d.serial_pool_tail()
   for layer_index in first_layer..<end_layer {
     let layer : GlmDecoderLayer = match spec.attention_kind(layer_index) {
       KimiDeltaAttention =>
@@ -89,8 +91,8 @@ pub fn GlmDecoderSlice::new(
                 hc_reduction~,
                 layer_index~,
                 maximum_rows~,
-                maximum_sequences~,
-                cache_slots~,
+                maximum_sequences=if single { 1 } else { maximum_sequences },
+                cache_slots=if single { 1 } else { cache_slots },
                 maximum_state_bytes=maximum_layer_state_bytes,
                 evaluation=recurrent_evaluation,
                 matrix_law~,
@@ -108,8 +110,8 @@ pub fn GlmDecoderSlice::new(
                 hc_reduction~,
                 layer_index~,
                 maximum_rows~,
-                maximum_sequences~,
-                cache_slots~,
+                maximum_sequences=if single { 1 } else { maximum_sequences },
+                cache_slots=if single { 1 } else { cache_slots },
                 maximum_state_bytes=maximum_layer_state_bytes,
                 maximum_expert_bytes=maximum_layer_expert_bytes,
                 accuracy~,
@@ -196,6 +198,7 @@ pub fn GlmDecoderSlice::new(
     queue: None,
     tensor_group,
     collective_queue: None,
+    read_ahead: None,
     collective_count: 0,
     plan_sequence: 0UL,
     global_sequence: 1UL,
@@ -299,6 +302,8 @@ pub fn GlmDecoderSlice::prepare(
   replay~ : @parallel.ReplayPolicy = Eager,
   replay_budget_bytes~ : Int64 = 0L,
   overlap_experts~ : Bool = false,
+  read_ahead_bytes? : Int32,
+  tap? : (Int32, @device.Allocation, @device.Allocation) -> @device.OrderedKernelLaunch? raise,
   fuse_hyper~ : Bool = false,
   fuse_controls~ : Bool = false,
   defer_hyper~ : Bool = false,
@@ -344,9 +349,22 @@ pub fn GlmDecoderSlice::prepare(
     )
   }
   let mut launches = prefix_launches.to_owned()
-  let mut boundaries = []
+  let mut boundaries : Array[@collective_program.ReductionBoundary] = []
+  if read_ahead_bytes is Some(n) {
+    guard collective is Some(_) &&
+      n >= 0 &&
+      n % 16 == 0 &&
+      replay
+      is (CaptureDecodeCollectives
+      | CaptureExactCollectives(_)
+      | CaptureWindowedCollectives(_, _)) else {
+      raise @device.DeviceError::InvalidArgument(OrderedExecutorCreate)
+    }
+    self.read_ahead = Some(aot.load_function(@block.read_ahead_symbol(n)))
+  }
   let mut forks = []
   let hyper_sites = []
+  let tapped_after = []
   for index, layer in self.layers {
     let input = if index == 0 { hidden } else { self.buffers[(index - 1) % 2] }
     let next = if index == self.layers.length() - 1 {
@@ -374,6 +392,40 @@ pub fn GlmDecoderSlice::prepare(
       hidden=input,
       output=next,
     )
+    // The final reduction of the preceding layer is already bound. Only
+    // borrow the next layer's immutable Q weights after its upload succeeds.
+    if index > 0 &&
+      self.read_ahead is Some(function) &&
+      read_ahead_bytes is Some(n) &&
+      layer is Recurrent(recurrent) {
+      let q = recurrent.weights.allocation(0)
+      let site = boundaries.length() - 1
+      guard site >= 0 && q.byte_count() >= n.to_int64().max(16L) else {
+        raise @device.DeviceError::InvalidArgument(OrderedExecutorCreate)
+      }
+      let argument = @device.KernelArgument::device_region(
+        q,
+        offset=0L,
+        byte_count=n.to_int64().max(16L),
+        alignment=16L,
+      )
+      let dims = @device.KernelLaunchDimensions::new(
+        grid_x=64,
+        grid_y=1,
+        grid_z=1,
+        block_x=128,
+        block_y=1,
+        block_z=1,
+        shared_memory_bytes=0,
+      )
+      boundaries[site] = boundaries[site].with_read_ahead(
+        @device.OrderedKernelLaunch::new(
+          function,
+          dims,
+          @device.KernelArguments::new([argument]),
+        ),
+      )
+    }
     for (sublayer, before_kernel, partials, width) in layer.tensor_boundaries() {
       boundaries.push(
         @collective_program.ReductionBoundary::new(
@@ -400,6 +452,11 @@ pub fn GlmDecoderSlice::prepare(
       }
     }
     launches.append(layer.launches())
+    if tap is Some(bind) &&
+      bind(self.first_layer + index, next, counts) is Some(sample) {
+      tapped_after.push(launches.length() - 1)
+      launches.push(sample)
+    }
     if layer is Sparse(sparse) {
       self.descriptors.push(sparse.append_descriptor())
     }
@@ -425,6 +482,7 @@ pub fn GlmDecoderSlice::prepare(
       post_square=fuse_hyper,
       control_tail=fuse_controls,
       deferred=defer_hyper,
+      tapped_after~,
     )
     boundaries = boundaries.map(boundary => boundary.remap(rewrite))
     forks = forks.map(span => rewrite.fork(span))

@@ -33,6 +33,7 @@ pub struct DecoderStageServer {
   priv channel : @channel.RemoteChannel
   priv message : FixedArray[Byte]
   priv plan_bytes : FixedArray[Byte]
+  priv candidates : Array[Int32]
   priv plan : @wire.PlanFrameBuffer
   priv completion : @wire.CompletionFrameBuffer
   priv ready_to_submit : () -> Bool raise
@@ -95,6 +96,7 @@ pub fn DecoderStageServer::new_batched(
   maximum_buffer_bytes~ : Int64,
   timeout_millis~ : UInt64,
   local_now_millis~ : UInt64,
+  state_transaction? : StageStateTransaction,
 ) -> Self raise {
   prepare_server(
     Batched(rank),
@@ -105,6 +107,7 @@ pub fn DecoderStageServer::new_batched(
     timeout_millis~,
     local_now_millis~,
     ready_to_submit=() => true,
+    state_transaction?,
   )
 }
 
@@ -151,6 +154,14 @@ fn prepare_server(
     channel,
     message,
     plan_bytes,
+    candidates: Array::make(
+      if rank is Batched(_) && state_transaction is Some(_) {
+        limits.max_plan_rows()
+      } else {
+        0
+      },
+      0,
+    ),
     plan,
     completion,
     ready_to_submit,
@@ -196,25 +207,50 @@ fn DecoderStageServer::command(
   let flags = read_i32(self.message, 4)
   let epoch = read_u64(self.message, 8)
   let seed = read_i32(self.message, 16)
-  guard seed == 0 || (kind == predict_kind && flags == 1) else {
+  let verify = kind == prepare_kind &&
+    flags == 2 &&
+    self.rank is Batched(_) &&
+    seed > 0 &&
+    seed < self.candidates.length() &&
+    seed <= (length - control_header_bytes) / 4
+  guard seed == 0 || (kind == predict_kind && flags == 1) || verify else {
     raise StageControlError::InvalidMessage
   }
   if kind == prepare_kind {
     guard self.phase is (Idle | Released) &&
-      (flags == 0 || (flags == 1 && self.state_transaction is Some(_))) &&
+      (
+        flags == 0 ||
+        (
+          (verify || (flags == 1 && self.rank is Serial(_))) &&
+          self.state_transaction is Some(_)
+        )
+      ) &&
       epoch > self.epoch &&
       length > control_header_bytes else {
       raise StageControlError::InvalidMessage
     }
-    let bytes = length - control_header_bytes
+    let bytes = length - control_header_bytes - 4 * seed
+    guard bytes > 0 && bytes <= self.plan_bytes.length() else {
+      raise StageControlError::InvalidMessage
+    }
     for i in 0..<bytes {
       self.plan_bytes[i] = self.message[control_header_bytes + i]
     }
     let plan = self.plan.load(self.plan_bytes, bytes)
     self.decode_step = plan.decode_count() > 0
-    self.tentative = flags == 1
+    self.tentative = flags != 0
     let writer = self.completion.writer_for(plan)
-    self.rank.begin(plan, writer)
+    if verify && self.rank is Batched(rank) {
+      for i in 0..<seed {
+        self.candidates[i] = read_i32(
+          self.message,
+          control_header_bytes + bytes + i * 4,
+        )
+      }
+      rank.begin(plan, writer, draft=self.candidates[:seed])
+    } else {
+      self.rank.begin(plan, writer)
+    }
     self.epoch = epoch
     self.phase_deadline = now + self.timeout_millis
     self.state = Uploading
