@@ -1,5 +1,12 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-17 · [MiaAI-Lab dual-Spark comparison](../GLM_MIA_SPARKS_2026-12-17.md)
+
+The 1104 recipe's startup pin, README benchmark and latest live run differ.
+Separate decode from request time, active streams from slots, and file
+copies from new code. Tokens per verification round omit the cost of
+drafting and extra rows. Measure both before projecting a speedup.
+
 ## 2026-12-17 · [GLM verification rounds and TP payload](../GLM_TP_ROUNDS_2026-12-17.md)
 
 Compare delivered tokens per verification round before attributing a speed
