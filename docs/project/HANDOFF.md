@@ -1,5 +1,16 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-17 · Qwen3 short windows on Spark
+
+Reconvert numeric weights and rebind the plan after changing the context
+in a private config. Reusing the full-context artifact fails admission.
+The archived SM121 v12 export rejected a 544-page decode split. The
+4352-token trial used 1152 pages of eight tokens, 32 query rows and
+32 query tokens. The deployment window alone does not size the pool.
+Use [native replay](../../cmd/qwen3_native_replay/README.md) for turns.
+The benchmark bridge ignores EOS. Two restaged launches aborted before
+readiness, so verify process health and an actual turn before admission.
+
 This note collects the main repository entry points, verification commands, and operational constraints needed to pick up engineering work safely.
 
 ## Entry Points

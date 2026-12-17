@@ -36,6 +36,24 @@ test "pinned Qwen3 config retains explicit head geometry" {
 }
 
 ///|
+test "short Qwen3 deployment windows keep head geometry and respect model limits" {
+  let source = selected_qwen3_config()
+  let full = parse_selected_qwen3(source).spec()
+  let short = parse_selected_qwen3(source.replace(old="40960", new="4352")).spec()
+  assert_eq(full.context_length(), 40960)
+  assert_eq(short.context_length(), 4352)
+  assert_eq(short.kv_projection_width(), full.kv_projection_width())
+  for value in ["0", "-1", "40961"] {
+    try parse_selected_qwen3(source.replace(old="40960", new=value)) catch {
+      InvalidValue(field=ContextLength, issue=UnsupportedValue, index=0) => ()
+      error => raise error
+    } noraise {
+      _ => fail("unsafe Qwen3 context accepted")
+    }
+  }
+}
+
+///|
 test "Qwen3 parser rejects family substitution and unsafe semantic drift" {
   let source = selected_qwen3_config()
   let mutations : Array[(String, String, @config_reader.ModelConfigReaderError)] = [

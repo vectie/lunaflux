@@ -384,7 +384,10 @@ fn decode_qwen3_model(
   require_pinned_qwen3_int(attention_head_count, 16, AttentionHeadCount)
   require_pinned_qwen3_int(kv_head_count, 8, KvHeadCount)
   require_pinned_qwen3_int(head_dimension, 128, HeadDimension)
-  require_pinned_qwen3_int(context_length, 40960, ContextLength)
+  // Deployments may reserve a shorter window without changing RoPE or weights.
+  if context_length <= 0 || context_length > 40960 {
+    raise invalid(ContextLength, UnsupportedValue)
+  }
   if rope_theta != 1000000.0 {
     raise invalid(RopeTheta, UnsupportedValue)
   }
