@@ -8,6 +8,9 @@
 pub(all) enum MoeReductionPlacement {
   ExpertPartialsFloat32
   LocalCombinedBFloat16
+  // Weight each rank's unrounded down projections in F32, sum in expert
+  // order, add shared, reduce across ranks, round once for the residual.
+  LocalCombinedFloat32
 }
 
 ///|

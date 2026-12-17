@@ -133,6 +133,7 @@ fn execution_policy(j : Json) -> ExecutionPolicy raise {
     fields.get("moe_reduction") {
     None | Some(String("expert-partials-f32")) => ExpertPartialsFloat32
     Some(String("local-combined-bf16")) => LocalCombinedBFloat16
+    Some(String("local-combined-f32")) => LocalCombinedFloat32
     _ => fail("unsupported moe_reduction")
   }
   let tensor_publication : @precision.ProjectionPublication = match

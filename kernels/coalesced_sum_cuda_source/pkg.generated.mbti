@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn local_moe_f32(rows~ : Int32, hidden~ : Int32, experts~ : Int32, selected~ : Int32, weight_after_down~ : Bool, symbol~ : String) -> String
+
 pub fn source(@parallel_ir.CoalescedSumPlan, symbol~ : String) -> String
 
 // Errors

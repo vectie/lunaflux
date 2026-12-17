@@ -1,0 +1,190 @@
+----
+import {
+  "moonbitlang/async@0.22.4",
+  "moonbitlang/async@0.22.4/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// The clocks on two hosts have independent offsets. Never subtract them.
+struct Span {
+  start : Int64
+  stop : Int64
+  name : String
+}
+
+///|
+fn kernels(raw : String) -> Map[Int, Array[Span]] raise {
+  let result : Map[Int, Array[Span]] = Map([])
+  let mut finalized = false
+  let mut seen = 0
+  for line in raw.split("\n") {
+    if line.has_prefix("FINAL ") {
+      guard line.contains(" records=\{seen} dropped=0 invalid=0 errors=0 refused=0 ") else {
+        fail("incomplete window")
+      }
+      finalized = true
+      continue
+    }
+    if !line.contains("\t") { continue }
+    let c = line.split("\t").to_array()
+    guard !finalized && c.length() == 17 else { fail("malformed trace record") }
+    seen += 1
+    if c[1] != "K" { continue }
+    let window = @string.parse_int(c[0])
+    if !result.contains(window) { result[window] = [] }
+    let start = @string.parse_int64(c[2])
+    let stop = @string.parse_int64(c[3])
+    guard stop >= start else { fail("kernel interval") }
+    result[window].push({ start, stop, name: c[16].to_owned() })
+  }
+  guard finalized && !result.is_empty() else { fail("no finalized trace") }
+  for _, spans in result {
+    spans.sort_by((a,b) => a.start.compare(b.start))
+  }
+  result
+}
+
+///|
+fn family(name : String) -> String {
+  if name.has_prefix("glm_recurrent_") {
+    if name.has_suffix("_inputs") { return "kda_in" }
+    if name.has_suffix("_15") { return "kda_out" }
+    return "kda_other"
+  }
+  if name.has_prefix("glm_sparse_") { return "sparse" }
+  if name.has_prefix("glm_dense_ffn_") { return "dense" }
+  if name.has_prefix("glm_routed_") { return "routed" }
+  if name.has_prefix("glm_shared_") { return "shared" }
+  if name.has_prefix("glm_router_") { return "router" }
+  if name.has_prefix("glm_moe_combine_") { return "combine" }
+  if name.has_prefix("glm_hyper_") { return "hyper" }
+  if name.contains("ncclDevKernel_AllGather") { return "vocab" }
+  if name.has_prefix("glm_text_io_") { return "text" }
+  if name.has_prefix("luna_full_sampling_") { return "sample" }
+  "other"
+}
+
+///|
+fn marker(name : String) -> Int? raise {
+  if name.has_prefix("glm_hyper_attn_") && (name.has_suffix("_deferred_post_pre") || name.has_suffix("_square_tree_tiles_v1")) {
+    return Some(@string.parse_int(name.split("_").to_array()[3]))
+  }
+  if name.has_prefix("glm_sparse_") && name.has_suffix("_hyper_deferred_post_pre") {
+    return Some(@string.parse_int(name.split("_").to_array()[2]))
+  }
+  None
+}
+
+///|
+fn summarize(
+  steps : ArrayView[Span],
+  layers : Int,
+  out : StringBuilder,
+  label : String,
+) -> Unit raise {
+  let totals : Array[Map[String,Int64]] = Array::makei(layers+1, _ => Map([]))
+  let starts : Array[Int64] = Array::make(layers+1,0L)
+  let ends : Array[Int64] = Array::make(layers+1,0L)
+  let busy : Array[Int64] = Array::make(layers+1,0L)
+  let mut current = -1
+  let mut reductions = 0
+  let mut gathers = 0
+  for s in steps {
+    if marker(s.name) is Some(idx) {
+      guard idx == current+1 && idx < layers && reductions == idx*2 else {
+        fail("noncontiguous layer "+label+" "+s.name)
+      }
+      current = idx
+    }
+    let key = if s.name.contains("ncclDevKernel_AllReduce") {
+      guard current >= 0 && reductions/2 == current else { fail("unpaired reduction") }
+      reductions += 1
+      if reductions%2 == 1 { "attn_tp" } else { "ffn_tp" }
+    } else {
+      family(s.name)
+    }
+    guard key != "other" else { fail("unclassified kernel " + s.name) }
+    if key == "vocab" { gathers += 1 }
+    let i = if current < 0 || key == "text" || key == "sample" || key == "vocab" { layers } else { current }
+    let t = totals[i]
+    t[key] = t.get(key).unwrap_or(0L) + s.stop-s.start
+    if starts[i] == 0L { starts[i]=s.start }
+    busy[i] += (s.stop - ends[i].max(s.start)).max(0L)
+    ends[i] = ends[i].max(s.stop)
+  }
+  guard reductions == layers*2 && gathers == 1 && current == layers-1 else { fail("missing collective "+label) }
+  for i in 0..=layers {
+    // The final bucket combines embedding and head. Its span would
+    // duplicate the whole decoder, so report only its union of busy time.
+    let span = if i==layers { 0L } else { ends[i]-starts[i] }
+    out <+ "\{label},\{i},\{span},\{busy[i]}"
+    for k in categories { out <+ ",\{totals[i].get(k).unwrap_or(0L)}" }
+    out <+ "\n"
+  }
+}
+
+///|
+let categories : Array[String] = [
+  "kda_in","kda_out","kda_other","sparse","dense","routed","shared","router","combine","hyper",
+  "attn_tp","ffn_tp","vocab","text","sample","other",
+]
+
+///|
+test "timestamp precision and layer markers" {
+  assert_eq(marker("glm_sparse_43_hyper_deferred_post_pre"),Some(43))
+  assert_eq(marker("glm_hyper_attn_2_deferred_post_pre"),Some(2))
+  assert_eq(marker("glm_hyper_ffn_2_deferred_post_pre"),None)
+  assert_eq(family("glm_recurrent_14_inputs"),"kda_in")
+  assert_eq(@string.parse_int64("1797504197415149896")-@string.parse_int64("1797504197415149895"),1L)
+}
+
+///|
+test "a missing kernel or collective cannot silently shorten a layer" {
+  try kernels("FINAL records=1 dropped=0 invalid=0 errors=0 refused=0 timestamp=2") catch {
+    _ => ()
+  } noraise { _ => fail("truncated trace") }
+  let step : Array[Span] = [
+    {start: 1L,stop: 3L,name: "glm_hyper_attn_0_square_tree_tiles_v1"},
+    {start: 3L,stop: 4L,name: "ncclDevKernel_AllReduce"},
+    {start: 5L,stop: 7L,name: "ncclDevKernel_AllGather"},
+  ]
+  try summarize(step[:],1,StringBuilder(),"test") catch {
+    _ => ()
+  } noraise { _ => fail("missing FFN reduction") }
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, first, second, output, n, p, l] else {
+    fail("RANK0 RANK1 OUTPUT DECODE_STEPS PREFILL_CHUNKS LAYERS")
+  }
+  let steps = @string.parse_int(n)
+  let chunks = @string.parse_int(p)
+  let layers = @string.parse_int(l)
+  guard steps > 0 && layers > 0 && chunks > 0 else { fail("geometry") }
+  let out = StringBuilder()
+  out.write_string("rank,window,step,layer,span_ns,busy_ns," + categories.join(",") + "\n")
+  let mut windows = 0
+  for rank, path in [first,second] {
+    let traces = kernels(@fs.read_file(path).text())
+    if rank==0 { windows = traces.length() }
+    guard windows==traces.length() else { fail("unpaired windows") }
+    for w in 1..=windows {
+      guard traces.get(w) is Some(spans) else { fail("missing trace") }
+      let bounds = []
+      for i, s in spans {
+        if s.name == "glm_text_io_embed" { bounds.push(i) }
+      }
+      guard bounds.length()==steps+chunks else { fail("unexpected forward count") }
+      bounds.push(spans.length())
+      for step in 0..<steps {
+        let i=chunks+step
+        summarize(spans[bounds[i]:bounds[i+1]],layers,out,"\{rank},\{w},\{step}")
+      }
+    }
+  }
+  @fs.write_file(output,out.to_string(),create_mode=CreateNew)
+}

@@ -95,10 +95,12 @@ pub fn MoeProgram::prepare_routed_tensor_frame(
   self.launches.append(shared)
   self.launches.push(finalize)
   {
-    before_kernel: if self.reduction_placement == LocalCombinedBFloat16 {
-      self.launches.length()
-    } else {
-      routed.length() - (if self.collective_region is Some(_) { 0 } else { 1 })
+    before_kernel: match self.reduction_placement {
+      LocalCombinedBFloat16 => self.launches.length()
+      LocalCombinedFloat32 => self.launches.length() - 1
+      ExpertPartialsFloat32 =>
+        routed.length() -
+        (if self.collective_region is Some(_) { 0 } else { 1 })
     },
     partials,
     width: self.combined_tensor_width().unwrap_or(hidden * selected),

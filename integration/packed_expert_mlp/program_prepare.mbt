@@ -232,9 +232,6 @@ fn MoeProgram::bind_experts(
   self.prepare_bank(context, aot_module, self.shared, shared_bank)
   let routed_functions = self.load_functions(aot_module, self.routed.symbols())
   let shared_functions = self.load_functions(aot_module, self.shared.symbols())
-  let finalize_functions = self.load_functions(aot_module, [
-    self.combine.symbol(),
-  ])
   let routed = self.expert_buffers(
     context,
     self.routed,
@@ -286,6 +283,63 @@ fn MoeProgram::bind_experts(
     shared_weights,
     shared_bank,
   )
+  if self.reduction_placement == LocalCombinedFloat32 {
+    // Consume both down matrices before either branch publishes BF16.
+    // The routed output plane is dead here and can own the in-place sum.
+    ignore(routed_launches.pop().unwrap())
+    ignore(shared_launches.pop().unwrap())
+    self.producer_fork = Some(
+      @parallel.ForkJoinSpan::new(
+        first=0,
+        split=routed_launches.length(),
+        join=routed_launches.length() + shared_launches.length(),
+      ) catch {
+        _ => raise InvalidArgument(OrderedExecutorCreate)
+      },
+    )
+    let symbol = self.combine.symbol()
+    let functions = self.load_functions(aot_module, [
+      symbol + "_local_f32",
+      symbol + "_publish_f32",
+    ])
+    let (grid, block) = self.combine.launch().dimensions()
+    let dims = @device.KernelLaunchDimensions::new(
+      grid_x=grid,
+      grid_y=1,
+      grid_z=1,
+      block_x=block,
+      block_y=1,
+      block_z=1,
+      shared_memory_bytes=0,
+    )
+    let (bytes, published) = self.combine.plan().buffer_bytes()
+    let jobs = rows.to_int64() * self.routed.plan().geometry().4.to_int64()
+    let live = region(counts, 20L, 4L)
+    let joined = region(routed.output, bytes, 4L)
+    shared_launches.push(
+      @device.OrderedKernelLaunch::new(
+        functions[0],
+        dims,
+        @device.KernelArguments::new([
+          live,
+          region(selected_indices, jobs * 4L, 4L),
+          region(selected_weights, jobs * 4L, 4L),
+          region(routed.weighted, self.routed.plan().workspace_bytes().1, 4L),
+          region(shared.weighted, bytes, 4L),
+          joined,
+        ]),
+      ),
+    )
+    let publish = @device.OrderedKernelLaunch::new(
+      functions[1],
+      dims,
+      @device.KernelArguments::new([live, joined, region(output, published, 2L)]),
+    )
+    return (routed_launches, shared_launches, publish, routed.output)
+  }
+  let finalize_functions = self.load_functions(aot_module, [
+    self.combine.symbol(),
+  ])
   let finalize = bind_combine(
     self.combine,
     finalize_functions[0],

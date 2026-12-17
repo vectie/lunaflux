@@ -55,7 +55,7 @@ pub fn MoeProgram::new(
 ) -> Self raise @device.DeviceError {
   let (rows, hidden, _, experts, selected) = routed.plan().geometry()
   let (sr, sh, _, se, ss) = shared.plan().geometry()
-  if reduction_placement == LocalCombinedBFloat16 {
+  if reduction_placement != ExpertPartialsFloat32 {
     guard !coalesce_reductions &&
       routed.plan().down_publication() == ReduceFloat32BeforeRound &&
       shared.plan().down_publication() == ReduceFloat32BeforeRound else {
@@ -161,7 +161,20 @@ pub fn MoeProgram::source_bytes(self : Self) -> Bytes raise {
     "\n" +
     @utf8.decode(self.shared.source_bytes()) +
     "\n" +
-    self.combine.source() +
+    (if self.reduction_placement == LocalCombinedFloat32 {
+      let (rows, hidden, _, experts, selected) = self.routed.plan().geometry()
+      @coalesced.local_moe_f32(
+        rows~,
+        hidden~,
+        experts~,
+        selected~,
+        weight_after_down=self.routed.plan().routing_placement() ==
+          AfterDownOutputRound,
+        symbol=self.combine.symbol(),
+      )
+    } else {
+      self.combine.source()
+    }) +
     (match self.collective_region {
       None => ""
       Some(region) =>
@@ -192,10 +205,10 @@ pub fn MoeProgram::coalesced_tensor_width(self : Self) -> Int32? {
 }
 
 ///|
-/// A single collective for either concatenated F32 lanes or combined BF16.
+/// A single collective for concatenated F32 lanes or a local hidden vector.
 /// The width does not conflate their distinct numerical programs.
 pub fn MoeProgram::combined_tensor_width(self : Self) -> Int32? {
-  if self.reduction_placement == LocalCombinedBFloat16 {
+  if self.reduction_placement != ExpertPartialsFloat32 {
     Some(self.routed.plan().geometry().1)
   } else {
     self.coalesced_tensor_width()
@@ -205,7 +218,7 @@ pub fn MoeProgram::combined_tensor_width(self : Self) -> Int32? {
 ///|
 pub fn MoeProgram::tensor_kind(self : Self) -> @device.TensorCollectiveKind {
   match self.reduction_placement {
-    ExpertPartialsFloat32 => F32SumAllReduce
+    ExpertPartialsFloat32 | LocalCombinedFloat32 => F32SumAllReduce
     LocalCombinedBFloat16 => Bf16SumAllReduce
   }
 }

@@ -1,0 +1,828 @@
+{
+  "before": [
+    {
+      "task": "boundary",
+      "seed": 17,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 14395,
+      "visible_ms": 6551,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 133,
+        "cached_tokens": 0,
+        "completion_tokens": 164,
+        "total_tokens": 297
+      },
+      "answer": "限制为1时，证书给出上界4.889880%<5%，故不能超过5%（若证书有效）。\n\n临界偏差方面：4.889880%只证明约束下的上界；乘子证书的1.514162是保守界，且原5.695880%构造不受约束，不适用于此限制。故只能得区间估计，不能确定真实临界偏差恰为1.514162。"
+    },
+    {
+      "task": "coverage",
+      "seed": 17,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 11735,
+      "visible_ms": 6117,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 123,
+        "cached_tokens": 0,
+        "completion_tokens": 137,
+        "total_tokens": 260
+      },
+      "answer": "原保证比例 2351/10777 ≈ 21.8%，远低于过半标准（>50%），不过关。共用系数后仍为 1088+1263=2351（互斥），无改善。其余 8426 个未获保证，仅是缺乏保证，不构成收盘集中成交的证明。"
+    },
+    {
+      "task": "interval",
+      "seed": 17,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 3967,
+      "visible_ms": 965,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 82,
+        "cached_tokens": 0,
+        "completion_tokens": 41,
+        "total_tokens": 123
+      },
+      "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}"
+    },
+    {
+      "task": "majority",
+      "seed": 17,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 5739,
+      "visible_ms": 3962,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 81,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 145
+      },
+      "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}"
+    },
+    {
+      "task": "boundary",
+      "seed": 18,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 11792,
+      "visible_ms": 6255,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 133,
+        "cached_tokens": 0,
+        "completion_tokens": 134,
+        "total_tokens": 267
+      },
+      "answer": "限1个百分点时，证书联合上界4.889880%<5%，故不能超过5%，且排除可行构造。但1.514162仅是证书给出的上界，非已证紧值；无证据表明真实临界恰等于它。故无法确定，只能说真实临界≤1.514162。"
+    },
+    {
+      "task": "coverage",
+      "seed": 18,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 12292,
+      "visible_ms": 6217,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 123,
+        "cached_tokens": 0,
+        "completion_tokens": 143,
+        "total_tokens": 266
+      },
+      "answer": "保证比例2351/10777≈21.81%。标准要求严格过半（>50%），未达标，不过关。共用系数后仍为2351，与互斥合计1088+1263=2351相等，无改善。未获保证的8426对仅是缺乏保证，不证明收盘集中成交，此为未证推断。"
+    },
+    {
+      "task": "interval",
+      "seed": 18,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 3986,
+      "visible_ms": 970,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 82,
+        "cached_tokens": 0,
+        "completion_tokens": 41,
+        "total_tokens": 123
+      },
+      "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}"
+    },
+    {
+      "task": "majority",
+      "seed": 18,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 7413,
+      "visible_ms": 5646,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 81,
+        "cached_tokens": 0,
+        "completion_tokens": 86,
+        "total_tokens": 167
+      },
+      "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}"
+    },
+    {
+      "task": "boundary",
+      "seed": 19,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 11475,
+      "visible_ms": 6210,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 133,
+        "cached_tokens": 0,
+        "completion_tokens": 130,
+        "total_tokens": 263
+      },
+      "answer": "偏差限制1时不能超过5%：证书给出联合上界4.889880%<5%，这是充分保证。但不能断定真实临界偏差恰好为1.514162：该值仅是证书给出的上界（充分条件），真实临界偏差可能更小，其精确值未被证明。"
+    },
+    {
+      "task": "coverage",
+      "seed": 19,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 10223,
+      "visible_ms": 6280,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 123,
+        "cached_tokens": 0,
+        "completion_tokens": 117,
+        "total_tokens": 240
+      },
+      "answer": "2351/10777≈21.8%，未过半，不达标。共用系数后仍为2351（1088+1263=2351），无改善。未获保证部分只是缺乏保证，不能证明收盘集中成交。"
+    },
+    {
+      "task": "interval",
+      "seed": 19,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 3959,
+      "visible_ms": 968,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 82,
+        "cached_tokens": 0,
+        "completion_tokens": 41,
+        "total_tokens": 123
+      },
+      "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}"
+    },
+    {
+      "task": "majority",
+      "seed": 19,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 9971,
+      "visible_ms": 7728,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 81,
+        "cached_tokens": 0,
+        "completion_tokens": 117,
+        "total_tokens": 198
+      },
+      "answer": "```moonbit\npub fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}\n```"
+    }
+  ],
+  "local_f32": [
+    {
+      "task": "boundary",
+      "seed": 17,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 86671,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 133,
+        "cached_tokens": 0,
+        "completion_tokens": 1024,
+        "total_tokens": 1157
+      },
+      "answer": ""
+    },
+    {
+      "task": "coverage",
+      "seed": 17,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 14133,
+      "visible_ms": 9020,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 123,
+        "cached_tokens": 0,
+        "completion_tokens": 171,
+        "total_tokens": 294
+      },
+      "answer": "原保证2351/10777≈21.8%，远低于过半所需的5389个，不过关。共用后合计仍为2351=1088+1263，无改善。保证数是充分下界而非全集，未获保证不证明收盘集中成交，属未经证明的推断。"
+    },
+    {
+      "task": "interval",
+      "seed": 17,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 3861,
+      "visible_ms": 932,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 82,
+        "cached_tokens": 0,
+        "completion_tokens": 41,
+        "total_tokens": 123
+      },
+      "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}"
+    },
+    {
+      "task": "majority",
+      "seed": 17,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 7825,
+      "visible_ms": 6087,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 81,
+        "cached_tokens": 0,
+        "completion_tokens": 94,
+        "total_tokens": 175
+      },
+      "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}"
+    },
+    {
+      "task": "boundary",
+      "seed": 18,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 15098,
+      "visible_ms": 7839,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 133,
+        "cached_tokens": 0,
+        "completion_tokens": 179,
+        "total_tokens": 312
+      },
+      "answer": "偏差限制1时不能超过5%：证书给出联合上界4.889880%<5%，且5.695880%的构造在此约束下不可行。但不能断定真实临界偏差是1.514162：该值是原无边际约束问题的临界点；1时上界4.889880%仅是证书，未必紧，真实临界可能更小或更大，未被证明。"
+    },
+    {
+      "task": "coverage",
+      "seed": 18,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 9821,
+      "visible_ms": 5475,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 123,
+        "cached_tokens": 0,
+        "completion_tokens": 114,
+        "total_tokens": 237
+      },
+      "answer": "原保证2351/10777≈21.8%，远低于过半要求（须≥约5389），不过关。共用前后均为2351（1088+1263），无改善。未获保证仅是缺保证，不能证明收盘集中成交。"
+    },
+    {
+      "task": "interval",
+      "seed": 18,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 3844,
+      "visible_ms": 936,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 82,
+        "cached_tokens": 0,
+        "completion_tokens": 41,
+        "total_tokens": 123
+      },
+      "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}"
+    },
+    {
+      "task": "majority",
+      "seed": 18,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 12749,
+      "visible_ms": 10927,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 81,
+        "cached_tokens": 0,
+        "completion_tokens": 158,
+        "total_tokens": 239
+      },
+      "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total / 2\n}"
+    },
+    {
+      "task": "boundary",
+      "seed": 19,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 18052,
+      "visible_ms": 11590,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 133,
+        "cached_tokens": 0,
+        "completion_tokens": 216,
+        "total_tokens": 349
+      },
+      "answer": "不能超过5%：偏差≤1时联合上界4.889880%＜5%，任何可行构造不超过此上界。不能断定临界偏差恰为1.514162：乘子证书只保证该范围内界成立（充分条件），5.695880%是取消边际限制后的构造，不适用于此约束；其精确值未被证明。"
+    },
+    {
+      "task": "coverage",
+      "seed": 19,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 11194,
+      "visible_ms": 6314,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 123,
+        "cached_tokens": 0,
+        "completion_tokens": 130,
+        "total_tokens": 253
+      },
+      "answer": "原保证比例2351/10777≈21.8%，远低于过半要求（需≥5389），不过关。共用系数是否改善需比较引入前后的保证数，仅给2351无法判定。未获保证部分只是未达冻结标准，不能证明收盘集中成交。"
+    },
+    {
+      "task": "interval",
+      "seed": 19,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 3890,
+      "visible_ms": 937,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 82,
+        "cached_tokens": 0,
+        "completion_tokens": 41,
+        "total_tokens": 123
+      },
+      "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}"
+    },
+    {
+      "task": "majority",
+      "seed": 19,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 12259,
+      "visible_ms": 10413,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 81,
+        "cached_tokens": 0,
+        "completion_tokens": 151,
+        "total_tokens": 232
+      },
+      "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total / 2\n}"
+    }
+  ],
+  "restored": [
+    {
+      "task": "boundary",
+      "seed": 17,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 14310,
+      "visible_ms": 6572,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 133,
+        "cached_tokens": 0,
+        "completion_tokens": 164,
+        "total_tokens": 297
+      },
+      "answer": "限制为1时，证书给出上界4.889880%<5%，故不能超过5%（若证书有效）。\n\n临界偏差方面：4.889880%只证明约束下的上界；乘子证书的1.514162是保守界，且原5.695880%构造不受约束，不适用于此限制。故只能得区间估计，不能确定真实临界偏差恰为1.514162。"
+    },
+    {
+      "task": "coverage",
+      "seed": 17,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 11976,
+      "visible_ms": 6182,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 123,
+        "cached_tokens": 0,
+        "completion_tokens": 137,
+        "total_tokens": 260
+      },
+      "answer": "原保证比例 2351/10777 ≈ 21.8%，远低于过半标准（>50%），不过关。共用系数后仍为 1088+1263=2351（互斥），无改善。其余 8426 个未获保证，仅是缺乏保证，不构成收盘集中成交的证明。"
+    },
+    {
+      "task": "interval",
+      "seed": 17,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 4037,
+      "visible_ms": 967,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 82,
+        "cached_tokens": 0,
+        "completion_tokens": 41,
+        "total_tokens": 123
+      },
+      "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}"
+    },
+    {
+      "task": "majority",
+      "seed": 17,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 5989,
+      "visible_ms": 4181,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 81,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 145
+      },
+      "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}"
+    },
+    {
+      "task": "boundary",
+      "seed": 18,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 11918,
+      "visible_ms": 6316,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 133,
+        "cached_tokens": 0,
+        "completion_tokens": 134,
+        "total_tokens": 267
+      },
+      "answer": "限1个百分点时，证书联合上界4.889880%<5%，故不能超过5%，且排除可行构造。但1.514162仅是证书给出的上界，非已证紧值；无证据表明真实临界恰等于它。故无法确定，只能说真实临界≤1.514162。"
+    },
+    {
+      "task": "coverage",
+      "seed": 18,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 12531,
+      "visible_ms": 6381,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 123,
+        "cached_tokens": 0,
+        "completion_tokens": 143,
+        "total_tokens": 266
+      },
+      "answer": "保证比例2351/10777≈21.81%。标准要求严格过半（>50%），未达标，不过关。共用系数后仍为2351，与互斥合计1088+1263=2351相等，无改善。未获保证的8426对仅是缺乏保证，不证明收盘集中成交，此为未证推断。"
+    },
+    {
+      "task": "interval",
+      "seed": 18,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 3997,
+      "visible_ms": 975,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 82,
+        "cached_tokens": 0,
+        "completion_tokens": 41,
+        "total_tokens": 123
+      },
+      "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}"
+    },
+    {
+      "task": "majority",
+      "seed": 18,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 7583,
+      "visible_ms": 5779,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 81,
+        "cached_tokens": 0,
+        "completion_tokens": 86,
+        "total_tokens": 167
+      },
+      "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}"
+    },
+    {
+      "task": "boundary",
+      "seed": 19,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 11717,
+      "visible_ms": 6404,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 133,
+        "cached_tokens": 0,
+        "completion_tokens": 130,
+        "total_tokens": 263
+      },
+      "answer": "偏差限制1时不能超过5%：证书给出联合上界4.889880%<5%，这是充分保证。但不能断定真实临界偏差恰好为1.514162：该值仅是证书给出的上界（充分条件），真实临界偏差可能更小，其精确值未被证明。"
+    },
+    {
+      "task": "coverage",
+      "seed": 19,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 10377,
+      "visible_ms": 6359,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 123,
+        "cached_tokens": 0,
+        "completion_tokens": 117,
+        "total_tokens": 240
+      },
+      "answer": "2351/10777≈21.8%，未过半，不达标。共用系数后仍为2351（1088+1263=2351），无改善。未获保证部分只是缺乏保证，不能证明收盘集中成交。"
+    },
+    {
+      "task": "interval",
+      "seed": 19,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 4268,
+      "visible_ms": 1092,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 82,
+        "cached_tokens": 0,
+        "completion_tokens": 41,
+        "total_tokens": 123
+      },
+      "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}"
+    },
+    {
+      "task": "majority",
+      "seed": 19,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 9934,
+      "visible_ms": 7671,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 81,
+        "cached_tokens": 0,
+        "completion_tokens": 117,
+        "total_tokens": 198
+      },
+      "answer": "```moonbit\npub fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}\n```"
+    }
+  ],
+  "fixed_local_f32": [
+    {
+      "task": "boundary",
+      "seed": 17,
+      "variant": "greedy64",
+      "http": 200,
+      "elapsed_ms": 5247,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 17,
+      "variant": "sample64",
+      "http": 200,
+      "elapsed_ms": 5693,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 18,
+      "variant": "greedy64",
+      "http": 200,
+      "elapsed_ms": 5273,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 18,
+      "variant": "sample64",
+      "http": 200,
+      "elapsed_ms": 5648,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 19,
+      "variant": "greedy64",
+      "http": 200,
+      "elapsed_ms": 5276,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 19,
+      "variant": "sample64",
+      "http": 200,
+      "elapsed_ms": 5667,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    }
+  ],
+  "fixed_restored": [
+    {
+      "task": "boundary",
+      "seed": 17,
+      "variant": "greedy64",
+      "http": 200,
+      "elapsed_ms": 5561,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 17,
+      "variant": "sample64",
+      "http": 200,
+      "elapsed_ms": 5870,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 18,
+      "variant": "greedy64",
+      "http": 200,
+      "elapsed_ms": 5467,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 18,
+      "variant": "sample64",
+      "http": 200,
+      "elapsed_ms": 5871,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 19,
+      "variant": "greedy64",
+      "http": 200,
+      "elapsed_ms": 5482,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 19,
+      "variant": "sample64",
+      "http": 200,
+      "elapsed_ms": 5892,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    }
+  ]
+}

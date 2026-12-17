@@ -595,6 +595,7 @@ pub fn MoeCombineRounding::to_repr(Self) -> @debug.Repr
 pub(all) enum MoeReductionPlacement {
   ExpertPartialsFloat32
   LocalCombinedBFloat16
+  LocalCombinedFloat32
 }
 pub fn MoeReductionPlacement::equal(Self, Self) -> Bool
 pub fn MoeReductionPlacement::not_equal(Self, Self) -> Bool

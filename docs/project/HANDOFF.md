@@ -1,5 +1,15 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-17 · [Paired decode and F32 local sums](../GLM_TP_PROFILE_2026-12-17.md)
+
+Local F32 addition changes which values round before and after AllReduce.
+On both Sparks it passed its own numerical oracle and cut transmitted
+bytes by two thirds, yet a fixed-seed analysis exhausted its output cap.
+Keep the previous default. Re-export both AOT modules for any change to
+the reduction policy. Pair sealed activity windows by step and collective
+order because host clocks differ. Check fixed workloads and complete
+answers independently.
+
 ## 2026-12-17 · [MiaAI-Lab dual-Spark comparison](../GLM_MIA_SPARKS_2026-12-17.md)
 
 The 1104 recipe's startup pin, README benchmark and latest live run differ.
