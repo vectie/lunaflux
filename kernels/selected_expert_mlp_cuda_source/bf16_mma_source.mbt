@@ -73,6 +73,25 @@ fn bf16_mma_source(
       $| if(local>=\{plan.local_experts().length()})local=-1;
       $| const unsigned char *w=bank+(local<0?0:local)*\{stride}ULL+\{if down {2L*step} else {0L}}ULL;
       $| const int *ids=meta+1+\{jobs}+group*16;
+      $|#ifdef LF_EXPERT_TRANSPOSE
+      $| // Groups are dense and -1 padded. This check is warp uniform, including
+      $| // repeated experts within a row. Larger groups keep the full 16-row path.
+      $| if(ids[8]<0){
+      $|  float d[\{m}][4][2]={};
+      $|  int row=ids[g];
+      $|  lf_narrow_dot<\{m},\{k},\{step}>(\{if down {"activation"} else {"input"}},w,row<0?-1:row/\{skip},tile,d);
+      $|  #pragma unroll
+      $|  for(int i=0;i<2;i++){
+      $|   int job=ids[t*2+i];if(job<0)continue;
+      $|   #pragma unroll
+      $|   for(int j=0;j<4;j++){
+      $|    unsigned long long at=job*\{n}ULL+tile*32+j*8+g;
+      $|    \{publish}
+      $|   }
+      $|  }
+      $|  continue;
+      $| }
+      $|#endif
       $| int a=ids[g],b=ids[g+8];
       $| float d[\{m}][4][4]={};
       $| lf_tile_dot<\{m},\{k},\{step}>(\{if down {"activation"} else {"input"}},w,a<0?-1:a/\{skip},b<0?-1:b/\{skip},tile,d);

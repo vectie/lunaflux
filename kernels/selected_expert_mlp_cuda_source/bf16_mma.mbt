@@ -72,6 +72,55 @@ fn bf16_mma_helpers() -> String {
     #| asm("mul.rn.bf16x2 %0,%1,%2;" : "=r"(out) : "r"(x),"r"(0x7e807e80u));
     #| return out;
     #|}
+    #|#ifdef LF_EXPERT_TRANSPOSE
+    #|// m16n8: the m axis is now output channels, n is routed jobs.
+    #|// A warp still consumes one 576-byte record per plane per K32.
+    #|// The two m16 halves share the same activation fragment.
+    #|template<int M,int K,int STEP>
+    #|__device__ __forceinline__ void lf_narrow_dot(const __nv_bfloat16* x,const unsigned char* base,
+    #| int job,int tile,float (&d)[M][4][2]){
+    #| const unsigned g=threadIdx.x%32/4,t=threadIdx.x%4;
+    #| const unsigned* a=(const unsigned*)(x+(unsigned long long)(job<0?0:job)*K);
+    #| const unsigned pick=(g&1)?0x31:0x20;
+    #| const uint4* first=(const uint4*)(base+tile*(K/32)*576ULL);
+    #| #pragma unroll 2
+    #| for(int k=0;k<K/32;k++){
+    #|  uint4 bits[M],factors[M];
+    #|  #pragma unroll
+    #|  for(int m=0;m<M;m++){
+    #|   const uint4* record=first+k*36+m*(STEP/16);
+    #|   bits[m]=__ldg(record+threadIdx.x%32);
+    #|   factors[m]=__ldg(record+32+g/2);
+    #|  }
+    #|  #pragma unroll
+    #|  for(int h=0;h<2;h++){
+    #|   int r=16*k+8*h+t;
+    #|   unsigned lo=job<0?0:a[r],hi=job<0?0:a[r+4];
+    #|   #pragma unroll
+    #|   for(int m=0;m<M;m++){
+    #|    #pragma unroll
+    #|    for(int j=0;j<4;j+=2){
+    #|     unsigned even=((unsigned*)&bits[m])[j]>>(h*4);
+    #|     unsigned odd=((unsigned*)&bits[m])[j+1]>>(h*4);
+    #|     unsigned b0=lf_unpack_pair(even),b1=lf_unpack_pair(odd);
+    #|     unsigned b2=lf_unpack_pair(even>>8),b3=lf_unpack_pair(odd>>8);
+    #|     float p[4];
+    #|     asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%10,%10,%10,%10};"
+    #|      : "=f"(p[0]),"=f"(p[1]),"=f"(p[2]),"=f"(p[3]) : "r"(b0),"r"(b1),"r"(b2),"r"(b3),"r"(lo),"r"(hi),"f"(0.f));
+    #|     unsigned packed=((unsigned*)&factors[m])[h*2+j/2];
+    #|     __nv_fp8x2_e4m3 sf;sf.__x=(unsigned short)__byte_perm(packed,0,pick);
+    #|     float2 scale=(float2)sf;
+    #|     #pragma unroll
+    #|     for(int i=0;i<2;i++){
+    #|      d[m][j][i]=fmaf(p[i],scale.x,d[m][j][i]);
+    #|      d[m][j+1][i]=fmaf(p[i+2],scale.y,d[m][j+1][i]);
+    #|     }
+    #|    }
+    #|   }
+    #|  }
+    #| }
+    #|}
+    #|#endif
     #|template<int M,int K,int STEP>
     #|__device__ __forceinline__ void lf_tile_dot(const __nv_bfloat16* x,const unsigned char* base,
     #|  int ja,int jb,int tile,float (&d)[M][4][4]){

@@ -54,7 +54,13 @@ int main(int argc,char **argv){
   for(int i=0;i<unique*3;i++){
     auto p=bank+i*2359312;
     for(int j=0;j<2097152;j++)p[j]=next();
-    for(int j=0;j<262144;j++)p[2097152+j]=0x28+(next()%4)*8;
+    for(int j=0;j<262144;j++){
+#ifdef LF_SCALE_MANTISSA
+      p[2097152+j]=0x28+(next()%32);
+#else
+      p[2097152+j]=0x28+(next()%4)*8;
+#endif
+    }
     *(float*)(p+2359296)=1.f/64;
   }
   for(int e=0;e<unique;e++){
@@ -106,7 +112,8 @@ int main(int argc,char **argv){
     for(int j=0;j<K;j++){
       int at=col*K+j;
       unsigned b=plane[at/2]>>((j%2)*4);
-      float scale=ldexpf(1.f,int(plane[2097152+at/16]/8)-7);
+      unsigned code=plane[2097152+at/16];
+      float scale=ldexpf(1.f+(code%8)/8.f,int(code/8)-7);
       total+=float(values[j])*lut[b&7]*(b&8?-scale:scale);
     }
     return float(total/64);
@@ -122,6 +129,9 @@ int main(int argc,char **argv){
   CHECK(oracle<=.003f);
 #ifdef LF_COMPARE_PACKED
   CHECK(delta==0);
+  CHECK(!memcmp(act[0],act[1],rows*8192*sizeof(B)));
+  CHECK(!memcmp(part[0],part[1],rows*32768*sizeof(float)));
+  CHECK(!memcmp(out[0],out[1],rows*4096*sizeof(float)));
 #endif
   if(argc==5){
     cudaEvent_t begin,end;

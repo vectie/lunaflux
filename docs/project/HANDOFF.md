@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-18 · [Transposed BF16 expert groups](../GLM_TP_TRANSPOSE_2026-12-18.md)
+
+- The original K32 warp already shares each weight record across grouped jobs. Transposing the operands for up to eight jobs halves HMMA and scale conversions but leaves 128-bit weight loads and E2M1 pair conversions unchanged. Keep LF_EXPERT_TRANSPOSE off by default.
+- On both ranks, routed gate/up improved and down regressed. Measure them separately and inspect the concurrent MoE union. The combined down kernel increased from 59 to 66 registers per thread despite fewer live accumulators in the narrow branch.
+- Use LF_COMPARE_PACKED with LF_SCALE_MANTISSA to exercise nontrivial E4M3 byte selection. Compare all three published buffers with memcmp. Include eight and nine jobs per expert to cover the exact fallback boundary.
+
 ## 2026-12-18 · [TP2 pieces and rank balance](../GLM_TP_PIECES_2026-12-18.md)
 
 - Pair MoE union durations by capture window, step and layer before taking absolute differences. The slower GPU can change from layer to layer. The two TP ranks already split each expert's intermediate dimension.
