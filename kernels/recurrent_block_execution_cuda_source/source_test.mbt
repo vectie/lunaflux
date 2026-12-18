@@ -77,4 +77,11 @@ test "packed partial and its startup permutation have distinct AOT symbols" {
   let text = @utf8.decode(packed.source_bytes())
   assert_true(text.contains("void block_15_k32_pack("))
   assert_true(text.contains("void block_15_k32("))
+  assert_true(text.contains("__shfl_down_sync(0xffffffffu,e,i,16)"))
+  assert_true(text.contains("__fadd_rn(e,o)"))
+  // The K32 lane transpose is self-inverse within each half warp.
+  for pair in 0..<16 {
+    let logical = pair % 4 * 4 + pair / 4
+    assert_eq(logical % 4 * 4 + logical / 4, pair)
+  }
 }

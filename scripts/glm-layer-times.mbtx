@@ -575,7 +575,65 @@ test "prompt stripes share an embedding and the later head owns logits" {
 }
 
 ///|
+/// Compare event-aligned steps, never host timestamps. A long collective
+/// on one rank can be the consequence of slow compute on the other.
+/// Keep the two inclusive spans separate rather than billing either twice.
+fn skew(left : String, right : String) -> String raise {
+  let a = left.trim().split("\n").to_array()
+  let b = right.trim().split("\n").to_array()
+  guard a.length() > 1 && a.length() == b.length() && a[0] == b[0] else {
+    fail("rank ledger length or schema")
+  }
+  let header = a[0].split(",").to_array()
+  guard header.length() > 33 && header[10] == "body" &&
+    header[18] == "body_collective_inclusive" && header[29] == "hc" &&
+    header[31] == "kda_output" && header[33] == "routed_down" else {
+    fail("unknown rank ledger")
+  }
+  let output = StringBuilder()
+  output <+ "window,pass,width,body0,body1,wire0,wire1,kda_in0,kda_in1,kda_out0,kda_out1,hc0,hc1,gate0,gate1,down0,down1\n"
+  for i in 1..<a.length() {
+    let l = a[i].split(",").to_array()
+    let r = b[i].split(",").to_array()
+    guard l.length() == header.length() && r.length() == header.length() else {
+      fail("short rank row")
+    }
+    for c in 0..<6 {
+      guard l[c] == r[c] else { fail("rank mismatch at row \{i}") }
+    }
+    if l[3] != "target" || (l[5] != "2" && l[5] != "3") { continue }
+    output <+ "\{l[1]},\{l[4]},\{l[5]}"
+    for k in [10,18,30,31,29,32,33] {
+      let x = @string.parse_int64(l[k])
+      let y = @string.parse_int64(r[k])
+      output <+ ",\{x},\{y}"
+    }
+    output <+ "\n"
+  }
+  output.to_string()
+}
+
+///|
+test "paired spans ignore origin but refuse different verification widths" {
+  let header = "engine,window,chunk,kind,pass,width,start_ns,span_ns,init,gap0,body,gap1,head,gap2,sample,gap3,draft,gap4,body_collective_inclusive,body_routed_inclusive,head_matrix_inclusive,draft_vocab_inclusive,shard_winners,sampler,sort,kda,sparse,dense,moe,hc,kda_input,kda_output,routed_gate,routed_down"
+  fn sample(width : Int, offset : Int, wire : Int) -> String {
+    "\{header}\nlf,1,0,target,1,\{width},\{offset},20,0,0,20,0,0,0,0,0,0,0,\{wire},0,0,0,0,0,0,0,0,0,0,1,2,3,4,5\n"
+  }
+  let l = sample(3,7,1)
+  assert_true(skew(l,sample(3,90,8)).contains("1,1,3,20,20,1,8,2,2,3,3,1,1,4,4,5,5"))
+  try skew(l,sample(2,7,1)) catch {
+    _ => ()
+  } noraise { _ => fail("accepted mismatched ranks") }
+}
+
+///|
 async fn main {
+  if @env.args() is [_, "skew", left, right, output] {
+    let a = @fs.read_file(left).text()
+    let b = @fs.read_file(right).text()
+    @fs.write_file(output,skew(a,b),create_mode=CreateNew)
+    return
+  }
   if @env.args() is [_, "ledger", engine, file, output, counts] {
     guard engine == "tf" || engine == "lf" else { fail("expected tf or lf") }
     let traces = kernels(@fs.read_file(file).text())

@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-18 · [TP2 paired KDA loads, HC registers and rank skew](../GLM_TP_LANES_2026-12-18.md)
+
+- K32 pairs contain adjacent logical coefficients. In the half-warp reader keep odd and even accumulators separate and undo the permutation before reducing. Check two and three rows against the previous served cubin, including the low bits.
+- Use the unrolled slot as the HC stripe index. Computing it as column / workers passed bitwise tests and memcheck but put 64 bytes on the stack in all 90 tail kernels. Check the AOT resource report and local loads/stores after regeneration.
+- Pair ranks by capture window and logical pass, checking width. Host clocks can differ by seconds. Collective intervals include peer waiting. Compare both local timelines and record each process's effective CPU set before attributing a long step to the interconnect.
+
 ## 2026-12-18 · [TP2 KDA packing, prefix projections and HC](../GLM_TP_PACKED_2026-12-18.md)
 
 - Check defines in the **exported rank source** as well as the nvcc invocation. LF_PAIR_DECODE selects the scalar fold for two and three rows. The first packed MMA implementation passed the weight permutation check but changed bits for those widths. Restore the logical lane order before the FP32 reduction and check the served cubins.

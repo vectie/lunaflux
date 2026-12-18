@@ -1,0 +1,48 @@
+----
+import {
+  "moonbitlang/async@0.22.4",
+  "moonbitlang/async@0.22.4/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// Optional launch-time experiment. Read the rank's *allowed* CPUs and
+/// cpuinfo_max_freq, not a sample of its current DVFS state. Emit only the
+/// list for taskset -c. This never changes the machine's CPU governor.
+fn performance_set(raw : String) -> String raise {
+  let cpus : Array[Int] = []
+  let mut fastest = 0
+  let mut previous = -1
+  for line in raw.trim().split("\n") {
+    let parts = line.split(",").to_array()
+    guard parts.length() == 2 else { fail("expected cpu,max_khz") }
+    let cpu = @string.parse_int(parts[0])
+    let khz = @string.parse_int(parts[1])
+    guard cpu > previous && khz > 0 else { fail("expected increasing CPU ids and positive clocks") }
+    previous = cpu
+    if khz > fastest {
+      fastest = khz
+      cpus.clear()
+    }
+    if khz == fastest { cpus.push(cpu) }
+  }
+  guard !cpus.is_empty() else { fail("no eligible CPUs") }
+  cpus.map(i => i.to_string()).join(",")
+}
+
+///|
+test "only the fastest available tier, including non-contiguous CPU sets" {
+  assert_eq(performance_set("1,100\n2,120\n7,100\n8,120\n"), "2,8")
+  assert_eq(performance_set("3,120\n6,120\n"), "3,6")
+  try performance_set("1,100\n1,120") catch {
+    _ => ()
+  } noraise { _ => fail("duplicate CPU") }
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, topology] else { fail("expected topology.csv") }
+  println(performance_set(@fs.read_file(topology).text()))
+}

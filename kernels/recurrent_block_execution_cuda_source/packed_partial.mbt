@@ -29,26 +29,33 @@ fn packed_partial(
     $|  #else
     $|  if(live==1){
     $|  #endif
-    $|    // One warp per column. Packed lanes read adjacent coefficients,
-    $|    // then restore the original lane ids before the scalar reduction.
-    $|    const int logical=(lane/8)*2+(lane/2%4)*8+(lane&1);
-    $|    const int physical=(lane/2%4)*8+(lane/8)*2+(lane&1);
-    $|    for(int c=blockIdx.x*4+threadIdx.x/32;c<\{columns};c+=gridDim.x*4){
-    $|      const auto w=weight+(c/4)*4ULL*\{inner}+(c%4)*32+lane;
-    $|      float v[3]={};
+    $|    // Adjacent half warps consume a single aligned K32 column pair.
+    $|    // Keep even/odd logical lanes independent until the final +1 fold.
+    $|    const int pair=lane%16,logical=(pair%4)*4+pair/4;
+    $|    for(int c=blockIdx.x*8+threadIdx.x/16;c<\{columns};c+=gridDim.x*8){
+    $|      const auto w=weight+(c/4)*4ULL*\{inner}+(c%4)*32+pair*2;
+    $|      float even[3]={},odd[3]={};
     $|      #pragma unroll 4
     $|      for(int k=0;k<\{inner};k+=32){
-    $|        float b=__bfloat162float(w[k*4]);
+    $|        const float2 b=__bfloat1622float2(*reinterpret_cast<const __nv_bfloat162*>(w+k*4));
     $|        #pragma unroll
-    $|        for(int r=0;r<3;r++)if(r<live)
-    $|          v[r]=__fadd_rn(v[r],__fmul_rn(__bfloat162float(input[r*\{inner}+k+logical]),b));
+    $|        for(int r=0;r<3;r++)if(r<live){
+    $|          const auto a=input+r*\{inner}+k+logical*2;
+    $|          const float2 x=__bfloat1622float2(*reinterpret_cast<const __nv_bfloat162*>(a));
+    $|          even[r]=__fadd_rn(even[r],__fmul_rn(x.x,b.x));
+    $|          odd[r]=__fadd_rn(odd[r],__fmul_rn(x.y,b.y));
+    $|        }
     $|      }
     $|      #pragma unroll
     $|      for(int r=0;r<3;r++)if(r<live){
-    $|        float sum=__shfl_sync(0xffffffffu,v[r],physical);
+    $|        float e=__shfl_sync(0xffffffffu,even[r],logical,16);
+    $|        float o=__shfl_sync(0xffffffffu,odd[r],logical,16);
     $|        #pragma unroll
-    $|        for(int i=16;i;i>>=1)sum=__fadd_rn(sum,__shfl_down_sync(0xffffffffu,sum,i));
-    $|        if(!lane)output[r*\{columns}ULL+c]=sum;
+    $|        for(int i=8;i;i>>=1){
+    $|          e=__fadd_rn(e,__shfl_down_sync(0xffffffffu,e,i,16));
+    $|          o=__fadd_rn(o,__shfl_down_sync(0xffffffffu,o,i,16));
+    $|        }
+    $|        if(!pair)output[r*\{columns}ULL+c]=__fadd_rn(e,o);
     $|      }
     $|    }
     $|    return;

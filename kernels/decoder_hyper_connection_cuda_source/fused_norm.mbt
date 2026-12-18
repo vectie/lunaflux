@@ -1,9 +1,15 @@
 ///|
+fn register_columns(hidden : Int32, workers : Int32) -> String {
+  "for(int slot=0;slot<\{hidden/workers};++slot) { const int column = worker + slot*\{workers};"
+}
+
+///|
 /// Fusion preserves the observable BF16 collapse and the declared normalization
 /// tree. Only launch/publication placement changes, not floating-point order.
 fn fused_collapse_norm_body(
   precision : @precision.HyperConnectionPrecision,
   workers : Int32,
+  local_norm : Bool,
 ) -> String {
   let (_, hidden, _) = precision.geometry()
   let expression = (
@@ -27,7 +33,26 @@ fn fused_collapse_norm_body(
     _ => abort("invalid RMS root expression")
   }
   let staged = workers >= 32 && hidden <= 4096
-  let read = if staged {
+  let barrier = if local_norm { "" } else { "__syncthreads();" }
+  let unroll = if local_norm { "#pragma unroll" } else { "" }
+  let columns = if local_norm {
+    register_columns(hidden, workers)
+  } else {
+    "for (int column = worker; column < \{hidden}; column += \{workers}) {"
+  }
+  let square_columns = if local_norm {
+    "for(int slot=0;slot<\{hidden/workers};++slot) {"
+  } else {
+    columns
+  }
+  let gamma = if local_norm {
+    "__bfloat162float(gamma[slot])"
+  } else {
+    "__bfloat162float(norm_weight[column])"
+  }
+  let read = if local_norm {
+    "__bfloat162float(kept[slot])"
+  } else if staged {
     "__bfloat162float(stage[column])"
   } else {
     "__bfloat162float(collapsed[base_index + column])"
@@ -49,15 +74,14 @@ fn fused_collapse_norm_body(
   } else {
     ""
   }
-  let publish = expression(WeightedPublish, [
-    read, "norm_inverse", "__bfloat162float(norm_weight[column])",
-  ])
+  let publish = expression(WeightedPublish, [read, "norm_inverse", gamma])
   (
-    $|  __syncthreads(); // publish rounded BF16 collapse before any norm reader
+    $|  \{barrier}
     $|  __shared__ float partial[\{workers}];
     $|  const unsigned long long base_index = (unsigned long long)row * \{hidden};
     $|  float square_sum = 0.0f;
-    $|  for (int column = worker; column < \{hidden}; column += \{workers}) {
+    $|  \{unroll}
+    $|  \{square_columns}
     $|    const float value = \{read};
     $|    square_sum = \{square};
     $|  }
@@ -68,6 +92,9 @@ fn fused_collapse_norm_body(
     $|  }
     $|  \{finish}
     $|  const float norm_inverse = \{inverse};
-    $|  for (int column = worker; column < \{hidden}; column += \{workers}) normalized[base_index + column] = \{publish};
+    $|  \{unroll}
+    $|  \{columns}
+    $|    normalized[base_index + column] = \{publish};
+    $|  }
   )
 }

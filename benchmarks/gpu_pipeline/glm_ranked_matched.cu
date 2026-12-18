@@ -46,23 +46,35 @@ static void dense(int *c) {
   }
   float *params=alloc<float>(24);
   for(int j=0;j<24;j++)params[j]=(j%7+1)*.125f;
+  // A packed baseline needs its own freshly transformed buffer. Applying
+  // either transform twice would no longer test the served dispatch.
+  CUfunction old_pack;
+  B *baseline=w;
+  CUresult status=cuModuleGetFunction(&old_pack,mod[0],"glm_triple_recurrent_8_15_k32_pack");
+  CHECK(status==CUDA_SUCCESS || status==CUDA_ERROR_NOT_FOUND);
+  if(status==CUDA_SUCCESS){
+    baseline=alloc<B>(h*h);
+    OK(cudaMemcpy(baseline,w,h*h*sizeof(B),cudaMemcpyDeviceToDevice));
+    call(old_pack,1024,256,baseline);
+    same(baseline,packed,h*h,"packed layout");
+  }
   CUfunction k[2],tail[2];
   float *out[2],*scratch[2],*mix[2];
   B *y[2];
   for(int j=0;j<2;j++){
-    k[j]=symbol(mod[j],j?"glm_triple_recurrent_8_15_k32":"glm_triple_recurrent_8_15");
+    k[j]=symbol(mod[j],(j||baseline!=w)?"glm_triple_recurrent_8_15_k32":"glm_triple_recurrent_8_15");
     tail[j]=symbol(mod[j],"glm_hyper_ffn_0_tail_function_tree_tiles_v1");
     out[j]=alloc<float>(64*h);y[j]=alloc<B>(64*h*2);
     scratch[j]=alloc<float>(25*cap[j]);mix[j]=alloc<float>(64*36);
     for(int i=0;i<cap[j];i++)scratch[j][i]=1.f;
     for(int i=0;i<cap[j]*24;i++)scratch[j][cap[j]+i]=(i%17-8)*.25f;
   }
-  auto proj=[&](int j){call(k[j],1024,128,c,x,j?packed:w,out[j]);};
+  auto proj=[&](int j){call(k[j],1024,128,c,x,j?packed:baseline,out[j]);};
   auto hc=[&](int j){
     call(tail[j],cap[j],256,c,x,scratch[j],params,params,mix[j],mix[j]+256,
       y[j],w,y[j]+64*h,mix[j]+1280);
   };
-  for(int rows:{1,2,3,15,16,17,32,33,63,64}){
+  for(int rows:{1,2,3,4,8,15,16,17,31,32,33,63,64}){
     c[3]=rows;
     for(int j=0;j<2;j++){proj(j);hc(j);}
     OK(cudaDeviceSynchronize());
@@ -77,6 +89,7 @@ static void dense(int *c) {
   }
   puts("KDA + HC bitwise equal");
   c[3]=2;measure("KDA2",proj);c[3]=3;measure("KDA3",proj);measure("HCtail3",hc);
+  c[3]=30;measure("KDA30",proj);c[3]=64;measure("KDA64",proj);
 }
 static void ranked(int *c,bool query){
   const int k=query?1536:4096,n=query?4096:32,blocks=query?1024:8;

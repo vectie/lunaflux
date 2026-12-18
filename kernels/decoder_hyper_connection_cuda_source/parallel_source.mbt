@@ -91,18 +91,25 @@ fn control_tiles_source(
   }
   let publish = control_expression(Publish, ["sum"])
   let stage_norm = fused_norm && workers >= 32 && hidden <= 4096
-  let stage = if stage_norm {
+  // Only a fixed, small per-thread stripe can bypass the CTA exchange.
+  // Own the exact RMS columns even when the overlap macro is set.
+  let local_norm = stage_norm && hidden % workers == 0 && hidden / workers <= 16
+  let stage = if local_norm {
+    "__nv_bfloat16 kept[\{hidden/workers}];\n#pragma unroll"
+  } else if stage_norm {
     "__shared__ __nv_bfloat16 stage[\{hidden}];"
   } else {
     ""
   }
-  let retain = if stage_norm {
+  let retain = if local_norm {
+    "kept[slot]=isfinite(sum)?\{publish}:collapsed[(unsigned long long)row*\{hidden}+column];"
+  } else if stage_norm {
     "stage[column]=isfinite(sum)?\{publish}:collapsed[(unsigned long long)row*\{hidden}+column];"
   } else {
     ""
   }
   let norm_body = if fused_norm {
-    fused_collapse_norm_body(precision, workers)
+    fused_collapse_norm_body(precision, workers, local_norm)
   } else {
     ""
   }
@@ -183,9 +190,11 @@ fn control_tiles_source(
       _ => raise InvalidNumericalContract
     }).initial_control_subgroup() ==
     32
-  // Warp zero normalizes the control matrix while the remaining
-  // warps own all collapse columns. RMS keeps its original tree.
-  let columns = if subgroup_matrix && parallel_initial && workers > 32 {
+  // Slot is independent of threadIdx.x so the compiler can scalarize
+  // every element. Only the shared fallback can change column ownership.
+  let columns = if local_norm {
+    register_columns(hidden, workers)
+  } else if subgroup_matrix && parallel_initial && workers > 32 {
     (
       $|#ifdef LF_HC_OVERLAP
       $|  for (int column = worker - 32; worker >= 32 && column < \{hidden}; column += \{workers-32}) {
@@ -195,6 +204,15 @@ fn control_tiles_source(
     )
   } else {
     "for (int column = worker; column < \{hidden}; column += \{workers}) {"
+  }
+  let preload = if local_norm {
+    (
+      $|  __nv_bfloat16 gamma[\{hidden/workers}];
+      $|  #pragma unroll
+      $|  for(int i=0;i<\{hidden/workers};i++) gamma[i]=norm_weight[worker+i*\{workers}];
+    )
+  } else {
+    ""
   }
   let initial_controls = if parallel_initial {
     subgroup_initial_controls(precision, symbol_prefix)
@@ -317,6 +335,7 @@ fn control_tiles_source(
       $|  const unsigned long long input_base = (unsigned long long)row * \{flattened};
       $|  __shared__ float pre[\{width}]; __shared__ int valid;
       $|  \{sinkhorn_storage}
+      $|\{preload}
       $|\{initial_controls}
       $|  __syncthreads(); if (!valid) return;
       $|\{subgroup_body}
