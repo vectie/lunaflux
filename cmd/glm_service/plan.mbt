@@ -349,6 +349,10 @@ fn ServicePlan::stage(
     shared_matrix_columns=64,
     tensor_group=(ordinal, 2),
     shard_vocabulary=true,
-    vocabulary_publication=FullLogits,
+    vocabulary_publication=if self.execution.compact_logits {
+      PackedBf16Logits
+    } else {
+      FullLogits
+    },
   )
 }

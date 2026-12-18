@@ -23,7 +23,11 @@ pub fn text_io_source(
   }
   let (vocabulary, hidden, _, rows, outputs) = plan.geometry()
   if vocabulary_shard is Some(shard) {
-    guard shard.geometry() == (vocabulary, outputs) &&
+    guard (
+        shard.publication() != PackedBf16Logits ||
+        plan.logits_law() == Bf16Round
+      ) &&
+      shard.geometry() == (vocabulary, outputs) &&
       plan.head_law() == ShapeAwareFloat32 else {
       raise NoImplementation
     }
@@ -294,9 +298,15 @@ pub fn TextIoCudaSource::symbol(
     0 => "embed"
     1 => "norm"
     2 => "head"
-    3 if self.shard is Some(s) && s.publication() == FullLogits => "logits_pack"
+    3 if self.shard is Some(s) && s.publication() == PackedBf16Logits =>
+      "logits16_pack"
+    4 if self.shard is Some(s) && s.publication() == PackedBf16Logits =>
+      "logits16_join"
+    3 if self.shard is Some(s) && s.publication() != GreedyCandidates =>
+      "logits_pack"
     3 => "greedy"
-    4 if self.shard is Some(s) && s.publication() == FullLogits => "logits_join"
+    4 if self.shard is Some(s) && s.publication() != GreedyCandidates =>
+      "logits_join"
     4 if self.shard is Some(_) => "greedy_join"
     _ => raise IllegalPlacement
   }

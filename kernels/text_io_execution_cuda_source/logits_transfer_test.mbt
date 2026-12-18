@@ -33,6 +33,44 @@ test "full vocabulary publication keeps head arithmetic and exposes logit transp
   assert_true(code.contains("logits_logits_join"))
   assert_false(code.contains("_greedy_join"))
   assert_true(code.contains("word<end-first"))
+  let paired = @parallel.VocabularyShard::new(
+    vocabulary=17,
+    rank=0,
+    world=3,
+    maximum_outputs=3,
+    publication=PackedBf16Logits,
+  )
+  assert_eq(paired.transfer_width(), 9)
+  let compact = @text_io_execution_cuda_source.text_io_source(
+    plan,
+    symbol_prefix="compact",
+    vocabulary_shard=paired,
+  )
+  assert_eq(compact.symbol(3), "compact_logits16_pack")
+  assert_eq(compact.symbol(4), "compact_logits16_join")
+  assert_eq(compact.workspace_bytes(), source.workspace_bytes() - 144L)
+  let wide = @precision.TextIoPrecision::new(
+    vocabulary_size=17,
+    hidden_width=64,
+    stream_count=4,
+    maximum_rows=8,
+    maximum_output_rows=3,
+    normalization_epsilon=1.0e-5,
+    maximum_workspace_bytes=100000L,
+    head_law=ShapeAwareFloat32,
+    logits_law=F32Accumulate,
+  )
+  try
+    @text_io_execution_cuda_source.text_io_source(
+      wide,
+      symbol_prefix="wide",
+      vocabulary_shard=paired,
+    )
+  catch {
+    _ => ()
+  } noraise {
+    _ => fail("wide logits cannot be truncated")
+  }
 }
 
 ///|

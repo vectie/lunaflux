@@ -1,5 +1,19 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-18 · [Causal MTP and transport](../GLM_CAUSAL_MTP_2026-12-18.md)
+
+The first routed layer (index 3) used one FP4 activation maximum across
+the entire verification window. An unaccepted suffix could change row zero.
+Test before quantization. Use token-pairs for adaptive MTP and regenerate
+both modules. Each scale belongs to the original token, including after
+grouping by expert. Keep the eight jobs of a token together for down input.
+
+Only a Bf16Round head may use compact_logits. Packing changes the gather
+width on both ranks. draft_int8 uses a separate proposal.cubin and never
+replaces target tables. Check both accepted tokens per verification and
+cost per delivered token. An equal 32-bit committed-input fingerprint is
+supporting evidence, not a comparison of every hidden state.
+
 ## 2026-12-18 · [Warp-packed experts and depth selection](../GLM_WARP_DEPTH_2026-12-18.md)
 
 For the experimental three-row MTP plan, keep fixed depth when comparing

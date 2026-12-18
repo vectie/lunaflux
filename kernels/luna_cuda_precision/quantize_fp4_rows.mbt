@@ -7,6 +7,7 @@ pub fn quantize_fp4_bf16_rows_source(
   row_multiplier~ : Int32,
   symbol~ : String,
   maximum? : @physical.PartitionedMaximum,
+  token_scales~ : Bool = false,
 ) -> String raise LoweringError {
   let operand = plan.operand()
   let rep = operand.representation()
@@ -29,12 +30,18 @@ pub fn quantize_fp4_bf16_rows_source(
   let tree = @physical.MaximumReductionTree::new(leaves=256, group=32).unwrap()
   let (leaves, group, groups) = tree.geometry()
   if maximum is Some(p) {
-    guard p.group_elements() == leaves &&
+    guard !token_scales &&
+      p.group_elements() == leaves &&
       p.partial_offset() >= storage.buffer_bytes() else {
       raise UnsupportedPlacement
     }
   }
+  // One block owns all selected jobs of exactly one token. Extra scale
+  // slots follow the original scalar in the caller's enlarged workspace.
+  let span = row_multiplier.to_int64() * columns.to_int64()
   let scan_setup = match maximum {
+    None if token_scales =>
+      "if(blockIdx.x>=rows) return; x+=(unsigned long long)blockIdx.x*\{span}ULL; rows=1;"
     None => ""
     Some(p) =>
       "int producers=rows==1?1:\{p.partitions()}; if(blockIdx.x>=producers) return;"
@@ -50,11 +57,15 @@ pub fn quantize_fp4_bf16_rows_source(
     "\{leaves}"
   }
   let publication = match maximum {
+    None if token_scales =>
+      "((float *)(packed+\{global}ULL))[blockIdx.x]=m==0.0f?1.0f:fmaxf(__fdiv_rn(m,2688.0f),__uint_as_float(1U));"
     None =>
       "*(float *)(packed+\{global}ULL)=m==0.0f?1.0f:fmaxf(__fdiv_rn(m,2688.0f),__uint_as_float(1U));"
     Some(p) => "((float *)(packed+\{p.partial_offset()}ULL))[blockIdx.x]=m;"
   }
   let read_global = match maximum {
+    None if token_scales =>
+      "float global=((const float *)(packed+\{global}ULL))[cell/\{span}ULL];"
     None => "float global=*(const float *)(packed+\{global}ULL);"
     Some(p) =>
       (

@@ -4,6 +4,7 @@
 /// releases its tap module only after the decoder graphs have been drained.
 priv struct ProposalHead {
   strategy : String
+  draft_int8 : Bool
   context : @device.Context
   aot : @device.Module
   allocations : Array[@device.Allocation]
@@ -44,6 +45,7 @@ fn create_head(
   )
   let h = ProposalHead::{
     strategy: v.strategy,
+    draft_int8: plan.execution.draft_int8,
     context,
     aot,
     allocations: [],
@@ -248,6 +250,7 @@ fn ProposalHead::bind(
     norm.byte_count() == 8192L else {
     fail("GLM proposal requires contiguous TP2 tables")
   }
+  let upper_slot = self.allocations.length()
   let hi = self.alloc(lo.byte_count())
   w.copy(
     self.context,
@@ -258,7 +261,49 @@ fn ProposalHead::bind(
     0L,
     upper_half=true,
   )
-  if self.strategy == "mtp" {
+  if self.draft_int8 {
+    // This runs before the expert bank is allocated. The temporary upper
+    // half is retired here. The target's original table remains read-only.
+    let packed = self.alloc(lo.byte_count())
+    let scales = self.alloc(154880L * 4L)
+    let prepare = self.aot.load_function(@utf8.encode("lf_pack_vocab8"))
+    self.functions.push(prepare)
+    prepare.launch_synchronous(
+      @device.KernelLaunchDimensions::new(
+        grid_x=154880,
+        grid_y=1,
+        grid_z=1,
+        block_x=256,
+        block_y=1,
+        block_z=1,
+        shared_memory_bytes=0,
+      ),
+      @device.KernelArguments::new(
+        [lo, hi, packed, scales].map(a => {
+          @device.KernelArgument::device_region(
+            a,
+            offset=0L,
+            byte_count=a.byte_count(),
+            alignment=4L,
+          )
+        }),
+      ),
+      stream,
+    )
+    let bytes = hi.byte_count()
+    hi.close()
+    ignore(self.allocations.remove(upper_slot))
+    self.used -= bytes
+    self.bind_mtp(
+      w,
+      stream,
+      stage.output_residual(),
+      embed,
+      norm,
+      packed,
+      scales,
+    )
+  } else if self.strategy == "mtp" {
     self.bind_mtp(w, stream, stage.output_residual(), embed, norm, lo, hi)
   } else {
     self.bind_flash(w, stream, embed, lo, hi)

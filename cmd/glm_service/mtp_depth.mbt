@@ -118,6 +118,7 @@ test "adaptive verification uses reached prefixes, measured cost and request-loc
     },
   })
   assert_true(policy.replay(32) is CaptureRangeCollectives(3))
+  assert_true(policy.transport is PackedTokenPairs)
   let s = VerificationSession::new(policy.verification.unwrap(), 1024, 16)
   assert_eq(s.depth.choose(2), 2)
   s.record(2, true, 110UL)

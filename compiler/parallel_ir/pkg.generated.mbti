@@ -230,6 +230,7 @@ pub fn Step::new(Action, ArrayView[Access], dependencies? : ArrayView[Int32]) ->
 pub(all) enum VocabularyPublication {
   GreedyCandidates
   FullLogits
+  PackedBf16Logits
 }
 pub fn VocabularyPublication::equal(Self, Self) -> Bool
 pub fn VocabularyPublication::not_equal(Self, Self) -> Bool

@@ -62,7 +62,7 @@ pub fn GlmDecoderStage::bind_batched_rank(
   )
   if rank.outputs_token() &&
     self.text.vocabulary_shard is Some(shard) &&
-    shard.publication() == FullLogits {
+    shard.publication() != GreedyCandidates {
     guard sampling_aot is Some(aot) &&
       @sampling_program.FullVocabularySamplingProgram::new(
         values=self.vocabulary,

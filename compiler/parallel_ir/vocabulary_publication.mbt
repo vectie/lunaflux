@@ -6,6 +6,8 @@
 pub(all) enum VocabularyPublication {
   GreedyCandidates
   FullLogits
+  // Two already rounded values per 32-bit gather word.
+  PackedBf16Logits
 }
 
 ///|
@@ -30,6 +32,7 @@ pub fn VocabularyShard::padded_columns(self : Self) -> Int32 {
 pub fn VocabularyShard::transfer_width(self : Self) -> Int32 {
   match self.publication {
     GreedyCandidates => self.candidate_width()
+    PackedBf16Logits => self.outputs * ((self.padded_columns() + 1) / 2)
     FullLogits => self.outputs * self.padded_columns()
   }
 }
@@ -38,6 +41,7 @@ pub fn VocabularyShard::transfer_width(self : Self) -> Int32 {
 pub fn VocabularyShard::dense_logits_bytes(self : Self) -> Int64 {
   match self.publication {
     GreedyCandidates => 0L
-    FullLogits => self.outputs.to_int64() * self.vocabulary.to_int64() * 4L
+    PackedBf16Logits | FullLogits =>
+      self.outputs.to_int64() * self.vocabulary.to_int64() * 4L
   }
 }

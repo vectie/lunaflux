@@ -87,6 +87,40 @@ K lf_gate(B*g,const B*u){
   float x=f(g[i]);
   g[i]=b(f(b(x/(1.f+expf(-x))))*f(u[i]));
 }
+// Optional draft-only INT8. The target still uses the original BF16 table.
+// Each vocabulary row has an independent symmetric scale. Packing runs once.
+K lf_pack_vocab8(const B*lo,const B*hi,signed char*packed,float*scale){
+  int row=blockIdx.x,t=threadIdx.x;
+  const B*w=row<77440?lo+row*4096:hi+(row-77440)*4096;
+  float peak=0.f;
+  for(int j=t;j<4096;j+=256)peak=fmaxf(peak,fabsf(f(w[j])));
+  __shared__ float p[256];
+  p[t]=peak;
+  __syncthreads();
+  for(int i=128;i;i/=2){
+    if(t<i)p[t]=fmaxf(p[t],p[t+i]);
+    __syncthreads();
+  }
+  float s=p[0]>0.f?p[0]/127.f:1.f;
+  if(!t)scale[row]=s;
+  for(int j=t;j<4096;j+=256)
+    packed[row*4096+j]=(signed char)__float2int_rn(f(w[j])/s);
+}
+K lf_vocab8(const B*x,const char4*w,const float*scale,float*logits,const int*c){
+  if(c[3]<=0)return;
+  int lane=threadIdx.x%32,row=blockIdx.x*8+threadIdx.x/32;
+  float v=0.f;
+  #pragma unroll 8
+  for(int j=lane;j<1024;j+=32){
+    char4 a=w[row*1024+j];
+    v=fmaf(f(x[j*4]),float(a.x),v);
+    v=fmaf(f(x[j*4+1]),float(a.y),v);
+    v=fmaf(f(x[j*4+2]),float(a.z),v);
+    v=fmaf(f(x[j*4+3]),float(a.w),v);
+  }
+  v=sum32(v);
+  if(!lane)logits[row]=v*scale[row];
+}
 // Use both BF16 vocabulary halves. Leave the target sampler and RNG alone.
 K lf_vocab(const B*x,const B*lo,const B*hi,float*logits,const int*c){
   int r=blockIdx.y,i=blockIdx.x*8+threadIdx.x/32;

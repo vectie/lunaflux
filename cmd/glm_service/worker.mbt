@@ -298,7 +298,7 @@ async fn worker_exchange(
         if session.id == release.request_id &&
           session.generation == release.generation {
           @stdio.stderr.write(
-            "GLM verification strategy=\{session.policy.strategy} attempted=\{session.attempted} proposed=\{session.proposed} matched=\{session.accepted} rollbacks=\{session.rejected} verification_ms=\{session.verification_ms} singles=\{session.single} baseline_ms=\{session.baseline_ms} one=\{session.depth.one} two=\{session.depth.two} first_hits=\{session.depth.first_hits} reached=\{session.depth.reached} second_hits=\{session.depth.second_hits} one_ms=\{session.depth.one_ms} two_ms=\{session.depth.two_ms} copies=\{session.depth.copies} copy_matched=\{session.depth.copy_matched} copy_ms=\{session.depth.copy_ms}\n",
+            "GLM verification strategy=\{session.policy.strategy} attempted=\{session.attempted} proposed=\{session.proposed} matched=\{session.accepted} rollbacks=\{session.rejected} verification_ms=\{session.verification_ms} singles=\{session.single} baseline_ms=\{session.baseline_ms} one=\{session.depth.one} two=\{session.depth.two} first_hits=\{session.depth.first_hits} reached=\{session.depth.reached} second_hits=\{session.depth.second_hits} one_ms=\{session.depth.one_ms} two_ms=\{session.depth.two_ms} copies=\{session.depth.copies} copy_matched=\{session.depth.copy_matched} copy_ms=\{session.depth.copy_ms} decode_digest=\{session.decode_digest}\n",
           )
         }
         session.retire(release.request_id, release.generation)

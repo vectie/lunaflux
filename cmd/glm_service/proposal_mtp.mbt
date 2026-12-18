@@ -72,7 +72,9 @@ fn ProposalHead::bind_mtp(
   self.op("merge", 16, 1, [h, x, y, mix])
   self.rms(w, p + "shared_head.norm.weight", 4096, h, last, 1)
   let logits = self.alloc(154880L * 4L)
-  self.op("vocab", 19360, 1, [last, lo, hi, logits, c])
+  self.op(if self.draft_int8 { "vocab8" } else { "vocab" }, 19360, 1, [
+    last, lo, hi, logits, c,
+  ])
   let winners = self.alloc(256L * 4L)
   self.op("mtp_blocks", 256, 1, [logits, winners])
   self.op("mtp_next", 1, 1, [logits, winners, self.result.unwrap(), c])

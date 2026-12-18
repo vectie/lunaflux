@@ -26,7 +26,14 @@ fn grouped_fp4_source(
   guard tile_columns is (32 | 64 | 128) else {
     raise @precision_ir.PrecisionPlanError::NoImplementation
   }
-  let paired_bank = grouping.transport() == PackedWarpPairs
+  let token_scales = grouping.transport() == PackedTokenPairs
+  let paired_bank = token_scales || grouping.transport() == PackedWarpPairs
+  let scale_blocks = if token_scales {
+    rows
+  } else {
+    grouping.scale_partitions()
+  }
+  let extra_scales = if token_scales { (rows.to_int64() - 1L) * 4L } else { 0L }
   guard !paired_bank || (hidden % 64 == 0 && intermediate % 64 == 0) else {
     raise @precision_ir.PrecisionPlanError::NoImplementation
   }
@@ -144,12 +151,14 @@ fn grouped_fp4_source(
       )
     }
   })
+  let quant_prefix = if token_scales { symbol + "_token" } else { symbol }
   let quantizers = [qx, qa].mapi((i, q) => {
     @luna_cuda_precision.quantize_fp4_bf16_rows_source(
       q,
       row_multiplier=if i == 0 { 1 } else { selected },
-      symbol="\{symbol}_quantize_\{i}",
+      symbol="\{quant_prefix}_quantize_\{i}",
       maximum?=maxima[i],
+      token_scales~,
     )
   })
   let layouts = plan
@@ -214,6 +223,29 @@ fn grouped_fp4_source(
       )
     }
   }
+  // Grouped MMA rows are indexed by routed job, not by token. Recover
+  // the owner of each fragment before applying either activation scale.
+  fn rescale(stage : Int32, offset : Int64, weight : Int64) -> String {
+    if token_scales {
+      (
+        $|float factor\{stage}=*(const float *)(w\{stage}+\{weight}ULL);
+        $|#pragma unroll
+        $|for(int i=0;i<\{accumulators};++i) {
+        $|  int owner=job_ids[g+(\{row_half})*8];
+        $|  if(owner>=0) {
+        $|    float a=((const float *)(input+\{offset}ULL))[owner/\{selected}];
+        $|    d\{stage}[i]=__fmul_rn(d\{stage}[i],__fmul_rn(a,factor\{stage}));
+        $|  }
+        $|}
+      )
+    } else {
+      (
+        $|float global\{stage}=__fmul_rn(*(const float *)(input+\{offset}ULL),*(const float *)(w\{stage}+\{weight}ULL));
+        $|\{unroll}
+        $|for(int i=0;i<\{accumulators};++i) d\{stage}[i]=__fmul_rn(d\{stage}[i],global\{stage});
+      )
+    }
+  }
   for stage in 0..<3 {
     let k = if stage < 2 { hidden } else { intermediate }
     let n = if stage < 2 { intermediate } else { hidden }
@@ -226,9 +258,7 @@ fn grouped_fp4_source(
         $|float d\{stage}[\{accumulators}]={0};
         $|const unsigned char *w\{stage}=bank+(unsigned long long)(local<0?0:local)*\{plan.expert_stride()}ULL+\{plan.weight_offsets()[stage]}ULL;
         $|\{body(stage,k,n,packed_rows.map(p => p.plane(stage==2).2).unwrap_or(x.scales_offset().unwrap()),w.scales_offset().unwrap(),None)}
-        $|float global\{stage}=__fmul_rn(*(const float *)(input+\{x.global_scale_offset().unwrap()}ULL),*(const float *)(w\{stage}+\{w.global_scale_offset().unwrap()}ULL));
-        $|\{unroll}
-        $|for(int i=0;i<\{accumulators};++i) d\{stage}[i]=__fmul_rn(d\{stage}[i],global\{stage});
+        $|\{rescale(stage,x.global_scale_offset().unwrap(),w.global_scale_offset().unwrap())}
       ),
     )
   }
@@ -246,10 +276,10 @@ fn grouped_fp4_source(
       .join("\n")
     let publication = [0, 1]
       .map(stage => {
-        (
-          $|float global\{stage}=__fmul_rn(*(const float *)(input+\{x.global_scale_offset().unwrap()}ULL),*(const float *)(w\{stage}+\{layouts[stage].global_scale_offset().unwrap()}ULL));
-          $|\{unroll}
-          $|for(int i=0;i<\{accumulators};++i) d\{stage}[i]=__fmul_rn(d\{stage}[i],global\{stage});
+        rescale(
+          stage,
+          x.global_scale_offset().unwrap(),
+          layouts[stage].global_scale_offset().unwrap(),
         )
       })
       .join("\n")
@@ -391,12 +421,12 @@ fn grouped_fp4_source(
     )
   let symbols = [
     symbol + "_group",
-    symbol + "_quantize_0_global",
-    symbol + "_quantize_0_pack",
+    quant_prefix + "_quantize_0_global",
+    quant_prefix + "_quantize_0_pack",
   ]
   let launches = [
     (1, 128),
-    (grouping.scale_partitions(), 256),
+    (scale_blocks, 256),
     (((rows.to_int64() * hidden.to_int64() + 127L) / 128L).to_int(), 128),
   ]
   if packed_rows is Some(_) {
@@ -405,12 +435,12 @@ fn grouped_fp4_source(
   }
   symbols.append([
     symbol + "_gate_up",
-    symbol + "_quantize_1_global",
-    symbol + "_quantize_1_pack",
+    quant_prefix + "_quantize_1_global",
+    quant_prefix + "_quantize_1_pack",
   ])
   launches.append([
     (gate_tiles.workers(), matrix_threads),
-    (grouping.scale_partitions(), 256),
+    (scale_blocks, 256),
     (((jobs.to_int64() * intermediate.to_int64() + 127L) / 128L).to_int(), 128),
   ])
   if packed_rows is Some(_) {
@@ -426,8 +456,10 @@ fn grouped_fp4_source(
     plan,
     packed_rows,
     quantization_workspace: (
-      maxima[0].map(p => p.allocation_bytes()).unwrap_or(numeric_bytes.0),
-      maxima[1].map(p => p.allocation_bytes()).unwrap_or(numeric_bytes.1),
+      maxima[0].map(p => p.allocation_bytes()).unwrap_or(numeric_bytes.0) +
+      extra_scales,
+      maxima[1].map(p => p.allocation_bytes()).unwrap_or(numeric_bytes.1) +
+      extra_scales,
     ),
     bank_preparation: if tiled || paired_bank {
       Some(symbol + "_prepare_bank")

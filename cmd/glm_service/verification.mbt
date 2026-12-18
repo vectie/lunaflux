@@ -75,6 +75,7 @@ priv struct VerificationSession {
   mut proposed : Int32
   mut accepted : Int32
   mut rejected : Int32
+  mut decode_digest : UInt32
   mut depth : MtpDepth
   mut verification_ms : UInt64
 }
@@ -105,6 +106,7 @@ fn VerificationSession::new(
     proposed: 0,
     accepted: 0,
     rejected: 0,
+    decode_digest: 2166136261U,
     depth: MtpDepth::new(),
     verification_ms: 0UL,
   }
@@ -158,6 +160,14 @@ fn VerificationSession::observe(
   }
   for i in 0..<plan.token_count() {
     self.history[position + i] = plan.token_at(i)
+  }
+  // Fingerprint committed decode inputs, including verified cache hits,
+  // excluding the prompt and all uncommitted proposals.
+  if decode {
+    self.decode_digest = (
+        self.decode_digest ^ plan.token_at(0).reinterpret_as_uint()
+      ) *
+      16777619U
   }
   self.end += plan.token_count()
   if cached {
@@ -289,6 +299,7 @@ fn VerificationSession::retire(
   self.proposed = 0
   self.accepted = 0
   self.rejected = 0
+  self.decode_digest = 2166136261U
   self.depth = MtpDepth::new()
   self.verification_ms = 0UL
 }
