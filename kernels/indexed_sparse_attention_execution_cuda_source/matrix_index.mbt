@@ -22,10 +22,11 @@ fn matrix_index_source(
     $|#include <cuda_fp8.h>
     $|extern "C" __global__ void \{symbol}\{ports} {
     $| const int live=counts[3];if(live<=0||live>\{queries})return;
-    $| const int query=blockIdx.x%live,tile=blockIdx.x/live;
+    $| const int query=blockIdx.x%live,first_tile=blockIdx.x/live;
+    $| const int stride=1+(int(gridDim.x)-1-query)/live;
     $| \{geometry}
     $| \{skip}
-    $| if(tile*32>=candidates)return;
+    $| if(first_tile*32>=candidates)return;
     $| const int lane=threadIdx.x&31,warp=threadIdx.x/32,g=lane/4,t=lane%4;
     $| __shared__ unsigned char q[\{heads*dimension}],k[32*\{dimension}];
     $| __shared__ float qs[\{heads}],ks[32],dots[\{heads*32}];
@@ -36,6 +37,8 @@ fn matrix_index_source(
     $|  const float scale=__fdiv_rn(fmaxf(maximum,1.0e-12f),448.0f);if(lane==0)qs[head]=scale;
     $|  for(int c=lane;c<\{dimension};c+=32)q[head*\{dimension}+c]=__nv_cvt_float_to_fp8(__fdiv_rn(__bfloat162float(queries[((uint64_t)query*\{heads}+head)*\{dimension}+c]),scale),__NV_SATFINITE,__NV_E4M3);
     $| }
+    $| // Keep the query resident across candidate tiles for this CTA.
+    $| for(int tile=first_tile;tile<(candidates+31)/32;tile+=stride) {
     $| for(int col=warp;col<32;col+=4) {
     $|  const int candidate=tile*32+col,raw=candidate*\{pool},at=first_page+raw/\{page_rows};
     $|  int physical=-1;if(candidate<candidates&&at<end_page){const int page=page_ids[at];if(page>=0&&page<\{pages})physical=page*\{page_rows/pool}+candidate%\{page_rows/pool};}
@@ -64,8 +67,8 @@ fn matrix_index_source(
     $|  dots[(head+g+8)*32+warp*8+t*2]=d[2];dots[(head+g+8)*32+warp*8+t*2+1]=d[3];
     $| }
     $| __syncthreads();
-    $| if(threadIdx.x<32) {
-    $|  const int col=threadIdx.x,candidate=tile*32+col;if(candidate>=candidates)return;
+    $| if(threadIdx.x<32 && tile*32+int(threadIdx.x)<candidates) {
+    $|  const int col=threadIdx.x,candidate=tile*32+col;
     $|  float score=0.0f;
     $|  for(int head=0;head<\{heads};++head) {
     $|   const float dot=__fmul_rn(dots[head*32+col],__fmul_rn(qs[head],ks[col]));
@@ -73,6 +76,8 @@ fn matrix_index_source(
     $|   score=__fadd_rn(score,__fmul_rn(activated,__fmul_rn(__bfloat162float(head_weights[query*\{heads}+head]),rsqrtf(\{heads}.0f))));
     $|  }
     $|  scores[candidate]=score;available[candidate]=valid_keys[col];
+    $| }
+    $| __syncthreads(); // retire valid_keys, dots, and scale readers
     $| }
     $|}
   )

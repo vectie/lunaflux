@@ -26,6 +26,12 @@ pub fn deferred_post_pre_dispatch_source(
       ),
     )
     text <+ "\n"
+    // With very few live rows, doubling independent CTAs exposes more
+    // parallelism than sharing each residual across two dot products.
+    if index == 0 && last == 1 && group == 1 && dispatch.buckets().length() > 1 {
+      arms <+
+        "#ifdef LF_HC_NARROW\nif(counts[3]<=3) { \{name}(counts,post,combine,residual,branch,output,weights,scratch); return; }\n#endif\n"
+    }
     arms <+
       "if(counts[3]<=\{last}) { \{name}(counts,post,combine,residual,branch,output,weights,scratch); return; }\n"
   }

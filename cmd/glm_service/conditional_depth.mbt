@@ -91,3 +91,50 @@ test "conditional yield separates misses, never credits unreachable drafts and r
   h.record(2, 0, 110UL)
   assert_eq(h.next_depth(2), 1)
 }
+
+///|
+/// Shrink sparse contexts toward the request-wide yield, then compare
+/// marginal cost per additional accepted token. A paid shallow probe is
+/// shared by both contexts. Only the deep arm can reveal second hits, so
+/// revisit it locally and refresh the shallow timing globally.
+fn MtpDepth::pooled_choice(self : MtpDepth, cap : Int32) -> Int32 {
+  if cap < 2 {
+    return cap
+  }
+  let h = self.context()
+  let total = self.one + self.two
+  if h.deep.to_int64() * h.deep.to_int64() <= h.trials.to_int64() {
+    return 2
+  }
+  if self.one == 0 ||
+    self.one.to_int64() * self.one.to_int64() < total.to_int64() {
+    return 1
+  }
+  let first = (self.first_hits + 1).to_double() / (total + 2).to_double()
+  let second = (self.second_hits + 1).to_double() /
+    (self.reached + 2).to_double()
+  let p = (h.first.to_double() + 2.0 * first) / (h.trials + 2).to_double()
+  let q = (h.both.to_double() + 2.0 * second) / (h.reached + 2).to_double()
+  let shallow = self.one_ms.to_double() / self.one.to_double()
+  let deep = self.two_ms.to_double() / self.two.to_double()
+  if p * q * shallow >= (1.0 + p) * (deep - shallow) {
+    2
+  } else {
+    1
+  }
+}
+
+///|
+test "pooled estimator observes page caps, second hits and marginal latency" {
+  for (matches, cost, expected) in [(0, 100UL, 1), (2, 100UL, 2), (2, 180UL, 1)] {
+    let h = MtpDepth::new()
+    assert_eq(h.pooled_choice(0), 0)
+    assert_eq(h.pooled_choice(1), 1)
+    assert_eq(h.pooled_choice(2), 2)
+    for _ in 0..<16 {
+      h.record(2, matches, cost)
+      h.record(1, matches.min(1), 90UL)
+    }
+    assert_eq(h.pooled_choice(2), expected)
+  }
+}

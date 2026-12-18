@@ -75,8 +75,16 @@ int main(int argc,char **argv){
   for(int i=0;i<3*131072;i++)scratch[i]=-17.f;
   valid[512]=6;
   for(int phase=0;phase<2;phase++){
-    auto fn=sym(mod[0],phase?"glm_sparse_3_attention_index":"glm_sparse_3_attention_index_scores");
-    run(fn,phase?32:32*2048,128,c,pos,q,weights,pool,idx,valid,idx,keys,out,scratch,seq,off,ids,gen);
+    CUfunction fn;
+    bool striped=false;
+    if(phase)fn=sym(mod[0],"glm_sparse_3_attention_index");
+    else {
+      CUresult result=cuModuleGetFunction(&fn,mod[0],"glm_sparse_3_attention_index_scores_v2");
+      striped=result==CUDA_SUCCESS;
+      if(result==CUDA_ERROR_NOT_FOUND)fn=sym(mod[0],"glm_sparse_3_attention_index_scores");
+      else OK(result);
+    }
+    run(fn,phase?32:(striped?2048:32*2048),128,c,pos,q,weights,pool,idx,valid,idx,keys,out,scratch,seq,off,ids,gen);
   }
   OK(cudaDeviceSynchronize());
   CHECK(out[0]==0&&out[1]==-1);

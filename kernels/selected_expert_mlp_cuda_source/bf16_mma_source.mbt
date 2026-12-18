@@ -77,10 +77,27 @@ fn bf16_mma_source(
       $| if(local>=\{plan.local_experts().length()})local=-1;
       $| const unsigned char *w=bank+(local<0?0:local)*\{stride}ULL+\{if down {2L*step} else {0L}}ULL;
       $| const int *ids=meta+1+\{jobs}+group*16;
-      $|#if defined(LF_EXPERT_TRANSPOSE) || (defined(LF_GATE_TRANSPOSE) && \{m} == 2) || (defined(LF_DOWN_PAIRS) && \{m} == 1)
+      $|#ifdef LF_PROMPT_LOCAL
+      $| // Every lane in the warp owns one output column. Remote slots
+      $| // must still publish zero to prevent stale workspace reads.
+      $| if(local<0) {
+      $|  for(int r=0;r<16 && ids[r]>=0;r++){
+      $|   unsigned long long at=ids[r]*\{n}ULL+tile*32+lane;
+      $|   \{if down {"weighted[at]=0.f;"} else {"activation[at]=__float2bfloat16_rn(0.f);"}}
+      $|  }
+      $|  continue;
+      $| }
+      $|#endif
+      $|#if defined(LF_EXPERT_TRANSPOSE) || (defined(LF_GATE_TRANSPOSE) && \{m} == 2) || (defined(LF_DOWN_PAIRS) && \{m} == 1) || (defined(LF_PROMPT_LOCAL) && defined(LF_GATE_TRANSPOSE) && \{m} == 1)
       $| // Groups are dense and -1 padded. This check is warp uniform, including
       $| // repeated experts within a row. Larger groups keep the full 16-row path.
+      $| // Only prefill opts into the transposed Down path on the
+      $| // original scale layout. Leave the narrow decode schedule intact.
+      $|#if defined(LF_PROMPT_LOCAL) && !defined(LF_DOWN_PAIRS) && !defined(LF_EXPERT_TRANSPOSE) && \{m} == 1
+      $| if(counts[3]>3 && ids[8]<0){
+      $|#else
       $| if(ids[8]<0){
+      $|#endif
       $|  float d[\{m}][4][2]={};
       $|  int row=ids[g];
       $|  lf_narrow_dot<\{m},\{k},\{step}>(\{if down {"activation"} else {"input"}},w,row<0?-1:row/\{skip},tile,d);
@@ -127,7 +144,7 @@ fn bf16_mma_source(
       $|extern "C" __global__ void \{symbol}_gate_up(const int*,const __nv_bfloat16 *input,const int*,const int *expert_map,const unsigned char *bank,__nv_bfloat16 *activation){
       $|\{body(false)}
       $|}
-      $|extern "C" __global__ void \{symbol}_down(const int*,const __nv_bfloat16 *activation,const int*,const float*,const int *expert_map,const unsigned char *bank,float *weighted){
+      $|extern "C" __global__ void \{symbol}_down(const int *counts,const __nv_bfloat16 *activation,const int*,const float*,const int *expert_map,const unsigned char *bank,float *weighted){
       $|\{body(true)}
       $|}
       $|extern "C" __global__ void \{symbol}_combine(const int *counts,const int *indices,const float *weighted,float *out,const float *mix){

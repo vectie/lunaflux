@@ -15,10 +15,45 @@ fn finish_source(program : @physical.FullVocabularySamplingProgram) -> String {
             #|double total=0.0;
             #|constexpr int batch=2048;
             #|__shared__ double staged[batch];
+            #|#ifdef LF_CDF_BIN
+            #|__shared__ double current,increments[batch/tile];
+            #|#endif
             #|int start=0;
             #|for(;start+batch<=k;start+=batch) {
             #|  for(int i=threadIdx.x;i<batch;i+=blockDim.x) staged[i]=w[start+i];
+            #|  #ifdef LF_CDF_BIN
+            #|  if(!threadIdx.x)current=total;
+            #|  #endif
             #|  __syncthreads();
+            #|  #ifdef LF_CDF_BIN
+            #|  // Within one binade round-to-nearest adds an integral number
+            #|  // of equal ULPs. Reject halfway cases (parity dependent) and
+            #|  // batches that could reach the next binade. Sorted weights
+            #|  // are nonnegative, so the first bounds every increment.
+            #|  const double bin=__longlong_as_double(__double_as_longlong(current)&0x7ff0000000000000LL);
+            #|  const double ulp=bin*0x1p-52;
+            #|  if(blockDim.x%tile==0 && bin>=1.0 &&
+            #|     __dadd_ru(current,__dmul_ru(batch,__dadd_ru(staged[0],ulp)))<bin+bin){
+            #|    bool tie=false;
+            #|    for(int i=threadIdx.x;i<batch;i+=blockDim.x){
+            #|      double delta=__dadd_rn(bin,staged[i])-bin;
+            #|      tie|=fabs(delta-staged[i])==ulp*0.5;
+            #|      for(int d=tile/2;d>0;d/=2)delta+=__shfl_down_sync(0xffffffffu,delta,d);
+            #|      if(!(i%tile))increments[i/tile]=delta;
+            #|    }
+            #|    if(!__syncthreads_or(tie)){
+            #|      if(!threadIdx.x){
+            #|        #pragma unroll 8
+            #|        for(int i=0;i<batch/tile;i++){
+            #|          total=__dadd_rn(total,increments[i]);
+            #|          w[start+(i+1)*tile-1]=total;
+            #|        }
+            #|      }
+            #|      __syncthreads();
+            #|      continue;
+            #|    }
+            #|  }
+            #|  #endif
             #|  if(threadIdx.x==0) {
             #|    #pragma unroll 1
             #|    for(int i=0;i<batch;i+=tile) {

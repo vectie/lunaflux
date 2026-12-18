@@ -176,6 +176,35 @@ pub fn selected_sparse_source(
   } else {
     ""
   }
+  // Only paged histories with space for every original rank can use
+  // speculative rank-addressed writes before the gap test.
+  let prefix_copy = if paged_history is Some(_) && extent <= slots {
+    (
+      $|#ifdef LF_DENSE_RETAIN
+      $|  // Full validation above is still mandatory. Write in rank order only
+      $|  // for a contiguous prefix. A gap falls back to stable compaction.
+      $|  int present=0;
+      $|  for(int rank=worker;rank<\{extent};rank+=blockDim.x) {
+      $|    const int key=selected_indices[selected_base+rank];
+      $|    if(key!=-1){ if(rank<\{slots})retained[rank]=\{retained_key}; ++present; }
+      $|  }
+      $|  __shared__ int populated;
+      $|  if(!worker) populated=0;
+      $|  __syncthreads();
+      $|  for(int d=16;d;d>>=1) present+=__shfl_down_sync(0xffffffffu,present,d);
+      $|  if(!(worker%32)) atomicAdd(&populated,present);
+      $|  __syncthreads();
+      $|  bool gap=false;
+      $|  for(int rank=worker;rank<populated;rank+=blockDim.x)
+      $|    gap|=selected_indices[selected_base+rank]==-1;
+      $|  if(!__syncthreads_or(gap)) {
+      $|    if(!worker)visible=populated;
+      $|  } else
+      $|#endif
+    )
+  } else {
+    ""
+  }
   let source =
     $|#include <cuda_bf16.h>
     $|#include <stdint.h>
@@ -220,6 +249,7 @@ pub fn selected_sparse_source(
     $|  __syncthreads();
     $|  if (!row_valid) return;
     $|  \{bitmap_uniqueness}
+    $|\{prefix_copy}
     $|  if (worker == 0) {
     $|    visible = 0;
     $|    for (int rank = 0; rank < \{extent}; ++rank) {

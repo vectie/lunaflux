@@ -389,7 +389,9 @@ fn sublayers(
     }
     if k == "tf_glm_kda_out" { kda_out_ready = true }
     if k.has_suffix("_projection_index_q") { index_q += dt }
-    if k.has_suffix("_attention_index_scores") { index_scores += dt }
+    if k.has_suffix("_attention_index_scores") || k.has_suffix("_attention_index_scores_v2") {
+      index_scores += dt
+    }
     if k.has_suffix("_attention_retained_scores_v1") || k == "tf_glm_chunks_16" || k == "tf_glm_merge" {
       retained += dt
     }

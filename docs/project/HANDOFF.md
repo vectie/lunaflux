@@ -1,5 +1,12 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-18 · [Six-path TP2 candidate](../GLM_SIX_TP_2026-12-18.md)
+
+- PrefixDenseE4M3 now requires the striped `_index_scores_v2` AOT symbol. Re-export both ranks with the matching executable. An old one-tile kernel on the reduced grid would silently leave part of a long query unscored. Keep the original symbol for other score plans.
+- Allocate the retained-attention output for the full row capacity even for a short synthetic batch. Both kernels zero inactive rows before checking the live count. A probe sized for three rows passed a value check but failed memcheck. The corrected 32-row probe passed memcheck and leak checks.
+- Keep adaptive timing separate from quality and compare total wall time, verification count and committed output together. Fewer drafts can increase target forwards. The synthetic prefill probe reuses one bank and did not predict actual prefill speed. Include a fresh all-request baseline after warmup.
+- The six-way result is a test candidate. The 92 ms and 20 token/s aggregate goals are still open. Keep production on its pinned artifact set.
+
 ## 2026-12-18 · [Warm TP2 kernel ledger](../GLM_STEP_LEDGER_2026-12-18.md)
 
 - Run long controlled windows after warmup. The 16-token TF trace overstated steady-state per-layer time. Reconcile kernel unions on each GPU separately. LF sampling runs on rank 1, so rank 0 kernel gaps must not be added to sampler timings.

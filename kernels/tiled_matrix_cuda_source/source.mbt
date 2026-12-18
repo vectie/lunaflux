@@ -297,6 +297,16 @@ fn dense_render(
   } else {
     ""
   }
+  let direct = if partial_float32 &&
+    !device_region &&
+    m == 16 &&
+    n == 64 &&
+    inner % 16 == 0 &&
+    columns % 16 == 0 {
+    partial_fragment_source(inner, columns)
+  } else {
+    ""
+  }
   let result_scratch = if device_region {
     ""
   } else {
@@ -309,6 +319,7 @@ fn dense_render(
     $|  const int live_rows=counts[3]; if(live_rows<=0||live_rows>\{rows}) return;
     $|  \{strip}
     $|  \{decode}
+    $|  \{direct}
     $|  const int row_base=(\{tile_id}/\{blocks_n})*\{m},column_base=(\{tile_id}%\{blocks_n})*\{n};
     $|  if(row_base>=live_rows) return;
     $|  \{result_scratch}

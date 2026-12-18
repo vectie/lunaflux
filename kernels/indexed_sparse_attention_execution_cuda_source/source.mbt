@@ -44,7 +44,14 @@ pub fn indexed_sparse_attention_source(
     }),
     symbol_prefix + "_index",
     symbol_prefix + "_attention_retained_scores_v1",
-    symbol_prefix + "_index_scores",
+    // An old one-tile module would silently omit long rows under the
+    // smaller launch. Require a distinct symbol for striped dispatch.
+    symbol_prefix +
+    (if plan.index_scoring() is PrefixDenseE4M3 {
+      "_index_scores_v2"
+    } else {
+      "_index_scores"
+    }),
   ]
   let pool = @pooling.dsa_key_pool_compression_bf16_source(
     head_dimension=id,
@@ -147,7 +154,16 @@ pub fn IndexedSparseAttentionCudaSource::launch(
   if stage == 2 {
     self.attention.launch()
   } else if stage == 3 && self.score_tiles is Some(tiles) {
-    (tiles.workgroups(), 128)
+    // Prefix-dense short rows do no scoring. Bound dispatch by one full
+    // history, with at least one CTA per query. Longer batches stripe over
+    // that grid. Other producers retain their one-CTA-per-tile contract.
+    let (queries, _) = self.index.geometry()
+    let blocks = if self.plan.index_scoring() is PrefixDenseE4M3 {
+      (tiles.workgroups() / queries).max(queries)
+    } else {
+      tiles.workgroups()
+    }
+    (blocks, 128)
   } else if stage == 1 {
     (self.index.geometry().0, 128)
   } else if self.plan.paged_history() is Some(_) {
