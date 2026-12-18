@@ -10,6 +10,7 @@ priv struct ExecutionPolicy {
   recurrent_reuse_minimum_inner : Int32
   compact_logits : Bool
   draft_int8 : Bool
+  draft_sharded_q4 : Bool
   transport : @matrix.ExpertTransport
   scale_partitions : Int32
   moe_reduction : @precision.MoeReductionPlacement
@@ -45,6 +46,7 @@ fn execution_policy(j : Json) -> ExecutionPolicy raise {
     fields.get("expert_transport") {
     None | Some(String("packed-rows")) => PackedRows
     Some(String("warp-pairs")) => PackedWarpPairs
+    Some(String("bf16-direct")) => IndexedRows
     Some(String("token-pairs")) => PackedTokenPairs
     Some(String("bulk-tiles-128x2x48")) =>
       PackedBulkTiles(columns=128, consumer_teams=2, workers=48)
@@ -174,11 +176,21 @@ fn execution_policy(j : Json) -> ExecutionPolicy raise {
   }
   let verification = verification_policy(fields.get("verification"))
   let draft_int8 = json_optional_bool(j, "draft_int8")
+  let draft_sharded_q4 = json_optional_bool(j, "draft_sharded_q4")
+  if draft_sharded_q4 &&
+    (draft_int8 || !(verification is Some(p) && p.strategy == "mtp")) {
+    fail("sharded Q4 requires MTP and excludes INT8")
+  }
+  if transport == IndexedRows && scale_partitions != 1 {
+    fail("direct BF16 has no activation scale partitions")
+  }
   let compact_logits = json_optional_bool(j, "compact_logits")
   if draft_int8 && !(verification is Some(v) && v.strategy == "mtp") {
     fail("draft_int8 requires an MTP proposal head")
   }
-  let transport = if verification is Some(p) && p.adaptive() {
+  let transport = if transport != IndexedRows &&
+    verification is Some(p) &&
+    p.adaptive() {
     guard !fields.contains("expert_transport") || transport == PackedTokenPairs else {
       fail("adaptive MTP requires token-pairs and a matching AOT module")
     }
@@ -205,6 +217,7 @@ fn execution_policy(j : Json) -> ExecutionPolicy raise {
     recurrent_reuse_minimum_inner,
     compact_logits,
     draft_int8,
+    draft_sharded_q4,
     transport,
     scale_partitions,
     moe_reduction,
@@ -231,7 +244,7 @@ fn ExecutionPolicy::description(self : Self) -> String {
     FragmentPipeline(row_tile~) => "fragment-pipeline-m\{row_tile}"
   }
   let proposal = self.verification.map(v => v.strategy).unwrap_or("off")
-  "compact_logits=\{self.compact_logits} draft_int8=\{self.draft_int8} recurrent=\{recurrent} projection_staging=\{staging} recurrent_projection_tile_rows=\{self.recurrent_tile_rows} recurrent_reuse_minimum_inner=\{self.recurrent_reuse_minimum_inner} sparse_projection_staging=\{Repr(self.sparse_staging)} sparse_projection_row_reuse=\{Repr(self.sparse_row_reuse)} expert_transport=\{Repr(self.transport)} expert_scale_partitions=\{self.scale_partitions} moe_reduction=\{Repr(self.moe_reduction)} projection_reduction=\{Repr(self.tensor_publication)} exact_capacity_replay=\{self.exact_capacity_replay} collective_window_sites=\{self.collective_window_sites} read_ahead=\{Repr(self.read_ahead_bytes)} proposal=\{proposal} retain_first=\{self.paired()}"
+  "compact_logits=\{self.compact_logits} draft_sharded_q4=\{self.draft_sharded_q4} draft_int8=\{self.draft_int8} recurrent=\{recurrent} projection_staging=\{staging} recurrent_projection_tile_rows=\{self.recurrent_tile_rows} recurrent_reuse_minimum_inner=\{self.recurrent_reuse_minimum_inner} sparse_projection_staging=\{Repr(self.sparse_staging)} sparse_projection_row_reuse=\{Repr(self.sparse_row_reuse)} expert_transport=\{Repr(self.transport)} expert_scale_partitions=\{self.scale_partitions} moe_reduction=\{Repr(self.moe_reduction)} projection_reduction=\{Repr(self.tensor_publication)} exact_capacity_replay=\{self.exact_capacity_replay} collective_window_sites=\{self.collective_window_sites} read_ahead=\{Repr(self.read_ahead_bytes)} proposal=\{proposal} retain_first=\{self.paired()}"
 }
 
 ///|

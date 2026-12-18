@@ -145,6 +145,66 @@ __device__ void max_pair(float &v,int &id,float *a,int *k){
   v=a[0];id=k[0];
   __syncthreads();
 }
+// Each rank quantizes its own contiguous target half at startup. One
+// scale/bias pair per 64 columns. Lanes read consecutive 8-element words.
+K lf_pack_vocab4(const B*w,unsigned*words,__nv_bfloat162*params){
+  const int row=blockIdx.x, lane=threadIdx.x%32;
+  for(int group=threadIdx.x/32;group<64;group+=8){
+    int base=row*4096+group*64;
+    float x=f(w[base+lane]), y=f(w[base+lane+32]);
+    float lo=fminf(x,y), hi=fmaxf(x,y);
+    for(int s=16;s;s/=2){
+      lo=fminf(lo,__shfl_xor_sync(0xffffffff,lo,s));
+      hi=fmaxf(hi,__shfl_xor_sync(0xffffffff,hi,s));
+    }
+    const float step=f(b((hi-lo)/15.f));
+    if(!lane)params[row*64+group]=__floats2bfloat162_rn(step,lo);
+    if(lane<8){
+      unsigned word=0;
+      #pragma unroll
+      for(int i=0;i<8;i++){
+        float v=f(w[base+lane*8+i]);
+        int q=step>0.f?__float2int_rn((v-lo)/step):0;
+        word|=unsigned(max(0,min(15,q)))<<(4*i);
+      }
+      words[row*512+group*8+lane]=word;
+    }
+  }
+}
+K lf_vocab4(const B*x,const unsigned*words,const __nv_bfloat162*params,float*logits){
+  int row=blockIdx.x*8+threadIdx.x/32,lane=threadIdx.x%32;
+  float v=0.f;
+  #pragma unroll 4
+  for(int j=lane;j<512;j+=32){
+    unsigned w=words[row*512+j];
+    float2 ab=__bfloat1622float2(params[row*64+j/8]);
+    #pragma unroll
+    for(int i=0;i<8;i++)
+      v=fmaf(f(x[j*8+i]),fmaf(float((w>>(i*4))&15),ab.x,ab.y),v);
+  }
+  v=sum32(v);
+  if(!lane)logits[row]=v;
+}
+K lf_shard_blocks(const float*logits,int*ids){
+  __shared__ float a[256];__shared__ int k[256];
+  float v=-INFINITY;int id=77440;
+  for(int j=blockIdx.x*256+threadIdx.x;j<77440;j+=65536){
+    if(isfinite(logits[j])&&logits[j]>v){v=logits[j];id=j;}
+  }
+  max_pair(v,id,a,k);
+  if(!threadIdx.x)ids[blockIdx.x]=id;
+}
+K lf_shard_best(const float*logits,const int*ids,unsigned*out){
+  __shared__ float a[256];__shared__ int k[256];
+  int id=ids[threadIdx.x];
+  float v=id<77440?logits[id]:-INFINITY;
+  max_pair(v,id,a,k);
+  if(!threadIdx.x){
+    unsigned bits=__float_as_uint(v==0.f?0.f:v);
+    out[0]=bits&0x80000000u?~bits:bits^0x80000000u;
+    out[1]=id;
+  }
+}
 K lf_best(float*logits,int*ids,float*values,const int*c){
   int r=blockIdx.y;
   if(r>=c[3])return;

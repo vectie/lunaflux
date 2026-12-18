@@ -4,6 +4,7 @@ fn service_index_scoring(j : Json) -> @precision.IndexScoringLaw raise {
   match fields.get("index_scoring") {
     None | Some(String("ordered-bf16")) => OrderedBFloat16
     Some(String("row-scaled-e4m3-matrix")) => RowScaledE4M3Matrix
+    Some(String("prefix-dense-e4m3")) => PrefixDenseE4M3
     _ => fail("unsupported index_scoring")
   }
 }
@@ -22,6 +23,7 @@ fn service_sparse_cache(j : Json) -> @precision.SparseCacheLaw raise {
 fn ServicePlan::sparse_description(self : Self) -> String {
   let index = match self.index_scoring {
     OrderedBFloat16 => "ordered-bf16"
+    PrefixDenseE4M3 => "prefix-dense-e4m3"
     RowScaledE4M3Matrix => "row-scaled-e4m3-matrix"
   }
   let cache = match self.sparse_cache {

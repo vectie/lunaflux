@@ -1,5 +1,21 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-18 · [Sharded Q4, direct BF16 and dense prefixes](../GLM_SHARDED_MTP_2026-12-18.md)
+
+These options are diagnostic. Keep all three off in the resident plan.
+Both ranks need the Q4 proposal module. The upper shard borrows the
+egress table, whose slot depends on the presence of an embedding. The
+second draft needs both the provisional position and the previous-hidden
+flag. Use the established peer channel only after the ready barrier.
+
+Check fixed-output prefill separately from draft latency. A faster local
+half-table projection coincided with slower full requests. Direct BF16
+changes target arithmetic, and dense prefix traversal changes reduction
+order. The score/sort bypass must leave pooled-key production live for the
+first ranked row. Recheck positions 2050 and 2051, a stale page generation
+and the incomplete tail. Count empty answers even when HTTP, completion
+and aggregate score gates all look healthy.
+
 ## 2026-12-18 · [Causal MTP and transport](../GLM_CAUSAL_MTP_2026-12-18.md)
 
 The first routed layer (index 3) used one FP4 activation maximum across

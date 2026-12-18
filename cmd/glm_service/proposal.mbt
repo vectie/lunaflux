@@ -5,6 +5,7 @@
 priv struct ProposalHead {
   strategy : String
   draft_int8 : Bool
+  shard : ProposalShard?
   context : @device.Context
   aot : @device.Module
   allocations : Array[@device.Allocation]
@@ -35,7 +36,7 @@ fn create_head(
   context : @device.Context,
   kernels : @approved_fs.ApprovedRoot,
 ) -> ProposalHead? raise {
-  guard ordinal == 0 &&
+  guard (ordinal == 0 || plan.execution.draft_sharded_q4) &&
     plan.execution.verification is Some(v) &&
     v.strategy != "lookup" else {
     return None
@@ -46,6 +47,11 @@ fn create_head(
   let h = ProposalHead::{
     strategy: v.strategy,
     draft_int8: plan.execution.draft_int8,
+    shard: if plan.execution.draft_sharded_q4 {
+      Some(ProposalShard::new())
+    } else {
+      None
+    },
     context,
     aot,
     allocations: [],
@@ -250,6 +256,19 @@ fn ProposalHead::bind(
     norm.byte_count() == 8192L else {
     fail("GLM proposal requires contiguous TP2 tables")
   }
+  if self.shard is Some(_) {
+    let (words, params) = self.pack_shard(lo, stream)
+    self.bind_mtp(
+      w,
+      stream,
+      stage.output_residual(),
+      embed,
+      norm,
+      words,
+      params,
+    )
+    return
+  }
   let upper_slot = self.allocations.length()
   let hi = self.alloc(lo.byte_count())
   w.copy(
@@ -327,13 +346,14 @@ fn finish_head(q : @device.OrderedKernelExecutor) -> Unit raise {
 /// Consume only the last *physical* target frame. On rollback its taps have
 /// already been overwritten by replay. Cached scheduler receipts do not write
 /// the ring. The first prefill of a new request hides all previous entries.
-fn ProposalHead::advance(
+async fn ProposalHead::advance(
   self : Self,
+  peer : @socket.Tcp,
   history : Array[Int32],
   position : Int32,
   out : Array[Int32],
   limit : Int32,
-) -> Int32 raise {
+) -> Int32 {
   if position == 0 {
     self.through = 0
     return 0
@@ -374,6 +394,30 @@ fn ProposalHead::advance(
   launch_head(self.queues[0])
   if limit > 0 {
     launch_head(self.queues[1])
+  }
+  if self.shard is Some(shard) {
+    finish_head(self.queues[0])
+    self.through = position
+    for step in 0..<limit {
+      finish_head(self.queues[1 + step])
+      let id = self.predict_shard(peer, shard)
+      out[step] = id
+      if step + 1 < limit {
+        buf.unsafe_write_uint32_le(0, 1U)
+        buf.unsafe_write_uint32_le(4, position.reinterpret_as_uint())
+        buf.unsafe_write_uint32_le(16, id.reinterpret_as_uint())
+        buf.unsafe_write_uint32_le(144, 1U)
+        self.context.copy_from_fixed_host(
+          self.control.unwrap(),
+          buf,
+          0L,
+          0L,
+          148L,
+        )
+        launch_head(self.queues[2])
+      }
+    }
+    return limit
   }
   let deeper = self.strategy == "mtp" && limit > 1
   if deeper {

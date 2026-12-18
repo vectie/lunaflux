@@ -9,6 +9,11 @@ fn matrix_index_source(
   ports : String,
   geometry : String,
 ) -> String {
+  let skip = if plan.index_scoring() is PrefixDenseE4M3 {
+    "if(candidates==limit)return;"
+  } else {
+    ""
+  }
   let (heads, dimension, pool, _, _) = plan.index_geometry()
   let (queries, _) = plan.capacity()
   let domain = plan.paged_history().unwrap()
@@ -19,6 +24,7 @@ fn matrix_index_source(
     $| const int live=counts[3];if(live<=0||live>\{queries})return;
     $| const int query=blockIdx.x%live,tile=blockIdx.x/live;
     $| \{geometry}
+    $| \{skip}
     $| if(tile*32>=candidates)return;
     $| const int lane=threadIdx.x&31,warp=threadIdx.x/32,g=lane/4,t=lane%4;
     $| __shared__ unsigned char q[\{heads*dimension}],k[32*\{dimension}];

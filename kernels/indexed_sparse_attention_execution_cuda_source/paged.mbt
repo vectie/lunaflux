@@ -39,7 +39,8 @@ fn paged_pool_source(
     @precision.SparseExpression::Publish.expression(),
     ["accumulator"],
   )
-  let quantized = plan.index_scoring() is RowScaledE4M3Matrix
+  let quantized = plan.index_scoring()
+    is (RowScaledE4M3Matrix | PrefixDenseE4M3)
   let includes = if quantized { "#include <cuda_fp8.h>" } else { "" }
   let temporary = if quantized {
     "__shared__ __nv_bfloat16 pooled_row[\{dimension}]; __shared__ float maxima[128];"
@@ -187,7 +188,8 @@ fn paged_index_source(
     $|  }
     $|  scores[candidate]=score;
     $| }
-  let producer = if plan.index_scoring() is RowScaledE4M3Matrix {
+  let producer = if plan.index_scoring()
+    is (RowScaledE4M3Matrix | PrefixDenseE4M3) {
     matrix_index_source(plan, score_symbol, ports, geometry)
   } else {
     match score_plan {
@@ -204,6 +206,27 @@ fn paged_index_source(
       None => ""
     }
   }
+  // The pool publisher still runs so that crossing the top-k boundary
+  // needs no rescan. Resolve generations per page, including reused slots.
+  let dense = if plan.index_scoring() is PrefixDenseE4M3 {
+    (
+      $| if(candidates==limit){
+      $|  __syncthreads();
+      $|  for(int group=threadIdx.x;group<candidates;group+=blockDim.x){
+      $|   int raw=group*\{pool},at=first_page+raw/\{page_rows};
+      $|   if(at>=end_page)continue;
+      $|   int page=page_ids[at];if(page<0||page>=\{pages})continue;
+      $|   int idx=page*\{page_rows/pool}+group%\{page_rows/pool};
+      $|   if(candidate_valid[idx]<=0||candidate_valid[idx]!=page_generations[at])continue;
+      $|   for(int j=0;j<\{pool};++j)selected_indices[output_base+raw+j]=raw+j;
+      $|  }
+      $|  if(threadIdx.x==0){\{tail_code}}
+      $|  return;
+      $| }
+    )
+  } else {
+    ""
+  }
   let inline_scores = if score_plan is None { scores } else { "" }
   let source =
     $|#include <cuda_bf16.h>
@@ -214,6 +237,7 @@ fn paged_index_source(
     $| const int query=blockIdx.x,output_base=query*\{width};if(query>=\{queries})return;
     $| for(int i=threadIdx.x;i<\{width};i+=blockDim.x)selected_indices[output_base+i]=-1;
     $| \{geometry}
+    $| \{dense}
     $| \{inline_scores}
     $| __syncthreads();
     $| \{selection}

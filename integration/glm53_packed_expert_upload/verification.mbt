@@ -12,6 +12,26 @@ pub fn GlmDecoderStage::proposal_tables(
 }
 
 ///|
+/// Borrow the rank-one output rows after checkpoint upload. The proposer
+/// packs a separate table and never modifies the target projection.
+pub fn GlmDecoderStage::upper_proposal_table(
+  self : Self,
+) -> @device.Allocation raise {
+  guard self.status is Ready &&
+    self.decoder.tensor_group == Some((1, 2)) &&
+    self.text.boundary.has_egress() else {
+    raise @device.DeviceError::InvalidArgument(OrderedExecutorCreate)
+  }
+  self.text.weights.allocation(
+    if self.text.boundary.has_ingress() {
+      2
+    } else {
+      1
+    },
+  )
+}
+
+///|
 pub fn GlmDecoderStage::verification_bytes(self : Self) -> Int64 {
   if self.decoder.retain_first {
     return 0L

@@ -71,6 +71,14 @@ fn ProposalHead::bind_mtp(
   self.mv(w, shared + "down_proj.weight", 4096, 2048, q, x, 1)
   self.op("merge", 16, 1, [h, x, y, mix])
   self.rms(w, p + "shared_head.norm.weight", 4096, h, last, 1)
+  if self.shard is Some(shard) {
+    continuation.append(self.launches)
+    self.seal(stream)
+    self.launches.append(continuation)
+    self.seal(stream)
+    self.bind_shard(shard, last, lo, hi, stream)
+    return
+  }
   let logits = self.alloc(154880L * 4L)
   self.op(if self.draft_int8 { "vocab8" } else { "vocab" }, 19360, 1, [
     last, lo, hi, logits, c,

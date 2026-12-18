@@ -429,6 +429,7 @@ pub(all) enum HyperMixExpression {
 pub(all) enum IndexScoringLaw {
   OrderedBFloat16
   RowScaledE4M3Matrix
+  PrefixDenseE4M3
 }
 pub fn IndexScoringLaw::equal(Self, Self) -> Bool
 pub fn IndexScoringLaw::not_equal(Self, Self) -> Bool

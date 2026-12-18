@@ -32,9 +32,15 @@ fn grouped_expert_source(
       shared_input_staging=plan.dot_law() == ShapeAwareFloat32,
     ),
   )
+  let direct = grouping.fragment_slots() == 2 &&
+    plan.dot_law() == MatrixFloat32 &&
+    hidden % 512 == 0 &&
+    intermediate % 512 == 0 &&
+    plan.down_publication() == ReduceFloat32BeforeRound &&
+    plan.weights().iter().all(w => w.representation().format() == NvFp4)
   guard grouping.maximum_groups().to_int64() ==
     rows.to_int64() * selected.to_int64() &&
-    grouping.fragment_slots() == 1 &&
+    (direct || grouping.fragment_slots() == 1) &&
     grouping.transport() == IndexedRows else {
     raise @precision_ir.PrecisionPlanError::NoImplementation
   }
@@ -223,7 +229,9 @@ fn grouped_expert_source(
     ) else {
     raise @precision_ir.PrecisionPlanError::ArithmeticOverflow
   }
-  let (decode_gate, decode_down) = if plan.dot_law() == ShapeAwareFloat32 {
+  let (decode_gate, decode_down) = if direct {
+    direct_bf16_experts(plan, addresses, clamp, product, route)
+  } else if plan.dot_law() == ShapeAwareFloat32 {
     shape_expert_decode(
       plan,
       symbol~,
@@ -240,7 +248,12 @@ fn grouped_expert_source(
     jobs.to_int64() * n_down.to_int64() <= 2147483647L else {
     raise @precision_ir.PrecisionPlanError::ArithmeticOverflow
   }
-  let text = "#include <cuda_bf16.h>\n#include <mma.h>\n" +
+  let text = (if direct {
+      "#include <cuda_fp8.h>\n#include <cuda_fp4.h>\n"
+    } else {
+      ""
+    }) +
+    "#include <cuda_bf16.h>\n#include <mma.h>\n" +
     loads.join("\n") +
     (
       $|

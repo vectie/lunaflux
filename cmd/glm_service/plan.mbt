@@ -339,7 +339,11 @@ fn ServicePlan::stage(
     sparse_accumulation=self.sparse_accumulation,
     index_scoring=self.index_scoring,
     sparse_cache=self.sparse_cache,
-    expert_scaled_dot_law=BlockScaledMatrixFloat32(block_columns=16),
+    expert_scaled_dot_law=if self.execution.transport is IndexedRows {
+      DecodeOperandsFloat32
+    } else {
+      BlockScaledMatrixFloat32(block_columns=16)
+    },
     expert_transport=self.execution.transport,
     expert_fragment_slots=2,
     expert_scale_partitions=self.execution.scale_partitions,

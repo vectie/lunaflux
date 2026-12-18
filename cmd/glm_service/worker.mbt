@@ -102,7 +102,14 @@ async fn run_rank(
     }
     h.bind(w, stage, stream)
     w.close()
-    @stdio.stderr.write("GLM proposal=\{strategy} retained_bytes=\{h.used}\n")
+    @stdio.stderr.write(
+      "GLM proposal=\{strategy} retained_bytes=\{h.used} sharded_q4=\{h.shard is Some(_)}\n",
+    )
+  } else if head is Some(h) && h.shard is Some(shard) {
+    let (words, params) = h.pack_shard(stage.upper_proposal_table(), stream)
+    h.bind_shard(shard, h.alloc(8192L), words, params, stream)
+    guard h.used <= shard_budget else { fail("proposal shard exceeds budget") }
+    @stdio.stderr.write("GLM upper Q4 shard retained_bytes=\{h.used}\n")
   }
   let paired = plan.execution.paired()
   let copies : Array[@device.DeviceCopyBatch] = []
@@ -189,6 +196,7 @@ async fn run_rank(
       collective.abort()
     }
     worker_exchange(
+      rendezvous,
       channel,
       startup,
       pipeline,
@@ -214,10 +222,15 @@ async fn run_rank(
       stage.abort_execution()
       collective.abort()
     }
-    while !server.is_terminal() {
-      server.poll(local_now_millis=clock.now_millis())
-      if !server.wait_idle_receive() {
-        @async.pause()
+    @async.with_task_group() <| group => {
+      if head is Some(h) && h.shard is Some(shard) {
+        group.spawn_bg(no_wait=true, () => h.serve_shard(rendezvous, shard))
+      }
+      while !server.is_terminal() {
+        server.poll(local_now_millis=clock.now_millis())
+        if !server.wait_idle_receive() {
+          @async.pause()
+        }
       }
     }
   }
@@ -236,6 +249,7 @@ async fn report_rank_preparation_failure(
 
 ///|
 async fn worker_exchange(
+  peer : @socket.Tcp,
   channel : @process.InheritedChannel,
   startup : @wire.WorkerStartupContract,
   pipeline : @pipeline.BatchedTensorPipeline,
@@ -319,7 +333,7 @@ async fn worker_exchange(
     let cached = pipeline.pending_verified() > 0
     let draft : ArrayView[Int32] = match verifier {
       None => []
-      Some(session) => session.observe(frame, cached, head)
+      Some(session) => session.observe(peer, frame, cached, head)
     }
     let epoch = if verifier is Some(session) {
       let stride = session.policy.maximum_rows.to_uint64()

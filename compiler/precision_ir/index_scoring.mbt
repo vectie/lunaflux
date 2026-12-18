@@ -9,6 +9,9 @@
 pub(all) enum IndexScoringLaw {
   OrderedBFloat16
   RowScaledE4M3Matrix
+  // Chronological traversal when every pooled key fits. Same cache format,
+  // different attention summation order. Use ranked E4M3 beyond that prefix.
+  PrefixDenseE4M3
 }
 
 ///|
@@ -18,6 +21,6 @@ pub extend IndexScoringLaw with Eq::{equal, not_equal}
 pub fn IndexScoringLaw::pooled_row_bytes(self : Self, width : Int32) -> Int64 {
   match self {
     OrderedBFloat16 => width.to_int64() * 2L
-    RowScaledE4M3Matrix => width.to_int64() + 4L
+    RowScaledE4M3Matrix | PrefixDenseE4M3 => width.to_int64() + 4L
   }
 }

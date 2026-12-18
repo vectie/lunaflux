@@ -13,7 +13,8 @@ pub fn MatrixScorePlan::new(
   semantic : @precision.IndexedSparseAttentionPrecision,
   candidate_width~ : Int32,
 ) -> Self? {
-  guard semantic.index_scoring() is RowScaledE4M3Matrix && candidate_width > 0 else {
+  guard semantic.index_scoring() is (RowScaledE4M3Matrix | PrefixDenseE4M3) &&
+    candidate_width > 0 else {
     return None
   }
   let (heads, dimension, _, _, _) = semantic.index_geometry()

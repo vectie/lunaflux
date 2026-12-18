@@ -52,7 +52,13 @@ fn ServicePlan::extra_bytes(
 ) -> Int64 {
   if self.execution.verification is Some(policy) {
     stage.verification_bytes() +
-    (if ordinal == 0 { draft_budget(policy.strategy) } else { 0L })
+    (if ordinal == 0 {
+      draft_budget(policy.strategy)
+    } else if self.execution.draft_sharded_q4 {
+      shard_budget
+    } else {
+      0L
+    })
   } else {
     0L
   }
@@ -122,12 +128,13 @@ fn ServicePlan::verifier(self : ServicePlan) -> VerificationSession? {
 ///|
 /// Only accept history tokens as scheduler-owned inputs. No rejected row,
 /// previous request, cached future output, or reference answer enters lookup.
-fn VerificationSession::observe(
+async fn VerificationSession::observe(
   self : Self,
+  peer : @socket.Tcp,
   plan : @wire.ValidatedPlanFrame,
   cached : Bool,
   head : ProposalHead?,
-) -> ArrayView[Int32] raise {
+) -> ArrayView[Int32] {
   guard plan.prefill_count() + plan.decode_count() == 1 else {
     fail("single-stream verification")
   }
@@ -187,6 +194,7 @@ fn VerificationSession::observe(
     if head is Some(h) {
       // Even a copy must ingest the preceding committed KV exactly once.
       let n = h.advance(
+        peer,
         self.history,
         position,
         self.draft,
@@ -209,6 +217,7 @@ fn VerificationSession::observe(
     .min(self.history.length() - self.end)
   if head is Some(h) {
     let generated = h.advance(
+      peer,
       self.history,
       position,
       self.draft,

@@ -53,7 +53,8 @@ pub fn indexed_sparse_attention_source(
     function_symbol=symbols[0],
   )
   let index = @index_physical.RetainedIndexPlan::new(plan)
-  let score_tiles = if plan.index_scoring() is RowScaledE4M3Matrix {
+  let score_tiles = if plan.index_scoring()
+    is (RowScaledE4M3Matrix | PrefixDenseE4M3) {
     guard @index_physical.MatrixScorePlan::new(plan, candidate_width=32)
       is Some(matrix) else {
       raise @precision.PrecisionPlanError::NoImplementation

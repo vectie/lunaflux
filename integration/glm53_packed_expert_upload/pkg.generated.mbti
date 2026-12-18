@@ -140,6 +140,7 @@ pub fn GlmDecoderStage::submit(Self, live_rows~ : Int32) -> Unit raise
 pub fn GlmDecoderStage::tensor_contract(Self, @device.TensorCollectiveContractDigest) -> @device.TensorCollectiveContract raise @device.DeviceError
 pub fn GlmDecoderStage::tensor_payload(Self) -> GlmTensorPayload
 pub fn GlmDecoderStage::text_boundary(Self) -> @precision_ir.TextBoundary
+pub fn GlmDecoderStage::upper_proposal_table(Self) -> @device.Allocation raise
 pub fn GlmDecoderStage::verification_bytes(Self) -> Int64
 pub fn GlmDecoderStage::verification_state(Self) -> Array[@device.Allocation] raise @device.DeviceError
 

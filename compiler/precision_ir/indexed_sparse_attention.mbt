@@ -79,7 +79,7 @@ pub fn IndexedSparseAttentionPrecision::new(
       raise IllegalPlacement
     }
   }
-  if index_scoring is RowScaledE4M3Matrix {
+  if index_scoring is (RowScaledE4M3Matrix | PrefixDenseE4M3) {
     guard paged_history is Some(_) &&
       index_head_count % 16 == 0 &&
       index_head_dimension % 32 == 0 &&
