@@ -89,6 +89,18 @@ fn control_tiles_source(
   } else {
     ""
   }
+  let publish = control_expression(Publish, ["sum"])
+  let stage_norm = fused_norm && workers >= 32 && hidden <= 4096
+  let stage = if stage_norm {
+    "__shared__ __nv_bfloat16 stage[\{hidden}];"
+  } else {
+    ""
+  }
+  let retain = if stage_norm {
+    "stage[column]=isfinite(sum)?\{publish}:collapsed[(unsigned long long)row*\{hidden}+column];"
+  } else {
+    ""
+  }
   let norm_body = if fused_norm {
     fused_collapse_norm_body(precision, workers)
   } else {
@@ -151,7 +163,6 @@ fn control_tiles_source(
     "pre[stream]",
     "streams[input_base + (unsigned long long)stream * \{hidden}ULL + column]",
   ])
-  let publish = control_expression(Publish, ["sum"])
   let matrix_sum = matrix_sum_helper(
     precision.matrix_sum_law(),
     width,
@@ -309,10 +320,12 @@ fn control_tiles_source(
       $|\{initial_controls}
       $|  __syncthreads(); if (!valid) return;
       $|\{subgroup_body}
+      $|\{stage}
       $|\{columns}
       $|    float sum = 0.0f;
       $|    for (int stream = 0; stream < \{width}; ++stream) sum = \{collapse};
       $|    if (isfinite(sum)) collapsed[(unsigned long long)row * \{hidden} + column] = \{publish};
+      $|    \{retain}
       $|  }
       $|\{norm_body}
       $|}

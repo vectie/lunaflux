@@ -2,6 +2,7 @@
 pub struct RecurrentBlockCudaSource {
   priv plan : @precision.RecurrentBlockPrecision
   priv prefix : String
+  priv packed_output : Bool
   priv source : Bytes
   priv delta : @delta.RecurrentDeltaCudaSource
   priv convolution : @convolution.CausalConvolutionCudaSource
@@ -18,6 +19,7 @@ pub fn recurrent_block_source(
   plan : @precision.RecurrentBlockPrecision,
   symbol_prefix~ : String,
   retain_first~ : Bool = false,
+  packed_output~ : Bool = false,
   fuse_input_projections~ : Bool = false,
   matrix_staging~ : @matrix.MatrixStaging = Synchronous,
   matrix_tile_rows~ : Int32 = 16,
@@ -42,6 +44,16 @@ pub fn recurrent_block_source(
   let (heads, dimension, _) = plan.delta().geometry()
   let (channels, _) = plan.convolution().geometry()
   let (rows, _, _) = plan.delta().capacity()
+  guard !packed_output ||
+    (
+      plan.projection_law() == ShapeAwareFloat32 &&
+      plan.publication() == ReduceFloat32BeforeRound &&
+      channels % 32 == 0 &&
+      channels <= 4096 &&
+      hidden % 8 == 0
+    ) else {
+    raise @precision.PrecisionPlanError::NoImplementation
+  }
   let shapes = [
     (hidden, channels),
     (hidden, channels),
@@ -87,7 +99,9 @@ pub fn recurrent_block_source(
     let symbol = symbol_prefix + "_" + indices[index].to_string()
     let partial = indices[index] == 15 &&
       plan.publication() == ReduceFloat32BeforeRound
-    let projection = if plan.projection_law() != ScalarFloat32 {
+    let projection = if partial && packed_output {
+      packed_partial(symbol + "_k32", rows, input_width, output_width)
+    } else if plan.projection_law() != ScalarFloat32 {
       @tiled.dense_source(
         @matrix.MatrixTilePlan::new(
           rows~,
@@ -183,6 +197,7 @@ pub fn recurrent_block_source(
   {
     plan,
     prefix: symbol_prefix,
+    packed_output,
     source: source + b"\n" + @utf8.encode(text),
     delta,
     convolution,
@@ -245,6 +260,9 @@ pub fn RecurrentBlockCudaSource::convolution(
 
 ///|
 pub fn RecurrentBlockCudaSource::symbol(self : Self, stage : Int32) -> String {
+  if stage == 15 && self.packed_output {
+    return self.prefix + "_15_k32"
+  }
   self.prefix + "_" + (if stage == 17 { "inputs" } else { stage.to_string() })
 }
 

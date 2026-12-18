@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-18 · [TP2 KDA packing, prefix projections and HC](../GLM_TP_PACKED_2026-12-18.md)
+
+- Check defines in the **exported rank source** as well as the nvcc invocation. LF_PAIR_DECODE selects the scalar fold for two and three rows. The first packed MMA implementation passed the weight permutation check but changed bits for those widths. Restore the logical lane order before the FP32 reduction and check the served cubins.
+- Upload each private KDA output matrix once, run its in-place `_15_k32_pack` once, then bind `_15_k32`. Use matching executable and AOT exports on both ranks. Repacking resident weights corrupts them. The retained DSA variants take positions as a fifth argument. Skip only index Q and weights when every live row fits, and keep index K and history current.
+- Profile the new symbols explicitly. A lower static barrier count does not establish that the active path executed fewer barriers. Compare HC tail separately from deferred post/pre and report the remaining conditional DSA launches.
+
 ## 2026-12-18 · [TP2 prompt stripes and MTP yield](../GLM_TP_PROMPT_2026-12-18.md)
 
 - The 148-byte MTP frame covers 32 committed rows. Wider non-production sharded MTP targets need a residual offset for each stripe, an ingestion fence before host frame reuse, and exactly one terminal query. Keep the AOT capacity in sync with the plan. At 262144 context, 64 rows fit the existing envelope but 96 exceed it on rank 0. Do not widen the resident plan from this test.

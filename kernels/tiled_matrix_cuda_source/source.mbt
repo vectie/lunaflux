@@ -126,11 +126,37 @@ pub fn dense_source(
 }
 
 ///|
+/// Retained-only five-port variant. The caller guarantees that no downstream
+/// code reads these projections when every complete pool is retained.
+pub fn ranked_dense_source(
+  plan : @matrix.MatrixTilePlan,
+  symbol~ : String,
+  pool~ : Int32,
+  limit~ : Int32,
+) -> Bytes raise @precision.PrecisionPlanError {
+  guard pool > 0 &&
+    limit > 0 &&
+    !(plan.staging() is FragmentPipeline(row_tile=_)) else {
+    raise NoImplementation
+  }
+  @utf8.encode(
+    dense_render(
+      plan,
+      symbol~,
+      partial_float32=false,
+      device_region=false,
+      ranked=(pool, limit),
+    ),
+  )
+}
+
+///|
 fn dense_render(
   plan : @matrix.MatrixTilePlan,
   symbol~ : String,
   partial_float32~ : Bool,
   device_region~ : Bool,
+  ranked? : (Int32, Int32),
 ) -> String raise @precision.PrecisionPlanError {
   let (rows, columns, inner) = plan.geometry()
   let (m, n, _) = plan.tile()
@@ -312,11 +338,28 @@ fn dense_render(
   } else {
     "__shared__ __align__(32) float result[\{m*n}];"
   }
+  let (extra, predicate) = match ranked {
+    None => ("", "")
+    Some((pool, limit)) =>
+      (
+        ",const int *positions",
+        (
+          $|  // CTA-uniform. A mixed window conservatively projects every row.
+          $|  bool needed=false;
+          $|  for(int r=0;r<live_rows;r++) {
+          $|    const int p=positions[r];
+          $|    if(p<0 || (p+1LL)/\{pool}>\{limit}){needed=true;break;}
+          $|  }
+          $|  if(!needed)return;
+        ),
+      )
+  }
   let text =
     $|#include <cuda_bf16.h>
     $|#include <mma.h>
-    $|\{qualifier} void \{symbol}(\{coordinates}const int *counts,const __nv_bfloat16 *input,const __nv_bfloat16 *weight,\{output_type} *output) {
+    $|\{qualifier} void \{symbol}(\{coordinates}const int *counts,const __nv_bfloat16 *input,const __nv_bfloat16 *weight,\{output_type} *output\{extra}) {
     $|  const int live_rows=counts[3]; if(live_rows<=0||live_rows>\{rows}) return;
+    $|  \{predicate}
     $|  \{strip}
     $|  \{decode}
     $|  \{direct}

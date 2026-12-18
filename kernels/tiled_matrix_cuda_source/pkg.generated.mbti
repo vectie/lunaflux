@@ -19,6 +19,8 @@ pub fn paired_matrix_tile_body(@grouped_matrix_ir.MatrixTilePlan, input~ : Strin
 
 pub fn publication_source(rows~ : Int32, width~ : Int32, symbol~ : String) -> Bytes
 
+pub fn ranked_dense_source(@grouped_matrix_ir.MatrixTilePlan, symbol~ : String, pool~ : Int32, limit~ : Int32) -> Bytes raise @precision_ir.PrecisionPlanError
+
 pub fn scalar_partial_source(rows~ : Int32, columns~ : Int32, inner~ : Int32, symbol~ : String) -> Bytes
 
 pub fn segmented_source(@grouped_matrix_ir.SegmentedMatrixPlan, symbol~ : String) -> Bytes raise @precision_ir.PrecisionPlanError

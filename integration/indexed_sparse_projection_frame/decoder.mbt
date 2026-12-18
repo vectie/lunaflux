@@ -133,8 +133,9 @@ pub fn IndexedSparseDecoderFrame::prepare(
     norm_weight=hyper_weights[3],
     maximum_workspace_bytes=self.envelope.workspace_bytes(),
   )
-  self.projection.prepare(
+  self.projection.prepare_projected(
     context,
+    input_positions?,
     aot,
     maximum_workspace_bytes=self.projection.workspace_bytes(),
     query_counts=counts,

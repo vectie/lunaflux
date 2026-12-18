@@ -73,6 +73,27 @@ pub fn IndexedSparseProjectionFrame::prepare(
   hidden~ : @device.Allocation,
   weights~ : ArrayView[@device.Allocation],
 ) -> Unit raise {
+  self.prepare_projected(
+    context,
+    aot,
+    maximum_workspace_bytes~,
+    query_counts~,
+    hidden~,
+    weights~,
+  )
+}
+
+///|
+fn IndexedSparseProjectionFrame::prepare_projected(
+  self : Self,
+  context : @device.Context,
+  aot : @device.Module,
+  maximum_workspace_bytes~ : Int64,
+  query_counts~ : @device.Allocation,
+  hidden~ : @device.Allocation,
+  weights~ : ArrayView[@device.Allocation],
+  input_positions? : @device.Allocation,
+) -> Unit raise {
   guard self.state is Fresh &&
     weights.length() == 12 &&
     self.workspace_bytes() <= maximum_workspace_bytes else {
@@ -127,7 +148,21 @@ pub fn IndexedSparseProjectionFrame::prepare(
       args[stage][1] = args[stage][1].requiring_alignment(alignment)
       args[stage][2] = args[stage][2].requiring_alignment(alignment)
     }
-    let function = aot.load_function(@utf8.encode(self.source.symbol(stage)))
+    let symbol = match (input_positions, self.source.ranked_symbol(stage)) {
+      (Some(positions), Some(name)) => {
+        args[stage].push(
+          @device.KernelArgument::device_region(
+            positions,
+            offset=0L,
+            byte_count=rows.to_int64() * 4L,
+            alignment=4L,
+          ),
+        )
+        name
+      }
+      _ => self.source.symbol(stage)
+    }
+    let function = aot.load_function(@utf8.encode(symbol))
     self.functions.push(function)
     let (grid, block) = self.source.launch(stage)
     self.launches.push(

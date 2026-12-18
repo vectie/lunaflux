@@ -15,6 +15,7 @@ priv enum RecurrentLayerState {
 pub struct GlmRecurrentLayer {
   priv spec : @glm53_spec.Glm53FlashSpec
   priv layer_index : Int32
+  priv output_pack : (Bytes, Int32, Int32)?
   priv program : @recurrent.RecurrentDeltaProgram
   priv weights : @upload.CheckpointDeviceWeights
   priv hyper : @hyper.HyperConnectionFrame?
@@ -52,6 +53,16 @@ pub fn GlmRecurrentLayer::new(
     tensor_publication~,
     tensor_group?,
   )
+  let (channels, _) = plan.convolution().geometry()
+  let hidden_width = spec.hidden_size()
+  let packed_output = retain_first &&
+    cache_slots == 3 &&
+    tensor_group is Some(_) &&
+    matrix_law == ShapeAwareFloat32 &&
+    plan.publication() == ReduceFloat32BeforeRound &&
+    channels <= 4096 &&
+    channels % 32 == 0 &&
+    hidden_width % 8 == 0
   let source = @block.recurrent_block_source(
     plan,
     symbol_prefix=(if retain_first && cache_slots == 3 {
@@ -62,6 +73,7 @@ pub fn GlmRecurrentLayer::new(
         "glm_recurrent_"
       }) +
       layer_index.to_string(),
+    packed_output~,
     fuse_input_projections=matrix_law == ShapeAwareFloat32,
     matrix_staging~,
     matrix_tile_rows~,
@@ -71,6 +83,11 @@ pub fn GlmRecurrentLayer::new(
   {
     spec,
     layer_index,
+    output_pack: if packed_output {
+      Some((@utf8.encode(source.symbol(15) + "_pack"), hidden_width, channels))
+    } else {
+      None
+    },
     program: @recurrent.RecurrentDeltaProgram::with_block(source),
     weights: @upload.CheckpointDeviceWeights::new(),
     hyper: None,
@@ -197,6 +214,33 @@ fn GlmRecurrentLayer::prepare_layer(
     chunk_bytes~,
     limits~,
   )
+  // The uploaded output matrix belongs exclusively to this layer. Repack
+  // before binding any borrowed regions and never during graph replay.
+  if self.output_pack is Some((name, columns, inner)) {
+    let weight = self.weights.allocation(11)
+    let args = @device.KernelArguments::new([
+      @device.KernelArgument::device_region(
+        weight,
+        offset=0L,
+        byte_count=columns.to_int64() * inner.to_int64() * 2L,
+        alignment=16L,
+      ),
+    ])
+    let dims = @device.KernelLaunchDimensions::new(
+      grid_x=columns / 4,
+      grid_y=1,
+      grid_z=1,
+      block_x=256,
+      block_y=1,
+      block_z=1,
+      shared_memory_bytes=0,
+    )
+    let startup = context.create_stream()
+    defer startup.close()
+    let pack = aot.load_function(name)
+    defer pack.close()
+    pack.launch_synchronous(dims, args, startup)
+  }
   let attention_output = match self.ffn {
     None => output
     Some(ffn) => {

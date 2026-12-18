@@ -52,6 +52,7 @@ pub fn GlmRecurrentLayer::with_moe_block(
     spec,
     layer_index,
     program: branch.program,
+    output_pack: branch.output_pack,
     weights: branch.weights,
     hyper: branch.hyper,
     tensor_group,

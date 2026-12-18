@@ -26,8 +26,31 @@ fn fused_collapse_norm_body(
   ) catch {
     _ => abort("invalid RMS root expression")
   }
+  let staged = workers >= 32 && hidden <= 4096
+  let read = if staged {
+    "__bfloat162float(stage[column])"
+  } else {
+    "__bfloat162float(collapsed[base_index + column])"
+  }
+  let last = if staged { 32 } else { 1 }
+  let finish = if staged {
+    (
+      $|  if (worker < 32) {
+      $|    float folded = partial[worker];
+      $|    #pragma unroll
+      $|    for(int span=16; span; span>>=1) {
+      $|      const float peer=__shfl_down_sync(0xffffffffU,folded,span);
+      $|      if(worker<span) folded=__fadd_rn(folded,peer);
+      $|    }
+      $|    if(!worker)partial[0]=folded;
+      $|  }
+      $|  __syncthreads();
+    )
+  } else {
+    ""
+  }
   let publish = expression(WeightedPublish, [
-    "__bfloat162float(collapsed[base_index + column])", "norm_inverse", "__bfloat162float(norm_weight[column])",
+    read, "norm_inverse", "__bfloat162float(norm_weight[column])",
   ])
   (
     $|  __syncthreads(); // publish rounded BF16 collapse before any norm reader
@@ -35,14 +58,15 @@ fn fused_collapse_norm_body(
     $|  const unsigned long long base_index = (unsigned long long)row * \{hidden};
     $|  float square_sum = 0.0f;
     $|  for (int column = worker; column < \{hidden}; column += \{workers}) {
-    $|    const float value = __bfloat162float(collapsed[base_index + column]);
+    $|    const float value = \{read};
     $|    square_sum = \{square};
     $|  }
     $|  partial[worker] = square_sum; __syncthreads();
-    $|  for (int span = \{workers / 2}; span > 0; span >>= 1) {
+    $|  for (int span = \{workers / 2}; span >= \{last}; span >>= 1) {
     $|    if (worker < span) partial[worker] = \{add};
     $|    __syncthreads();
     $|  }
+    $|  \{finish}
     $|  const float norm_inverse = \{inverse};
     $|  for (int column = worker; column < \{hidden}; column += \{workers}) normalized[base_index + column] = \{publish};
   )

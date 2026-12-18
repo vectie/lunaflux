@@ -1,0 +1,83 @@
+///|
+/// In-place startup transpose. One CTA owns four complete output vectors.
+/// Each half warp then reads 256 contiguous bytes in the native B operand
+/// order for two consecutive K16 steps. No tap or checkpoint is rewritten.
+fn packed_partial(
+  symbol : String,
+  rows : Int32,
+  inner : Int32,
+  columns : Int32,
+) -> Bytes {
+  let text =
+    $|#include <cuda_bf16.h>
+    $|extern "C" __global__ void \{symbol}_pack(unsigned short *w) {
+    $|  __shared__ unsigned short s[4*\{inner}];
+    $|  w+=(unsigned long long)blockIdx.x*4*\{inner};
+    $|  for(int i=threadIdx.x;i<4*\{inner};i+=blockDim.x)s[i]=w[i];
+    $|  __syncthreads();
+    $|  for(int i=threadIdx.x;i<4*\{inner};i+=blockDim.x){
+    $|    int col=i/32%4,k=i/128*32+(i/8%4)*2+(i/2%4)*8+(i&1);
+    $|    w[i]=s[col*\{inner}+k];
+    $|  }
+    $|}
+    $|extern "C" __global__ void \{symbol}(const int *counts,const __nv_bfloat16 *input,
+    $| const __nv_bfloat16 *weight,float *output) {
+    $|  const int live=counts[3],lane=threadIdx.x%32,g=lane/4,t=lane%4;
+    $|  if(live<=0||live>\{rows})return;
+    $|  #ifdef LF_PAIR_DECODE
+    $|  if(live<=3){
+    $|  #else
+    $|  if(live==1){
+    $|  #endif
+    $|    // One warp per column. Packed lanes read adjacent coefficients,
+    $|    // then restore the original lane ids before the scalar reduction.
+    $|    const int logical=(lane/8)*2+(lane/2%4)*8+(lane&1);
+    $|    const int physical=(lane/2%4)*8+(lane/8)*2+(lane&1);
+    $|    for(int c=blockIdx.x*4+threadIdx.x/32;c<\{columns};c+=gridDim.x*4){
+    $|      const auto w=weight+(c/4)*4ULL*\{inner}+(c%4)*32+lane;
+    $|      float v[3]={};
+    $|      #pragma unroll 4
+    $|      for(int k=0;k<\{inner};k+=32){
+    $|        float b=__bfloat162float(w[k*4]);
+    $|        #pragma unroll
+    $|        for(int r=0;r<3;r++)if(r<live)
+    $|          v[r]=__fadd_rn(v[r],__fmul_rn(__bfloat162float(input[r*\{inner}+k+logical]),b));
+    $|      }
+    $|      #pragma unroll
+    $|      for(int r=0;r<3;r++)if(r<live){
+    $|        float sum=__shfl_sync(0xffffffffu,v[r],physical);
+    $|        #pragma unroll
+    $|        for(int i=16;i;i>>=1)sum=__fadd_rn(sum,__shfl_down_sync(0xffffffffu,sum,i));
+    $|        if(!lane)output[r*\{columns}ULL+c]=sum;
+    $|      }
+    $|    }
+    $|    return;
+    $|  }
+    $|  const int stripes=(live+15)/16;
+    $|  for(int job=blockIdx.x*4+threadIdx.x/32;job<stripes*\{columns/8};job+=gridDim.x*4){
+    $|    const int col=job/stripes*8,row=job%stripes*16+g;
+    $|    const auto w=(const uint4*)(weight+(col+g/4*4)*\{inner}ULL+(lane%16)*8);
+    $|    float d[4]={};
+    $|    #pragma unroll 4
+    $|    for(int k=0;k<\{inner};k+=32){
+    $|      const uint4 b=w[k/2];
+    $|      #pragma unroll
+    $|      for(int h=0;h<2;h++){
+    $|        unsigned a[4]={};
+    $|        #pragma unroll
+    $|        for(int i=0;i<2;i++)if(row+i*8<live){
+    $|          const auto x=(const unsigned*)(input+(row+i*8)*\{inner}ULL+k+h*16+t*2);
+    $|          a[i]=x[0];a[i+2]=x[4];
+    $|        }
+    $|        asm("mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32 {%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};"
+    $|         : "+f"(d[0]),"+f"(d[1]),"+f"(d[2]),"+f"(d[3])
+    $|         : "r"(a[0]),"r"(a[1]),"r"(a[2]),"r"(a[3]),"r"(h?b.z:b.x),"r"(h?b.w:b.y));
+    $|      }
+    $|    }
+    $|    #pragma unroll
+    $|    for(int i=0;i<4;i++)if(row+i/2*8<live)
+    $|      output[(row+i/2*8)*\{columns}ULL+col+t*2+i%2]=d[i];
+    $|  }
+    $|}
+  @utf8.encode(text)
+}

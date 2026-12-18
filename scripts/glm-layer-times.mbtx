@@ -49,10 +49,15 @@ fn kernels(raw : String) -> Map[Int, Array[Span]] raise {
 }
 
 ///|
+fn is_kda_output(name : String) -> Bool {
+  name.has_suffix("_15") || name.has_suffix("_15_k32")
+}
+
+///|
 fn family(name : String) -> String {
   if name.has_prefix("glm_recurrent_") || name.has_prefix("glm_triple_recurrent_") {
     if name.has_suffix("_inputs") { return "kda_in" }
-    if name.has_suffix("_15") { return "kda_out" }
+    if is_kda_output(name) { return "kda_out" }
     return "kda_other"
   }
   if name.contains("lf_owned_round") || name.contains("lf_expand_publication") { return "cast" }
@@ -199,6 +204,8 @@ test "timestamp precision and layer markers" {
   assert_eq(marker("glm_hyper_ffn_2_deferred_post_pre"),None)
   assert_eq(family("glm_recurrent_14_inputs"),"kda_in")
   assert_eq(family("glm_triple_recurrent_0_15"),"kda_out")
+  assert_eq(family("glm_triple_recurrent_8_15_k32"),"kda_out")
+  assert_eq(family("glm_triple_recurrent_8_15_k32_pack"),"kda_other")
   assert_eq(family("lf_vocab4"),"proposal")
   assert_eq(@string.parse_int64("1797504197415149896")-@string.parse_int64("1797504197415149895"),1L)
 }
@@ -388,7 +395,7 @@ fn sublayers(
       kda_in += dt
     }
     if k == "tf_glm_kda_out" { kda_out_ready = true }
-    if k.has_suffix("_projection_index_q") { index_q += dt }
+    if k.has_suffix("_projection_index_q") || k.has_suffix("_projection_index_q_ranked") { index_q += dt }
     if k.has_suffix("_attention_index_scores") || k.has_suffix("_attention_index_scores_v2") {
       index_scores += dt
     }
@@ -405,7 +412,7 @@ fn sublayers(
     }
     if k.has_suffix("_conv") { conv += dt }
     if k.has_suffix("_delta") || k == "tf_glm_kda_step" { recurrent += dt }
-    if current == 0 && (k.has_suffix("_15") || (k=="glm_mm16_16" && s.grid_x==64 && kda_out_ready)) {
+    if current == 0 && (is_kda_output(k) || (k=="glm_mm16_16" && s.grid_x==64 && kda_out_ready)) {
       kda_out += dt
       kda_out_ready = false
     }

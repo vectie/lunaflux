@@ -3,6 +3,7 @@
 /// ordered projections and RMSNorm, plus explicit affine LayerNorm for index K.
 pub struct IndexedSparseProjectionCudaSource {
   priv plan : @precision.IndexedSparseProjectionPrecision
+  priv ranked : Bool
   priv symbols : ReadOnlyArray[String]
   priv sources : Bytes
   priv geometry : ReadOnlyArray[(Int32, Int32)]
@@ -21,7 +22,7 @@ pub fn indexed_sparse_projection_source(
   }
   let (hidden, qr, kr) = plan.geometry()
   let (qh, kvh, qkd, vd) = plan.attention().attention_geometry()
-  let (ih, id, _, _, _) = plan.attention().index_geometry()
+  let (ih, id, pool, top_k, _) = plan.attention().index_geometry()
   let (rows, _) = plan.attention().capacity()
   let (rms_eps, index_eps) = plan.normalization()
   let names = [
@@ -48,6 +49,10 @@ pub fn indexed_sparse_projection_source(
     (rows, 256),
   )
   let operand_alignments = Array::make(names.length(), 2L)
+  let ranked = plan.execution_attention().index_scoring() is PrefixDenseE4M3 &&
+    plan.execution_attention().paged_history() is Some(_) &&
+    plan.projection_law() != ScalarFloat32 &&
+    !(staging is FragmentPipeline(row_tile=_))
   for (input, output, stage) in dense {
     if stage == 5 && plan.cache_law() is LatentBFloat16 {
       continue
@@ -66,6 +71,16 @@ pub fn indexed_sparse_projection_source(
         tile
       }
       sources[stage] = @tiled.dense_source(tile, symbol=symbols[stage])
+      if ranked && stage is (7 | 10) {
+        sources[stage] = sources[stage] +
+          b"\n" +
+          @tiled.ranked_dense_source(
+            tile,
+            symbol=symbols[stage] + "_ranked",
+            pool~,
+            limit=top_k / pool,
+          )
+      }
       launches[stage] = (tile.tile_count(), 128)
       if tile.staging() is FragmentPipeline(row_tile~) {
         operand_alignments[stage] = @matrix.MatrixFragmentPipeline::new(
@@ -123,6 +138,7 @@ pub fn indexed_sparse_projection_source(
   }
   {
     plan,
+    ranked,
     symbols: ReadOnlyArray::from_array(symbols),
     sources: sources.fold(init=b"", (result, source) => result + source + b"\n"),
     geometry: ReadOnlyArray::from_array(launches),
@@ -148,6 +164,18 @@ pub fn IndexedSparseProjectionCudaSource::plan(
 ///|
 pub fn IndexedSparseProjectionCudaSource::source_bytes(self : Self) -> Bytes {
   self.sources
+}
+
+///|
+pub fn IndexedSparseProjectionCudaSource::ranked_symbol(
+  self : Self,
+  stage : Int32,
+) -> String? {
+  if self.ranked && stage is (7 | 10) {
+    Some(self.symbols[stage] + "_ranked")
+  } else {
+    None
+  }
 }
 
 ///|
