@@ -4,6 +4,7 @@ priv struct VerificationPolicy {
   maximum_rows : Int32
   lookup : @lookup.PromptLookup
   dynamic : Bool
+  conditional_depth : Bool
   retain_first : Bool
 }
 
@@ -21,6 +22,11 @@ fn verification_policy(value : Json?) -> VerificationPolicy? raise {
   let maximum_rows = json_int(j, "maximum_rows")
   let dynamic = json_optional_bool(j, "dynamic")
   let retain_first = json_optional_bool(j, "retain_first")
+  let conditional_depth = json_optional_bool(j, "conditional_depth")
+  if conditional_depth &&
+    !(dynamic && retain_first && maximum_rows == 3 && strategy == "mtp") {
+    fail("conditional depth needs adaptive three-row MTP")
+  }
   guard (
       !retain_first ||
       maximum_rows == 2 ||
@@ -35,6 +41,7 @@ fn verification_policy(value : Json?) -> VerificationPolicy? raise {
     strategy,
     maximum_rows,
     dynamic,
+    conditional_depth,
     retain_first,
     lookup: @lookup.PromptLookup::new(
       minimum_match=json_int(j, "minimum_match"),
@@ -185,6 +192,17 @@ async fn VerificationSession::observe(
       .length()
       .min(self.page_tokens - position % self.page_tokens - 1)
       .min(self.history.length() - self.end)
+    // Isolate depth selection from changing the source of draft tokens.
+    if self.policy.conditional_depth && head is Some(h) {
+      let n = h.advance(
+        peer,
+        self.history,
+        position,
+        self.draft,
+        self.depth.next_depth(cap),
+      )
+      return self.draft[:n.max(0)]
+    }
     let copied = self.policy.lookup.copy_continuation(
       self.history[:self.end],
       self.draft,

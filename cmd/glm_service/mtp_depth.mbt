@@ -10,6 +10,9 @@ priv struct MtpDepth {
   mut second_hits : Int32
   mut one_ms : UInt64
   mut two_ms : UInt64
+  after_hit : YieldHistory
+  after_miss : YieldHistory
+  mut last_hit : Bool
   mut copying : Bool
   mut copies : Int32
   mut copy_matched : Int32
@@ -26,6 +29,9 @@ fn MtpDepth::new() -> Self {
     second_hits: 0,
     one_ms: 0UL,
     two_ms: 0UL,
+    after_hit: YieldHistory::new(),
+    after_miss: YieldHistory::new(),
+    last_hit: false,
     copying: false,
     copies: 0,
     copy_matched: 0,
@@ -86,6 +92,8 @@ fn MtpDepth::record(
     self.copy_ms += ms
     return
   }
+  self.context().observe(extra, matched)
+  self.last_hit = matched > 0
   if matched > 0 {
     self.first_hits += 1
   }

@@ -77,7 +77,7 @@ fn bf16_mma_source(
       $| if(local>=\{plan.local_experts().length()})local=-1;
       $| const unsigned char *w=bank+(local<0?0:local)*\{stride}ULL+\{if down {2L*step} else {0L}}ULL;
       $| const int *ids=meta+1+\{jobs}+group*16;
-      $|#if defined(LF_EXPERT_TRANSPOSE) || (defined(LF_GATE_TRANSPOSE) && \{m} == 2)
+      $|#if defined(LF_EXPERT_TRANSPOSE) || (defined(LF_GATE_TRANSPOSE) && \{m} == 2) || (defined(LF_DOWN_PAIRS) && \{m} == 1)
       $| // Groups are dense and -1 padded. This check is warp uniform, including
       $| // repeated experts within a row. Larger groups keep the full 16-row path.
       $| if(ids[8]<0){

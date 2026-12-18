@@ -47,14 +47,15 @@ template<class... A> void launch(CUfunction f,S s,int blocks,int threads,A... ar
   OK(cuLaunchKernel(f,blocks,1,1,threads,1,1,0,s,p,nullptr));
 }
 int main(int argc,char** argv){
-  CHECK(argc==4 && getenv("NCCL_COMM_ID"));
+  const bool inputs_only=argc==5 && !strcmp(argv[4],"inputs-only");
+  CHECK(inputs_only || (argc==4 && getenv("NCCL_COMM_ID")));
   int rank=atoi(argv[1]);
   CHECK(rank==0 || rank==1);
   OK(cudaSetDevice(0)); OK(cudaFree(nullptr));
   Id id{};
-  OK(ncclGetUniqueId(&id));
+  if(!inputs_only)OK(ncclGetUniqueId(&id));
   void* comm=nullptr;
-  OK(ncclCommInitRank(&comm,2,id,rank));
+  if(!inputs_only)OK(ncclCommInitRank(&comm,2,id,rank));
   CUmodule mod[2];
   for(int i=0;i<2;i++)OK(cuModuleLoad(&mod[i],argv[i+2]));
   S calc,wire;
@@ -127,7 +128,7 @@ int main(int argc,char** argv){
       printf("inputs %d %d %.3f %.3f\n",rows,t,times[0],times[1]);
     }
   }
-  for(int branch:{0,1})for(int rows:{17,30,32}){
+  if(!inputs_only)for(int branch:{0,1})for(int rows:{17,30,32}){
     // Keep both pieces inside the same WMMA lowering, even on odd tails.
     int cut=rows>=20?16:rows/2;
     auto fill=[&](int at,int n,float* dst){
@@ -169,7 +170,8 @@ int main(int argc,char** argv){
   }
   for(auto e:{begin,end,ready,committed})OK(cudaEventDestroy(e));
   OK(cudaStreamDestroy(wire));OK(cudaStreamDestroy(calc));
-  OK(ncclCommDestroy(comm));mem.release();
+  if(comm)OK(ncclCommDestroy(comm));
+  mem.release();
   for(auto m:mod)OK(cuModuleUnload(m));
   OK(cudaDeviceReset());
 }

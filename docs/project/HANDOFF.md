@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-18 · [KDA pairs, Down scales, prompt grouping and conditional MTP](../GLM_TP_CONDITIONAL_2026-12-18.md)
+
+- Compare committed tokens per second and total verification time. On identical outputs, conditional depth required 24 additional verifications despite a higher draft hit rate. Profile windows can differ in forward count. Use 0 for DECODE_STEPS in glm-layer-times.mbtx and compare totals per window before claiming a kernel win.
+- LF_DOWN_PAIRS changes the last 64 bytes of each Down weight record. Prepare both banks independently. Compare with LF_COMPARE_DOWN_PAIRS on top of the packed interleaved probe. The four experiments remain off by default.
+- The GLM trial can use a private kernel root with the sharded proposal module, sampling module and inventory, leaving the resident proposal untouched. Keep experimental readiness out of the public routing pool. Remove the temporary credential link after stopping the trial.
+
 ## 2026-12-18 · [K32 interleaved expert experiment](../GLM_TP_INTERLEAVED_2026-12-18.md)
 
 - Use separate prepared banks for comparisons. Pairing gate and up moves the first global multiplier, and testing with two identical multipliers can hide a wrong offset. Verify every K32 record and the down plane before timing.

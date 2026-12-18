@@ -43,6 +43,18 @@ fn bf16_mma_bank(
     $|    words[j]=(w&0x0f0fu)|((w>>12)&0xf0f0u)|((w<<12)&0x0f0f0000u)|(w&0xf0f00000u);
     $|   }
     $|   ((uint4*)record)[lane]=make_uint4(words[0],words[1],words[2],words[3]);
+    $|#ifdef LF_DOWN_PAIRS
+    $|   // Eight contiguous bytes per MMA output lane group, in K16 order.
+    $|   if(p==2){
+    $|    unsigned short pair=0;
+    $|    #pragma unroll
+    $|    for(int j=0;j<2;j++){
+    $|     int h=t/2,c=2*(t%2)+j;
+    $|     pair|=unsigned(a[\{bytes}ULL+(col+8*c+g)*(K/16)+2*k+h])<<(8*j);
+    $|    }
+    $|    ((unsigned short*)(record+128))[lane]=pair;
+    $|   }else
+    $|#endif
     $|   if(g<2){
     $|    unsigned scales=0;
     $|    #pragma unroll
@@ -91,7 +103,7 @@ fn bf16_mma_helpers() -> String {
     #|#endif
     #| return (const uint4*)(base+block*576+m*STEP);
     #|}
-    #|#if defined(LF_EXPERT_TRANSPOSE) || defined(LF_GATE_TRANSPOSE)
+    #|#if defined(LF_EXPERT_TRANSPOSE) || defined(LF_GATE_TRANSPOSE) || defined(LF_DOWN_PAIRS)
     #|template<int M> struct lf_weight_slot { uint4 bits[M],factors[M]; };
     #|template<int M,int STEP>
     #|__device__ __forceinline__ void lf_fill_slot(lf_weight_slot<M>& dst,const unsigned char* base,unsigned long long block){
@@ -100,6 +112,12 @@ fn bf16_mma_helpers() -> String {
     #| for(int m=0;m<M;m++){
     #|  const uint4* record=lf_record<M,STEP>(base,block,m);
     #|  dst.bits[m]=__ldg(record+lane);
+    #|#ifdef LF_DOWN_PAIRS
+    #|  if constexpr(M==1){
+    #|   uint2 f=__ldg((const uint2*)(record+32)+lane/4);
+    #|   dst.factors[m]=make_uint4(f.x,f.y,0,0);
+    #|  }else
+    #|#endif
     #|  dst.factors[m]=__ldg(record+32+lane/8);
     #| }
     #|}
@@ -143,8 +161,12 @@ fn bf16_mma_helpers() -> String {
     #|     float p[4];
     #|     asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%10,%10,%10,%10};"
     #|      : "=f"(p[0]),"=f"(p[1]),"=f"(p[2]),"=f"(p[3]) : "r"(b0),"r"(b1),"r"(b2),"r"(b3),"r"(lo),"r"(hi),"f"(0.f));
-    #|     unsigned packed=((unsigned*)&factors[m])[h*2+j/2];
-    #|     __nv_fp8x2_e4m3 sf;sf.__x=(unsigned short)__byte_perm(packed,0,pick);
+    #|     __nv_fp8x2_e4m3 sf;
+    #|#ifdef LF_DOWN_PAIRS
+    #|     if constexpr(M==1)sf.__x=((unsigned short*)&factors[m])[h*2+j/2];
+    #|     else
+    #|#endif
+    #|     sf.__x=(unsigned short)__byte_perm(((unsigned*)&factors[m])[h*2+j/2],0,pick);
     #|     float2 scale=(float2)sf;
     #|     #pragma unroll
     #|     for(int i=0;i<2;i++){
@@ -179,6 +201,14 @@ fn bf16_mma_helpers() -> String {
     #|  for(int m=0;m<M;m++){
     #|   const uint4* record=lf_record<M,STEP>(base,block,m);
     #|   v[m]=record[lane];
+    #|#ifdef LF_DOWN_PAIRS
+    #|   // Full 16-job tiles use the opposite MMA orientation.
+    #|   if constexpr(M==1){
+    #|    uint4 f=record[32+t];
+    #|    s[m]=make_uint4(__byte_perm(f.x,f.z,0x5140),__byte_perm(f.x,f.z,0x7362),
+    #|                    __byte_perm(f.y,f.w,0x5140),__byte_perm(f.y,f.w,0x7362));
+    #|   }else
+    #|#endif
     #|   s[m]=record[32+t];
     #|  }
     #|  #pragma unroll

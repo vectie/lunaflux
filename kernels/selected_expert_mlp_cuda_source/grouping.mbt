@@ -86,6 +86,28 @@ fn parallel_grouping_kernel(
     $|  for(int i=threadIdx.x;i<\{1+jobs*17};i+=128) meta[i]=-1;
     $|  int rows=counts[3],live=rows>0&&rows<=\{rows}?rows*\{selected}:0;
     $|  \{compact}
+    $|#ifdef LF_PROMPT_BALLOT
+    $|  // Prefill: scan 32 picks at once. Keep first occurrence order and
+    $|  // padded 16-slot tiles, including repeated picks within a row.
+    $|  if(live>32){
+    $|   int lane=threadIdx.x%32;
+    $|   for(int job=threadIdx.x/32;job<live;job+=4){
+    $|    int expert=indices[job],leader=job,rank=0,total=0;
+    $|    for(int base=0;base<live;base+=32){
+    $|     int p=base+lane;
+    $|     bool hit=p<live && indices[p]==expert;
+    $|     unsigned mask=__ballot_sync(0xffffffffu,hit);
+    $|     if(mask && !total)leader=base+__ffs(mask)-1;
+    $|     rank+=__popc(__ballot_sync(0xffffffffu,hit && p<job));
+    $|     total+=__popc(mask);
+    $|    }
+    $|    if(!lane){
+    $|     first[job]=leader;ordinal[job]=rank;
+    $|     offset[job]=leader==job?(total+\{tile_rows-1})/\{tile_rows}:0;
+    $|    }
+    $|   }
+    $|  }else
+    $|#endif
     $|  for(int job=threadIdx.x;job<live;job+=128) {
     $|    int expert=indices[job],leader=job,rank=0,total=0;
     $|    for(int other=0;other<live;++other) if(indices[other]==expert) {

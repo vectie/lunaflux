@@ -59,6 +59,11 @@ int main(int argc,char **argv){
     CUdeviceptr ptr;size_t bytes;int active;
     OK(cuModuleGetGlobal(&ptr,&bytes,mod[1],i?"lf_grid_glm_routed_3_down":"lf_grid_glm_routed_3_gate_up"));
     CHECK(bytes==1);
+#ifdef LF_COMPARE_DOWN_PAIRS
+    OK(cuOccupancyMaxActiveBlocksPerMultiprocessor(&active,i?down[0]:gate[0],128,0));
+    CHECK(active>0);
+    if(active*sms<256)grid[0][i]=active*sms;
+#endif
     OK(cuOccupancyMaxActiveBlocksPerMultiprocessor(&active,i?down[1]:gate[1],128,0));
     CHECK(active>0);
     if(active*sms<256)grid[1][i]=active*sms;
@@ -97,12 +102,23 @@ int main(int argc,char **argv){
   for(int e=0;e<unique;e++){
     auto r=reference+e*stride,p=packed+e*stride;
     constexpr int span=2359296,step=span+16;
+#ifdef LF_COMPARE_DOWN_PAIRS
+    CHECK(!memcmp(r,p,2*step));
+    r+=2*step;p+=2*step;
+    for(int i=0;i<span;i+=576){
+      CHECK(!memcmp(r+i,p+i,512));
+      for(int g=0;g<8;g++)for(int h=0;h<2;h++)for(int j=0;j<4;j++)
+        CHECK(p[i+512+8*g+4*h+j]==r[i+512+16*(g/2)+8*h+2*j+g%2]);
+    }
+    CHECK(!memcmp(r+span,p+span,16));
+#else
     for(int i=0;i<span;i+=576){
       CHECK(!memcmp(r+i,p+2*i,576));
       CHECK(!memcmp(r+step+i,p+2*i+576,576));
     }
     CHECK(!memcmp(r+span,p+2*span,16));
     CHECK(!memcmp(r+step+span,p+step+span,16+step));
+#endif
   }
 #endif
   auto c=buf<int>(5);c[3]=rows;

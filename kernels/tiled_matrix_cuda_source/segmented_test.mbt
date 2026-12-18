@@ -19,6 +19,7 @@ test "segmented matrix owns virtual coordinates and retains standalone arithmeti
       @tiled_matrix_cuda_source.segmented_source(plan, symbol=prefix + "_fused"),
     )
     assert_eq(source.contains("defined(LF_STRIP_GEMV)"), inner == 4096)
+    assert_eq(source.contains("defined(LF_COLUMN_PAIR)"), inner == 4096)
     assert_true(source.contains("tile_id*4+warp"))
     assert_true(source.contains("column+=tile_count*4"))
     assert_true(source.contains("__forceinline__"))

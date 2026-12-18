@@ -220,6 +220,40 @@ fn dense_render(
     inner % 256 == 0 &&
     inner >= 1024 {
     (
+      $|#if defined(LF_COLUMN_PAIR) && defined(LF_PAIR_DECODE)
+      $|if(live_rows<=3 && \{columns}%2==0){
+      $| // One warp owns two columns. Share the input loads across both
+      $| // accumulators without changing the per-lane dot or shuffle order.
+      $| const int lane=threadIdx.x%32;
+      $| for(int col=2*(tile_id*4+threadIdx.x/32);col<\{columns};col+=tile_count*8){
+      $|  float acc[3][2]={};
+      $|  const __nv_bfloat16 *w=weight+(unsigned long long)col*\{inner};
+      $|  #pragma unroll 4
+      $|  for(int k=lane;k<\{inner};k+=32){
+      $|   float a=__bfloat162float(w[k]),b=__bfloat162float(w[k+\{inner}]);
+      $|   #pragma unroll
+      $|   for(int r=0;r<3;r++)if(r<live_rows){
+      $|    float x=__bfloat162float(input[r*\{inner}+k]);
+      $|    acc[r][0]=__fadd_rn(acc[r][0],__fmul_rn(x,a));
+      $|    acc[r][1]=__fadd_rn(acc[r][1],__fmul_rn(x,b));
+      $|   }
+      $|  }
+      $|  #pragma unroll
+      $|  for(int r=0;r<3;r++)if(r<live_rows){
+      $|   #pragma unroll
+      $|   for(int shift=16;shift;shift/=2){
+      $|    #pragma unroll
+      $|    for(int c=0;c<2;c++)acc[r][c]=__fadd_rn(acc[r][c],__shfl_down_sync(0xffffffffu,acc[r][c],shift));
+      $|   }
+      $|   if(!lane){
+      $|    output[r*\{columns}+col]=__float2bfloat16_rn(acc[r][0]);
+      $|    output[r*\{columns}+col+1]=__float2bfloat16_rn(acc[r][1]);
+      $|   }
+      $|  }
+      $| }
+      $| return;
+      $|}
+      $|#endif
       $|#if defined(LF_STRIP_GEMV) && defined(LF_PAIR_DECODE)
       $|if(live_rows<=3){
       $| const int lane=threadIdx.x%32;
