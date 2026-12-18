@@ -1,0 +1,52 @@
+----
+import {
+  "moonbitlang/async@0.22.4",
+  "moonbitlang/async@0.22.4/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// Instrument a *separate* offline export. No probe code in timed modules.
+/// Each layer has a single ordered CTA per pass, and retains the live picks
+/// before grouping. Reset and read only between drained requests.
+fn instrument(source : String) -> String raise {
+  let out = StringBuilder()
+  out.write_string((
+    #|extern "C" { __device__ int lf_route_log[42][1+128*25]; }
+    #|__device__ __forceinline__ void lf_observe_picks(int layer,int rows,const int *ids){
+    #| if(!threadIdx.x && !blockIdx.x){
+    #|   int *log=lf_route_log[layer-3];
+    #|   int pass=log[0]++;
+    #|   if(pass>=0 && pass<128){
+    #|     int *entry=log+1+pass*25;
+    #|     entry[0]=rows;
+    #|     if(rows>0 && rows<=3)for(int j=0;j<rows*8;j++)entry[1+j]=ids[j];
+    #|   }
+    #| }
+    #|}
+    #|
+  ))
+  let seen : Map[Int, Bool] = Map([])
+  for line in source.split("\n") {
+    out.write_string(line.to_owned())
+    out <+ "\n"
+    let prefix = "extern \"C\" __global__ void glm_routed_"
+    let suffix = "_group(const int *counts,const int *indices,__nv_bfloat16 *activation) {"
+    if line.has_prefix(prefix) && line.has_suffix(suffix) {
+      let layer = @string.parse_int(line[prefix.length():line.length()-suffix.length()])
+      guard layer >= 3 && layer < 45 && !seen.contains(layer) else { fail("unexpected layer") }
+      seen[layer] = true
+      out <+ "  lf_observe_picks(\{layer},counts[3],indices);\n"
+    }
+  }
+  guard seen.length()==42 else { fail("incomplete route set") }
+  out.to_string()
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, src, dst] else { fail("expected export.cu probe.cu") }
+  @fs.write_file(dst,instrument(@fs.read_file(src).text()),create_mode=CreateNew)
+}

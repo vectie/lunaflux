@@ -83,8 +83,14 @@ fn parallel_grouping_kernel(
     $|extern "C" __global__ void \{symbol}(const int *counts,const int *indices,__nv_bfloat16 *activation) {
     $|  int *meta=(int *)((unsigned char *)activation+\{metadata}ULL);
     $|  __shared__ int first[\{jobs}],ordinal[\{jobs}],offset[\{jobs}];
-    $|  for(int i=threadIdx.x;i<\{1+jobs*17};i+=128) meta[i]=-1;
     $|  int rows=counts[3],live=rows>0&&rows<=\{rows}?rows*\{selected}:0;
+    $|#ifdef LF_LIVE_GROUPS
+    $|  // Every group owns at least one live pick. Both consumers stop at
+    $|  // meta[0], and each leader publishes its id. Only pad reachable jobs.
+    $|  for(int i=threadIdx.x;i<live*\{tile_rows};i+=128) meta[1+\{jobs}+i]=-1;
+    $|#else
+    $|  for(int i=threadIdx.x;i<\{1+jobs*17};i+=128) meta[i]=-1;
+    $|#endif
     $|  \{compact}
     $|#ifdef LF_PROMPT_BALLOT
     $|  // Prefill: scan 32 picks at once. Keep first occurrence order and

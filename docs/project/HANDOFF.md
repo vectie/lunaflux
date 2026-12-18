@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-18 · [TP2 expert replay and collective entry](../GLM_TP_ARRIVAL_2026-12-18.md)
+
+- A long first attention reduction precedes every routed expert in that pass. Compare the previous head and draft handoff, the first embedding and the two local times to the reduction. A long NCCL span alone cannot distinguish peer arrival from NIC transfer.
+- Use a separate replay export for route IDs. Never print device diagnostics to the worker's framed stdout. Reset the device log only with an empty queue and collect it after request completion. Verify both ranks' route files and the committed token digests before comparing.
+- Use input chunks, width history and logical pass together. Even identical output tokens can have different MTP tilings. The arrival bounds assume overlapping collectives and a fixed rate over one pass. Reject inconsistent bounds.
+
 ## 2026-12-18 · [TP2 paired KDA loads, HC registers and rank skew](../GLM_TP_LANES_2026-12-18.md)
 
 - K32 pairs contain adjacent logical coefficients. In the half-warp reader keep odd and even accumulators separate and undo the permutation before reducing. Check two and three rows against the previous served cubin, including the low bits.

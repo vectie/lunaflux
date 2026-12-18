@@ -14,3 +14,26 @@ test "coalesced collective copies bits without a floating point expression" {
     println("LUNA_SOURCE_END")
   }
 }
+
+///|
+test "warp join requires complete row warps and one lane per pick" {
+  fn join(hidden : Int32, selected : Int32, weighted : Bool) -> String {
+    @coalesced_sum_cuda_source.local_moe_f32(
+      rows=64,
+      hidden~,
+      experts=288,
+      selected~,
+      weight_after_down=weighted,
+      symbol="join",
+    )
+  }
+  let code = join(4096, 8, true)
+  assert_true(code.contains("__reduce_min_sync"))
+  assert_true(code.contains("__ffs(__ballot_sync"))
+  assert_true(
+    code.contains("folded=__fadd_rn(folded,__fmul_rn(value,weights[job]))"),
+  )
+  assert_true(join(32, 32, false).contains("folded=__fadd_rn(folded,value)"))
+  assert_false(join(63, 8, true).contains("LF_WARP_JOIN"))
+  assert_false(join(4096, 33, true).contains("LF_WARP_JOIN"))
+}

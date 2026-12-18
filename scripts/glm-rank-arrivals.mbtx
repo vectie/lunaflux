@@ -1,0 +1,116 @@
+----
+import {
+  "moonbitlang/async@0.22.4",
+  "moonbitlang/async@0.22.4/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// With two participants and causal, overlapping all-reduce kernels,
+/// bound the peer's origin in the local clock. Offset must stay constant
+/// within one pass. The result is not a NIC or an NCCL internal timestamp.
+struct Reduce {
+  enter : Int64
+  leave : Int64
+  gate : Int64
+  down : Int64
+  join : Int64
+}
+
+///|
+fn offsets(a : Array[Reduce], b : Array[Reduce]) -> (Int64,Int64) raise {
+  guard a.length()==b.length() && !a.is_empty() else { fail("rank size") }
+  let mut low = a[0].enter-b[0].leave
+  let mut high = a[0].leave-b[0].enter
+  for i,v in a {
+    if low < v.enter-b[i].leave { low=v.enter-b[i].leave }
+    if high > v.leave-b[i].enter { high=v.leave-b[i].enter }
+  }
+  guard low<=high else { fail("inconsistent collective clock bounds") }
+  (low,high)
+}
+
+///|
+fn select(raw : String, window : Int, pass : Int) -> Array[Reduce] raise {
+  let spans : Array[(Int64,Int64,String)] = []
+  let mut sealed_window = false
+  let mut seen = 0
+  for line in raw.split("\n") {
+    if line.has_prefix("FINAL ") {
+      guard line.contains(" records=\{seen} dropped=0 invalid=0 errors=0 refused=0 ") else {
+        fail("unsealed activity")
+      }
+      sealed_window = true
+    }
+    if !line.contains("\t") { continue }
+    let f = line.split("\t").to_array()
+    guard f.length()==17 && !sealed_window else { fail("invalid row") }
+    seen += 1
+    if f[1]!="K" || @string.parse_int(f[0])!=window { continue }
+    let k=f[16]
+    if k=="glm_text_io_embed" || k.contains("ncclDevKernel_AllReduce") ||
+       k.has_prefix("glm_routed_") || k.has_prefix("glm_moe_combine_") {
+      spans.push((@string.parse_int64(f[2]),@string.parse_int64(f[3]),k.to_owned()))
+    }
+  }
+  guard sealed_window else { fail("missing seal") }
+  spans.sort_by((a,b)=>a.0.compare(b.0))
+  let out : Array[Reduce] = []
+  let mut chunk = -1
+  let mut gate = 0L
+  let mut down = 0L
+  let mut join = 0L
+  let mut origin = 0L
+  for s in spans {
+    let (start,stop,k) = s
+    if k=="glm_text_io_embed" { chunk+=1; origin=start; continue }
+    if chunk!=pass { continue }
+    let dt=stop-start
+    let index=out.length()
+    let layer=index/2
+    if k=="glm_routed_\{layer}_gate_up" { gate+=dt }
+    if k=="glm_routed_\{layer}_down" { down+=dt }
+    if k=="glm_moe_combine_\{layer}_local_f32" { join+=dt }
+    if k.contains("ncclDevKernel_AllReduce") {
+      let routed=index%2==1 && layer>=3
+      guard routed==(gate>0L && down>0L && join>0L) else { fail("layer order \{layer}") }
+      out.push({enter:start-origin,leave:stop-origin,gate,down,join})
+      gate=0L
+      down=0L
+      join=0L
+    }
+  }
+  guard out.length()==90 else { fail("expected 90 reductions") }
+  out
+}
+
+///|
+test "relative offsets admit causal overlap and reject an impossible step" {
+  let x : Reduce = {enter:0L,leave:8L,gate:0L,down:0L,join:0L}
+  let y : Reduce = {..x,enter:101L,leave:103L}
+  let z : Reduce = {..x,enter:106L,leave:115L}
+  assert_eq(offsets([x,x],[y,z]),(-103L,-98L))
+  try offsets([x,x],[x,y]) catch { _ => () } noraise { _ => fail("bad clocks") }
+}
+
+///|
+async fn main {
+  guard @env.args() is [_,left,right,w,p,dst] else { fail("rank0.tsv rank1.tsv window pass out.csv") }
+  let window = @string.parse_int(w)
+  let pass = @string.parse_int(p)
+  let a=select(@fs.read_file(left).text(),window,pass)
+  let b=select(@fs.read_file(right).text(),window,pass)
+  let (lo,hi)=offsets(a,b)
+  let s=StringBuilder()
+  s <+ "window,pass,layer,site,enter0,enter1,work0,work1,collective0,collective1,gate0,gate1,down0,down1,join0,join1,peer_entry_min,peer_entry_max\n"
+  for i,x in a {
+    let y=b[i]
+    let work0=x.enter-(if i==0 {0L} else {a[i-1].leave})
+    let work1=y.enter-(if i==0 {0L} else {b[i-1].leave})
+    let diff=y.enter-x.enter
+    s <+ "\{window},\{pass},\{i/2},\{if i%2==0 {"attention"} else {"ffn"}},\{x.enter},\{y.enter},\{work0},\{work1},\{x.leave-x.enter},\{y.leave-y.enter},\{x.gate},\{y.gate},\{x.down},\{y.down},\{x.join},\{y.join},\{diff+lo},\{diff+hi}\n"
+  }
+  @fs.write_file(dst,s.to_string(),create_mode=CreateNew)
+}

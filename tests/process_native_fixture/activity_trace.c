@@ -43,6 +43,9 @@ static const CUpti_ActivityKind kinds[] = {
   CUPTI_ACTIVITY_KIND_RUNTIME
 };
 static int checked(CUptiResult r);
+#ifdef LF_ROUTE_CAPTURE
+#include "route_capture.h"
+#endif
 
 /* Omit polling/context binding BEFORE records are allocated. The observed
  * native rank generated 857563 context binds and 857257 event queries in one
@@ -206,6 +209,9 @@ static void *control(void *unused) {
         omit_poll_activity();
         enabled = 1;
       }
+#ifdef LF_ROUTE_CAPTURE
+      if (!route_transfer(0)) ++errors;
+#endif
       pthread_mutex_lock(&lock);
       if (windows == WINDOWS || (windows && !ends[windows-1])) ++errors;
       else { begins[windows] = stamp(); ++windows; }
@@ -218,6 +224,9 @@ static void *control(void *unused) {
       // Drain completed records only; no cuCtxSynchronize. Later completed
       // records retain their timestamp-based window membership until close.
       checked(cuptiActivityFlushAll(0));
+#ifdef LF_ROUTE_CAPTURE
+      if (!route_transfer(windows)) ++errors;
+#endif
     } else if (!strcmp(command, "seal")) {
       // The external owner sends this only after the HTTP response has drained.
       // Python workers may use _exit; completeness must not depend on atexit.
@@ -266,6 +275,9 @@ int InitializeInjection(void) {
   const char *path = getenv("LUNAFLUX_ACTIVITY_ROOT");
   if (!path || strlen(path) >= sizeof(root)) return 0;
   strcpy(root, path);
+#ifdef LF_ROUTE_CAPTURE
+  if (!route_subscribe()) return 0;
+#endif
   unsigned version = 0;
   if (!checked(cuptiGetVersion(&version)) || version != CUPTI_API_VERSION) return 0;
   size_t size = BUFFER_BYTES, pool = 4, pre = 2, n = sizeof(size);

@@ -8,6 +8,8 @@ test "stable grouping publishes uniquely owned rows after the ordered prefix" {
   assert_true(small.contains("const bool fits=__all_sync"))
   assert_true(small.contains("__popc(leaders&(first-1))"))
   assert_true(small.contains("if(meta[0]>=0)return;"))
+  assert_true(small.contains("i<live*16;i+=128) meta[1+512+i]=-1"))
+  assert_true(small.contains("i<8705;i+=128) meta[i]=-1"))
   // Initialization and publication barriers for each branch.
   assert_eq(small.split("__syncthreads()").count(), 5)
   // Larger capacities retain existing coverage rather than exceeding local

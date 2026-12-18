@@ -1,0 +1,87 @@
+// Compare active grouping metadata, gate, down, join and BF16 publication
+// with two deployed 64-row TP2 modules. No service or model weights needed.
+#include "glm_matched_probe.cuh"
+#include <cstring>
+static void bits(void *a,void *b,size_t n){
+  CHECK(memcmp(a,b,n)==0);
+}
+int main(int argc,char **argv){
+  CHECK(argc==3||argc==4);
+  OK(cudaSetDevice(0));OK(cudaFree(nullptr));
+  constexpr int R=64,H=4096,I=1024,S=8,N=R*S,BYTES=7077936;
+  CUmodule mod[2];
+  CUfunction group[2],gate[2],down[2],join[2],publish[2];
+  B *act[2],*out[2];float *prod[2],*joined[2];
+  int blocks[2][2],sm;
+  OK(cudaDeviceGetAttribute(&sm,cudaDevAttrMultiProcessorCount,0));
+  for(int j=0;j<2;j++){
+    OK(cuModuleLoad(mod+j,argv[j+1]));
+    group[j]=symbol(mod[j],"glm_routed_3_group");
+    gate[j]=symbol(mod[j],"glm_routed_3_gate_up");
+    down[j]=symbol(mod[j],"glm_routed_3_down");
+    join[j]=symbol(mod[j],"glm_moe_combine_3_local_f32");
+    publish[j]=symbol(mod[j],"glm_moe_combine_3_publish_f32");
+    for(int d=0;d<2;d++){
+      int active;
+      OK(cuOccupancyMaxActiveBlocksPerMultiprocessor(&active,d?down[j]:gate[j],128,0));
+      blocks[j][d]=std::min(256,sm*active);
+    }
+    act[j]=alloc<B>(N*I+2*(1+N*17));out[j]=alloc<B>(R*H);
+    prod[j]=alloc<float>(N*H);joined[j]=alloc<float>(R*H);
+    memset(act[j],0x35+j,N*I*2+4*(1+N*17));
+    memset(prod[j],0x21+j,N*H*4);
+  }
+  auto counts=alloc<int>(8),ids=alloc<int>(N),map=alloc<int>(288);
+  auto x=alloc<B>(R*H);
+  auto w=alloc<float>(N),shared=alloc<float>(R*H);
+  auto packed=alloc<unsigned char>(BYTES*24);
+  unsigned rnd=103;
+  auto next=[&](){rnd=1664525*rnd+1013904223;return rnd;};
+  for(int i=0;i<R*H;i++){x[i]=B((int(next()%101)-50)/256.f);shared[i]=(int(next()%71)-35)/128.f;}
+  for(int i=0;i<N;i++)w[i]=(next()%1000+1)/8192.f;
+  for(int i=0;i<288;i++)map[i]=i%24;
+  for(int i=0;i<24;i++){
+    auto a=packed+i*BYTES;
+    for(int n=0;n<3*4096;n++){
+      auto p=a+576*n+(n>=8192?32:0);
+      for(int k=0;k<512;k++)p[k]=next()>>24;
+      for(int k=512;k<576;k++)p[k]=0x30+(next()%10);
+    }
+    for(int offset:{4718592,4718608,BYTES-16})*(float*)(a+offset)=.015625f;
+  }
+  auto run=[&](int j){
+    call(group[j],1,128,counts,ids,act[j]);
+    call(gate[j],blocks[j][0],128,counts,x,ids,map,packed,act[j]);
+    call(down[j],blocks[j][1],128,counts,act[j],ids,w,map,packed,prod[j]);
+    call(join[j],1024,256,counts,ids,w,prod[j],shared,joined[j]);
+    call(publish[j],1024,256,counts,joined[j],out[j]);
+  };
+  cudaEvent_t a,b;OK(cudaEventCreate(&a));OK(cudaEventCreate(&b));
+  for(auto [r,u]:std::vector<std::pair<int,int>>{{64,24},{3,24},{3,1},{0,0},{2,8},{1,8},{4,1},{5,3},{30,19},{3,17},{3,20},{3,8}}){
+    counts[3]=r;
+    for(int n=0;n<r*S;n++)ids[n]=(n*37%u)*11%288;
+    if(r==5){ids[1]=-1;ids[3]=288;}
+    run(0);run(1);OK(cudaDeviceSynchronize());
+    int *m=(int*)(act[0]+N*I),*p=(int*)(act[1]+N*I);
+    CHECK(m[0]>=0&&m[0]<=r*S&&m[0]==p[0]);
+    bits(m+1,p+1,m[0]*4);bits(m+1+N,p+1+N,m[0]*16*4);
+    bits(act[0],act[1],r*S*I*2);bits(prod[0],prod[1],r*S*H*4);
+    bits(joined[0],joined[1],r*H*4);bits(out[0],out[1],r*H*2);
+    printf("equal %d %d groups=%d\n",r,u,m[0]);
+    if(argc!=4 || r!=3 || u==1)continue;
+    for(int t=-1;t<5;t++){
+      float timing[2];
+      for(int k=0;k<2;k++){
+        int j=k^(t&1);
+        OK(cudaEventRecord(a));for(int z=0;z<10;z++)run(j);
+        OK(cudaEventRecord(b));OK(cudaEventSynchronize(b));
+        OK(cudaEventElapsedTime(&timing[j],a,b));
+      }
+      if(t>=0)printf("paired %d %d %.3f %.3f us\n",u,t,timing[0]*100,timing[1]*100);
+    }
+  }
+  OK(cudaEventDestroy(a));OK(cudaEventDestroy(b));
+  for(auto ptr:heap)OK(cudaFree(ptr));
+  for(auto m:mod)OK(cuModuleUnload(m));
+  OK(cudaDeviceReset());
+}
