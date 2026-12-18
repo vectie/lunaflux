@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-18 · [TP2 prompt stripes and MTP yield](../GLM_TP_PROMPT_2026-12-18.md)
+
+- The 148-byte MTP frame covers 32 committed rows. Wider non-production sharded MTP targets need a residual offset for each stripe, an ingestion fence before host frame reuse, and exactly one terminal query. Keep the AOT capacity in sync with the plan. At 262144 context, 64 rows fit the existing envelope but 96 exceed it on rank 0. Do not widen the resident plan from this test.
+- Reconcile the profiler with actual prompt chunks. Four LF windows now use 2,2,3,2 chunks, while TF uses 1,1,1,1. After any restart bind capture to the current PID and directory, then verify sealed records before unloading. Exclude a drained 503 warmup and rerun the complete set.
+- Track MTP depth mix and same-width time separately. This candidate saves prefill time but increases aggregate verification latency. In the copy window, slow overlapping Gate/Up on rank 1 coincided with long rank 0 collectives. These are concurrent spans. Keep the experimental switches out of production.
+
 ## 2026-12-18 · [Six-path TP2 candidate](../GLM_SIX_TP_2026-12-18.md)
 
 - PrefixDenseE4M3 now requires the striped `_index_scores_v2` AOT symbol. Re-export both ranks with the matching executable. An old one-tile kernel on the reduced grid would silently leave part of a long query unscored. Keep the original symbol for other score plans.

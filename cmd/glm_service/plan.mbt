@@ -121,7 +121,18 @@ fn parse_plan(bytes : Bytes) -> ServicePlan raise {
     (
       p.execution.verification is None ||
       p.execution.verification.unwrap().strategy == "lookup" ||
-      (p.rows == 32 && !p.production_ready)
+      (
+        !p.production_ready &&
+        (
+          p.rows == 32 ||
+          (
+            p.execution.verification.unwrap().strategy == "mtp" &&
+            p.execution.draft_sharded_q4 &&
+            p.rows > 32 &&
+            p.rows % 32 == 0
+          )
+        )
+      )
     ) &&
     p.context >= p.rows &&
     p.context <= 1048576 &&

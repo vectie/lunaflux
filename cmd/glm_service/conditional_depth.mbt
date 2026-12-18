@@ -94,9 +94,9 @@ test "conditional yield separates misses, never credits unreachable drafts and r
 
 ///|
 /// Shrink sparse contexts toward the request-wide yield, then compare
-/// marginal cost per additional accepted token. A paid shallow probe is
-/// shared by both contexts. Only the deep arm can reveal second hits, so
-/// revisit it locally and refresh the shallow timing globally.
+/// marginal cost per additional accepted token. Page ends supply natural
+/// shallow timing samples. Do not shorten productive chains just to refresh
+/// the shallow arm. A missed first draft censors the second draft.
 fn MtpDepth::pooled_choice(self : MtpDepth, cap : Int32) -> Int32 {
   if cap < 2 {
     return cap
@@ -106,9 +106,8 @@ fn MtpDepth::pooled_choice(self : MtpDepth, cap : Int32) -> Int32 {
   if h.deep.to_int64() * h.deep.to_int64() <= h.trials.to_int64() {
     return 2
   }
-  if self.one == 0 ||
-    self.one.to_int64() * self.one.to_int64() < total.to_int64() {
-    return 1
+  if self.one == 0 {
+    return if h.first == 0 { 1 } else { 2 }
   }
   let first = (self.first_hits + 1).to_double() / (total + 2).to_double()
   let second = (self.second_hits + 1).to_double() /
@@ -117,7 +116,11 @@ fn MtpDepth::pooled_choice(self : MtpDepth, cap : Int32) -> Int32 {
   let q = (h.both.to_double() + 2.0 * second) / (h.reached + 2).to_double()
   let shallow = self.one_ms.to_double() / self.one.to_double()
   let deep = self.two_ms.to_double() / self.two.to_double()
-  if p * q * shallow >= (1.0 + p) * (deep - shallow) {
+  // Optimism only on the unobserved second hit. One posterior standard
+  // deviation keeps sparse, promising contexts from locking into depth one.
+  let uncertainty = (q * (1.0 - q) / (h.reached + 3).to_double()).sqrt()
+  let expected = p * Double::min(q + uncertainty, 1.0)
+  if expected * shallow >= (1.0 + p) * (deep - shallow) {
     2
   } else {
     1

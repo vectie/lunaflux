@@ -172,6 +172,19 @@ fn control_tiles_source(
       _ => raise InvalidNumericalContract
     }).initial_control_subgroup() ==
     32
+  // Warp zero normalizes the control matrix while the remaining
+  // warps own all collapse columns. RMS keeps its original tree.
+  let columns = if subgroup_matrix && parallel_initial && workers > 32 {
+    (
+      $|#ifdef LF_HC_OVERLAP
+      $|  for (int column = worker - 32; worker >= 32 && column < \{hidden}; column += \{workers-32}) {
+      $|#else
+      $|  for (int column = worker; column < \{hidden}; column += \{workers}) {
+      $|#endif
+    )
+  } else {
+    "for (int column = worker; column < \{hidden}; column += \{workers}) {"
+  }
   let initial_controls = if parallel_initial {
     subgroup_initial_controls(precision, symbol_prefix)
   } else {
@@ -296,7 +309,7 @@ fn control_tiles_source(
       $|\{initial_controls}
       $|  __syncthreads(); if (!valid) return;
       $|\{subgroup_body}
-      $|  for (int column = worker; column < \{hidden}; column += \{workers}) {
+      $|\{columns}
       $|    float sum = 0.0f;
       $|    for (int stream = 0; stream < \{width}; ++stream) sum = \{collapse};
       $|    if (isfinite(sum)) collapsed[(unsigned long long)row * \{hidden} + column] = \{publish};

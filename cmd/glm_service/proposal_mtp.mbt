@@ -22,7 +22,7 @@ fn ProposalHead::bind_mtp(
   let expanded = self.alloc(32L * 32768L * 2L)
   let cache = self.alloc(2048L * 32768L * 2L)
   let last = self.alloc(8192L)
-  self.op("mtp_pair", 32, 1, [
+  let pair_weights = [
     residual,
     norm,
     embed,
@@ -31,13 +31,15 @@ fn ProposalHead::bind_mtp(
     pair,
     c,
     last,
-  ])
+  ]
+  self.op("mtp_pair", 32, 1, pair_weights)
   self.mv(w, p + "eh_proj.weight", 4096, 8192, pair, x, 32)
   self.rms(w, p + "input_layernorm.weight", 4096, x, y, 32)
   self.mv(w, a + "kv_a_proj_with_mqa.weight", 512, 4096, y, kv, 32)
   self.rms(w, a + "kv_a_layernorm.weight", 512, kv, kv, 32)
   self.mv(w, a + "kv_b_proj.weight", 32768, 512, kv, expanded, 32)
   self.op("store", 128, 32, [expanded, cache, c])
+  let ingestion = self.launches.copy()
   let continuation = self.launches.copy()
   self.seal(stream)
   let h = self.alloc(8192L)
@@ -77,6 +79,20 @@ fn ProposalHead::bind_mtp(
     self.launches.append(continuation)
     self.seal(stream)
     self.bind_shard(shard, last, lo, hi, stream)
+    // All later ingest graphs reuse the same weights, buffers and kernels.
+    // Only the first argument (target residual) advances by 32 rows.
+    for stripe in 1..<(self.target_rows / 32) {
+      guard self.queues.length() == ingest_queue(stripe) else {
+        fail("unexpected shard graph layout")
+      }
+      self.op("mtp_pair", 32, 1, pair_weights, offsets=[
+        (0, stripe.to_int64() * 32L * 16384L * 2L),
+      ])
+      for i in 1..<ingestion.length() {
+        self.launches.push(ingestion[i])
+      }
+      self.seal(stream)
+    }
     return
   }
   let logits = self.alloc(154880L * 4L)

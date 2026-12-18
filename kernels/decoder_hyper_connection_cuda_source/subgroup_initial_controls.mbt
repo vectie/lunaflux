@@ -54,7 +54,13 @@ fn subgroup_initial_controls(
     $|        control_index=2*\{width}+destination*\{width}+source; cell=\{exponential};
     $|      }
     $|      \{sum}
-    $|      if(owns) initial_combination[(unsigned long long)row*\{width*width}+worker]=\{probability};
+    $|      if(owns) {
+    $|        const float probability=\{probability};
+    $|        initial_combination[(unsigned long long)row*\{width*width}+worker]=probability;
+    $|        #ifdef LF_HC_OVERLAP
+    $|        local_combination[worker]=probability;
+    $|        #endif
+    $|      }
     $|    }
     $|  }
   )

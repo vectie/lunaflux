@@ -21,6 +21,21 @@ fn subgroup_sinkhorn_body(
         "float parts[\{width}]; for(int i=0;i<\{width};++i) parts[i]=__shfl_sync(0xffffffffu,cell,\{index}); for(int span=\{width/2};span>0;span>>=1) for(int i=0;i<span;++i) parts[i]=__fadd_rn(parts[i],parts[i+span]); float sum=parts[0];"
     }
   }
+  let shared = (@physical.ControlTailFusion::new(precision, subgroup_width=32) catch {
+      _ => abort("invalid fused control subgroup")
+    }).initial_control_subgroup() ==
+    32
+  let cell = if shared {
+    (
+      $|#ifdef LF_HC_OVERLAP
+      $|float cell=owns?local_combination[worker]:1.0f;
+      $|#else
+      $|float cell=owns?initial_combination[matrix_base+worker]:1.0f;
+      $|#endif
+    )
+  } else {
+    "float cell=owns?initial_combination[matrix_base+worker]:1.0f;"
+  }
   let column_sum = sum("column")
   let row_sum = sum("row")
   let normalize = control_expression(SinkhornNormalize, ["cell", "sum", eps])
@@ -29,7 +44,7 @@ fn subgroup_sinkhorn_body(
     $|    const bool owns=worker<\{width*width};
     $|    const int destination=owns?worker/\{width}:0, source=owns?worker%\{width}:0;
     $|    const unsigned long long matrix_base=(unsigned long long)row*\{width*width};
-    $|    float cell=owns?initial_combination[matrix_base+worker]:1.0f;
+    $|    \{cell}
     $|    if(__all_sync(0xffffffffu,isfinite(cell)&&cell>0.0f)) {
     $|      {\{column_sum} cell=\{normalize};}
     $|      for(int iteration=1;iteration<\{precision.sinkhorn_iterations()};++iteration) {

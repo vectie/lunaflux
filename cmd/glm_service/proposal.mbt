@@ -3,6 +3,7 @@
 /// tables. This owner releases its launch queues before those tables and
 /// releases its tap module only after the decoder graphs have been drained.
 priv struct ProposalHead {
+  target_rows : Int32
   strategy : String
   draft_int8 : Bool
   send_shard_first : Bool
@@ -52,6 +53,7 @@ fn create_head(
     read_bounded(kernels, "proposal.cubin", plan.reserve / 8L),
   )
   let h = ProposalHead::{
+    target_rows: plan.rows,
     strategy: v.strategy,
     draft_int8: plan.execution.draft_int8,
     send_shard_first: plan.execution.send_shard_first,
@@ -394,9 +396,9 @@ async fn ProposalHead::advance(
   if self.strategy == "mtp" && position > 2048 {
     return -1
   }
-  let n = position - self.through
-  guard n > 0 &&
-    n <= 32 &&
+  let pending = position - self.through
+  guard pending > 0 &&
+    pending <= self.target_rows &&
     position < history.length() &&
     limit >= 0 &&
     limit <= out.length() else {
@@ -410,35 +412,35 @@ async fn ProposalHead::advance(
     limit
   }
   let buf = self.host
-  buf.unsafe_write_uint32_le(144, 0U)
-  buf.unsafe_write_uint32_le(0, n.reinterpret_as_uint())
-  buf.unsafe_write_uint32_le(4, self.through.reinterpret_as_uint())
-  buf.unsafe_write_uint32_le(8, history[position].reinterpret_as_uint())
-  buf.unsafe_write_uint32_le(12, limit.reinterpret_as_uint())
-  for i in 0..<n {
-    buf.unsafe_write_uint32_le(
-      16 + 4 * i,
-      history[self.through + i + 1].reinterpret_as_uint(),
-    )
+  // Ingest each full leading stripe before reusing the fixed host frame.
+  // The last stripe owns the query. Only real target KV advances through.
+  let (stripe, n) = ingest_tail(pending)
+  for i in 0..<stripe {
+    self.fill_ingest(history, 32, 0)
+    let queue = self.queues[ingest_queue(i)]
+    launch_head(queue)
+    finish_head(queue)
+    self.through += 32
   }
-  self.context.copy_from_fixed_host(self.control.unwrap(), buf, 0L, 0L, 148L)
+  let ingest = ingest_queue(stripe)
+  self.fill_ingest(history, n, limit)
   // Both graphs share a stream. Queue the dependent prediction before
   // retiring either event, so ingestion needs no host round trip.
   // Queue 2 contains exactly the ingestion and projection sequence.
   // The control frame selects actual history vs provisional KV. Use one
   // event even for the first prediction, with no extra admission barrier.
-  let fused = self.send_shard_first && limit > 0
+  let fused = stripe == 0 && self.send_shard_first && limit > 0
   if fused {
     launch_head(self.queues[2])
   } else {
-    launch_head(self.queues[0])
+    launch_head(self.queues[ingest])
     if limit > 0 {
       launch_head(self.queues[1])
     }
   }
   if self.shard is Some(shard) {
     if !fused {
-      finish_head(self.queues[0])
+      finish_head(self.queues[ingest])
     }
     self.through = position
     for step in 0..<limit {
@@ -466,7 +468,7 @@ async fn ProposalHead::advance(
   if deeper {
     launch_head(self.queues[2])
   }
-  finish_head(self.queues[0])
+  finish_head(self.queues[ingest])
   self.through = position
   if limit == 0 {
     return 0
