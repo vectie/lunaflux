@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-18 · [TensorFold TP2 layer comparison and stable routing](../GLM_TP_MATCHED_2026-12-18.md)
+
+- TF embedding groups include draft-only work. For the measured build, require two HC pairs per layer and check the target row count against top-k. Fixed sharded LunaFlux uses the previous interval's completed draft winners plus one. Neither launch grid gives the number of distinct routed experts. Use identical synthetic routes in the two native kernels to isolate that cost.
+- When every group is eligible, group ranking has no effect. The warp path must break ties on the smallest index, reject invalid inputs, and preserve selected-order normalization. The ordinary layer CSV stays at 26 columns for glm-piece-balance. Only sharded mode adds verification width and projection columns.
+- Always inspect both ranks when collective times increase. In one captured window rank 0 spent 34–38 ms per step in collectives while rank 1 spent about 3.3 ms and slowed across unrelated compute kernels. Collect per-device clocks and utilization alongside future trials. The route win alone did not materially change request throughput.
+
 ## 2026-12-18 · [KDA pairs, Down scales, prompt grouping and conditional MTP](../GLM_TP_CONDITIONAL_2026-12-18.md)
 
 - Compare committed tokens per second and total verification time. On identical outputs, conditional depth required 24 additional verifications despite a higher draft hit rate. Profile windows can differ in forward count. Use 0 for DECODE_STEPS in glm-layer-times.mbtx and compare totals per window before claiming a kernel win.

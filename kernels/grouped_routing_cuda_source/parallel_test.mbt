@@ -33,3 +33,25 @@ test "parallel grouped selection retains selected-order arithmetic" {
     println("LUNA_SOURCE_END")
   }
 }
+
+///|
+test "all groups eligible uses stable warp selection without serial group scans" {
+  for experts in [287, 288, 512, 513] {
+    let route = @grouped_routing_cuda_source.grouped_choice_and_selected_weight_f32_source(
+      routed_expert_count=experts,
+      group_count=1,
+      group_score_topk=2,
+      selected_group_count=1,
+      experts_per_token=8,
+      normalize=true,
+      scaling=2.5,
+      maximum_rows=32,
+      function_symbol="choose",
+    )
+    let source = @utf8.decode(route.parallel_source_bytes())
+    assert_eq(source.contains("group_scores["), experts > 512)
+    assert_eq(source.contains("__reduce_min_sync"), experts <= 512)
+    assert_true(source.contains("denominator=__fadd_rn"))
+    assert_true(source.contains("selected_indices[output_base+slot]"))
+  }
+}

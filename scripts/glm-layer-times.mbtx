@@ -13,6 +13,7 @@ struct Span {
   start : Int64
   stop : Int64
   name : String
+  grid_x : Int
 }
 
 ///|
@@ -38,7 +39,7 @@ fn kernels(raw : String) -> Map[Int, Array[Span]] raise {
     let start = @string.parse_int64(c[2])
     let stop = @string.parse_int64(c[3])
     guard stop >= start else { fail("kernel interval") }
-    result[window].push({ start, stop, name: c[16].to_owned() })
+    result[window].push({ start, stop, name: c[16].to_owned(), grid_x: @string.parse_int(c[10]) })
   }
   guard finalized && !result.is_empty() else { fail("no finalized trace") }
   for _, spans in result {
@@ -86,6 +87,7 @@ fn summarize(
   layers : Int,
   out : StringBuilder,
   label : String,
+  fields~ : Array[String] = categories,
 ) -> Unit raise {
   let totals : Array[Map[String,Int64]] = Array::makei(layers+1, _ => Map([]))
   let starts : Array[Int64] = Array::make(layers+1,-1L)
@@ -147,6 +149,13 @@ fn summarize(
     let i = if current < 0 || key == "text" || key == "sample" || key == "vocab" || key == "proposal" { layers } else { current }
     let t = totals[i]
     t[key] = t.get(key).unwrap_or(0L) + s.stop-s.start
+    if key == "router" && (s.name.has_suffix("_score") || s.name.has_suffix("_choose")) {
+      t["topk"] = t.get("topk").unwrap_or(0L) + s.stop-s.start
+    }
+    if key == "routed" && (s.name.has_suffix("_gate_up") || s.name.has_suffix("_down")) {
+      let part = if s.name.has_suffix("_down") { "down" } else { "gate" }
+      t[part] = t.get(part).unwrap_or(0L) + s.stop-s.start
+    }
     // The shared and routed experts run on separate streams. Report
     // the union as well as inclusive per-kernel durations.
     if key == "routed" || key == "shared" || key == "router" || key == "combine" {
@@ -172,7 +181,7 @@ fn summarize(
     // duplicate the whole decoder, so report only its union of busy time.
     let span = if i==layers { 0L } else { ends[i]-starts[i] }
     out <+ "\{label},\{i},\{span},\{busy[i]}"
-    for k in categories { out <+ ",\{totals[i].get(k).unwrap_or(0L)}" }
+    for k in fields { out <+ ",\{totals[i].get(k).unwrap_or(0L)}" }
     out <+ "\n"
   }
 }
@@ -200,9 +209,9 @@ test "a missing kernel or collective cannot silently shorten a layer" {
     _ => ()
   } noraise { _ => fail("truncated trace") }
   let step : Array[Span] = [
-    {start: 1L,stop: 3L,name: "glm_hyper_attn_0_square_tree_tiles_v1"},
-    {start: 3L,stop: 4L,name: "ncclDevKernel_AllReduce"},
-    {start: 5L,stop: 7L,name: "ncclDevKernel_AllGather"},
+    {start: 1L,stop: 3L,grid_x: 1,name: "glm_hyper_attn_0_square_tree_tiles_v1"},
+    {start: 3L,stop: 4L,grid_x: 1,name: "ncclDevKernel_AllReduce"},
+    {start: 5L,stop: 7L,grid_x: 1,name: "ncclDevKernel_AllGather"},
   ]
   try summarize(step[:],1,StringBuilder(),"test") catch {
     _ => ()
@@ -221,29 +230,137 @@ test "split prompt, odd tail and concurrent casts still count as two sites" {
   ]
   let step : Array[Span] = names.mapi((i,name) => {
     let start = i.to_int64()
-    { start,stop: start+2L,name }
+    { start,stop: start+2L,grid_x: 1,name }
   })
   let out = StringBuilder()
   summarize(step[:],1,out,"split")
   assert_true(out.to_string().has_prefix("split,0,12,12,"))
   assert_true(out.to_string().contains(",8\n"))
-  step[9] = {start: 9L,stop: 11L,name: "lf_vocab4"}
+  step[9] = {start: 9L,stop: 11L,grid_x: 1,name: "lf_vocab4"}
   try summarize(step[:],1,StringBuilder(),"broken") catch {
     _ => ()
   } noraise { _ => fail("incomplete publication") }
 }
 
 ///|
+/// TensorFold 1.2.2 TP2. The launch width is carried by the embedding
+/// and each top-k. Draft groups have no complete hyper-connection pairs.
+fn tensorfold(
+  spans : Array[Span], layers : Int, out : StringBuilder, label : String,
+) -> Array[Int] raise {
+  let starts = []
+  for i, s in spans {
+    if s.name == "tf_glm_embed_b16" { starts.push(i) }
+  }
+  guard starts.length() > 1 else { fail("no TF target pass") }
+  starts.push(spans.length())
+  let widths = []
+  for i in 0..<(starts.length()-1) {
+    let width = spans[starts[i]].grid_x
+    if i == 0 { guard width > 3 else { fail("expected TF prompt") }; continue }
+    let mut layer = 0
+    let mut partial = 0
+    let mut posts = 0
+    let mut start = 0L
+    let mut router = 0L
+    let mut gate = 0L
+    let mut down = 0L
+    let mut kda = 0L
+    let mut hc = 0L
+    for s in spans[starts[i]:starts[i+1]] {
+      let dt = s.stop - s.start
+      if s.name == "tf_glm_hc_partial8" {
+        if partial == 0 { start = s.start }
+        guard partial == posts else { fail("TF missing post") }
+        partial += 1
+      }
+      if partial == 0 { continue }
+      if s.name.has_prefix("tf_glm_hc_") { hc += dt }
+      if s.name == "tf_glm_topk" {
+        guard s.grid_x == width && router == 0L else { fail("TF router shape") }
+        router = dt
+      }
+      if s.name == "glm_mm16_16" && s.grid_x == 197 { kda += dt }
+      if s.name.contains("nvfp4_expert_kernelILi2") { gate += dt }
+      if s.name.contains("nvfp4_expert_kernelILi1") { down += dt }
+      if s.name == "tf_glm_hc_post" {
+        posts += 1
+        if posts != 2 { continue }
+        guard partial == 2 && (layer < 3 || (router > 0L && gate > 0L && down > 0L)) else {
+          fail("TF incomplete layer \{layer}")
+        }
+        out.write_string("\{label},\{widths.length()},\{layer},\{width},\{s.stop-start},\{router},\{gate},\{down},\{kda},\{hc}\n")
+        layer += 1
+        partial = 0
+        posts = 0
+        gate = 0L
+        down = 0L
+        router = 0L
+        hc = 0L
+        kda = 0L
+      }
+    }
+    guard partial == 0 && (layer == 0 || layer == layers) else { fail("TF incomplete pass") }
+    if layer == layers {
+      guard width == 2 || width == 3 else { fail("TF verification width") }
+      widths.push(width)
+    }
+  }
+  guard !widths.is_empty() else { fail("no target") }
+  widths
+}
+
+///|
+test "TF drafts do not contaminate verification and a partial pass fails" {
+  let trace : Array[Span] = []
+  for i, name in [
+    "tf_glm_embed_b16", "tf_glm_embed_b16", "tf_glm_topk", "tf_glm_embed_b16",
+    "tf_glm_hc_partial8", "tf_glm_hc_post", "tf_glm_hc_partial8", "tf_glm_hc_post",
+  ] {
+    let start = i.to_int64()
+    trace.push({ start, stop: start+1L, name, grid_x: if i==0 { 94 } else { 2 } })
+  }
+  let out = StringBuilder()
+  assert_eq(tensorfold(trace,1,out,"0,1"),[2])
+  assert_eq(out.to_string(),"0,1,0,0,2,4,0,0,0,0,4\n")
+  ignore(trace.pop())
+  try tensorfold(trace,1,StringBuilder(),"test") catch {
+    _ => ()
+  } noraise { _ => fail("truncated post") }
+}
+
+///|
 async fn main {
+  if @env.args() is [_, "tensorfold", first, second, output] {
+    let out = StringBuilder()
+    out.write_string("rank,window,step,layer,width,span_ns,topk,gate,down,kda_in,hyper\n")
+    let expected = []
+    for rank, path in [first,second] {
+      let traces = kernels(@fs.read_file(path).text())
+      guard rank == 0 || expected.length() == traces.length() else { fail("TF window count") }
+      for w in 1..=traces.length() {
+        guard traces.get(w) is Some(spans) else { fail("TF missing trace") }
+        let widths = tensorfold(spans,45,out,"\{rank},\{w}")
+        if rank == 0 { expected.push(widths) } else { assert_eq(widths,expected[w-1]) }
+      }
+    }
+    @fs.write_file(output,out.to_string(),create_mode=CreateNew)
+    return
+  }
   guard @env.args() is [_, first, second, output, n, p, l] else {
     fail("RANK0 RANK1 OUTPUT DECODE_STEPS PREFILL_CHUNKS LAYERS")
   }
-  let steps = @string.parse_int(n)
+  let sharded = n == "sharded"
+  let steps = if sharded { 0 } else { @string.parse_int(n) }
   let chunks = @string.parse_int(p)
   let layers = @string.parse_int(l)
   guard steps >= 0 && layers > 0 && chunks > 0 else { fail("geometry") }
   let out = StringBuilder()
-  out.write_string("rank,window,step,layer,span_ns,busy_ns," + categories.join(",") + "\n")
+  // Retain the 26-column contract consumed by glm-piece-balance.
+  let fields = if sharded { [..categories, "topk","gate","down"] } else { categories }
+  let width_field = if sharded { "width," } else { "" }
+  out.write_string("rank,window,step," + width_field + "layer,span_ns,busy_ns," + fields.join(",") + "\n")
+  let first_widths = []
   let mut windows = 0
   for rank, path in [first,second] {
     let traces = kernels(@fs.read_file(path).text())
@@ -260,9 +377,28 @@ async fn main {
       // Zero requests the full MTP window including negative prompt
       // indices. Speculative acceptance decides the actual forward count.
       let first_step = if steps==0 { 0 } else { chunks }
+      let widths = []
       for i in first_step..<(bounds.length()-1) {
         let step=i-chunks
-        summarize(spans[bounds[i]:bounds[i+1]],layers,out,"\{rank},\{w},\{step}")
+        let extra = if sharded {
+          if step < 0 { continue }
+          // Fixed sharded MTP only. A previous proposal produces one
+          // completed shard winner per additional target row.
+          let mut winners = 0
+          let mut projections = 0
+          for k in spans[bounds[i-1]:bounds[i]] {
+            if k.name == "lf_shard_best" { winners += 1 }
+            if k.name == "lf_vocab4" { projections += 1 }
+          }
+          guard winners == projections && winners <= 2 else { fail("incomplete sharded proposal") }
+          widths.push(1+winners)
+          ",\{1+winners}"
+        } else { "" }
+        summarize(spans[bounds[i]:bounds[i+1]],layers,out,"\{rank},\{w},\{step}\{extra}",fields~)
+      }
+      if sharded {
+        guard widths.contains(3) || widths.contains(2) else { fail("no sharded verification") }
+        if rank == 0 { first_widths.push(widths) } else { assert_eq(widths,first_widths[w-1]) }
       }
     }
   }

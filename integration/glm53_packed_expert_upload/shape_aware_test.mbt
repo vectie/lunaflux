@@ -20,7 +20,10 @@ test "shape-aware policy reaches actual GLM TP source without changing low-bit a
   assert_true(text.contains("Existing projection strategy: decode GEMV"))
   assert_true(text.contains("glm_dense_ffn_0_gate_up"))
   assert_true(text.contains("gates[column%4]"))
-  assert_true(text.contains("chosen_groups"))
+  assert_false(text.contains("chosen_groups"))
+  assert_true(text.contains("glm_router_3_choose"))
+  assert_true(text.contains("float scores[9]"))
+  assert_true(text.contains("__reduce_min_sync(0xffffffffu,id)"))
   assert_true(text.contains("k+=32"))
   let routing = @glm53_packed_expert_upload.routing_compute_plan(
     maximum_rows=64,

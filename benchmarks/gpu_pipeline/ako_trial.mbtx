@@ -215,7 +215,66 @@ async fn capture(
 }
 
 ///|
+// One rotation across TF, control and candidate, repeated twice. All
+// winners and weights must pass the probe's checks before any verdict.
+fn summarize_router(output : String) -> Json raise {
+  let mut complete = false
+  let result : Array[Json] = []
+  let mut gains : Array[Double] = []
+  let mut shape = ""
+  for line in output.split("\n") {
+    if !line.has_prefix("router ") { continue }
+    guard !complete else { fail("unexpected trailing probe data") }
+    if line == "router parity OK" {
+      complete = true
+      continue
+    }
+    guard line.split(" ").to_array() is ["router", rows, unique, i, tf, old, fresh] else {
+      fail("router timing columns")
+    }
+    let key = "\{rows}/\{unique}"
+    if gains.is_empty() { shape = key }
+    guard shape == key && @string.parse_int(i) == gains.length() else {
+      fail("router rotation")
+    }
+    let control = scalar("us=\{old}", "us")
+    let candidate = scalar("us=\{fresh}", "us")
+    ignore(scalar("us=\{tf}", "us"))
+    gains.push(1.0 - candidate/control)
+    if gains.length() == 6 {
+      gains.sort()
+      result.push({
+        "rows/unique": shape,
+        "median_paired_gain": (gains[2]+gains[3])/2.0,
+        "minimum_paired_gain": gains[0],
+        "decision": if gains[0] >= 0.01 { "improved" } else if gains[2]+gains[3]<0.0 { "regression" } else { "inconclusive" },
+      })
+      gains = []
+    }
+  }
+  guard complete && gains.is_empty() && !result.is_empty() else { fail("incomplete router probe") }
+  { "shapes": result }
+}
+
+///|
+test "router timing requires the final parity result and every rotation" {
+  let lines = Array::makei(6, i => "router 3 17 \{i} 6 29 7\n").join("")
+  let seal = "router parity OK\n"
+  assert_true(summarize_router(lines+seal).stringify().contains("improved"))
+  for bad in [lines, lines+"router 3 17 0 6 29 7\n"+seal, "router 3 17 2 6 29 7\n"+seal] {
+    try summarize_router(bad) catch {
+      _ => ()
+    } noraise { _ => fail("incomplete capture passed") }
+  }
+}
+
+///|
 async fn main {
+  if @env.args() is [_, "--summarize-router", input, output] {
+    let metrics = summarize_router(@fs.read_file(input).text())
+    @fs.write_file(output, metrics.stringify(indent=2), create_mode=CreateNew)
+    return
+  }
   if @env.args() is [_, "--summarize-paired", input, output] {
     // Remote campaigns own device reservation/resource envelopes. Reuse the
     // same strict five-pair decision on their retained stdout, without moving
