@@ -227,6 +227,7 @@ async fn main {
   let mode = match expert_transport {
     IndexedRows => mode
     IndexedBuffered => mode[:mode.length() - 17].to_owned()
+    PackedBf16Mma => "bf16-mma"
     PackedTokenPairs => mode[:mode.length() - 12].to_owned()
     PackedWarpPairs => mode[:mode.length() - 11].to_owned()
     PackedRows => mode[:mode.length() - 15].to_owned()
@@ -374,6 +375,7 @@ async fn main {
   let transport_name = match expert_transport {
     IndexedRows => "indexed"
     IndexedBuffered => "buffered"
+    PackedBf16Mma => "bf16-mma"
     PackedTokenPairs => "token-pairs"
     PackedWarpPairs => "warp-pairs"
     PackedRows => "packed"

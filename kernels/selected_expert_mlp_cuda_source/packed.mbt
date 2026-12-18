@@ -64,6 +64,9 @@ pub fn packed_expert_mlp_source(
   if symbol.length() > 60 || !valid_selected_expert_symbol(symbol) {
     raise SelectedExpertMlpCudaSourceError::InvalidFunctionSymbol
   }
+  if grouping is Some(g) && g.transport() == PackedBf16Mma {
+    return bf16_mma_source(plan, symbol, g)
+  }
   if plan.scaled_dot_law() is BlockScaledMatrixFloat32(..) {
     guard grouping is None || grouping.unwrap().matrix_columns() == 64 else {
       raise @precision_ir.PrecisionPlanError::NoImplementation

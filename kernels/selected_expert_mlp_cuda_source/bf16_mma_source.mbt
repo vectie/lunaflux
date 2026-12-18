@@ -1,0 +1,131 @@
+///|
+fn bf16_mma_source(
+  plan : @precision_ir.ExpertMlpPrecision,
+  symbol : String,
+  grouping : @matrix.ExpertGroupingPlan,
+) -> PackedExpertMlpCudaSource raise {
+  let (rows, hidden, mid, experts, selected) = plan.geometry()
+  let jobs = grouping.maximum_groups()
+  guard plan.activation_quantization() is None &&
+    plan.scaled_dot_law() == DecodeOperandsFloat32 &&
+    plan.dot_law() == MatrixFloat32 &&
+    plan.down_publication() == ReduceFloat32BeforeRound &&
+    plan.routing_placement() != BeforeDownInputRound &&
+    jobs.to_int64() == rows.to_int64() * selected.to_int64() &&
+    hidden % 32 == 0 &&
+    mid % 32 == 0 &&
+    plan.expert_stride() <= 2147483647L else {
+    raise @precision_ir.PrecisionPlanError::NoImplementation
+  }
+  let step = plan.weight_offsets()[1]
+  let stride = plan.expert_stride()
+  let meta = (plan.workspace_bytes().0 + 3L) / 4L * 4L
+  fn expr(
+    op : @precision_ir.ExpertExpression,
+    inputs : ArrayView[String],
+  ) -> String raise {
+    @luna_cuda_precision.scalar_expression(plan.expression(op), inputs)
+  }
+  let clamp = match plan.clamp() {
+    None => ""
+    Some(limit) => {
+      let c = @luna_cuda_pointwise_aot.canonical_cuda_float_literal(limit)
+      "gate=\{expr(ClampGate,["gate",c])};up=\{expr(ClampUp,["up",c])};"
+    }
+  }
+  let combine = expr(CombineUpdate, [
+    "sum",
+    expr(DownPublish, [
+      "weighted[(row*\{selected}ULL+slot)*\{hidden}+col]",
+      "mix[row*\{selected}+slot]",
+    ]),
+  ])
+  let gate =
+    $|__nv_bfloat16 gate=__float2bfloat16_rn(d[0][j][i]*(*((const float*)(w+\{step-16L}ULL))));
+    $|__nv_bfloat16 up=__float2bfloat16_rn(d[1][j][i]*(*((const float*)(w+\{2L*step-16L}ULL))));
+    $|\{clamp}
+    $|float g=__bfloat162float(gate);
+    $|activation[at]=__float2bfloat16_rn(local<0?0.f:\{expr(Product,["g","up"])});
+  fn body(down : Bool) -> String {
+    let k = if down { mid } else { hidden }
+    let n = if down { hidden } else { mid }
+    let skip = if down { 1 } else { selected }
+    let m = if down { 1 } else { 2 }
+    let publish = if down {
+      "weighted[at]=local<0?0.f:d[0][j][i]*(*((const float*)(w+\{step-16L}ULL)));"
+    } else {
+      gate
+    }
+    (
+      $|const int *meta=(const int*)((const unsigned char*)activation+\{meta}ULL);
+      $|int lane=threadIdx.x%32,g=lane/4,t=lane%4;
+      $|for(unsigned long long unit=blockIdx.x*4+threadIdx.x/32;unit<meta[0]*\{n/32}ULL;unit+=gridDim.x*4){
+      $| int group=unit/\{n/32},tile=unit%\{n/32};
+      $| int e=meta[1+group],local=e>=0&&e<\{experts}?expert_map[e]:-1;
+      $| if(local>=\{plan.local_experts().length()})local=-1;
+      $| const unsigned char *w=bank+(local<0?0:local)*\{stride}ULL+\{if down {2L*step} else {0L}}ULL;
+      $| const int *ids=meta+1+\{jobs}+group*16;
+      $| int a=ids[g],b=ids[g+8];
+      $| float d[\{m}][4][4]={};
+      $| lf_tile_dot<\{m},\{k},\{step}>(\{if down {"activation"} else {"input"}},w,a<0?-1:a/\{skip},b<0?-1:b/\{skip},tile,d);
+      $| #pragma unroll
+      $| for(int j=0;j<4;j++){
+      $|  #pragma unroll
+      $|  for(int i=0;i<4;i++){
+      $|   int job=i<2?a:b;if(job<0)continue;
+      $|   unsigned long long at=job*\{n}ULL+tile*32+j*8+t*2+(i&1);
+      $|   \{publish}
+      $|  }
+      $| }
+      $|}
+    )
+  }
+  let text = bf16_mma_helpers() +
+    "\n" +
+    bf16_mma_bank(plan, symbol) +
+    "\n" +
+    grouping_kernel(symbol + "_group", rows, selected, meta) +
+    (
+      $|
+      $|extern "C" __global__ void \{symbol}_gate_up(const int*,const __nv_bfloat16 *input,const int*,const int *expert_map,const unsigned char *bank,__nv_bfloat16 *activation){
+      $|\{body(false)}
+      $|}
+      $|extern "C" __global__ void \{symbol}_down(const int*,const __nv_bfloat16 *activation,const int*,const float*,const int *expert_map,const unsigned char *bank,float *weighted){
+      $|\{body(true)}
+      $|}
+      $|extern "C" __global__ void \{symbol}_combine(const int *counts,const int *indices,const float *weighted,float *out,const float *mix){
+      $| unsigned long long at=blockIdx.x*256ULL+threadIdx.x;
+      $| if(counts[3]<=0||counts[3]>\{rows}||at>=counts[3]*\{hidden}ULL)return;
+      $| int row=at/\{hidden},col=at%\{hidden},prev=-1;float sum=0.f;
+      $| for(int i=0;i<\{selected};i++){
+      $|  int best=\{experts},slot=-1;
+      $|  for(int j=0;j<\{selected};j++){int id=indices[row*\{selected}+j];if(id>prev&&id<best){best=id;slot=j;}}
+      $|  if(slot<0)break;sum=\{combine};prev=best;
+      $| }
+      $| out[at]=sum;
+      $|}
+    )
+  let cap = (rows.to_int64() * hidden.to_int64() + 255L) / 256L
+  guard cap <= 2147483647L else {
+    raise @precision_ir.PrecisionPlanError::ArithmeticOverflow
+  }
+  {
+    plan,
+    packed_rows: None,
+    quantization_workspace: plan.quantized_workspace_bytes(),
+    bank_preparation: Some(symbol + "_prepare_bank"),
+    source: @utf8.encode(text),
+    symbols: ReadOnlyArray::from_array([
+      symbol + "_group",
+      symbol + "_gate_up",
+      symbol + "_down",
+      symbol + "_combine",
+    ]),
+    launches: ReadOnlyArray::from_array([
+      (1, 128),
+      (256, 128),
+      (256, 128),
+      (cap.to_int(), 256),
+    ]),
+  }
+}

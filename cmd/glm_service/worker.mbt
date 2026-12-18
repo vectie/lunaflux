@@ -281,6 +281,9 @@ async fn worker_exchange(
   let mut previous = startup.predecessor_value()
   let mut hits = 0UL
   let mut misses = 0UL
+  let mut prefill_ms = 0UL
+  let mut prefill_rows = 0
+  let mut proposal_ms = 0UL
   while true {
     channel.begin_wait_frame_or_eof(input, staging=input_staging)
     let count = for ;; {
@@ -311,8 +314,12 @@ async fn worker_exchange(
       if verifier is Some(session) {
         if session.id == release.request_id &&
           session.generation == release.generation {
+          let (shard_ms, wait_ms, send_ms, shard_calls) = match head {
+            Some(h) => (h.shard_ms, h.wait_ms, h.send_ms, h.shard_calls)
+            None => (0UL, 0UL, 0UL, 0)
+          }
           @stdio.stderr.write(
-            "GLM verification strategy=\{session.policy.strategy} attempted=\{session.attempted} proposed=\{session.proposed} matched=\{session.accepted} rollbacks=\{session.rejected} verification_ms=\{session.verification_ms} singles=\{session.single} baseline_ms=\{session.baseline_ms} one=\{session.depth.one} two=\{session.depth.two} first_hits=\{session.depth.first_hits} reached=\{session.depth.reached} second_hits=\{session.depth.second_hits} one_ms=\{session.depth.one_ms} two_ms=\{session.depth.two_ms} copies=\{session.depth.copies} copy_matched=\{session.depth.copy_matched} copy_ms=\{session.depth.copy_ms} decode_digest=\{session.decode_digest}\n",
+            "GLM verification strategy=\{session.policy.strategy} attempted=\{session.attempted} proposed=\{session.proposed} matched=\{session.accepted} rollbacks=\{session.rejected} verification_ms=\{session.verification_ms} singles=\{session.single} baseline_ms=\{session.baseline_ms} one=\{session.depth.one} two=\{session.depth.two} first_hits=\{session.depth.first_hits} reached=\{session.depth.reached} second_hits=\{session.depth.second_hits} one_ms=\{session.depth.one_ms} two_ms=\{session.depth.two_ms} copies=\{session.depth.copies} copy_matched=\{session.depth.copy_matched} copy_ms=\{session.depth.copy_ms} prefill_ms=\{prefill_ms} prefill_rows=\{prefill_rows} proposal_ms=\{proposal_ms} shard_ms=\{shard_ms} wait_ms=\{wait_ms} send_ms=\{send_ms} shard_calls=\{shard_calls} decode_digest=\{session.decode_digest}\n",
           )
         }
         session.retire(release.request_id, release.generation)
@@ -335,6 +342,9 @@ async fn worker_exchange(
       None => []
       Some(session) => session.observe(peer, frame, cached, head)
     }
+    if verifier is Some(_) && !cached && frame.decode_count() == 1 {
+      proposal_ms += clock.now_millis() - start
+    }
     let epoch = if verifier is Some(session) {
       let stride = session.policy.maximum_rows.to_uint64()
       guard frame.sequence_value() <=
@@ -356,6 +366,15 @@ async fn worker_exchange(
       @async.pause()
     }
     let completion = pipeline.completion()
+    if verifier is Some(_) && frame.prefill_count() > 0 {
+      if frame.prefill_row(0).sequence_token_start() == 0 {
+        prefill_ms = 0UL
+        prefill_rows = 0
+        proposal_ms = 0UL
+      }
+      prefill_ms += clock.now_millis() - start
+      prefill_rows += frame.token_count()
+    }
     if verifier is Some(session) && !cached && frame.decode_count() == 1 {
       session.record(
         draft.length(),

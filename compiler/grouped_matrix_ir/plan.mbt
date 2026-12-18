@@ -174,6 +174,8 @@ pub(all) enum ExpertTransport {
   PackedWarpPairs
   // Same weights, but FP4 activation scales are private to each token.
   PackedTokenPairs
+  // K32 interleaved NVFP4 blocks, BF16 tensor-core input, F32 partials.
+  PackedBf16Mma
   PackedPipeline
   PackedBulk(columns~ : Int32, consumer_teams~ : Int32, workers~ : Int32)
   PackedBulkTiles(columns~ : Int32, consumer_teams~ : Int32, workers~ : Int32)
@@ -205,6 +207,7 @@ pub fn ExpertGroupingPlan::new(
       (column_tile == 32 && shared_input_staging)
     ) &&
     (transport != PackedTokenPairs || scale_partitions == 1) &&
+    (transport != PackedBf16Mma || (scale_partitions == 1 && column_tile == 32)) &&
     (matrix_columns == 64 || transport == IndexedRows) else {
     raise NoImplementation
   }

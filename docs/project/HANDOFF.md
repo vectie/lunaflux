@@ -1,5 +1,12 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-18 · [BF16 tiles, prompt timing and Q4 placement](../GLM_TILE32_MTP_2026-12-18.md)
+
+- Keep `bf16-mma` opt-in. Rebuild the AOT expert bank and service together. The byte count is unchanged but the K32 lane order differs. The changed accumulation order shifts greedy decode. The 17 boundary case again exhausted 1024 tokens without an answer.
+- High expert overlap overstates the speedup. Pair a repeated-expert case with a disjoint one. The 3×8 case improved 49%, the 3×24 case regressed 1%. The 4 GiB racecheck harness ran out of host memory. Two workers and a 24 GiB test limit passed.
+- `draft_local_q4` and `draft_sharded_q4` are alternatives. Removing 2001 shard calls preserved every committed decode digest but did not speed up the workload. The shard window includes local work. Do not subtract it twice or attribute all of it to the network.
+- Measure prefill separately. The scheduler chunks at 32 rows and the draft history handoff caps ingestion at 32. Widening the prompt requires changing both. Do not count throughput excluding prefill as meeting the 20 token/s user target.
+
 ## 2026-12-18 · [Sharded Q4, direct BF16 and dense prefixes](../GLM_SHARDED_MTP_2026-12-18.md)
 
 These options are diagnostic. Keep all three off in the resident plan.

@@ -5,6 +5,12 @@
 priv struct ProposalHead {
   strategy : String
   draft_int8 : Bool
+  local_q4 : Bool
+  clock : @clock.MonotonicClock
+  mut shard_ms : UInt64
+  mut wait_ms : UInt64
+  mut send_ms : UInt64
+  mut shard_calls : Int32
   shard : ProposalShard?
   context : @device.Context
   aot : @device.Module
@@ -47,6 +53,12 @@ fn create_head(
   let h = ProposalHead::{
     strategy: v.strategy,
     draft_int8: plan.execution.draft_int8,
+    local_q4: plan.execution.draft_local_q4,
+    clock: @clock.MonotonicClock::system(),
+    shard_ms: 0UL,
+    wait_ms: 0UL,
+    send_ms: 0UL,
+    shard_calls: 0,
     shard: if plan.execution.draft_sharded_q4 {
       Some(ProposalShard::new())
     } else {
@@ -280,7 +292,22 @@ fn ProposalHead::bind(
     0L,
     upper_half=true,
   )
-  if self.draft_int8 {
+  if self.local_q4 {
+    let (packed, scales) = self.pack_shard(lo, stream, upper=hi)
+    let bytes = hi.byte_count()
+    hi.close()
+    ignore(self.allocations.remove(upper_slot))
+    self.used -= bytes
+    self.bind_mtp(
+      w,
+      stream,
+      stage.output_residual(),
+      embed,
+      norm,
+      packed,
+      scales,
+    )
+  } else if self.draft_int8 {
     // This runs before the expert bank is allocated. The temporary upper
     // half is retired here. The target's original table remains read-only.
     let packed = self.alloc(lo.byte_count())
@@ -356,6 +383,10 @@ async fn ProposalHead::advance(
 ) -> Int32 {
   if position == 0 {
     self.through = 0
+    self.shard_ms = 0UL
+    self.wait_ms = 0UL
+    self.send_ms = 0UL
+    self.shard_calls = 0
     return 0
   }
   if self.strategy == "mtp" && position > 2048 {

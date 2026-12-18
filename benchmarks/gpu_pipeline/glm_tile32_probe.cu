@@ -1,0 +1,138 @@
+// nvcc -O3 -lineinfo -std=c++17 -arch=sm_121a glm_tile32_probe.cu -lcuda -o tile
+// tile trio/rank0.cubin tile32/rank0.cubin rows unique [check]
+// Layer 3, TP2 local. Include grouping, both projections and combine.
+// Synthetic inputs use discrete signed magnitudes and exact block scales.
+#include <cuda.h>
+#include <cuda_runtime.h>
+#include <cuda_bf16.h>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <vector>
+#define CHECK(x) do { if(!(x)){fprintf(stderr,"failed %s:%d\n",#x,__LINE__);exit(2);} }while(0)
+#define OK(x) CHECK((x)==0)
+using B=__nv_bfloat16;
+std::vector<void*> owned;
+template<class T> T *buf(size_t n) {
+  T *p;
+  OK(cudaMallocManaged(&p,n*sizeof(T)));
+  owned.push_back(p);
+  return p;
+}
+CUfunction sym(CUmodule m,const char *name){
+  CUfunction f;
+  OK(cuModuleGetFunction(&f,m,name));
+  return f;
+}
+template<typename... T> void run(CUfunction f,int grid,int threads,T... args){
+  void *params[]={&args...};
+  OK(cuLaunchKernel(f,grid,1,1,threads,1,1,0,nullptr,params,nullptr));
+}
+int main(int argc,char **argv){
+  CHECK(argc==5||argc==6);
+  int rows=atoi(argv[3]),unique=atoi(argv[4]);
+  CHECK(rows>0 && rows<=32 && unique>=8 && unique<=8*rows);
+  OK(cudaSetDevice(0));OK(cudaFree(nullptr));
+  CUmodule mod[2];
+  CUfunction group[2],gate[2],down[2],combine[2];
+  for(int a=0;a<2;a++){
+    OK(cuModuleLoad(mod+a,argv[a+1]));
+    group[a]=sym(mod[a],"glm_routed_3_group");
+    gate[a]=sym(mod[a],"glm_routed_3_gate_up");
+    down[a]=sym(mod[a],"glm_routed_3_down");
+    combine[a]=sym(mod[a],"glm_routed_3_combine");
+  }
+  constexpr int stride=7077936;
+  auto bank=buf<unsigned char>(stride*unique),packed=buf<unsigned char>(stride*unique);
+  auto prep=sym(mod[1],"glm_routed_3_prepare_bank");
+  auto copy=sym(mod[1],"glm_routed_3_prepare_bank_copy");
+  auto tmp=buf<unsigned char>(stride);
+  unsigned state=12347;
+  auto next=[&](){state=1664525u*state+1013904223u;return state>>24;};
+  for(int i=0;i<unique*3;i++){
+    auto p=bank+i*2359312;
+    for(int j=0;j<2097152;j++)p[j]=next();
+    for(int j=0;j<262144;j++)p[2097152+j]=0x28+(next()%4)*8;
+    *(float*)(p+2359296)=1.f/64;
+  }
+  for(int e=0;e<unique;e++){
+    run(prep,256,256,bank+e*stride,tmp);
+    run(copy,256,256,tmp,packed+e*stride);
+  }
+  OK(cudaDeviceSynchronize());
+  auto c=buf<int>(5);c[3]=rows;
+  auto x=buf<B>(32*4096);
+  auto ids=buf<int>(256),map=buf<int>(288);
+  auto mix=buf<float>(256);
+  for(int i=0;i<256;i++){ids[i]=i%unique;mix[i]=(1+i%8)/64.f;}
+  for(int i=0;i<288;i++)map[i]=i<unique?unique-i-1:-1;
+  for(int i=0;i<4096*32;i++)x[i]=B((int(next()%17)-8)/32.f);
+  B* act[2];float *part[2],*out[2];
+  for(int i=0;i<2;i++){
+    act[i]=buf<B>(256*1024+9000);
+    part[i]=buf<float>(256*4096);out[i]=buf<float>(32*4096);
+  }
+  auto step=[&](int a){
+    auto b=a?packed:bank;
+    run(group[a],1,128,c,ids,act[a]);
+    run(gate[a],a?256:4096,128,c,x,ids,map,b,act[a]);
+    run(down[a],a?256:16384,128,c,act[a],ids,mix,map,b,part[a]);
+    run(combine[a],512,256,c,ids,part[a],out[a],mix);
+  };
+  step(0);step(1);OK(cudaDeviceSynchronize());
+  float delta=0;
+  auto compare=[&](float l,float r){
+    CHECK(std::isfinite(l)&&std::isfinite(r)); delta=fmaxf(delta,fabsf(l-r));
+  };
+  for(int i=0;i<rows*8192;i++)compare(float(act[0][i]),float(act[1][i]));
+  for(int i=0;i<rows*32768;i++)compare(part[0][i],part[1][i]);
+  for(int i=0;i<rows*4096;i++)compare(out[0][i],out[1][i]);
+  fprintf(stderr,"rows=%d unique=%d delta=%g\n",rows,unique,delta);
+  CHECK(delta<=0.003f);
+  // Independent first output of every row and slot, in checkpoint order.
+  auto dot=[&](int job,int p,int col,B *values){
+    int K=p==2?1024:4096;
+    int e=map[ids[job]];
+    auto plane=bank+e*stride+p*2359312;
+    double total=0;
+    const float lut[]={0,.5,1,1.5,2,3,4,6};
+    for(int j=0;j<K;j++){
+      int at=col*K+j;
+      unsigned b=plane[at/2]>>((j%2)*4);
+      float scale=ldexpf(1.f,int(plane[2097152+at/16]/8)-7);
+      total+=float(values[j])*lut[b&7]*(b&8?-scale:scale);
+    }
+    return float(total/64);
+  };
+  float oracle=0;
+  for(int i=0;i<rows*8;i++){
+    int col=i%1024;
+    float g=B(dot(i,0,col,x+(i/8)*4096)),u=B(dot(i,1,col,x+(i/8)*4096));
+    float y=B(float(B(g/(1+expf(-g))))*u);
+    oracle=fmaxf(oracle,fabsf(y-float(act[1][i*1024+col])));
+    oracle=fmaxf(oracle,fabsf(dot(i,2,col,act[1]+1024*i)-part[1][4096*i+col]));
+  }
+  CHECK(oracle<=.003f);
+  if(argc==5){
+    cudaEvent_t begin,end;
+    OK(cudaEventCreate(&begin));OK(cudaEventCreate(&end));
+    step(0);step(1);
+    for(int t=0;t<5;t++){
+      float us[2];
+      for(int j=0;j<2;j++){
+        int a=(t+j)%2;
+        OK(cudaEventRecord(begin));
+        for(int k=0;k<8;k++)step(a);
+        OK(cudaEventRecord(end));OK(cudaEventSynchronize(end));
+        OK(cudaEventElapsedTime(us+a,begin,end));
+        us[a]*=125;
+      }
+      printf("tokens=%d rows=%d trial=%d old_us=%f new_us=%f bitwise=%s maxabs=%g oracle_maxabs=%g\n",rows,rows,t,us[0],us[1],delta==0?"true":"false",delta,oracle);
+    }
+    OK(cudaEventDestroy(end));OK(cudaEventDestroy(begin));
+  }
+  for(auto p:owned)OK(cudaFree(p));
+  for(auto m:mod)OK(cuModuleUnload(m));
+  OK(cudaDeviceReset());
+}

@@ -80,9 +80,13 @@ fn ProposalHead::bind_mtp(
     return
   }
   let logits = self.alloc(154880L * 4L)
-  self.op(if self.draft_int8 { "vocab8" } else { "vocab" }, 19360, 1, [
-    last, lo, hi, logits, c,
-  ])
+  if self.local_q4 {
+    self.op("vocab4", 19360, 1, [last, lo, hi, logits])
+  } else {
+    self.op(if self.draft_int8 { "vocab8" } else { "vocab" }, 19360, 1, [
+      last, lo, hi, logits, c,
+    ])
+  }
   let winners = self.alloc(256L * 4L)
   self.op("mtp_blocks", 256, 1, [logits, winners])
   self.op("mtp_next", 1, 1, [logits, winners, self.result.unwrap(), c])

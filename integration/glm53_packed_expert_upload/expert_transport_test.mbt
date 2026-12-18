@@ -11,6 +11,7 @@ test "packed transport reaches recurrent and sparse GLM experts and startup budg
     (PackedBulkTiles(columns=128, consumer_teams=2, workers=48), 2),
     (PackedWarpPairs, 2),
     (PackedTokenPairs, 2),
+    (PackedBf16Mma, 2),
   ].map(entry => {
     let (transport, slots) = entry
     @glm53_packed_expert_upload.GlmDecoderStage::new(
@@ -29,7 +30,11 @@ test "packed transport reaches recurrent and sparse GLM experts and startup budg
       maximum_text_workspace_bytes=10000000L,
       accuracy=@precision_ir.Accuracy::new(absolute=0.125, relative=0.125),
       matrix_law=ShapeAwareFloat32,
-      expert_scaled_dot_law=BlockScaledMatrixFloat32(block_columns=16),
+      expert_scaled_dot_law=if transport == PackedBf16Mma {
+        DecodeOperandsFloat32
+      } else {
+        BlockScaledMatrixFloat32(block_columns=16)
+      },
       expert_transport=transport,
       expert_fragment_slots=slots,
       tensor_group=(0, 2),
@@ -53,10 +58,11 @@ test "packed transport reaches recurrent and sparse GLM experts and startup budg
     assert_eq(source.contains("mbarrier.try_wait.parity"), i is (2 | 6 | 7))
     assert_eq(source.contains("mbarrier.inval"), i is (2 | 6 | 7))
     assert_eq(source.contains("cp.async.bulk.shared::cta"), i is (6 | 7))
-    assert_eq(source.contains("_prepare_bank_copy"), i is (7 | 8 | 9))
-    assert_eq(source.contains("warp-pairs-k64"), i >= 8)
+    assert_eq(source.contains("_prepare_bank_copy"), i is (7 | 8 | 9 | 10))
+    assert_eq(source.contains("warp-pairs-k64"), i is (8 | 9))
     assert_eq(source.contains("_token_quantize_0_global"), i == 9)
     assert_eq(source.contains("[owner/8]"), i == 9)
+    assert_eq(source.contains("lf_tile_dot<2,4096,"), i == 10)
     assert_eq(
       source.contains("bulk rows; producers=32; consumers=256; stages=2"),
       i is (6 | 7),

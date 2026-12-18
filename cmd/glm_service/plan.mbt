@@ -339,7 +339,8 @@ fn ServicePlan::stage(
     sparse_accumulation=self.sparse_accumulation,
     index_scoring=self.index_scoring,
     sparse_cache=self.sparse_cache,
-    expert_scaled_dot_law=if self.execution.transport is IndexedRows {
+    expert_scaled_dot_law=if self.execution.transport
+      is (IndexedRows | PackedBf16Mma) {
       DecodeOperandsFloat32
     } else {
       BlockScaledMatrixFloat32(block_columns=16)

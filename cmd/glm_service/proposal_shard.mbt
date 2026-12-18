@@ -26,36 +26,51 @@ fn ProposalHead::pack_shard(
   self : Self,
   weight : @device.Allocation,
   stream : @device.Stream,
+  upper? : @device.Allocation,
 ) -> (@device.Allocation, @device.Allocation) raise {
   guard weight.byte_count() == 77440L * 8192L else {
     fail("Q4 vocabulary shard shape")
   }
-  let words = self.alloc(77440L * 2048L)
-  let params = self.alloc(77440L * 256L)
+  let tables = match upper {
+    Some(w) => [weight, w]
+    None => [weight]
+  }
+  let words = self.alloc(77440L * 2048L * tables.length().to_int64())
+  let params = self.alloc(77440L * 256L * tables.length().to_int64())
   let prepare = self.aot.load_function(@utf8.encode("lf_pack_vocab4"))
   self.functions.push(prepare)
-  prepare.launch_synchronous(
-    @device.KernelLaunchDimensions::new(
-      grid_x=77440,
-      grid_y=1,
-      grid_z=1,
-      block_x=256,
-      block_y=1,
-      block_z=1,
-      shared_memory_bytes=0,
-    ),
-    @device.KernelArguments::new(
-      [weight, words, params].map(a => {
-        @device.KernelArgument::device_region(
-          a,
-          offset=0L,
-          byte_count=a.byte_count(),
-          alignment=4L,
-        )
-      }),
-    ),
-    stream,
-  )
+  for i, table in tables {
+    guard table.byte_count() == weight.byte_count() else {
+      fail("Q4 table height")
+    }
+    prepare.launch_synchronous(
+      @device.KernelLaunchDimensions::new(
+        grid_x=77440,
+        grid_y=1,
+        grid_z=1,
+        block_x=256,
+        block_y=1,
+        block_z=1,
+        shared_memory_bytes=0,
+      ),
+      @device.KernelArguments::new(
+        [table, words, params].mapi((j, a) => {
+          let half = if j == 0 {
+            a.byte_count()
+          } else {
+            a.byte_count() / tables.length().to_int64()
+          }
+          @device.KernelArgument::device_region(
+            a,
+            offset=if j == 0 { 0L } else { i.to_int64() * half },
+            byte_count=half,
+            alignment=4L,
+          )
+        }),
+      ),
+      stream,
+    )
+  }
   (words, params)
 }
 
@@ -148,6 +163,7 @@ async fn ProposalHead::predict_shard(
   peer : @socket.Tcp,
   shard : ProposalShard,
 ) -> Int32 {
+  let start = self.clock.now_millis()
   self.context.copy_to_fixed_host(
     shard.input.unwrap(),
     shard.row,
@@ -157,6 +173,7 @@ async fn ProposalHead::predict_shard(
   )
   launch_head(self.queues[3])
   shard_send(peer, shard.row)
+  self.send_ms += self.clock.now_millis() - start
   finish_head(self.queues[3])
   self.context.copy_to_fixed_host(
     self.result.unwrap(),
@@ -165,7 +182,12 @@ async fn ProposalHead::predict_shard(
     0L,
     8L,
   )
+  let waiting = self.clock.now_millis()
   guard shard_receive(peer, shard.reply) else { fail("Q4 peer closed") }
+  let done = self.clock.now_millis()
+  self.shard_ms += done - start
+  self.wait_ms += done - waiting
+  self.shard_calls += 1
   shard_winner(
     shard.winner.unsafe_reinterpret_as_bytes(),
     shard.reply.unsafe_reinterpret_as_bytes(),
