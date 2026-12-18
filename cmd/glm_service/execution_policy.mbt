@@ -16,6 +16,7 @@ priv struct ExecutionPolicy {
   scale_partitions : Int32
   moe_reduction : @precision.MoeReductionPlacement
   tensor_publication : @precision.ProjectionPublication
+  replay_tail : Bool
   exact_capacity_replay : Bool
   collective_window_sites : Int32
   read_ahead_bytes : Int32?
@@ -177,6 +178,14 @@ fn execution_policy(j : Json) -> ExecutionPolicy raise {
       )
   }
   let verification = verification_policy(fields.get("verification"))
+  let replay_tail = json_optional_bool(j, "replay_mtp_tail")
+  if replay_tail &&
+    !(verification is Some(p) &&
+    p.strategy == "mtp" &&
+    p.retain_first &&
+    p.maximum_rows == 3) {
+    fail("replay_mtp_tail requires retained three-row MTP")
+  }
   let draft_int8 = json_optional_bool(j, "draft_int8")
   let draft_sharded_q4 = json_optional_bool(j, "draft_sharded_q4")
   if draft_sharded_q4 &&
@@ -234,6 +243,7 @@ fn execution_policy(j : Json) -> ExecutionPolicy raise {
     scale_partitions,
     moe_reduction,
     tensor_publication,
+    replay_tail,
     exact_capacity_replay,
     collective_window_sites,
     read_ahead_bytes,
@@ -272,7 +282,9 @@ fn ExecutionPolicy::replay(
   if self.verification is Some(p) &&
     p.retain_first &&
     capacity >= p.maximum_rows {
-    if p.dynamic && p.strategy == "mtp" && p.maximum_rows > 2 {
+    if (p.dynamic || self.replay_tail) &&
+      p.strategy == "mtp" &&
+      p.maximum_rows > 2 {
       CaptureRangeCollectives(p.maximum_rows)
     } else {
       CaptureExactCollectives(p.maximum_rows)
@@ -403,6 +415,7 @@ test "unknown execution choices cannot silently use the serving baseline" {
     { "recurrent_read_ahead_bytes": 17 },
     { "recurrent_read_ahead_bytes": -16 },
     { "projection_reduction": "automatic" },
+    { "replay_mtp_tail": true },
     { "collective_replay": "automatic" },
     { "collective_window_sites": 16 },
     { "collective_replay": "exact-capacity", "collective_window_sites": 0 },

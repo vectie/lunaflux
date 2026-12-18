@@ -178,9 +178,21 @@ K lf_vocab4(const B*x,const unsigned*words,const __nv_bfloat162*params,float*log
   for(int j=lane;j<512;j+=32){
     unsigned w=words[row*512+j];
     float2 ab=__bfloat1622float2(params[row*64+j/8]);
+#ifdef LF_Q4_VECTOR_INPUT
+    // The sharded input is an aligned 4096-element device row. Keep the
+    // original lane ownership, FMA order and tie-breaking exactly.
+    uint4 row8=reinterpret_cast<const uint4*>(x)[j];
+    unsigned pairs[4]={row8.x,row8.y,row8.z,row8.w};
+    #pragma unroll
+    for(int i=0;i<8;i++){
+      B xi=__ushort_as_bfloat16((unsigned short)(pairs[i/2]>>(16*(i%2))));
+      v=fmaf(f(xi),fmaf(float((w>>(i*4))&15),ab.x,ab.y),v);
+    }
+#else
     #pragma unroll
     for(int i=0;i<8;i++)
       v=fmaf(f(x[j*8+i]),fmaf(float((w>>(i*4))&15),ab.x,ab.y),v);
+#endif
   }
   v=sum32(v);
   if(!lane)logits[row]=v;

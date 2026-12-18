@@ -399,6 +399,19 @@ test "paired verification reserves exact two-row graph alongside single decode" 
     },
   })
   assert_true(chained.replay(32) is CaptureExactCollectives(3))
+  let tail = execution_policy({
+    "replay_mtp_tail": true,
+    "verification": {
+      "method": "mtp",
+      "maximum_rows": 3,
+      "retain_first": true,
+      "lookback_tokens": 4096,
+      "minimum_match": 2,
+      "maximum_match": 12,
+    },
+  })
+  assert_true(tail.replay(32) is CaptureRangeCollectives(3))
+  assert_false(tail.verification.unwrap().dynamic)
   for
     j in [
       { "verification": v, "collective_replay": "exact-capacity" },

@@ -14,14 +14,22 @@ static lf_nccl_once loader_once = LF_NCCL_ONCE_INIT;
 static void lf_nccl_initialize_loader(void) {
   lf_nccl_api *api = &loader_api;
   memset(api, 0, sizeof(*api));
+  /* Offline TP2 publication experiment only. All handle-bearing calls must
+   * go through the same adapter. No environment switch in release builds. */
+#ifdef LF_TP2_PUBLICATION_PROBE
+#define LF_NCCL_PREFIX "lfProbe_"
+  api->library = dlopen("liblf_publication_probe.so", RTLD_NOW | RTLD_LOCAL);
+#else
+#define LF_NCCL_PREFIX ""
   api->library = dlopen("libnccl.so.2", RTLD_NOW | RTLD_LOCAL);
+#endif
   if (api->library == NULL) {
     api->availability = LF_NCCL_LIBRARY_MISSING;
     return;
   }
 #define LF_NCCL_LOAD_REQUIRED(field, name)                                    \
   do {                                                                        \
-    api->field = (void *)dlsym(api->library, name);                           \
+    api->field = (void *)dlsym(api->library, LF_NCCL_PREFIX name);            \
     if (api->field == NULL) {                                                  \
       api->availability = LF_NCCL_ABI_INCOMPLETE;                            \
       return;                                                                 \
@@ -36,6 +44,7 @@ static void lf_nccl_initialize_loader(void) {
   LF_NCCL_LOAD_REQUIRED(all_reduce, "ncclAllReduce");
   LF_NCCL_LOAD_REQUIRED(all_gather, "ncclAllGather");
 #undef LF_NCCL_LOAD_REQUIRED
+#undef LF_NCCL_PREFIX
   if (api->get_version(&api->version_code) != NCCL_SUCCESS ||
       api->version_code <= 0) {
     api->version_code = 0;

@@ -1,5 +1,6 @@
 // nvcc -O3 -std=c++17 -arch=sm_121a glm_trio_probe.cu -lcuda -o proof
 // proof rank.cubin previous-head.cubin sharded-head.cubin rows [check]
+// -DLF_COMPARE_Q4: compare two Q4 heads on identical inputs and tables.
 // The timing comparison is local projection only. End-to-end tests include
 // packet exchange and the reductions. Use Q4 and INT8 exact synthetic rows.
 #include <cuda.h>
@@ -90,20 +91,32 @@ int main(int argc,char **argv){
   }
   const int words=77440;
   auto lo=buf<B>(words*4096),x=buf<B>(4096);
+#ifndef LF_COMPARE_Q4
   auto w=buf<signed char>(words*2*4096);
   auto scales=buf<float>(words*2);
+#endif
   auto packed=buf<unsigned>(words*512),params=buf<unsigned>(words*64);
   auto baseline=buf<float>(words*2),candidate=buf<float>(words);
   auto best=buf<int>(256);auto pair=buf<unsigned>(2);
   for(int i=0;i<4096;i++)x[i]=B(float(i%11-5));
   for(int i=0;i<words*4096;i++)lo[i]=B(float((112+i%16)*((i/4096)%2?-1:1)));
+#ifndef LF_COMPARE_Q4
   run(sym(mod[1],"lf_pack_vocab8"),words*2,256,lo,lo,w,scales);
+#endif
   run(sym(mod[2],"lf_pack_vocab4"),words,256,lo,packed,params);
   OK(cudaDeviceSynchronize());
+#ifdef LF_COMPARE_Q4
+  auto f0=sym(mod[1],"lf_vocab4"),f1=sym(mod[2],"lf_vocab4");
+#else
   auto f0=sym(mod[1],"lf_vocab8"),f1=sym(mod[2],"lf_vocab4");
+#endif
   auto step=[&](int a){
     if(a)run(f1,9680,256,x,packed,params,candidate);
+#ifdef LF_COMPARE_Q4
+    else run(f0,9680,256,x,packed,params,baseline);
+#else
     else run(f0,19360,256,x,w,scales,baseline,c);
+#endif
   };
   step(0);step(1);
   run(sym(mod[2],"lf_shard_blocks"),256,256,candidate,best);

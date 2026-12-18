@@ -81,6 +81,14 @@ fn bf16_mma_helpers() -> String {
     #| #pragma unroll 2
     #| for(int k=0;k<K/32;k++){
     #|  const unsigned char* w=base+(tile*(K/32)+k)*576ULL;
+    #|#ifdef LF_TILE_PIPELINE
+    #|  // Prime the next K32 record without crossing the end of the tile.
+    #|  #pragma unroll
+    #|  for(int m=0;m<M;m++){
+    #|   if(k+1<K/32 && lane<5)
+    #|    asm volatile("prefetch.global.L2 [%0];" :: "l"(w+m*STEP+576+lane*128));
+    #|  }
+    #|#endif
     #|  uint4 v[M],s[M];
     #|  #pragma unroll
     #|  for(int m=0;m<M;m++){

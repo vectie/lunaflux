@@ -1,0 +1,2288 @@
+{
+  "date": "2026-12-18",
+  "base": "fcc626be",
+  "bench5_sha256": "c0c8062e77f9acd142c825c81e466982a41b2333784c98f3ae26ac5780e70995",
+  "tasks_sha256": "dc210e8adf73b8bcc8d68810d3622f20f1d2834a3a9ded9357fc1c0b270cb25d",
+  "fixed_sha256": "c3ab6c1d3e474a009d7439bf022af0dfef660904db4d241ccbb438524a81a2a2",
+  "artifacts": {
+    "baseline": [
+      "7c27991aeece2fd50803d67d6d1f7e18f25d6cea3d02d80268e7590051208689",
+      "64095f9bd94289c9f6db2cc3e759afbf6df5d1269d6053ab41b7f2737e559ba1",
+      "44c0bfd0ae72b030748b45bbfd8d59136e0087bd3568f95a5b1f36afdb64b7aa"
+    ],
+    "candidate": [
+      "b5e38d3dd773e46b38de082152ccb201eb22feaf94943e3fa2a89efde2705f0b",
+      "3ef2b5b847e6d053bfaa59a7e7ed325ff43ba9b07e65e9beb6c463ccc84d3d21",
+      "b0195b76fe5b17ac3c39e30301281f620f2bb2684ac41ecad4edb92733bd464d",
+      "52f6ed759f94f7cf8e116fe1756b714f912c05a42ec6379fefff1d0f9cfe0e65"
+    ],
+    "order": [
+      "service",
+      "target",
+      "proposal",
+      "publication_dso_if_present"
+    ]
+  },
+  "baseline": {
+    "warm_differences": [],
+    "port_fixed": {
+      "elapsed_ms": 25353.300496,
+      "tx_bytes": 3113447600,
+      "rx_bytes": 3113462792
+    },
+    "port_brief": {
+      "elapsed_ms": 128896.209728,
+      "tx_bytes": 13366865688,
+      "rx_bytes": 13366897680
+    },
+    "records": [
+      {
+        "task": "boundary",
+        "seed": 17,
+        "variant": "sample64",
+        "http": 200,
+        "elapsed_ms": 4407,
+        "visible_ms": null,
+        "finish": "length",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 94,
+          "cached_tokens": 0,
+          "completion_tokens": 64,
+          "total_tokens": 158
+        },
+        "answer": "",
+        "verification": {
+          "attempted": 35,
+          "proposed": 66,
+          "matched": 28,
+          "rollbacks": 25,
+          "verification_ms": 3584,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 814,
+          "prefill_rows": 94,
+          "proposal_ms": 293,
+          "shard_ms": 112,
+          "wait_ms": 58,
+          "send_ms": 6,
+          "shard_calls": 66,
+          "decode_digest": 1026907318,
+          "width2": 4,
+          "width3": 31,
+          "width30": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "boundary",
+        "seed": 17,
+        "variant": "greedy64",
+        "http": 200,
+        "elapsed_ms": 3837,
+        "visible_ms": null,
+        "finish": "length",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 94,
+          "cached_tokens": 0,
+          "completion_tokens": 64,
+          "total_tokens": 158
+        },
+        "answer": "",
+        "verification": {
+          "attempted": 29,
+          "proposed": 55,
+          "matched": 31,
+          "rollbacks": 16,
+          "verification_ms": 2809,
+          "singles": 3,
+          "baseline_ms": 207,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 814,
+          "prefill_rows": 94,
+          "proposal_ms": 250,
+          "shard_ms": 99,
+          "wait_ms": 53,
+          "send_ms": 2,
+          "shard_calls": 55,
+          "decode_digest": 3796263492,
+          "width1": 3,
+          "width2": 3,
+          "width3": 26,
+          "width30": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "boundary",
+        "seed": 18,
+        "variant": "greedy64",
+        "http": 200,
+        "elapsed_ms": 4086,
+        "visible_ms": null,
+        "finish": "length",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 94,
+          "cached_tokens": 0,
+          "completion_tokens": 64,
+          "total_tokens": 158
+        },
+        "answer": "",
+        "verification": {
+          "attempted": 29,
+          "proposed": 55,
+          "matched": 31,
+          "rollbacks": 16,
+          "verification_ms": 3033,
+          "singles": 3,
+          "baseline_ms": 235,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 813,
+          "prefill_rows": 94,
+          "proposal_ms": 253,
+          "shard_ms": 94,
+          "wait_ms": 48,
+          "send_ms": 3,
+          "shard_calls": 55,
+          "decode_digest": 3796263492,
+          "width1": 3,
+          "width2": 3,
+          "width3": 26,
+          "width30": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "boundary",
+        "seed": 18,
+        "variant": "sample64",
+        "http": 200,
+        "elapsed_ms": 4202,
+        "visible_ms": null,
+        "finish": "length",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 94,
+          "cached_tokens": 0,
+          "completion_tokens": 64,
+          "total_tokens": 158
+        },
+        "answer": "",
+        "verification": {
+          "attempted": 30,
+          "proposed": 58,
+          "matched": 31,
+          "rollbacks": 17,
+          "verification_ms": 3130,
+          "singles": 3,
+          "baseline_ms": 249,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 815,
+          "prefill_rows": 94,
+          "proposal_ms": 264,
+          "shard_ms": 98,
+          "wait_ms": 48,
+          "send_ms": 3,
+          "shard_calls": 58,
+          "decode_digest": 714103402,
+          "width1": 3,
+          "width2": 2,
+          "width3": 28,
+          "width30": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "boundary",
+        "seed": 19,
+        "variant": "sample64",
+        "http": 200,
+        "elapsed_ms": 4879,
+        "visible_ms": null,
+        "finish": "length",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 94,
+          "cached_tokens": 0,
+          "completion_tokens": 64,
+          "total_tokens": 158
+        },
+        "answer": "",
+        "verification": {
+          "attempted": 38,
+          "proposed": 72,
+          "matched": 24,
+          "rollbacks": 27,
+          "verification_ms": 3988,
+          "singles": 1,
+          "baseline_ms": 73,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 814,
+          "prefill_rows": 94,
+          "proposal_ms": 334,
+          "shard_ms": 134,
+          "wait_ms": 73,
+          "send_ms": 4,
+          "shard_calls": 72,
+          "decode_digest": 1958429707,
+          "width1": 1,
+          "width2": 4,
+          "width3": 34,
+          "width30": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "boundary",
+        "seed": 19,
+        "variant": "greedy64",
+        "http": 200,
+        "elapsed_ms": 3827,
+        "visible_ms": null,
+        "finish": "length",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 94,
+          "cached_tokens": 0,
+          "completion_tokens": 64,
+          "total_tokens": 158
+        },
+        "answer": "",
+        "verification": {
+          "attempted": 29,
+          "proposed": 55,
+          "matched": 31,
+          "rollbacks": 16,
+          "verification_ms": 2806,
+          "singles": 3,
+          "baseline_ms": 205,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 811,
+          "prefill_rows": 94,
+          "proposal_ms": 261,
+          "shard_ms": 104,
+          "wait_ms": 57,
+          "send_ms": 2,
+          "shard_calls": 55,
+          "decode_digest": 3796263492,
+          "width1": 3,
+          "width2": 3,
+          "width3": 26,
+          "width30": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "majority",
+        "seed": 17,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 7471,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 81,
+          "cached_tokens": 0,
+          "completion_tokens": 146,
+          "total_tokens": 227
+        },
+        "answer": "```moonbit\npub fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total / 2\n}\n```",
+        "verification": {
+          "attempted": 61,
+          "proposed": 118,
+          "matched": 80,
+          "rollbacks": 28,
+          "verification_ms": 6344,
+          "singles": 5,
+          "baseline_ms": 371,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 748,
+          "prefill_rows": 81,
+          "proposal_ms": 530,
+          "shard_ms": 196,
+          "wait_ms": 92,
+          "send_ms": 2,
+          "shard_calls": 118,
+          "decode_digest": 449000950,
+          "width1": 5,
+          "width2": 4,
+          "width3": 57,
+          "width17": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "interval",
+        "seed": 17,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 2497,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 82,
+          "cached_tokens": 0,
+          "completion_tokens": 41,
+          "total_tokens": 123
+        },
+        "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+        "verification": {
+          "attempted": 14,
+          "proposed": 27,
+          "matched": 26,
+          "rollbacks": 1,
+          "verification_ms": 1452,
+          "singles": 1,
+          "baseline_ms": 75,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 967,
+          "prefill_rows": 82,
+          "proposal_ms": 125,
+          "shard_ms": 51,
+          "wait_ms": 30,
+          "send_ms": 0,
+          "shard_calls": 27,
+          "decode_digest": 1915180389,
+          "width1": 1,
+          "width2": 1,
+          "width3": 13,
+          "width18": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "coverage",
+        "seed": 17,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 7695,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 123,
+          "cached_tokens": 0,
+          "completion_tokens": 141,
+          "total_tokens": 264
+        },
+        "answer": "原保证1088+1263=2351个，比例2351/10777≈21.8%，未过半，不达标。共用系数后仍为2351个，与原和相等（两者互斥，无重叠增益），无改善。其余8426个未获保证，仅说明无保证，不能证明收盘集中成交。",
+        "verification": {
+          "attempted": 62,
+          "proposed": 120,
+          "matched": 76,
+          "rollbacks": 27,
+          "verification_ms": 6397,
+          "singles": 3,
+          "baseline_ms": 226,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1066,
+          "prefill_rows": 123,
+          "proposal_ms": 535,
+          "shard_ms": 187,
+          "wait_ms": 89,
+          "send_ms": 1,
+          "shard_calls": 120,
+          "decode_digest": 1017317526,
+          "width1": 3,
+          "width2": 4,
+          "width3": 58,
+          "width27": 1,
+          "width32": 3
+        }
+      },
+      {
+        "task": "boundary",
+        "seed": 17,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 55150,
+        "visible_ms": null,
+        "finish": "length",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 133,
+          "cached_tokens": 0,
+          "completion_tokens": 1024,
+          "total_tokens": 1157
+        },
+        "answer": "",
+        "verification": {
+          "attempted": 458,
+          "proposed": 891,
+          "matched": 529,
+          "rollbacks": 233,
+          "verification_ms": 50702,
+          "singles": 36,
+          "baseline_ms": 2944,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1462,
+          "prefill_rows": 133,
+          "proposal_ms": 4131,
+          "shard_ms": 1547,
+          "wait_ms": 774,
+          "send_ms": 29,
+          "shard_calls": 891,
+          "decode_digest": 3871025018,
+          "width1": 36,
+          "width2": 25,
+          "width3": 433,
+          "width5": 1,
+          "width32": 4
+        }
+      },
+      {
+        "task": "majority",
+        "seed": 18,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 10189,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 81,
+          "cached_tokens": 0,
+          "completion_tokens": 200,
+          "total_tokens": 281
+        },
+        "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total / 2\n}",
+        "verification": {
+          "attempted": 87,
+          "proposed": 168,
+          "matched": 107,
+          "rollbacks": 40,
+          "verification_ms": 8994,
+          "singles": 6,
+          "baseline_ms": 445,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 746,
+          "prefill_rows": 81,
+          "proposal_ms": 744,
+          "shard_ms": 269,
+          "wait_ms": 129,
+          "send_ms": 5,
+          "shard_calls": 168,
+          "decode_digest": 3182347846,
+          "width1": 6,
+          "width2": 6,
+          "width3": 81,
+          "width17": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "interval",
+        "seed": 18,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 2838,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 82,
+          "cached_tokens": 0,
+          "completion_tokens": 41,
+          "total_tokens": 123
+        },
+        "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+        "verification": {
+          "attempted": 14,
+          "proposed": 27,
+          "matched": 26,
+          "rollbacks": 1,
+          "verification_ms": 1424,
+          "singles": 1,
+          "baseline_ms": 77,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1334,
+          "prefill_rows": 82,
+          "proposal_ms": 117,
+          "shard_ms": 39,
+          "wait_ms": 13,
+          "send_ms": 1,
+          "shard_calls": 27,
+          "decode_digest": 1915180389,
+          "width1": 1,
+          "width2": 1,
+          "width3": 13,
+          "width18": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "coverage",
+        "seed": 18,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 6931,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 123,
+          "cached_tokens": 0,
+          "completion_tokens": 130,
+          "total_tokens": 253
+        },
+        "answer": "原保证比例2351/10777≈21.8%，过半需≥5389，不达标，未过关。共用系数后仍为2351（1088+1263），无改善。未获保证的8426对只是未被保证，不能由此证明收盘集中成交。",
+        "verification": {
+          "attempted": 55,
+          "proposed": 106,
+          "matched": 71,
+          "rollbacks": 21,
+          "verification_ms": 5633,
+          "singles": 3,
+          "baseline_ms": 224,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1070,
+          "prefill_rows": 123,
+          "proposal_ms": 454,
+          "shard_ms": 164,
+          "wait_ms": 77,
+          "send_ms": 5,
+          "shard_calls": 106,
+          "decode_digest": 2324981616,
+          "width1": 3,
+          "width2": 4,
+          "width3": 51,
+          "width27": 1,
+          "width32": 3
+        }
+      },
+      {
+        "task": "boundary",
+        "seed": 18,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 9319,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 133,
+          "cached_tokens": 0,
+          "completion_tokens": 136,
+          "total_tokens": 269
+        },
+        "answer": "不能超过5%：证书给出4.889880%<5%的上界，故受限临界偏差≤1时联合偏差必低于5%。\n\n不能确定恰好1.514162：该值是不加边际约束时的临界偏差，仅是本情形的一个上界；且存在无约束可行构造5.695880%，说明加约束后真实临界偏差可能更低，现有信息无法证实等于该值。",
+        "verification": {
+          "attempted": 75,
+          "proposed": 145,
+          "matched": 57,
+          "rollbacks": 51,
+          "verification_ms": 7879,
+          "singles": 3,
+          "baseline_ms": 220,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1211,
+          "prefill_rows": 133,
+          "proposal_ms": 647,
+          "shard_ms": 252,
+          "wait_ms": 133,
+          "send_ms": 6,
+          "shard_calls": 145,
+          "decode_digest": 848036179,
+          "width1": 3,
+          "width2": 5,
+          "width3": 70,
+          "width5": 1,
+          "width32": 4
+        }
+      },
+      {
+        "task": "majority",
+        "seed": 19,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 2960,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 81,
+          "cached_tokens": 0,
+          "completion_tokens": 52,
+          "total_tokens": 133
+        },
+        "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}",
+        "verification": {
+          "attempted": 20,
+          "proposed": 40,
+          "matched": 30,
+          "rollbacks": 7,
+          "verification_ms": 2058,
+          "singles": 2,
+          "baseline_ms": 150,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 748,
+          "prefill_rows": 81,
+          "proposal_ms": 177,
+          "shard_ms": 68,
+          "wait_ms": 34,
+          "send_ms": 4,
+          "shard_calls": 40,
+          "decode_digest": 498854931,
+          "width1": 2,
+          "width3": 20,
+          "width17": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "interval",
+        "seed": 19,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 2250,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 82,
+          "cached_tokens": 0,
+          "completion_tokens": 41,
+          "total_tokens": 123
+        },
+        "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+        "verification": {
+          "attempted": 14,
+          "proposed": 27,
+          "matched": 26,
+          "rollbacks": 1,
+          "verification_ms": 1426,
+          "singles": 1,
+          "baseline_ms": 74,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 746,
+          "prefill_rows": 82,
+          "proposal_ms": 118,
+          "shard_ms": 39,
+          "wait_ms": 20,
+          "send_ms": 1,
+          "shard_calls": 27,
+          "decode_digest": 1915180389,
+          "width1": 1,
+          "width2": 1,
+          "width3": 13,
+          "width18": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "coverage",
+        "seed": 19,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 6251,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 123,
+          "cached_tokens": 0,
+          "completion_tokens": 113,
+          "total_tokens": 236
+        },
+        "answer": "原保证2351/10777≈21.8%，未过半，不过关。共用系数后仍为2351（1088+1263），无改善。未获保证的8426对只是缺乏该保证，不能据此证明收盘集中成交。",
+        "verification": {
+          "attempted": 46,
+          "proposed": 89,
+          "matched": 61,
+          "rollbacks": 18,
+          "verification_ms": 4728,
+          "singles": 6,
+          "baseline_ms": 447,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1067,
+          "prefill_rows": 123,
+          "proposal_ms": 409,
+          "shard_ms": 149,
+          "wait_ms": 77,
+          "send_ms": 3,
+          "shard_calls": 89,
+          "decode_digest": 3113957808,
+          "width1": 6,
+          "width2": 3,
+          "width3": 43,
+          "width27": 1,
+          "width32": 3
+        }
+      },
+      {
+        "task": "boundary",
+        "seed": 19,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 15165,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 133,
+          "cached_tokens": 0,
+          "completion_tokens": 272,
+          "total_tokens": 405
+        },
+        "answer": "不能超过5%：4.889880%是已证的联合上界（乘子证书有效），故偏差限1时真实最优≤4.889880%<5%；5.695880%是不加边际约束的构造，约束不同，不能否定该上界。1.514162只是乘子证书变为紧的临界点，属证书性质，真实最优值未必在该点连续贴合，故不能确定真实临界偏差恰为其值。",
+        "verification": {
+          "attempted": 127,
+          "proposed": 243,
+          "matched": 137,
+          "rollbacks": 66,
+          "verification_ms": 13385,
+          "singles": 7,
+          "baseline_ms": 560,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1205,
+          "prefill_rows": 133,
+          "proposal_ms": 1065,
+          "shard_ms": 388,
+          "wait_ms": 193,
+          "send_ms": 10,
+          "shard_calls": 243,
+          "decode_digest": 934072045,
+          "width1": 7,
+          "width2": 11,
+          "width3": 116,
+          "width5": 1,
+          "width32": 4
+        }
+      }
+    ]
+  },
+  "candidate": {
+    "warm_differences": [],
+    "port_fixed": {
+      "elapsed_ms": 26620.254352,
+      "tx_bytes": 2889075304,
+      "rx_bytes": 2889066564
+    },
+    "port_brief": {
+      "elapsed_ms": 126086.78088,
+      "tx_bytes": 12957021968,
+      "rx_bytes": 12957016200
+    },
+    "records": [
+      {
+        "task": "boundary",
+        "seed": 17,
+        "variant": "sample64",
+        "http": 200,
+        "elapsed_ms": 4608,
+        "visible_ms": null,
+        "finish": "length",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 94,
+          "cached_tokens": 0,
+          "completion_tokens": 64,
+          "total_tokens": 158
+        },
+        "answer": "",
+        "verification": {
+          "attempted": 35,
+          "proposed": 66,
+          "matched": 28,
+          "rollbacks": 25,
+          "verification_ms": 3580,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1017,
+          "prefill_rows": 94,
+          "proposal_ms": 292,
+          "shard_ms": 115,
+          "wait_ms": 61,
+          "send_ms": 4,
+          "shard_calls": 66,
+          "decode_digest": 1026907318,
+          "width2": 4,
+          "width3": 31,
+          "width30": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "boundary",
+        "seed": 17,
+        "variant": "greedy64",
+        "http": 200,
+        "elapsed_ms": 4754,
+        "visible_ms": null,
+        "finish": "length",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 94,
+          "cached_tokens": 0,
+          "completion_tokens": 64,
+          "total_tokens": 158
+        },
+        "answer": "",
+        "verification": {
+          "attempted": 29,
+          "proposed": 55,
+          "matched": 31,
+          "rollbacks": 16,
+          "verification_ms": 3094,
+          "singles": 3,
+          "baseline_ms": 200,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1452,
+          "prefill_rows": 94,
+          "proposal_ms": 260,
+          "shard_ms": 93,
+          "wait_ms": 40,
+          "send_ms": 2,
+          "shard_calls": 55,
+          "decode_digest": 3796263492,
+          "width1": 3,
+          "width2": 3,
+          "width3": 26,
+          "width30": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "boundary",
+        "seed": 18,
+        "variant": "greedy64",
+        "http": 200,
+        "elapsed_ms": 4644,
+        "visible_ms": null,
+        "finish": "length",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 94,
+          "cached_tokens": 0,
+          "completion_tokens": 64,
+          "total_tokens": 158
+        },
+        "answer": "",
+        "verification": {
+          "attempted": 29,
+          "proposed": 55,
+          "matched": 31,
+          "rollbacks": 16,
+          "verification_ms": 2746,
+          "singles": 3,
+          "baseline_ms": 197,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1696,
+          "prefill_rows": 94,
+          "proposal_ms": 252,
+          "shard_ms": 89,
+          "wait_ms": 45,
+          "send_ms": 2,
+          "shard_calls": 55,
+          "decode_digest": 3796263492,
+          "width1": 3,
+          "width2": 3,
+          "width3": 26,
+          "width30": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "boundary",
+        "seed": 18,
+        "variant": "sample64",
+        "http": 200,
+        "elapsed_ms": 4061,
+        "visible_ms": null,
+        "finish": "length",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 94,
+          "cached_tokens": 0,
+          "completion_tokens": 64,
+          "total_tokens": 158
+        },
+        "answer": "",
+        "verification": {
+          "attempted": 30,
+          "proposed": 58,
+          "matched": 31,
+          "rollbacks": 17,
+          "verification_ms": 3045,
+          "singles": 3,
+          "baseline_ms": 217,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 791,
+          "prefill_rows": 94,
+          "proposal_ms": 261,
+          "shard_ms": 100,
+          "wait_ms": 51,
+          "send_ms": 3,
+          "shard_calls": 58,
+          "decode_digest": 714103402,
+          "width1": 3,
+          "width2": 2,
+          "width3": 28,
+          "width30": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "boundary",
+        "seed": 19,
+        "variant": "sample64",
+        "http": 200,
+        "elapsed_ms": 4700,
+        "visible_ms": null,
+        "finish": "length",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 94,
+          "cached_tokens": 0,
+          "completion_tokens": 64,
+          "total_tokens": 158
+        },
+        "answer": "",
+        "verification": {
+          "attempted": 38,
+          "proposed": 72,
+          "matched": 24,
+          "rollbacks": 27,
+          "verification_ms": 3839,
+          "singles": 1,
+          "baseline_ms": 70,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 784,
+          "prefill_rows": 94,
+          "proposal_ms": 333,
+          "shard_ms": 131,
+          "wait_ms": 68,
+          "send_ms": 2,
+          "shard_calls": 72,
+          "decode_digest": 1958429707,
+          "width1": 1,
+          "width2": 4,
+          "width3": 34,
+          "width30": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "boundary",
+        "seed": 19,
+        "variant": "greedy64",
+        "http": 200,
+        "elapsed_ms": 3740,
+        "visible_ms": null,
+        "finish": "length",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 94,
+          "cached_tokens": 0,
+          "completion_tokens": 64,
+          "total_tokens": 158
+        },
+        "answer": "",
+        "verification": {
+          "attempted": 29,
+          "proposed": 55,
+          "matched": 31,
+          "rollbacks": 16,
+          "verification_ms": 2764,
+          "singles": 3,
+          "baseline_ms": 196,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 775,
+          "prefill_rows": 94,
+          "proposal_ms": 263,
+          "shard_ms": 110,
+          "wait_ms": 58,
+          "send_ms": 4,
+          "shard_calls": 55,
+          "decode_digest": 3796263492,
+          "width1": 3,
+          "width2": 3,
+          "width3": 26,
+          "width30": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "majority",
+        "seed": 17,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 7294,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 81,
+          "cached_tokens": 0,
+          "completion_tokens": 146,
+          "total_tokens": 227
+        },
+        "answer": "```moonbit\npub fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total / 2\n}\n```",
+        "verification": {
+          "attempted": 61,
+          "proposed": 118,
+          "matched": 80,
+          "rollbacks": 28,
+          "verification_ms": 6201,
+          "singles": 5,
+          "baseline_ms": 365,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 721,
+          "prefill_rows": 81,
+          "proposal_ms": 535,
+          "shard_ms": 206,
+          "wait_ms": 109,
+          "send_ms": 3,
+          "shard_calls": 118,
+          "decode_digest": 449000950,
+          "width1": 5,
+          "width2": 4,
+          "width3": 57,
+          "width17": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "interval",
+        "seed": 17,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 2231,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 82,
+          "cached_tokens": 0,
+          "completion_tokens": 41,
+          "total_tokens": 123
+        },
+        "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+        "verification": {
+          "attempted": 14,
+          "proposed": 27,
+          "matched": 26,
+          "rollbacks": 1,
+          "verification_ms": 1426,
+          "singles": 1,
+          "baseline_ms": 72,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 729,
+          "prefill_rows": 82,
+          "proposal_ms": 129,
+          "shard_ms": 50,
+          "wait_ms": 27,
+          "send_ms": 1,
+          "shard_calls": 27,
+          "decode_digest": 1915180389,
+          "width1": 1,
+          "width2": 1,
+          "width3": 13,
+          "width18": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "coverage",
+        "seed": 17,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 7719,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 123,
+          "cached_tokens": 0,
+          "completion_tokens": 141,
+          "total_tokens": 264
+        },
+        "answer": "原保证1088+1263=2351个，比例2351/10777≈21.8%，未过半，不达标。共用系数后仍为2351个，与原和相等（两者互斥，无重叠增益），无改善。其余8426个未获保证，仅说明无保证，不能证明收盘集中成交。",
+        "verification": {
+          "attempted": 62,
+          "proposed": 120,
+          "matched": 76,
+          "rollbacks": 27,
+          "verification_ms": 6456,
+          "singles": 3,
+          "baseline_ms": 219,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1035,
+          "prefill_rows": 123,
+          "proposal_ms": 560,
+          "shard_ms": 211,
+          "wait_ms": 113,
+          "send_ms": 4,
+          "shard_calls": 120,
+          "decode_digest": 1017317526,
+          "width1": 3,
+          "width2": 4,
+          "width3": 58,
+          "width27": 1,
+          "width32": 3
+        }
+      },
+      {
+        "task": "boundary",
+        "seed": 17,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 54042,
+        "visible_ms": null,
+        "finish": "length",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 133,
+          "cached_tokens": 0,
+          "completion_tokens": 1024,
+          "total_tokens": 1157
+        },
+        "answer": "",
+        "verification": {
+          "attempted": 458,
+          "proposed": 891,
+          "matched": 529,
+          "rollbacks": 233,
+          "verification_ms": 49982,
+          "singles": 36,
+          "baseline_ms": 2848,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1175,
+          "prefill_rows": 133,
+          "proposal_ms": 4286,
+          "shard_ms": 1661,
+          "wait_ms": 892,
+          "send_ms": 34,
+          "shard_calls": 891,
+          "decode_digest": 3871025018,
+          "width1": 36,
+          "width2": 25,
+          "width3": 433,
+          "width5": 1,
+          "width32": 4
+        }
+      },
+      {
+        "task": "majority",
+        "seed": 18,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 10162,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 81,
+          "cached_tokens": 0,
+          "completion_tokens": 200,
+          "total_tokens": 281
+        },
+        "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total / 2\n}",
+        "verification": {
+          "attempted": 87,
+          "proposed": 168,
+          "matched": 107,
+          "rollbacks": 40,
+          "verification_ms": 8993,
+          "singles": 6,
+          "baseline_ms": 433,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 727,
+          "prefill_rows": 81,
+          "proposal_ms": 788,
+          "shard_ms": 312,
+          "wait_ms": 165,
+          "send_ms": 6,
+          "shard_calls": 168,
+          "decode_digest": 3182347846,
+          "width1": 6,
+          "width2": 6,
+          "width3": 81,
+          "width17": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "interval",
+        "seed": 18,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 2263,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 82,
+          "cached_tokens": 0,
+          "completion_tokens": 41,
+          "total_tokens": 123
+        },
+        "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+        "verification": {
+          "attempted": 14,
+          "proposed": 27,
+          "matched": 26,
+          "rollbacks": 1,
+          "verification_ms": 1461,
+          "singles": 1,
+          "baseline_ms": 72,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 728,
+          "prefill_rows": 82,
+          "proposal_ms": 141,
+          "shard_ms": 57,
+          "wait_ms": 36,
+          "send_ms": 0,
+          "shard_calls": 27,
+          "decode_digest": 1915180389,
+          "width1": 1,
+          "width2": 1,
+          "width3": 13,
+          "width18": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "coverage",
+        "seed": 18,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 6853,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 123,
+          "cached_tokens": 0,
+          "completion_tokens": 130,
+          "total_tokens": 253
+        },
+        "answer": "原保证比例2351/10777≈21.8%，过半需≥5389，不达标，未过关。共用系数后仍为2351（1088+1263），无改善。未获保证的8426对只是未被保证，不能由此证明收盘集中成交。",
+        "verification": {
+          "attempted": 55,
+          "proposed": 106,
+          "matched": 71,
+          "rollbacks": 21,
+          "verification_ms": 5595,
+          "singles": 3,
+          "baseline_ms": 214,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1030,
+          "prefill_rows": 123,
+          "proposal_ms": 488,
+          "shard_ms": 194,
+          "wait_ms": 104,
+          "send_ms": 4,
+          "shard_calls": 106,
+          "decode_digest": 2324981616,
+          "width1": 3,
+          "width2": 4,
+          "width3": 51,
+          "width27": 1,
+          "width32": 3
+        }
+      },
+      {
+        "task": "boundary",
+        "seed": 18,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 9131,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 133,
+          "cached_tokens": 0,
+          "completion_tokens": 136,
+          "total_tokens": 269
+        },
+        "answer": "不能超过5%：证书给出4.889880%<5%的上界，故受限临界偏差≤1时联合偏差必低于5%。\n\n不能确定恰好1.514162：该值是不加边际约束时的临界偏差，仅是本情形的一个上界；且存在无约束可行构造5.695880%，说明加约束后真实临界偏差可能更低，现有信息无法证实等于该值。",
+        "verification": {
+          "attempted": 75,
+          "proposed": 145,
+          "matched": 57,
+          "rollbacks": 51,
+          "verification_ms": 7728,
+          "singles": 3,
+          "baseline_ms": 217,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1176,
+          "prefill_rows": 133,
+          "proposal_ms": 672,
+          "shard_ms": 287,
+          "wait_ms": 159,
+          "send_ms": 5,
+          "shard_calls": 145,
+          "decode_digest": 848036179,
+          "width1": 3,
+          "width2": 5,
+          "width3": 70,
+          "width5": 1,
+          "width32": 4
+        }
+      },
+      {
+        "task": "majority",
+        "seed": 19,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 2926,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 81,
+          "cached_tokens": 0,
+          "completion_tokens": 52,
+          "total_tokens": 133
+        },
+        "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}",
+        "verification": {
+          "attempted": 20,
+          "proposed": 40,
+          "matched": 30,
+          "rollbacks": 7,
+          "verification_ms": 2054,
+          "singles": 2,
+          "baseline_ms": 144,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 724,
+          "prefill_rows": 81,
+          "proposal_ms": 184,
+          "shard_ms": 70,
+          "wait_ms": 38,
+          "send_ms": 1,
+          "shard_calls": 40,
+          "decode_digest": 498854931,
+          "width1": 2,
+          "width3": 20,
+          "width17": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "interval",
+        "seed": 19,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 2216,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 82,
+          "cached_tokens": 0,
+          "completion_tokens": 41,
+          "total_tokens": 123
+        },
+        "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+        "verification": {
+          "attempted": 14,
+          "proposed": 27,
+          "matched": 26,
+          "rollbacks": 1,
+          "verification_ms": 1412,
+          "singles": 1,
+          "baseline_ms": 72,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 730,
+          "prefill_rows": 82,
+          "proposal_ms": 126,
+          "shard_ms": 47,
+          "wait_ms": 27,
+          "send_ms": 0,
+          "shard_calls": 27,
+          "decode_digest": 1915180389,
+          "width1": 1,
+          "width2": 1,
+          "width3": 13,
+          "width18": 1,
+          "width32": 2
+        }
+      },
+      {
+        "task": "coverage",
+        "seed": 19,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 6271,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 123,
+          "cached_tokens": 0,
+          "completion_tokens": 113,
+          "total_tokens": 236
+        },
+        "answer": "原保证2351/10777≈21.8%，未过半，不过关。共用系数后仍为2351（1088+1263），无改善。未获保证的8426对只是缺乏该保证，不能据此证明收盘集中成交。",
+        "verification": {
+          "attempted": 46,
+          "proposed": 89,
+          "matched": 61,
+          "rollbacks": 18,
+          "verification_ms": 4803,
+          "singles": 6,
+          "baseline_ms": 432,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1031,
+          "prefill_rows": 123,
+          "proposal_ms": 423,
+          "shard_ms": 160,
+          "wait_ms": 82,
+          "send_ms": 6,
+          "shard_calls": 89,
+          "decode_digest": 3113957808,
+          "width1": 6,
+          "width2": 3,
+          "width3": 43,
+          "width27": 1,
+          "width32": 3
+        }
+      },
+      {
+        "task": "boundary",
+        "seed": 19,
+        "variant": "brief",
+        "http": 200,
+        "elapsed_ms": 14786,
+        "visible_ms": null,
+        "finish": "stop",
+        "done": true,
+        "usage": {
+          "prompt_tokens": 133,
+          "cached_tokens": 0,
+          "completion_tokens": 272,
+          "total_tokens": 405
+        },
+        "answer": "不能超过5%：4.889880%是已证的联合上界（乘子证书有效），故偏差限1时真实最优≤4.889880%<5%；5.695880%是不加边际约束的构造，约束不同，不能否定该上界。1.514162只是乘子证书变为紧的临界点，属证书性质，真实最优值未必在该点连续贴合，故不能确定真实临界偏差恰为其值。",
+        "verification": {
+          "attempted": 127,
+          "proposed": 243,
+          "matched": 137,
+          "rollbacks": 66,
+          "verification_ms": 13077,
+          "singles": 7,
+          "baseline_ms": 513,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1179,
+          "prefill_rows": 133,
+          "proposal_ms": 1120,
+          "shard_ms": 440,
+          "wait_ms": 235,
+          "send_ms": 8,
+          "shard_calls": 243,
+          "decode_digest": 934072045,
+          "width1": 7,
+          "width2": 11,
+          "width3": 116,
+          "width5": 1,
+          "width32": 4
+        }
+      }
+    ]
+  },
+  "formal_differences": {
+    "answer": [],
+    "finish": [],
+    "usage": [],
+    "http": [],
+    "digest": [],
+    "counts": []
+  },
+  "traces": [
+    {
+      "variant": "baseline",
+      "hashes_and_counts": "f7cff299420b0bbaa5b8bbff278e57472398f0a7ee9bdc06d17f2c49b7133296  refstage0.tsv\n7b6eb4e5f2e24944f2e108bf0c5afe8a96ebd661f1cfe1769959600fc4fa1cf1  refstage1.tsv\n0 1 11 8\n0 2 11 8\n0 3 11 8\n1 1 11 8\n1 2 11 8\n1 3 11 8",
+      "mtp": [
+        {
+          "lf_add": {
+            "calls": 39,
+            "mean_us": 1.367
+          },
+          "lf_expert0": {
+            "calls": 39,
+            "mean_us": 232.727
+          },
+          "lf_expert_gate_up": {
+            "calls": 39,
+            "mean_us": 596.496
+          },
+          "lf_gate": {
+            "calls": 39,
+            "mean_us": 0.976
+          },
+          "lf_ingest4096": {
+            "calls": 48,
+            "mean_us": 46.145
+          },
+          "lf_ingest512": {
+            "calls": 48,
+            "mean_us": 220.862
+          },
+          "lf_ingest8192": {
+            "calls": 48,
+            "mean_us": 907.671
+          },
+          "lf_last": {
+            "calls": 78,
+            "mean_us": 1.056
+          },
+          "lf_merge": {
+            "calls": 39,
+            "mean_us": 1.597
+          },
+          "lf_mla": {
+            "calls": 39,
+            "mean_us": 34.441
+          },
+          "lf_mtp_pair": {
+            "calls": 48,
+            "mean_us": 35.193
+          },
+          "lf_mv1536": {
+            "calls": 39,
+            "mean_us": 224.07
+          },
+          "lf_mv16384": {
+            "calls": 39,
+            "mean_us": 608.868
+          },
+          "lf_mv2048": {
+            "calls": 39,
+            "mean_us": 74.632
+          },
+          "lf_mv4096": {
+            "calls": 156,
+            "mean_us": 58.854
+          },
+          "lf_rms1536": {
+            "calls": 39,
+            "mean_us": 4.377
+          },
+          "lf_rms4096": {
+            "calls": 126,
+            "mean_us": 10.505
+          },
+          "lf_rms512": {
+            "calls": 48,
+            "mean_us": 2.123
+          },
+          "lf_route": {
+            "calls": 39,
+            "mean_us": 8.697
+          },
+          "lf_shard_best": {
+            "calls": 39,
+            "mean_us": 1.867
+          },
+          "lf_shard_blocks": {
+            "calls": 39,
+            "mean_us": 3.212
+          },
+          "lf_store": {
+            "calls": 48,
+            "mean_us": 5.641
+          },
+          "lf_vocab4": {
+            "calls": 39,
+            "mean_us": 803.728
+          }
+        },
+        {
+          "lf_shard_best": {
+            "calls": 39,
+            "mean_us": 2.906
+          },
+          "lf_shard_blocks": {
+            "calls": 39,
+            "mean_us": 3.161
+          },
+          "lf_vocab4": {
+            "calls": 39,
+            "mean_us": 807.466
+          }
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "hashes_and_counts": "46702f73dde80272164ee4869d5902730aa82abfa637abb482513c11ac110b00  front0.tsv\n4940739c45b24ade5c1efe6cefdf1e7a9faa303ca96373a37ac75409e16369cf  front1.tsv\n0 1 11 8\n0 2 11 8\n0 3 11 8\n1 1 11 8\n1 2 11 8\n1 3 11 8",
+      "mtp": [
+        {
+          "lf_add": {
+            "calls": 39,
+            "mean_us": 1.705
+          },
+          "lf_expert0": {
+            "calls": 39,
+            "mean_us": 263.017
+          },
+          "lf_expert_gate_up": {
+            "calls": 39,
+            "mean_us": 622.817
+          },
+          "lf_gate": {
+            "calls": 39,
+            "mean_us": 1.825
+          },
+          "lf_ingest4096": {
+            "calls": 48,
+            "mean_us": 48.595
+          },
+          "lf_ingest512": {
+            "calls": 48,
+            "mean_us": 230.089
+          },
+          "lf_ingest8192": {
+            "calls": 48,
+            "mean_us": 1067.913
+          },
+          "lf_last": {
+            "calls": 78,
+            "mean_us": 1.666
+          },
+          "lf_merge": {
+            "calls": 39,
+            "mean_us": 2.049
+          },
+          "lf_mla": {
+            "calls": 39,
+            "mean_us": 40.306
+          },
+          "lf_mtp_pair": {
+            "calls": 48,
+            "mean_us": 39.593
+          },
+          "lf_mv1536": {
+            "calls": 39,
+            "mean_us": 241.327
+          },
+          "lf_mv16384": {
+            "calls": 39,
+            "mean_us": 632.352
+          },
+          "lf_mv2048": {
+            "calls": 39,
+            "mean_us": 81.056
+          },
+          "lf_mv4096": {
+            "calls": 156,
+            "mean_us": 59.561
+          },
+          "lf_rms1536": {
+            "calls": 39,
+            "mean_us": 4.862
+          },
+          "lf_rms4096": {
+            "calls": 126,
+            "mean_us": 11.628
+          },
+          "lf_rms512": {
+            "calls": 48,
+            "mean_us": 2.792
+          },
+          "lf_route": {
+            "calls": 39,
+            "mean_us": 8.953
+          },
+          "lf_shard_best": {
+            "calls": 39,
+            "mean_us": 3.313
+          },
+          "lf_shard_blocks": {
+            "calls": 39,
+            "mean_us": 3.534
+          },
+          "lf_store": {
+            "calls": 48,
+            "mean_us": 5.771
+          },
+          "lf_vocab4": {
+            "calls": 39,
+            "mean_us": 853.944
+          }
+        },
+        {
+          "lf_shard_best": {
+            "calls": 39,
+            "mean_us": 2.078
+          },
+          "lf_shard_blocks": {
+            "calls": 39,
+            "mean_us": 2.97
+          },
+          "lf_vocab4": {
+            "calls": 39,
+            "mean_us": 817.767
+          }
+        }
+      ]
+    }
+  ],
+  "synthetic": [
+    {
+      "h": 178,
+      "shape": "q4",
+      "old_us": 1124.611938,
+      "new_us": 1098.228027,
+      "percent": -2.35,
+      "trials": [
+        [
+          1088.68396,
+          1172.772095
+        ],
+        [
+          1155.375977,
+          1098.228027
+        ],
+        [
+          1124.611938,
+          1082.247925
+        ],
+        [
+          1138.55603,
+          1077.924072
+        ],
+        [
+          1118.451904,
+          1113.291992
+        ]
+      ]
+    },
+    {
+      "h": 178,
+      "shape": 8,
+      "old_us": 383.063995,
+      "new_us": 380.515991,
+      "percent": -0.67,
+      "trials": [
+        [
+          383.063995,
+          380.172028
+        ],
+        [
+          382.856018,
+          380.515991
+        ],
+        [
+          382.783997,
+          379.283997
+        ],
+        [
+          451.359985,
+          419.123993
+        ],
+        [
+          387.264008,
+          381.332001
+        ]
+      ]
+    },
+    {
+      "h": 178,
+      "shape": 17,
+      "old_us": 772.319946,
+      "new_us": 784.143982,
+      "percent": 1.53,
+      "trials": [
+        [
+          772.319946,
+          777.719971
+        ],
+        [
+          768.688049,
+          784.143982
+        ],
+        [
+          771.872009,
+          784.559998
+        ],
+        [
+          775.412048,
+          865.548035
+        ],
+        [
+          773.820007,
+          779.903992
+        ]
+      ]
+    },
+    {
+      "h": 178,
+      "shape": 24,
+      "old_us": 1077.047974,
+      "new_us": 1083.356079,
+      "percent": 0.59,
+      "trials": [
+        [
+          1071.200073,
+          1190.18811
+        ],
+        [
+          1154.952026,
+          1074.247925
+        ],
+        [
+          1085.87207,
+          1083.356079
+        ],
+        [
+          1073.44397,
+          1195.187988
+        ],
+        [
+          1077.047974,
+          1070.864014
+        ]
+      ]
+    },
+    {
+      "h": 179,
+      "shape": "q4",
+      "old_us": 1127.031982,
+      "new_us": 1131.588013,
+      "percent": 0.4,
+      "trials": [
+        [
+          1079.296021,
+          1074.787964
+        ],
+        [
+          1127.031982,
+          1135.660034
+        ],
+        [
+          1133.631958,
+          1131.588013
+        ],
+        [
+          1155.140015,
+          1237.504028
+        ],
+        [
+          1095.883911,
+          1079.296021
+        ]
+      ]
+    },
+    {
+      "h": 179,
+      "shape": 8,
+      "old_us": 385.891998,
+      "new_us": 378,
+      "percent": -2.05,
+      "trials": [
+        [
+          385.891998,
+          380.160004
+        ],
+        [
+          384.016022,
+          378
+        ],
+        [
+          385.059998,
+          373.944
+        ],
+        [
+          444.195984,
+          376.516022
+        ],
+        [
+          435.391998,
+          380.207977
+        ]
+      ]
+    },
+    {
+      "h": 179,
+      "shape": 17,
+      "old_us": 777.952026,
+      "new_us": 814.200012,
+      "percent": 4.66,
+      "trials": [
+        [
+          777.952026,
+          775.96405
+        ],
+        [
+          831.768005,
+          840.219971
+        ],
+        [
+          771.376038,
+          814.200012
+        ],
+        [
+          777.131958,
+          852.352051
+        ],
+        [
+          779.079956,
+          779.420044
+        ]
+      ]
+    },
+    {
+      "h": 179,
+      "shape": 24,
+      "old_us": 1124.515991,
+      "new_us": 1084.732056,
+      "percent": -3.54,
+      "trials": [
+        [
+          1083.364014,
+          1084.732056
+        ],
+        [
+          1163.164062,
+          1083.791992
+        ],
+        [
+          1094.200073,
+          1177.848022
+        ],
+        [
+          1141.427979,
+          1084.184082
+        ],
+        [
+          1124.515991,
+          1085.755981
+        ]
+      ]
+    }
+  ]
+}

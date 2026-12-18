@@ -1,5 +1,12 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-18 · [TP2 target and MTP profiling](../GLM_TP_FRONT_2026-12-18.md)
+
+- Keep the publication adapter in a separate benchmark build. Its contract is FP32 sum immediately consumed as BF16 at 90 GLM sites. Using it for arbitrary all-reduces loses low bits. Never install that build as the default worker.
+- Use zero decode steps in scripts/glm-layer-times.mbtx for full variable-length MTP traces. Shared and routed experts overlap. Read moe_busy for their union. wire_cast_overlap isolates conversion work actually hidden by NCCL.
+- With identical committed digests the candidate improved four-task throughput by 2.2% but regressed fixed-64 time by 5.0%. Preserve slow prefill samples. The Q4 vector loads and expert prefetch have no reliable standalone win.
+- The old resident proposal module lacks lf_pack_vocab8. Use the sharded control head for the Q4 probe. The same 62 NCCL initialization API reports appear with native AllReduce and the split harness on both hosts. Compare against that control before attributing sanitizer output.
+
 ## 2026-12-18 · [TP2 wire accounting and protocol comparison](../GLM_TP_WIRE_2026-12-18.md)
 
 - `traffic-sites` prints rank-local payload per row. Use the worker's submitted width histogram, not output length, to count the work. Port data includes prefill, rejected rows, vocabulary and transport overhead. Rank 0 used rocep1s0f1, rank 1 rocep1s0f0.

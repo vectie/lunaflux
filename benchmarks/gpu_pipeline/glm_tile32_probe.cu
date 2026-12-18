@@ -1,5 +1,6 @@
 // nvcc -O3 -lineinfo -std=c++17 -arch=sm_121a glm_tile32_probe.cu -lcuda -o tile
 // tile trio/rank0.cubin tile32/rank0.cubin rows unique [check]
+// -DLF_COMPARE_PACKED: both modules take the same prepared K32 bank.
 // Layer 3, TP2 local. Include grouping, both projections and combine.
 // Synthetic inputs use discrete signed magnitudes and exact block scales.
 #include <cuda.h>
@@ -74,10 +75,15 @@ int main(int argc,char **argv){
     part[i]=buf<float>(256*4096);out[i]=buf<float>(32*4096);
   }
   auto step=[&](int a){
-    auto b=a?packed:bank;
+#ifdef LF_COMPARE_PACKED
+    constexpr int mixed=0;
+#else
+    constexpr int mixed=1;
+#endif
+    auto b=(a||!mixed)?packed:bank;
     run(group[a],1,128,c,ids,act[a]);
-    run(gate[a],a?256:4096,128,c,x,ids,map,b,act[a]);
-    run(down[a],a?256:16384,128,c,act[a],ids,mix,map,b,part[a]);
+    run(gate[a],(a||!mixed)?256:4096,128,c,x,ids,map,b,act[a]);
+    run(down[a],(a||!mixed)?256:16384,128,c,act[a],ids,mix,map,b,part[a]);
     run(combine[a],512,256,c,ids,part[a],out[a],mix);
   };
   step(0);step(1);OK(cudaDeviceSynchronize());
@@ -114,6 +120,9 @@ int main(int argc,char **argv){
     oracle=fmaxf(oracle,fabsf(dot(i,2,col,act[1]+1024*i)-part[1][4096*i+col]));
   }
   CHECK(oracle<=.003f);
+#ifdef LF_COMPARE_PACKED
+  CHECK(delta==0);
+#endif
   if(argc==5){
     cudaEvent_t begin,end;
     OK(cudaEventCreate(&begin));OK(cudaEventCreate(&end));
