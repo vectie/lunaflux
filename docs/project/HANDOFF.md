@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-18 · [TP2 pieces and rank balance](../GLM_TP_PIECES_2026-12-18.md)
+
+- Pair MoE union durations by capture window, step and layer before taking absolute differences. The slower GPU can change from layer to layer. The two TP ranks already split each expert's intermediate dimension.
+- Compare two-stream row splits against the intact block as well as serial splits. At 32 rows the additional work exceeded the overlap savings for both KDA output and shared experts. Keep the split in the probe.
+- Leave LF_STRIP_GEMV, LF_BALANCED_TILES and send_shard_first off by default. Identical digests preserved the existing 10/12 score, but the combined run reached only 18.16 token/s and 107.47 ms/verification.
+
 ## 2026-12-18 · [TP2 target and MTP profiling](../GLM_TP_FRONT_2026-12-18.md)
 
 - Keep the publication adapter in a separate benchmark build. Its contract is FP32 sum immediately consumed as BF16 at 90 GLM sites. Using it for arbitrary all-reduces loses low bits. Never install that build as the default worker.

@@ -5,6 +5,7 @@
 priv struct ProposalHead {
   strategy : String
   draft_int8 : Bool
+  send_shard_first : Bool
   local_q4 : Bool
   clock : @clock.MonotonicClock
   mut shard_ms : UInt64
@@ -53,6 +54,7 @@ fn create_head(
   let h = ProposalHead::{
     strategy: v.strategy,
     draft_int8: plan.execution.draft_int8,
+    send_shard_first: plan.execution.send_shard_first,
     local_q4: plan.execution.draft_local_q4,
     clock: @clock.MonotonicClock::system(),
     shard_ms: 0UL,
@@ -422,15 +424,25 @@ async fn ProposalHead::advance(
   self.context.copy_from_fixed_host(self.control.unwrap(), buf, 0L, 0L, 148L)
   // Both graphs share a stream. Queue the dependent prediction before
   // retiring either event, so ingestion needs no host round trip.
-  launch_head(self.queues[0])
-  if limit > 0 {
-    launch_head(self.queues[1])
+  // Queue 2 contains exactly the ingestion and projection sequence.
+  // The control frame selects actual history vs provisional KV. Use one
+  // event even for the first prediction, with no extra admission barrier.
+  let fused = self.send_shard_first && limit > 0
+  if fused {
+    launch_head(self.queues[2])
+  } else {
+    launch_head(self.queues[0])
+    if limit > 0 {
+      launch_head(self.queues[1])
+    }
   }
   if self.shard is Some(shard) {
-    finish_head(self.queues[0])
+    if !fused {
+      finish_head(self.queues[0])
+    }
     self.through = position
     for step in 0..<limit {
-      finish_head(self.queues[1 + step])
+      finish_head(self.queues[if fused { 2 } else { 1 + step }])
       let id = self.predict_shard(peer, shard)
       out[step] = id
       if step + 1 < limit {

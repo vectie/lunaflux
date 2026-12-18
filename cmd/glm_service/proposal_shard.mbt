@@ -171,8 +171,16 @@ async fn ProposalHead::predict_shard(
     0L,
     8192L,
   )
-  launch_head(self.queues[3])
-  shard_send(peer, shard.row)
+  // A peer may still be waking up to receive the row. Put it on the
+  // wire before dispatching the local vocabulary graph. No local graph
+  // needs retiring if the first write fails.
+  if self.send_shard_first {
+    shard_send(peer, shard.row)
+    launch_head(self.queues[3])
+  } else {
+    launch_head(self.queues[3])
+    shard_send(peer, shard.row)
+  }
   self.send_ms += self.clock.now_millis() - start
   finish_head(self.queues[3])
   self.context.copy_to_fixed_host(
@@ -206,6 +214,7 @@ test "ordered shard keys preserve low token ties and upper vocabulary offsets" {
 test "sharded head is exclusive to MTP and independent of direct experts" {
   let p = execution_policy({
     "draft_sharded_q4": true,
+    "send_shard_first": true,
     "expert_transport": "bf16-direct",
     "verification": {
       "method": "mtp",
@@ -217,7 +226,9 @@ test "sharded head is exclusive to MTP and independent of direct experts" {
       "lookback_tokens": 4096,
     },
   })
-  assert_true(p.draft_sharded_q4 && p.transport is IndexedRows)
+  assert_true(
+    p.send_shard_first && p.draft_sharded_q4 && p.transport is IndexedRows,
+  )
   assert_true(
     service_index_scoring({ "index_scoring": "prefix-dense-e4m3" })
     is PrefixDenseE4M3,

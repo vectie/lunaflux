@@ -60,7 +60,15 @@ fn bf16_mma_source(
       $|const int *meta=(const int*)((const unsigned char*)activation+\{meta}ULL);
       $|int lane=threadIdx.x%32,g=lane/4,t=lane%4;
       $|for(unsigned long long unit=blockIdx.x*4+threadIdx.x/32;unit<meta[0]*\{n/32}ULL;unit+=gridDim.x*4){
+      $|#ifdef LF_BALANCED_TILES
+      $| // Deal one contiguous CTA-sized stripe to each group in turn.
+      $| // Both ranks see the same groups, even on the last partial wave.
+      $| constexpr int stripe=(\{n/32}%4==0)?4:1;
+      $| unsigned wave=unsigned(unit/stripe);
+      $| int group=wave%unsigned(meta[0]),tile=wave/unsigned(meta[0])*stripe+unit%stripe;
+      $|#else
       $| int group=unit/\{n/32},tile=unit%\{n/32};
+      $|#endif
       $| int e=meta[1+group],local=e>=0&&e<\{experts}?expert_map[e]:-1;
       $| if(local>=\{plan.local_experts().length()})local=-1;
       $| const unsigned char *w=bank+(local<0?0:local)*\{stride}ULL+\{if down {2L*step} else {0L}}ULL;

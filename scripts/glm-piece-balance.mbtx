@@ -1,0 +1,122 @@
+----
+import {
+  "moonbitlang/async@0.22.4",
+  "moonbitlang/async@0.22.4/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// Only compare durations of like-for-like logical steps. Device clocks
+/// need not agree. Per-step absolute differences survive rank reversals.
+struct Sample {
+  layer : Int
+  prompt : Bool
+  moe : Int64
+  ffn : Int64
+  projection : Int64
+}
+
+///|
+struct Aggregate {
+  mut n : Int
+  mut m0 : Int64
+  mut m1 : Int64
+  mut delta : Int64
+  mut f0 : Int64
+  mut f1 : Int64
+  mut k0 : Int64
+  mut k1 : Int64
+}
+
+///|
+fn difference(a : Int64, b : Int64) -> Int64 {
+  if a > b { a - b } else { b - a }
+}
+
+///|
+fn balance(text : String, layers : Int) -> String raise {
+  let totals = Array::makei(2 * layers, _ => Aggregate::{
+    n: 0, m0: 0L, m1: 0L, delta: 0L, f0: 0L, f1: 0L, k0: 0L, k1: 0L,
+  })
+  let pending : Map[String, Sample] = Map([])
+  let seen : Map[String, Bool] = Map([])
+  let mut header = false
+  for line in text.split("\n") {
+    if line.is_empty() { continue }
+    let fields = line.split(",").to_array()
+    if !header {
+      guard fields.length() == 26 && fields[0] == "rank" && fields[1] == "window" &&
+        fields[2] == "step" && fields[3] == "layer" && fields[6] == "kda_in" &&
+        fields[17] == "ffn_tp" && fields[24] == "moe_busy" else { fail("unexpected trace schema") }
+      header = true
+      continue
+    }
+    guard fields.length() == 26 else { fail("malformed row") }
+    let layer = @string.parse_int(fields[3])
+    if layer == layers { continue }
+    let rank = @string.parse_int(fields[0])
+    guard rank >= 0 && rank <= 1 && layer >= 0 && layer < layers else { fail("rank/layer") }
+    let k = "\{fields[1]}:\{fields[2]}:\{layer}"
+    let id = "\{rank}:\{k}"
+    guard !seen.contains(id) else { fail("duplicate sample") }
+    seen[id] = true
+    let row = Sample::{
+      layer, prompt: @string.parse_int(fields[2]) < 0,
+      moe: @string.parse_int64(fields[24]), ffn: @string.parse_int64(fields[17]),
+      projection: @string.parse_int64(fields[6]),
+    }
+    guard row.moe >= 0 && row.ffn >= 0 && row.projection >= 0 else { fail("negative duration") }
+    if pending.get(k) is Some(peer) {
+      pending.remove(k)
+      let (a,b) = if rank==1 { (peer,row) } else { (row,peer) }
+      let t = totals[if a.prompt { a.layer } else { layers+a.layer }]
+      t.n += 1
+      t.m0 += a.moe
+      t.m1 += b.moe
+      t.delta += difference(a.moe,b.moe)
+      t.f0 += a.ffn
+      t.f1 += b.ffn
+      t.k0 += a.projection
+      t.k1 += b.projection
+    } else {
+      pending[k] = row
+    }
+  }
+  guard pending.is_empty() else { fail("unpaired ranks") }
+  let out = StringBuilder()
+  out <+ "phase,layer,pairs,moe0_ns,moe1_ns,abs_gap_ns,ffn_tp0_ns,ffn_tp1_ns,kda_in0_ns,kda_in1_ns\n"
+  for i,t in totals {
+    let layer = i%layers
+    let phase = if i<layers { "prefill" } else { "target" }
+    guard t.n > 0 && t.n == totals[i-layer].n else { fail("incomplete stage") }
+    let n = t.n.to_int64()
+    out <+ "\{phase},\{layer},\{n},\{t.m0/n},\{t.m1/n},\{t.delta/n},\{t.f0/n},\{t.f1/n},\{t.k0/n},\{t.k1/n}\n"
+  }
+  out.to_string()
+}
+
+///|
+test "rank reversals cannot cancel imbalance" {
+  let head = "rank,window,step,layer,span_ns,busy_ns,kda_in,kda_out,kda_other,sparse,dense,routed,shared,router,combine,hyper,attn_tp,ffn_tp,vocab,text,sample,other,cast,proposal,moe_busy,wire_cast_overlap\n"
+  fn sample(rank : Int, step : Int, time : Int) -> String {
+    "\{rank},1,\{step},0,0,0,5,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,\{time},0\n"
+  }
+  let raw = head + sample(0,-1,1) + sample(1,-1,2) + sample(0,0,10) +
+    sample(0,1,20) + sample(1,0,20) + sample(1,1,10)
+  assert_true(balance(raw,1).contains("target,0,2,15,15,10,3,3,5,5"))
+  for invalid in [raw+sample(0,1,20), raw+sample(1,2,30), raw+sample(0,2,-1)] {
+    try balance(invalid,1) catch {
+      _ => ()
+    } noraise {
+      _ => fail("accepted invalid pairing")
+    }
+  }
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, input, output] else { fail("LAYERS_CSV NEW_REPORT") }
+  @fs.write_file(output,balance(@fs.read_file(input).text(),45),create_mode=CreateNew)
+}

@@ -16,6 +16,7 @@ priv struct ExecutionPolicy {
   scale_partitions : Int32
   moe_reduction : @precision.MoeReductionPlacement
   tensor_publication : @precision.ProjectionPublication
+  send_shard_first : Bool
   replay_tail : Bool
   exact_capacity_replay : Bool
   collective_window_sites : Int32
@@ -188,6 +189,10 @@ fn execution_policy(j : Json) -> ExecutionPolicy raise {
   }
   let draft_int8 = json_optional_bool(j, "draft_int8")
   let draft_sharded_q4 = json_optional_bool(j, "draft_sharded_q4")
+  let send_shard_first = json_optional_bool(j, "send_shard_first")
+  if send_shard_first && !draft_sharded_q4 {
+    fail("send_shard_first requires sharded Q4")
+  }
   if draft_sharded_q4 &&
     (draft_int8 || !(verification is Some(p) && p.strategy == "mtp")) {
     fail("sharded Q4 requires MTP and excludes INT8")
@@ -243,6 +248,7 @@ fn execution_policy(j : Json) -> ExecutionPolicy raise {
     scale_partitions,
     moe_reduction,
     tensor_publication,
+    send_shard_first,
     replay_tail,
     exact_capacity_replay,
     collective_window_sites,
@@ -415,6 +421,7 @@ test "unknown execution choices cannot silently use the serving baseline" {
     { "recurrent_read_ahead_bytes": 17 },
     { "recurrent_read_ahead_bytes": -16 },
     { "projection_reduction": "automatic" },
+    { "send_shard_first": true },
     { "replay_mtp_tail": true },
     { "collective_replay": "automatic" },
     { "collective_window_sites": 16 },

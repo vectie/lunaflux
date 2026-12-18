@@ -211,6 +211,48 @@ fn dense_render(
   } else {
     ""
   }
+  // Shape-specialized decode only. Adjacent lanes still load adjacent
+  // weights. Load a full strip before consuming it to expose independent
+  // reads without reassociating the per-lane fold or changing the tree.
+  let strip = if device_region &&
+    !partial_float32 &&
+    plan.law() == ShapeAwareFloat32 &&
+    inner % 256 == 0 &&
+    inner >= 1024 {
+    (
+      $|#if defined(LF_STRIP_GEMV) && defined(LF_PAIR_DECODE)
+      $|if(live_rows<=3){
+      $| const int lane=threadIdx.x%32;
+      $| for(int col=tile_id*4+threadIdx.x/32;col<\{columns};col+=tile_count*4){
+      $|  float acc[3]={};
+      $|  const __nv_bfloat16 *w=weight+(unsigned long long)col*\{inner};
+      $|  #pragma unroll 1
+      $|  for(int k=lane;k<\{inner};k+=256){
+      $|   float coeff[8];
+      $|   #pragma unroll
+      $|   for(int j=0;j<8;j++)coeff[j]=__bfloat162float(w[k+j*32]);
+      $|   #pragma unroll
+      $|   for(int r=0;r<3;r++)if(r<live_rows){
+      $|    #pragma unroll
+      $|    for(int j=0;j<8;j++)
+      $|     acc[r]=__fadd_rn(acc[r],__fmul_rn(__bfloat162float(input[r*\{inner}+k+j*32]),coeff[j]));
+      $|   }
+      $|  }
+      $|  #pragma unroll
+      $|  for(int r=0;r<3;r++)if(r<live_rows){
+      $|   #pragma unroll
+      $|   for(int shift=16;shift;shift/=2)
+      $|    acc[r]=__fadd_rn(acc[r],__shfl_down_sync(0xffffffffu,acc[r],shift));
+      $|   if(!lane)output[r*\{columns}+col]=__float2bfloat16_rn(acc[r]);
+      $|  }
+      $| }
+      $| return;
+      $|}
+      $|#endif
+    )
+  } else {
+    ""
+  }
   let qualifier = if device_region {
     "__device__ __forceinline__"
   } else {
@@ -231,6 +273,7 @@ fn dense_render(
     $|#include <mma.h>
     $|\{qualifier} void \{symbol}(\{coordinates}const int *counts,const __nv_bfloat16 *input,const __nv_bfloat16 *weight,\{output_type} *output) {
     $|  const int live_rows=counts[3]; if(live_rows<=0||live_rows>\{rows}) return;
+    $|  \{strip}
     $|  \{decode}
     $|  const int row_base=(\{tile_id}/\{blocks_n})*\{m},column_base=(\{tile_id}%\{blocks_n})*\{n};
     $|  if(row_base>=live_rows) return;
