@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-18 · [Warm TP2 kernel ledger](../GLM_STEP_LEDGER_2026-12-18.md)
+
+- Run long controlled windows after warmup. The 16-token TF trace overstated steady-state per-layer time. Reconcile kernel unions on each GPU separately. LF sampling runs on rank 1, so rank 0 kernel gaps must not be added to sampler timings.
+- TF may stripe a single prompt embedding across multiple HC and stream-mean groups. The last group precedes logits. Copy-heavy verification can reach eight rows, so keep its widths separate from fixed two/three-row comparisons.
+- The short GLM trace launched 65,536 index-score blocks per call even with all candidate pools selected. Preserve key and pool updates if skipping redundant query or scoring work. The 2,051-slot retained-index scan also remains live on the short path.
+
 ## 2026-12-18 · [TensorFold TP2 layer comparison and stable routing](../GLM_TP_MATCHED_2026-12-18.md)
 
 - TF embedding groups include draft-only work. For the measured build, require two HC pairs per layer and check the target row count against top-k. Fixed sharded LunaFlux uses the previous interval's completed draft winners plus one. Neither launch grid gives the number of distinct routed experts. Use identical synthetic routes in the two native kernels to isolate that cost.

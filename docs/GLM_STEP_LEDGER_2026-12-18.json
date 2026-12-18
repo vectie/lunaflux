@@ -1,0 +1,3440 @@
+{
+  "date": "2026-12-18",
+  "counts": "Two warmups, 27 unprofiled requests, four CUPTI windows per engine. Additional TF visible match recorded separately.",
+  "queries": {
+    "g": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "一个模型限制每段偏差不超过1个百分点时，证书给出的联合上界是4.889880%。原乘子证书临界偏差是1.514162个百分点。不限制边际时有5.695880%的可行构造。判断偏差限制1时能否超过5%，能否确定真实临界偏差恰好是1.514162？说明理由，限80字。"
+        }
+      ],
+      "model": "glm-5.3",
+      "seed": 17,
+      "max_tokens": 64,
+      "temperature": 0
+    },
+    "s": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "一个模型限制每段偏差不超过1个百分点时，证书给出的联合上界是4.889880%。原乘子证书临界偏差是1.514162个百分点。不限制边际时有5.695880%的可行构造。判断偏差限制1时能否超过5%，能否确定真实临界偏差恰好是1.514162？说明理由，限80字。"
+        }
+      ],
+      "model": "glm-5.3",
+      "seed": 17,
+      "max_tokens": 64,
+      "temperature": 1,
+      "top_p": 0.95
+    },
+    "c": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Copy the following sequence exactly. No explanation. No punctuation. Output only these letters separated by a single space:\nA B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H "
+        }
+      ],
+      "model": "glm-5.3",
+      "seed": 17,
+      "max_tokens": 64,
+      "temperature": 0
+    },
+    "p0": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "一个模型限制每段偏差不超过1个百分点时，证书给出的联合上界是4.889880%。原乘子证书临界偏差是1.514162个百分点。不限制边际时有5.695880%的可行构造。判断偏差限制1时能否超过5%，能否确定真实临界偏差恰好是1.514162？说明理由，限80字。"
+        }
+      ],
+      "model": "glm-5.3",
+      "seed": 17,
+      "max_tokens": 1,
+      "temperature": 0
+    },
+    "p1": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "一个模型限制每段偏差不超过1个百分点时，证书给出的联合上界是4.889880%。原乘子证书临界偏差是1.514162个百分点。不限制边际时有5.695880%的可行构造。判断偏差限制1时能否超过5%，能否确定真实临界偏差恰好是1.514162？说明理由，限80字。 z"
+        }
+      ],
+      "model": "glm-5.3",
+      "seed": 17,
+      "max_tokens": 1,
+      "temperature": 0
+    },
+    "p2": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "一个模型限制每段偏差不超过1个百分点时，证书给出的联合上界是4.889880%。原乘子证书临界偏差是1.514162个百分点。不限制边际时有5.695880%的可行构造。判断偏差限制1时能否超过5%，能否确定真实临界偏差恰好是1.514162？说明理由，限80字。 z z"
+        }
+      ],
+      "model": "glm-5.3",
+      "seed": 17,
+      "max_tokens": 1,
+      "temperature": 0
+    },
+    "p3": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "一个模型限制每段偏差不超过1个百分点时，证书给出的联合上界是4.889880%。原乘子证书临界偏差是1.514162个百分点。不限制边际时有5.695880%的可行构造。判断偏差限制1时能否超过5%，能否确定真实临界偏差恰好是1.514162？说明理由，限80字。 z z z"
+        }
+      ],
+      "model": "glm-5.3",
+      "seed": 17,
+      "max_tokens": 1,
+      "temperature": 0
+    },
+    "p34": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "一个模型限制每段偏差不超过1个百分点时，证书给出的联合上界是4.889880%。原乘子证书临界偏差是1.514162个百分点。不限制边际时有5.695880%的可行构造。判断偏差限制1时能否超过5%，能否确定真实临界偏差恰好是1.514162？说明理由，限80字。 z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z"
+        }
+      ],
+      "model": "glm-5.3",
+      "seed": 17,
+      "max_tokens": 1,
+      "temperature": 0
+    },
+    "p35": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "一个模型限制每段偏差不超过1个百分点时，证书给出的联合上界是4.889880%。原乘子证书临界偏差是1.514162个百分点。不限制边际时有5.695880%的可行构造。判断偏差限制1时能否超过5%，能否确定真实临界偏差恰好是1.514162？说明理由，限80字。 z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z z"
+        }
+      ],
+      "model": "glm-5.3",
+      "seed": 17,
+      "max_tokens": 1,
+      "temperature": 0
+    },
+    "c65": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Copy the following sequence exactly. No explanation. No punctuation. Output only these letters separated by a single space:\nA B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H "
+        }
+      ],
+      "model": "glm-5.3",
+      "seed": 17,
+      "max_tokens": 65,
+      "temperature": 0
+    }
+  },
+  "sha256": {
+    "lf_cubin": "579a6d17fc073228362df80e51b12183573e883a6f103a258fcb8510943e366c",
+    "lf_service": "de5649fc1e40d8b4c58b32f45e008b238bc4e50441b60826e4013778253e0f06",
+    "activity_trace_so": "984984c80461b21334553fbb247b2213e902c6d5ef1daa0312167f4b28d9f85f",
+    "tf_native": "57894967f6466b83928ffcb675ac679c4cca2155506b986b13e41e2bf903e79d"
+  },
+  "copy_check": {
+    "u": {
+      "prompt_tokens": 131,
+      "completion_tokens": 65,
+      "total_tokens": 196,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 6
+      }
+    },
+    "a": "A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C",
+    "ms": 1326.849,
+    "rounds": 11,
+    "accepted": 53,
+    "drafted": 53,
+    "visible_equal": true
+  },
+  "clocks": "Per capture window, local nvidia-smi 100 ms samples reporting >50% GPU utilization. [n, SM MHz, degrees C, watts, utilization percent, event mask], each metric as [min,mean,max].",
+  "results": {
+    "meter": {
+      "client": [
+        {
+          "key": "warmg",
+          "ms": 3752.656,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 29,
+          "proposed": 55,
+          "matched": 31,
+          "rollbacks": 16,
+          "verification_ms": 2743,
+          "singles": 3,
+          "baseline_ms": 200,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 805,
+          "prefill_rows": 94,
+          "proposal_ms": 249,
+          "shard_ms": 96,
+          "wait_ms": 50,
+          "send_ms": 1,
+          "shard_calls": 55,
+          "decode_digest": 3796263492,
+          "width1": 3,
+          "width2": 3,
+          "width3": 26,
+          "width30": 1,
+          "width32": 2
+        },
+        {
+          "key": "warmc",
+          "ms": 3194.381,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 131,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 195
+          },
+          "t": "length",
+          "answer": "A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C",
+          "attempted": 21,
+          "proposed": 42,
+          "matched": 40,
+          "rollbacks": 1,
+          "verification_ms": 1985,
+          "singles": 3,
+          "baseline_ms": 197,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1009,
+          "prefill_rows": 131,
+          "proposal_ms": 197,
+          "shard_ms": 80,
+          "wait_ms": 45,
+          "send_ms": 1,
+          "shard_calls": 42,
+          "decode_digest": 2824299976,
+          "width1": 3,
+          "width3": 22,
+          "width32": 4
+        },
+        {
+          "key": "r0g",
+          "ms": 3743.44,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 29,
+          "proposed": 55,
+          "matched": 31,
+          "rollbacks": 16,
+          "verification_ms": 2755,
+          "singles": 3,
+          "baseline_ms": 196,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 784,
+          "prefill_rows": 94,
+          "proposal_ms": 256,
+          "shard_ms": 107,
+          "wait_ms": 62,
+          "send_ms": 6,
+          "shard_calls": 55,
+          "decode_digest": 3796263492,
+          "width1": 3,
+          "width2": 3,
+          "width3": 26,
+          "width30": 1,
+          "width32": 2
+        },
+        {
+          "key": "r0s",
+          "ms": 4309.058,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 35,
+          "proposed": 66,
+          "matched": 28,
+          "rollbacks": 25,
+          "verification_ms": 3507,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 793,
+          "prefill_rows": 94,
+          "proposal_ms": 288,
+          "shard_ms": 113,
+          "wait_ms": 57,
+          "send_ms": 5,
+          "shard_calls": 66,
+          "decode_digest": 1026907318,
+          "width2": 4,
+          "width3": 31,
+          "width30": 1,
+          "width32": 2
+        },
+        {
+          "key": "r0c",
+          "ms": 3167.977,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 131,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 195
+          },
+          "t": "length",
+          "answer": "A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C",
+          "attempted": 21,
+          "proposed": 42,
+          "matched": 40,
+          "rollbacks": 1,
+          "verification_ms": 1958,
+          "singles": 3,
+          "baseline_ms": 198,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1009,
+          "prefill_rows": 131,
+          "proposal_ms": 187,
+          "shard_ms": 71,
+          "wait_ms": 33,
+          "send_ms": 3,
+          "shard_calls": 42,
+          "decode_digest": 2824299976,
+          "width1": 3,
+          "width3": 22,
+          "width32": 4
+        },
+        {
+          "key": "r0p0",
+          "ms": 786.282,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 1,
+            "total_tokens": 95
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 0,
+          "proposed": 0,
+          "matched": 0,
+          "rollbacks": 0,
+          "verification_ms": 0,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 784,
+          "prefill_rows": 94,
+          "proposal_ms": 0,
+          "shard_ms": 0,
+          "wait_ms": 0,
+          "send_ms": 0,
+          "shard_calls": 0,
+          "decode_digest": 2166136261,
+          "width30": 1,
+          "width32": 2
+        },
+        {
+          "key": "r0p1",
+          "ms": 799.732,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 95,
+            "cached_tokens": 0,
+            "completion_tokens": 1,
+            "total_tokens": 96
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 0,
+          "proposed": 0,
+          "matched": 0,
+          "rollbacks": 0,
+          "verification_ms": 0,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 796,
+          "prefill_rows": 95,
+          "proposal_ms": 0,
+          "shard_ms": 0,
+          "wait_ms": 0,
+          "send_ms": 0,
+          "shard_calls": 0,
+          "decode_digest": 2166136261,
+          "width31": 1,
+          "width32": 2
+        },
+        {
+          "key": "r0p2",
+          "ms": 805.642,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 96,
+            "cached_tokens": 0,
+            "completion_tokens": 1,
+            "total_tokens": 97
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 0,
+          "proposed": 0,
+          "matched": 0,
+          "rollbacks": 0,
+          "verification_ms": 0,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 803,
+          "prefill_rows": 96,
+          "proposal_ms": 0,
+          "shard_ms": 0,
+          "wait_ms": 0,
+          "send_ms": 0,
+          "shard_calls": 0,
+          "decode_digest": 2166136261,
+          "width32": 3
+        },
+        {
+          "key": "r0p3",
+          "ms": 868.827,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 97,
+            "cached_tokens": 0,
+            "completion_tokens": 1,
+            "total_tokens": 98
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 0,
+          "proposed": 0,
+          "matched": 0,
+          "rollbacks": 0,
+          "verification_ms": 0,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 866,
+          "prefill_rows": 97,
+          "proposal_ms": 0,
+          "shard_ms": 0,
+          "wait_ms": 0,
+          "send_ms": 0,
+          "shard_calls": 0,
+          "decode_digest": 2166136261,
+          "width1": 1,
+          "width32": 3
+        },
+        {
+          "key": "r0p34",
+          "ms": 1025.174,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 128,
+            "cached_tokens": 0,
+            "completion_tokens": 1,
+            "total_tokens": 129
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 0,
+          "proposed": 0,
+          "matched": 0,
+          "rollbacks": 0,
+          "verification_ms": 0,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1021,
+          "prefill_rows": 128,
+          "proposal_ms": 0,
+          "shard_ms": 0,
+          "wait_ms": 0,
+          "send_ms": 0,
+          "shard_calls": 0,
+          "decode_digest": 2166136261,
+          "width32": 4
+        },
+        {
+          "key": "r0p35",
+          "ms": 1093.329,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 129,
+            "cached_tokens": 0,
+            "completion_tokens": 1,
+            "total_tokens": 130
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 0,
+          "proposed": 0,
+          "matched": 0,
+          "rollbacks": 0,
+          "verification_ms": 0,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1090,
+          "prefill_rows": 129,
+          "proposal_ms": 0,
+          "shard_ms": 0,
+          "wait_ms": 0,
+          "send_ms": 0,
+          "shard_calls": 0,
+          "decode_digest": 2166136261,
+          "width1": 1,
+          "width32": 4
+        },
+        {
+          "key": "r1p35",
+          "ms": 1092.282,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 129,
+            "cached_tokens": 0,
+            "completion_tokens": 1,
+            "total_tokens": 130
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 0,
+          "proposed": 0,
+          "matched": 0,
+          "rollbacks": 0,
+          "verification_ms": 0,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1088,
+          "prefill_rows": 129,
+          "proposal_ms": 0,
+          "shard_ms": 0,
+          "wait_ms": 0,
+          "send_ms": 0,
+          "shard_calls": 0,
+          "decode_digest": 2166136261,
+          "width1": 1,
+          "width32": 4
+        },
+        {
+          "key": "r1p34",
+          "ms": 1027.791,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 128,
+            "cached_tokens": 0,
+            "completion_tokens": 1,
+            "total_tokens": 129
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 0,
+          "proposed": 0,
+          "matched": 0,
+          "rollbacks": 0,
+          "verification_ms": 0,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1024,
+          "prefill_rows": 128,
+          "proposal_ms": 0,
+          "shard_ms": 0,
+          "wait_ms": 0,
+          "send_ms": 0,
+          "shard_calls": 0,
+          "decode_digest": 2166136261,
+          "width32": 4
+        },
+        {
+          "key": "r1p3",
+          "ms": 869.935,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 97,
+            "cached_tokens": 0,
+            "completion_tokens": 1,
+            "total_tokens": 98
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 0,
+          "proposed": 0,
+          "matched": 0,
+          "rollbacks": 0,
+          "verification_ms": 0,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 867,
+          "prefill_rows": 97,
+          "proposal_ms": 0,
+          "shard_ms": 0,
+          "wait_ms": 0,
+          "send_ms": 0,
+          "shard_calls": 0,
+          "decode_digest": 2166136261,
+          "width1": 1,
+          "width32": 3
+        },
+        {
+          "key": "r1p2",
+          "ms": 800.843,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 96,
+            "cached_tokens": 0,
+            "completion_tokens": 1,
+            "total_tokens": 97
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 0,
+          "proposed": 0,
+          "matched": 0,
+          "rollbacks": 0,
+          "verification_ms": 0,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 798,
+          "prefill_rows": 96,
+          "proposal_ms": 0,
+          "shard_ms": 0,
+          "wait_ms": 0,
+          "send_ms": 0,
+          "shard_calls": 0,
+          "decode_digest": 2166136261,
+          "width32": 3
+        },
+        {
+          "key": "r1p1",
+          "ms": 915.167,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 95,
+            "cached_tokens": 0,
+            "completion_tokens": 1,
+            "total_tokens": 96
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 0,
+          "proposed": 0,
+          "matched": 0,
+          "rollbacks": 0,
+          "verification_ms": 0,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 913,
+          "prefill_rows": 95,
+          "proposal_ms": 0,
+          "shard_ms": 0,
+          "wait_ms": 0,
+          "send_ms": 0,
+          "shard_calls": 0,
+          "decode_digest": 2166136261,
+          "width31": 1,
+          "width32": 2
+        },
+        {
+          "key": "r1p0",
+          "ms": 787.306,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 1,
+            "total_tokens": 95
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 0,
+          "proposed": 0,
+          "matched": 0,
+          "rollbacks": 0,
+          "verification_ms": 0,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 785,
+          "prefill_rows": 94,
+          "proposal_ms": 0,
+          "shard_ms": 0,
+          "wait_ms": 0,
+          "send_ms": 0,
+          "shard_calls": 0,
+          "decode_digest": 2166136261,
+          "width30": 1,
+          "width32": 2
+        },
+        {
+          "key": "r1c",
+          "ms": 3177.095,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 131,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 195
+          },
+          "t": "length",
+          "answer": "A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C",
+          "attempted": 21,
+          "proposed": 42,
+          "matched": 40,
+          "rollbacks": 1,
+          "verification_ms": 1963,
+          "singles": 3,
+          "baseline_ms": 200,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1010,
+          "prefill_rows": 131,
+          "proposal_ms": 190,
+          "shard_ms": 73,
+          "wait_ms": 40,
+          "send_ms": 1,
+          "shard_calls": 42,
+          "decode_digest": 2824299976,
+          "width1": 3,
+          "width3": 22,
+          "width32": 4
+        },
+        {
+          "key": "r1s",
+          "ms": 4303.073,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 35,
+          "proposed": 66,
+          "matched": 28,
+          "rollbacks": 25,
+          "verification_ms": 3507,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 789,
+          "prefill_rows": 94,
+          "proposal_ms": 294,
+          "shard_ms": 113,
+          "wait_ms": 53,
+          "send_ms": 4,
+          "shard_calls": 66,
+          "decode_digest": 1026907318,
+          "width2": 4,
+          "width3": 31,
+          "width30": 1,
+          "width32": 2
+        },
+        {
+          "key": "r1g",
+          "ms": 3722.672,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 29,
+          "proposed": 55,
+          "matched": 31,
+          "rollbacks": 16,
+          "verification_ms": 2733,
+          "singles": 3,
+          "baseline_ms": 198,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 787,
+          "prefill_rows": 94,
+          "proposal_ms": 245,
+          "shard_ms": 92,
+          "wait_ms": 45,
+          "send_ms": 4,
+          "shard_calls": 55,
+          "decode_digest": 3796263492,
+          "width1": 3,
+          "width2": 3,
+          "width3": 26,
+          "width30": 1,
+          "width32": 2
+        },
+        {
+          "key": "r2s",
+          "ms": 4318.155,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 35,
+          "proposed": 66,
+          "matched": 28,
+          "rollbacks": 25,
+          "verification_ms": 3520,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 793,
+          "prefill_rows": 94,
+          "proposal_ms": 294,
+          "shard_ms": 112,
+          "wait_ms": 60,
+          "send_ms": 7,
+          "shard_calls": 66,
+          "decode_digest": 1026907318,
+          "width2": 4,
+          "width3": 31,
+          "width30": 1,
+          "width32": 2
+        },
+        {
+          "key": "r2g",
+          "ms": 3739.047,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 29,
+          "proposed": 55,
+          "matched": 31,
+          "rollbacks": 16,
+          "verification_ms": 2751,
+          "singles": 3,
+          "baseline_ms": 195,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 787,
+          "prefill_rows": 94,
+          "proposal_ms": 246,
+          "shard_ms": 94,
+          "wait_ms": 49,
+          "send_ms": 4,
+          "shard_calls": 55,
+          "decode_digest": 3796263492,
+          "width1": 3,
+          "width2": 3,
+          "width3": 26,
+          "width30": 1,
+          "width32": 2
+        },
+        {
+          "key": "r2c",
+          "ms": 3175.044,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 131,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 195
+          },
+          "t": "length",
+          "answer": "A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C",
+          "attempted": 21,
+          "proposed": 42,
+          "matched": 40,
+          "rollbacks": 1,
+          "verification_ms": 1956,
+          "singles": 3,
+          "baseline_ms": 201,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1009,
+          "prefill_rows": 131,
+          "proposal_ms": 181,
+          "shard_ms": 70,
+          "wait_ms": 36,
+          "send_ms": 2,
+          "shard_calls": 42,
+          "decode_digest": 2824299976,
+          "width1": 3,
+          "width3": 22,
+          "width32": 4
+        },
+        {
+          "key": "r2p2",
+          "ms": 803.23,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 96,
+            "cached_tokens": 0,
+            "completion_tokens": 1,
+            "total_tokens": 97
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 0,
+          "proposed": 0,
+          "matched": 0,
+          "rollbacks": 0,
+          "verification_ms": 0,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 799,
+          "prefill_rows": 96,
+          "proposal_ms": 0,
+          "shard_ms": 0,
+          "wait_ms": 0,
+          "send_ms": 0,
+          "shard_calls": 0,
+          "decode_digest": 2166136261,
+          "width32": 3
+        },
+        {
+          "key": "r2p3",
+          "ms": 873.246,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 97,
+            "cached_tokens": 0,
+            "completion_tokens": 1,
+            "total_tokens": 98
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 0,
+          "proposed": 0,
+          "matched": 0,
+          "rollbacks": 0,
+          "verification_ms": 0,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 870,
+          "prefill_rows": 97,
+          "proposal_ms": 0,
+          "shard_ms": 0,
+          "wait_ms": 0,
+          "send_ms": 0,
+          "shard_calls": 0,
+          "decode_digest": 2166136261,
+          "width1": 1,
+          "width32": 3
+        },
+        {
+          "key": "r2p1",
+          "ms": 798.201,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 95,
+            "cached_tokens": 0,
+            "completion_tokens": 1,
+            "total_tokens": 96
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 0,
+          "proposed": 0,
+          "matched": 0,
+          "rollbacks": 0,
+          "verification_ms": 0,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 794,
+          "prefill_rows": 95,
+          "proposal_ms": 0,
+          "shard_ms": 0,
+          "wait_ms": 0,
+          "send_ms": 0,
+          "shard_calls": 0,
+          "decode_digest": 2166136261,
+          "width31": 1,
+          "width32": 2
+        },
+        {
+          "key": "r2p0",
+          "ms": 792.358,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 1,
+            "total_tokens": 95
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 0,
+          "proposed": 0,
+          "matched": 0,
+          "rollbacks": 0,
+          "verification_ms": 0,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 790,
+          "prefill_rows": 94,
+          "proposal_ms": 0,
+          "shard_ms": 0,
+          "wait_ms": 0,
+          "send_ms": 0,
+          "shard_calls": 0,
+          "decode_digest": 2166136261,
+          "width30": 1,
+          "width32": 2
+        },
+        {
+          "key": "r2p35",
+          "ms": 1091.027,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 129,
+            "cached_tokens": 0,
+            "completion_tokens": 1,
+            "total_tokens": 130
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 0,
+          "proposed": 0,
+          "matched": 0,
+          "rollbacks": 0,
+          "verification_ms": 0,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1087,
+          "prefill_rows": 129,
+          "proposal_ms": 0,
+          "shard_ms": 0,
+          "wait_ms": 0,
+          "send_ms": 0,
+          "shard_calls": 0,
+          "decode_digest": 2166136261,
+          "width1": 1,
+          "width32": 4
+        },
+        {
+          "key": "r2p34",
+          "ms": 1029.049,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 128,
+            "cached_tokens": 0,
+            "completion_tokens": 1,
+            "total_tokens": 129
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 0,
+          "proposed": 0,
+          "matched": 0,
+          "rollbacks": 0,
+          "verification_ms": 0,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1024,
+          "prefill_rows": 128,
+          "proposal_ms": 0,
+          "shard_ms": 0,
+          "wait_ms": 0,
+          "send_ms": 0,
+          "shard_calls": 0,
+          "decode_digest": 2166136261,
+          "width32": 4
+        },
+        {
+          "key": "t0g",
+          "ms": 3792.785,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 29,
+          "proposed": 55,
+          "matched": 31,
+          "rollbacks": 16,
+          "verification_ms": 2785,
+          "singles": 3,
+          "baseline_ms": 195,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 806,
+          "prefill_rows": 94,
+          "proposal_ms": 251,
+          "shard_ms": 92,
+          "wait_ms": 46,
+          "send_ms": 4,
+          "shard_calls": 55,
+          "decode_digest": 3796263492,
+          "width1": 3,
+          "width2": 3,
+          "width3": 26,
+          "width30": 1,
+          "width32": 2
+        },
+        {
+          "key": "t1s",
+          "ms": 4342.281,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 35,
+          "proposed": 66,
+          "matched": 28,
+          "rollbacks": 25,
+          "verification_ms": 3531,
+          "singles": 0,
+          "baseline_ms": 0,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 801,
+          "prefill_rows": 94,
+          "proposal_ms": 292,
+          "shard_ms": 110,
+          "wait_ms": 60,
+          "send_ms": 4,
+          "shard_calls": 66,
+          "decode_digest": 1026907318,
+          "width2": 4,
+          "width3": 31,
+          "width30": 1,
+          "width32": 2
+        },
+        {
+          "key": "t2c",
+          "ms": 3291.913,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 131,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 195
+          },
+          "t": "length",
+          "answer": "A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C",
+          "attempted": 21,
+          "proposed": 42,
+          "matched": 40,
+          "rollbacks": 1,
+          "verification_ms": 2000,
+          "singles": 3,
+          "baseline_ms": 201,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 1086,
+          "prefill_rows": 131,
+          "proposal_ms": 192,
+          "shard_ms": 67,
+          "wait_ms": 32,
+          "send_ms": 1,
+          "shard_calls": 42,
+          "decode_digest": 2824299976,
+          "width1": 3,
+          "width3": 22,
+          "width32": 4
+        },
+        {
+          "key": "t3g",
+          "ms": 3795.222,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "t": "length",
+          "answer": "",
+          "attempted": 29,
+          "proposed": 55,
+          "matched": 31,
+          "rollbacks": 16,
+          "verification_ms": 2794,
+          "singles": 3,
+          "baseline_ms": 204,
+          "one": 0,
+          "two": 0,
+          "first_hits": 0,
+          "reached": 0,
+          "second_hits": 0,
+          "one_ms": 0,
+          "two_ms": 0,
+          "copies": 0,
+          "copy_matched": 0,
+          "copy_ms": 0,
+          "prefill_ms": 792,
+          "prefill_rows": 94,
+          "proposal_ms": 261,
+          "shard_ms": 106,
+          "wait_ms": 57,
+          "send_ms": 3,
+          "shard_calls": 55,
+          "decode_digest": 3796263492,
+          "width1": 3,
+          "width2": 3,
+          "width3": 26,
+          "width30": 1,
+          "width32": 2
+        }
+      ],
+      "stats": {
+        "g": {
+          "input": 94,
+          "output": 64,
+          "ms": 3735.053,
+          "ms_min": 3722.672,
+          "ms_max": 3743.44,
+          "first": 786,
+          "rounds": 32,
+          "model": 2942.667,
+          "proposed": 55,
+          "matched": 31
+        },
+        "s": {
+          "input": 94,
+          "output": 64,
+          "ms": 4310.095,
+          "ms_min": 4303.073,
+          "ms_max": 4318.155,
+          "first": 791.667,
+          "rounds": 35,
+          "model": 3511.333,
+          "proposed": 66,
+          "matched": 28
+        },
+        "c": {
+          "input": 131,
+          "output": 64,
+          "ms": 3173.372,
+          "ms_min": 3167.977,
+          "ms_max": 3177.095,
+          "first": 1009.333,
+          "rounds": 24,
+          "model": 2158.667,
+          "proposed": 42,
+          "matched": 40
+        },
+        "p0": {
+          "input": 94,
+          "output": 1,
+          "ms": 788.649,
+          "ms_min": 786.282,
+          "ms_max": 792.358,
+          "first": 786.333,
+          "rounds": 0,
+          "model": 0,
+          "proposed": 0,
+          "matched": 0
+        },
+        "p1": {
+          "input": 95,
+          "output": 1,
+          "ms": 837.7,
+          "ms_min": 798.201,
+          "ms_max": 915.167,
+          "first": 834.333,
+          "rounds": 0,
+          "model": 0,
+          "proposed": 0,
+          "matched": 0
+        },
+        "p2": {
+          "input": 96,
+          "output": 1,
+          "ms": 803.238,
+          "ms_min": 800.843,
+          "ms_max": 805.642,
+          "first": 800,
+          "rounds": 0,
+          "model": 0,
+          "proposed": 0,
+          "matched": 0
+        },
+        "p3": {
+          "input": 97,
+          "output": 1,
+          "ms": 870.669,
+          "ms_min": 868.827,
+          "ms_max": 873.246,
+          "first": 867.667,
+          "rounds": 0,
+          "model": 0,
+          "proposed": 0,
+          "matched": 0
+        },
+        "p34": {
+          "input": 128,
+          "output": 1,
+          "ms": 1027.338,
+          "ms_min": 1025.174,
+          "ms_max": 1029.049,
+          "first": 1023,
+          "rounds": 0,
+          "model": 0,
+          "proposed": 0,
+          "matched": 0
+        },
+        "p35": {
+          "input": 129,
+          "output": 1,
+          "ms": 1092.213,
+          "ms_min": 1091.027,
+          "ms_max": 1093.329,
+          "first": 1088.333,
+          "rounds": 0,
+          "model": 0,
+          "proposed": 0,
+          "matched": 0
+        }
+      },
+      "timing_ms": [
+        {
+          "rank": 0,
+          "w": 1,
+          "all": 3782.155,
+          "init": 0,
+          "prefill": 788.317,
+          "preRouted": 475.157,
+          "preSteps": 3,
+          "steps": 32,
+          "widths": "21333333321333333233333313333333",
+          "body": 2486.609,
+          "head": 104.09,
+          "sample": 0,
+          "draft": 204.748,
+          "gap": 198.392,
+          "wire": 136.943,
+          "routed": 901.12,
+          "headMM": 87.966,
+          "draft_vocab": 44.044
+        },
+        {
+          "rank": 0,
+          "w": 2,
+          "all": 4326.277,
+          "init": 0,
+          "prefill": 779.438,
+          "preRouted": 476.128,
+          "preSteps": 3,
+          "steps": 35,
+          "widths": "23333333233333333233333333233333333",
+          "body": 2771.123,
+          "head": 114.317,
+          "sample": 0,
+          "draft": 238.516,
+          "gap": 422.884,
+          "wire": 153.883,
+          "routed": 1025.463,
+          "headMM": 96.589,
+          "draft_vocab": 52.929
+        },
+        {
+          "rank": 0,
+          "w": 3,
+          "all": 3286.329,
+          "init": 0,
+          "prefill": 1058.416,
+          "preRouted": 584.794,
+          "preSteps": 5,
+          "steps": 24,
+          "widths": "333333333313333313333313",
+          "body": 1851.984,
+          "head": 79.952,
+          "sample": 0,
+          "draft": 171.261,
+          "gap": 124.716,
+          "wire": 101.451,
+          "routed": 655.649,
+          "headMM": 67.97,
+          "draft_vocab": 34.038
+        },
+        {
+          "rank": 0,
+          "w": 4,
+          "all": 3787.451,
+          "init": 0,
+          "prefill": 776.5829999999999,
+          "preRouted": 474.926,
+          "preSteps": 3,
+          "steps": 32,
+          "widths": "21333333321333333233333313333333",
+          "body": 2480.06,
+          "head": 104.158,
+          "sample": 0,
+          "draft": 204.04,
+          "gap": 222.611,
+          "wire": 146.909,
+          "routed": 893.757,
+          "headMM": 88.098,
+          "draft_vocab": 44.197
+        },
+        {
+          "rank": 1,
+          "w": 1,
+          "all": 3782.928,
+          "init": 0,
+          "prefill": 801.9549999999999,
+          "preRouted": 480.445,
+          "preSteps": 3,
+          "steps": 32,
+          "widths": "21333333321333333233333313333333",
+          "body": 2477.984,
+          "head": 103.299,
+          "sample": 27.492,
+          "draft": 44.701,
+          "gap": 327.497,
+          "wire": 102.789,
+          "routed": 907.152,
+          "headMM": 89.578,
+          "draft_vocab": 44.367
+        },
+        {
+          "rank": 1,
+          "w": 2,
+          "all": 4332.261,
+          "init": 0,
+          "prefill": 797.423,
+          "preRouted": 481.292,
+          "preSteps": 3,
+          "steps": 35,
+          "widths": "23333333233333333233333333233333333",
+          "body": 2764.881,
+          "head": 113.546,
+          "sample": 214.358,
+          "draft": 53.526,
+          "gap": 388.52700000000004,
+          "wire": 109.884,
+          "routed": 1034.162,
+          "headMM": 97.981,
+          "draft_vocab": 53.144
+        },
+        {
+          "rank": 1,
+          "w": 3,
+          "all": 3287.149,
+          "init": 0,
+          "prefill": 1083.61,
+          "preRouted": 533.328,
+          "preSteps": 5,
+          "steps": 24,
+          "widths": "333333333313333313333313",
+          "body": 1847.552,
+          "head": 79.379,
+          "sample": 20.55,
+          "draft": 34.02,
+          "gap": 222.038,
+          "wire": 82.856,
+          "routed": 658.231,
+          "headMM": 67.066,
+          "draft_vocab": 33.78
+        },
+        {
+          "rank": 1,
+          "w": 4,
+          "all": 3787.944,
+          "init": 0,
+          "prefill": 788.745,
+          "preRouted": 480.034,
+          "preSteps": 3,
+          "steps": 32,
+          "widths": "21333333321333333233333313333333",
+          "body": 2467.426,
+          "head": 103.315,
+          "sample": 27.363,
+          "draft": 44.779,
+          "gap": 356.315,
+          "wire": 90.748,
+          "routed": 908.543,
+          "headMM": 89.318,
+          "draft_vocab": 44.457
+        }
+      ],
+      "clocks": [
+        [
+          [
+            40,
+            [
+              2424,
+              2491.5,
+              2502
+            ],
+            [
+              57,
+              59.8,
+              61
+            ],
+            [
+              28.9,
+              36.8,
+              39.82
+            ],
+            [
+              91,
+              92.5,
+              96
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            40,
+            [
+              2496,
+              2499,
+              2502
+            ],
+            [
+              59,
+              59,
+              59
+            ],
+            [
+              30.08,
+              37.1,
+              38.38
+            ],
+            [
+              80,
+              87.3,
+              96
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            29,
+            [
+              2483,
+              2497.7,
+              2502
+            ],
+            [
+              55,
+              57.5,
+              58
+            ],
+            [
+              31.97,
+              37.9,
+              40.02
+            ],
+            [
+              92,
+              92.3,
+              93
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            40,
+            [
+              2483,
+              2498.1,
+              2502
+            ],
+            [
+              54,
+              57,
+              58
+            ],
+            [
+              25.97,
+              36.2,
+              39.27
+            ],
+            [
+              89,
+              90.8,
+              95
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            40,
+            [
+              2411,
+              2450.4,
+              2457
+            ],
+            [
+              56,
+              59.4,
+              60
+            ],
+            [
+              31.23,
+              38.8,
+              41.79
+            ],
+            [
+              86,
+              86.8,
+              87
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            39,
+            [
+              2450,
+              2456.1,
+              2457
+            ],
+            [
+              58,
+              59,
+              60
+            ],
+            [
+              32.57,
+              39.7,
+              40.91
+            ],
+            [
+              87,
+              88.5,
+              90
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            30,
+            [
+              2424,
+              2451.5,
+              2457
+            ],
+            [
+              56,
+              58.5,
+              59
+            ],
+            [
+              34.55,
+              40.1,
+              41.79
+            ],
+            [
+              87,
+              90,
+              96
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            40,
+            [
+              2424,
+              2452,
+              2457
+            ],
+            [
+              55,
+              57.9,
+              59
+            ],
+            [
+              28.66,
+              38.5,
+              41.17
+            ],
+            [
+              80,
+              86.8,
+              96
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        ]
+      ]
+    },
+    "flight": {
+      "client": [
+        {
+          "key": "warmg",
+          "ms": 2944.529,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 9
+            }
+          },
+          "t": "length",
+          "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+          "prompt": 94,
+          "cached": 0,
+          "tokens": 64,
+          "rounds": 36,
+          "ttft": 0.485,
+          "decode": 2.458,
+          "elapsed": 2.942,
+          "queued": 0,
+          "s": 25.6,
+          "accept": "27/43"
+        },
+        {
+          "key": "warmc",
+          "ms": 1330.701,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 131,
+            "completion_tokens": 64,
+            "total_tokens": 195,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 6
+            }
+          },
+          "t": "length",
+          "answer": "A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B",
+          "prompt": 131,
+          "cached": 0,
+          "tokens": 64,
+          "rounds": 11,
+          "ttft": 0.339,
+          "decode": 0.992,
+          "elapsed": 1.33,
+          "queued": 0,
+          "s": 63.5,
+          "accept": "52/52"
+        },
+        {
+          "key": "r0g",
+          "ms": 2768.859,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 9
+            }
+          },
+          "t": "length",
+          "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+          "prompt": 94,
+          "cached": 0,
+          "tokens": 64,
+          "rounds": 36,
+          "ttft": 0.313,
+          "decode": 2.455,
+          "elapsed": 2.768,
+          "queued": 0,
+          "s": 25.7,
+          "accept": "27/43"
+        },
+        {
+          "key": "r0s",
+          "ms": 2771.4,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 64
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 94,
+          "cached": 0,
+          "tokens": 64,
+          "rounds": 34,
+          "ttft": 0.317,
+          "decode": 2.453,
+          "elapsed": 2.771,
+          "queued": 0,
+          "s": 25.7,
+          "seed": 17,
+          "accept": "29/46"
+        },
+        {
+          "key": "r0c",
+          "ms": 1312.977,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 131,
+            "completion_tokens": 64,
+            "total_tokens": 195,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 6
+            }
+          },
+          "t": "length",
+          "answer": "A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B",
+          "prompt": 131,
+          "cached": 0,
+          "tokens": 64,
+          "rounds": 11,
+          "ttft": 0.33,
+          "decode": 0.982,
+          "elapsed": 1.312,
+          "queued": 0,
+          "s": 64.1,
+          "accept": "52/52"
+        },
+        {
+          "key": "r0p0",
+          "ms": 315.064,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "completion_tokens": 1,
+            "total_tokens": 95,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 94,
+          "cached": 0,
+          "tokens": 1,
+          "rounds": 0,
+          "ttft": 0.314,
+          "decode": 0,
+          "elapsed": 0.314,
+          "queued": 0,
+          "s": 0,
+          "accept": "0/0"
+        },
+        {
+          "key": "r0p1",
+          "ms": 317.72,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 95,
+            "completion_tokens": 1,
+            "total_tokens": 96,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 95,
+          "cached": 0,
+          "tokens": 1,
+          "rounds": 0,
+          "ttft": 0.317,
+          "decode": 0,
+          "elapsed": 0.317,
+          "queued": 0,
+          "s": 0,
+          "accept": "0/0"
+        },
+        {
+          "key": "r0p2",
+          "ms": 319.728,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 96,
+            "completion_tokens": 1,
+            "total_tokens": 97,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 96,
+          "cached": 0,
+          "tokens": 1,
+          "rounds": 0,
+          "ttft": 0.319,
+          "decode": 0,
+          "elapsed": 0.319,
+          "queued": 0,
+          "s": 0,
+          "accept": "0/0"
+        },
+        {
+          "key": "r0p3",
+          "ms": 320.518,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 97,
+            "completion_tokens": 1,
+            "total_tokens": 98,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 97,
+          "cached": 0,
+          "tokens": 1,
+          "rounds": 0,
+          "ttft": 0.32,
+          "decode": 0,
+          "elapsed": 0.32,
+          "queued": 0,
+          "s": 0,
+          "accept": "0/0"
+        },
+        {
+          "key": "r0p34",
+          "ms": 345.873,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 128,
+            "completion_tokens": 1,
+            "total_tokens": 129,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 128,
+          "cached": 0,
+          "tokens": 1,
+          "rounds": 0,
+          "ttft": 0.345,
+          "decode": 0,
+          "elapsed": 0.345,
+          "queued": 0,
+          "s": 0,
+          "accept": "0/0"
+        },
+        {
+          "key": "r0p35",
+          "ms": 355.612,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 129,
+            "completion_tokens": 1,
+            "total_tokens": 130,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 129,
+          "cached": 0,
+          "tokens": 1,
+          "rounds": 0,
+          "ttft": 0.355,
+          "decode": 0,
+          "elapsed": 0.355,
+          "queued": 0,
+          "s": 0,
+          "accept": "0/0"
+        },
+        {
+          "key": "r1p35",
+          "ms": 355.696,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 129,
+            "completion_tokens": 1,
+            "total_tokens": 130,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 129,
+          "cached": 0,
+          "tokens": 1,
+          "rounds": 0,
+          "ttft": 0.355,
+          "decode": 0,
+          "elapsed": 0.355,
+          "queued": 0,
+          "s": 0,
+          "accept": "0/0"
+        },
+        {
+          "key": "r1p34",
+          "ms": 345.492,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 128,
+            "completion_tokens": 1,
+            "total_tokens": 129,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 128,
+          "cached": 0,
+          "tokens": 1,
+          "rounds": 0,
+          "ttft": 0.345,
+          "decode": 0,
+          "elapsed": 0.345,
+          "queued": 0,
+          "s": 0,
+          "accept": "0/0"
+        },
+        {
+          "key": "r1p3",
+          "ms": 320.484,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 97,
+            "completion_tokens": 1,
+            "total_tokens": 98,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 97,
+          "cached": 0,
+          "tokens": 1,
+          "rounds": 0,
+          "ttft": 0.32,
+          "decode": 0,
+          "elapsed": 0.32,
+          "queued": 0,
+          "s": 0,
+          "accept": "0/0"
+        },
+        {
+          "key": "r1p2",
+          "ms": 315.223,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 96,
+            "completion_tokens": 1,
+            "total_tokens": 97,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 96,
+          "cached": 0,
+          "tokens": 1,
+          "rounds": 0,
+          "ttft": 0.314,
+          "decode": 0,
+          "elapsed": 0.314,
+          "queued": 0,
+          "s": 0,
+          "accept": "0/0"
+        },
+        {
+          "key": "r1p1",
+          "ms": 313.437,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 95,
+            "completion_tokens": 1,
+            "total_tokens": 96,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 95,
+          "cached": 0,
+          "tokens": 1,
+          "rounds": 0,
+          "ttft": 0.313,
+          "decode": 0,
+          "elapsed": 0.313,
+          "queued": 0,
+          "s": 0,
+          "accept": "0/0"
+        },
+        {
+          "key": "r1p0",
+          "ms": 310.06,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "completion_tokens": 1,
+            "total_tokens": 95,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 94,
+          "cached": 0,
+          "tokens": 1,
+          "rounds": 0,
+          "ttft": 0.31,
+          "decode": 0,
+          "elapsed": 0.31,
+          "queued": 0,
+          "s": 0,
+          "accept": "0/0"
+        },
+        {
+          "key": "r1c",
+          "ms": 1313.595,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 131,
+            "completion_tokens": 64,
+            "total_tokens": 195,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 6
+            }
+          },
+          "t": "length",
+          "answer": "A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B",
+          "prompt": 131,
+          "cached": 0,
+          "tokens": 64,
+          "rounds": 11,
+          "ttft": 0.329,
+          "decode": 0.984,
+          "elapsed": 1.313,
+          "queued": 0,
+          "s": 64.1,
+          "accept": "52/52"
+        },
+        {
+          "key": "r1s",
+          "ms": 2752.066,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 64
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 94,
+          "cached": 0,
+          "tokens": 64,
+          "rounds": 34,
+          "ttft": 0.316,
+          "decode": 2.436,
+          "elapsed": 2.751,
+          "queued": 0,
+          "s": 25.9,
+          "seed": 17,
+          "accept": "29/46"
+        },
+        {
+          "key": "r1g",
+          "ms": 2786.153,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 9
+            }
+          },
+          "t": "length",
+          "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+          "prompt": 94,
+          "cached": 0,
+          "tokens": 64,
+          "rounds": 36,
+          "ttft": 0.315,
+          "decode": 2.47,
+          "elapsed": 2.785,
+          "queued": 0,
+          "s": 25.5,
+          "accept": "27/43"
+        },
+        {
+          "key": "r2s",
+          "ms": 2968.473,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 64
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 94,
+          "cached": 0,
+          "tokens": 64,
+          "rounds": 34,
+          "ttft": 0.326,
+          "decode": 2.64,
+          "elapsed": 2.965,
+          "queued": 0,
+          "s": 23.9,
+          "seed": 17,
+          "accept": "29/46"
+        },
+        {
+          "key": "r2g",
+          "ms": 2777.198,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 9
+            }
+          },
+          "t": "length",
+          "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+          "prompt": 94,
+          "cached": 0,
+          "tokens": 64,
+          "rounds": 36,
+          "ttft": 0.314,
+          "decode": 2.462,
+          "elapsed": 2.776,
+          "queued": 0,
+          "s": 25.6,
+          "accept": "27/43"
+        },
+        {
+          "key": "r2c",
+          "ms": 1311.227,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 131,
+            "completion_tokens": 64,
+            "total_tokens": 195,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 6
+            }
+          },
+          "t": "length",
+          "answer": "A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B",
+          "prompt": 131,
+          "cached": 0,
+          "tokens": 64,
+          "rounds": 11,
+          "ttft": 0.328,
+          "decode": 0.982,
+          "elapsed": 1.31,
+          "queued": 0,
+          "s": 64.1,
+          "accept": "52/52"
+        },
+        {
+          "key": "r2p2",
+          "ms": 317.166,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 96,
+            "completion_tokens": 1,
+            "total_tokens": 97,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 96,
+          "cached": 0,
+          "tokens": 1,
+          "rounds": 0,
+          "ttft": 0.316,
+          "decode": 0,
+          "elapsed": 0.316,
+          "queued": 0,
+          "s": 0,
+          "accept": "0/0"
+        },
+        {
+          "key": "r2p3",
+          "ms": 319.131,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 97,
+            "completion_tokens": 1,
+            "total_tokens": 98,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 97,
+          "cached": 0,
+          "tokens": 1,
+          "rounds": 0,
+          "ttft": 0.318,
+          "decode": 0,
+          "elapsed": 0.318,
+          "queued": 0,
+          "s": 0,
+          "accept": "0/0"
+        },
+        {
+          "key": "r2p1",
+          "ms": 313.944,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 95,
+            "completion_tokens": 1,
+            "total_tokens": 96,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 95,
+          "cached": 0,
+          "tokens": 1,
+          "rounds": 0,
+          "ttft": 0.313,
+          "decode": 0,
+          "elapsed": 0.313,
+          "queued": 0,
+          "s": 0,
+          "accept": "0/0"
+        },
+        {
+          "key": "r2p0",
+          "ms": 311.211,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "completion_tokens": 1,
+            "total_tokens": 95,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 94,
+          "cached": 0,
+          "tokens": 1,
+          "rounds": 0,
+          "ttft": 0.311,
+          "decode": 0,
+          "elapsed": 0.311,
+          "queued": 0,
+          "s": 0,
+          "accept": "0/0"
+        },
+        {
+          "key": "r2p35",
+          "ms": 357.623,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 129,
+            "completion_tokens": 1,
+            "total_tokens": 130,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 129,
+          "cached": 0,
+          "tokens": 1,
+          "rounds": 0,
+          "ttft": 0.357,
+          "decode": 0,
+          "elapsed": 0.357,
+          "queued": 0,
+          "s": 0,
+          "accept": "0/0"
+        },
+        {
+          "key": "r2p34",
+          "ms": 346.436,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 128,
+            "completion_tokens": 1,
+            "total_tokens": 129,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 128,
+          "cached": 0,
+          "tokens": 1,
+          "rounds": 0,
+          "ttft": 0.345,
+          "decode": 0,
+          "elapsed": 0.346,
+          "queued": 0,
+          "s": 0,
+          "accept": "0/0"
+        },
+        {
+          "key": "t0g",
+          "ms": 2824.624,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 9
+            }
+          },
+          "t": "length",
+          "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+          "prompt": 94,
+          "cached": 0,
+          "tokens": 64,
+          "rounds": 36,
+          "ttft": 0.341,
+          "decode": 2.472,
+          "elapsed": 2.813,
+          "queued": 0,
+          "s": 25.5,
+          "accept": "27/43"
+        },
+        {
+          "key": "t1s",
+          "ms": 2753.416,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 64
+            }
+          },
+          "t": "length",
+          "answer": "",
+          "prompt": 94,
+          "cached": 0,
+          "tokens": 64,
+          "rounds": 34,
+          "ttft": 0.316,
+          "decode": 2.436,
+          "elapsed": 2.753,
+          "queued": 0,
+          "s": 25.9,
+          "seed": 17,
+          "accept": "29/46"
+        },
+        {
+          "key": "t2c",
+          "ms": 1325.812,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 131,
+            "completion_tokens": 64,
+            "total_tokens": 195,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 6
+            }
+          },
+          "t": "length",
+          "answer": "A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B C D E F G H A B",
+          "prompt": 131,
+          "cached": 0,
+          "tokens": 64,
+          "rounds": 11,
+          "ttft": 0.334,
+          "decode": 0.991,
+          "elapsed": 1.325,
+          "queued": 0,
+          "s": 63.5,
+          "accept": "52/52"
+        },
+        {
+          "key": "t3g",
+          "ms": 2804.322,
+          "status": "200",
+          "u": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 9
+            }
+          },
+          "t": "length",
+          "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+          "prompt": 94,
+          "cached": 0,
+          "tokens": 64,
+          "rounds": 36,
+          "ttft": 0.338,
+          "decode": 2.466,
+          "elapsed": 2.803,
+          "queued": 0,
+          "s": 25.6,
+          "accept": "27/43"
+        }
+      ],
+      "stats": {
+        "g": {
+          "input": 94,
+          "output": 64,
+          "ms": 2777.403,
+          "ms_min": 2768.859,
+          "ms_max": 2786.153,
+          "first": 314,
+          "rounds": 36,
+          "model": 2462.333,
+          "proposed": 43,
+          "matched": 27
+        },
+        "s": {
+          "input": 94,
+          "output": 64,
+          "ms": 2830.646,
+          "ms_min": 2752.066,
+          "ms_max": 2968.473,
+          "first": 319.667,
+          "rounds": 34,
+          "model": 2509.667,
+          "proposed": 46,
+          "matched": 29
+        },
+        "c": {
+          "input": 131,
+          "output": 64,
+          "ms": 1312.6,
+          "ms_min": 1311.227,
+          "ms_max": 1313.595,
+          "first": 329,
+          "rounds": 11,
+          "model": 982.667,
+          "proposed": 52,
+          "matched": 52
+        },
+        "p0": {
+          "input": 94,
+          "output": 1,
+          "ms": 312.112,
+          "ms_min": 310.06,
+          "ms_max": 315.064,
+          "first": 311.667,
+          "rounds": 0,
+          "model": 0,
+          "proposed": 0,
+          "matched": 0
+        },
+        "p1": {
+          "input": 95,
+          "output": 1,
+          "ms": 315.034,
+          "ms_min": 313.437,
+          "ms_max": 317.72,
+          "first": 314.333,
+          "rounds": 0,
+          "model": 0,
+          "proposed": 0,
+          "matched": 0
+        },
+        "p2": {
+          "input": 96,
+          "output": 1,
+          "ms": 317.372,
+          "ms_min": 315.223,
+          "ms_max": 319.728,
+          "first": 316.333,
+          "rounds": 0,
+          "model": 0,
+          "proposed": 0,
+          "matched": 0
+        },
+        "p3": {
+          "input": 97,
+          "output": 1,
+          "ms": 320.044,
+          "ms_min": 319.131,
+          "ms_max": 320.518,
+          "first": 319.333,
+          "rounds": 0,
+          "model": 0,
+          "proposed": 0,
+          "matched": 0
+        },
+        "p34": {
+          "input": 128,
+          "output": 1,
+          "ms": 345.934,
+          "ms_min": 345.492,
+          "ms_max": 346.436,
+          "first": 345,
+          "rounds": 0,
+          "model": 0,
+          "proposed": 0,
+          "matched": 0
+        },
+        "p35": {
+          "input": 129,
+          "output": 1,
+          "ms": 356.31,
+          "ms_min": 355.612,
+          "ms_max": 357.623,
+          "first": 355.667,
+          "rounds": 0,
+          "model": 0,
+          "proposed": 0,
+          "matched": 0
+        }
+      },
+      "timing_ms": [
+        {
+          "rank": 0,
+          "w": 1,
+          "all": 2803.136,
+          "init": 15.822,
+          "prefill": 307.72,
+          "preRouted": 222.954,
+          "preSteps": 1,
+          "steps": 36,
+          "widths": "322233223322233222222222222222222222",
+          "body": 2168.24,
+          "head": 93.336,
+          "sample": 11.575,
+          "draft": 112.735,
+          "gap": 93.707,
+          "wire": 87.205,
+          "routed": 721.09,
+          "headMM": 93.181,
+          "draft_vocab": 0
+        },
+        {
+          "rank": 0,
+          "w": 2,
+          "all": 2752.027,
+          "init": 2.489,
+          "prefill": 305.845,
+          "preRouted": 221.855,
+          "preSteps": 1,
+          "steps": 34,
+          "widths": "3332233332222222222222233333222222",
+          "body": 2118.637,
+          "head": 88.155,
+          "sample": 17.518,
+          "draft": 128.954,
+          "gap": 90.429,
+          "wire": 90.019,
+          "routed": 747.554,
+          "headMM": 88.009,
+          "draft_vocab": 0
+        },
+        {
+          "rank": 0,
+          "w": 3,
+          "all": 1324.261,
+          "init": 1.227,
+          "prefill": 322.574,
+          "preRouted": 214.774,
+          "preSteps": 1,
+          "steps": 11,
+          "widths": "33344888886",
+          "body": 886.889,
+          "head": 29.048,
+          "sample": 1.692,
+          "draft": 53.034,
+          "gap": 29.796999999999997,
+          "wire": 40.046,
+          "routed": 419.834,
+          "headMM": 28.995,
+          "draft_vocab": 0
+        },
+        {
+          "rank": 0,
+          "w": 4,
+          "all": 2793.999,
+          "init": 12.014,
+          "prefill": 308.776,
+          "preRouted": 223.218,
+          "preSteps": 1,
+          "steps": 36,
+          "widths": "322233223322233222222222222222222222",
+          "body": 2160.66,
+          "head": 93.212,
+          "sample": 11.989,
+          "draft": 114.593,
+          "gap": 92.755,
+          "wire": 92.146,
+          "routed": 718.31,
+          "headMM": 93.059,
+          "draft_vocab": 0
+        },
+        {
+          "rank": 1,
+          "w": 1,
+          "all": 2788.961,
+          "init": 1.279,
+          "prefill": 307.698,
+          "preRouted": 225.652,
+          "preSteps": 1,
+          "steps": 36,
+          "widths": "322233223322233222222222222222222222",
+          "body": 2161.145,
+          "head": 95.712,
+          "sample": 18.349,
+          "draft": 110.028,
+          "gap": 94.74900000000001,
+          "wire": 52.107,
+          "routed": 726.071,
+          "headMM": 95.568,
+          "draft_vocab": 0
+        },
+        {
+          "rank": 1,
+          "w": 2,
+          "all": 2751.719,
+          "init": 1.668,
+          "prefill": 305.825,
+          "preRouted": 225.455,
+          "preSteps": 1,
+          "steps": 34,
+          "widths": "3332233332222222222222233333222222",
+          "body": 2106.378,
+          "head": 90.477,
+          "sample": 28.066,
+          "draft": 128.267,
+          "gap": 91.03799999999998,
+          "wire": 46.176,
+          "routed": 754.032,
+          "headMM": 90.34,
+          "draft_vocab": 0
+        },
+        {
+          "rank": 1,
+          "w": 3,
+          "all": 1324.785,
+          "init": 1.062,
+          "prefill": 322.495,
+          "preRouted": 219.328,
+          "preSteps": 1,
+          "steps": 11,
+          "widths": "33344888886",
+          "body": 884.316,
+          "head": 29.39,
+          "sample": 6.892,
+          "draft": 51.014,
+          "gap": 29.616999999999997,
+          "wire": 23.518,
+          "routed": 424.712,
+          "headMM": 29.344,
+          "draft_vocab": 0
+        },
+        {
+          "rank": 1,
+          "w": 4,
+          "all": 2794.129,
+          "init": 11.689,
+          "prefill": 308.73,
+          "preRouted": 226.589,
+          "preSteps": 1,
+          "steps": 36,
+          "widths": "322233223322233222222222222222222222",
+          "body": 2150.399,
+          "head": 95.926,
+          "sample": 19.788,
+          "draft": 113.172,
+          "gap": 94.424,
+          "wire": 43.286,
+          "routed": 725.252,
+          "headMM": 95.776,
+          "draft_vocab": 0
+        }
+      ],
+      "clocks": [
+        [
+          [
+            30,
+            [
+              2411,
+              2492.7,
+              2509
+            ],
+            [
+              56,
+              56.2,
+              57
+            ],
+            [
+              18.82,
+              31.2,
+              35.84
+            ],
+            [
+              94,
+              94.7,
+              96
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            20,
+            [
+              2509,
+              2509,
+              2509
+            ],
+            [
+              56,
+              56,
+              56
+            ],
+            [
+              33.21,
+              34.9,
+              38.93
+            ],
+            [
+              94,
+              94.5,
+              95
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            10,
+            [
+              2502,
+              2502,
+              2502
+            ],
+            [
+              53,
+              54.5,
+              56
+            ],
+            [
+              32.08,
+              36.6,
+              41.07
+            ],
+            [
+              95,
+              95,
+              95
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            30,
+            [
+              2424,
+              2494.8,
+              2509
+            ],
+            [
+              55,
+              55.8,
+              57
+            ],
+            [
+              21.24,
+              31.5,
+              34.6
+            ],
+            [
+              94,
+              94.7,
+              96
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            30,
+            [
+              2431,
+              2452.7,
+              2457
+            ],
+            [
+              59,
+              59.3,
+              61
+            ],
+            [
+              22.63,
+              34.7,
+              39.21
+            ],
+            [
+              94,
+              94.7,
+              96
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            20,
+            [
+              2457,
+              2457,
+              2457
+            ],
+            [
+              58,
+              58.5,
+              59
+            ],
+            [
+              36.7,
+              38.5,
+              42.89
+            ],
+            [
+              94,
+              94.5,
+              95
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            10,
+            [
+              2444,
+              2450.5,
+              2457
+            ],
+            [
+              55,
+              57,
+              59
+            ],
+            [
+              35.8,
+              40.4,
+              44.94
+            ],
+            [
+              95,
+              95,
+              95
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            30,
+            [
+              2437,
+              2453.7,
+              2457
+            ],
+            [
+              58,
+              58.3,
+              60
+            ],
+            [
+              24.53,
+              34.9,
+              38.14
+            ],
+            [
+              94,
+              94.7,
+              96
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        ]
+      ]
+    }
+  }
+}
