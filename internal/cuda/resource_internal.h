@@ -41,6 +41,7 @@ typedef struct lf_allocation_lease {
 typedef struct lf_module {
   lf_context *context;
   CUmodule handle;
+  int has_grid_hints;
   atomic_int state;
   atomic_int active_operations;
   atomic_int children;
@@ -49,6 +50,7 @@ typedef struct lf_module {
 typedef struct lf_function {
   lf_module *module;
   CUfunction handle;
+  int resident_grid;
   atomic_int state;
   atomic_int active_operations;
 } lf_function;

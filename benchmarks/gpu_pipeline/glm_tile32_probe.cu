@@ -1,6 +1,7 @@
 // nvcc -O3 -lineinfo -std=c++17 -arch=sm_121a glm_tile32_probe.cu -lcuda -o tile
 // tile trio/rank0.cubin tile32/rank0.cubin rows unique [check]
-// -DLF_COMPARE_PACKED: both modules take the same prepared K32 bank.
+// -DLF_COMPARE_PACKED: each module prepares its own K32 bank from the same input.
+// -DLF_COMPARE_INTERLEAVED: verify the candidate's K32 pairs and occupancy.
 // Layer 3, TP2 local. Include grouping, both projections and combine.
 // Synthetic inputs use discrete signed magnitudes and exact block scales.
 #include <cuda.h>
@@ -46,8 +47,24 @@ int main(int argc,char **argv){
   }
   constexpr int stride=7077936;
   auto bank=buf<unsigned char>(stride*unique),packed=buf<unsigned char>(stride*unique);
-  auto prep=sym(mod[1],"glm_routed_3_prepare_bank");
-  auto copy=sym(mod[1],"glm_routed_3_prepare_bank_copy");
+  auto reference=bank;
+#ifdef LF_COMPARE_PACKED
+  reference=buf<unsigned char>(stride*unique);
+#endif
+  int grid[2][2]={{256,256},{256,256}};
+#ifdef LF_COMPARE_INTERLEAVED
+  int sms;
+  OK(cudaDeviceGetAttribute(&sms,cudaDevAttrMultiProcessorCount,0));
+  for(int i=0;i<2;i++){
+    CUdeviceptr ptr;size_t bytes;int active;
+    OK(cuModuleGetGlobal(&ptr,&bytes,mod[1],i?"lf_grid_glm_routed_3_down":"lf_grid_glm_routed_3_gate_up"));
+    CHECK(bytes==1);
+    OK(cuOccupancyMaxActiveBlocksPerMultiprocessor(&active,i?down[1]:gate[1],128,0));
+    CHECK(active>0);
+    if(active*sms<256)grid[1][i]=active*sms;
+    fprintf(stderr,"projection=%d sms=%d active=%d grid=%d\n",i,sms,active,grid[1][i]);
+  }
+#endif
   auto tmp=buf<unsigned char>(stride);
   unsigned state=12347;
   auto next=[&](){state=1664525u*state+1013904223u;return state>>24;};
@@ -62,12 +79,32 @@ int main(int argc,char **argv){
 #endif
     }
     *(float*)(p+2359296)=1.f/64;
+#ifdef LF_COMPARE_INTERLEAVED
+    if(i%3==0)*(float*)(p+2359296)=1.f/128;
+#endif
   }
-  for(int e=0;e<unique;e++){
-    run(prep,256,256,bank+e*stride,tmp);
-    run(copy,256,256,tmp,packed+e*stride);
+  for(int a=reference==bank?1:0;a<2;a++){
+    auto prep=sym(mod[a],"glm_routed_3_prepare_bank");
+    auto copy=sym(mod[a],"glm_routed_3_prepare_bank_copy");
+    for(int e=0;e<unique;e++){
+      run(prep,256,256,bank+e*stride,tmp);
+      run(copy,256,256,tmp,(a?packed:reference)+e*stride);
+    }
   }
   OK(cudaDeviceSynchronize());
+#ifdef LF_COMPARE_INTERLEAVED
+  CHECK(reference!=bank);
+  for(int e=0;e<unique;e++){
+    auto r=reference+e*stride,p=packed+e*stride;
+    constexpr int span=2359296,step=span+16;
+    for(int i=0;i<span;i+=576){
+      CHECK(!memcmp(r+i,p+2*i,576));
+      CHECK(!memcmp(r+step+i,p+2*i+576,576));
+    }
+    CHECK(!memcmp(r+span,p+2*span,16));
+    CHECK(!memcmp(r+step+span,p+step+span,16+step));
+  }
+#endif
   auto c=buf<int>(5);c[3]=rows;
   auto x=buf<B>(32*4096);
   auto ids=buf<int>(256),map=buf<int>(288);
@@ -86,10 +123,10 @@ int main(int argc,char **argv){
 #else
     constexpr int mixed=1;
 #endif
-    auto b=(a||!mixed)?packed:bank;
+    auto b=a?packed:reference;
     run(group[a],1,128,c,ids,act[a]);
-    run(gate[a],(a||!mixed)?256:4096,128,c,x,ids,map,b,act[a]);
-    run(down[a],(a||!mixed)?256:16384,128,c,act[a],ids,mix,map,b,part[a]);
+    run(gate[a],(a||!mixed)?grid[a][0]:4096,128,c,x,ids,map,b,act[a]);
+    run(down[a],(a||!mixed)?grid[a][1]:16384,128,c,act[a],ids,mix,map,b,part[a]);
     run(combine[a],512,256,c,ids,part[a],out[a],mix);
   };
   step(0);step(1);OK(cudaDeviceSynchronize());
@@ -116,7 +153,7 @@ int main(int argc,char **argv){
       float scale=ldexpf(1.f+(code%8)/8.f,int(code/8)-7);
       total+=float(values[j])*lut[b&7]*(b&8?-scale:scale);
     }
-    return float(total/64);
+    return float(total*(*(float*)(plane+2359296)));
   };
   float oracle=0;
   for(int i=0;i<rows*8;i++){

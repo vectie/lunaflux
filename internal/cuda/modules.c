@@ -3,6 +3,15 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* One-byte AOT symbols declare a grid-stride contract, never a fixed
+ * hardware limit. Missing metadata preserves the original launch. */
+static int lf_grid_hint(lf_context *context, CUmodule module, const char *name) {
+  CUdeviceptr address = 0;
+  size_t size = 0;
+  return context->api->cuModuleGetGlobal &&
+    context->api->cuModuleGetGlobal(&address, &size, module, name) == 0 && size == 1;
+}
+
 static int32_t lf_close_module(lf_module *module) {
   if (module == NULL) return LF_INVALID_ARGUMENT;
   if (atomic_load(&module->state) == LF_RESOURCE_CLOSED) return LF_OK;
@@ -84,6 +93,7 @@ lf_module *lunaflux_cuda_module_load(
   atomic_fetch_add(&context->children, 1);
   module->context = context;
   module->handle = handle;
+  module->has_grid_hints = lf_grid_hint(context, handle, "lf_resident_grid_v1");
   atomic_store(&module->state, LF_RESOURCE_LIVE);
   lf_operation_end(&context->active_operations);
   return module;
@@ -161,6 +171,11 @@ lf_function *lunaflux_cuda_function_load(
   atomic_fetch_add(&module->children, 1);
   function->module = module;
   function->handle = handle;
+  if (module->has_grid_hints) {
+    char hint[sizeof("lf_grid_") + 128] = "lf_grid_";
+    memcpy(hint + sizeof("lf_grid_") - 1, terminated_name, (size_t)name_length + 1);
+    function->resident_grid = lf_grid_hint(module->context, module->handle, hint);
+  }
   atomic_store(&function->state, LF_RESOURCE_LIVE);
   lf_operation_end(&module->active_operations);
   return function;

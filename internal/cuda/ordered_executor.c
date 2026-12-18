@@ -10,6 +10,27 @@
 
 #include "ordered_projection.c"
 
+/* Called with a live function and a current context, before graph capture.
+ * One resident wave suffices only for explicitly marked grid-stride kernels.
+ * A missing occupancy query leaves the declared work cap unchanged. */
+static void lf_fit_resident_grid(lf_context *context, lf_ordered_kernel *kernel) {
+  int32_t *d = kernel->dimensions;
+  lf_cuda_api *api = context->api;
+  if (!kernel->function->resident_grid || d[1] != 1 || d[2] != 1 ||
+      d[4] != 1 || d[5] != 1 || d[6] != 0 ||
+      !api->cuDeviceGetAttribute || !api->cuOccupancyMaxActiveBlocksPerMultiprocessor)
+    return;
+  enum { LF_MULTIPROCESSOR_COUNT = 16 };
+  int active = 0;
+  int32_t sms = 0;
+  if (api->cuDeviceGetAttribute(&sms, LF_MULTIPROCESSOR_COUNT, context->device) ||
+      api->cuOccupancyMaxActiveBlocksPerMultiprocessor(
+        &active, kernel->function->handle, d[3], 0) || active <= 0 || sms <= 0)
+    return;
+  int64_t blocks = (int64_t)sms * active;
+  if (blocks < d[0]) d[0] = (int32_t)blocks;
+}
+
 static int32_t lf_prepare_dynamic_shared_memory(
   lf_ordered_executor *executor,
   lf_ordered_kernel *kernel
@@ -328,6 +349,8 @@ lf_ordered_executor *lunaflux_cuda_ordered_executor_create_with_projections(
     return executor;
   }
   executor->event = event;
+  for (int32_t i = 0; i < kernel_count; i++)
+    lf_fit_resident_grid(context, &executor->kernels[i]);
   *status = lf_ordered_projection_prepare(executor);
   if (*status == LF_OK) *status = lf_ordered_graph_prepare(executor, policy);
   if (*status != LF_OK) {

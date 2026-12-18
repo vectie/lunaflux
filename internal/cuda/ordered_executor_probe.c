@@ -229,6 +229,17 @@ static void *lf_ordered_poll_thread(void *opaque) {
 }
 #endif
 
+static CUresult lf_ordered_sms(int32_t *count, int32_t attribute, CUdevice device) {
+  (void)device;
+  *count = 1;
+  return attribute == 16 ? 0 : 1;
+}
+
+static CUresult lf_ordered_active(int *count, CUfunction fn, int threads, size_t bytes) {
+  *count = 1;
+  return fn == LF_FAKE_FUNCTION && threads == 32 && !bytes ? 0 : 1;
+}
+
 static int32_t lf_run_ordered_executor_probe(int mode) {
   lf_ordered_probe_state state;
   memset(&state, 0, sizeof(state));
@@ -255,10 +266,13 @@ static int32_t lf_run_ordered_executor_probe(int mode) {
   api.cuModuleUnload = lf_ordered_module_unload;
   api.cuMemFree = lf_ordered_memory_free;
   api.cuLaunchKernel = lf_ordered_launch;
+  api.cuDeviceGetAttribute = lf_ordered_sms;
+  api.cuOccupancyMaxActiveBlocksPerMultiprocessor = lf_ordered_active;
   lf_context *context = lf_ordered_make_context(&api);
   lf_child *stream = lf_ordered_make_stream(context);
   lf_module *module = lf_ordered_make_module(context);
   lf_function *function = lf_ordered_make_function(module);
+  function->resident_grid = mode == 0;
   lf_allocation *allocation = lf_ordered_make_allocation(context);
   lf_function **functions =
     (lf_function **)moonbit_make_extern_ref_array_raw(2);
@@ -278,7 +292,8 @@ static int32_t lf_run_ordered_executor_probe(int mode) {
   allocations[1] = allocation;
   for (int32_t index = 0; index < 2; index += 1) {
     int32_t base = index * 7;
-    dimensions[base] = 1;
+    // The fake device admits one block. The fake launch rejects larger grids.
+    dimensions[base] = mode == 0 && index == 0 ? 4 : 1;
     dimensions[base + 1] = 1;
     dimensions[base + 2] = 1;
     dimensions[base + 3] = 32;

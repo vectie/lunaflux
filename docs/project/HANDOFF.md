@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-18 · [K32 interleaved expert experiment](../GLM_TP_INTERLEAVED_2026-12-18.md)
+
+- Use separate prepared banks for comparisons. Pairing gate and up moves the first global multiplier, and testing with two identical multipliers can hide a wrong offset. Verify every K32 record and the down plane before timing.
+- LF_GATE_TRANSPOSE leaves down at 59 registers. LF_EXPERT_TRANSPOSE enables both projections and overrides that choice. The narrow register rotation uses LF_K32_DOUBLE_BUFFER. LF_K32_INTERLEAVE applies to both narrow and full group readers.
+- Only grid-stride kernels may publish the one-byte lf_grid_<function> hint under lf_resident_grid_v1. Occupancy is queried during ordered executor setup, before capture. Verify actual CUPTI grids independently of the harness. On these GB10s gate/up used 240 blocks and down stayed at 256. All four AOT switches stay experimental.
+
 ## 2026-12-18 · [Transposed BF16 expert groups](../GLM_TP_TRANSPOSE_2026-12-18.md)
 
 - The original K32 warp already shares each weight record across grouped jobs. Transposing the operands for up to eight jobs halves HMMA and scale conversions but leaves 128-bit weight loads and E2M1 pair conversions unchanged. Keep LF_EXPERT_TRANSPOSE off by default.

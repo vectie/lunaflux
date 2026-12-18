@@ -67,6 +67,11 @@ test "packed transport reaches recurrent and sparse GLM experts and startup budg
     assert_eq(source.contains("lf_narrow_dot<2,4096,"), i == 10)
     assert_eq(source.contains("lf_narrow_dot<1,1024,"), i == 10)
     assert_eq(source.contains("if(ids[8]<0)"), i == 10)
+    assert_eq(source.contains("lf_resident_grid_v1"), i == 10)
+    assert_eq(source.contains("LF_K32_INTERLEAVE"), i == 10)
+    assert_eq(source.contains("slots[(k+1)&1]"), i == 10)
+    assert_eq(source.contains("defined(LF_GATE_TRANSPOSE) && 2 == 2"), i == 10)
+    assert_eq(source.contains("defined(LF_GATE_TRANSPOSE) && 1 == 2"), i == 10)
     assert_eq(
       source.contains("bulk rows; producers=32; consumers=256; stages=2"),
       i is (6 | 7),

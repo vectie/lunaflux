@@ -41,7 +41,11 @@ fn bf16_mma_source(
     ]),
   ])
   let gate =
+    $|#ifdef LF_K32_INTERLEAVE
+    $|__nv_bfloat16 gate=__float2bfloat16_rn(d[0][j][i]*(*((const float*)(w+\{2L*step-32L}ULL))));
+    $|#else
     $|__nv_bfloat16 gate=__float2bfloat16_rn(d[0][j][i]*(*((const float*)(w+\{step-16L}ULL))));
+    $|#endif
     $|__nv_bfloat16 up=__float2bfloat16_rn(d[1][j][i]*(*((const float*)(w+\{2L*step-16L}ULL))));
     $|\{clamp}
     $|float g=__bfloat162float(gate);
@@ -73,7 +77,7 @@ fn bf16_mma_source(
       $| if(local>=\{plan.local_experts().length()})local=-1;
       $| const unsigned char *w=bank+(local<0?0:local)*\{stride}ULL+\{if down {2L*step} else {0L}}ULL;
       $| const int *ids=meta+1+\{jobs}+group*16;
-      $|#ifdef LF_EXPERT_TRANSPOSE
+      $|#if defined(LF_EXPERT_TRANSPOSE) || (defined(LF_GATE_TRANSPOSE) && \{m} == 2)
       $| // Groups are dense and -1 padded. This check is warp uniform, including
       $| // repeated experts within a row. Larger groups keep the full 16-row path.
       $| if(ids[8]<0){
@@ -114,6 +118,12 @@ fn bf16_mma_source(
     grouping_kernel(symbol + "_group", rows, selected, meta) +
     (
       $|
+      $|#ifdef LF_RESIDENT_GRID
+      $|extern "C" {
+      $| __device__ unsigned char lf_grid_\{symbol}_gate_up;
+      $| __device__ unsigned char lf_grid_\{symbol}_down;
+      $|}
+      $|#endif
       $|extern "C" __global__ void \{symbol}_gate_up(const int*,const __nv_bfloat16 *input,const int*,const int *expert_map,const unsigned char *bank,__nv_bfloat16 *activation){
       $|\{body(false)}
       $|}

@@ -1,7 +1,8 @@
 ///|
 /// One warp consumes 32 output channels by 32 input columns. Its record
 /// has 512 bytes of packed values and 64 bytes of E4M3 block scales.
-/// Preserve the checkpoint's three planes and trailing global multipliers.
+/// The interleaved bank has two adjacent K32 records, then both global
+/// multipliers after the last pair. The down plane and total size are fixed.
 fn bf16_mma_bank(
   plan : @precision_ir.ExpertMlpPrecision,
   symbol : String,
@@ -29,7 +30,11 @@ fn bf16_mma_bank(
     $|  unsigned char *b=dst+p*\{span+16L}ULL;
     $|  for(unsigned long long tile=tid/32;tile<\{bytes/512L}ULL;tile+=gridDim.x*blockDim.x/32){
     $|   const unsigned long long col=(tile/(K/32))*32,k=tile%(K/32);
+    $|#ifdef LF_K32_INTERLEAVE
+    $|   unsigned *record=(unsigned*)(p<2?dst+(tile*2+p)*576:b+tile*576);
+    $|#else
     $|   unsigned *record=(unsigned*)(b+tile*576);
+    $|#endif
     $|   unsigned words[4];
     $|   #pragma unroll
     $|   for(int j=0;j<4;j++){
@@ -48,7 +53,11 @@ fn bf16_mma_bank(
     $|    }
     $|   }
     $|  }
-    $|  if(!tid)((uint4*)(b+\{span}ULL))[0]=make_uint4(*(const unsigned*)(a+\{span}ULL),0,0,0);
+    $|  unsigned char *scale=b+\{span}ULL;
+    $|#ifdef LF_K32_INTERLEAVE
+    $|  if(p==0)scale=dst+\{2L*span}ULL;
+    $|#endif
+    $|  if(!tid)((uint4*)scale)[0]=make_uint4(*(const unsigned*)(a+\{span}ULL),0,0,0);
     $| }
     $|}
     $|extern "C" __global__ void \{symbol}_prepare_bank_copy(const uint4 *a,uint4 *b){
@@ -72,7 +81,28 @@ fn bf16_mma_helpers() -> String {
     #| asm("mul.rn.bf16x2 %0,%1,%2;" : "=r"(out) : "r"(x),"r"(0x7e807e80u));
     #| return out;
     #|}
-    #|#ifdef LF_EXPERT_TRANSPOSE
+    #|#ifdef LF_RESIDENT_GRID
+    #|extern "C" { __device__ unsigned char lf_resident_grid_v1; }
+    #|#endif
+    #|template<int M,int STEP>
+    #|__device__ __forceinline__ const uint4* lf_record(const unsigned char* base,unsigned long long block,int m){
+    #|#ifdef LF_K32_INTERLEAVE
+    #| if constexpr(M==2)return (const uint4*)(base+(block*2+m)*576);
+    #|#endif
+    #| return (const uint4*)(base+block*576+m*STEP);
+    #|}
+    #|#if defined(LF_EXPERT_TRANSPOSE) || defined(LF_GATE_TRANSPOSE)
+    #|template<int M> struct lf_weight_slot { uint4 bits[M],factors[M]; };
+    #|template<int M,int STEP>
+    #|__device__ __forceinline__ void lf_fill_slot(lf_weight_slot<M>& dst,const unsigned char* base,unsigned long long block){
+    #| unsigned lane=threadIdx.x%32;
+    #| #pragma unroll
+    #| for(int m=0;m<M;m++){
+    #|  const uint4* record=lf_record<M,STEP>(base,block,m);
+    #|  dst.bits[m]=__ldg(record+lane);
+    #|  dst.factors[m]=__ldg(record+32+lane/8);
+    #| }
+    #|}
     #|// m16n8: the m axis is now output channels, n is routed jobs.
     #|// A warp still consumes one 576-byte record per plane per K32.
     #|// The two m16 halves share the same activation fragment.
@@ -82,16 +112,22 @@ fn bf16_mma_helpers() -> String {
     #| const unsigned g=threadIdx.x%32/4,t=threadIdx.x%4;
     #| const unsigned* a=(const unsigned*)(x+(unsigned long long)(job<0?0:job)*K);
     #| const unsigned pick=(g&1)?0x31:0x20;
-    #| const uint4* first=(const uint4*)(base+tile*(K/32)*576ULL);
+    #| const unsigned long long first=tile*(K/32);
+    #|#ifdef LF_K32_DOUBLE_BUFFER
+    #| lf_weight_slot<M> slots[2];
+    #| lf_fill_slot<M,STEP>(slots[0],base,first);
+    #|#endif
     #| #pragma unroll 2
     #| for(int k=0;k<K/32;k++){
-    #|  uint4 bits[M],factors[M];
-    #|  #pragma unroll
-    #|  for(int m=0;m<M;m++){
-    #|   const uint4* record=first+k*36+m*(STEP/16);
-    #|   bits[m]=__ldg(record+threadIdx.x%32);
-    #|   factors[m]=__ldg(record+32+g/2);
-    #|  }
+    #|#ifdef LF_K32_DOUBLE_BUFFER
+    #|  if(k+1<K/32)lf_fill_slot<M,STEP>(slots[(k+1)&1],base,first+k+1);
+    #|  auto& slot=slots[k&1];
+    #|#else
+    #|  lf_weight_slot<M> slot;
+    #|  lf_fill_slot<M,STEP>(slot,base,first+k);
+    #|#endif
+    #|  auto& bits=slot.bits;
+    #|  auto& factors=slot.factors;
     #|  #pragma unroll
     #|  for(int h=0;h<2;h++){
     #|   int r=16*k+8*h+t;
@@ -129,20 +165,21 @@ fn bf16_mma_helpers() -> String {
     #| const unsigned* b=(const unsigned*)(x+(unsigned long long)(jb<0?0:jb)*K);
     #| #pragma unroll 2
     #| for(int k=0;k<K/32;k++){
-    #|  const unsigned char* w=base+(tile*(K/32)+k)*576ULL;
+    #|  unsigned long long block=tile*(K/32)+k;
     #|#ifdef LF_TILE_PIPELINE
     #|  // Prime the next K32 record without crossing the end of the tile.
     #|  #pragma unroll
     #|  for(int m=0;m<M;m++){
     #|   if(k+1<K/32 && lane<5)
-    #|    asm volatile("prefetch.global.L2 [%0];" :: "l"(w+m*STEP+576+lane*128));
+    #|    asm volatile("prefetch.global.L2 [%0];" :: "l"(lf_record<M,STEP>(base,block+1,m)+lane*8));
     #|  }
     #|#endif
     #|  uint4 v[M],s[M];
     #|  #pragma unroll
     #|  for(int m=0;m<M;m++){
-    #|   v[m]=((const uint4*)(w+m*STEP))[lane];
-    #|   s[m]=((const uint4*)(w+m*STEP))[32+t];
+    #|   const uint4* record=lf_record<M,STEP>(base,block,m);
+    #|   v[m]=record[lane];
+    #|   s[m]=record[32+t];
     #|  }
     #|  #pragma unroll
     #|  for(int h=0;h<2;h++){
