@@ -32,12 +32,14 @@ int lf_process_spawn_approved(
   /* Snapshot deployment-time runtime settings before fork. The child does
    * not allocate or call getenv after fork. Request data never enters env. */
   static const char *const names[] = {
-    "LD_LIBRARY_PATH", "NCCL_SOCKET_IFNAME", "NCCL_IB_HCA", "NCCL_DEBUG"
+    "LD_LIBRARY_PATH", "NCCL_SOCKET_IFNAME", "NCCL_IB_HCA", "NCCL_DEBUG",
+    "NCCL_PROTO"
   };
-  char values[4][PATH_MAX + 1];
-  char *runtime_environment[5];
+  enum { name_count = sizeof(names) / sizeof(names[0]) };
+  char values[name_count][PATH_MAX + 1];
+  char *runtime_environment[name_count + 1];
   size_t environment_count = 0;
-  for (size_t i = 0; i < 4; i++) {
+  for (size_t i = 0; i < name_count; i++) {
     const char *value = getenv(names[i]);
     if (value == NULL && i == 0) {
       value = "/opt/lunaflux/lib:/usr/local/nvidia/lib64:/usr/local/nvidia/lib:/usr/lib/x86_64-linux-gnu";

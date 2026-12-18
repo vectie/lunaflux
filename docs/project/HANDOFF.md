@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-18 · [TP2 wire accounting and protocol comparison](../GLM_TP_WIRE_2026-12-18.md)
+
+- `traffic-sites` prints rank-local payload per row. Use the worker's submitted width histogram, not output length, to count the work. Port data includes prefill, rejected rows, vocabulary and transport overhead. Rank 0 used rocep1s0f1, rank 1 rocep1s0f0.
+- The inherited worker previously dropped `NCCL_PROTO`. Both ranks now accept the same optional operator setting. Verify the worker environment, not just the launcher. Keep auto as default. Simple cut fixed-length TX by 37% with the same outputs but did not improve verification latency.
+- TF whole and split prompt paths differ. For an even prompt the split path sends half the FP32 rows to their owners and returns half the BF16 results. Rounding the partial sums before reduction is not equivalent. The 45-layer CSV is a model calibrated against aggregate counters, not a per-layer hardware trace.
+
 ## 2026-12-18 · [BF16 tiles, prompt timing and Q4 placement](../GLM_TILE32_MTP_2026-12-18.md)
 
 - Keep `bf16-mma` opt-in. Rebuild the AOT expert bank and service together. The byte count is unchanged but the K32 lane order differs. The changed accumulation order shifts greedy decode. The 17 boundary case again exhausted 1024 tokens without an answer.

@@ -19,6 +19,8 @@ pub fn GlmDecoderSlice::submit(
       plan_sequence=self.plan_sequence + 1UL,
       global_sequence=self.global_sequence,
     )
+    // Count physical collective frames, including retries, never cached tokens.
+    self.submitted_by_width[live_rows - 1] += 1UL
   } else if self.queue is Some(queue) {
     for stage in 0..<self.launch_count {
       queue.enqueue(stage)

@@ -201,7 +201,7 @@ async fn run_rank(
       startup,
       pipeline,
       clock,
-      stage.replay_graph_count() > 0,
+      stage,
       plan.verifier(),
       head,
     )
@@ -254,7 +254,7 @@ async fn worker_exchange(
   startup : @wire.WorkerStartupContract,
   pipeline : @pipeline.BatchedTensorPipeline,
   clock : @clock.MonotonicClock,
-  graphs : Bool,
+  stage : @glm.GlmDecoderStage,
   verifier : VerificationSession?,
   head : ProposalHead?,
 ) -> Unit {
@@ -278,6 +278,8 @@ async fn worker_exchange(
     @wire.worker_graph_telemetry_frame_capacity(),
     b'\x00',
   )
+  let graphs = stage.replay_graph_count() > 0
+  let mut widths = stage.submitted_widths()
   let mut previous = startup.predecessor_value()
   let mut hits = 0UL
   let mut misses = 0UL
@@ -314,12 +316,20 @@ async fn worker_exchange(
       if verifier is Some(session) {
         if session.id == release.request_id &&
           session.generation == release.generation {
+          let current = stage.submitted_widths()
+          let histogram = StringBuilder()
+          for i, count in current {
+            if count != widths[i] {
+              histogram.write_string(" width\{i+1}=\{count-widths[i]}")
+            }
+          }
+          widths = current
           let (shard_ms, wait_ms, send_ms, shard_calls) = match head {
             Some(h) => (h.shard_ms, h.wait_ms, h.send_ms, h.shard_calls)
             None => (0UL, 0UL, 0UL, 0)
           }
           @stdio.stderr.write(
-            "GLM verification strategy=\{session.policy.strategy} attempted=\{session.attempted} proposed=\{session.proposed} matched=\{session.accepted} rollbacks=\{session.rejected} verification_ms=\{session.verification_ms} singles=\{session.single} baseline_ms=\{session.baseline_ms} one=\{session.depth.one} two=\{session.depth.two} first_hits=\{session.depth.first_hits} reached=\{session.depth.reached} second_hits=\{session.depth.second_hits} one_ms=\{session.depth.one_ms} two_ms=\{session.depth.two_ms} copies=\{session.depth.copies} copy_matched=\{session.depth.copy_matched} copy_ms=\{session.depth.copy_ms} prefill_ms=\{prefill_ms} prefill_rows=\{prefill_rows} proposal_ms=\{proposal_ms} shard_ms=\{shard_ms} wait_ms=\{wait_ms} send_ms=\{send_ms} shard_calls=\{shard_calls} decode_digest=\{session.decode_digest}\n",
+            "GLM verification strategy=\{session.policy.strategy} attempted=\{session.attempted} proposed=\{session.proposed} matched=\{session.accepted} rollbacks=\{session.rejected} verification_ms=\{session.verification_ms} singles=\{session.single} baseline_ms=\{session.baseline_ms} one=\{session.depth.one} two=\{session.depth.two} first_hits=\{session.depth.first_hits} reached=\{session.depth.reached} second_hits=\{session.depth.second_hits} one_ms=\{session.depth.one_ms} two_ms=\{session.depth.two_ms} copies=\{session.depth.copies} copy_matched=\{session.depth.copy_matched} copy_ms=\{session.depth.copy_ms} prefill_ms=\{prefill_ms} prefill_rows=\{prefill_rows} proposal_ms=\{proposal_ms} shard_ms=\{shard_ms} wait_ms=\{wait_ms} send_ms=\{send_ms} shard_calls=\{shard_calls} decode_digest=\{session.decode_digest}\{histogram.to_string()}\n",
           )
         }
         session.retire(release.request_id, release.generation)

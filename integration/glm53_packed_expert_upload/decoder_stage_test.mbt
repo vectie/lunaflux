@@ -204,6 +204,14 @@ test "TP payload separates live rows from fixed output slots on both ranks" {
       defer stage.close()
       let payload = stage.tensor_payload()
       assert_eq(payload.reductions, 90)
+      let sites = stage.tensor_sites()
+      assert_eq(sites.length(), payload.reductions)
+      for index, site in sites {
+        assert_eq(site.layer, index / 2)
+        assert_eq(site.sublayer, index % 2)
+        assert_true(site.bytes_per_row > 0L)
+      }
+      assert_eq(stage.submitted_widths().length(), 32)
       assert_eq(payload.attention_per_row, 45L * 4096L * 4L)
       let expert_width = match placement {
         ExpertPartialsFloat32 => 9L * 4L

@@ -10,7 +10,7 @@ async fn main {
     return
   }
   guard @env.args() is [_, mode, kernel_root, manifest] else {
-    fail("plan|traffic|export|rank1|serve KERNEL_ROOT MANIFEST")
+    fail("plan|traffic|traffic-sites|export|rank1|serve KERNEL_ROOT MANIFEST")
   }
   let kernels = @approved_fs.ApprovedRoot::open_absolute(kernel_root)
   defer kernels.close()
@@ -18,11 +18,19 @@ async fn main {
   guard plan.kernel_root == kernel_root else { fail("kernel root mismatch") }
   let root = @approved_fs.ApprovedRoot::open_absolute(plan.model_root)
   defer root.close()
-  if mode == "traffic" {
+  if mode == "traffic" || mode == "traffic-sites" {
     let spec = inspect_spec(root)
     for ordinal in 0..<2 {
       let stage = plan.stage(spec, ordinal)
       defer stage.close()
+      if mode == "traffic-sites" {
+        for site in stage.tensor_sites() {
+          let operation = site.layer * 3 + site.sublayer
+          println(
+            "rank=\{ordinal} layer=\{site.layer} sparse=\{site.sparse} sublayer=\{site.sublayer} operation=\{operation} bytes_per_row=\{site.bytes_per_row}",
+          )
+        }
+      }
       let p = stage.tensor_payload()
       let per_row = p.attention_per_row + p.ffn_per_row
       println(

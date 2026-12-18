@@ -137,8 +137,10 @@ pub fn GlmDecoderStage::replay_graph_count(Self) -> Int32
 pub fn GlmDecoderStage::required_device_bytes(Self, @precision_materialize.PackedCheckpoint) -> Int64 raise
 pub fn GlmDecoderStage::source_bytes(Self, read_ahead_bytes? : Int32) -> Bytes
 pub fn GlmDecoderStage::submit(Self, live_rows~ : Int32) -> Unit raise
+pub fn GlmDecoderStage::submitted_widths(Self) -> FixedArray[UInt64]
 pub fn GlmDecoderStage::tensor_contract(Self, @device.TensorCollectiveContractDigest) -> @device.TensorCollectiveContract raise @device.DeviceError
 pub fn GlmDecoderStage::tensor_payload(Self) -> GlmTensorPayload
+pub fn GlmDecoderStage::tensor_sites(Self) -> Array[GlmTensorSite]
 pub fn GlmDecoderStage::text_boundary(Self) -> @precision_ir.TextBoundary
 pub fn GlmDecoderStage::upper_proposal_table(Self) -> @device.Allocation raise
 pub fn GlmDecoderStage::verification_bytes(Self) -> Int64
@@ -183,6 +185,13 @@ pub struct GlmTensorPayload {
   ffn_per_row : Int64
   largest_reduction_per_row : Int64
   vocabulary_per_step : Int64
+}
+
+pub struct GlmTensorSite {
+  layer : Int32
+  sublayer : Int32
+  sparse : Bool
+  bytes_per_row : Int64
 }
 
 pub struct GlmTextIo {

@@ -1,0 +1,5283 @@
+{
+  "profile": "GB10 TP2, GLM 5.3 Flash. Run order zsimple, zauto, ztf. Per group 18 warm + 18 formal. Only formal requests listed. Wire is rank 0 sent bytes unless labeled otherwise. See accompanying report for TF payload assumptions.",
+  "units": "Time ms, TF server time seconds. MB=1000000 B. Probe us per collective. Probe rows 0 means full vocabulary all-gather.",
+  "sha256": {
+    "wire/verified": "7c27991aeece2fd50803d67d6d1f7e18f25d6cea3d02d80268e7590051208689",
+    "wire/probe": "61e38369624b8cfb9f49e7c729040121343cbfc13544d2ccdbb174f0528c0dcc",
+    "base/nccl/libnccl.so.2": "7e2c3af111ba76885ed2a63c404e719af7253d430b26775488e83eb0d47c129d",
+    "tile32/rank0.cubin": "64095f9bd94289c9f6db2cc3e759afbf6df5d1269d6053ab41b7f2737e559ba1",
+    "proposal.cubin": "44c0bfd0ae72b030748b45bbfd8d59136e0087bd3568f95a5b1f36afdb64b7aa",
+    "SHARDS.sha256": "d9b6dd86a779744631313687d999f0e265074160d54c11e47097337a8da7cb1d",
+    "bench5": "c0c8062e77f9acd142c825c81e466982a41b2333784c98f3ae26ac5780e70995",
+    "tasks.json": "dc210e8adf73b8bcc8d68810d3622f20f1d2834a3a9ded9357fc1c0b270cb25d",
+    "bound64.json": "c3ab6c1d3e474a009d7439bf022af0dfef660904db4d241ccbb438524a81a2a2",
+    "tensorfold_native": "57894967f6466b83928ffcb675ac679c4cca2155506b986b13e41e2bf903e79d"
+  },
+  "runs": {
+    "zauto": {
+      "warm_differences": [],
+      "port_fixed": {
+        "elapsed_ms": 25007.799488,
+        "tx_bytes": 3112728716,
+        "rx_bytes": 3112782904
+      },
+      "port_brief": {
+        "elapsed_ms": 128870.42752,
+        "tx_bytes": 13364321668,
+        "rx_bytes": 13364443996
+      },
+      "records": [
+        {
+          "task": "boundary",
+          "seed": 17,
+          "variant": "sample64",
+          "http": 200,
+          "elapsed_ms": 4372,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "",
+          "verification": {
+            "attempted": 35,
+            "proposed": 66,
+            "matched": 28,
+            "rollbacks": 25,
+            "verification_ms": 3551,
+            "singles": 0,
+            "baseline_ms": 0,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 814,
+            "prefill_rows": 94,
+            "proposal_ms": 283,
+            "shard_ms": 98,
+            "wait_ms": 43,
+            "send_ms": 3,
+            "shard_calls": 66,
+            "decode_digest": 1026907318,
+            "width2": 4,
+            "width3": 31,
+            "width30": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 17,
+          "variant": "greedy64",
+          "http": 200,
+          "elapsed_ms": 3958,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "",
+          "verification": {
+            "attempted": 29,
+            "proposed": 55,
+            "matched": 31,
+            "rollbacks": 16,
+            "verification_ms": 2913,
+            "singles": 3,
+            "baseline_ms": 231,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 810,
+            "prefill_rows": 94,
+            "proposal_ms": 243,
+            "shard_ms": 89,
+            "wait_ms": 42,
+            "send_ms": 3,
+            "shard_calls": 55,
+            "decode_digest": 3796263492,
+            "width1": 3,
+            "width2": 3,
+            "width3": 26,
+            "width30": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 18,
+          "variant": "greedy64",
+          "http": 200,
+          "elapsed_ms": 3793,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "",
+          "verification": {
+            "attempted": 29,
+            "proposed": 55,
+            "matched": 31,
+            "rollbacks": 16,
+            "verification_ms": 2771,
+            "singles": 3,
+            "baseline_ms": 204,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 811,
+            "prefill_rows": 94,
+            "proposal_ms": 243,
+            "shard_ms": 91,
+            "wait_ms": 47,
+            "send_ms": 3,
+            "shard_calls": 55,
+            "decode_digest": 3796263492,
+            "width1": 3,
+            "width2": 3,
+            "width3": 26,
+            "width30": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 18,
+          "variant": "sample64",
+          "http": 200,
+          "elapsed_ms": 4221,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "",
+          "verification": {
+            "attempted": 30,
+            "proposed": 58,
+            "matched": 31,
+            "rollbacks": 17,
+            "verification_ms": 3156,
+            "singles": 3,
+            "baseline_ms": 244,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 817,
+            "prefill_rows": 94,
+            "proposal_ms": 266,
+            "shard_ms": 99,
+            "wait_ms": 54,
+            "send_ms": 0,
+            "shard_calls": 58,
+            "decode_digest": 714103402,
+            "width1": 3,
+            "width2": 2,
+            "width3": 28,
+            "width30": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 19,
+          "variant": "sample64",
+          "http": 200,
+          "elapsed_ms": 4787,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "",
+          "verification": {
+            "attempted": 38,
+            "proposed": 72,
+            "matched": 24,
+            "rollbacks": 27,
+            "verification_ms": 3899,
+            "singles": 1,
+            "baseline_ms": 73,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 811,
+            "prefill_rows": 94,
+            "proposal_ms": 324,
+            "shard_ms": 123,
+            "wait_ms": 66,
+            "send_ms": 2,
+            "shard_calls": 72,
+            "decode_digest": 1958429707,
+            "width1": 1,
+            "width2": 4,
+            "width3": 34,
+            "width30": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 19,
+          "variant": "greedy64",
+          "http": 200,
+          "elapsed_ms": 3793,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "",
+          "verification": {
+            "attempted": 29,
+            "proposed": 55,
+            "matched": 31,
+            "rollbacks": 16,
+            "verification_ms": 2772,
+            "singles": 3,
+            "baseline_ms": 203,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 813,
+            "prefill_rows": 94,
+            "proposal_ms": 236,
+            "shard_ms": 83,
+            "wait_ms": 39,
+            "send_ms": 3,
+            "shard_calls": 55,
+            "decode_digest": 3796263492,
+            "width1": 3,
+            "width2": 3,
+            "width3": 26,
+            "width30": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "majority",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 7392,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 81,
+            "cached_tokens": 0,
+            "completion_tokens": 146,
+            "total_tokens": 227
+          },
+          "answer": "```moonbit\npub fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total / 2\n}\n```",
+          "verification": {
+            "attempted": 61,
+            "proposed": 118,
+            "matched": 80,
+            "rollbacks": 28,
+            "verification_ms": 6267,
+            "singles": 5,
+            "baseline_ms": 369,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 750,
+            "prefill_rows": 81,
+            "proposal_ms": 525,
+            "shard_ms": 194,
+            "wait_ms": 110,
+            "send_ms": 3,
+            "shard_calls": 118,
+            "decode_digest": 449000950,
+            "width1": 5,
+            "width2": 4,
+            "width3": 57,
+            "width17": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "interval",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 2284,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 82,
+            "cached_tokens": 0,
+            "completion_tokens": 41,
+            "total_tokens": 123
+          },
+          "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+          "verification": {
+            "attempted": 14,
+            "proposed": 27,
+            "matched": 26,
+            "rollbacks": 1,
+            "verification_ms": 1453,
+            "singles": 1,
+            "baseline_ms": 75,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 753,
+            "prefill_rows": 82,
+            "proposal_ms": 128,
+            "shard_ms": 58,
+            "wait_ms": 35,
+            "send_ms": 2,
+            "shard_calls": 27,
+            "decode_digest": 1915180389,
+            "width1": 1,
+            "width2": 1,
+            "width3": 13,
+            "width18": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "coverage",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 8272,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 123,
+            "cached_tokens": 0,
+            "completion_tokens": 141,
+            "total_tokens": 264
+          },
+          "answer": "原保证1088+1263=2351个，比例2351/10777≈21.8%，未过半，不达标。共用系数后仍为2351个，与原和相等（两者互斥，无重叠增益），无改善。其余8426个未获保证，仅说明无保证，不能证明收盘集中成交。",
+          "verification": {
+            "attempted": 62,
+            "proposed": 120,
+            "matched": 76,
+            "rollbacks": 27,
+            "verification_ms": 6516,
+            "singles": 3,
+            "baseline_ms": 227,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 1522,
+            "prefill_rows": 123,
+            "proposal_ms": 535,
+            "shard_ms": 205,
+            "wait_ms": 108,
+            "send_ms": 6,
+            "shard_calls": 120,
+            "decode_digest": 1017317526,
+            "width1": 3,
+            "width2": 4,
+            "width3": 58,
+            "width27": 1,
+            "width32": 3
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 55034,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 133,
+            "cached_tokens": 0,
+            "completion_tokens": 1024,
+            "total_tokens": 1157
+          },
+          "answer": "",
+          "verification": {
+            "attempted": 458,
+            "proposed": 891,
+            "matched": 529,
+            "rollbacks": 233,
+            "verification_ms": 50830,
+            "singles": 36,
+            "baseline_ms": 2950,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 1208,
+            "prefill_rows": 133,
+            "proposal_ms": 4107,
+            "shard_ms": 1511,
+            "wait_ms": 746,
+            "send_ms": 33,
+            "shard_calls": 891,
+            "decode_digest": 3871025018,
+            "width1": 36,
+            "width2": 25,
+            "width3": 433,
+            "width5": 1,
+            "width32": 4
+          }
+        },
+        {
+          "task": "majority",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 10296,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 81,
+            "cached_tokens": 0,
+            "completion_tokens": 200,
+            "total_tokens": 281
+          },
+          "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total / 2\n}",
+          "verification": {
+            "attempted": 87,
+            "proposed": 168,
+            "matched": 107,
+            "rollbacks": 40,
+            "verification_ms": 9090,
+            "singles": 6,
+            "baseline_ms": 449,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 749,
+            "prefill_rows": 81,
+            "proposal_ms": 740,
+            "shard_ms": 277,
+            "wait_ms": 134,
+            "send_ms": 6,
+            "shard_calls": 168,
+            "decode_digest": 3182347846,
+            "width1": 6,
+            "width2": 6,
+            "width3": 81,
+            "width17": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "interval",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 2260,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 82,
+            "cached_tokens": 0,
+            "completion_tokens": 41,
+            "total_tokens": 123
+          },
+          "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+          "verification": {
+            "attempted": 14,
+            "proposed": 27,
+            "matched": 26,
+            "rollbacks": 1,
+            "verification_ms": 1432,
+            "singles": 1,
+            "baseline_ms": 73,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 753,
+            "prefill_rows": 82,
+            "proposal_ms": 126,
+            "shard_ms": 46,
+            "wait_ms": 22,
+            "send_ms": 0,
+            "shard_calls": 27,
+            "decode_digest": 1915180389,
+            "width1": 1,
+            "width2": 1,
+            "width3": 13,
+            "width18": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "coverage",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 6948,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 123,
+            "cached_tokens": 0,
+            "completion_tokens": 130,
+            "total_tokens": 253
+          },
+          "answer": "原保证比例2351/10777≈21.8%，过半需≥5389，不达标，未过关。共用系数后仍为2351（1088+1263），无改善。未获保证的8426对只是未被保证，不能由此证明收盘集中成交。",
+          "verification": {
+            "attempted": 55,
+            "proposed": 106,
+            "matched": 71,
+            "rollbacks": 21,
+            "verification_ms": 5651,
+            "singles": 3,
+            "baseline_ms": 224,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 1064,
+            "prefill_rows": 123,
+            "proposal_ms": 481,
+            "shard_ms": 183,
+            "wait_ms": 98,
+            "send_ms": 7,
+            "shard_calls": 106,
+            "decode_digest": 2324981616,
+            "width1": 3,
+            "width2": 4,
+            "width3": 51,
+            "width27": 1,
+            "width32": 3
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 9235,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 133,
+            "cached_tokens": 0,
+            "completion_tokens": 136,
+            "total_tokens": 269
+          },
+          "answer": "不能超过5%：证书给出4.889880%<5%的上界，故受限临界偏差≤1时联合偏差必低于5%。\n\n不能确定恰好1.514162：该值是不加边际约束时的临界偏差，仅是本情形的一个上界；且存在无约束可行构造5.695880%，说明加约束后真实临界偏差可能更低，现有信息无法证实等于该值。",
+          "verification": {
+            "attempted": 75,
+            "proposed": 145,
+            "matched": 57,
+            "rollbacks": 51,
+            "verification_ms": 7784,
+            "singles": 3,
+            "baseline_ms": 225,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 1209,
+            "prefill_rows": 133,
+            "proposal_ms": 626,
+            "shard_ms": 239,
+            "wait_ms": 118,
+            "send_ms": 11,
+            "shard_calls": 145,
+            "decode_digest": 848036179,
+            "width1": 3,
+            "width2": 5,
+            "width3": 70,
+            "width5": 1,
+            "width32": 4
+          }
+        },
+        {
+          "task": "majority",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 3492,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 81,
+            "cached_tokens": 0,
+            "completion_tokens": 52,
+            "total_tokens": 133
+          },
+          "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}",
+          "verification": {
+            "attempted": 20,
+            "proposed": 40,
+            "matched": 30,
+            "rollbacks": 7,
+            "verification_ms": 2156,
+            "singles": 2,
+            "baseline_ms": 149,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 1185,
+            "prefill_rows": 81,
+            "proposal_ms": 186,
+            "shard_ms": 67,
+            "wait_ms": 31,
+            "send_ms": 0,
+            "shard_calls": 40,
+            "decode_digest": 498854931,
+            "width1": 2,
+            "width3": 20,
+            "width17": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "interval",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 2250,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 82,
+            "cached_tokens": 0,
+            "completion_tokens": 41,
+            "total_tokens": 123
+          },
+          "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+          "verification": {
+            "attempted": 14,
+            "proposed": 27,
+            "matched": 26,
+            "rollbacks": 1,
+            "verification_ms": 1430,
+            "singles": 1,
+            "baseline_ms": 71,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 746,
+            "prefill_rows": 82,
+            "proposal_ms": 127,
+            "shard_ms": 49,
+            "wait_ms": 28,
+            "send_ms": 1,
+            "shard_calls": 27,
+            "decode_digest": 1915180389,
+            "width1": 1,
+            "width2": 1,
+            "width3": 13,
+            "width18": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "coverage",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 6296,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 123,
+            "cached_tokens": 0,
+            "completion_tokens": 113,
+            "total_tokens": 236
+          },
+          "answer": "原保证2351/10777≈21.8%，未过半，不过关。共用系数后仍为2351（1088+1263），无改善。未获保证的8426对只是缺乏该保证，不能据此证明收盘集中成交。",
+          "verification": {
+            "attempted": 46,
+            "proposed": 89,
+            "matched": 61,
+            "rollbacks": 18,
+            "verification_ms": 4776,
+            "singles": 6,
+            "baseline_ms": 448,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 1067,
+            "prefill_rows": 123,
+            "proposal_ms": 406,
+            "shard_ms": 154,
+            "wait_ms": 77,
+            "send_ms": 1,
+            "shard_calls": 89,
+            "decode_digest": 3113957808,
+            "width1": 6,
+            "width2": 3,
+            "width3": 43,
+            "width27": 1,
+            "width32": 3
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 14940,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 133,
+            "cached_tokens": 0,
+            "completion_tokens": 272,
+            "total_tokens": 405
+          },
+          "answer": "不能超过5%：4.889880%是已证的联合上界（乘子证书有效），故偏差限1时真实最优≤4.889880%<5%；5.695880%是不加边际约束的构造，约束不同，不能否定该上界。1.514162只是乘子证书变为紧的临界点，属证书性质，真实最优值未必在该点连续贴合，故不能确定真实临界偏差恰为其值。",
+          "verification": {
+            "attempted": 127,
+            "proposed": 243,
+            "matched": 137,
+            "rollbacks": 66,
+            "verification_ms": 13191,
+            "singles": 7,
+            "baseline_ms": 530,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 1209,
+            "prefill_rows": 133,
+            "proposal_ms": 1066,
+            "shard_ms": 393,
+            "wait_ms": 190,
+            "send_ms": 11,
+            "shard_calls": 243,
+            "decode_digest": 934072045,
+            "width1": 7,
+            "width2": 11,
+            "width3": 116,
+            "width5": 1,
+            "width32": 4
+          }
+        }
+      ],
+      "summary": {
+        "times": [
+          72.982,
+          28.739,
+          26.978
+        ],
+        "seconds": 128.699,
+        "tokens": 2337,
+        "throughput": 18.159,
+        "ms": 107.044,
+        "attempted": 1033,
+        "proposed": 2001,
+        "matched": 1226,
+        "hit": 0.6127,
+        "extra": 1.1868,
+        "verification": 110.576,
+        "non_verify": 18.123,
+        "ms_required": 95.5731,
+        "if92": 20.6524,
+        "sample64": 14.35,
+        "greedy64": 16.632,
+        "MB64": 8.1061,
+        "MB": 5.7186,
+        "greedyDigest": [
+          3796263492,
+          3796263492,
+          3796263492
+        ]
+      },
+      "brief": {
+        "elapsed_ms": 128699,
+        "attempts": 1033,
+        "ms": 107.044,
+        "proposed": 2001,
+        "matched": 1226,
+        "accepted_per_call": 1.187,
+        "prefill_ms": 12215,
+        "prefill_rows": 1257,
+        "prefill_per_request": 1017.917,
+        "prefill_ms_per_row": 9.718,
+        "verification_ms": 110576,
+        "baseline_ms": 5790,
+        "proposal_ms": 9053,
+        "shard_calls": 2001,
+        "shard_ms": 3376,
+        "wait_ms": 1697,
+        "send_ms": 81,
+        "per_shard_ms": 1.687,
+        "per_wait_ms": 0.848,
+        "per_draft_ms": 4.524,
+        "other_ms": 118,
+        "tps_without_prefill": 20.063,
+        "tps_without_shard": 18.648,
+        "speed": 18.159,
+        "output": 2337
+      },
+      "fixed": {
+        "elapsed_ms": 24924,
+        "attempts": 190,
+        "ms": 100.326,
+        "proposed": 361,
+        "matched": 176,
+        "accepted_per_call": 0.926,
+        "prefill_ms": 4876,
+        "prefill_rows": 564,
+        "prefill_per_request": 812.667,
+        "prefill_ms_per_row": 8.645,
+        "verification_ms": 19062,
+        "baseline_ms": 955,
+        "proposal_ms": 1595,
+        "shard_calls": 361,
+        "shard_ms": 583,
+        "wait_ms": 291,
+        "send_ms": 14,
+        "per_shard_ms": 1.615,
+        "per_wait_ms": 0.806,
+        "per_draft_ms": 4.418,
+        "other_ms": 31,
+        "tps_without_prefill": 19.154,
+        "tps_without_shard": 15.776,
+        "speed": 15.407,
+        "output": 384
+      },
+      "fixed_wire": {
+        "t": 384,
+        "h": {
+          "1": 13,
+          "2": 19,
+          "3": 171,
+          "30": 6,
+          "32": 12
+        },
+        "obs": 3112728716,
+        "frames": 221,
+        "rows": 1128,
+        "logical": 1765989120,
+        "stage_payload": 1663303680,
+        "vocab_payload": 102685440,
+        "stage_tx": 2994596144.975069,
+        "vocab_tx": 111278834.85429363,
+        "err": 6853736.170637324,
+        "per_token": 8106064.364583333,
+        "estimate": 8088216.0933056325,
+        "layer_per_token": 173298.38801939058,
+        "us": 975708.6975
+      },
+      "brief_wire": {
+        "t": 2337,
+        "h": {
+          "1": 74,
+          "2": 65,
+          "3": 968,
+          "5": 3,
+          "17": 3,
+          "18": 3,
+          "27": 3,
+          "32": 33
+        },
+        "obs": 13364321668,
+        "frames": 1152,
+        "rows": 4365,
+        "logical": 6971719680,
+        "stage_payload": 6436454400,
+        "vocab_payload": 535265280,
+        "stage_tx": 12750502296.764542,
+        "vocab_tx": 580059808.833241,
+        "err": 33759562.40221739,
+        "per_token": 5718580.089002996,
+        "estimate": 5704134.4054761585,
+        "layer_per_token": 121242.83075894587,
+        "us": 4259287.125
+      }
+    },
+    "zsimple": {
+      "warm_differences": [],
+      "port_fixed": {
+        "elapsed_ms": 25523.291824,
+        "tx_bytes": 1961698184,
+        "rx_bytes": 1961518132
+      },
+      "port_brief": {
+        "elapsed_ms": 130064.753088,
+        "tx_bytes": 7757146568,
+        "rx_bytes": 7756853308
+      },
+      "records": [
+        {
+          "task": "boundary",
+          "seed": 17,
+          "variant": "sample64",
+          "http": 200,
+          "elapsed_ms": 4756,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "",
+          "verification": {
+            "attempted": 35,
+            "proposed": 66,
+            "matched": 28,
+            "rollbacks": 25,
+            "verification_ms": 3719,
+            "singles": 0,
+            "baseline_ms": 0,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 1028,
+            "prefill_rows": 94,
+            "proposal_ms": 309,
+            "shard_ms": 133,
+            "wait_ms": 76,
+            "send_ms": 5,
+            "shard_calls": 66,
+            "decode_digest": 1026907318,
+            "width2": 4,
+            "width3": 31,
+            "width30": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 17,
+          "variant": "greedy64",
+          "http": 200,
+          "elapsed_ms": 3869,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "",
+          "verification": {
+            "attempted": 29,
+            "proposed": 55,
+            "matched": 31,
+            "rollbacks": 16,
+            "verification_ms": 2867,
+            "singles": 3,
+            "baseline_ms": 206,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 789,
+            "prefill_rows": 94,
+            "proposal_ms": 264,
+            "shard_ms": 107,
+            "wait_ms": 61,
+            "send_ms": 0,
+            "shard_calls": 55,
+            "decode_digest": 3796263492,
+            "width1": 3,
+            "width2": 3,
+            "width3": 26,
+            "width30": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 18,
+          "variant": "greedy64",
+          "http": 200,
+          "elapsed_ms": 3852,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "",
+          "verification": {
+            "attempted": 29,
+            "proposed": 55,
+            "matched": 31,
+            "rollbacks": 16,
+            "verification_ms": 2857,
+            "singles": 3,
+            "baseline_ms": 208,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 780,
+            "prefill_rows": 94,
+            "proposal_ms": 259,
+            "shard_ms": 109,
+            "wait_ms": 60,
+            "send_ms": 7,
+            "shard_calls": 55,
+            "decode_digest": 3796263492,
+            "width1": 3,
+            "width2": 3,
+            "width3": 26,
+            "width30": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 18,
+          "variant": "sample64",
+          "http": 200,
+          "elapsed_ms": 4257,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "",
+          "verification": {
+            "attempted": 30,
+            "proposed": 58,
+            "matched": 31,
+            "rollbacks": 17,
+            "verification_ms": 3236,
+            "singles": 3,
+            "baseline_ms": 230,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 788,
+            "prefill_rows": 94,
+            "proposal_ms": 271,
+            "shard_ms": 106,
+            "wait_ms": 60,
+            "send_ms": 5,
+            "shard_calls": 58,
+            "decode_digest": 714103402,
+            "width1": 3,
+            "width2": 2,
+            "width3": 28,
+            "width30": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 19,
+          "variant": "sample64",
+          "http": 200,
+          "elapsed_ms": 4851,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "",
+          "verification": {
+            "attempted": 38,
+            "proposed": 72,
+            "matched": 24,
+            "rollbacks": 27,
+            "verification_ms": 3979,
+            "singles": 1,
+            "baseline_ms": 76,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 790,
+            "prefill_rows": 94,
+            "proposal_ms": 335,
+            "shard_ms": 139,
+            "wait_ms": 84,
+            "send_ms": 1,
+            "shard_calls": 72,
+            "decode_digest": 1958429707,
+            "width1": 1,
+            "width2": 4,
+            "width3": 34,
+            "width30": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 19,
+          "variant": "greedy64",
+          "http": 200,
+          "elapsed_ms": 3843,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "cached_tokens": 0,
+            "completion_tokens": 64,
+            "total_tokens": 158
+          },
+          "answer": "",
+          "verification": {
+            "attempted": 29,
+            "proposed": 55,
+            "matched": 31,
+            "rollbacks": 16,
+            "verification_ms": 2848,
+            "singles": 3,
+            "baseline_ms": 207,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 786,
+            "prefill_rows": 94,
+            "proposal_ms": 259,
+            "shard_ms": 106,
+            "wait_ms": 58,
+            "send_ms": 1,
+            "shard_calls": 55,
+            "decode_digest": 3796263492,
+            "width1": 3,
+            "width2": 3,
+            "width3": 26,
+            "width30": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "majority",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 7652,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 81,
+            "cached_tokens": 0,
+            "completion_tokens": 146,
+            "total_tokens": 227
+          },
+          "answer": "```moonbit\npub fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total / 2\n}\n```",
+          "verification": {
+            "attempted": 61,
+            "proposed": 118,
+            "matched": 80,
+            "rollbacks": 28,
+            "verification_ms": 6541,
+            "singles": 5,
+            "baseline_ms": 381,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 727,
+            "prefill_rows": 81,
+            "proposal_ms": 539,
+            "shard_ms": 207,
+            "wait_ms": 106,
+            "send_ms": 3,
+            "shard_calls": 118,
+            "decode_digest": 449000950,
+            "width1": 5,
+            "width2": 4,
+            "width3": 57,
+            "width17": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "interval",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 2258,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 82,
+            "cached_tokens": 0,
+            "completion_tokens": 41,
+            "total_tokens": 123
+          },
+          "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+          "verification": {
+            "attempted": 14,
+            "proposed": 27,
+            "matched": 26,
+            "rollbacks": 1,
+            "verification_ms": 1448,
+            "singles": 1,
+            "baseline_ms": 75,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 732,
+            "prefill_rows": 82,
+            "proposal_ms": 119,
+            "shard_ms": 43,
+            "wait_ms": 18,
+            "send_ms": 1,
+            "shard_calls": 27,
+            "decode_digest": 1915180389,
+            "width1": 1,
+            "width2": 1,
+            "width3": 13,
+            "width18": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "coverage",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 7765,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 123,
+            "cached_tokens": 0,
+            "completion_tokens": 141,
+            "total_tokens": 264
+          },
+          "answer": "原保证1088+1263=2351个，比例2351/10777≈21.8%，未过半，不达标。共用系数后仍为2351个，与原和相等（两者互斥，无重叠增益），无改善。其余8426个未获保证，仅说明无保证，不能证明收盘集中成交。",
+          "verification": {
+            "attempted": 62,
+            "proposed": 120,
+            "matched": 76,
+            "rollbacks": 27,
+            "verification_ms": 6491,
+            "singles": 3,
+            "baseline_ms": 227,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 1036,
+            "prefill_rows": 123,
+            "proposal_ms": 546,
+            "shard_ms": 220,
+            "wait_ms": 125,
+            "send_ms": 9,
+            "shard_calls": 120,
+            "decode_digest": 1017317526,
+            "width1": 3,
+            "width2": 4,
+            "width3": 58,
+            "width27": 1,
+            "width32": 3
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 55867,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 133,
+            "cached_tokens": 0,
+            "completion_tokens": 1024,
+            "total_tokens": 1157
+          },
+          "answer": "",
+          "verification": {
+            "attempted": 458,
+            "proposed": 891,
+            "matched": 529,
+            "rollbacks": 233,
+            "verification_ms": 51601,
+            "singles": 36,
+            "baseline_ms": 3039,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 1173,
+            "prefill_rows": 133,
+            "proposal_ms": 4257,
+            "shard_ms": 1665,
+            "wait_ms": 934,
+            "send_ms": 33,
+            "shard_calls": 891,
+            "decode_digest": 3871025018,
+            "width1": 36,
+            "width2": 25,
+            "width3": 433,
+            "width5": 1,
+            "width32": 4
+          }
+        },
+        {
+          "task": "majority",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 10559,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 81,
+            "cached_tokens": 0,
+            "completion_tokens": 200,
+            "total_tokens": 281
+          },
+          "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total / 2\n}",
+          "verification": {
+            "attempted": 87,
+            "proposed": 168,
+            "matched": 107,
+            "rollbacks": 40,
+            "verification_ms": 9367,
+            "singles": 6,
+            "baseline_ms": 455,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 730,
+            "prefill_rows": 81,
+            "proposal_ms": 775,
+            "shard_ms": 308,
+            "wait_ms": 179,
+            "send_ms": 13,
+            "shard_calls": 168,
+            "decode_digest": 3182347846,
+            "width1": 6,
+            "width2": 6,
+            "width3": 81,
+            "width17": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "interval",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 2280,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 82,
+            "cached_tokens": 0,
+            "completion_tokens": 41,
+            "total_tokens": 123
+          },
+          "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+          "verification": {
+            "attempted": 14,
+            "proposed": 27,
+            "matched": 26,
+            "rollbacks": 1,
+            "verification_ms": 1475,
+            "singles": 1,
+            "baseline_ms": 76,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 728,
+            "prefill_rows": 82,
+            "proposal_ms": 129,
+            "shard_ms": 52,
+            "wait_ms": 33,
+            "send_ms": 0,
+            "shard_calls": 27,
+            "decode_digest": 1915180389,
+            "width1": 1,
+            "width2": 1,
+            "width3": 13,
+            "width18": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "coverage",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 7028,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 123,
+            "cached_tokens": 0,
+            "completion_tokens": 130,
+            "total_tokens": 253
+          },
+          "answer": "原保证比例2351/10777≈21.8%，过半需≥5389，不达标，未过关。共用系数后仍为2351（1088+1263），无改善。未获保证的8426对只是未被保证，不能由此证明收盘集中成交。",
+          "verification": {
+            "attempted": 55,
+            "proposed": 106,
+            "matched": 71,
+            "rollbacks": 21,
+            "verification_ms": 5762,
+            "singles": 3,
+            "baseline_ms": 227,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 1033,
+            "prefill_rows": 123,
+            "proposal_ms": 494,
+            "shard_ms": 194,
+            "wait_ms": 109,
+            "send_ms": 5,
+            "shard_calls": 106,
+            "decode_digest": 2324981616,
+            "width1": 3,
+            "width2": 4,
+            "width3": 51,
+            "width27": 1,
+            "width32": 3
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 9524,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 133,
+            "cached_tokens": 0,
+            "completion_tokens": 136,
+            "total_tokens": 269
+          },
+          "answer": "不能超过5%：证书给出4.889880%<5%的上界，故受限临界偏差≤1时联合偏差必低于5%。\n\n不能确定恰好1.514162：该值是不加边际约束时的临界偏差，仅是本情形的一个上界；且存在无约束可行构造5.695880%，说明加约束后真实临界偏差可能更低，现有信息无法证实等于该值。",
+          "verification": {
+            "attempted": 75,
+            "proposed": 145,
+            "matched": 57,
+            "rollbacks": 51,
+            "verification_ms": 7947,
+            "singles": 3,
+            "baseline_ms": 230,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 1337,
+            "prefill_rows": 133,
+            "proposal_ms": 670,
+            "shard_ms": 285,
+            "wait_ms": 158,
+            "send_ms": 10,
+            "shard_calls": 145,
+            "decode_digest": 848036179,
+            "width1": 3,
+            "width2": 5,
+            "width3": 70,
+            "width5": 1,
+            "width32": 4
+          }
+        },
+        {
+          "task": "majority",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 2961,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 81,
+            "cached_tokens": 0,
+            "completion_tokens": 52,
+            "total_tokens": 133
+          },
+          "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}",
+          "verification": {
+            "attempted": 20,
+            "proposed": 40,
+            "matched": 30,
+            "rollbacks": 7,
+            "verification_ms": 2087,
+            "singles": 2,
+            "baseline_ms": 149,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 722,
+            "prefill_rows": 81,
+            "proposal_ms": 193,
+            "shard_ms": 83,
+            "wait_ms": 50,
+            "send_ms": 3,
+            "shard_calls": 40,
+            "decode_digest": 498854931,
+            "width1": 2,
+            "width3": 20,
+            "width17": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "interval",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 2286,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 82,
+            "cached_tokens": 0,
+            "completion_tokens": 41,
+            "total_tokens": 123
+          },
+          "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+          "verification": {
+            "attempted": 14,
+            "proposed": 27,
+            "matched": 26,
+            "rollbacks": 1,
+            "verification_ms": 1479,
+            "singles": 1,
+            "baseline_ms": 75,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 730,
+            "prefill_rows": 82,
+            "proposal_ms": 131,
+            "shard_ms": 52,
+            "wait_ms": 32,
+            "send_ms": 1,
+            "shard_calls": 27,
+            "decode_digest": 1915180389,
+            "width1": 1,
+            "width2": 1,
+            "width3": 13,
+            "width18": 1,
+            "width32": 2
+          }
+        },
+        {
+          "task": "coverage",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 6372,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 123,
+            "cached_tokens": 0,
+            "completion_tokens": 113,
+            "total_tokens": 236
+          },
+          "answer": "原保证2351/10777≈21.8%，未过半，不过关。共用系数后仍为2351（1088+1263），无改善。未获保证的8426对只是缺乏该保证，不能据此证明收盘集中成交。",
+          "verification": {
+            "attempted": 46,
+            "proposed": 89,
+            "matched": 61,
+            "rollbacks": 18,
+            "verification_ms": 4875,
+            "singles": 6,
+            "baseline_ms": 456,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 1031,
+            "prefill_rows": 123,
+            "proposal_ms": 415,
+            "shard_ms": 169,
+            "wait_ms": 92,
+            "send_ms": 4,
+            "shard_calls": 89,
+            "decode_digest": 3113957808,
+            "width1": 6,
+            "width2": 3,
+            "width3": 43,
+            "width27": 1,
+            "width32": 3
+          }
+        },
+        {
+          "task": "boundary",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 15313,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 133,
+            "cached_tokens": 0,
+            "completion_tokens": 272,
+            "total_tokens": 405
+          },
+          "answer": "不能超过5%：4.889880%是已证的联合上界（乘子证书有效），故偏差限1时真实最优≤4.889880%<5%；5.695880%是不加边际约束的构造，约束不同，不能否定该上界。1.514162只是乘子证书变为紧的临界点，属证书性质，真实最优值未必在该点连续贴合，故不能确定真实临界偏差恰为其值。",
+          "verification": {
+            "attempted": 127,
+            "proposed": 243,
+            "matched": 137,
+            "rollbacks": 66,
+            "verification_ms": 13576,
+            "singles": 7,
+            "baseline_ms": 537,
+            "one": 0,
+            "two": 0,
+            "first_hits": 0,
+            "reached": 0,
+            "second_hits": 0,
+            "one_ms": 0,
+            "two_ms": 0,
+            "copies": 0,
+            "copy_matched": 0,
+            "copy_ms": 0,
+            "prefill_ms": 1178,
+            "prefill_rows": 133,
+            "proposal_ms": 1132,
+            "shard_ms": 451,
+            "wait_ms": 250,
+            "send_ms": 9,
+            "shard_calls": 243,
+            "decode_digest": 934072045,
+            "width1": 7,
+            "width2": 11,
+            "width3": 116,
+            "width5": 1,
+            "width32": 4
+          }
+        }
+      ],
+      "summary": {
+        "times": [
+          73.542,
+          29.391,
+          26.932
+        ],
+        "seconds": 129.865,
+        "tokens": 2337,
+        "throughput": 17.996,
+        "ms": 109.05,
+        "attempted": 1033,
+        "proposed": 2001,
+        "matched": 1226,
+        "hit": 0.6127,
+        "extra": 1.1868,
+        "verification": 112.649,
+        "non_verify": 17.216,
+        "ms_required": 96.4511,
+        "if92": 20.8192,
+        "sample64": 13.849,
+        "greedy64": 16.603,
+        "MB64": 5.1086,
+        "MB": 3.3193,
+        "greedyDigest": [
+          3796263492,
+          3796263492,
+          3796263492
+        ]
+      },
+      "brief": {
+        "elapsed_ms": 129865,
+        "attempts": 1033,
+        "ms": 109.05,
+        "proposed": 2001,
+        "matched": 1226,
+        "accepted_per_call": 1.187,
+        "prefill_ms": 11157,
+        "prefill_rows": 1257,
+        "prefill_per_request": 929.75,
+        "prefill_ms_per_row": 8.876,
+        "verification_ms": 112649,
+        "baseline_ms": 5927,
+        "proposal_ms": 9400,
+        "shard_calls": 2001,
+        "shard_ms": 3729,
+        "wait_ms": 2086,
+        "send_ms": 91,
+        "per_shard_ms": 1.864,
+        "per_wait_ms": 1.042,
+        "per_draft_ms": 4.698,
+        "other_ms": 132,
+        "tps_without_prefill": 19.687,
+        "tps_without_shard": 18.528,
+        "speed": 17.996,
+        "output": 2337
+      },
+      "fixed": {
+        "elapsed_ms": 25428,
+        "attempts": 190,
+        "ms": 102.663,
+        "proposed": 361,
+        "matched": 176,
+        "accepted_per_call": 0.926,
+        "prefill_ms": 4961,
+        "prefill_rows": 564,
+        "prefill_per_request": 826.833,
+        "prefill_ms_per_row": 8.796,
+        "verification_ms": 19506,
+        "baseline_ms": 927,
+        "proposal_ms": 1697,
+        "shard_calls": 361,
+        "shard_ms": 700,
+        "wait_ms": 399,
+        "send_ms": 19,
+        "per_shard_ms": 1.939,
+        "per_wait_ms": 1.105,
+        "per_draft_ms": 4.701,
+        "other_ms": 34,
+        "tps_without_prefill": 18.762,
+        "tps_without_shard": 15.529,
+        "speed": 15.101,
+        "output": 384
+      },
+      "fixed_wire": {
+        "t": 384,
+        "h": {
+          "1": 13,
+          "2": 19,
+          "3": 171,
+          "30": 6,
+          "32": 12
+        },
+        "obs": 1961698184,
+        "frames": 221,
+        "rows": 1128,
+        "logical": 1765989120,
+        "stage_payload": 1663303680,
+        "vocab_payload": 102685440,
+        "stage_tx": 1839454272.498615,
+        "vocab_tx": 111273396.41772853,
+        "err": 10970515.083656445,
+        "per_token": 5108589.020833333,
+        "estimate": 5080019.971136311,
+        "layer_per_token": 106449.90002885505,
+        "us": 797321.457
+      },
+      "brief_wire": {
+        "t": 2337,
+        "h": {
+          "1": 74,
+          "2": 65,
+          "3": 968,
+          "5": 3,
+          "17": 3,
+          "18": 3,
+          "27": 3,
+          "32": 33
+        },
+        "obs": 7757146568,
+        "frames": 1152,
+        "rows": 4365,
+        "logical": 6971719680,
+        "stage_payload": 6436454400,
+        "vocab_payload": 535265280,
+        "stage_tx": 7123876279.080334,
+        "vocab_tx": 580031460.0598338,
+        "err": 53238828.859832525,
+        "per_token": 3319275.3821138213,
+        "estimate": 3296494.539640636,
+        "layer_per_token": 67739.99219398407,
+        "us": 3941574.8625000003
+      }
+    },
+    "ztf": {
+      "warm_differences": [],
+      "port_fixed": {
+        "elapsed_ms": 16540.923136,
+        "tx_bytes": 1489886256,
+        "rx_bytes": 1489788948
+      },
+      "port_brief": {
+        "elapsed_ms": 48771.109744,
+        "tx_bytes": 4542494352,
+        "rx_bytes": 4549223176
+      },
+      "records": [
+        {
+          "task": "boundary",
+          "seed": 17,
+          "variant": "sample64",
+          "http": 200,
+          "elapsed_ms": 2753,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 64
+            }
+          },
+          "answer": "",
+          "server": "prompt=94 cached=0 thinking=True effort=low tokens=64 sha=53b54cc59bc9 finish=length rounds=34 accepted=29/46 ttft=0.316 decode=2.436 elapsed=2.752 queued=0.000 tok/s=25.9 seed=17"
+        },
+        {
+          "task": "boundary",
+          "seed": 17,
+          "variant": "greedy64",
+          "http": 200,
+          "elapsed_ms": 2815,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 9
+            }
+          },
+          "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+          "server": "prompt=94 cached=0 thinking=True effort=low tokens=64 sha=1ee348887b37 finish=length rounds=36 accepted=27/43 ttft=0.318 decode=2.496 elapsed=2.814 queued=0.000 tok/s=25.2"
+        },
+        {
+          "task": "boundary",
+          "seed": 18,
+          "variant": "greedy64",
+          "http": 200,
+          "elapsed_ms": 2807,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 9
+            }
+          },
+          "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+          "server": "prompt=94 cached=0 thinking=True effort=low tokens=64 sha=1ee348887b37 finish=length rounds=36 accepted=27/43 ttft=0.317 decode=2.489 elapsed=2.807 queued=0.000 tok/s=25.3"
+        },
+        {
+          "task": "boundary",
+          "seed": 18,
+          "variant": "sample64",
+          "http": 200,
+          "elapsed_ms": 2843,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 60
+            }
+          },
+          "answer": "不能超过5%",
+          "server": "prompt=94 cached=0 thinking=True effort=low tokens=64 sha=53b6083aa50d finish=length rounds=36 accepted=28/44 ttft=0.319 decode=2.523 elapsed=2.842 queued=0.000 tok/s=25.0 seed=18"
+        },
+        {
+          "task": "boundary",
+          "seed": 19,
+          "variant": "sample64",
+          "http": 200,
+          "elapsed_ms": 2433,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 60
+            }
+          },
+          "answer": "偏差限制1时",
+          "server": "prompt=94 cached=0 thinking=True effort=low tokens=64 sha=da5f0521ff76 finish=length rounds=27 accepted=37/54 ttft=0.318 decode=2.115 elapsed=2.433 queued=0.000 tok/s=29.8 seed=19"
+        },
+        {
+          "task": "boundary",
+          "seed": 19,
+          "variant": "greedy64",
+          "http": 200,
+          "elapsed_ms": 2799,
+          "visible_ms": null,
+          "finish": "length",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 94,
+            "completion_tokens": 64,
+            "total_tokens": 158,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 9
+            }
+          },
+          "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+          "server": "prompt=94 cached=0 thinking=True effort=low tokens=64 sha=1ee348887b37 finish=length rounds=36 accepted=27/43 ttft=0.317 decode=2.481 elapsed=2.798 queued=0.000 tok/s=25.4"
+        },
+        {
+          "task": "majority",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 1473,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 81,
+            "completion_tokens": 38,
+            "total_tokens": 119,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 13
+            }
+          },
+          "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed * 2 > total\n}",
+          "server": "prompt=81 cached=0 thinking=True effort=low tokens=38 sha=ffdd61877de1 finish=stop rounds=14 accepted=23/36 ttft=0.313 decode=1.159 elapsed=1.472 queued=0.000 tok/s=31.9 seed=17"
+        },
+        {
+          "task": "interval",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 1216,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 82,
+            "completion_tokens": 41,
+            "total_tokens": 123,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+          "server": "prompt=82 cached=0 thinking=True effort=low tokens=41 sha=677e4e7330d2 finish=stop rounds=10 accepted=31/35 ttft=0.313 decode=0.901 elapsed=1.215 queued=0.000 tok/s=44.4 seed=17"
+        },
+        {
+          "task": "coverage",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 4252,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 123,
+            "completion_tokens": 120,
+            "total_tokens": 243,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 65
+            }
+          },
+          "answer": "原保证比例：2351/10777≈21.8%，远低于50%，不过关。共用系数后合计仍2351个，比例不变，无改善。未获保证仅表明未达冻结标准，不构成收盘集中成交的证明。",
+          "server": "prompt=123 cached=0 thinking=True effort=low tokens=120 sha=ca37339532b4 finish=stop rounds=49 accepted=71/107 ttft=0.344 decode=3.907 elapsed=4.251 queued=0.000 tok/s=30.5 seed=17"
+        },
+        {
+          "task": "boundary",
+          "seed": 17,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 6864,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 133,
+            "completion_tokens": 176,
+            "total_tokens": 309,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 90
+            }
+          },
+          "answer": "不能超过5%：限制偏差≤1个点时联合上界4.889880%<5%，这是已证上界，故不可行。不能断定临界恰为1.514162：它只是证书界（充分条件）；5.695880%仅在无边际限制下构造，两者约束不同，真实临界值落在其间，未被证明等于该数。",
+          "server": "prompt=133 cached=0 thinking=True effort=low tokens=176 sha=4ef5a167d779 finish=stop rounds=88 accepted=87/139 ttft=0.367 decode=6.497 elapsed=6.864 queued=0.000 tok/s=26.9 seed=17"
+        },
+        {
+          "task": "majority",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 2623,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 81,
+            "completion_tokens": 61,
+            "total_tokens": 142,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 37
+            }
+          },
+          "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}",
+          "server": "prompt=81 cached=0 thinking=True effort=low tokens=61 sha=7c2ed79f366b finish=stop rounds=32 accepted=28/48 ttft=0.313 decode=2.310 elapsed=2.623 queued=0.000 tok/s=26.0 seed=18"
+        },
+        {
+          "task": "interval",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 1223,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 82,
+            "completion_tokens": 41,
+            "total_tokens": 123,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+          "server": "prompt=82 cached=0 thinking=True effort=low tokens=41 sha=677e4e7330d2 finish=stop rounds=10 accepted=31/35 ttft=0.313 decode=0.908 elapsed=1.221 queued=0.000 tok/s=44.1 seed=18"
+        },
+        {
+          "task": "coverage",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 4760,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 123,
+            "completion_tokens": 125,
+            "total_tokens": 248,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 72
+            }
+          },
+          "answer": "2351/10777≈21.8%，未过半，不达标。共用系数合计2351=1088+1263，无改善。未获保证仅说明缺乏该保证，不能证明收盘集中成交（那是未证推断）。",
+          "server": "prompt=123 cached=0 thinking=True effort=low tokens=125 sha=2e25e9f28974 finish=stop rounds=60 accepted=64/96 ttft=0.346 decode=4.414 elapsed=4.760 queued=0.000 tok/s=28.1 seed=18"
+        },
+        {
+          "task": "boundary",
+          "seed": 18,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 6180,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 133,
+            "completion_tokens": 171,
+            "total_tokens": 304,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 79
+            }
+          },
+          "answer": "限1内不能超5%：联合上界4.889880%<5%是已证上界，覆盖所有可行构造。不能断定真实临界偏差恰为1.514162：该值仅是乘子证书给出的上界（充分条件），未证明其紧性；5.695880%的构造是不限边际时的，不适用于限1情形，缺乏下界匹配。",
+          "server": "prompt=133 cached=0 thinking=True effort=low tokens=171 sha=50a666082db5 finish=stop rounds=75 accepted=97/146 ttft=0.366 decode=5.813 elapsed=6.179 queued=0.000 tok/s=29.2 seed=18"
+        },
+        {
+          "task": "majority",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 5983,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 81,
+            "completion_tokens": 160,
+            "total_tokens": 241,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 135
+            }
+          },
+          "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total / 2\n}",
+          "server": "prompt=81 cached=0 thinking=True effort=low tokens=160 sha=f4a5283a693c finish=stop rounds=74 accepted=86/137 ttft=0.313 decode=5.669 elapsed=5.982 queued=0.000 tok/s=28.0 seed=19"
+        },
+        {
+          "task": "interval",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 1331,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 82,
+            "completion_tokens": 40,
+            "total_tokens": 122,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1
+            }
+          },
+          "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\nlo1 <= hi2 && lo2 <= hi1\n}",
+          "server": "prompt=82 cached=0 thinking=True effort=low tokens=40 sha=0f72b08e8ebf finish=stop rounds=12 accepted=28/35 ttft=0.315 decode=1.016 elapsed=1.331 queued=0.000 tok/s=38.4 seed=19"
+        },
+        {
+          "task": "coverage",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 5673,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 123,
+            "completion_tokens": 147,
+            "total_tokens": 270,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 73
+            }
+          },
+          "answer": "原保证2351/10777≈21.8%，未过半，不过关。上偏+下偏=1088+1263=2351，共用系数仅与互斥之和持平，无改善。未获保证部分不能证明收盘集中成交——偏移仅是集中的必要相关，非充分证明，属未证推断。",
+          "server": "prompt=123 cached=0 thinking=True effort=low tokens=147 sha=78e43041ed7a finish=stop rounds=72 accepted=75/119 ttft=0.344 decode=5.327 elapsed=5.672 queued=0.000 tok/s=27.4 seed=19"
+        },
+        {
+          "task": "boundary",
+          "seed": 19,
+          "variant": "brief",
+          "http": 200,
+          "elapsed_ms": 7035,
+          "visible_ms": null,
+          "finish": "stop",
+          "done": true,
+          "usage": {
+            "prompt_tokens": 133,
+            "completion_tokens": 171,
+            "total_tokens": 304,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 81
+            }
+          },
+          "answer": "不能超过5%：约束1个百分点下证书联合上界4.889880%<5%，这是充分上界，任何可行构造都不会超过5%（5.695880%构造不满足该约束，不适用）。不能断定真实临界偏差恰为1.514162：那只是无约束乘子证书的临界值，约束问题缺少匹配的下界构造，未证明二者相等。",
+          "server": "prompt=133 cached=0 thinking=True effort=low tokens=171 sha=ad862cac49e4 finish=stop rounds=93 accepted=78/123 ttft=0.366 decode=6.668 elapsed=7.034 queued=0.000 tok/s=25.5 seed=19"
+        }
+      ],
+      "summary": {
+        "times": [
+          13.805,
+          14.786,
+          20.022
+        ],
+        "seconds": 48.613,
+        "tokens": 1291,
+        "throughput": 26.557,
+        "ms": null,
+        "hit": null,
+        "extra": null,
+        "verification": null,
+        "non_verify": null,
+        "ms_required": null,
+        "if92": null,
+        "sample64": 23.913,
+        "greedy64": 22.8,
+        "MB64": 3.8799,
+        "MB": 3.5186,
+        "greedyDigest": [
+          null,
+          null,
+          null
+        ]
+      },
+      "estimated_fixed_payload": {
+        "calls": [
+          {
+            "seed": 17,
+            "variant": "sample64",
+            "p": 94,
+            "rounds": 34,
+            "drafts": 46,
+            "rows": 80,
+            "per_site_prompt": 1155072,
+            "per_site_verify": 1310720,
+            "vocabulary": 12545280
+          },
+          {
+            "seed": 17,
+            "variant": "greedy64",
+            "p": 94,
+            "rounds": 36,
+            "drafts": 43,
+            "rows": 79,
+            "per_site_prompt": 1155072,
+            "per_site_verify": 1294336,
+            "vocabulary": 1280
+          },
+          {
+            "seed": 18,
+            "variant": "greedy64",
+            "p": 94,
+            "rounds": 36,
+            "drafts": 43,
+            "rows": 79,
+            "per_site_prompt": 1155072,
+            "per_site_verify": 1294336,
+            "vocabulary": 1280
+          },
+          {
+            "seed": 18,
+            "variant": "sample64",
+            "p": 94,
+            "rounds": 36,
+            "drafts": 44,
+            "rows": 80,
+            "per_site_prompt": 1155072,
+            "per_site_verify": 1310720,
+            "vocabulary": 12545280
+          },
+          {
+            "seed": 19,
+            "variant": "sample64",
+            "p": 94,
+            "rounds": 27,
+            "drafts": 54,
+            "rows": 81,
+            "per_site_prompt": 1155072,
+            "per_site_verify": 1327104,
+            "vocabulary": 12700160
+          },
+          {
+            "seed": 19,
+            "variant": "greedy64",
+            "p": 94,
+            "rounds": 36,
+            "drafts": 43,
+            "rows": 79,
+            "per_site_prompt": 1155072,
+            "per_site_verify": 1294336,
+            "vocabulary": 1280
+          }
+        ],
+        "rounds": 205,
+        "drafts": 273,
+        "rows": 478,
+        "prompt": 623738880,
+        "verify": 704839680,
+        "vocab": 37794560,
+        "obs": 1489886256,
+        "other": 123513136
+      }
+    }
+  },
+  "lf_changes": {
+    "answer": [],
+    "finish": [],
+    "usage": [],
+    "http": [],
+    "digest": [],
+    "counts": []
+  },
+  "sites": [
+    {
+      "rank": 0,
+      "layer": 0,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 0,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 0,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 1,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 3,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 1,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 4,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 2,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 6,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 2,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 7,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 3,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 9,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 3,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 10,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 4,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 12,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 4,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 13,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 5,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 15,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 5,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 16,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 6,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 18,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 6,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 19,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 7,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 21,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 7,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 22,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 8,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 24,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 8,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 25,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 9,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 27,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 9,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 28,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 10,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 30,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 10,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 31,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 11,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 33,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 11,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 34,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 12,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 36,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 12,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 37,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 13,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 39,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 13,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 40,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 14,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 42,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 14,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 43,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 15,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 45,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 15,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 46,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 16,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 48,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 16,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 49,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 17,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 51,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 17,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 52,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 18,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 54,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 18,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 55,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 19,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 57,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 19,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 58,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 20,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 60,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 20,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 61,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 21,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 63,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 21,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 64,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 22,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 66,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 22,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 67,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 23,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 69,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 23,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 70,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 24,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 72,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 24,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 73,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 25,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 75,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 25,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 76,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 26,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 78,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 26,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 79,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 27,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 81,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 27,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 82,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 28,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 84,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 28,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 85,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 29,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 87,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 29,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 88,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 30,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 90,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 30,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 91,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 31,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 93,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 31,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 94,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 32,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 96,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 32,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 97,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 33,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 99,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 33,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 100,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 34,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 102,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 34,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 103,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 35,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 105,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 35,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 106,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 36,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 108,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 36,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 109,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 37,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 111,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 37,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 112,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 38,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 114,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 38,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 115,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 39,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 117,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 39,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 118,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 40,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 120,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 40,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 121,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 41,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 123,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 41,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 124,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 42,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 126,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 42,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 127,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 43,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 129,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 43,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 130,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 44,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 132,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 0,
+      "layer": 44,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 133,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 0,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 0,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 0,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 1,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 3,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 4,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 2,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 6,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 2,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 7,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 3,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 9,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 3,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 10,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 4,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 12,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 4,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 13,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 5,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 15,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 5,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 16,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 6,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 18,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 6,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 19,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 7,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 21,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 7,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 22,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 8,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 24,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 8,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 25,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 9,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 27,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 9,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 28,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 10,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 30,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 10,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 31,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 11,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 33,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 11,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 34,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 12,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 36,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 12,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 37,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 13,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 39,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 13,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 40,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 14,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 42,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 14,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 43,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 15,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 45,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 15,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 46,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 16,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 48,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 16,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 49,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 17,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 51,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 17,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 52,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 18,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 54,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 18,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 55,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 19,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 57,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 19,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 58,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 20,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 60,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 20,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 61,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 21,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 63,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 21,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 64,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 22,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 66,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 22,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 67,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 23,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 69,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 23,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 70,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 24,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 72,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 24,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 73,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 25,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 75,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 25,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 76,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 26,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 78,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 26,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 79,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 27,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 81,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 27,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 82,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 28,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 84,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 28,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 85,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 29,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 87,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 29,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 88,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 30,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 90,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 30,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 91,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 31,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 93,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 31,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 94,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 32,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 96,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 32,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 97,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 33,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 99,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 33,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 100,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 34,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 102,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 34,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 103,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 35,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 105,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 35,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 106,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 36,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 108,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 36,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 109,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 37,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 111,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 37,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 112,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 38,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 114,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 38,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 115,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 39,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 117,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 39,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 118,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 40,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 120,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 40,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 121,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 41,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 123,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 41,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 124,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 42,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 126,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 42,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 127,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 43,
+      "sparse": true,
+      "sublayer": 0,
+      "operation": 129,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 43,
+      "sparse": true,
+      "sublayer": 1,
+      "operation": 130,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 44,
+      "sparse": false,
+      "sublayer": 0,
+      "operation": 132,
+      "bytes_per_row": 16384
+    },
+    {
+      "rank": 1,
+      "layer": 44,
+      "sparse": false,
+      "sublayer": 1,
+      "operation": 133,
+      "bytes_per_row": 16384
+    }
+  ],
+  "probe_order": [
+    "auto",
+    "simple",
+    "simple2",
+    "auto2"
+  ],
+  "probe": {
+    "178": {
+      "auto": [
+        {
+          "rank": 0,
+          "rows": 1,
+          "bytes": 16384,
+          "calls": 1805,
+          "tx": 66449732,
+          "rx": 66449728,
+          "us": [
+            30.654,
+            27.5228,
+            29.4416,
+            26.3583,
+            30.6204
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 2,
+          "bytes": 32768,
+          "calls": 1805,
+          "tx": 131550968,
+          "rx": 131550972,
+          "us": [
+            32.8556,
+            30.224,
+            30.2421,
+            30.7403,
+            30.8695
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 3,
+          "bytes": 49152,
+          "calls": 1805,
+          "tx": 196918096,
+          "rx": 196917184,
+          "us": [
+            39.4342,
+            36.8941,
+            37.414,
+            36.2297,
+            36.3426
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 5,
+          "bytes": 81920,
+          "calls": 1805,
+          "tx": 328418332,
+          "rx": 328418328,
+          "us": [
+            66.806,
+            64.7622,
+            63.6042,
+            61.8717,
+            63.1338
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 17,
+          "bytes": 278528,
+          "calls": 1805,
+          "tx": 690308492,
+          "rx": 690313948,
+          "us": [
+            115.9823,
+            111.2081,
+            92.6124,
+            74.4355,
+            77.05
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 18,
+          "bytes": 294912,
+          "calls": 1805,
+          "tx": 730180952,
+          "rx": 730207736,
+          "us": [
+            84.9537,
+            120.5946,
+            79.7086,
+            78.7846,
+            77.7346
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 27,
+          "bytes": 442368,
+          "calls": 1805,
+          "tx": 1101320032,
+          "rx": 1101422828,
+          "us": [
+            221.8295,
+            156.8584,
+            155.0408,
+            155.249,
+            157.877
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 30,
+          "bytes": 491520,
+          "calls": 1805,
+          "tx": 1224307796,
+          "rx": 1224331480,
+          "us": [
+            201.9714,
+            187.1745,
+            185.1353,
+            185.1034,
+            183.1457
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 32,
+          "bytes": 524288,
+          "calls": 1805,
+          "tx": 1306944524,
+          "rx": 1307011920,
+          "us": [
+            224.1439,
+            209.8252,
+            209.774,
+            207.6352,
+            207.5435
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 0,
+          "bytes": 464640,
+          "calls": 1805,
+          "tx": 908807464,
+          "rx": 908809760,
+          "us": [
+            71.1582,
+            69.8156,
+            68.0537,
+            68.0586,
+            67.1646
+          ]
+        }
+      ],
+      "simple": [
+        {
+          "rank": 0,
+          "rows": 1,
+          "bytes": 16384,
+          "calls": 1805,
+          "tx": 33178200,
+          "rx": 33178200,
+          "us": [
+            32.576,
+            34.6156,
+            33.8204,
+            34.6155,
+            32.7599
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 2,
+          "bytes": 32768,
+          "calls": 1805,
+          "tx": 67021800,
+          "rx": 67022180,
+          "us": [
+            39.5165,
+            36.1743,
+            35.0798,
+            35.5781,
+            35.2556
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 3,
+          "bytes": 49152,
+          "calls": 1805,
+          "tx": 98325280,
+          "rx": 98325344,
+          "us": [
+            37.7307,
+            38.2086,
+            36.9567,
+            37.9697,
+            38.3058
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 5,
+          "bytes": 81920,
+          "calls": 1805,
+          "tx": 163699632,
+          "rx": 163700376,
+          "us": [
+            41.2729,
+            39.7163,
+            39.5256,
+            39.5336,
+            42.0402
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 17,
+          "bytes": 278528,
+          "calls": 1805,
+          "tx": 549872216,
+          "rx": 549869424,
+          "us": [
+            59.653,
+            60.2554,
+            59.197,
+            60.1473,
+            58.0174
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 18,
+          "bytes": 294912,
+          "calls": 1805,
+          "tx": 588451160,
+          "rx": 588466660,
+          "us": [
+            66.4931,
+            66.2324,
+            64.2508,
+            62.2564,
+            57.3172
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 27,
+          "bytes": 442368,
+          "calls": 1805,
+          "tx": 869645208,
+          "rx": 869625688,
+          "us": [
+            68.3962,
+            67.6908,
+            69.6819,
+            66.26,
+            69.1613
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 30,
+          "bytes": 491520,
+          "calls": 1805,
+          "tx": 977810220,
+          "rx": 977817280,
+          "us": [
+            79.6743,
+            75.9687,
+            79.1659,
+            75.5191,
+            77.2585
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 32,
+          "bytes": 524288,
+          "calls": 1805,
+          "tx": 1043005736,
+          "rx": 1042925364,
+          "us": [
+            86.0065,
+            83.2016,
+            81.0228,
+            79.2932,
+            84.4032
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 0,
+          "bytes": 464640,
+          "calls": 1805,
+          "tx": 908917552,
+          "rx": 908918608,
+          "us": [
+            70.7701,
+            70.2479,
+            72.8336,
+            68.8655,
+            71.2724
+          ]
+        }
+      ],
+      "simple2": [
+        {
+          "rank": 0,
+          "rows": 1,
+          "bytes": 16384,
+          "calls": 1805,
+          "tx": 33173000,
+          "rx": 33173000,
+          "us": [
+            37.2529,
+            37.4288,
+            33.1478,
+            37.9698,
+            37.7616
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 2,
+          "bytes": 32768,
+          "calls": 1805,
+          "tx": 66893604,
+          "rx": 66885544,
+          "us": [
+            35.8368,
+            34.6981,
+            34.0752,
+            34.1118,
+            34.1264
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 3,
+          "bytes": 49152,
+          "calls": 1805,
+          "tx": 98232768,
+          "rx": 98222848,
+          "us": [
+            33.802,
+            33.9033,
+            35.0146,
+            36.0234,
+            36.3696
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 5,
+          "bytes": 81920,
+          "calls": 1805,
+          "tx": 163650972,
+          "rx": 163618172,
+          "us": [
+            43.3962,
+            44.3726,
+            43.7154,
+            42.0373,
+            41.0242
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 17,
+          "bytes": 278528,
+          "calls": 1805,
+          "tx": 549571636,
+          "rx": 549487808,
+          "us": [
+            59.8175,
+            58.5694,
+            57.8917,
+            58.3213,
+            57.559
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 18,
+          "bytes": 294912,
+          "calls": 1805,
+          "tx": 588670588,
+          "rx": 588666088,
+          "us": [
+            68.8628,
+            68.4565,
+            66.8549,
+            65.8358,
+            56.4439
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 27,
+          "bytes": 442368,
+          "calls": 1805,
+          "tx": 869469232,
+          "rx": 869473572,
+          "us": [
+            69.8931,
+            66.6124,
+            67.7476,
+            66.8375,
+            68.0491
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 30,
+          "bytes": 491520,
+          "calls": 1805,
+          "tx": 977744180,
+          "rx": 977705928,
+          "us": [
+            82.388,
+            77.8063,
+            77.9403,
+            78.6963,
+            79.1965
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 32,
+          "bytes": 524288,
+          "calls": 1805,
+          "tx": 1042897916,
+          "rx": 1042919864,
+          "us": [
+            83.3267,
+            83.6117,
+            79.1965,
+            85.8867,
+            86.2968
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 0,
+          "bytes": 464640,
+          "calls": 1805,
+          "tx": 908715756,
+          "rx": 908717988,
+          "us": [
+            66.1012,
+            66.3967,
+            66.4712,
+            67.1256,
+            67.1782
+          ]
+        }
+      ],
+      "auto2": [
+        {
+          "rank": 0,
+          "rows": 1,
+          "bytes": 16384,
+          "calls": 1805,
+          "tx": 66384212,
+          "rx": 66384212,
+          "us": [
+            30.3404,
+            27.0523,
+            25.6618,
+            24.6777,
+            26.2134
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 2,
+          "bytes": 32768,
+          "calls": 1805,
+          "tx": 131473488,
+          "rx": 131473488,
+          "us": [
+            32.5487,
+            30.1299,
+            29.3903,
+            30.2948,
+            31.7688
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 3,
+          "bytes": 49152,
+          "calls": 1805,
+          "tx": 196836680,
+          "rx": 196841260,
+          "us": [
+            37.617,
+            34.6301,
+            34.8122,
+            34.206,
+            35.0375
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 5,
+          "bytes": 81920,
+          "calls": 1805,
+          "tx": 327965280,
+          "rx": 327965280,
+          "us": [
+            60.4745,
+            60.9324,
+            64.116,
+            59.0927,
+            48.8356
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 17,
+          "bytes": 278528,
+          "calls": 1805,
+          "tx": 688487732,
+          "rx": 688476200,
+          "us": [
+            84.6209,
+            79.6147,
+            80.1836,
+            74.6824,
+            76.0762
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 18,
+          "bytes": 294912,
+          "calls": 1805,
+          "tx": 729349312,
+          "rx": 729355760,
+          "us": [
+            89.7387,
+            85.5325,
+            84.874,
+            79.1596,
+            81.3669
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 27,
+          "bytes": 442368,
+          "calls": 1805,
+          "tx": 1101785124,
+          "rx": 1101744576,
+          "us": [
+            174.918,
+            170.0851,
+            175.26,
+            170.8346,
+            168.0517
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 30,
+          "bytes": 491520,
+          "calls": 1805,
+          "tx": 1224366312,
+          "rx": 1224390368,
+          "us": [
+            208.2774,
+            200.242,
+            198.9734,
+            196.5782,
+            186.9734
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 32,
+          "bytes": 524288,
+          "calls": 1805,
+          "tx": 1307068928,
+          "rx": 1307011204,
+          "us": [
+            228.6525,
+            215.8298,
+            217.8433,
+            215.2492,
+            209.6353
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 0,
+          "bytes": 464640,
+          "calls": 1805,
+          "tx": 908914680,
+          "rx": 908912388,
+          "us": [
+            74.1909,
+            71.8607,
+            75.5812,
+            70.0346,
+            74.7649
+          ]
+        }
+      ]
+    },
+    "179": {
+      "auto": [
+        {
+          "rank": 0,
+          "rows": 1,
+          "bytes": 16384,
+          "calls": 1805,
+          "tx": 66449732,
+          "rx": 66449728,
+          "us": [
+            30.654,
+            27.5228,
+            29.4416,
+            26.3583,
+            30.6204
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 2,
+          "bytes": 32768,
+          "calls": 1805,
+          "tx": 131550968,
+          "rx": 131550972,
+          "us": [
+            32.8556,
+            30.224,
+            30.2421,
+            30.7403,
+            30.8695
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 3,
+          "bytes": 49152,
+          "calls": 1805,
+          "tx": 196918096,
+          "rx": 196917184,
+          "us": [
+            39.4342,
+            36.8941,
+            37.414,
+            36.2297,
+            36.3426
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 5,
+          "bytes": 81920,
+          "calls": 1805,
+          "tx": 328418332,
+          "rx": 328418328,
+          "us": [
+            66.806,
+            64.7622,
+            63.6042,
+            61.8717,
+            63.1338
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 17,
+          "bytes": 278528,
+          "calls": 1805,
+          "tx": 690308492,
+          "rx": 690313948,
+          "us": [
+            115.9823,
+            111.2081,
+            92.6124,
+            74.4355,
+            77.05
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 18,
+          "bytes": 294912,
+          "calls": 1805,
+          "tx": 730180952,
+          "rx": 730207736,
+          "us": [
+            84.9537,
+            120.5946,
+            79.7086,
+            78.7846,
+            77.7346
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 27,
+          "bytes": 442368,
+          "calls": 1805,
+          "tx": 1101320032,
+          "rx": 1101422828,
+          "us": [
+            221.8295,
+            156.8584,
+            155.0408,
+            155.249,
+            157.877
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 30,
+          "bytes": 491520,
+          "calls": 1805,
+          "tx": 1224307796,
+          "rx": 1224331480,
+          "us": [
+            201.9714,
+            187.1745,
+            185.1353,
+            185.1034,
+            183.1457
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 32,
+          "bytes": 524288,
+          "calls": 1805,
+          "tx": 1306944524,
+          "rx": 1307011920,
+          "us": [
+            224.1439,
+            209.8252,
+            209.774,
+            207.6352,
+            207.5435
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 0,
+          "bytes": 464640,
+          "calls": 1805,
+          "tx": 908807464,
+          "rx": 908809760,
+          "us": [
+            71.1582,
+            69.8156,
+            68.0537,
+            68.0586,
+            67.1646
+          ]
+        }
+      ],
+      "simple": [
+        {
+          "rank": 0,
+          "rows": 1,
+          "bytes": 16384,
+          "calls": 1805,
+          "tx": 33178200,
+          "rx": 33178200,
+          "us": [
+            32.576,
+            34.6156,
+            33.8204,
+            34.6155,
+            32.7599
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 2,
+          "bytes": 32768,
+          "calls": 1805,
+          "tx": 67021800,
+          "rx": 67022180,
+          "us": [
+            39.5165,
+            36.1743,
+            35.0798,
+            35.5781,
+            35.2556
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 3,
+          "bytes": 49152,
+          "calls": 1805,
+          "tx": 98325280,
+          "rx": 98325344,
+          "us": [
+            37.7307,
+            38.2086,
+            36.9567,
+            37.9697,
+            38.3058
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 5,
+          "bytes": 81920,
+          "calls": 1805,
+          "tx": 163699632,
+          "rx": 163700376,
+          "us": [
+            41.2729,
+            39.7163,
+            39.5256,
+            39.5336,
+            42.0402
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 17,
+          "bytes": 278528,
+          "calls": 1805,
+          "tx": 549872216,
+          "rx": 549869424,
+          "us": [
+            59.653,
+            60.2554,
+            59.197,
+            60.1473,
+            58.0174
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 18,
+          "bytes": 294912,
+          "calls": 1805,
+          "tx": 588451160,
+          "rx": 588466660,
+          "us": [
+            66.4931,
+            66.2324,
+            64.2508,
+            62.2564,
+            57.3172
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 27,
+          "bytes": 442368,
+          "calls": 1805,
+          "tx": 869645208,
+          "rx": 869625688,
+          "us": [
+            68.3962,
+            67.6908,
+            69.6819,
+            66.26,
+            69.1613
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 30,
+          "bytes": 491520,
+          "calls": 1805,
+          "tx": 977810220,
+          "rx": 977817280,
+          "us": [
+            79.6743,
+            75.9687,
+            79.1659,
+            75.5191,
+            77.2585
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 32,
+          "bytes": 524288,
+          "calls": 1805,
+          "tx": 1043005736,
+          "rx": 1042925364,
+          "us": [
+            86.0065,
+            83.2016,
+            81.0228,
+            79.2932,
+            84.4032
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 0,
+          "bytes": 464640,
+          "calls": 1805,
+          "tx": 908917552,
+          "rx": 908918608,
+          "us": [
+            70.7701,
+            70.2479,
+            72.8336,
+            68.8655,
+            71.2724
+          ]
+        }
+      ],
+      "simple2": [
+        {
+          "rank": 0,
+          "rows": 1,
+          "bytes": 16384,
+          "calls": 1805,
+          "tx": 33173000,
+          "rx": 33173000,
+          "us": [
+            37.2529,
+            37.4288,
+            33.1478,
+            37.9698,
+            37.7616
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 2,
+          "bytes": 32768,
+          "calls": 1805,
+          "tx": 66893604,
+          "rx": 66885544,
+          "us": [
+            35.8368,
+            34.6981,
+            34.0752,
+            34.1118,
+            34.1264
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 3,
+          "bytes": 49152,
+          "calls": 1805,
+          "tx": 98232768,
+          "rx": 98222848,
+          "us": [
+            33.802,
+            33.9033,
+            35.0146,
+            36.0234,
+            36.3696
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 5,
+          "bytes": 81920,
+          "calls": 1805,
+          "tx": 163650972,
+          "rx": 163618172,
+          "us": [
+            43.3962,
+            44.3726,
+            43.7154,
+            42.0373,
+            41.0242
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 17,
+          "bytes": 278528,
+          "calls": 1805,
+          "tx": 549571636,
+          "rx": 549487808,
+          "us": [
+            59.8175,
+            58.5694,
+            57.8917,
+            58.3213,
+            57.559
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 18,
+          "bytes": 294912,
+          "calls": 1805,
+          "tx": 588670588,
+          "rx": 588666088,
+          "us": [
+            68.8628,
+            68.4565,
+            66.8549,
+            65.8358,
+            56.4439
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 27,
+          "bytes": 442368,
+          "calls": 1805,
+          "tx": 869469232,
+          "rx": 869473572,
+          "us": [
+            69.8931,
+            66.6124,
+            67.7476,
+            66.8375,
+            68.0491
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 30,
+          "bytes": 491520,
+          "calls": 1805,
+          "tx": 977744180,
+          "rx": 977705928,
+          "us": [
+            82.388,
+            77.8063,
+            77.9403,
+            78.6963,
+            79.1965
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 32,
+          "bytes": 524288,
+          "calls": 1805,
+          "tx": 1042897916,
+          "rx": 1042919864,
+          "us": [
+            83.3267,
+            83.6117,
+            79.1965,
+            85.8867,
+            86.2968
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 0,
+          "bytes": 464640,
+          "calls": 1805,
+          "tx": 908715756,
+          "rx": 908717988,
+          "us": [
+            66.1012,
+            66.3967,
+            66.4712,
+            67.1256,
+            67.1782
+          ]
+        }
+      ],
+      "auto2": [
+        {
+          "rank": 0,
+          "rows": 1,
+          "bytes": 16384,
+          "calls": 1805,
+          "tx": 66384212,
+          "rx": 66384212,
+          "us": [
+            30.3404,
+            27.0523,
+            25.6618,
+            24.6777,
+            26.2134
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 2,
+          "bytes": 32768,
+          "calls": 1805,
+          "tx": 131473488,
+          "rx": 131473488,
+          "us": [
+            32.5487,
+            30.1299,
+            29.3903,
+            30.2948,
+            31.7688
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 3,
+          "bytes": 49152,
+          "calls": 1805,
+          "tx": 196836680,
+          "rx": 196841260,
+          "us": [
+            37.617,
+            34.6301,
+            34.8122,
+            34.206,
+            35.0375
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 5,
+          "bytes": 81920,
+          "calls": 1805,
+          "tx": 327965280,
+          "rx": 327965280,
+          "us": [
+            60.4745,
+            60.9324,
+            64.116,
+            59.0927,
+            48.8356
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 17,
+          "bytes": 278528,
+          "calls": 1805,
+          "tx": 688487732,
+          "rx": 688476200,
+          "us": [
+            84.6209,
+            79.6147,
+            80.1836,
+            74.6824,
+            76.0762
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 18,
+          "bytes": 294912,
+          "calls": 1805,
+          "tx": 729349312,
+          "rx": 729355760,
+          "us": [
+            89.7387,
+            85.5325,
+            84.874,
+            79.1596,
+            81.3669
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 27,
+          "bytes": 442368,
+          "calls": 1805,
+          "tx": 1101785124,
+          "rx": 1101744576,
+          "us": [
+            174.918,
+            170.0851,
+            175.26,
+            170.8346,
+            168.0517
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 30,
+          "bytes": 491520,
+          "calls": 1805,
+          "tx": 1224366312,
+          "rx": 1224390368,
+          "us": [
+            208.2774,
+            200.242,
+            198.9734,
+            196.5782,
+            186.9734
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 32,
+          "bytes": 524288,
+          "calls": 1805,
+          "tx": 1307068928,
+          "rx": 1307011204,
+          "us": [
+            228.6525,
+            215.8298,
+            217.8433,
+            215.2492,
+            209.6353
+          ]
+        },
+        {
+          "rank": 0,
+          "rows": 0,
+          "bytes": 464640,
+          "calls": 1805,
+          "tx": 908914680,
+          "rx": 908912388,
+          "us": [
+            74.1909,
+            71.8607,
+            75.5812,
+            70.0346,
+            74.7649
+          ]
+        }
+      ]
+    }
+  }
+}

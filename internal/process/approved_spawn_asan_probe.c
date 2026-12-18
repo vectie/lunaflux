@@ -120,12 +120,14 @@ int main(int argc, char **argv) {
   unsetenv("NCCL_SOCKET_IFNAME");
   unsetenv("NCCL_IB_HCA");
   unsetenv("NCCL_DEBUG");
+  unsetenv("NCCL_PROTO");
   int before = fd_count();
   assert(spawn_once(argv[1], 1));
   assert(setenv("LD_LIBRARY_PATH", "/tmp/lunaflux-probe/lib", 1) == 0);
   assert(setenv("NCCL_SOCKET_IFNAME", "probe0", 1) == 0);
   assert(setenv("NCCL_IB_HCA", "probe1", 1) == 0);
   assert(setenv("NCCL_DEBUG", "WARN", 1) == 0);
+  assert(setenv("NCCL_PROTO", "Simple", 1) == 0);
   assert(setenv("LUNAFLUX_UNRELATED_SENTINEL", "must-not-cross", 1) == 0);
   for (int iteration = 0; iteration < 24; iteration++) {
     assert(spawn_once(argv[1], 0));

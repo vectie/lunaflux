@@ -23,6 +23,7 @@ pub struct GlmDecoderSlice {
   priv tensor_group : (Int32, Int32)?
   priv mut collective_queue : @collective_program.CollectiveKernelProgram?
   priv mut collective_count : Int32
+  priv submitted_by_width : FixedArray[UInt64]
   priv mut plan_sequence : UInt64
   priv mut global_sequence : UInt64
   priv mut launch_count : Int32
@@ -224,6 +225,7 @@ pub fn GlmDecoderSlice::new(
     collective_queue: None,
     read_ahead: None,
     collective_count: 0,
+    submitted_by_width: FixedArray::make(maximum_rows, 0UL),
     plan_sequence: 0UL,
     global_sequence: 1UL,
     launch_count: 0,
