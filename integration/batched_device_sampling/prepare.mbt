@@ -67,14 +67,13 @@ pub fn BatchedDeviceSampler::new(
   let control_arg = argument(control)
   let workspace_arg = argument(workspace)
   let result_arg = argument(results)
-  let launches = [
-    launch(functions[0], rows, 1, [
-      control_arg,
-      argument(logits),
-      workspace_arg,
-      result_arg,
-    ]),
-  ]
+  let init_launch = launch(functions[0], rows, 1, [
+    control_arg,
+    argument(logits),
+    workspace_arg,
+    result_arg,
+  ])
+  let launches = [init_launch]
   for i in 0..<program.stages().length() {
     launches.push(
       launch(functions[1], (padded + 255) / 256, rows, [
@@ -98,6 +97,12 @@ pub fn BatchedDeviceSampler::new(
     launches,
     policy=OrderedKernelCaptureRequired,
   )
+  errdefer (executor.close() catch { _ => () })
+  let greedy_executor = context.create_ordered_kernel_executor(
+    stream,
+    [init_launch],
+    policy=OrderedKernelCaptureRequired,
+  )
   {
     program,
     control,
@@ -109,9 +114,11 @@ pub fn BatchedDeviceSampler::new(
     stream,
     functions,
     executor,
+    greedy_executor,
     parameters,
     output: FixedArray::make(result_bytes.to_int(), b'\x00'),
     count: 0,
+    all_greedy: false,
     state: Ready,
     close_phase: 0,
   }

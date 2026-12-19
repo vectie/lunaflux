@@ -25,9 +25,11 @@ pub struct BatchedDeviceSampler {
   priv stream : @device.Stream
   priv functions : Array[@device.Function]
   priv executor : @device.OrderedKernelExecutor
+  priv greedy_executor : @device.OrderedKernelExecutor
   priv parameters : FixedArray[Byte]
   priv output : FixedArray[Byte]
   priv mut count : Int32
+  priv mut all_greedy : Bool
   priv mut state : State
   priv mut close_phase : Int32
 }

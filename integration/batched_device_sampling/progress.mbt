@@ -20,18 +20,28 @@ pub fn BatchedDeviceSampler::poll(self : Self) -> Bool raise {
         self.state = Retired
         return true
       }
-      self.executor.launch_captured()
-      self.executor.record_completion()
+      let active = if self.all_greedy {
+        self.greedy_executor
+      } else {
+        self.executor
+      }
+      active.launch_captured()
+      active.record_completion()
       self.state = Executing
       false
     }
     Executing => {
       self.state = Failed
-      if !self.executor.poll_completion() {
+      let active = if self.all_greedy {
+        self.greedy_executor
+      } else {
+        self.executor
+      }
+      if !active.poll_completion() {
         self.state = Executing
         return false
       }
-      self.executor.reset()
+      active.reset()
       self.download.enqueue(
         lane=0,
         host_offset=0L,
@@ -101,23 +111,25 @@ pub fn BatchedDeviceSampler::close(self : Self) -> Unit raise {
   self.state = Failed
   // Advance only after a release succeeds. A retry must not abort an executor
   // already closed before a later allocation/module cleanup failure.
-  while self.close_phase < 12 {
+  while self.close_phase < 14 {
     match self.close_phase {
       0 => self.upload.drain(0)
-      1 => self.executor.abort()
-      2 => self.download.drain(0)
-      3 => self.executor.close()
-      4 => self.download.close()
-      5 => self.upload.close()
-      6 =>
+      1 => self.greedy_executor.abort()
+      2 => self.executor.abort()
+      3 => self.download.drain(0)
+      4 => self.greedy_executor.close()
+      5 => self.executor.close()
+      6 => self.download.close()
+      7 => self.upload.close()
+      8 =>
         while !self.functions.is_empty() {
           self.functions[self.functions.length() - 1].close()
           ignore(self.functions.pop())
         }
-      7 => self.stream.close()
-      8 => self.results.close()
-      9 => self.stages.close()
-      10 => self.workspace.close()
+      9 => self.stream.close()
+      10 => self.results.close()
+      11 => self.stages.close()
+      12 => self.workspace.close()
       _ => self.control.close()
     }
     self.close_phase += 1

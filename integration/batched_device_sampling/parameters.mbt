@@ -9,6 +9,7 @@ pub fn BatchedDeviceSampler::prepare(
   }
   self.state = Failed
   self.count = 0
+  self.all_greedy = true
   let (_, _, maximum_rows) = self.program.geometry()
   guard verification_rows >= 1 &&
     verification_rows <= maximum_rows &&
@@ -29,6 +30,9 @@ pub fn BatchedDeviceSampler::prepare(
     let offset = 8 + self.count * 40
     if prefill {
       let row = plan.prefill_row(entry)
+      if row.sampling_mode_value() != 0 {
+        self.all_greedy = false
+      }
       put_i32(self.parameters, offset, row.sampling_mode_value())
       put_i32(self.parameters, offset + 4, row.sampling_top_k_value())
       put_u64(
@@ -51,6 +55,9 @@ pub fn BatchedDeviceSampler::prepare(
       )
     } else {
       let row = plan.decode_row(entry - plan.prefill_count())
+      if row.sampling_mode_value() != 0 {
+        self.all_greedy = false
+      }
       put_i32(self.parameters, offset, row.sampling_mode_value())
       put_i32(self.parameters, offset + 4, row.sampling_top_k_value())
       put_u64(
