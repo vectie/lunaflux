@@ -30,7 +30,7 @@ pub fn deferred_post_pre_dispatch_source(
     // parallelism than sharing each residual across two dot products.
     if index == 0 && last == 1 && group == 1 && dispatch.buckets().length() > 1 {
       arms <+
-        "#ifdef LF_HC_NARROW\nif(counts[3]<=3) { \{name}(counts,post,combine,residual,branch,output,weights,scratch); return; }\n#endif\n"
+        "if(counts[3]<=3) { \{name}(counts,post,combine,residual,branch,output,weights,scratch); return; }\n"
     }
     arms <+
       "if(counts[3]<=\{last}) { \{name}(counts,post,combine,residual,branch,output,weights,scratch); return; }\n"
