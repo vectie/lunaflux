@@ -304,6 +304,32 @@ completed 512K prompt plus 16K generated answer. At even the short 4K
 throughput the pair would be busy for hours, with additional scoring cost
 at longer lengths.
 
+## Short-context weight traffic
+
+Read the safetensors headers of the forty deployed decoder shards. Sum
+each active `.trellis` extent once. Exclude the MTP branch and the index
+query projections inactive below 513 positions. For each layer sum the
+three matrices of each expert and select six. Picking the six smallest
+or the six largest gives the same total across this checkpoint.
+
+| Component | Bytes per generated step |
+| --- | ---: |
+| Attention, including eight output slices | 3,165,388,800 |
+| Six routed experts per layer | 3,078,881,280 |
+| Shared experts | 884,736,000 |
+| Vocabulary projection | 496,435,200 |
+| Total | 7,625,441,280 |
+
+This is a weight-volume estimate, not a hardware-counter reading. Scales,
+router, Engram, cache, activations, repeated reads and cache hits affect
+actual DRAM traffic. With one pass over these weights and no reuse across
+tokens, 20 tokens/s implies 152.5 GB/s. 100 tokens/s implies 762.5 GB/s.
+At [273 GB/s per Spark](https://www.nvidia.com/en-us/products/workstations/dgx-spark/)
+the serial 20+20 stage model has a bandwidth-only estimate of 35.8 tokens/s
+under those assumptions. Even perfect two-way overlap would give only
+71.6 tokens/s before other costs. To cross 100, reuse the weights for
+multiple accepted tokens per pass or measure multiple streams together.
+
 ## Comparing other performance numbers
 
 [GLM 1104](https://github.com/MiaAI-Lab/GLM-5.3-Flash-DGX-Sparks-1104)
