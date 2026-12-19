@@ -4,9 +4,11 @@
 /// (`trellis_words_u16 = 40` -> 2.5 bpw) and integer (`48` -> 3 bpw, `64` ->
 /// 4 bpw, `80` -> 5 bpw, `96` -> 6 bpw) bit rates.
 ///
-/// Implements the exact ExLlamaV3 `mul1` transform:
-///   y = svh * H_128( W_trellis * H_128(suh * x) )
-/// with procedural `mul1` decode (`0x83DCD12Du` hash -> byte-sum -> f16 affine).
+/// Implements the exact ExLlamaV3 `mul1` transform fused in one launch:
+///   y = sv * H_128( W_trellis * H_128(su * x) )
+/// with compile-time `LIVE` specialization (`1..4`) so `live == 1` has zero
+/// extra register pressure and `live == 2..4` decode each weight once across
+/// all active rows.
 pub fn exl3_mul1_gemv_source(
   symbol~ : String,
   rows~ : Int32,
@@ -14,116 +16,108 @@ pub fn exl3_mul1_gemv_source(
   output_dim~ : Int32,
   trellis_words_u16~ : Int32 = 48,
 ) -> Bytes {
+  let half_bits = trellis_words_u16 / 8
+  let words = trellis_words_u16 / 2
   let text =
     $|#include <cuda_bf16.h>
     $|#include <cuda_fp16.h>
     $|#include <stdint.h>
-    $|#include <math.h>
-    $|static __device__ __forceinline__ float \{symbol}_mul1_decode(uint32_t state) {
-    $|  const uint32_t h = (state & 0xFFFFu) * 0x83DCD12Du;
-    $|  const uint32_t t = (h & 0xFFu) + ((h >> 8) & 0xFFu) + ((h >> 16) & 0xFFu) + (h >> 24);
-    $|  const float a = __half2float(__ushort_as_half(0x1EEEu));
-    $|  const float b = __half2float(__ushort_as_half(0xC931u));
-    $|  return __half2float(__float2half_rn(__fadd_rn(__fmul_rn(a, (float)(1024u + t)), b)));
+    $|static __device__ __forceinline__ float \{symbol}_mul1_code(uint32_t state) {
+    $|  const uint32_t z = state * 0x83DCD12Du;
+    $|  const int h = 1024 + (z & 255u) + ((z >> 8) & 255u) + ((z >> 16) & 255u) + (z >> 24);
+    $|  return __half2float(__float2half_rn((h * 1774 - 2721792) * 0x1p-18f));
     $|}
-    $|static __device__ __forceinline__ void \{symbol}_wht128_block(float *buf, int lane) {
-    $|  // In-place normalized 128-point Walsh-Hadamard transform (128 threads or strided).
-    $|  for (int stride = 1; stride < 128; stride <<= 1) {
+    $|static __device__ __forceinline__ float \{symbol}_wht128_mix(float v, float *scratch) {
+    $|  const int i = threadIdx.x;
+    $|  #pragma unroll
+    $|  for (int d = 1; d < 32; d *= 2) {
+    $|    const float peer = __shfl_xor_sync(0xffffffffu, v, d);
+    $|    v = (i & d) ? peer - v : v + peer;
+    $|  }
+    $|  #pragma unroll
+    $|  for (int d = 32; d < 128; d *= 2) {
     $|    __syncthreads();
-    $|    if (lane < 64) {
-    $|      const int blk = (lane / stride) * (stride << 1);
-    $|      const int off = lane % stride;
-    $|      const int i0 = blk + off;
-    $|      const int i1 = i0 + stride;
-    $|      const float u = buf[i0], v = buf[i1];
-    $|      buf[i0] = __fadd_rn(u, v);
-    $|      buf[i1] = __fsub_rn(u, v);
+    $|    scratch[i] = v;
+    $|    __syncthreads();
+    $|    const float peer = scratch[i ^ d];
+    $|    v = (i & d) ? peer - v : v + peer;
+    $|  }
+    $|  __syncthreads();
+    $|  return v;
+    $|}
+    $|template <int LIVE>
+    $|static __device__ __forceinline__ void \{symbol}_run_live(
+    $|  const __nv_bfloat16 *input,
+    $|  const uint32_t *trellis,
+    $|  const float *su,
+    $|  const float *sv,
+    $|  __nv_bfloat16 *output,
+    $|  float *scratch,
+    $|  float (*tile_x)[128]
+    $|) {
+    $|  constexpr int K = \{hidden}, N = \{output_dim}, half_bits = \{half_bits}, words = \{words};
+    $|  const int tid = threadIdx.x, col = blockIdx.x * 128 + tid;
+    $|  float accum[LIVE];
+    $|  #pragma unroll
+    $|  for (int r = 0; r < LIVE; ++r) accum[r] = 0.f;
+    $|  const float sv_val = __ldg(sv + col);
+    $|  for (int kb = 0; kb < K; kb += 128) {
+    $|    const float su_val = __ldg(su + kb + tid);
+    $|    #pragma unroll
+    $|    for (int r = 0; r < LIVE; ++r) {
+    $|      const float in = __bfloat162float(__ldg(input + (unsigned long long)r * K + kb + tid)) * su_val;
+    $|      tile_x[r][tid] = \{symbol}_wht128_mix(in, scratch);
     $|    }
+    $|    __syncthreads();
+    $|    #pragma unroll 1
+    $|    for (int t = 0; t < 8; ++t) {
+    $|      const uint32_t *tile = trellis + ((unsigned long long)(kb / 16 + t) * (N / 16) + col / 16) * words;
+    $|      #pragma unroll
+    $|      for (int u = 0; u < 16; ++u) {
+    $|        const int p = (col & 7) * 32 + ((u & 6) << 2) + ((col & 8) >> 1) + ((u & 8) >> 2) + (u & 1);
+    $|        const int end = ((p + 1) * half_bits) >> 1;
+    $|        const int bit = (end + words * 32 - 16) % (words * 32);
+    $|        const int i = bit >> 5, shift = bit & 31;
+    $|        const uint32_t first = __ldg(tile + i);
+    $|        const uint32_t next = __ldg(tile + ((i + 1 == words) ? 0 : i + 1));
+    $|        const uint32_t state = __funnelshift_l(next, first, shift) >> 16;
+    $|        const float w = \{symbol}_mul1_code(state);
+    $|        const int x_idx = t * 16 + u;
+    $|        #pragma unroll
+    $|        for (int r = 0; r < LIVE; ++r) {
+    $|          accum[r] = fmaf(tile_x[r][x_idx], w, accum[r]);
+    $|        }
+    $|      }
+    $|    }
+    $|    __syncthreads();
     $|  }
-    $|  __syncthreads();
-    $|  const float inv = 0.08838834764831845f; // rsqrt(128.0)
-    $|  if (lane < 128) buf[lane] = __fmul_rn(buf[lane], inv);
-    $|  __syncthreads();
-    $|}
-    $|extern "C" __global__ void \{symbol}_hadamard_in(
-    $|  const int *counts, const __nv_bfloat16 *input, const __half *suh, float *out
-    $|) {
-    $|  const int live = counts[3], row = blockIdx.x, grp = blockIdx.y, lane = threadIdx.x;
-    $|  if (live <= 0 || live > \{rows} || row >= live || grp >= \{hidden / 128}) return;
-    $|  __shared__ float buf[128];
-    $|  const int col = grp * 128 + lane;
-    $|  if (lane < 128) {
-    $|    buf[lane] = __fmul_rn(__bfloat162float(input[(unsigned long long)row * \{hidden}ULL + col]), __half2float(__ldg(suh + col)));
-    $|  }
-    $|  \{symbol}_wht128_block(buf, lane);
-    $|  if (lane < 128) out[(unsigned long long)row * \{hidden}ULL + col] = buf[lane];
-    $|}
-    $|extern "C" __global__ void \{symbol}_hadamard_out(
-    $|  const int *counts, const float *input, const __half *svh, __nv_bfloat16 *out
-    $|) {
-    $|  const int live = counts[3], row = blockIdx.x, grp = blockIdx.y, lane = threadIdx.x;
-    $|  if (live <= 0 || live > \{rows} || row >= live || grp >= \{output_dim / 128}) return;
-    $|  __shared__ float buf[128];
-    $|  const int col = grp * 128 + lane;
-    $|  if (lane < 128) buf[lane] = input[(unsigned long long)row * \{output_dim}ULL + col];
-    $|  \{symbol}_wht128_block(buf, lane);
-    $|  if (lane < 128) {
-    $|    out[(unsigned long long)row * \{output_dim}ULL + col] =
-    $|      __float2bfloat16_rn(__fmul_rn(buf[lane], __half2float(__ldg(svh + col))));
+    $|  #pragma unroll
+    $|  for (int r = 0; r < LIVE; ++r) {
+    $|    const float y = \{symbol}_wht128_mix(accum[r], scratch) * (1.f / 128.f);
+    $|    output[(unsigned long long)r * N + col] = __float2bfloat16_rn(y * sv_val);
     $|  }
     $|}
     $|extern "C" __global__ void \{symbol}(
     $|  const int *counts,
-    $|  const float *x_hadamard,
-    $|  const uint16_t *trellis,
-    $|  float *y_hadamard
+    $|  const __nv_bfloat16 *input,
+    $|  const uint32_t *trellis,
+    $|  const float *su,
+    $|  const float *sv,
+    $|  __nv_bfloat16 *output
     $|) {
+    $|  constexpr int N = \{output_dim};
     $|  const int live = counts[3];
-    $|  if (live <= 0 || live > \{rows}) return;
-    $|  const int warp = (blockIdx.x * blockDim.x + threadIdx.x) >> 5;
-    $|  const int lane = threadIdx.x & 31;
-    $|  const int total_warps = (gridDim.x * blockDim.x) >> 5;
-    $|  const int k_tiles = \{hidden} / 16;
-    $|  const int n_tiles = \{output_dim} / 16;
-    $|  const int tile_bits = \{trellis_words_u16} * 16;
-    $|  for (int nt = warp; nt < n_tiles; nt += total_warps) {
-    $|    const int out_col = nt * 16 + (lane & 15);
-    $|    float acc[4] = {};
-    $|    for (int kt = 0; kt < k_tiles; ++kt) {
-    $|      // Layout matches EXL3 safetensors [K/16, N/16, trellis_words_u16]
-    $|      const uint16_t *tile_ptr = trellis + ((unsigned long long)kt * n_tiles + nt) * \{trellis_words_u16}ULL;
-    $|      const int sub = lane >> 4;
-    $|      const int col_local = lane & 15;
-    $|      #pragma unroll
-    $|      for (int k_off = 0; k_off < 8; ++k_off) {
-    $|        const int k_local = sub * 8 + k_off;
-    $|        const int elem = k_local * 16 + col_local;
-    $|        const int bit_pos = (elem * tile_bits) >> 8;
-    $|        const int w_idx = bit_pos >> 4;
-    $|        const int b_off = bit_pos & 15;
-    $|        const uint32_t w0 = (uint32_t)__ldg(tile_ptr + w_idx);
-    $|        const uint32_t w1 = (w_idx + 1 < \{trellis_words_u16}) ? (uint32_t)__ldg(tile_ptr + w_idx + 1) : (uint32_t)__ldg(tile_ptr);
-    $|        const uint32_t state = ((w0 | (w1 << 16)) >> b_off) & 0xFFFFu;
-    $|        const float w_val = \{symbol}_mul1_decode(state);
-    $|        const int k_abs = kt * 16 + k_local;
-    $|        #pragma unroll
-    $|        for (int r = 0; r < 4; ++r) {
-    $|          if (r < live) {
-    $|            const float x = __ldg(x_hadamard + (unsigned long long)r * \{hidden}ULL + k_abs);
-    $|            acc[r] = __fadd_rn(acc[r], __fmul_rn(x, w_val));
-    $|          }
-    $|        }
-    $|      }
-    $|    }
-    $|    #pragma unroll
-    $|    for (int r = 0; r < 4; ++r) {
-    $|      if (r < live) {
-    $|        float v = __fadd_rn(acc[r], __shfl_xor_sync(0xffffffffu, acc[r], 16));
-    $|        if (lane < 16) {
-    $|          y_hadamard[(unsigned long long)r * \{output_dim}ULL + out_col] = v;
-    $|        }
-    $|      }
-    $|    }
+    $|  if (live < 1 || live > \{rows} || blockDim.x != 128 || blockIdx.x >= N / 128) return;
+    $|  __shared__ float scratch[128];
+    $|  __shared__ float tile_x[4][128];
+    $|  if (live == 1) {
+    $|    \{symbol}_run_live<1>(input, trellis, su, sv, output, scratch, tile_x);
+    $|  } else if (live == 2) {
+    $|    \{symbol}_run_live<2>(input, trellis, su, sv, output, scratch, tile_x);
+    $|  } else if (live == 3) {
+    $|    \{symbol}_run_live<3>(input, trellis, su, sv, output, scratch, tile_x);
+    $|  } else {
+    $|    \{symbol}_run_live<4>(input, trellis, su, sv, output, scratch, tile_x);
     $|  }
     $|}
   @utf8.encode(text)
