@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-19 · [TP2 throughput gap and CTA stripes](../GLM_TP_STRIPES_2026-12-19.md)
+
+- Separate per-step cost from output per step with glm-throughput-gap.mbtx. Report fixed and free outputs separately. A 92.94 ms three-row result alone would only predict 21.52 token/s at the measured baseline work mix.
+- LF_CTA_BANK and LF_CTA_WAVES are experiments only. The routed path finished earlier in isolation but did not narrow rank arrival skew. KDA and DSA together account for two thirds of the measured three-row body gap. A routed branch finishing last does not rank the whole model's optimization opportunities.
+- Use a generic activity collector for both engines. A route-enabled library needs LF-specific module symbols and fails on TensorFold. Count prompt passes per request, keep the original trace window limit in mind, and never mix instrumented times with official request totals.
+
 ## 2026-12-19 · [TP2 pinned memory and routed tail](../GLM_TP_CRITICAL_2026-12-19.md)
 
 - Inspect communicator channel counts and worker VmPin before diagnosing host compaction. On this pair, setting NCCL_MAX_NCHANNELS=2 on both ranks cut pinned memory from 1,247,760 to 38,996 KiB per process. Leave the system settings alone. Recheck proposal waits and full request latency separately from isolated collectives.

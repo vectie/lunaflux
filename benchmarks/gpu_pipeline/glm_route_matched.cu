@@ -27,6 +27,7 @@ int main(int argc,char **argv){
       int active;
       OK(cuOccupancyMaxActiveBlocksPerMultiprocessor(&active,d?down[j]:gate[j],128,0));
       blocks[j][d]=std::min(256,sm*active);
+      printf("grid module=%d stage=%d sm=%d resident=%d blocks=%d\n",j,d,sm,active,blocks[j][d]);
     }
     act[j]=alloc<B>(N*I+2*(1+N*17));out[j]=alloc<B>(R*H);
     prod[j]=alloc<float>(N*H);joined[j]=alloc<float>(R*H);
@@ -82,7 +83,8 @@ int main(int argc,char **argv){
     call(publish[j],1024,256,counts,joined[j],out[j]);
   };
   cudaEvent_t a,b;OK(cudaEventCreate(&a));OK(cudaEventCreate(&b));
-  for(auto [r,u]:std::vector<std::pair<int,int>>{{64,24},{3,24},{3,1},{0,0},{2,8},{1,8},{4,1},{5,3},{30,19},{3,17},{3,20},{3,8}}){
+  for(auto [r,u]:std::vector<std::pair<int,int>>{{64,24},{3,24},{3,1},{0,0},{2,8},{1,8},{4,1},{5,3},{30,19},
+      {3,17},{3,18},{3,19},{3,20},{3,21},{3,22},{3,23},{3,8}}){
     counts[3]=r;
     for(int n=0;n<r*S;n++)ids[n]=(n*37%u)*11%288;
     if(r==5){ids[1]=-1;ids[3]=288;}

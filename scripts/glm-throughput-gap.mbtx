@@ -1,0 +1,154 @@
+----
+import {
+  "moonbitlang/core/json",
+  "moonbitlang/async@0.22.4",
+  "moonbitlang/async@0.22.4/fs",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+/// Only use the same batch of requests on both sides. The server's
+/// TTFT and worker's prefill clocks need not stop at the same event.
+struct Batch {
+  tokens : Double
+  elapsed : Double
+  front : Double
+  steps : Double
+}
+
+///|
+fn split_cost(lf : Batch, tf : Batch) -> (Double, Double, Double) raise {
+  for b in [lf, tf] {
+    guard b.tokens > 0 && b.steps > 0 && b.elapsed > b.front && b.front >= 0 else {
+      fail("empty batch or inconsistent clock")
+    }
+  }
+  let lc = (lf.elapsed - lf.front) / lf.steps
+  let tc = (tf.elapsed - tf.front) / tf.steps
+  let ls = lf.steps / lf.tokens
+  let ts = tf.steps / tf.tokens
+  // Exact midpoint decomposition of cost per step * steps per token.
+  // The same secant converts every ms/token term to a token/s share.
+  let scale = 1000.0 * lf.tokens * tf.tokens / (lf.elapsed * tf.elapsed)
+  (
+    (lf.front / lf.tokens - tf.front / tf.tokens) * scale,
+    (lc - tc) * (ls + ts) * 0.5 * scale,
+    (ls - ts) * (lc + tc) * 0.5 * scale,
+  )
+}
+
+///|
+fn batch(rows : Array[Json], mode : String) -> (Batch, Array[String]) raise {
+  let mut tokens = 0.0
+  let mut elapsed = 0.0
+  let mut front = 0.0
+  let mut steps = 0.0
+  let keys = []
+  for row in rows {
+    guard row
+      is {
+        "ph": String(phase),
+        "task": String(task),
+        "seed": Number(seed, ..),
+        "variant": String(variant),
+        "elapsed_ms": Number(ms, ..),
+        "http": Number(200, ..),
+        "done": True,
+        "usage": {
+          "completion_tokens": Number(n, ..),
+          "prompt_tokens": Number(prompt, ..),
+          ..
+        },
+        ..
+      } else {
+      fail("incomplete request")
+    }
+    if phase == "warm" ||
+      (mode == "fixed" && variant == "brief") ||
+      (mode == "brief" && variant != "brief") {
+      continue
+    }
+    if mode == "fixed" && n != 64 {
+      fail("short fixed request")
+    }
+    keys.push("\{phase}:\{task}:\{seed}:\{variant}:\{prompt}")
+    tokens += n
+    elapsed += ms
+    match row {
+      {
+        "prefill_ms": Number(p, ..),
+        "attempted": Number(a, ..),
+        "singles": Number(s, ..),
+        "usage": { "cached_tokens": Number(0, ..), .. },
+        ..
+      } => {
+        steps += a + s
+        front += p
+      }
+      {
+        "ttft_ms": Number(f, ..),
+        "rounds": Number(r, ..),
+        "usage": {
+          "prompt_tokens_details": { "cached_tokens": Number(0, ..), .. },
+          ..
+        },
+        ..
+      } => {
+        steps += r
+        front += f
+      }
+      _ => fail("missing counters or prefix hit")
+    }
+  }
+  ({ tokens, elapsed, front, steps, }, keys)
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, path] else { fail("EVIDENCE.json") }
+  guard @json.parse(@fs.read_file(path).text())
+    is {
+      "baseline": Array(old),
+      "candidate": Array(fresh),
+      "reference": Array(reference),
+      ..
+    } else {
+    fail("expected baseline, candidate, reference")
+  }
+  println(
+    "arm,mode,output_tokens,ms,front_ms,steps,tps,front_gap_tps,step_cost_gap_tps,step_count_gap_tps",
+  )
+  for mode in ["brief", "fixed"] {
+    let (tf, expected) = batch(reference, mode)
+    for
+      (name, rows) in [
+        ("baseline", old),
+        ("candidate", fresh),
+        ("reference", reference),
+      ] {
+      let (b, keys) = batch(rows, mode)
+      guard keys == expected else { fail("request mismatch") }
+      let (f, c, n) = split_cost(b, tf)
+      println(
+        "\{name},\{mode},\{b.tokens},\{b.elapsed},\{b.front},\{b.steps},\{1000.0*b.tokens/b.elapsed},\{f},\{c},\{n}",
+      )
+    }
+  }
+}
+
+///|
+test "additive rate gap includes different output counts and negative terms" {
+  let a : Batch = { tokens: 200, elapsed: 10000, front: 500, steps: 95, }
+  let b : Batch = { tokens: 100, elapsed: 4000, front: 400, steps: 45, }
+  let (f, c, n) = split_cost(a, b)
+  assert_true(f < 0 && c > 0 && n > 0)
+  assert_true((f + c + n - 5).abs() < 0.0000001)
+  let (x, y, z) = split_cost(b, a)
+  assert_eq((x, y, z), (-f, -c, -n))
+  try split_cost(a, { ..b, steps: 0, }) catch {
+    _ => ()
+  } noraise {
+    _ => fail("division by zero")
+  }
+}

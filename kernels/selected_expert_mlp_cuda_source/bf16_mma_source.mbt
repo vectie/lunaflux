@@ -73,7 +73,15 @@ fn bf16_mma_source(
     (
       $|const int *meta=(const int*)((const unsigned char*)activation+\{meta}ULL);
       $|int lane=threadIdx.x%32,g=lane/4,t=lane%4;
-      $|#ifdef LF_EVEN_WAVES
+      $|#if defined(LF_CTA_WAVES) && \{n/32}%4==0
+      $|// Keep a four-record stripe on one CTA even in the last wave.
+      $|const unsigned stripes=meta[0]*\{n/128}u;
+      $|if(!stripes)return;
+      $|const unsigned waves=(stripes+gridDim.x-1)/gridDim.x;
+      $|const unsigned pitch=(stripes+waves-1)/waves;
+      $|if(blockIdx.x>=pitch)return;
+      $|for(unsigned unit=blockIdx.x*4+threadIdx.x/32;unit<stripes*4;unit+=pitch*4){
+      $|#elif defined(LF_EVEN_WAVES)
       $|// Keep the same wave count but avoid a nearly empty last wave.
       $|const unsigned long long units=meta[0]*\{n/32}ULL;
       $|if(!units)return;

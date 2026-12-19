@@ -44,10 +44,18 @@ fn bf16_mma_bank(
     $|  unsigned char *b=dst+p*\{span+16L}ULL;
     $|  for(unsigned long long tile=tid/32;tile<\{bytes/512L}ULL;tile+=gridDim.x*blockDim.x/32){
     $|   const unsigned long long col=(tile/(K/32))*32,k=tile%(K/32);
-    $|#ifdef LF_K32_INTERLEAVE
-    $|   unsigned *record=(unsigned*)(p<2?dst+(tile*2+p)*576:b+tile*576);
+    $|#if defined(LF_CTA_BANK)
+    $|   // Transpose the four N tiles of a CTA inside the bank, not the
+    $|   // operand. The adjacent warps now stream adjacent records at k.
+    $|   const unsigned long long physical=K%32==0 && (p==2?\{hidden}:\{mid})%128==0
+    $|     ? (tile/(K/8))*(K/8)+4*k+(tile/(K/32))%4 : tile;
     $|#else
-    $|   unsigned *record=(unsigned*)(b+tile*576);
+    $|   const unsigned long long physical=tile;
+    $|#endif
+    $|#ifdef LF_K32_INTERLEAVE
+    $|   unsigned *record=(unsigned*)(p<2?dst+(physical*2+p)*576:b+physical*576);
+    $|#else
+    $|   unsigned *record=(unsigned*)(b+physical*576);
     $|#endif
     $|   unsigned words[4];
     $|   #pragma unroll
@@ -150,6 +158,15 @@ fn bf16_mma_helpers() -> String {
     #| return x;
     #|}
     #|#endif
+    #|template<int K,int STEP>
+    #|__device__ __forceinline__ unsigned long long lf_bank_block(int tile,int k){
+    #|#ifdef LF_CTA_BANK
+    #| // STEP = N*K*9/16 bytes plus the 16-byte trailer.
+    #| if constexpr(((STEP-16)*16LL/(9LL*K))%128==0)
+    #|  return (tile/4)*(K/8)+k*4+(tile%4);
+    #|#endif
+    #| return tile*(K/32)+k;
+    #|}
     #|template<int M,int STEP>
     #|__device__ __forceinline__ const uint4* lf_record(const unsigned char* base,unsigned long long block,int m){
     #|#ifdef LF_K32_INTERLEAVE
@@ -188,19 +205,18 @@ fn bf16_mma_helpers() -> String {
     #| const unsigned g=threadIdx.x%32/4,t=threadIdx.x%4;
     #| const unsigned* a=(const unsigned*)(x+(unsigned long long)(job<0?0:job)*K);
     #| const unsigned pick=(g&1)?0x31:0x20;
-    #| const unsigned long long first=tile*(K/32);
     #|#ifdef LF_K32_DOUBLE_BUFFER
     #| lf_weight_slot<M> slots[2];
-    #| lf_fill_slot<M,STEP>(slots[0],base,first);
+    #| lf_fill_slot<M,STEP>(slots[0],base,lf_bank_block<K,STEP>(tile,0));
     #|#endif
     #| #pragma unroll 2
     #| for(int k=0;k<K/32;k++){
     #|#ifdef LF_K32_DOUBLE_BUFFER
-    #|  if(k+1<K/32)lf_fill_slot<M,STEP>(slots[(k+1)&1],base,first+k+1);
+    #|  if(k+1<K/32)lf_fill_slot<M,STEP>(slots[(k+1)&1],base,lf_bank_block<K,STEP>(tile,k+1));
     #|  auto& slot=slots[k&1];
     #|#else
     #|  lf_weight_slot<M> slot;
-    #|  lf_fill_slot<M,STEP>(slot,base,first+k);
+    #|  lf_fill_slot<M,STEP>(slot,base,lf_bank_block<K,STEP>(tile,k));
     #|#endif
     #|  auto& bits=slot.bits;
     #|  auto& factors=slot.factors;
@@ -246,13 +262,13 @@ fn bf16_mma_helpers() -> String {
     #| const unsigned* b=(const unsigned*)(x+(unsigned long long)(jb<0?0:jb)*K);
     #| #pragma unroll 2
     #| for(int k=0;k<K/32;k++){
-    #|  unsigned long long block=tile*(K/32)+k;
+    #|  unsigned long long block=lf_bank_block<K,STEP>(tile,k);
     #|#ifdef LF_TILE_PIPELINE
     #|  // Prime the next K32 record without crossing the end of the tile.
     #|  #pragma unroll
     #|  for(int m=0;m<M;m++){
     #|   if(k+1<K/32 && lane<5)
-    #|    asm volatile("prefetch.global.L2 [%0];" :: "l"(lf_record<M,STEP>(base,block+1,m)+lane*8));
+    #|    asm volatile("prefetch.global.L2 [%0];" :: "l"(lf_record<M,STEP>(base,lf_bank_block<K,STEP>(tile,k+1),m)+lane*8));
     #|  }
     #|#endif
     #|  uint4 v[M],s[M];

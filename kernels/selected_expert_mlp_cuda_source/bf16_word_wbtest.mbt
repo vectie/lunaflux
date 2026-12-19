@@ -27,3 +27,56 @@ test "three shift-ready FP4 pairs and the remaining split pair are reversible" {
     }
   }
 }
+
+///|
+test "four-warp stripes cover each K32 record exactly once" {
+  for (cols, k) in [(1024, 4096), (4096, 1024), (160, 256)] {
+    let blocks = k / 32
+    let size = cols / 32 * blocks
+    let seen = FixedArray::make(size, false)
+    for record in 0..<size {
+      let tile = record / blocks
+      let step = record % blocks
+      let prepared = if cols % 128 == 0 {
+        record / (k / 8) * (k / 8) + 4 * step + tile % 4
+      } else {
+        record
+      }
+      let fetched = if cols % 128 == 0 {
+        tile / 4 * (k / 8) + step * 4 + tile % 4
+      } else {
+        tile * blocks + step
+      }
+      assert_eq(prepared, fetched)
+      assert_false(seen[fetched])
+      seen[fetched] = true
+    }
+  }
+}
+
+///|
+test "equal CTA waves do not split a stripe or omit the final expert" {
+  for (tiles, grid) in [(32, 240), (128, 256)] {
+    for experts in 1..<=24 {
+      let stripes = experts * tiles / 4
+      let waves = (stripes + grid - 1) / grid
+      let pitch = (stripes + waves - 1) / waves
+      let seen = FixedArray::make(stripes * 4, false)
+      let mut count = 0
+      for block in 0..<pitch {
+        for warp in 0..<4 {
+          for unit = block * 4 + warp
+              unit < stripes * 4
+              unit = unit + pitch * 4 {
+            assert_eq(unit % 4, warp)
+            assert_false(seen[unit])
+            seen[unit] = true
+            count += 1
+          }
+        }
+      }
+      assert_true(pitch <= grid)
+      assert_eq(count, stripes * 4)
+    }
+  }
+}
