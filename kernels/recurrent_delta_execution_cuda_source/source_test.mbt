@@ -18,7 +18,7 @@ test "recurrent lowering separates batch sequences from persistent slots" {
   assert_eq(source.launch(), (2, 2, 32))
   let text = @utf8.decode(source.source_bytes())
   assert_true(text.contains("slot=slots[sequence]"))
-  assert_true(text.contains("reset[sequence] ? 0.0f"))
+  assert_true(text.contains("const int is_reset=reset[sequence]"))
   assert_true(text.contains("float memory_state[4]"))
 }
 

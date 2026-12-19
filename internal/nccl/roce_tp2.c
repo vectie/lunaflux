@@ -150,9 +150,9 @@ static void *lf_roce_proxy_main(void *arg) {
   while (atomic_load_explicit(&db->stop, memory_order_acquire) == 0) {
     uint32_t seq = atomic_load_explicit(&db->req_seq, memory_order_acquire);
     if (seq == last_seq) {
-      if (++idle_spins > 200000U) {
+      if (++idle_spins > 20000000U) {
         sched_yield();
-        idle_spins = 200000U;
+        idle_spins = 20000000U;
       }
       continue;
     }
@@ -494,7 +494,7 @@ int lf_roce_tp2_try_allreduce_f32(
     &r->d_doorbell,
     &n,
   };
-  if (r->cu_launch_kernel(r->cu_fn, 1, 1, 1, 256, 1, 1, 0, stream, args, NULL) != 0) {
+  if (r->cu_launch_kernel(r->cu_fn, 1, 1, 1, 512, 1, 1, 0, stream, args, NULL) != 0) {
     atomic_store(&r->failed, 1);
     return -1;
   }

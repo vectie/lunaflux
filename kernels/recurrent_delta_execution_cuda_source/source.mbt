@@ -35,7 +35,7 @@ pub fn recurrent_delta_source(
     } else {
       "if(rows<=3 && row+1<rows)"
     }) +
-    " for(int k=0;k<\{keys};++k) state[(row+1)*\{heads}ULL*\{keys}ULL*\{values}ULL+state_base+(unsigned long long)k*\{values}ULL+lane]=memory_state[k];"
+    " {\n    #pragma unroll\n    for(int k=0;k<\{keys};++k) state[(row+1)*\{heads}ULL*\{keys}ULL*\{values}ULL+state_base+(unsigned long long)k*\{values}ULL+lane]=memory_state[k];\n    }"
   } else {
     ""
   }
@@ -128,8 +128,17 @@ pub fn recurrent_delta_source(
     $|  const int begin=offsets[sequence], end=offsets[sequence+1], slot=slots[sequence];
     $|  if(begin<0||end<=begin||end>rows||slot<0||slot>=\{live_slots}) return;
     $|  const unsigned long long state_base=((unsigned long long)slot*\{heads}ULL+head)*\{keys}ULL*\{values}ULL;
+    $|  const int is_reset=reset[sequence];
     $|  float memory_state[\{keys}];
-    $|  if(lane<\{values}) for(int k=0;k<\{keys};++k) memory_state[k]=reset[sequence] ? 0.0f : state[state_base+(unsigned long long)k*\{values}ULL+lane];
+    $|  if(lane<\{values}) {
+    $|    if(is_reset) {
+    $|      #pragma unroll
+    $|      for(int k=0;k<\{keys};++k) memory_state[k]=0.0f;
+    $|    } else {
+    $|      #pragma unroll
+    $|      for(int k=0;k<\{keys};++k) memory_state[k]=state[state_base+(unsigned long long)k*\{values}ULL+lane];
+    $|    }
+    $|  }
     $|  __shared__ float q[\{keys}], kn[\{keys}], decay[\{keys}], qinv, kinv, b;
     $|  const float qscale=\{scale};
     $|  for(int row=begin;row<end;++row) {
@@ -148,16 +157,21 @@ pub fn recurrent_delta_source(
     $|    __syncthreads();
     $|    if(lane<\{values}) {
     $|      float read=0.0f;
+    $|      #pragma unroll
     $|      for(int k=0;k<\{keys};++k) { memory_state[k]=\{state_decay}; read=\{read}; }
     $|      const float delta=\{delta};
     $|      float result=0.0f;
+    $|      #pragma unroll
     $|      for(int k=0;k<\{keys};++k) { memory_state[k]=\{update}; result=\{result}; }
     $|      output[\{output_index}]=\{publish};
     $|    \{checkpoint}
     $|    }
     $|    __syncthreads();
     $|  }
-    $|  if(lane<\{values}) for(int k=0;k<\{keys};++k) state[state_base+(unsigned long long)k*\{values}ULL+lane]=memory_state[k];
+    $|  if(lane<\{values}) {
+    $|    #pragma unroll
+    $|    for(int k=0;k<\{keys};++k) state[state_base+(unsigned long long)k*\{values}ULL+lane]=memory_state[k];
+    $|  }
     $|}
   { plan, symbol, source: @utf8.encode(text), block, chunk: None, }
 }
