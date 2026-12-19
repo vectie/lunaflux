@@ -111,76 +111,111 @@ pub fn Flash1214Tp2StagePlan::total_gpu_budget_bytes(self : Self) -> Int64 {
 pub fn Flash1214Tp2StagePlan::aot_source_bytes(self : Self) -> Bytes {
   let h = self.spec.hidden_size()
   let m = self.spec.moe_intermediate_size()
+  let m_tp = m / self.world_size
   let rows = self.max_rows
+  let top_k = self.spec.experts_per_token()
   let parts : Array[Bytes] = [
-    @expert_src.exl3_mul1_gemv_source(
-      symbol="dsv41_exl3_up_b3",
-      rows~,
+    @expert_src.exl3_mul1_moe_gate_up_swiglu_source(
+      symbol="dsv41_tp2_moe_gu_b3",
       hidden=h,
-      output_dim=m,
+      intermediate_per_rank=m_tp,
+      top_k~,
       trellis_words_u16=48,
     ),
-    @expert_src.exl3_mul1_gemv_source(
-      symbol="dsv41_exl3_down_b3",
-      rows~,
-      hidden=m,
-      output_dim=h,
+    @expert_src.exl3_mul1_moe_down_source(
+      symbol="dsv41_tp2_moe_down_b3",
+      intermediate_per_rank=m_tp,
+      hidden=h,
+      top_k~,
       trellis_words_u16=48,
     ),
-    @expert_src.exl3_mul1_gemv_source(
-      symbol="dsv41_exl3_up_b25",
-      rows~,
+    @expert_src.exl3_mul1_moe_gate_up_swiglu_source(
+      symbol="dsv41_tp2_moe_gu_b25",
       hidden=h,
-      output_dim=m,
+      intermediate_per_rank=m_tp,
+      top_k~,
       trellis_words_u16=40,
     ),
-    @expert_src.exl3_mul1_gemv_source(
-      symbol="dsv41_exl3_down_b25",
-      rows~,
-      hidden=m,
-      output_dim=h,
+    @expert_src.exl3_mul1_moe_down_source(
+      symbol="dsv41_tp2_moe_down_b25",
+      intermediate_per_rank=m_tp,
+      hidden=h,
+      top_k~,
       trellis_words_u16=40,
     ),
-    @expert_src.exl3_mul1_gemv_source(
-      symbol="dsv41_exl3_shared_up_b5",
+    @expert_src.exl3_mul1_splitk_gemv_source(
+      symbol="dsv41_tp2_shared_up_b5",
       rows~,
       hidden=h,
-      output_dim=m,
+      output_dim=m_tp,
+      split_k=8,
+      slices=2,
       trellis_words_u16=80,
     ),
-    @expert_src.exl3_mul1_gemv_source(
-      symbol="dsv41_exl3_shared_down_b5",
+    @expert_src.exl3_mul1_splitk_gemv_source(
+      symbol="dsv41_tp2_shared_down_b5",
       rows~,
-      hidden=m,
+      hidden=m_tp,
       output_dim=h,
+      split_k=2,
+      slices=1,
       trellis_words_u16=80,
     ),
-    @expert_src.exl3_mul1_gemv_source(
-      symbol="dsv41_exl3_wqa_b5",
+    @expert_src.exl3_mul1_splitk_gemv_source(
+      symbol="dsv41_tp2_wqa_b5",
       rows~,
       hidden=h,
       output_dim=self.spec.q_lora_rank(),
+      split_k=5,
+      slices=1,
       trellis_words_u16=80,
     ),
     @expert_src.exl3_mul1_gemv_source(
-      symbol="dsv41_exl3_wkv_b5",
+      symbol="dsv41_tp2_wqb_b5",
+      rows~,
+      hidden=self.spec.q_lora_rank(),
+      output_dim=self.spec.attention_head_count() * self.spec.head_dimension() / self.world_size,
+      trellis_words_u16=80,
+    ),
+    @expert_src.exl3_mul1_splitk_gemv_source(
+      symbol="dsv41_tp2_wkv_b5",
       rows~,
       hidden=h,
       output_dim=self.spec.head_dimension(),
+      split_k=8,
+      slices=1,
+      trellis_words_u16=80,
+    ),
+    @expert_src.exl3_mul1_splitk_gemv_source(
+      symbol="dsv41_tp2_woa_b5",
+      rows~,
+      hidden=4096,
+      output_dim=self.spec.o_lora_rank(),
+      split_k=2,
+      slices=4,
+      trellis_words_u16=80,
+    ),
+    @expert_src.exl3_mul1_splitk_gemv_source(
+      symbol="dsv41_tp2_wob_b5",
+      rows~,
+      hidden=self.spec.output_group_count() * self.spec.o_lora_rank() / self.world_size,
+      output_dim=h,
+      split_k=2,
+      slices=1,
       trellis_words_u16=80,
     ),
     @expert_src.exl3_mul1_gemv_source(
-      symbol="dsv41_exl3_wob_b5",
+      symbol="dsv41_tp2_head_b6",
       rows~,
-      hidden=self.spec.output_group_count() * self.spec.o_lora_rank(),
-      output_dim=h,
-      trellis_words_u16=80,
+      hidden=h,
+      output_dim=self.spec.vocabulary_size() / self.world_size,
+      trellis_words_u16=96,
     ),
     @routing_src.moe_top_p_routing_source(
       symbol="dsv41_moe_route_top_p",
       rows~,
       experts=self.spec.routed_expert_count(),
-      top_k=self.spec.experts_per_token(),
+      top_k~,
       top_p=self.expert_top_p,
       route_scale=self.spec.routed_scaling_factor(),
     ),
@@ -191,7 +226,7 @@ pub fn Flash1214Tp2StagePlan::aot_source_bytes(self : Self) -> Bytes {
     ),
     @sparse_src.fp8_mla_decode_source(
       symbol="dsv41_mla_fp8_decode",
-      heads=self.spec.attention_head_count(),
+      heads=self.spec.attention_head_count() / self.world_size,
       latent_dim=self.spec.head_dimension(),
       rope_dim=self.spec.rope_head_dimension(),
       scale_granularity=128,
