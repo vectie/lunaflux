@@ -1,6 +1,12 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "vectie/lunaflux/kernels/glm_tp2_aot"
 
+import {
+  "moonbitlang/core/debug",
+  "vectie/lunaflux/compiler/attention_physical_ir",
+  "vectie/lunaflux/compiler/recurrent_physical_ir",
+}
+
 // Values
 pub fn catalog() -> Array[Plan]
 
@@ -21,12 +27,21 @@ pub(all) enum Axis {
   PairArithmetic
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) enum ExpertLayoutTag {
+  InterleavedK32
+  StripedCtaBankK32
+}
+
 pub struct Plan {
   // private fields
 }
 pub fn Plan::alternate(Self, Axis) -> Self
 pub fn Plan::defines(Self, UnitKind) -> Array[String]
+pub fn Plan::dsa_lowering(Self) -> @attention_physical_ir.SparseAttentionLowering
+pub fn Plan::expert_layout_tag(Self) -> ExpertLayoutTag
 pub fn Plan::frozen() -> Self
+pub fn Plan::kda_lowering(Self) -> @recurrent_physical_ir.KdaLowering
 pub fn Plan::name(Self) -> String
 pub fn Plan::parse(String) -> Self raise
 pub fn Plan::uses_triple(Self) -> Bool

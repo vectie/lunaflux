@@ -31,7 +31,17 @@ test "unique recipes and identical lowering for whole and independent units" {
       assert_true(alt.name() != p.name())
       assert_eq(alt.alternate(axis).name(), p.name())
     }
+    assert_true(p.dsa_lowering().dense_retain())
+    assert_eq(p.kda_lowering().packer_symbol("kda"), "kda_pack")
   }
+  assert_eq(
+    @glm_tp2_aot.Plan::frozen().expert_layout_tag(),
+    @glm_tp2_aot.ExpertLayoutTag::InterleavedK32,
+  )
+  assert_eq(
+    @glm_tp2_aot.Plan::frozen().alternate(Experts).expert_layout_tag(),
+    @glm_tp2_aot.ExpertLayoutTag::StripedCtaBankK32,
+  )
   try @glm_tp2_aot.Plan::parse("packed-serial-masked -use_fast_math") catch {
     _ => ()
   } noraise {

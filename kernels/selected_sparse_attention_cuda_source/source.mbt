@@ -5,6 +5,7 @@ pub struct SelectedSparseCudaSource {
   priv schedule : @physical.SelectedSparseSchedule
   priv source : Bytes
   priv reuse : @physical.SelectedQueryReuse?
+  priv lowering : @physical.SparseAttentionLowering
 }
 
 ///|
@@ -29,6 +30,7 @@ pub fn selected_sparse_source(
   paged_history? : @physical.PagedHistoryDomain,
   accumulation~ : @precision.AttentionAccumulationLaw = OrderedFloat32,
   score_dimension? : Int32,
+  lowering~ : @physical.SparseAttentionLowering = @physical.SparseAttentionLowering::staged_default(),
 ) -> SelectedSparseCudaSource raise {
   let score_dimension = score_dimension.unwrap_or(qk_dimension)
   guard score_dimension > 0 && score_dimension <= 65536 else {
@@ -142,7 +144,7 @@ pub fn selected_sparse_source(
     accumulation is OrderedFloat32 &&
     qk_dimension == 512 &&
     value_dimension == 512 {
-    step_bodies(score_body, output_body, kv_heads, 256)
+    step_bodies(score_body, output_body, kv_heads, 256, lowering)
   } else {
     (score_body, output_body)
   }
@@ -186,9 +188,11 @@ pub fn selected_sparse_source(
   }
   // Only paged histories with space for every original rank can use
   // speculative rank-addressed writes before the gap test.
-  let prefix_copy = if paged_history is Some(_) && extent <= slots {
+  // Lowered directly from SparseAttentionLowering::dense_retain() (no #ifdef).
+  let prefix_copy = if paged_history is Some(_) &&
+    extent <= slots &&
+    lowering.dense_retain() {
     (
-      $|#ifdef LF_DENSE_RETAIN
       $|  // Full validation above is still mandatory. Write in rank order only
       $|  // for a contiguous prefix. A gap falls back to stable compaction.
       $|  int present=0;
@@ -208,10 +212,42 @@ pub fn selected_sparse_source(
       $|  if(!__syncthreads_or(gap)) {
       $|    if(!worker)visible=populated;
       $|  } else
-      $|#endif
     )
   } else {
     ""
+  }
+  let softmax_body = if lowering.reuse_numerator() {
+    (
+      $|  if (worker == 0) {
+      $|    maximum = -INFINITY;
+      $|    for (int item = 0; item < visible; ++item) if (scores[item] > maximum) maximum = scores[item];
+      $|  }
+      $|  __syncthreads();
+      $|  // Publish independent exponentials, retain the ordered FP32 sum.
+      $|  for (int item=worker; item<visible; item+=blockDim.x)
+      $|    scores[item]=expf(__fsub_rn(scores[item],maximum));
+      $|  __syncthreads();
+      $|  if (worker == 0) {
+      $|    float sum=0.0f;
+      $|    for (int item=0; item<visible; ++item) sum=__fadd_rn(sum,scores[item]);
+      $|    denominator=sum;
+      $|  }
+      $|  __syncthreads(); // score readers retire before score-to-probability reuse
+      $|  for (int item=worker; item<visible; item+=blockDim.x)
+      $|    scores[item]=__bfloat162float(__float2bfloat16_rn(__fdividef(scores[item],denominator)));
+    )
+  } else {
+    (
+      $|  if (worker == 0) {
+      $|    maximum = -INFINITY;
+      $|    for (int item = 0; item < visible; ++item) if (scores[item] > maximum) maximum = scores[item];
+      $|    denominator = 0.0f;
+      $|    for (int item = 0; item < visible; ++item) denominator = \{denominator};
+      $|  }
+      $|  __syncthreads(); // score readers retire before score-to-probability reuse
+      $|  for (int item = worker; item < visible; item += blockDim.x)
+      $|    scores[item] = __bfloat162float(\{probability});
+    )
   }
   let source =
     $|#include <cuda_bf16.h>
@@ -271,32 +307,7 @@ pub fn selected_sparse_source(
     $|  const unsigned long long qbase = (unsigned long long)group * \{qk_dimension}ULL;
     $|  \{score_body}
     $|  __syncthreads(); // all score producers publish before ordered consumers
-    $|  if (worker == 0) {
-    $|    maximum = -INFINITY;
-    $|    for (int item = 0; item < visible; ++item) if (scores[item] > maximum) maximum = scores[item];
-    $|#ifdef LF_REUSE_NUMERATOR
-    $|  }
-    $|  __syncthreads();
-    $|  // Publish independent exponentials, retain the ordered FP32 sum.
-    $|  for (int item=worker; item<visible; item+=blockDim.x)
-    $|    scores[item]=expf(__fsub_rn(scores[item],maximum));
-    $|  __syncthreads();
-    $|  if (worker == 0) {
-    $|    float sum=0.0f;
-    $|    for (int item=0; item<visible; ++item) sum=__fadd_rn(sum,scores[item]);
-    $|    denominator=sum;
-    $|  }
-    $|  __syncthreads();
-    $|  for (int item=worker; item<visible; item+=blockDim.x)
-    $|    scores[item]=__bfloat162float(__float2bfloat16_rn(__fdividef(scores[item],denominator)));
-    $|#else
-    $|    denominator = 0.0f;
-    $|    for (int item = 0; item < visible; ++item) denominator = \{denominator};
-    $|  }
-    $|  __syncthreads(); // score readers retire before score-to-probability reuse
-    $|  for (int item = worker; item < visible; item += blockDim.x)
-    $|    scores[item] = __bfloat162float(\{probability});
-    $|#endif
+    $|\{softmax_body}
     $|  __syncthreads();
     $|  \{output_body}
     $|}
@@ -337,12 +348,14 @@ pub fn selected_sparse_source(
     return {
       schedule,
       reuse,
+      lowering,
       source: @utf8.encode(source + "\n" + cohort_source + "\n" + dispatch),
     }
   }
   {
     schedule,
     reuse: None,
+    lowering,
     source: @utf8.encode(
       "// LF_REGION_BEGIN dsa\n" + source + "\n// LF_REGION_END\n",
     ),
@@ -356,9 +369,12 @@ pub fn SelectedSparseCudaSource::source_bytes(self : Self) -> Bytes {
 
 ///|
 pub fn SelectedSparseCudaSource::scratch_bytes(self : Self) -> Int64 {
-  self.reuse
-  .map(plan => Int64::max(plan.scratch_bytes(), self.schedule.scratch_bytes()))
-  .unwrap_or(self.schedule.scratch_bytes())
+  let base = self.reuse
+    .map(plan => Int64::max(plan.scratch_bytes(), self.schedule.scratch_bytes()))
+    .unwrap_or(self.schedule.scratch_bytes())
+  base +
+  self.schedule.workgroups().to_int64() *
+  self.lowering.extra_workgroup_scratch_bytes()
 }
 
 ///|

@@ -108,8 +108,55 @@ pub fn Plan::name(self : Plan) -> String {
 }
 
 ///|
-/// Backend-only lowering. Keep the original flag order for reproducibility.
-/// Paired decoding is owned by the exporter, never overridden here.
+/// Coupled layout identity tying weight preparation and kernel readers together.
+#derive(Debug, Eq)
+pub(all) enum ExpertLayoutTag {
+  InterleavedK32
+  StripedCtaBankK32
+}
+
+///|
+pub fn Plan::expert_layout_tag(self : Plan) -> ExpertLayoutTag {
+  match self.bank {
+    Interleaved => InterleavedK32
+    Striped => StripedCtaBankK32
+  }
+}
+
+///|
+/// Direct IR lowering for DSA — replaces `#ifdef LF_DENSE_RETAIN`,
+/// `#ifdef LF_REUSE_NUMERATOR`, and `#ifdef LF_STAGE_SPARSE`.
+pub fn Plan::dsa_lowering(self : Plan) -> @attention.SparseAttentionLowering {
+  let score_lowering : @attention.RetainedScoreLowering = if self.stage {
+    StagedShortWindow(512)
+  } else {
+    SinglePassOrdered
+  }
+  @attention.SparseAttentionLowering::new(
+    regime=SparseIndexed(512),
+    score_lowering~,
+    reuse_numerator=self.scores == RetainExp,
+    dense_retain=true,
+  ).unwrap()
+}
+
+///|
+/// Direct IR lowering for KDA — replaces `#ifdef LF_FIXED_TRIPLE`,
+/// `#ifdef LF_PAIR_DECODE`, and `#ifdef LF_PAIR_FP32`.
+pub fn Plan::kda_lowering(self : Plan) -> @recurrent.KdaLowering {
+  let decode : @recurrent.KdaDecodeLowering = match self.projection {
+    Triple => FixedTriple(self.pairs)
+    Predicated => PairedDynamic(self.pairs)
+  }
+  @recurrent.KdaLowering::new(
+    weight_layout=K32ColMajor4,
+    decode_lowering=decode,
+  )
+}
+
+///|
+/// Legacy flag view retained only for offline observation cache keying.
+/// New codegen lowers directly via `dsa_lowering()`, `kda_lowering()`, and `expert_layout_tag()`.
 pub fn Plan::defines(self : Plan, part : UnitKind) -> Array[String] {
   let defs : Array[String] = []
   let whole = part == Whole

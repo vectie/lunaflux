@@ -22,6 +22,7 @@ import {
   "vectie/lunaflux/compiler/grouped_matrix_ir" @matrix,
   "vectie/lunaflux/compiler/decoder_pipeline_plan" @placement,
   "vectie/lunaflux/compiler/attention_physical_ir" @history,
+  "vectie/lunaflux/compiler/prefill_physical_ir" @prefill,
   "vectie/lunaflux/compiler/elementwise_physical_ir" @sampling,
   "vectie/lunaflux/kernels/full_logit_sampling_cuda_source" @sampling_source,
   "vectie/lunaflux/integration/glm53_packed_expert_upload" @glm,

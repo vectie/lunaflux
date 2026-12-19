@@ -7,7 +7,7 @@ import {
 }
 
 // Values
-pub fn selected_sparse_source(query_heads~ : Int32, kv_heads~ : Int32, qk_dimension~ : Int32, value_dimension~ : Int32, selected_width~ : Int32, maximum_queries~ : Int32, maximum_history~ : Int32, symbol~ : String, published_slots? : Int32, paged_history? : @attention_physical_ir.PagedHistoryDomain, accumulation? : @precision_ir.AttentionAccumulationLaw, score_dimension? : Int32) -> SelectedSparseCudaSource raise
+pub fn selected_sparse_source(query_heads~ : Int32, kv_heads~ : Int32, qk_dimension~ : Int32, value_dimension~ : Int32, selected_width~ : Int32, maximum_queries~ : Int32, maximum_history~ : Int32, symbol~ : String, published_slots? : Int32, paged_history? : @attention_physical_ir.PagedHistoryDomain, accumulation? : @precision_ir.AttentionAccumulationLaw, score_dimension? : Int32, lowering? : @attention_physical_ir.SparseAttentionLowering) -> SelectedSparseCudaSource raise
 
 // Errors
 

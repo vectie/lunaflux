@@ -33,7 +33,7 @@ pub fn source(program : @physical.FullVocabularySamplingProgram) -> String {
     $|  C* c=(C*)workspace+(uint64_t)r*N; const float* x=logits+(uint64_t)r*V;
     $|  __shared__ C best[256]; __shared__ int invalid[256];
     $|  C b={-INFINITY,INT_MAX}; int e=INT_MAX;
-    $|  for(int i=t;i<N;i+=256) { C v={-INFINITY,INT_MAX}; if(i<V) {v.value=x[i];v.token=i;if(!isfinite(v.value)) e=min(e,i);else if(before(v,b)) b=v;} c[i]=v; }
+    $|  for(int i=t;i<N;i+=256) { C v={-INFINITY,INT_MAX}; if(i<V) {v.value=x[i];v.token=i;if(!isfinite(v.value)) e=min(e,i);else if(before(v,b)) b=v;} if(p.mode==1) c[i]=v; }
     $|  best[t]=b;invalid[t]=e;__syncthreads();
     $|  for(int s=128;s>0;s>>=1) {if(t<s) {if(before(best[t+s],best[t])) best[t]=best[t+s];invalid[t]=min(invalid[t],invalid[t+s]);}__syncthreads();}
     $|  if(t==0) {results[2*r]=invalid[0]==INT_MAX?best[0].token:-1;results[2*r+1]=invalid[0]==INT_MAX?-1:invalid[0];}

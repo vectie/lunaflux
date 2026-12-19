@@ -39,7 +39,7 @@ fn sharded_greedy_source(
   shard : @parallel.VocabularyShard,
   symbol : String,
 ) -> String {
-  if shard.publication() != GreedyCandidates {
+  if shard.publication().publishes_logits() {
     return sharded_logits_source(plan, shard, symbol)
   }
   let (_, _, _, rows, outputs) = plan.geometry()

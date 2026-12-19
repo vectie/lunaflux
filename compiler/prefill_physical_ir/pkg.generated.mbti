@@ -17,6 +17,19 @@ pub fn ContiguousPrefillPlan::new(input_tokens~ : Int32, row_capacity~ : Int32, 
 pub fn ContiguousPrefillPlan::produces_token(Self, Int32) -> Bool raise PrefillPlanError
 pub fn ContiguousPrefillPlan::range(Self, Int32) -> (Int32, Int32) raise PrefillPlanError
 
+pub struct ExecutionEnvelope {
+  // private fields
+}
+pub fn ExecutionEnvelope::collective_widths(Self) -> Array[Int32]
+pub fn ExecutionEnvelope::context_capacity(Self) -> Int32
+pub fn ExecutionEnvelope::decode_max_rows(Self) -> Int32
+pub fn ExecutionEnvelope::draft_ingest_capacity(Self) -> Int32
+pub fn ExecutionEnvelope::max_active_requests(Self) -> Int32
+pub fn ExecutionEnvelope::max_physical_rows(Self) -> Int32
+pub fn ExecutionEnvelope::new(decode_max_rows~ : Int32, prefill_chunk_rows~ : Int32, context_capacity~ : Int32, max_active_requests~ : Int32) -> Self raise PrefillPlanError
+pub fn ExecutionEnvelope::prefill_chunk_rows(Self) -> Int32
+pub fn ExecutionEnvelope::prefill_plan(Self, input_tokens~ : Int32) -> ContiguousPrefillPlan raise PrefillPlanError
+
 // Type aliases
 
 // Traits

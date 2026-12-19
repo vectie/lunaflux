@@ -32,7 +32,7 @@ pub fn VocabularyShard::new(
   }
   let first = (vocabulary.to_int64() * rank.to_int64() / world.to_int64()).to_int()
   let end = (vocabulary.to_int64() * (rank + 1).to_int64() / world.to_int64()).to_int()
-  if publication != GreedyCandidates {
+  if publication != GreedyCandidates && publication != Elided {
     guard maximum_outputs.to_int64() *
       ((vocabulary - 1) / world + 1).to_int64() *
       world.to_int64() *

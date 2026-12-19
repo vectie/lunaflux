@@ -41,7 +41,7 @@ fn TextIoFrame::bind_egress(
     let bytes = shard.transfer_width().to_int64() * 4L
     self.buffers.push(context.allocate(bytes))
     self.buffers.push(context.allocate(bytes * shard.group().1.to_int64()))
-    if shard.publication() != GreedyCandidates {
+    if shard.publication().publishes_logits() {
       self.buffers.push(context.allocate(shard.dense_logits_bytes()))
     }
     region(self.buffers[2], bytes, 4L)
@@ -76,7 +76,7 @@ fn TextIoFrame::bind_egress(
         aot,
         4,
         outputs.to_int64(),
-        if shard.publication() != GreedyCandidates {
+        if shard.publication().publishes_logits() {
           256
         } else {
           1
@@ -88,7 +88,7 @@ fn TextIoFrame::bind_egress(
             shard.transfer_width().to_int64() * shard.group().1.to_int64() * 4L,
             4L,
           ),
-          if shard.publication() != GreedyCandidates {
+          if shard.publication().publishes_logits() {
             region(self.buffers[4], shard.dense_logits_bytes(), 4L)
           } else {
             tokens

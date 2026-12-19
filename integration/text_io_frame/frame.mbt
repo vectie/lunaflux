@@ -167,7 +167,7 @@ pub fn TextIoFrame::logits(self : Self) -> @device.Allocation raise {
   }
   match self.source.vocabulary_shard() {
     None => self.buffers[1]
-    Some(shard) if shard.publication() != GreedyCandidates => self.buffers[4]
+    Some(shard) if shard.publication().publishes_logits() => self.buffers[4]
     Some(_) => raise @device.DeviceError::InvalidArgument(OrderedExecutorCreate)
   }
 }

@@ -1,5 +1,6 @@
 import {
   "vectie/lunaflux/compiler/grouped_matrix_ir" @matrix,
+  "vectie/lunaflux/compiler/recurrent_physical_ir" @recurrent,
   "vectie/lunaflux/kernels/tiled_matrix_cuda_source" @tiled,
   "vectie/lunaflux/compiler/precision_ir" @precision,
   "vectie/lunaflux/kernels/luna_cuda_precision" @arithmetic,

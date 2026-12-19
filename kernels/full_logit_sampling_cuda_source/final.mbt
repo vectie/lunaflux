@@ -15,17 +15,12 @@ fn finish_source(program : @physical.FullVocabularySamplingProgram) -> String {
             #|double total=0.0;
             #|constexpr int batch=2048;
             #|__shared__ double staged[batch];
-            #|#ifdef LF_CDF_BIN
             #|__shared__ double current,increments[batch/tile];
-            #|#endif
             #|int start=0;
             #|for(;start+batch<=k;start+=batch) {
             #|  for(int i=threadIdx.x;i<batch;i+=blockDim.x) staged[i]=w[start+i];
-            #|  #ifdef LF_CDF_BIN
             #|  if(!threadIdx.x)current=total;
-            #|  #endif
             #|  __syncthreads();
-            #|  #ifdef LF_CDF_BIN
             #|  // Within one binade round-to-nearest adds an integral number
             #|  // of equal ULPs. Reject halfway cases (parity dependent) and
             #|  // batches that could reach the next binade. Sorted weights
@@ -53,7 +48,6 @@ fn finish_source(program : @physical.FullVocabularySamplingProgram) -> String {
             #|      continue;
             #|    }
             #|  }
-            #|  #endif
             #|  if(threadIdx.x==0) {
             #|    #pragma unroll 1
             #|    for(int i=0;i<batch;i+=tile) {

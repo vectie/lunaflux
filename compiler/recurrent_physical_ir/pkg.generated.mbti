@@ -2,6 +2,7 @@
 package "vectie/lunaflux/compiler/recurrent_physical_ir"
 
 import {
+  "moonbitlang/core/debug",
   "vectie/lunaflux/compiler/precision_ir",
 }
 
@@ -22,6 +23,31 @@ pub fn ChunkDeltaPlan::stage_count(Self) -> Int32
 pub fn ChunkDeltaPlan::state_effect(Self, Int32) -> @precision_ir.NumericEffect
 pub fn ChunkDeltaPlan::value_tile(Self) -> Int32
 pub fn ChunkDeltaPlan::workspace_bytes(Self) -> Int64
+
+#derive(Eq, @debug.Debug)
+pub(all) enum KdaDecodeLowering {
+  SingleRowOnly
+  PairedDynamic(Bool)
+  FixedTriple(Bool)
+}
+
+#derive(Eq, @debug.Debug)
+pub struct KdaLowering {
+  // private fields
+}
+pub fn KdaLowering::decode_lowering(Self) -> KdaDecodeLowering
+pub fn KdaLowering::fused_conv_delta(Self) -> Bool
+pub fn KdaLowering::narrow_max_rows(Self) -> Int32
+pub fn KdaLowering::new(weight_layout? : KdaWeightLayout, decode_lowering? : KdaDecodeLowering, fused_conv_delta? : Bool) -> Self
+pub fn KdaLowering::packer_symbol(Self, String) -> String
+pub fn KdaLowering::uses_fixed_triple(Self) -> Bool
+pub fn KdaLowering::uses_pair_fp32(Self) -> Bool
+pub fn KdaLowering::weight_layout(Self) -> KdaWeightLayout
+
+#derive(Eq, @debug.Debug)
+pub(all) enum KdaWeightLayout {
+  K32ColMajor4
+}
 
 // Type aliases
 

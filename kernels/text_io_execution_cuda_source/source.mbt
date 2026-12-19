@@ -302,10 +302,10 @@ pub fn TextIoCudaSource::symbol(
       "logits16_pack"
     4 if self.shard is Some(s) && s.publication() == PackedBf16Logits =>
       "logits16_join"
-    3 if self.shard is Some(s) && s.publication() != GreedyCandidates =>
+    3 if self.shard is Some(s) && s.publication().publishes_logits() =>
       "logits_pack"
     3 => "greedy"
-    4 if self.shard is Some(s) && s.publication() != GreedyCandidates =>
+    4 if self.shard is Some(s) && s.publication().publishes_logits() =>
       "logits_join"
     4 if self.shard is Some(_) => "greedy_join"
     _ => raise IllegalPlacement

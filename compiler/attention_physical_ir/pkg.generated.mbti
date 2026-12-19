@@ -116,6 +116,15 @@ pub fn GroupedMatrixDecodeFold::numeric_law(Self) -> String
 pub fn GroupedMatrixDecodeFold::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
+pub(all) enum HistoryRegime {
+  DenseShort(Int32)
+  SparseIndexed(Int32)
+}
+pub fn HistoryRegime::equal(Self, Self) -> Bool
+pub fn HistoryRegime::not_equal(Self, Self) -> Bool
+pub fn HistoryRegime::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
 pub struct KeyFold {
   // private fields
 }
@@ -304,6 +313,16 @@ pub fn RetainedCopyOwnership::not_equal(Self, Self) -> Bool
 pub fn RetainedCopyOwnership::to_repr(Self) -> @debug.Repr
 pub fn RetainedCopyOwnership::vector_index(Self, Int32, Int32) -> Int32?
 
+#derive(Eq, @debug.Debug)
+pub(all) enum RetainedScoreLowering {
+  SinglePassOrdered
+  StagedShortWindow(Int32)
+  ChunkedPartitionMerge(Int32, PartitionMerge)
+}
+pub fn RetainedScoreLowering::equal(Self, Self) -> Bool
+pub fn RetainedScoreLowering::not_equal(Self, Self) -> Bool
+pub fn RetainedScoreLowering::to_repr(Self) -> @debug.Repr
+
 pub struct SelectedMatrixFold {
   // private fields
 }
@@ -352,6 +371,22 @@ pub enum SelectedUniquenessSchedule {
 }
 pub fn SelectedUniquenessSchedule::equal(Self, Self) -> Bool
 pub fn SelectedUniquenessSchedule::not_equal(Self, Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub struct SparseAttentionLowering {
+  // private fields
+}
+pub fn SparseAttentionLowering::chunked_merge(chunk_size~ : Int32, partitions~ : Int32, value_dimension~ : Int32, dense_short_limit? : Int32) -> Self?
+pub fn SparseAttentionLowering::dense_retain(Self) -> Bool
+pub fn SparseAttentionLowering::equal(Self, Self) -> Bool
+pub fn SparseAttentionLowering::extra_workgroup_scratch_bytes(Self) -> Int64
+pub fn SparseAttentionLowering::new(regime~ : HistoryRegime, score_lowering~ : RetainedScoreLowering, reuse_numerator? : Bool, dense_retain? : Bool) -> Self?
+pub fn SparseAttentionLowering::not_equal(Self, Self) -> Bool
+pub fn SparseAttentionLowering::regime(Self) -> HistoryRegime
+pub fn SparseAttentionLowering::reuse_numerator(Self) -> Bool
+pub fn SparseAttentionLowering::score_lowering(Self) -> RetainedScoreLowering
+pub fn SparseAttentionLowering::staged_default() -> Self
+pub fn SparseAttentionLowering::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub struct ValueComponentOwnership {

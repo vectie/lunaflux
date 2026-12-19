@@ -63,18 +63,26 @@ fn service_waiting_age_steps(context : Int32) -> Int32 {
 /// Every admitted request enters Waiting before the next scheduler step can
 /// assign resident state. The queue must accept a complete admission burst,
 /// not merely the lanes left after resident slots have already been filled.
+/// Prefill chunk width is decoupled from decode rows via ExecutionEnvelope.
 fn service_scheduler_config(
   rows : Int32,
   slots : Int32,
   admission_lanes : Int32,
   context : Int32,
   decode_reserve : Int32,
+  prefill_chunk_rows~ : Int32 = rows,
 ) -> @scheduling.SchedulerConfig raise {
-  @scheduling.new(
-    step_token_budget=rows,
+  let envelope = @prefill.ExecutionEnvelope::new(
+    decode_max_rows=rows,
+    prefill_chunk_rows~,
+    context_capacity=context,
     max_active_requests=slots,
+  )
+  @scheduling.new(
+    step_token_budget=envelope.max_physical_rows(),
+    max_active_requests=envelope.max_active_requests(),
     max_waiting_requests=admission_lanes,
-    prefill_chunk_tokens=rows,
+    prefill_chunk_tokens=envelope.prefill_chunk_rows(),
     emergency_decode_page_reserve=decode_reserve,
     waiting_age_threshold_steps=service_waiting_age_steps(context),
     output_event_capacity=slots * 4,

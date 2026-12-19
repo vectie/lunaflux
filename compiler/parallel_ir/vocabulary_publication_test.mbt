@@ -13,6 +13,13 @@ test "full logits preserve uneven token domains with equal collective slots" {
   assert_eq(shards.map(s => s.transfer_width()), [12, 12, 12])
   assert_eq(shards[0].dense_logits_bytes(), 136L)
   assert_eq(shards[0].publication(), FullLogits)
+  let non_emitting = shards[0].for_prefill_chunk(false)
+  assert_eq(non_emitting.publication(), Elided)
+  assert_eq(non_emitting.transfer_width(), 0)
+  assert_eq(non_emitting.dense_logits_bytes(), 0L)
+  let emitting = shards[0].for_prefill_chunk(true)
+  assert_eq(emitting.publication(), FullLogits)
+  assert_eq(emitting.transfer_width(), 12)
   try
     @parallel_ir.VocabularyShard::new(
       vocabulary=16777216,

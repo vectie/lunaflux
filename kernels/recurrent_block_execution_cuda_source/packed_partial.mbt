@@ -1,17 +1,50 @@
 ///|
-/// In-place startup transpose. One CTA owns four complete output vectors.
-/// Each half warp then reads 256 contiguous bytes in the native B operand
-/// order for two consecutive K16 steps. No tap or checkpoint is rewritten.
+/// In-place startup transpose and narrow/MMA KDA output projection.
+/// Lowered directly from @recurrent.KdaLowering with zero `#ifdef LF_*` flags.
+/// Both the packer symbol and reader share the same KdaWeightLayout.
 fn packed_partial(
   symbol : String,
   rows : Int32,
   inner : Int32,
   columns : Int32,
+  lowering~ : @recurrent.KdaLowering = @recurrent.KdaLowering::new(),
 ) -> Bytes {
+  let pack_sym = lowering.packer_symbol(symbol)
+  let narrow_limit = lowering.narrow_max_rows()
+  let fma_step = if lowering.uses_pair_fp32() {
+    (
+      $|            const float2 acc=__fadd2_rn(make_float2(even[r],odd[r]),__fmul2_rn(x,b));
+      $|            even[r]=acc.x; odd[r]=acc.y;
+    )
+  } else {
+    (
+      $|            even[r]=__fadd_rn(even[r],__fmul_rn(x.x,b.x));
+      $|            odd[r]=__fadd_rn(odd[r],__fmul_rn(x.y,b.y));
+    )
+  }
+  let triple_branch = if lowering.uses_fixed_triple() && narrow_limit >= 3 {
+    (
+      $|      // Uniform register tile for 3 live rows, preserving independent K32 chains.
+      $|      if(live==3){
+      $|        #pragma unroll 4
+      $|        for(int k=0;k<\{inner};k+=32){
+      $|          const auto a=input+k+logical*2;
+      $|          const float2 b=__bfloat1622float2(*reinterpret_cast<const __nv_bfloat162*>(w+k*4));
+      $|          #pragma unroll
+      $|          for(int r=0;r<3;r++){
+      $|            const float2 x=__bfloat1622float2(*reinterpret_cast<const __nv_bfloat162*>(a+r*\{inner}));
+      $|\{fma_step}
+      $|          }
+      $|        }
+      $|      } else
+    )
+  } else {
+    ""
+  }
   let text =
     $|// LF_REGION_BEGIN kda
     $|#include <cuda_bf16.h>
-    $|extern "C" __global__ void \{symbol}_pack(unsigned short *w) {
+    $|extern "C" __global__ void \{pack_sym}(unsigned short *w) {
     $|  __shared__ unsigned short s[4*\{inner}];
     $|  w+=(unsigned long long)blockIdx.x*4*\{inner};
     $|  for(int i=threadIdx.x;i<4*\{inner};i+=blockDim.x)s[i]=w[i];
@@ -25,38 +58,14 @@ fn packed_partial(
     $| const __nv_bfloat16 *weight,float *output) {
     $|  const int live=counts[3],lane=threadIdx.x%32,g=lane/4,t=lane%4;
     $|  if(live<=0||live>\{rows})return;
-    $|  #ifdef LF_PAIR_DECODE
-    $|  if(live<=3){
-    $|  #else
-    $|  if(live==1){
-    $|  #endif
+    $|  if(live<=\{narrow_limit}){
     $|    // Adjacent half warps consume a single aligned K32 column pair.
     $|    // Keep even/odd logical lanes independent until the final +1 fold.
     $|    const int pair=lane%16,logical=(pair%4)*4+pair/4;
     $|    for(int c=blockIdx.x*8+threadIdx.x/16;c<\{columns};c+=gridDim.x*8){
     $|      const auto w=weight+(c/4)*4ULL*\{inner}+(c%4)*32+pair*2;
     $|      float even[3]={},odd[3]={};
-    $|#if defined(LF_FIXED_TRIPLE) && defined(LF_PAIR_DECODE)
-    $|      // Uniform register tile, preserving independent K32 chains.
-    $|      if(live==3){
-    $|        #pragma unroll 4
-    $|        for(int k=0;k<\{inner};k+=32){
-    $|          const auto a=input+k+logical*2;
-    $|          const float2 b=__bfloat1622float2(*reinterpret_cast<const __nv_bfloat162*>(w+k*4));
-    $|          #pragma unroll
-    $|          for(int r=0;r<3;r++){
-    $|            const float2 x=__bfloat1622float2(*reinterpret_cast<const __nv_bfloat162*>(a+r*\{inner}));
-    $|#if defined(LF_PAIR_FP32) && __CUDA_ARCH__ >= 1000
-    $|            const float2 acc=__fadd2_rn(make_float2(even[r],odd[r]),__fmul2_rn(x,b));
-    $|            even[r]=acc.x; odd[r]=acc.y;
-    $|#else
-    $|            even[r]=__fadd_rn(even[r],__fmul_rn(x.x,b.x));
-    $|            odd[r]=__fadd_rn(odd[r],__fmul_rn(x.y,b.y));
-    $|#endif
-    $|          }
-    $|        }
-    $|      } else
-    $|#endif
+    $|\{triple_branch}
     $|      {
     $|      #pragma unroll 4
     $|      for(int k=0;k<\{inner};k+=32){
@@ -65,13 +74,7 @@ fn packed_partial(
     $|        for(int r=0;r<3;r++)if(r<live){
     $|          const auto a=input+r*\{inner}+k+logical*2;
     $|          const float2 x=__bfloat1622float2(*reinterpret_cast<const __nv_bfloat162*>(a));
-    $|#if defined(LF_PAIR_FP32) && __CUDA_ARCH__ >= 1000
-    $|          const float2 acc=__fadd2_rn(make_float2(even[r],odd[r]),__fmul2_rn(x,b));
-    $|          even[r]=acc.x; odd[r]=acc.y;
-    $|#else
-    $|          even[r]=__fadd_rn(even[r],__fmul_rn(x.x,b.x));
-    $|          odd[r]=__fadd_rn(odd[r],__fmul_rn(x.y,b.y));
-    $|#endif
+    $|\{fma_step}
     $|        }
     $|      }
     $|      }

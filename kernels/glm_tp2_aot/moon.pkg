@@ -1,1 +1,6 @@
+import {
+  "vectie/lunaflux/compiler/attention_physical_ir" @attention,
+  "vectie/lunaflux/compiler/recurrent_physical_ir" @recurrent,
+}
+
 supported_targets = "native"
