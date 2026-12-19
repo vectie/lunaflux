@@ -19,6 +19,7 @@ import {
   "vectie/lunaflux/kernels/selected_expert_mlp_cuda_source" @expert_src,
   "vectie/lunaflux/kernels/moe_routing_cuda_source" @routing_src,
   "vectie/lunaflux/kernels/selected_sparse_attention_cuda_source" @sparse_src,
+  "vectie/lunaflux/kernels/deepseek_v41_cuda_source" @dsv41_core_src,
   "vectie/lunaflux/integration/deepseek_v4_token_hash_operand_plan" @engram,
   "moonbitlang/async/socket",
 }

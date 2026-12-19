@@ -232,6 +232,14 @@ pub fn Flash1214Tp2StagePlan::aot_source_bytes(self : Self) -> Bytes {
       scale_granularity=128,
       page_tokens=16,
     ),
+    @dsv41_core_src.deepseek_v41_core_ops_source(
+      hidden=h,
+      hc_mult=4,
+      experts=self.spec.routed_expert_count(),
+      latent_dim=self.spec.head_dimension(),
+      rope_dim=self.spec.rope_head_dimension(),
+      vocab_per_rank=self.spec.vocabulary_size() / self.world_size,
+    ),
   ]
   let mut out = b""
   for i, p in parts {
