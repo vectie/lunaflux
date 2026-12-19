@@ -364,15 +364,19 @@ pub fn exl3_mul1_splitk_gemv_source(
     $|  const int sl = blockIdx.z;
     $|  if (live < 1 || live > \{rows} || sk >= SK || sl >= SLICES || blockDim.x != 128 || blockIdx.x >= N / 128) return;
     $|  __shared__ float scratch[128];
-    $|  __shared__ float tile_x[4][128];
+    $|  __shared__ float tile_x[6][128];
     $|  if (live == 1) {
     $|    \{symbol}_splitk_run<1>(input, trellis, su, partial_accum, sk, sl, scratch, tile_x);
     $|  } else if (live == 2) {
     $|    \{symbol}_splitk_run<2>(input, trellis, su, partial_accum, sk, sl, scratch, tile_x);
     $|  } else if (live == 3) {
     $|    \{symbol}_splitk_run<3>(input, trellis, su, partial_accum, sk, sl, scratch, tile_x);
-    $|  } else {
+    $|  } else if (live == 4) {
     $|    \{symbol}_splitk_run<4>(input, trellis, su, partial_accum, sk, sl, scratch, tile_x);
+    $|  } else if (live == 5) {
+    $|    \{symbol}_splitk_run<5>(input, trellis, su, partial_accum, sk, sl, scratch, tile_x);
+    $|  } else {
+    $|    \{symbol}_splitk_run<6>(input, trellis, su, partial_accum, sk, sl, scratch, tile_x);
     $|  }
     $|}
     $|extern "C" __global__ void \{symbol}_epilogue(

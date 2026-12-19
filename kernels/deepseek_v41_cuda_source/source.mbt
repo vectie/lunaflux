@@ -291,5 +291,134 @@ pub fn deepseek_v41_core_ops_source(
     $|    best_val[r] = bv;
     $|  }
     $|}
+    $|extern "C" __global__ void dsv41_mhc_post_pre(
+    $|  const int *counts,
+    $|  const __nv_bfloat16 *branch_out,
+    $|  const float *post_base,
+    $|  const float *post_scale,
+    $|  const float *pre_base,
+    $|  const float *pre_scale,
+    $|  const __nv_bfloat16 *next_norm_weight,
+    $|  __nv_bfloat16 *hc_state,
+    $|  __nv_bfloat16 *next_branch_in
+    $|) {
+    $|  constexpr int H = \{hidden}, M = \{hc_mult};
+    $|  const int live = counts[3];
+    $|  const int r = blockIdx.x;
+    $|  const int tid = threadIdx.x;
+    $|  if (live < 1 || r >= live) return;
+    $|  const float s1 = __ldg(post_scale + 1);
+    $|  const float s2 = __ldg(post_scale + 2);
+    $|  const float p0 = __ldg(pre_scale);
+    $|  float beta[M], alpha[M];
+    $|  #pragma unroll
+    $|  for (int s = 0; s < M; ++s) {
+    $|    beta[s] = 2.0f / (1.0f + __expf(-(__ldg(post_base + M + s) * s1)));
+    $|    alpha[s] = 1.0f / (1.0f + __expf(-(__ldg(pre_base + s) * p0)));
+    $|  }
+    $|  float sum_sq = 0.f;
+    $|  for (int col = tid; col < H; col += blockDim.x) {
+    $|    const float bo = __bfloat162float(__ldg(branch_out + (unsigned long long)r * H + col));
+    $|    float cur[M];
+    $|    #pragma unroll
+    $|    for (int s = 0; s < M; ++s) {
+    $|      cur[s] = __bfloat162float(hc_state[((unsigned long long)r * M + s) * H + col]);
+    $|    }
+    $|    float acc_pre = 0.f;
+    $|    #pragma unroll
+    $|    for (int dst = 0; dst < M; ++dst) {
+    $|      float mix = beta[dst] * bo;
+    $|      #pragma unroll
+    $|      for (int src = 0; src < M; ++src) {
+    $|        const float w = (dst == src ? 1.0f : 0.0f) + __ldg(post_base + 2 * M + dst * M + src) * s2 * 0.05f;
+    $|        mix = fmaf(w, cur[src], mix);
+    $|      }
+    $|      hc_state[((unsigned long long)r * M + dst) * H + col] = __float2bfloat16_rn(mix);
+    $|      acc_pre = fmaf(alpha[dst], mix, acc_pre);
+    $|    }
+    $|    // Temporarily store unnormalized pre-collapse in next_branch_in (BF16) or recompute; store in FP32-accurate BF16 then scale
+    $|    next_branch_in[(unsigned long long)r * H + col] = __float2bfloat16_rn(acc_pre);
+    $|    sum_sq = fmaf(acc_pre, acc_pre, sum_sq);
+    $|  }
+    $|  __shared__ float s_sum[8];
+    $|  for (int off = 16; off > 0; off >>= 1) sum_sq += __shfl_xor_sync(0xffffffffu, sum_sq, off);
+    $|  if ((tid & 31) == 0) s_sum[tid >> 5] = sum_sq;
+    $|  __syncthreads();
+    $|  if (tid < 32) {
+    $|    float v = (tid < (blockDim.x >> 5)) ? s_sum[tid] : 0.f;
+    $|    for (int off = 4; off > 0; off >>= 1) v += __shfl_xor_sync(0xffffffffu, v, off);
+    $|    if (tid == 0) s_sum[0] = rsqrtf(v / (float)H + 1e-20f);
+    $|  }
+    $|  __syncthreads();
+    $|  const float inv = s_sum[0];
+    $|  for (int col = tid; col < H; col += blockDim.x) {
+    $|    const float x = __bfloat162float(next_branch_in[(unsigned long long)r * H + col]);
+    $|    next_branch_in[(unsigned long long)r * H + col] = __float2bfloat16_rn(x * inv * __bfloat162float(__ldg(next_norm_weight + col)));
+    $|  }
+    $|}
+    $|extern "C" __global__ void dsv41_router_topp_fused(
+    $|  const int *counts,
+    $|  const __nv_bfloat16 *input,
+    $|  const __half *gate_weight,
+    $|  const __half *gate_bias,
+    $|  int *selected_indices,
+    $|  float *selected_weights
+    $|) {
+    $|  constexpr int H = \{hidden}, E = \{experts}, TOPK = 6;
+    $|  const int live = counts[3];
+    $|  const int r = blockIdx.x;
+    $|  const int tid = threadIdx.x;
+    $|  const int warp = tid >> 5, lane = tid & 31, nwarps = blockDim.x >> 5;
+    $|  if (live < 1 || r >= live) return;
+    $|  const __nv_bfloat16 *x = input + (unsigned long long)r * H;
+    $|  __shared__ float s_probs[E];
+    $|  __shared__ float s_scores[E];
+    $|  for (int e = warp; e < E; e += nwarps) {
+    $|    const __half *w = gate_weight + (unsigned long long)e * H;
+    $|    float acc = 0.f;
+    $|    for (int k = lane; k < H; k += 32) {
+    $|      acc = fmaf(__bfloat162float(__ldg(x + k)), __half2float(__ldg(w + k)), acc);
+    $|    }
+    $|    for (int off = 16; off > 0; off >>= 1) acc += __shfl_xor_sync(0xffffffffu, acc, off);
+    $|    if (lane == 0) {
+    $|      const float p = 1.0f / (1.0f + __expf(-acc));
+    $|      s_probs[e] = p;
+    $|      s_scores[e] = p + __half2float(__ldg(gate_bias + e));
+    $|    }
+    $|  }
+    $|  __syncthreads();
+    $|  if (tid == 0) {
+    $|    int chosen[TOPK];
+    $|    float w[TOPK];
+    $|    float sum = 0.f;
+    $|    for (int k = 0; k < TOPK; ++k) {
+    $|      int best = -1; float best_s = -1e30f;
+    $|      for (int e = 0; e < E; ++e) {
+    $|        bool used = false;
+    $|        for (int j = 0; j < k; ++j) if (chosen[j] == e) used = true;
+    $|        if (!used && s_scores[e] > best_s) { best_s = s_scores[e]; best = e; }
+    $|      }
+    $|      chosen[k] = best;
+    $|      w[k] = best >= 0 ? s_probs[best] : 0.f;
+    $|      sum += w[k];
+    $|    }
+    $|    const float inv_all = sum > 0.f ? (1.0f / sum) : 0.f;
+    $|    float cum = 0.f, kept_sum = 0.f;
+    $|    int kept = 0;
+    $|    for (int k = 0; k < TOPK; ++k) {
+    $|      const float nw = w[k] * inv_all;
+    $|      if (k == 0 || cum < 0.85f) {
+    $|        cum += nw; kept_sum += w[k]; kept = k + 1;
+    $|      } else {
+    $|        chosen[k] = -1; w[k] = 0.f;
+    $|      }
+    $|    }
+    $|    const float renorm = kept_sum > 0.f ? (1.5f / kept_sum) : 0.f;
+    $|    for (int k = 0; k < TOPK; ++k) {
+    $|      selected_indices[r * TOPK + k] = chosen[k];
+    $|      selected_weights[r * TOPK + k] = k < kept ? (w[k] * renorm) : 0.f;
+    $|    }
+    $|  }
+    $|}
   @utf8.encode(text)
 }

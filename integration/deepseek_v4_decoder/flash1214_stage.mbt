@@ -20,7 +20,7 @@ pub fn Flash1214Tp2StagePlan::new(
   spec : @spec.DeepSeekV4ModelSpec,
   rank~ : Int32,
   world_size~ : Int32 = 2,
-  max_rows~ : Int32 = 4,
+  max_rows~ : Int32 = 6,
   pool_tokens~ : Int32 = 1572864,
   parallel_streams~ : Int32 = 4,
   expert_top_p~ : Double = 0.85,
@@ -154,14 +154,13 @@ pub fn Flash1214Tp2StagePlan::aot_source_bytes(self : Self) -> Bytes {
       slices=2,
       trellis_words_u16=80,
     ),
-    @expert_src.exl3_mul1_splitk_gemv_source(
+    @expert_src.exl3_mul1_gemv_source(
       symbol="dsv41_tp2_shared_down_b5",
       rows~,
       hidden=m_tp,
       output_dim=h,
-      split_k=2,
-      slices=1,
       trellis_words_u16=80,
+      k_groups=3,
     ),
     @expert_src.exl3_mul1_splitk_gemv_source(
       symbol="dsv41_tp2_wqa_b5",
@@ -188,23 +187,22 @@ pub fn Flash1214Tp2StagePlan::aot_source_bytes(self : Self) -> Bytes {
       slices=1,
       trellis_words_u16=80,
     ),
-    @expert_src.exl3_mul1_splitk_gemv_source(
+    @expert_src.exl3_mul1_gemv_source(
       symbol="dsv41_tp2_woa_b5",
       rows~,
       hidden=4096,
       output_dim=self.spec.o_lora_rank(),
-      split_k=2,
-      slices=4,
       trellis_words_u16=80,
+      k_groups=2,
+      slices=4,
     ),
-    @expert_src.exl3_mul1_splitk_gemv_source(
+    @expert_src.exl3_mul1_gemv_source(
       symbol="dsv41_tp2_wob_b5",
       rows~,
       hidden=self.spec.output_group_count() * self.spec.o_lora_rank() / self.world_size,
       output_dim=h,
-      split_k=2,
-      slices=1,
       trellis_words_u16=80,
+      k_groups=2,
     ),
     @expert_src.exl3_mul1_gemv_source(
       symbol="dsv41_tp2_head_b6",
@@ -212,6 +210,30 @@ pub fn Flash1214Tp2StagePlan::aot_source_bytes(self : Self) -> Bytes {
       hidden=h,
       output_dim=self.spec.vocabulary_size() / self.world_size,
       trellis_words_u16=96,
+    ),
+    @expert_src.exl3_mul1_prefill_gemm_source(
+      symbol="dsv41_tp2_prefill_wqb_b5",
+      hidden=self.spec.q_lora_rank(),
+      output_dim=self.spec.attention_head_count() * self.spec.head_dimension() / self.world_size,
+      trellis_words_u16=80,
+    ),
+    @expert_src.exl3_mul1_prefill_gemm_source(
+      symbol="dsv41_tp2_prefill_wob_b5",
+      hidden=self.spec.output_group_count() * self.spec.o_lora_rank() / self.world_size,
+      output_dim=h,
+      trellis_words_u16=80,
+    ),
+    @expert_src.exl3_mul1_prefill_gemm_source(
+      symbol="dsv41_tp2_prefill_moe_up_b3",
+      hidden=h,
+      output_dim=m_tp,
+      trellis_words_u16=48,
+    ),
+    @expert_src.exl3_mul1_prefill_gemm_source(
+      symbol="dsv41_tp2_prefill_moe_dn_b3",
+      hidden=m_tp,
+      output_dim=h,
+      trellis_words_u16=48,
     ),
     @routing_src.moe_top_p_routing_source(
       symbol="dsv41_moe_route_top_p",

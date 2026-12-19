@@ -36,41 +36,51 @@ pub fn moe_top_p_routing_source(
     $|    scores[e] = __fadd_rn(p, bias[e]);
     $|  }
     $|  __syncthreads();
-    $|  if (lane == 0) {
+    $|  // Warp-parallel Top-K selection on warp 0 (32 lanes -> 12x fewer iterations than serial lane 0)
+    $|  if (lane < 32) {
     $|    int chosen[\{top_k}];
     $|    float w[\{top_k}];
     $|    float sum = 0.0f;
     $|    for (int k = 0; k < \{top_k}; ++k) {
     $|      int best = -1;
     $|      float best_s = -1.0e30f;
-    $|      for (int e = 0; e < \{experts}; ++e) {
+    $|      for (int e = lane; e < \{experts}; e += 32) {
     $|        bool used = false;
     $|        for (int j = 0; j < k; ++j) if (chosen[j] == e) used = true;
-    $|        if (!used && scores[e] > best_s) { best_s = scores[e]; best = e; }
+    $|        const float s = scores[e];
+    $|        if (!used && s > best_s) { best_s = s; best = e; }
+    $|      }
+    $|      #pragma unroll
+    $|      for (int off = 16; off > 0; off >>= 1) {
+    $|        const float ps = __shfl_xor_sync(0xffffffffu, best_s, off);
+    $|        const int pe = __shfl_xor_sync(0xffffffffu, best, off);
+    $|        if (ps > best_s || (ps == best_s && pe < best)) { best_s = ps; best = pe; }
     $|      }
     $|      chosen[k] = best;
     $|      w[k] = best >= 0 ? probs[best] : 0.0f;
     $|      sum = __fadd_rn(sum, w[k]);
     $|    }
-    $|    const float inv_all = sum > 0.0f ? __fdiv_rn(1.0f, sum) : 0.0f;
-    $|    float cum = 0.0f;
-    $|    float kept_sum = 0.0f;
-    $|    int kept = 0;
-    $|    for (int k = 0; k < \{top_k}; ++k) {
-    $|      const float norm_w = __fmul_rn(w[k], inv_all);
-    $|      if (k == 0 || cum < \{top_p_lit}) {
-    $|        cum = __fadd_rn(cum, norm_w);
-    $|        kept_sum = __fadd_rn(kept_sum, w[k]);
-    $|        kept = k + 1;
-    $|      } else {
-    $|        chosen[k] = -1;
-    $|        w[k] = 0.0f;
+    $|    if (lane == 0) {
+    $|      const float inv_all = sum > 0.0f ? __fdiv_rn(1.0f, sum) : 0.0f;
+    $|      float cum = 0.0f;
+    $|      float kept_sum = 0.0f;
+    $|      int kept = 0;
+    $|      for (int k = 0; k < \{top_k}; ++k) {
+    $|        const float norm_w = __fmul_rn(w[k], inv_all);
+    $|        if (k == 0 || cum < \{top_p_lit}) {
+    $|          cum = __fadd_rn(cum, norm_w);
+    $|          kept_sum = __fadd_rn(kept_sum, w[k]);
+    $|          kept = k + 1;
+    $|        } else {
+    $|          chosen[k] = -1;
+    $|          w[k] = 0.0f;
+    $|        }
     $|      }
-    $|    }
-    $|    const float renorm = kept_sum > 0.0f ? __fdiv_rn(\{scale_lit}, kept_sum) : 0.0f;
-    $|    for (int k = 0; k < \{top_k}; ++k) {
-    $|      selected_indices[row * \{top_k} + k] = chosen[k];
-    $|      selected_weights[row * \{top_k} + k] = k < kept ? __fmul_rn(w[k], renorm) : 0.0f;
+    $|      const float renorm = kept_sum > 0.0f ? __fdiv_rn(\{scale_lit}, kept_sum) : 0.0f;
+    $|      for (int k = 0; k < \{top_k}; ++k) {
+    $|        selected_indices[row * \{top_k} + k] = chosen[k];
+    $|        selected_weights[row * \{top_k} + k] = k < kept ? __fmul_rn(w[k], renorm) : 0.0f;
+    $|      }
     $|    }
     $|  }
     $|}

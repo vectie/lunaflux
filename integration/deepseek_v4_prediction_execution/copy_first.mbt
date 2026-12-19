@@ -106,3 +106,67 @@ pub fn CopyFirstDrafter::propose(
     out,
   )
 }
+
+///|
+/// Zero-allocation speculative step descriptor for DeepSeek-V4.1-Flash-1214
+/// (`CopyFirstDrafter` + DSpark `block_size = 5` -> `verify_rows <= 6`).
+pub struct Flash1214SpeculativeStep {
+  draft_count : Int32
+  verify_rows : Int32
+  used_copy_first : Bool
+}
+
+///|
+/// Build a single-pass `verify_rows = draft_count + 1` (up to 6) verification
+/// batch into `verify_tokens` from `seed_token` + `CopyFirstDrafter` (or
+/// `dspark_fallback` tokens if copy-first finds no n-gram match).
+pub fn CopyFirstDrafter::prepare_verify_batch(
+  self : Self,
+  seed_token : Int32,
+  history : ArrayView[Int32],
+  prediction : ArrayView[Int32],
+  dspark_fallback : ArrayView[Int32],
+  draft_scratch : FixedArray[Int32],
+  verify_tokens : FixedArray[Int32],
+  max_block~ : Int32 = 5,
+) -> Flash1214SpeculativeStep {
+  verify_tokens[0] = seed_token
+  let cap = if max_block > 5 { 5 } else if max_block < 1 { 1 } else { max_block }
+  let copied = self.propose(history, prediction, draft_scratch)
+  if copied > 0 {
+    let take = if copied > cap { cap } else { copied }
+    for i = 0; i < take; i = i + 1 {
+      verify_tokens[i + 1] = draft_scratch[i]
+    }
+    return { draft_count: take, verify_rows: take + 1, used_copy_first: true }
+  }
+  let fb = if dspark_fallback.length() > cap { cap } else { dspark_fallback.length() }
+  for i = 0; i < fb; i = i + 1 {
+    verify_tokens[i + 1] = dspark_fallback[i]
+  }
+  { draft_count: fb, verify_rows: fb + 1, used_copy_first: false }
+}
+
+///|
+/// Greedy-verify `target_tokens[0..step.verify_rows]` against
+/// `verify_tokens[1..step.verify_rows]`, writing committed tokens into
+/// `committed_out` without heap allocation. Returns total emitted tokens (`1..=6`).
+pub fn verify_speculative_batch(
+  step : Flash1214SpeculativeStep,
+  verify_tokens : ArrayView[Int32],
+  target_tokens : ArrayView[Int32],
+  committed_out : FixedArray[Int32],
+) -> Int32 {
+  let mut emitted = 0
+  for i = 0; i < step.draft_count; i = i + 1 {
+    let predicted = target_tokens[i]
+    committed_out[emitted] = predicted
+    emitted += 1
+    if predicted != verify_tokens[i + 1] {
+      return emitted
+    }
+  }
+  // All drafted tokens matched; emit the bonus token from the last verified row.
+  committed_out[emitted] = target_tokens[step.draft_count]
+  emitted + 1
+}
