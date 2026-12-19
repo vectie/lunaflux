@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-19 · [TP2 pinned memory and routed tail](../GLM_TP_CRITICAL_2026-12-19.md)
+
+- Inspect communicator channel counts and worker VmPin before diagnosing host compaction. On this pair, setting NCCL_MAX_NCHANNELS=2 on both ranks cut pinned memory from 1,247,760 to 38,996 KiB per process. Leave the system settings alone. Recheck proposal waits and full request latency separately from isolated collectives.
+- Use glm-rank-arrivals.mbtx with a paired width CSV to compare local routed and shared completion times. Do not subtract absolute GPU timestamps across hosts. All 6,636 historical three-row layer pairs finished routed work last on both ranks.
+- LF_COMPACT_WORD is opt-in. Never reuse a prepared bank across layouts. The combined arm cleared 20 token/s in six four-task rounds but missed the 92.94 ms target. Retest high expert counts and reverse the cold-load order before promotion.
+
 ## 2026-12-19 · [TP2 three-row shared expert and host compaction](../GLM_TP_THREE_2026-12-19.md)
 
 - Preserve the generated file preamble in reduced repros. `LF_PAIR_DECODE` is set on the first line, even when absent from the nvcc command. Comparing against the 16-row WMMA fallback missed 12,006 changed Down values. Check both live BF16 activations and FP32 partials against the complete frozen cubin.

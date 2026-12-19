@@ -17,100 +17,273 @@ struct Reduce {
   gate : Int64
   down : Int64
   join : Int64
+  /// Positive if the routed expert finishes last.
+  tail : Int64
 }
 
 ///|
-fn offsets(a : Array[Reduce], b : Array[Reduce]) -> (Int64,Int64) raise {
-  guard a.length()==b.length() && !a.is_empty() else { fail("rank size") }
-  let mut low = a[0].enter-b[0].leave
-  let mut high = a[0].leave-b[0].enter
-  for i,v in a {
-    if low < v.enter-b[i].leave { low=v.enter-b[i].leave }
-    if high > v.leave-b[i].enter { high=v.leave-b[i].enter }
+fn offsets(a : Array[Reduce], b : Array[Reduce]) -> (Int64, Int64) raise {
+  guard a.length() == b.length() && !a.is_empty() else { fail("rank size") }
+  let mut low = a[0].enter - b[0].leave
+  let mut high = a[0].leave - b[0].enter
+  for i, v in a {
+    if low < v.enter - b[i].leave {
+      low = v.enter - b[i].leave
+    }
+    if high > v.leave - b[i].enter {
+      high = v.leave - b[i].enter
+    }
   }
-  guard low<=high else { fail("inconsistent collective clock bounds") }
-  (low,high)
+  guard low <= high else { fail("inconsistent collective clock bounds") }
+  (low, high)
 }
 
 ///|
-fn select(raw : String, window : Int, pass : Int) -> Array[Reduce] raise {
-  let spans : Array[(Int64,Int64,String)] = []
+fn timeline(
+  raw : String,
+  window : Int32,
+) -> Array[(Int64, Int64, String)] raise {
+  let spans : Array[(Int64, Int64, String)] = []
   let mut sealed_window = false
   let mut seen = 0
   for line in raw.split("\n") {
     if line.has_prefix("FINAL ") {
-      guard line.contains(" records=\{seen} dropped=0 invalid=0 errors=0 refused=0 ") else {
+      guard line.contains(
+        " records=\{seen} dropped=0 invalid=0 errors=0 refused=0 ",
+      ) else {
         fail("unsealed activity")
       }
       sealed_window = true
     }
-    if !line.contains("\t") { continue }
+    if !line.contains("\t") {
+      continue
+    }
     let f = line.split("\t").to_array()
-    guard f.length()==17 && !sealed_window else { fail("invalid row") }
+    guard f.length() == 17 && !sealed_window else { fail("invalid row") }
     seen += 1
-    if f[1]!="K" || @string.parse_int(f[0])!=window { continue }
-    let k=f[16]
-    if k=="glm_text_io_embed" || k.contains("ncclDevKernel_AllReduce") ||
-       k.has_prefix("glm_routed_") || k.has_prefix("glm_moe_combine_") {
-      spans.push((@string.parse_int64(f[2]),@string.parse_int64(f[3]),k.to_owned()))
+    if f[1] != "K" || @string.parse_int(f[0]) != window {
+      continue
+    }
+    let k = f[16]
+    if k == "glm_text_io_embed" ||
+      k.contains("ncclDevKernel_AllReduce") ||
+      k.has_prefix("glm_routed_") ||
+      k.has_prefix("glm_shared_") ||
+      k.has_prefix("glm_moe_combine_") {
+      spans.push(
+        (@string.parse_int64(f[2]), @string.parse_int64(f[3]), k.to_owned()),
+      )
     }
   }
   guard sealed_window else { fail("missing seal") }
-  spans.sort_by((a,b)=>a.0.compare(b.0))
+  spans.sort_by((a, b) => a.0.compare(b.0))
+  spans
+}
+
+///|
+fn select(
+  spans : Array[(Int64, Int64, String)],
+  pass : Int32,
+  paired~ : Bool = false,
+) -> Array[Reduce] raise {
   let out : Array[Reduce] = []
+  let mut shared_end = 0L
+  let mut routed_end = 0L
   let mut chunk = -1
   let mut gate = 0L
   let mut down = 0L
   let mut join = 0L
   let mut origin = 0L
   for s in spans {
-    let (start,stop,k) = s
-    if k=="glm_text_io_embed" { chunk+=1; origin=start; continue }
-    if chunk!=pass { continue }
-    let dt=stop-start
-    let index=out.length()
-    let layer=index/2
-    if k=="glm_routed_\{layer}_gate_up" { gate+=dt }
-    if k=="glm_routed_\{layer}_down" { down+=dt }
-    if k=="glm_moe_combine_\{layer}_local_f32" { join+=dt }
+    let (start, stop, k) = s
+    if k == "glm_text_io_embed" {
+      chunk += 1
+      origin = start
+      continue
+    }
+    if chunk > pass {
+      break
+    }
+    if chunk != pass {
+      continue
+    }
+    let dt = stop - start
+    let index = out.length()
+    let layer = index / 2
+    if k == "glm_routed_\{layer}_gate_up" {
+      gate += dt
+    }
+    if k == "glm_routed_\{layer}_down" {
+      down += dt
+      routed_end = stop
+    }
+    if k == "glm_shared_\{layer}_down" {
+      shared_end = stop
+    }
+    if k == "glm_moe_combine_\{layer}_local_f32" {
+      join += dt
+    }
     if k.contains("ncclDevKernel_AllReduce") {
-      let routed=index%2==1 && layer>=3
-      guard routed==(gate>0L && down>0L && join>0L) else { fail("layer order \{layer}") }
-      out.push({enter:start-origin,leave:stop-origin,gate,down,join})
-      gate=0L
-      down=0L
-      join=0L
+      let routed = index % 2 == 1 && layer >= 3
+      guard routed == (gate > 0L && down > 0L && join > 0L) else {
+        fail("layer order \{layer}")
+      }
+      if paired &&
+        routed &&
+        (
+          shared_end == 0L ||
+          routed_end == 0L ||
+          shared_end > start ||
+          routed_end > start
+        ) {
+        fail("missing expert completion")
+      }
+      out.push({
+        enter: start - origin,
+        leave: stop - origin,
+        gate,
+        down,
+        join,
+        tail: routed_end - shared_end,
+      })
+      shared_end = 0L
+      routed_end = 0L
+      gate = 0L
+      down = 0L
+      join = 0L
     }
   }
-  guard out.length()==90 else { fail("expected 90 reductions") }
+  guard out.length() == 90 else { fail("expected 90 reductions") }
   out
 }
 
 ///|
 test "relative offsets admit causal overlap and reject an impossible step" {
-  let x : Reduce = {enter:0L,leave:8L,gate:0L,down:0L,join:0L}
-  let y : Reduce = {..x,enter:101L,leave:103L}
-  let z : Reduce = {..x,enter:106L,leave:115L}
-  assert_eq(offsets([x,x],[y,z]),(-103L,-98L))
-  try offsets([x,x],[x,y]) catch { _ => () } noraise { _ => fail("bad clocks") }
+  let x : Reduce = {
+    enter: 0L,
+    leave: 8L,
+    gate: 0L,
+    down: 0L,
+    join: 0L,
+    tail: 0L,
+  }
+  let y : Reduce = { ..x, enter: 101L, leave: 103L, }
+  let z : Reduce = { ..x, enter: 106L, leave: 115L, }
+  assert_eq(offsets([x, x], [y, z]), (-103L, -98L))
+  try offsets([x, x], [x, y]) catch {
+    _ => ()
+  } noraise {
+    _ => fail("bad clocks")
+  }
 }
 
 ///|
 async fn main {
-  guard @env.args() is [_,left,right,w,p,dst] else { fail("rank0.tsv rank1.tsv window pass out.csv") }
-  let window = @string.parse_int(w)
-  let pass = @string.parse_int(p)
-  let a=select(@fs.read_file(left).text(),window,pass)
-  let b=select(@fs.read_file(right).text(),window,pass)
-  let (lo,hi)=offsets(a,b)
-  let s=StringBuilder()
-  s <+ "window,pass,layer,site,enter0,enter1,work0,work1,collective0,collective1,gate0,gate1,down0,down1,join0,join1,peer_entry_min,peer_entry_max\n"
-  for i,x in a {
-    let y=b[i]
-    let work0=x.enter-(if i==0 {0L} else {a[i-1].leave})
-    let work1=y.enter-(if i==0 {0L} else {b[i-1].leave})
-    let diff=y.enter-x.enter
-    s <+ "\{window},\{pass},\{i/2},\{if i%2==0 {"attention"} else {"ffn"}},\{x.enter},\{y.enter},\{work0},\{work1},\{x.leave-x.enter},\{y.leave-y.enter},\{x.gate},\{y.gate},\{x.down},\{y.down},\{x.join},\{y.join},\{diff+lo},\{diff+hi}\n"
+  guard @env.args() is [_, left, right, w, p, dst] else {
+    fail("rank0.tsv rank1.tsv window pass|skew.csv out.csv")
   }
-  @fs.write_file(dst,s.to_string(),create_mode=CreateNew)
+  let window = @string.parse_int(w)
+  let l = timeline(@fs.read_file(left).text(), window)
+  let r = timeline(@fs.read_file(right).text(), window)
+  if p.has_suffix(".csv") {
+    let result = profile(l, r, window, @fs.read_file(p).text())
+    @fs.write_file(dst, result, create_mode=CreateNew)
+    return
+  }
+  let pass = @string.parse_int(p)
+  let a = select(l, pass)
+  let b = select(r, pass)
+  let (lo, hi) = offsets(a, b)
+  let s = StringBuilder()
+  s <+
+    "window,pass,layer,site,enter0,enter1,work0,work1,collective0,collective1,gate0,gate1,down0,down1,join0,join1,peer_entry_min,peer_entry_max\n"
+  for i, x in a {
+    let y = b[i]
+    let work0 = x.enter - (if i == 0 { 0L } else { a[i - 1].leave })
+    let work1 = y.enter - (if i == 0 { 0L } else { b[i - 1].leave })
+    let diff = y.enter - x.enter
+    s <+
+      "\{window},\{pass},\{i/2},\{if i%2==0 {"attention"} else {"ffn"}},\{x.enter},\{y.enter},\{work0},\{work1},\{x.leave-x.enter},\{y.leave-y.enter},\{x.gate},\{y.gate},\{x.down},\{y.down},\{x.join},\{y.join},\{diff+lo},\{diff+hi}\n"
+  }
+  @fs.write_file(dst, s.to_string(), create_mode=CreateNew)
+}
+
+///|
+/// Use paired width labels from the skew CSV. Reject incomplete time lines,
+/// and measure local completion differences without subtracting GPU clocks.
+fn profile(
+  left : Array[(Int64, Int64, String)],
+  right : Array[(Int64, Int64, String)],
+  window : Int32,
+  skew : String,
+) -> String raise {
+  guard skew.has_prefix("window,pass,width,") else { fail("skew header") }
+  let s = StringBuilder()
+  s <+
+    "window,pass,width,layer,tail0,tail1,gate0,gate1,down0,down1,join0,join1,reduce0,reduce1,peer_min,peer_max\n"
+  let mut last = -1
+  for row, line in skew.split("\n") {
+    if row == 0 || line.is_empty() {
+      continue
+    }
+    let fields = line.split(",").to_array()
+    guard fields.length() >= 3 else { fail("skew row") }
+    if @string.parse_int(fields[0]) != window {
+      continue
+    }
+    let pass = @string.parse_int(fields[1])
+    let width = @string.parse_int(fields[2])
+    guard pass > last && (width == 2 || width == 3) else {
+      fail("pass order or width")
+    }
+    last = pass
+    let a = select(left, pass, paired=true)
+    let b = select(right, pass, paired=true)
+    let (lo, hi) = offsets(a, b)
+    for i, x in a {
+      if i % 2 == 0 || i < 7 {
+        continue
+      }
+      let y = b[i]
+      let diff = y.enter - x.enter
+      s <+
+        "\{window},\{pass},\{width},\{i/2},\{x.tail},\{y.tail},\{x.gate},\{y.gate},\{x.down},\{y.down},\{x.join},\{y.join},\{x.leave-x.enter},\{y.leave-y.enter},\{diff+lo},\{diff+hi}\n"
+    }
+  }
+  guard last >= 0 else { fail("missing window") }
+  s.to_string()
+}
+
+///|
+test "routed tail keeps the sign of local completion order" {
+  let spans : Array[(Int64, Int64, String)] = [(0L, 1L, "glm_text_io_embed")]
+  for layer in 0..<45 {
+    let t = layer.to_int64() * 100L
+    spans.push((t + 1L, t + 4L, "ncclDevKernel_AllReduce"))
+    if layer >= 3 {
+      spans.push((t + 5L, t + 12L, "glm_routed_\{layer}_gate_up"))
+      spans.push(
+        (
+          t + 8L,
+          t + (if layer == 3 { 24L } else { 16L }),
+          "glm_shared_\{layer}_down",
+        ),
+      )
+      spans.push((t + 12L, t + 20L, "glm_routed_\{layer}_down"))
+      spans.push((t + 25L, t + 26L, "glm_moe_combine_\{layer}_local_f32"))
+    }
+    spans.push((t + 30L, t + 40L, "ncclDevKernel_AllReduce"))
+  }
+  let p = select(spans, 0, paired=true)
+  assert_eq(p[7].tail, -4L)
+  assert_eq(p[9].tail, 4L)
+  let csv = profile(spans, spans, 1, "window,pass,width,x\n1,0,3,0\n")
+  assert_eq(csv.split("\n").count(), 44)
+  try
+    profile(spans, spans, 1, "window,pass,width,x\n1,0,3,0\n1,0,3,0\n")
+  catch {
+    _ => ()
+  } noraise {
+    _ => fail("duplicate pass")
+  }
 }

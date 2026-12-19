@@ -27,7 +27,8 @@ int main(void) {
                   strcmp(environ[1], "NCCL_SOCKET_IFNAME=probe0") != 0 ||
                   strcmp(environ[2], "NCCL_IB_HCA=probe1") != 0 ||
                   strcmp(environ[3], "NCCL_DEBUG=WARN") != 0 || environ[4] == NULL ||
-                  strcmp(environ[4], "NCCL_PROTO=Simple") != 0 || environ[5] != NULL)) ||
+                  strcmp(environ[4], "NCCL_PROTO=Simple") != 0 || environ[5] == NULL ||
+                  strcmp(environ[5], "NCCL_MAX_NCHANNELS=2") != 0 || environ[6] != NULL)) ||
       getenv("LUNAFLUX_UNRELATED_SENTINEL") != NULL ||
       sigprocmask(SIG_SETMASK, NULL, &mask) != 0 ||
       sigismember(&mask, SIGTERM) != 0 || sigismember(&mask, SIGUSR1) != 0 ||

@@ -55,6 +55,15 @@ fn bf16_mma_bank(
     $|    const unsigned char *q=a+(col+8*j+g)*(K/2)+16*k+t;
     $|    unsigned w=q[0]|(q[4]<<8)|(unsigned(q[8])<<16)|(unsigned(q[12])<<24);
     $|    words[j]=(w&0x0f0fu)|((w>>12)&0xf0f0u)|((w<<12)&0x0f0f0000u)|(w&0xf0f00000u);
+    $|#ifdef LF_COMPACT_WORD
+    $|    // Per 16-bit half: three codes have magnitude and sign nine bits
+    $|    // apart. The fourth occupies the holes 10, 11, 13, 14.
+    $|    unsigned v=words[j];
+    $|    words[j]=((v&0x00070007u)<<6)|((v&0x00080008u)<<12)
+    $|            |((v&0x00700070u)>>1)|((v&0x00800080u)<<5)
+    $|            |((v&0x07000700u)>>8)|((v&0x08000800u)>>2)
+    $|            |((v&0x30003000u)>>2)|((v&0xc000c000u)>>1);
+    $|#endif
     $|   }
     $|   ((uint4*)record)[lane]=make_uint4(words[0],words[1],words[2],words[3]);
     $|#ifdef LF_DOWN_PAIRS
@@ -115,8 +124,31 @@ fn bf16_mma_helpers() -> String {
     #| asm("mul.rn.bf16x2 %0,%1,%2;" : "=r"(out) : "r"(x),"r"(0x7e807e80u));
     #| return out;
     #|}
+    #|template<int J>
+    #|__device__ __forceinline__ unsigned lf_decode_pair(unsigned v){
+    #|#ifdef LF_COMPACT_WORD
+    #| unsigned x;
+    #| if constexpr(J<3)x=(v<<(3*J))&0x81c081c0u;
+    #| else x=((v>>4)&0x00c000c0u)|((v>>5)&0x01000100u)|((v<<1)&0x80008000u);
+    #| unsigned out;
+    #| asm("mul.rn.bf16x2 %0,%1,%2;" : "=r"(out) : "r"(x),"r"(0x7e807e80u));
+    #| return out;
+    #|#else
+    #| return lf_unpack_pair(v>>(4*J));
+    #|#endif
+    #|}
     #|#ifdef LF_RESIDENT_GRID
     #|extern "C" { __device__ unsigned char lf_resident_grid_v1; }
+    #|#endif
+    #|#ifdef LF_COMPACT_WORD
+    #|// Weight payload is single-use in this pass. Leave activation and
+    #|// scale loads on the original cache policy.
+    #|__device__ __forceinline__ uint4 lf_stream_record(const uint4 *p){
+    #| uint4 x;
+    #| asm("ld.global.cs.v4.u32 {%0,%1,%2,%3}, [%4];"
+    #|  : "=r"(x.x),"=r"(x.y),"=r"(x.z),"=r"(x.w):"l"(p));
+    #| return x;
+    #|}
     #|#endif
     #|template<int M,int STEP>
     #|__device__ __forceinline__ const uint4* lf_record(const unsigned char* base,unsigned long long block,int m){
@@ -133,7 +165,11 @@ fn bf16_mma_helpers() -> String {
     #| #pragma unroll
     #| for(int m=0;m<M;m++){
     #|  const uint4* record=lf_record<M,STEP>(base,block,m);
+    #|#ifdef LF_COMPACT_WORD
+    #|  dst.bits[m]=lf_stream_record(record+lane);
+    #|#else
     #|  dst.bits[m]=__ldg(record+lane);
+    #|#endif
     #|#ifdef LF_DOWN_PAIRS
     #|  if constexpr(M==1){
     #|   uint2 f=__ldg((const uint2*)(record+32)+lane/4);
@@ -176,10 +212,11 @@ fn bf16_mma_helpers() -> String {
     #|   for(int m=0;m<M;m++){
     #|    #pragma unroll
     #|    for(int j=0;j<4;j+=2){
-    #|     unsigned even=((unsigned*)&bits[m])[j]>>(h*4);
-    #|     unsigned odd=((unsigned*)&bits[m])[j+1]>>(h*4);
-    #|     unsigned b0=lf_unpack_pair(even),b1=lf_unpack_pair(odd);
-    #|     unsigned b2=lf_unpack_pair(even>>8),b3=lf_unpack_pair(odd>>8);
+    #|     unsigned even=((unsigned*)&bits[m])[j],odd=((unsigned*)&bits[m])[j+1];
+    #|     unsigned b0=h?lf_decode_pair<1>(even):lf_decode_pair<0>(even);
+    #|     unsigned b1=h?lf_decode_pair<1>(odd):lf_decode_pair<0>(odd);
+    #|     unsigned b2=h?lf_decode_pair<3>(even):lf_decode_pair<2>(even);
+    #|     unsigned b3=h?lf_decode_pair<3>(odd):lf_decode_pair<2>(odd);
     #|     float p[4];
     #|     asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%10,%10,%10,%10};"
     #|      : "=f"(p[0]),"=f"(p[1]),"=f"(p[2]),"=f"(p[3]) : "r"(b0),"r"(b1),"r"(b2),"r"(b3),"r"(lo),"r"(hi),"f"(0.f));
@@ -222,7 +259,11 @@ fn bf16_mma_helpers() -> String {
     #|  #pragma unroll
     #|  for(int m=0;m<M;m++){
     #|   const uint4* record=lf_record<M,STEP>(base,block,m);
+    #|#ifdef LF_COMPACT_WORD
+    #|   v[m]=lf_stream_record(record+lane);
+    #|#else
     #|   v[m]=record[lane];
+    #|#endif
     #|#ifdef LF_DOWN_PAIRS
     #|   // Full 16-job tiles use the opposite MMA orientation.
     #|   if constexpr(M==1){
@@ -242,7 +283,8 @@ fn bf16_mma_helpers() -> String {
     #|    #pragma unroll
     #|    for(int j=0;j<4;j++){
     #|     unsigned bits=((unsigned*)&v[m])[j];
-    #|     unsigned c=lf_unpack_pair(bits>>(4*h)),e=lf_unpack_pair(bits>>(8+4*h));
+    #|     unsigned c=h?lf_decode_pair<1>(bits):lf_decode_pair<0>(bits);
+    #|     unsigned e=h?lf_decode_pair<3>(bits):lf_decode_pair<2>(bits);
     #|     unsigned short scales=((unsigned short*)&s[m])[4*h+j];
     #|     float p[4];
     #|     asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%10,%10,%10,%10};"

@@ -33,7 +33,7 @@ int lf_process_spawn_approved(
    * not allocate or call getenv after fork. Request data never enters env. */
   static const char *const names[] = {
     "LD_LIBRARY_PATH", "NCCL_SOCKET_IFNAME", "NCCL_IB_HCA", "NCCL_DEBUG",
-    "NCCL_PROTO"
+    "NCCL_PROTO", "NCCL_MAX_NCHANNELS"
   };
   enum { name_count = sizeof(names) / sizeof(names[0]) };
   char values[name_count][PATH_MAX + 1];

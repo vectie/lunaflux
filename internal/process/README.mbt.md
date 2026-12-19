@@ -104,10 +104,12 @@ length prefix followed by EOF, poisons the channel and fails shutdown.
 `spawn_with_approved_roots` borrows a reusable ordered model/kernel lease pair
 and one already authenticated executable capability across native spawn. On
 Linux it maps only fixed child descriptors 0-5, closes the complete descriptor
-range from 6 through `UINT_MAX`, uses fixed argv0 `lunaflux-worker`, supplies an
+range from 6 through `UINT_MAX`, uses fixed argv0 `lunaflux-worker`, supplies a
 deployment runtime environment, and calls `fexecve(5)` without reopening a path.
-Only `LD_LIBRARY_PATH`, `NCCL_SOCKET_IFNAME`, `NCCL_IB_HCA`, and `NCCL_DEBUG`
-are copied before fork; absent library paths retain the packaged default.
+Only `LD_LIBRARY_PATH`, `NCCL_SOCKET_IFNAME`, `NCCL_IB_HCA`, `NCCL_DEBUG`,
+`NCCL_PROTO`, and `NCCL_MAX_NCHANNELS` are copied before fork. Absent library
+paths retain the packaged default. Set any channel cap consistently on all
+ranks before launch. By default NCCL chooses the channel count.
 This preserves the service's collective library and fabric selection when it
 launches the child. Other environment values do not cross the boundary. The parent
 diagnostic stderr remains descriptor2; it is never redirected onto the framed
