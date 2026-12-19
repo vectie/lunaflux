@@ -1,8 +1,6 @@
 ///|
 test "export selected BF16 shared expert transport fixture" {
-  guard @env.get_env_var("LUNA_EXPORT_SHARED_VECTOR") is Some(name) else {
-    return
-  }
+  let name = @env.get_env_var("LUNA_EXPORT_SHARED_VECTOR").unwrap_or("next")
   guard name is ("old" | "next") else { fail("diagnostic symbol") }
   fn operand(n : Int32, k : Int32) -> @precision_ir.OperandPlan raise {
     @precision_ir.plan_operand(
@@ -50,8 +48,13 @@ test "export selected BF16 shared expert transport fixture" {
         )
     },
   )
+  let emitted = @utf8.decode(source.source_bytes())
+  assert_eq(emitted.split("#ifdef LF_SHARED_THREE").count(), 3)
+  assert_true(emitted.contains("counts[3]==3 && selected_indices[0]==0"))
+  assert_true(emitted.contains("weighted[at]=d2[i]"))
+  guard @env.get_env_var("LUNA_EXPORT_SHARED_VECTOR") is Some(_) else { return }
   println("LUNA_SOURCE_BEGIN")
-  println(@utf8.decode(source.source_bytes()))
+  println(emitted)
   for i, (grid, block) in source.launches() {
     println(
       "static constexpr int \{name}_grid\{i}=\{grid},\{name}_block\{i}=\{block};",

@@ -114,7 +114,9 @@ fn shape_expert_decode(
   )
   let both = "(counts[3]==2 || (counts[3]==3 && selected_indices[0]==selected_indices[2])) && selected_indices[0]==selected_indices[1]"
   (
+    shared_three_rows(plan, addresses, clamp, product, false) +
     "\{single_gate}\n#ifdef LF_PAIR_DECODE\nif(\{both}) { __shared__ float gates[12]; { \{pair_gate} } __syncthreads(); { \{pair_up} } return; }\n#endif\n",
+    shared_three_rows(plan, addresses, clamp, product, true) +
     "\{single_down}\n#ifdef LF_PAIR_DECODE\nif(\{both}) { \{pair_down} return; }\n#endif\n",
   )
 }

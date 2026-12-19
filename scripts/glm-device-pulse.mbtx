@@ -77,7 +77,7 @@ test "require four consecutive joint bins and respect the cache-only order" {
 }
 
 ///|
-fn bins(raw : String) -> Array[Bin] raise {
+fn bins(raw : String, latency~ : Bool = false) -> Array[Bin] raise {
   let xs : Array[Bin] = []
   let mut prev = -1L
   let mut start = 0L
@@ -97,8 +97,15 @@ fn bins(raw : String) -> Array[Bin] raise {
     if i == 0 || line.length() == 0 {
       continue
     }
-    guard line.split(",").to_array() is [h, t, a, b, c, _, _, _] else {
-      fail("pulse row \{i}")
+    let (h, t, a, b, c) = match line.split(",").to_array() {
+      [h, t, a, b, c, _, _, _] if !latency => (h, t, a, b, c)
+      [h, t, a, b, c, _, _, _, u, v, w] =>
+        if latency {
+          (h, t, u, v, w)
+        } else {
+          (h, t, a, b, c)
+        }
+      _ => fail("pulse row \{i}")
     }
     let ns = @string.parse_int64(t)
     guard ns > prev else { fail("nonmonotone device timer") }
@@ -135,23 +142,182 @@ test "mean, gap and final bin" {
 }
 
 ///|
+test "latency bins share the bandwidth time axis" {
+  let raw = "header\n1,0,10,20,30,0,0,0,111,222,333\n"
+  assert_eq(bins(raw)[0].c, 30L)
+  assert_eq(describe(bins(raw, latency=true)), (111L, 222L, 333L))
+}
+
+///|
+/// Deltas in a host interval. Read runtime from schedstat, not from the
+/// CPU number of the last sample. Kernel scan totals may post at exit.
+struct Compact {
+  host : Int64
+  run : Int64
+  scanned : Int64
+  moved : Int64
+  failed : Int64
+  high : Int64
+}
+
+///|
+fn counters(raw : String) -> Array[Compact] raise {
+  let xs : Array[Compact] = []
+  for i, line in raw.split("\n") {
+    if i == 0 || line.length() == 0 {
+      continue
+    }
+    guard line.split(",").to_array() is [_, t, r, s, _, m, f, _, _, h] else {
+      fail("compaction row \{i}")
+    }
+    let host = @string.parse_int64(t)
+    let run = @string.parse_int64(r)
+    if xs.last() is Some(prev) && (prev.host >= host || prev.run > run) {
+      fail("nonmonotone compaction trace")
+    }
+    xs.push({
+      host,
+      run,
+      scanned: @string.parse_int64(s),
+      moved: @string.parse_int64(m),
+      failed: @string.parse_int64(f),
+      high: @string.parse_int64(h),
+    })
+  }
+  xs
+}
+
+///|
+fn overlap(xs : Array[Compact], from : Int64, until : Int64) -> String {
+  if xs.is_empty() {
+    return ""
+  }
+  // Enclose the GPU interval. Report actual measurement span so that
+  // rounding by up to one host sample per edge is visible.
+  let mut first = xs[0]
+  for x in xs {
+    if x.host <= from {
+      first = x
+    }
+    if x.host >= until && first.host <= from {
+      return " host_span_us=\{x.host-first.host} run_us=\{(x.run-first.run)/1000L} scanned=\{x.scanned-first.scanned} moved=\{x.moved-first.moved} failed=\{x.failed-first.failed} high_pages=\{first.high}"
+    }
+  }
+  " host_uncovered"
+}
+
+///|
+test "enclose the local device window and reject missing coverage" {
+  let sample = counters("header\n0,1,0,1,0,0,0,0,2,0\n1,4,1000,8,0,1,2,0,3,0\n")
+  assert_eq(
+    overlap(sample, 2L, 4L),
+    " host_span_us=3 run_us=1 scanned=7 moved=1 failed=2 high_pages=0",
+  )
+  assert_eq(overlap(sample, 0L, 3L), " host_uncovered")
+  assert_eq(overlap(sample, 1L, 5L), " host_uncovered")
+}
+
+///|
+/// Independent of sustained-window detection. Match each GPU bin midpoint
+/// to the local host interval that contains it. Never infer CPU activity
+/// from the (sometimes delayed) completion of a compaction scan.
+fn occupancy(
+  xs : Array[Bin],
+  ticks : Array[Compact],
+) -> (Int32, Int32, Int32, Int32) {
+  let mut quiet = 0
+  let mut quiet_slow = 0
+  let mut busy = 0
+  let mut busy_slow = 0
+  let mut i = 1
+  for x in xs {
+    let t = x.host + 10000L
+    while i < ticks.length() && ticks[i].host < t {
+      i += 1
+    }
+    if i >= ticks.length() || t < ticks[i - 1].host {
+      continue
+    }
+    let a = ticks[i - 1]
+    let b = ticks[i]
+    let slow = x.b > 180000L && x.c > 1320000L
+    if b.run - a.run > (b.host - a.host) * 500L {
+      busy += 1
+      if slow {
+        busy_slow += 1
+      }
+    } else {
+      quiet += 1
+      if slow {
+        quiet_slow += 1
+      }
+    }
+  }
+  (quiet, quiet_slow, busy, busy_slow)
+}
+
+///|
+test "classify by runtime in ns against local host timestamps in us" {
+  let ticks = counters(
+    "header\n0,0,0,1,0,0,0,0,2,0\n1,20000,10000000,1,0,0,0,0,3,0\n2,40000,21000000,1,0,0,0,0,3,0\n",
+  )
+  let slow : Bin = { slot: 0L, host: 0L, a: 0L, b: 180001L, c: 1320001L, }
+  assert_eq(
+    occupancy(
+      [slow, { ..slow, host: 20000L, }, { ..slow, host: 40000L, }],
+      ticks,
+    ),
+    (1, 1, 1, 1),
+  )
+}
+
+///|
 async fn main {
-  guard @env.args() is [_, path] else { fail("pulse.csv") }
+  let (path, host) = match @env.args() {
+    [_, path] => (path, [])
+    [_, path, vm] => {
+      let trace = counters(@fs.read_file(vm).text())
+      guard trace.length() >= 2 else { fail("empty compaction trace") }
+      (path, trace)
+    }
+    _ => fail("pulse.csv [compact.csv]")
+  }
   let raw = @fs.read_file(path).text()
   guard raw.has_prefix("host_us,device_ns,") else { fail("pulse header") }
   let xs = bins(raw)
   guard !xs.is_empty() else { fail("no pulses") }
+  let latency : Map[Int64, Bin] = Map([])
+  if raw.contains(",ca_ps,cg_ps,large_ps") {
+    for x in bins(raw, latency=true) {
+      latency[x.slot] = x
+    }
+  }
+  fn delays(window : Array[Bin]) -> String {
+    if latency.is_empty() {
+      return ""
+    }
+    let (a, b, c) = describe(window.map(x => latency[x.slot]))
+    " latency_ps=\{a} \{b} \{c}"
+  }
   let rest = xs.filter(x => {
     x.host - xs[0].host >= 2000000L &&
     x.host <= xs[xs.length() - 1].host - 20000L
   })
   guard !rest.is_empty() else { fail("need more than two seconds") }
+  if !host.is_empty() {
+    guard !latency.is_empty() else {
+      fail("use latency mode with compaction data")
+    }
+    let (q, qs, b, bs) = occupancy(xs, host)
+    println("quiet=\{q} quiet_slow=\{qs} busy=\{b} busy_slow=\{bs}")
+  }
   let base = describe(rest)
-  println("median ns \{base.0} \{base.1} \{base.2}")
+  println("median ns \{base.0} \{base.1} \{base.2}\{delays(rest)}")
   for run in excursions(xs, base, raw.contains(",tiny_cg_ns,")) {
     let m = describe(run)
+    let link = overlap(host, run[0].host, run[run.length() - 1].host + 20000L)
     println(
-      "host_us=\{run[0].host} duration_ms=\{20*run.length()} ns=\{m.0} \{m.1} \{m.2}",
+      "host_us=\{run[0].host} duration_ms=\{20*run.length()} ns=\{m.0} \{m.1} \{m.2}\{delays(run)}\{link}",
     )
   }
 }

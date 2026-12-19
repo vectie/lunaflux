@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-19 · [TP2 three-row shared expert and host compaction](../GLM_TP_THREE_2026-12-19.md)
+
+- Preserve the generated file preamble in reduced repros. `LF_PAIR_DECODE` is set on the first line, even when absent from the nvcc command. Comparing against the 16-row WMMA fallback missed 12,006 changed Down values. Check both live BF16 activations and FP32 partials against the complete frozen cubin.
+- Check kcompactd0 runtime with GPU read latency on the same host. In two independent 144 s captures all 12 sustained slow windows overlapped compaction. Scan totals can post after the window. The 32 s retry is a backoff, not a periodic GPU clock event. Do not change shared sysctls or drop slow samples.
+- Keep hardware and kernel probes out of request timing. `LF_SHARED_THREE` is opt-in. A faster isolated shared warp need not shorten the critical path when routed work overlaps it.
+
 ## 2026-12-19 · [TP2 read stalls and isolated bank experiment](../GLM_TP_READ_PATH_2026-12-19.md)
 
 - Build both arms from the same generated CUDA source and compare ELF code by symbol. Reusing cedarc changed 42 grouping kernels even with live-group clearing disabled. The matched pair differs only in prepare, Gate/Up and Down. Leave LF_SECTOR_BANK off.
