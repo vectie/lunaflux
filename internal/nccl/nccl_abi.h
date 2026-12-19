@@ -110,9 +110,12 @@ typedef struct lf_nccl_api {
   );
 } lf_nccl_api;
 
+struct lf_roce_tp2;
+
 typedef struct lf_nccl_communicator {
   lf_nccl_api *api;
   lf_nccl_handle handle;
+  struct lf_roce_tp2 *roce;
   lf_device_context_lease context_lease;
   lf_device_collective_lease in_flight_lease;
   lf_device_collective_lease *deferred_leases;
@@ -138,6 +141,16 @@ typedef struct lf_nccl_communicator {
   uint64_t in_flight_collective_sequence;
   int32_t in_flight_operation_id;
 } lf_nccl_communicator;
+
+struct lf_roce_tp2 *lf_roce_tp2_try_init(lf_nccl_communicator *c);
+void lf_roce_tp2_destroy(struct lf_roce_tp2 *r);
+int lf_roce_tp2_try_allreduce_f32(
+  struct lf_roce_tp2 *r,
+  uintptr_t send_addr,
+  uintptr_t recv_addr,
+  size_t count,
+  void *stream
+);
 
 lf_nccl_api *lf_nccl_api_get(void);
 int32_t lf_nccl_runtime_admit_with_api(

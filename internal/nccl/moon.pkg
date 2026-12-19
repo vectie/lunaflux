@@ -25,5 +25,6 @@ options(
     "communicator_ffi.c",
     "lifecycle_probe.c",
     "loader.c",
+    "roce_tp2.c",
   ],
 )

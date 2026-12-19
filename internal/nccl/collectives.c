@@ -173,24 +173,40 @@ int32_t lf_nccl_communicator_submit_typed(
   communicator->in_flight_collective_sequence = collective_sequence;
   communicator->in_flight_operation_id = operation_id;
   communicator->phase = LF_NCCL_PHASE_IN_FLIGHT;
-  lf_nccl_result result = collective_kind == LF_NCCL_ALL_REDUCE
-    ? communicator->api->all_reduce(
-        (const void *)send_address,
-        (void *)receive_address,
-        (size_t)send_elements,
-        datatype,
-        NCCL_SUM,
-        communicator->handle,
-        queue_token
-      )
-    : communicator->api->all_gather(
-        (const void *)send_address,
-        (void *)receive_address,
-        (size_t)send_elements,
-        datatype,
-        communicator->handle,
-        queue_token
-      );
+  lf_nccl_result result = NCCL_SUCCESS;
+  int roce_rc = 0;
+  if (collective_kind == LF_NCCL_ALL_REDUCE && datatype == NCCL_FLOAT32 &&
+      communicator->roce != NULL) {
+    roce_rc = lf_roce_tp2_try_allreduce_f32(
+      communicator->roce,
+      send_address,
+      receive_address,
+      (size_t)send_elements,
+      queue_token
+    );
+  }
+  if (roce_rc < 0) {
+    result = LF_NCCL_RUNTIME_FAILURE;
+  } else if (roce_rc == 0) {
+    result = collective_kind == LF_NCCL_ALL_REDUCE
+      ? communicator->api->all_reduce(
+          (const void *)send_address,
+          (void *)receive_address,
+          (size_t)send_elements,
+          datatype,
+          NCCL_SUM,
+          communicator->handle,
+          queue_token
+        )
+      : communicator->api->all_gather(
+          (const void *)send_address,
+          (void *)receive_address,
+          (size_t)send_elements,
+          datatype,
+          communicator->handle,
+          queue_token
+        );
+  }
   if (result != NCCL_SUCCESS && result != NCCL_IN_PROGRESS) {
     lf_nccl_collective_fail(communicator);
     return LF_NCCL_RUNTIME_FAILURE;

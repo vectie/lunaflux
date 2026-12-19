@@ -44,14 +44,12 @@ pub fn causal_convolution_source(
   }
   let fold = plan.projection_fold()
   let past_update = @arithmetic.scalar_expression(fold.update, [
-    "sum",
-    "past[lag]",
-    "weight[channel*\{kernel}ULL+lag]",
+    "sum", "past[lag]", "w[lag]",
   ])
   let current_update = @arithmetic.scalar_expression(fold.update, [
     "sum",
     "current",
-    "weight[channel*\{kernel}ULL+\{history}ULL]",
+    "w[\{history}]",
   ])
   let activation = @arithmetic.scalar_expression(plan.activation_expression(), [
     "sum",
@@ -67,17 +65,24 @@ pub fn causal_convolution_source(
     $|  const int begin=offsets[sequence], end=offsets[sequence+1], slot=slots[sequence];
     $|  if(begin<0||end<=begin||end>rows||slot<0||slot>=\{live_slots}) return;
     $|  const unsigned long long state_base=((unsigned long long)slot*\{channels}ULL+channel)*\{history}ULL;
+    $|  __nv_bfloat16 w[\{kernel}];
+    $|  #pragma unroll
+    $|  for(int lag=0;lag<\{kernel};++lag) w[lag]=weight[channel*\{kernel}ULL+lag];
     $|  __nv_bfloat16 past[\{history}];
+    $|  #pragma unroll
     $|  for(int lag=0;lag<\{history};++lag) past[lag]=reset[sequence] ? __float2bfloat16_rn(0.0f) : state[state_base+lag];
     $|  for(int row=begin;row<end;++row) {
     $|    const unsigned long long cell=(unsigned long long)row*\{channels}ULL+channel;
     $|    const __nv_bfloat16 current=input[cell]; float sum=0.0f;
+    $|    #pragma unroll
     $|    for(int lag=0;lag<\{fold.extent - 1};++lag) sum=\{past_update};
     $|    sum=\{current_update};
     $|    output[cell]=\{activation};
+    $|    #pragma unroll
     $|    for(int lag=0;lag<\{history - 1};++lag) past[lag]=past[lag+1]; past[\{history - 1}]=current;
     $|    \{checkpoint}
     $|  }
+    $|  #pragma unroll
     $|  for(int lag=0;lag<\{history};++lag) state[state_base+lag]=past[lag];
     $|}
   { plan, symbol, source: @utf8.encode(text), }

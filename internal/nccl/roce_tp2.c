@@ -1,0 +1,441 @@
+#include "nccl_abi.h"
+
+#if defined(__linux__)
+#include <arpa/inet.h>
+#include <dlfcn.h>
+#include <infiniband/verbs.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define LF_ROCE_MAX_BYTES (256 * 1024)
+#define LF_ROCE_MAX_OPS 2048
+#define LF_ROCE_RECV_POSTS 16
+
+typedef int (*lf_cu_memcpy_dtoh_async_fn)(void *, uintptr_t, size_t, void *);
+typedef int (*lf_cu_memcpy_htod_async_fn)(uintptr_t, const void *, size_t, void *);
+typedef int (*lf_cu_launch_host_func_fn)(void *, void (*)(void *), void *);
+typedef int (*lf_cu_mem_host_alloc_fn)(void **, size_t, unsigned int);
+typedef int (*lf_cu_mem_free_host_fn)(void *);
+typedef int (*lf_cu_mem_alloc_fn)(uintptr_t *, size_t);
+typedef int (*lf_cu_mem_free_fn)(uintptr_t);
+typedef int (*lf_cu_stream_create_fn)(void **, unsigned int);
+typedef int (*lf_cu_stream_destroy_fn)(void *);
+typedef int (*lf_cu_stream_sync_fn)(void *);
+
+typedef struct {
+  struct ibv_device **(*get_device_list)(int *);
+  void (*free_device_list)(struct ibv_device **);
+  const char *(*get_device_name)(struct ibv_device *);
+  struct ibv_context *(*open_device)(struct ibv_device *);
+  int (*close_device)(struct ibv_context *);
+  struct ibv_pd *(*alloc_pd)(struct ibv_context *);
+  int (*dealloc_pd)(struct ibv_pd *);
+  struct ibv_cq *(*create_cq)(struct ibv_context *, int, void *, struct ibv_comp_channel *, int);
+  int (*destroy_cq)(struct ibv_cq *);
+  struct ibv_qp *(*create_qp)(struct ibv_pd *, struct ibv_qp_init_attr *);
+  int (*destroy_qp)(struct ibv_qp *);
+  int (*modify_qp)(struct ibv_qp *, struct ibv_qp_attr *, int);
+  struct ibv_mr *(*reg_mr_iova2)(struct ibv_pd *, void *, size_t, uint64_t, unsigned int);
+  struct ibv_mr *(*reg_mr)(struct ibv_pd *, void *, size_t, int);
+  int (*dereg_mr)(struct ibv_mr *);
+  int (*query_gid)(struct ibv_context *, uint8_t, int, union ibv_gid *);
+  int (*query_port)(struct ibv_context *, uint8_t, struct ibv_port_attr *);
+} lf_ibv_api;
+
+typedef struct {
+  uint32_t qpn;
+  uint32_t psn;
+  uint32_t rkey;
+  uint32_t gid_index;
+  uint64_t remote_addr;
+  uint8_t gid[16];
+  uint8_t pad[24];
+} lf_roce_handshake;
+
+_Static_assert(sizeof(lf_roce_handshake) == 64, "roce handshake size");
+
+typedef struct lf_roce_op {
+  struct lf_roce_tp2 *roce;
+  size_t count;
+} lf_roce_op;
+
+struct lf_roce_tp2 {
+  void *ibv_lib;
+  void *cuda_lib;
+  lf_ibv_api ibv;
+  lf_cu_memcpy_dtoh_async_fn cu_dtoh_async;
+  lf_cu_memcpy_htod_async_fn cu_htod_async;
+  lf_cu_launch_host_func_fn cu_launch_host_func;
+  lf_cu_mem_host_alloc_fn cu_mem_host_alloc;
+  lf_cu_mem_free_host_fn cu_mem_free_host;
+  struct ibv_context *ctx;
+  struct ibv_pd *pd;
+  struct ibv_cq *cq;
+  struct ibv_qp *qp;
+  struct ibv_mr *send_mr;
+  struct ibv_mr *recv_mr;
+  void *send_buf;
+  void *recv_buf;
+  uint64_t remote_addr;
+  uint32_t remote_rkey;
+  uint32_t seq;
+  lf_roce_op ops[LF_ROCE_MAX_OPS];
+  int32_t op_count;
+  int failed;
+};
+
+static int lf_roce_pick_gid(const char *hca) {
+  const char *env_gid = getenv("NCCL_IB_GID_INDEX");
+  if (env_gid != NULL && env_gid[0] != '\0') {
+    int idx = atoi(env_gid);
+    if (idx >= 0 && idx < 16) return idx;
+  }
+  for (int i = 0; i < 16; ++i) {
+    char tpath[256], gpath[256], tbuf[64], gbuf[128];
+    snprintf(tpath, sizeof(tpath), "/sys/class/infiniband/%s/ports/1/gid_attrs/types/%d", hca, i);
+    snprintf(gpath, sizeof(gpath), "/sys/class/infiniband/%s/ports/1/gids/%d", hca, i);
+    FILE *ft = fopen(tpath, "r");
+    FILE *fg = fopen(gpath, "r");
+    int ok = 0;
+    if (ft && fg && fgets(tbuf, sizeof(tbuf), ft) && fgets(gbuf, sizeof(gbuf), fg)) {
+      if (strstr(tbuf, "RoCE v2") != NULL && strstr(gbuf, "0000:ffff:") != NULL) {
+        ok = 1;
+      }
+    }
+    if (ft) fclose(ft);
+    if (fg) fclose(fg);
+    if (ok) return i;
+  }
+  return 3;
+}
+
+static int lf_roce_post_one_recv(struct lf_roce_tp2 *r) {
+  struct ibv_recv_wr wr;
+  struct ibv_recv_wr *bad = NULL;
+  memset(&wr, 0, sizeof(wr));
+  wr.wr_id = 0x52454356ULL;
+  return ibv_post_recv(r->qp, &wr, &bad);
+}
+
+static void lf_roce_host_rdma_sum_cb(void *arg) {
+  lf_roce_op *op = (lf_roce_op *)arg;
+  struct lf_roce_tp2 *r = op->roce;
+  if (r->failed) return;
+  size_t bytes = op->count * sizeof(float);
+  uint32_t seq = ++r->seq;
+
+  struct ibv_sge sge;
+  sge.addr = (uintptr_t)r->send_buf;
+  sge.length = (uint32_t)bytes;
+  sge.lkey = r->send_mr->lkey;
+
+  struct ibv_send_wr wr;
+  struct ibv_send_wr *bad = NULL;
+  memset(&wr, 0, sizeof(wr));
+  wr.wr_id = (uint64_t)seq;
+  wr.sg_list = &sge;
+  wr.num_sge = 1;
+  wr.opcode = IBV_WR_RDMA_WRITE_WITH_IMM;
+  wr.send_flags = IBV_SEND_SIGNALED;
+  wr.imm_data = htonl(seq);
+  wr.wr.rdma.remote_addr = r->remote_addr;
+  wr.wr.rdma.rkey = r->remote_rkey;
+
+  if (ibv_post_send(r->qp, &wr, &bad) != 0) {
+    r->failed = 1;
+    return;
+  }
+
+  int got_send = 0;
+  int got_recv = 0;
+  while (!got_send || !got_recv) {
+    struct ibv_wc wc[4];
+    int n = ibv_poll_cq(r->cq, 4, wc);
+    if (n < 0) {
+      r->failed = 1;
+      return;
+    }
+    for (int i = 0; i < n; ++i) {
+      if (wc[i].status != IBV_WC_SUCCESS) {
+        r->failed = 1;
+        return;
+      }
+      if (wc[i].opcode == IBV_WC_RDMA_WRITE) {
+        got_send = 1;
+      } else if (wc[i].opcode == IBV_WC_RECV_RDMA_WITH_IMM) {
+        got_recv = 1;
+        if (lf_roce_post_one_recv(r) != 0) {
+          r->failed = 1;
+          return;
+        }
+      }
+    }
+  }
+
+  float *dst = (float *)r->send_buf;
+  const float *src = (const float *)r->recv_buf;
+  size_t count = op->count;
+  for (size_t i = 0; i < count; ++i) {
+    dst[i] += src[i];
+  }
+}
+
+void lf_roce_tp2_destroy(struct lf_roce_tp2 *r) {
+  if (r == NULL) return;
+  if (r->qp) r->ibv.destroy_qp(r->qp);
+  if (r->cq) r->ibv.destroy_cq(r->cq);
+  if (r->send_mr) r->ibv.dereg_mr(r->send_mr);
+  if (r->recv_mr) r->ibv.dereg_mr(r->recv_mr);
+  if (r->send_buf && r->cu_mem_free_host) r->cu_mem_free_host(r->send_buf);
+  if (r->recv_buf && r->cu_mem_free_host) r->cu_mem_free_host(r->recv_buf);
+  if (r->pd) r->ibv.dealloc_pd(r->pd);
+  if (r->ctx) r->ibv.close_device(r->ctx);
+  if (r->ibv_lib) dlclose(r->ibv_lib);
+  if (r->cuda_lib) dlclose(r->cuda_lib);
+  free(r);
+}
+
+struct lf_roce_tp2 *lf_roce_tp2_try_init(lf_nccl_communicator *c) {
+  if (c == NULL || c->world_size != 2 || c->api == NULL || c->api->library == NULL) return NULL;
+  const char *enable = getenv("LF_ROCE_DIRECT");
+  if (enable == NULL || enable[0] != '1') return NULL;
+  const char *hca = getenv("NCCL_IB_HCA");
+  if (hca == NULL || hca[0] == '\0') return NULL;
+
+  struct lf_roce_tp2 *r = (struct lf_roce_tp2 *)calloc(1, sizeof(*r));
+  if (r == NULL) return NULL;
+
+  r->ibv_lib = dlopen("libibverbs.so.1", RTLD_NOW | RTLD_LOCAL);
+  r->cuda_lib = dlopen("libcuda.so.1", RTLD_NOW | RTLD_LOCAL);
+  if (!r->ibv_lib || !r->cuda_lib) { lf_roce_tp2_destroy(r); return NULL; }
+
+  #define LOAD_SYM(lib, dst, name) do { *(void **)(&(dst)) = dlsym((lib), (name)); if (!(dst)) { lf_roce_tp2_destroy(r); return NULL; } } while (0)
+  LOAD_SYM(r->ibv_lib, r->ibv.get_device_list, "ibv_get_device_list");
+  LOAD_SYM(r->ibv_lib, r->ibv.free_device_list, "ibv_free_device_list");
+  LOAD_SYM(r->ibv_lib, r->ibv.get_device_name, "ibv_get_device_name");
+  LOAD_SYM(r->ibv_lib, r->ibv.open_device, "ibv_open_device");
+  LOAD_SYM(r->ibv_lib, r->ibv.close_device, "ibv_close_device");
+  LOAD_SYM(r->ibv_lib, r->ibv.alloc_pd, "ibv_alloc_pd");
+  LOAD_SYM(r->ibv_lib, r->ibv.dealloc_pd, "ibv_dealloc_pd");
+  LOAD_SYM(r->ibv_lib, r->ibv.create_cq, "ibv_create_cq");
+  LOAD_SYM(r->ibv_lib, r->ibv.destroy_cq, "ibv_destroy_cq");
+  LOAD_SYM(r->ibv_lib, r->ibv.create_qp, "ibv_create_qp");
+  LOAD_SYM(r->ibv_lib, r->ibv.destroy_qp, "ibv_destroy_qp");
+  LOAD_SYM(r->ibv_lib, r->ibv.modify_qp, "ibv_modify_qp");
+  LOAD_SYM(r->ibv_lib, r->ibv.dereg_mr, "ibv_dereg_mr");
+  LOAD_SYM(r->ibv_lib, r->ibv.query_gid, "ibv_query_gid");
+  *(void **)(&r->ibv.reg_mr_iova2) = dlsym(r->ibv_lib, "ibv_reg_mr_iova2");
+  *(void **)(&r->ibv.reg_mr) = dlsym(r->ibv_lib, "ibv_reg_mr");
+  if (!r->ibv.reg_mr_iova2 && !r->ibv.reg_mr) { lf_roce_tp2_destroy(r); return NULL; }
+
+  LOAD_SYM(r->cuda_lib, r->cu_dtoh_async, "cuMemcpyDtoHAsync_v2");
+  LOAD_SYM(r->cuda_lib, r->cu_htod_async, "cuMemcpyHtoDAsync_v2");
+  LOAD_SYM(r->cuda_lib, r->cu_launch_host_func, "cuLaunchHostFunc");
+  LOAD_SYM(r->cuda_lib, r->cu_mem_host_alloc, "cuMemHostAlloc");
+  LOAD_SYM(r->cuda_lib, r->cu_mem_free_host, "cuMemFreeHost");
+
+  lf_cu_mem_alloc_fn cu_alloc = NULL;
+  lf_cu_mem_free_fn cu_free = NULL;
+  lf_cu_stream_create_fn cu_stream_create = NULL;
+  lf_cu_stream_destroy_fn cu_stream_destroy = NULL;
+  lf_cu_stream_sync_fn cu_stream_sync = NULL;
+  LOAD_SYM(r->cuda_lib, cu_alloc, "cuMemAlloc_v2");
+  LOAD_SYM(r->cuda_lib, cu_free, "cuMemFree_v2");
+  LOAD_SYM(r->cuda_lib, cu_stream_create, "cuStreamCreate");
+  LOAD_SYM(r->cuda_lib, cu_stream_destroy, "cuStreamDestroy_v2");
+  LOAD_SYM(r->cuda_lib, cu_stream_sync, "cuStreamSynchronize");
+  #undef LOAD_SYM
+
+  int num_devs = 0;
+  struct ibv_device **list = r->ibv.get_device_list(&num_devs);
+  if (!list) { lf_roce_tp2_destroy(r); return NULL; }
+  struct ibv_device *chosen = NULL;
+  for (int i = 0; i < num_devs; ++i) {
+    if (strcmp(r->ibv.get_device_name(list[i]), hca) == 0) {
+      chosen = list[i];
+      break;
+    }
+  }
+  if (!chosen) { r->ibv.free_device_list(list); lf_roce_tp2_destroy(r); return NULL; }
+  r->ctx = r->ibv.open_device(chosen);
+  r->ibv.free_device_list(list);
+  if (!r->ctx) { lf_roce_tp2_destroy(r); return NULL; }
+
+  r->pd = r->ibv.alloc_pd(r->ctx);
+  r->cq = r->ibv.create_cq(r->ctx, 64, NULL, NULL, 0);
+  if (!r->pd || !r->cq) { lf_roce_tp2_destroy(r); return NULL; }
+
+  if (r->cu_mem_host_alloc(&r->send_buf, LF_ROCE_MAX_BYTES, 0) != 0 ||
+      r->cu_mem_host_alloc(&r->recv_buf, LF_ROCE_MAX_BYTES, 0) != 0) {
+    lf_roce_tp2_destroy(r);
+    return NULL;
+  }
+  int access = IBV_ACCESS_LOCAL_WRITE | IBV_ACCESS_REMOTE_WRITE;
+  r->send_mr = r->ibv.reg_mr_iova2
+    ? r->ibv.reg_mr_iova2(r->pd, r->send_buf, LF_ROCE_MAX_BYTES, (uintptr_t)r->send_buf, (unsigned int)access)
+    : r->ibv.reg_mr(r->pd, r->send_buf, LF_ROCE_MAX_BYTES, access);
+  r->recv_mr = r->ibv.reg_mr_iova2
+    ? r->ibv.reg_mr_iova2(r->pd, r->recv_buf, LF_ROCE_MAX_BYTES, (uintptr_t)r->recv_buf, (unsigned int)access)
+    : r->ibv.reg_mr(r->pd, r->recv_buf, LF_ROCE_MAX_BYTES, access);
+  if (!r->send_mr || !r->recv_mr) { lf_roce_tp2_destroy(r); return NULL; }
+
+  struct ibv_qp_init_attr qia;
+  memset(&qia, 0, sizeof(qia));
+  qia.send_cq = r->cq;
+  qia.recv_cq = r->cq;
+  qia.qp_type = IBV_QPT_RC;
+  qia.cap.max_send_wr = 32;
+  qia.cap.max_recv_wr = 32;
+  qia.cap.max_send_sge = 1;
+  qia.cap.max_recv_sge = 1;
+  r->qp = r->ibv.create_qp(r->pd, &qia);
+  if (!r->qp) { lf_roce_tp2_destroy(r); return NULL; }
+
+  struct ibv_qp_attr attr;
+  memset(&attr, 0, sizeof(attr));
+  attr.qp_state = IBV_QPS_INIT;
+  attr.pkey_index = 0;
+  attr.port_num = 1;
+  attr.qp_access_flags = IBV_ACCESS_LOCAL_WRITE | IBV_ACCESS_REMOTE_WRITE;
+  if (r->ibv.modify_qp(r->qp, &attr, IBV_QP_STATE | IBV_QP_PKEY_INDEX | IBV_QP_PORT | IBV_QP_ACCESS_FLAGS) != 0) {
+    lf_roce_tp2_destroy(r);
+    return NULL;
+  }
+
+  int gid_idx = lf_roce_pick_gid(hca);
+  union ibv_gid local_gid;
+  memset(&local_gid, 0, sizeof(local_gid));
+  if (r->ibv.query_gid(r->ctx, 1, gid_idx, &local_gid) != 0) {
+    lf_roce_tp2_destroy(r);
+    return NULL;
+  }
+
+  lf_roce_handshake local_hs, peer_hs[2];
+  memset(&local_hs, 0, sizeof(local_hs));
+  local_hs.qpn = r->qp->qp_num;
+  local_hs.psn = 0x123456U;
+  local_hs.rkey = r->recv_mr->rkey;
+  local_hs.gid_index = (uint32_t)gid_idx;
+  local_hs.remote_addr = (uintptr_t)r->recv_buf;
+  memcpy(local_hs.gid, local_gid.raw, 16);
+
+  uintptr_t d_send = 0, d_recv = 0;
+  void *tmp_stream = NULL;
+  if (cu_alloc(&d_send, sizeof(local_hs)) != 0 ||
+      cu_alloc(&d_recv, sizeof(peer_hs)) != 0 ||
+      cu_stream_create(&tmp_stream, 0) != 0) {
+    if (d_send) cu_free(d_send);
+    if (d_recv) cu_free(d_recv);
+    if (tmp_stream) cu_stream_destroy(tmp_stream);
+    lf_roce_tp2_destroy(r);
+    return NULL;
+  }
+  memcpy(r->send_buf, &local_hs, sizeof(local_hs));
+  r->cu_htod_async(d_send, r->send_buf, sizeof(local_hs), tmp_stream);
+  lf_nccl_result nr = c->api->all_gather(
+    (const void *)d_send, (void *)d_recv, sizeof(local_hs), 0 /* ncclInt8 */, c->handle, tmp_stream
+  );
+  if (nr == 0 || nr == LF_NCCL_IN_PROGRESS) {
+    r->cu_dtoh_async(r->recv_buf, d_recv, sizeof(peer_hs), tmp_stream);
+    cu_stream_sync(tmp_stream);
+    memcpy(peer_hs, r->recv_buf, sizeof(peer_hs));
+  }
+  cu_free(d_send);
+  cu_free(d_recv);
+  cu_stream_destroy(tmp_stream);
+  if (nr != 0 && nr != LF_NCCL_IN_PROGRESS) {
+    lf_roce_tp2_destroy(r);
+    return NULL;
+  }
+
+  const lf_roce_handshake *remote = &peer_hs[1 - c->rank];
+  r->remote_addr = remote->remote_addr;
+  r->remote_rkey = remote->rkey;
+
+  memset(&attr, 0, sizeof(attr));
+  attr.qp_state = IBV_QPS_RTR;
+  attr.path_mtu = IBV_MTU_4096;
+  attr.dest_qp_num = remote->qpn;
+  attr.rq_psn = remote->psn;
+  attr.max_dest_rd_atomic = 1;
+  attr.min_rnr_timer = 12;
+  attr.ah_attr.is_global = 1;
+  attr.ah_attr.port_num = 1;
+  attr.ah_attr.grh.sgid_index = (uint8_t)gid_idx;
+  attr.ah_attr.grh.hop_limit = 64;
+  memcpy(attr.ah_attr.grh.dgid.raw, remote->gid, 16);
+  if (r->ibv.modify_qp(
+        r->qp, &attr,
+        IBV_QP_STATE | IBV_QP_AV | IBV_QP_PATH_MTU | IBV_QP_DEST_QPN |
+          IBV_QP_RQ_PSN | IBV_QP_MAX_DEST_RD_ATOMIC | IBV_QP_MIN_RNR_TIMER) != 0) {
+    lf_roce_tp2_destroy(r);
+    return NULL;
+  }
+
+  memset(&attr, 0, sizeof(attr));
+  attr.qp_state = IBV_QPS_RTS;
+  attr.timeout = 14;
+  attr.retry_cnt = 7;
+  attr.rnr_retry = 7;
+  attr.sq_psn = local_hs.psn;
+  attr.max_rd_atomic = 1;
+  if (r->ibv.modify_qp(
+        r->qp, &attr,
+        IBV_QP_STATE | IBV_QP_TIMEOUT | IBV_QP_RETRY_CNT | IBV_QP_RNR_RETRY |
+          IBV_QP_SQ_PSN | IBV_QP_MAX_QP_RD_ATOMIC) != 0) {
+    lf_roce_tp2_destroy(r);
+    return NULL;
+  }
+
+  for (int i = 0; i < LF_ROCE_RECV_POSTS; ++i) {
+    if (lf_roce_post_one_recv(r) != 0) {
+      lf_roce_tp2_destroy(r);
+      return NULL;
+    }
+  }
+  return r;
+}
+
+int lf_roce_tp2_try_allreduce_f32(
+  struct lf_roce_tp2 *r,
+  uintptr_t send_addr,
+  uintptr_t recv_addr,
+  size_t count,
+  void *stream
+) {
+  if (r == NULL || r->failed || count == 0 || count * sizeof(float) > LF_ROCE_MAX_BYTES) {
+    return 0;
+  }
+  lf_roce_op *op = NULL;
+  for (int32_t i = 0; i < r->op_count; ++i) {
+    if (r->ops[i].count == count) {
+      op = &r->ops[i];
+      break;
+    }
+  }
+  if (op == NULL) {
+    if (r->op_count >= LF_ROCE_MAX_OPS) return 0;
+    op = &r->ops[r->op_count++];
+    op->roce = r;
+    op->count = count;
+  }
+  size_t bytes = count * sizeof(float);
+  if (r->cu_dtoh_async(r->send_buf, send_addr, bytes, stream) != 0 ||
+      r->cu_launch_host_func(stream, lf_roce_host_rdma_sum_cb, op) != 0 ||
+      r->cu_htod_async(recv_addr, r->send_buf, bytes, stream) != 0) {
+    r->failed = 1;
+    return -1;
+  }
+  return 1;
+}
+
+#else
+
+void lf_roce_tp2_destroy(struct lf_roce_tp2 *r) { (void)r; }
+struct lf_roce_tp2 *lf_roce_tp2_try_init(lf_nccl_communicator *c) { (void)c; return NULL; }
+int lf_roce_tp2_try_allreduce_f32(
+  struct lf_roce_tp2 *r, uintptr_t s, uintptr_t d, size_t n, void *st
+) { (void)r; (void)s; (void)d; (void)n; (void)st; return 0; }
+
+#endif

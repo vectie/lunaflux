@@ -70,6 +70,8 @@ static int32_t lf_nccl_consume(
    * returns. Abort is likewise consuming. Never retry either native handle,
    * including when the vendor call reports failure. */
   communicator->handle = NULL;
+  lf_roce_tp2_destroy(communicator->roce);
+  communicator->roce = NULL;
   atomic_store(&communicator->state, LF_NCCL_RESOURCE_CLOSED);
   lf_nccl_release_in_flight(communicator);
   lf_nccl_release_graph_leases(communicator);
@@ -210,6 +212,7 @@ int32_t lf_nccl_communicator_poll_ready(
     );
     if (result == NCCL_SUCCESS && async_status == NCCL_SUCCESS) {
       communicator->phase = LF_NCCL_PHASE_READY;
+      communicator->roce = lf_roce_tp2_try_init(communicator);
       *ready = 1;
     } else if (result != LF_NCCL_IN_PROGRESS &&
                !(result == NCCL_SUCCESS &&
