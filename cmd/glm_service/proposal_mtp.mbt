@@ -111,4 +111,17 @@ fn ProposalHead::bind_mtp(
   continuation.append(self.launches)
   self.seal(stream)
   self.launches.append(continuation)
+  self.seal(stream)
+  for stripe in 1..<(self.target_rows / 32) {
+    guard self.queues.length() == ingest_queue(stripe, sharded=false) else {
+      fail("unexpected local_q4 graph layout")
+    }
+    self.op("mtp_pair", 32, 1, pair_weights, offsets=[
+      (0, stripe.to_int64() * 32L * 16384L * 2L),
+    ])
+    for i in 1..<ingestion.length() {
+      self.launches.push(ingestion[i])
+    }
+    self.seal(stream)
+  }
 }

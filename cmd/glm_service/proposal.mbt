@@ -358,7 +358,9 @@ fn ProposalHead::bind(
   } else {
     self.bind_flash(w, stream, embed, lo, hi)
   }
-  self.seal(stream)
+  if !self.launches.is_empty() {
+    self.seal(stream)
+  }
 }
 
 ///|
@@ -414,15 +416,16 @@ async fn ProposalHead::advance(
   let buf = self.host
   // Ingest each full leading stripe before reusing the fixed host frame.
   // The last stripe owns the query. Only real target KV advances through.
+  let sharded = self.shard is Some(_)
   let (stripe, n) = ingest_tail(pending)
   for i in 0..<stripe {
     self.fill_ingest(history, 32, 0)
-    let queue = self.queues[ingest_queue(i)]
+    let queue = self.queues[ingest_queue(i, sharded~)]
     launch_head(queue)
     finish_head(queue)
     self.through += 32
   }
-  let ingest = ingest_queue(stripe)
+  let ingest = ingest_queue(stripe, sharded~)
   self.fill_ingest(history, n, limit)
   // Both graphs share a stream. Queue the dependent prediction before
   // retiring either event, so ingestion needs no host round trip.

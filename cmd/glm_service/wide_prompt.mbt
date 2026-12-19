@@ -7,13 +7,15 @@ fn ingest_tail(pending : Int32) -> (Int32, Int32) {
 }
 
 ///|
-/// Preserve graph 0 (first stripe), 1 (prediction), 2 (continuation)
-/// and 3 (shard). Additional prompt-only graphs follow those four.
-fn ingest_queue(stripe : Int32) -> Int32 {
+/// Preserve graph 0 (first stripe), 1 (prediction), 2 (continuation),
+/// and 3 (shard when sharded). Additional prompt-only graphs follow.
+fn ingest_queue(stripe : Int32, sharded~ : Bool = true) -> Int32 {
   if stripe == 0 {
     0
-  } else {
+  } else if sharded {
     3 + stripe
+  } else {
+    2 + stripe
   }
 }
 

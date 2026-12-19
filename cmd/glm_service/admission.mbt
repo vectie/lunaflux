@@ -73,7 +73,7 @@ fn service_scheduler_config(
   prefill_chunk_rows~ : Int32 = rows,
 ) -> @scheduling.SchedulerConfig raise {
   let envelope = @prefill.ExecutionEnvelope::new(
-    decode_max_rows=rows,
+    decode_max_rows=if rows <= 64 { rows } else { 64 },
     prefill_chunk_rows~,
     context_capacity=context,
     max_active_requests=slots,
