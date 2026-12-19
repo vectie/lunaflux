@@ -34,16 +34,17 @@ fn verification_policy(value : Json?) -> VerificationPolicy? raise {
     fail("pooled depth needs conditional MTP")
   }
   if conditional_depth &&
-    !(dynamic && retain_first && maximum_rows == 3 && strategy == "mtp") {
-    fail("conditional depth needs adaptive three-row MTP")
+    !(dynamic && retain_first && maximum_rows >= 3 && maximum_rows <= 8 && strategy == "mtp") {
+    fail("conditional depth needs adaptive multi-row MTP")
   }
   guard (
       !retain_first ||
       maximum_rows == 2 ||
-      (strategy == "mtp" && maximum_rows == 3)
+      (strategy == "mtp" && maximum_rows >= 3 && maximum_rows <= 8) ||
+      (strategy == "lookup" && maximum_rows <= 8)
     ) &&
     maximum_rows > 1 &&
-    (strategy != "mtp" || maximum_rows <= 3) &&
+    (strategy != "mtp" || maximum_rows <= 8) &&
     (strategy != "dflash2" || maximum_rows <= 8) else {
     fail("verification requires multiple output rows")
   }
@@ -381,8 +382,8 @@ test "a verified but costly block shrinks, rollback cost delays retry" {
 }
 
 ///|
-test "native head chains up to two positions, flash block never exceeds seven proposals" {
-  for (name, rows) in [("mtp", 2), ("mtp", 3), ("dflash2", 8)] {
+test "native head chains up to seven proposals, flash block never exceeds seven proposals" {
+  for (name, rows) in [("mtp", 2), ("mtp", 3), ("mtp", 8), ("dflash2", 8)] {
     let j : Json = {
       "method": Json::string(name),
       "maximum_rows": Json::number(rows.to_double()),
@@ -394,7 +395,7 @@ test "native head chains up to two positions, flash block never exceeds seven pr
     assert_eq(policy.maximum_rows, rows)
     assert_true(draft_budget(policy.strategy) > 0L)
   }
-  for (name, rows) in [("mtp", 4), ("dflash2", 9), ("unknown", 2)] {
+  for (name, rows) in [("mtp", 9), ("dflash2", 9), ("unknown", 2)] {
     let j : Json = {
       "method": Json::string(name),
       "maximum_rows": Json::number(rows.to_double()),
@@ -454,7 +455,7 @@ test "paired verification reserves exact two-row graph alongside single decode" 
       { "verification": v, "recurrent_evaluation": "chunk-triangular-f32" },
       {
         "verification": {
-          "maximum_rows": 3,
+          "maximum_rows": 9,
           "retain_first": true,
           "minimum_match": 2,
           "maximum_match": 12,

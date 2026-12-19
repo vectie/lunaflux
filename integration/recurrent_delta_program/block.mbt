@@ -31,15 +31,25 @@ pub fn RecurrentDeltaProgram::with_block(
   guard extra <= 9223372036854775807L - base.workspace_bytes() else {
     raise MemoryBudgetExceeded
   }
+  let fused = block.fused_step_symbol() is Some(_)
+  let saved_conv_frames = if fused {
+    3L * block.convolution().plan().frame_bytes()
+  } else {
+    0L
+  }
   {
     source: block.delta(),
     convolution: Some(block.convolution()),
     block: Some(block),
     maximum_rows: base.maximum_rows,
     cache_bytes: base.cache_bytes,
-    owned_bytes: base.owned_bytes + extra,
-    launch_count: (if block.input_region_tiles() is Some(_) { 10 } else { 15 }) +
-    block.delta().stage_count() +
+    owned_bytes: base.owned_bytes - saved_conv_frames + extra,
+    launch_count: (if block.input_region_tiles() is Some(_) {
+        if fused { 7 } else { 10 }
+      } else {
+        if fused { 12 } else { 15 }
+      }) +
+    (if fused { 1 } else { block.delta().stage_count() }) +
     (if block.plan().publication() == ReduceFloat32BeforeRound { 1 } else { 0 }),
     status: Fresh,
     cache: None,

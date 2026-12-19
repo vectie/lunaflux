@@ -198,77 +198,124 @@ fn RecurrentDeltaProgram::prepare_program(
     Some(frame) => [frame[0], frame[1], frame[2]]
     None => [query, key, value]
   }
-  // Keep convolution-owned buffer offsets independent of the block prefix.
-  let convolution_start = self.intermediates.length()
-  let delta_inputs = match (self.convolution, convolution_weights) {
-    (Some(convolution), Some(weights)) => {
-      for i in 0..<3 {
-        let history = context.allocate(convolution.plan().state_bytes())
+  let fused_symbol = match self.block {
+    Some(block) => block.fused_step_symbol()
+    None => None
+  }
+  let log_decay_alloc = match frame {
+    Some(frame) => frame[7]
+    None => log_decay
+  }
+  let beta_alloc = match frame {
+    Some(frame) => frame[6]
+    None => beta
+  }
+  let delta_output_alloc = match frame {
+    Some(frame) => frame[10]
+    None => output
+  }
+  match (fused_symbol, self.convolution, convolution_weights) {
+    (Some(symbol), Some(convolution), Some(weights)) => {
+      let conv_plan = convolution.plan()
+      let (channels, kernel) = conv_plan.geometry()
+      let conv_w_bytes = channels.to_int64() * kernel.to_int64() * 2L
+      let conv_s_bytes = conv_plan.state_bytes()
+      for _ in 0..<3 {
+        let history = context.allocate(conv_s_bytes)
         self.intermediates.push(history)
         self.histories.push(history)
-        initialize_cache(context, history, convolution.plan().state_bytes())
-        let convolved = context.allocate(convolution.plan().frame_bytes())
-        self.intermediates.push(convolved)
-        let function = aot.load_function(@utf8.encode(convolution.symbol()))
-        self.functions.push(function)
-        launches.push(
-          convolution_launch(
-            convolution,
-            function,
-            counts,
-            sequence_offsets,
-            sequence_slots,
-            reset_flags,
-            inputs[i],
-            weights[i],
-            history,
-            convolved,
-          ),
-        )
+        initialize_cache(context, history, conv_s_bytes)
       }
-      [
-        self.intermediates[convolution_start + 1],
-        self.intermediates[convolution_start + 3],
-        self.intermediates[convolution_start + 5],
-      ]
+      let function = aot.load_function(@utf8.encode(symbol))
+      self.functions.push(function)
+      let block_x = ((if keys > values { keys } else { values }) + 31) / 32 * 32
+      launches.push(
+        @device.OrderedKernelLaunch::new(
+          function,
+          @device.KernelLaunchDimensions::new(
+            grid_x=sequences,
+            grid_y=heads,
+            grid_z=1,
+            block_x~,
+            block_y=1,
+            block_z=1,
+            shared_memory_bytes=0,
+          ),
+          @device.KernelArguments::new([
+            region(counts, 20L, 4L),
+            region(sequence_offsets, (sequences.to_int64() + 1L) * 4L, 4L),
+            region(sequence_slots, sequences.to_int64() * 4L, 4L),
+            region(reset_flags, sequences.to_int64() * 4L, 4L),
+            region(inputs[0], qbytes, 2L),
+            region(inputs[1], qbytes, 2L),
+            region(inputs[2], vbytes, 2L),
+            region(weights[0], conv_w_bytes, 2L),
+            region(weights[1], conv_w_bytes, 2L),
+            region(weights[2], conv_w_bytes, 2L),
+            region(self.histories[0], conv_s_bytes, 2L),
+            region(self.histories[1], conv_s_bytes, 2L),
+            region(self.histories[2], conv_s_bytes, 2L),
+            region(log_decay_alloc, qbytes * 2L, 4L),
+            region(beta_alloc, rows.to_int64() * heads.to_int64() * 2L, 2L),
+            region(state, plan.state_bytes(), 4L),
+            region(delta_output_alloc, vbytes, 2L),
+          ]),
+        ),
+      )
     }
-    _ => inputs
+    _ => {
+      // Keep convolution-owned buffer offsets independent of the block prefix.
+      let convolution_start = self.intermediates.length()
+      let delta_inputs = match (self.convolution, convolution_weights) {
+        (Some(convolution), Some(weights)) => {
+          for i in 0..<3 {
+            let history = context.allocate(convolution.plan().state_bytes())
+            self.intermediates.push(history)
+            self.histories.push(history)
+            initialize_cache(context, history, convolution.plan().state_bytes())
+            let convolved = context.allocate(convolution.plan().frame_bytes())
+            self.intermediates.push(convolved)
+            let function = aot.load_function(@utf8.encode(convolution.symbol()))
+            self.functions.push(function)
+            launches.push(
+              convolution_launch(
+                convolution,
+                function,
+                counts,
+                sequence_offsets,
+                sequence_slots,
+                reset_flags,
+                inputs[i],
+                weights[i],
+                history,
+                convolved,
+              ),
+            )
+          }
+          [
+            self.intermediates[convolution_start + 1],
+            self.intermediates[convolution_start + 3],
+            self.intermediates[convolution_start + 5],
+          ]
+        }
+        _ => inputs
+      }
+      let arguments = [
+        region(counts, 20L, 4L),
+        region(sequence_offsets, (sequences.to_int64() + 1L) * 4L, 4L),
+        region(sequence_slots, sequences.to_int64() * 4L, 4L),
+        region(reset_flags, sequences.to_int64() * 4L, 4L),
+        region(delta_inputs[0], qbytes, 2L),
+        region(delta_inputs[1], qbytes, 2L),
+        region(delta_inputs[2], vbytes, 2L),
+        region(log_decay_alloc, qbytes * 2L, 4L),
+        region(beta_alloc, rows.to_int64() * heads.to_int64() * 2L, 2L),
+        region(state, plan.state_bytes(), 4L),
+        region(delta_output_alloc, vbytes, 2L),
+      ]
+      self.append_delta_launches(context, aot, launches, arguments)
+    }
   }
-  let arguments = [
-    region(counts, 20L, 4L),
-    region(sequence_offsets, (sequences.to_int64() + 1L) * 4L, 4L),
-    region(sequence_slots, sequences.to_int64() * 4L, 4L),
-    region(reset_flags, sequences.to_int64() * 4L, 4L),
-    region(delta_inputs[0], qbytes, 2L),
-    region(delta_inputs[1], qbytes, 2L),
-    region(delta_inputs[2], vbytes, 2L),
-    region(
-      match frame {
-        Some(frame) => frame[7]
-        None => log_decay
-      },
-      qbytes * 2L,
-      4L,
-    ),
-    region(
-      match frame {
-        Some(frame) => frame[6]
-        None => beta
-      },
-      rows.to_int64() * heads.to_int64() * 2L,
-      2L,
-    ),
-    region(state, plan.state_bytes(), 4L),
-    region(
-      match frame {
-        Some(frame) => frame[10]
-        None => output
-      },
-      vbytes,
-      2L,
-    ),
-  ]
-  self.append_delta_launches(context, aot, launches, arguments)
   match (self.block, block_weights, frame) {
     (Some(block), Some(weights), Some(frame)) =>
       append_block_suffix(

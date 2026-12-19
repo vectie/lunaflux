@@ -3,6 +3,7 @@ pub struct RecurrentBlockCudaSource {
   priv plan : @precision.RecurrentBlockPrecision
   priv prefix : String
   priv packed_output : Bool
+  priv fused_step : String?
   priv source : Bytes
   priv delta : @delta.RecurrentDeltaCudaSource
   priv convolution : @convolution.CausalConvolutionCudaSource
@@ -91,7 +92,14 @@ pub fn recurrent_block_source(
       raise @precision.PrecisionPlanError::NoImplementation
     }
   }
-  let mut source = convolution.source_bytes() + b"\n" + delta.source_bytes()
+  let fused_symbol = symbol_prefix + "_fused_kda"
+  let (fused_step, initial_source) = match
+    fused_kda_step_plan_source(plan, symbol=fused_symbol, retain_first~) {
+    Some(fused_bytes) => (Some(fused_symbol), fused_bytes)
+    None =>
+      (None, convolution.source_bytes() + b"\n" + delta.source_bytes())
+  }
+  let mut source = initial_source
   for index, (input_width, output_width) in shapes {
     if input_region is Some(_) && indices[index] is (0 | 1 | 2 | 3 | 5 | 8) {
       continue
@@ -198,6 +206,7 @@ pub fn recurrent_block_source(
     plan,
     prefix: symbol_prefix,
     packed_output,
+    fused_step,
     source: source + b"\n" + @utf8.encode(text),
     delta,
     convolution,
@@ -269,4 +278,9 @@ pub fn RecurrentBlockCudaSource::symbol(self : Self, stage : Int32) -> String {
 ///|
 pub fn RecurrentBlockCudaSource::input_region_tiles(self : Self) -> Int32? {
   self.input_region.map(region => region.tile_count())
+}
+
+///|
+pub fn RecurrentBlockCudaSource::fused_step_symbol(self : Self) -> String? {
+  self.fused_step
 }

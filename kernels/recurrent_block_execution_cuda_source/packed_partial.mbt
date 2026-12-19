@@ -22,10 +22,9 @@ fn packed_partial(
       $|            odd[r]=__fadd_rn(odd[r],__fmul_rn(x.y,b.y));
     )
   }
-  let triple_branch = if lowering.uses_fixed_triple() && narrow_limit >= 3 {
+  fn narrow_branch(rows_exact : Int32) -> String {
     (
-      $|      // Uniform register tile for 3 live rows with 2-step K prefetch and __ldg.
-      $|      if(live==3){
+      $|      if(live==\{rows_exact}){
       $|        int k=0;
       $|        for(;k+64<=\{inner};k+=64){
       $|          const auto a0=input+k+logical*2;
@@ -33,13 +32,13 @@ fn packed_partial(
       $|          const float2 b0=__bfloat1622float2(__ldg(reinterpret_cast<const __nv_bfloat162*>(w+k*4)));
       $|          const float2 b1=__bfloat1622float2(__ldg(reinterpret_cast<const __nv_bfloat162*>(w+(k+32)*4)));
       $|          #pragma unroll
-      $|          for(int r=0;r<3;r++){
+      $|          for(int r=0;r<\{rows_exact};r++){
       $|            const float2 x=__bfloat1622float2(__ldg(reinterpret_cast<const __nv_bfloat162*>(a0+r*\{inner})));
       $|            const float2 b=b0;
       $|\{fma_step}
       $|          }
       $|          #pragma unroll
-      $|          for(int r=0;r<3;r++){
+      $|          for(int r=0;r<\{rows_exact};r++){
       $|            const float2 x=__bfloat1622float2(__ldg(reinterpret_cast<const __nv_bfloat162*>(a1+r*\{inner})));
       $|            const float2 b=b1;
       $|\{fma_step}
@@ -49,13 +48,16 @@ fn packed_partial(
       $|          const auto a=input+k+logical*2;
       $|          const float2 b=__bfloat1622float2(__ldg(reinterpret_cast<const __nv_bfloat162*>(w+k*4)));
       $|          #pragma unroll
-      $|          for(int r=0;r<3;r++){
+      $|          for(int r=0;r<\{rows_exact};r++){
       $|            const float2 x=__bfloat1622float2(__ldg(reinterpret_cast<const __nv_bfloat162*>(a+r*\{inner})));
       $|\{fma_step}
       $|          }
       $|        }
       $|      } else
     )
+  }
+  let triple_branch = if lowering.uses_fixed_triple() && narrow_limit >= 3 {
+    narrow_branch(1) + "\n" + narrow_branch(2) + "\n" + narrow_branch(3)
   } else {
     ""
   }

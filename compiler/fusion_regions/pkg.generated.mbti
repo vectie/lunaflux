@@ -132,12 +132,40 @@ pub struct RegionImplementation {
 }
 pub fn RegionImplementation::new(id~ : Int32, Region, input~ : ContinuationClass, output~ : ContinuationClass, workspace_bytes~ : Int64, local_bytes~ : Int64?) -> Self raise FusionRegionError
 
+#derive(Eq, @debug.Debug)
+pub(all) enum RegisterContract {
+  TileRegisters(Int32)
+  SharedTile(Int32)
+  GlobalFallback
+}
+pub fn RegisterContract::equal(Self, Self) -> Bool
+pub fn RegisterContract::not_equal(Self, Self) -> Bool
+pub fn RegisterContract::to_repr(Self) -> @debug.Repr
+
 pub struct Selection {
   // private fields
 }
 pub fn Selection::cost(Self) -> Cost
 pub fn Selection::implementation_ids(Self) -> ReadOnlyArray[Int32]
 pub fn Selection::partition(Self) -> Partition
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SuperOpKind {
+  FusedKdaStep
+  FusedHcBoundary
+}
+pub fn SuperOpKind::equal(Self, Self) -> Bool
+pub fn SuperOpKind::not_equal(Self, Self) -> Bool
+pub fn SuperOpKind::to_repr(Self) -> @debug.Repr
+
+pub struct SuperOpPlan {
+  // private fields
+}
+pub fn SuperOpPlan::contract(Self) -> RegisterContract
+pub fn SuperOpPlan::eliminated_launches(Self) -> Int32
+pub fn SuperOpPlan::kind(Self) -> SuperOpKind
+pub fn SuperOpPlan::new(kind~ : SuperOpKind, region~ : Region, contract~ : RegisterContract, shared_budget_bytes? : Int32) -> Self raise FusionRegionError
+pub fn SuperOpPlan::region(Self) -> Region
 
 // Type aliases
 

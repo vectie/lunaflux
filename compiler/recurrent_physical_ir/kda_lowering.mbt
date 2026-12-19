@@ -4,6 +4,9 @@
 #derive(Debug, Eq)
 pub(all) enum KdaWeightLayout {
   K32ColMajor4
+  /// Decode-first 128-bit coalesced layout: 8 contiguous BF16s (uint4) per lane
+  /// across `live <= 8` narrow decode rows, eliminating strided 32-bit loads.
+  NarrowVec128
 }
 
 ///|
@@ -79,5 +82,6 @@ pub fn KdaLowering::uses_fixed_triple(self : Self) -> Bool {
 pub fn KdaLowering::packer_symbol(self : Self, base : String) -> String {
   match self.weight_layout {
     K32ColMajor4 => base + "_pack"
+    NarrowVec128 => base + "_pack_v128"
   }
 }

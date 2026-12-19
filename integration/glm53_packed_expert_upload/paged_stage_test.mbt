@@ -81,9 +81,8 @@ test "two-row checkpoints use a distinct serial ABI and reserve the second slot"
         assert_true(serial)
         let source = @utf8.decode(stage.source_bytes())
         assert_true(source.contains("#define LF_PAIR_DECODE 1"))
-        assert_true(source.contains("glm_pair_recurrent_4_delta"))
-        assert_true(source.contains("glm_pair_recurrent_4_conv"))
-        assert_true(source.contains("rows==2 && row==0"))
+        assert_true(source.contains("glm_pair_recurrent_4_fused_kda"))
+        assert_true(source.contains("live==2&&row==0"))
         assert_true(source.contains("selected_indices[0]==selected_indices[1]"))
         assert_eq(stage.verification_bytes(), 0L)
       }

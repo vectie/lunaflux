@@ -47,6 +47,7 @@ pub fn KdaLowering::weight_layout(Self) -> KdaWeightLayout
 #derive(Eq, @debug.Debug)
 pub(all) enum KdaWeightLayout {
   K32ColMajor4
+  NarrowVec128
 }
 
 // Type aliases

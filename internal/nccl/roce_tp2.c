@@ -486,13 +486,17 @@ int lf_roce_tp2_try_allreduce_f32(
     return 0;
   }
   uint32_t n = (uint32_t)count;
-  void *args[6] = {
+  uintptr_t pf_ptr = 0;
+  uint32_t pf_bytes = 0;
+  void *args[8] = {
     &send_addr,
     &recv_addr,
     &r->d_send_buf,
     &r->d_recv_buf,
     &r->d_doorbell,
     &n,
+    &pf_ptr,
+    &pf_bytes,
   };
   if (r->cu_launch_kernel(r->cu_fn, 1, 1, 1, 512, 1, 1, 0, stream, args, NULL) != 0) {
     atomic_store(&r->failed, 1);

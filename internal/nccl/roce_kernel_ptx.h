@@ -1,17 +1,22 @@
 #ifndef LUNAFLUX_ROCE_KERNEL_PTX_H
 #define LUNAFLUX_ROCE_KERNEL_PTX_H
 
-/* Compiled from roce_db.cu with nvcc -O3 -arch=sm_80 --ptx, with coherent
- * L2/system bypass (ld.global.cg) on peer recv_buf and membar.sys after ack. */
+/* Compiled from roce_db.cu with nvcc -O3 -arch=sm_80 --ptx, with:
+ * - 512-thread float4 copy + coherent write-through (st.global.wt)
+ * - GPU-side doorbell + background CPU RDMA proxy (zero cuLaunchHostFunc)
+ * - Overlapped L2 weight prefetch (prefetch.global.L2) on threads 1..511
+ *   while thread 0 waits on ConnectX-7 RDMA completion
+ * - Coherent L2/system bypass (ld.global.cg) on peer recv_buf */
 static const char LF_ROCE_ALLREDUCE_PTX[] =
   ".version 8.0\n"
   ".target sm_80\n"
   ".address_size 64\n"
   ".visible .entry lf_roce_allreduce_f32(\n"
   "  .param .u64 p0, .param .u64 p1, .param .u64 p2,\n"
-  "  .param .u64 p3, .param .u64 p4, .param .u32 p5\n"
+  "  .param .u64 p3, .param .u64 p4, .param .u32 p5,\n"
+  "  .param .u64 p6, .param .u32 p7\n"
   ") {\n"
-  "  .reg .pred %p<6>;\n"
+  "  .reg .pred %p<8>;\n"
   "  .reg .f32 %f<16>;\n"
   "  .reg .b32 %r<16>;\n"
   "  .reg .b64 %rd<16>;\n"
@@ -21,6 +26,8 @@ static const char LF_ROCE_ALLREDUCE_PTX[] =
   "  ld.param.u64 %rd3, [p3];\n"
   "  ld.param.u64 %rd4, [p4];\n"
   "  ld.param.u32 %r0, [p5];\n"
+  "  ld.param.u64 %rd9, [p6];\n"
+  "  ld.param.u32 %r11, [p7];\n"
   "  cvta.to.global.u64 %rd0, %rd0;\n"
   "  cvta.to.global.u64 %rd1, %rd1;\n"
   "  cvta.to.global.u64 %rd2, %rd2;\n"
@@ -55,7 +62,7 @@ static const char LF_ROCE_ALLREDUCE_PTX[] =
   "L_RING:\n"
   "  bar.sync 0;\n"
   "  setp.ne.u32 %p2, %r2, 0;\n"
-  "  @%p2 bra L_AFTER_WAIT;\n"
+  "  @%p2 bra L_PREFETCH;\n"
   "  ld.volatile.global.u32 %r8, [%rd4+16];\n"
   "  add.u32 %r8, %r8, 1;\n"
   "  st.volatile.global.u32 [%rd4+16], %r8;\n"
@@ -68,6 +75,21 @@ static const char LF_ROCE_ALLREDUCE_PTX[] =
   "  setp.lt.u32 %p3, %r10, %r8;\n"
   "  @%p3 bra L_SPIN;\n"
   "  membar.sys;\n"
+  "  bra L_AFTER_WAIT;\n"
+  "L_PREFETCH:\n"
+  "  setp.eq.u64 %p6, %rd9, 0;\n"
+  "  @%p6 bra L_AFTER_WAIT;\n"
+  "  cvta.to.global.u64 %rd9, %rd9;\n"
+  "  sub.u32 %r12, %r2, 1;\n"
+  "  shl.b32 %r12, %r12, 7;\n"
+  "L_PF_LOOP:\n"
+  "  setp.ge.u32 %p7, %r12, %r11;\n"
+  "  @%p7 bra L_AFTER_WAIT;\n"
+  "  cvt.u64.u32 %rd10, %r12;\n"
+  "  add.u64 %rd11, %rd9, %rd10;\n"
+  "  prefetch.global.L2 [%rd11];\n"
+  "  add.u32 %r12, %r12, 65408;\n"
+  "  bra L_PF_LOOP;\n"
   "L_AFTER_WAIT:\n"
   "  bar.sync 0;\n"
   "  mov.u32 %r3, %r2;\n"

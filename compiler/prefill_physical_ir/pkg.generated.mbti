@@ -30,6 +30,16 @@ pub fn ExecutionEnvelope::new(decode_max_rows~ : Int32, prefill_chunk_rows~ : In
 pub fn ExecutionEnvelope::prefill_chunk_rows(Self) -> Int32
 pub fn ExecutionEnvelope::prefill_plan(Self, input_tokens~ : Int32) -> ContiguousPrefillPlan raise PrefillPlanError
 
+pub struct SplitPhasePlan {
+  // private fields
+}
+pub fn SplitPhasePlan::decode_outputs(Self) -> Int32
+pub fn SplitPhasePlan::elides_intermediate_vocab(Self) -> Bool
+pub fn SplitPhasePlan::new(ExecutionEnvelope, bytes_per_prefill_row~ : Int64, bytes_per_decode_row~ : Int64, split_rank_prompt_reduce? : Bool) -> Self raise PrefillPlanError
+pub fn SplitPhasePlan::shared_arena_bytes(Self) -> Int64
+pub fn SplitPhasePlan::split_rank_prompt_reduce(Self) -> Bool
+pub fn SplitPhasePlan::terminal_prefill_outputs(Self) -> Int32
+
 // Type aliases
 
 // Traits

@@ -9,6 +9,8 @@ import {
 }
 
 // Values
+pub fn fused_kda_step_source(symbol~ : String, heads~ : Int32, keys~ : Int32, values~ : Int32, kernel~ : Int32, rows~ : Int32, sequences? : Int32, slots? : Int32, retain_first? : Bool, epsilon? : String) -> Bytes
+
 pub fn read_ahead_source(Int32) -> Bytes
 
 pub fn read_ahead_symbol(Int32) -> Bytes
@@ -23,6 +25,7 @@ pub struct RecurrentBlockCudaSource {
 }
 pub fn RecurrentBlockCudaSource::convolution(Self) -> @causal_convolution_execution_cuda_source.CausalConvolutionCudaSource
 pub fn RecurrentBlockCudaSource::delta(Self) -> @recurrent_delta_execution_cuda_source.RecurrentDeltaCudaSource
+pub fn RecurrentBlockCudaSource::fused_step_symbol(Self) -> String?
 pub fn RecurrentBlockCudaSource::input_region_tiles(Self) -> Int32?
 pub fn RecurrentBlockCudaSource::plan(Self) -> @precision_ir.RecurrentBlockPrecision
 pub fn RecurrentBlockCudaSource::projection_launch(Self, Int32, Int32) -> (Int32, Int32) raise
