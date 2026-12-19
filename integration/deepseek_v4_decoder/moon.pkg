@@ -15,6 +15,11 @@ import {
   "vectie/lunaflux/integration/decoder_activation_link" @activation,
   "vectie/lunaflux/integration/stream_mean_capture_frame" @capture,
   "vectie/lunaflux/kernels/stream_mean_capture_cuda_source" @capture_source,
+  "vectie/lunaflux/model/deepseek_v4_weights" @dsv4_weights,
+  "vectie/lunaflux/kernels/selected_expert_mlp_cuda_source" @expert_src,
+  "vectie/lunaflux/kernels/moe_routing_cuda_source" @routing_src,
+  "vectie/lunaflux/kernels/selected_sparse_attention_cuda_source" @sparse_src,
+  "vectie/lunaflux/integration/deepseek_v4_token_hash_operand_plan" @engram,
   "moonbitlang/async/socket",
 }
 

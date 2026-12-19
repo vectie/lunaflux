@@ -1,5 +1,13 @@
 ///|
 async fn main {
+  if @env.args() is [_, "flash1214-plan", model_root] {
+    run_flash1214_plan(model_root, None)
+    return
+  }
+  if @env.args() is [_, "flash1214-export", model_root, out_dir] {
+    run_flash1214_plan(model_root, Some(out_dir))
+    return
+  }
   if @env.args()
     is [
       _,
