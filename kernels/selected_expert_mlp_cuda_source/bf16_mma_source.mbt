@@ -191,9 +191,14 @@ fn bf16_mma_source(
       $| unsigned long long at=blockIdx.x*256ULL+threadIdx.x;
       $| if(counts[3]<=0||counts[3]>\{rows}||at>=counts[3]*\{hidden}ULL)return;
       $| int row=at/\{hidden},col=at%\{hidden},prev=-1;float sum=0.f;
+      $| int rid[\{selected}];
+      $| #pragma unroll
+      $| for(int j=0;j<\{selected};j++)rid[j]=__ldg(indices+row*\{selected}+j);
+      $| #pragma unroll
       $| for(int i=0;i<\{selected};i++){
       $|  int best=\{experts},slot=-1;
-      $|  for(int j=0;j<\{selected};j++){int id=indices[row*\{selected}+j];if(id>prev&&id<best){best=id;slot=j;}}
+      $|  #pragma unroll
+      $|  for(int j=0;j<\{selected};j++){int id=rid[j];if(id>prev&&id<best){best=id;slot=j;}}
       $|  if(slot<0)break;sum=\{combine};prev=best;
       $| }
       $| out[at]=sum;

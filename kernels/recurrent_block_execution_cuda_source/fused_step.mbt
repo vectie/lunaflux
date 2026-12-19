@@ -144,7 +144,7 @@ pub fn fused_kda_step_source(
     $|      output[cell]=__float2bfloat16_rn(result);
     $|\{delta_checkpoint}
     $|    }
-    $|    __syncthreads();
+    $|    if(row+1<end) __syncthreads();
     $|  }
     $|  if(lane<\{keys}) {
     $|    #pragma unroll
