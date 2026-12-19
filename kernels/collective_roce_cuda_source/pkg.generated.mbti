@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/lunaflux/kernels/collective_roce_cuda_source"
+
+import {
+  "vectie/lunaflux/compiler/parallel_ir",
+}
+
+// Values
+pub fn roce_allreduce_ptx_source(symbol? : String, threads? : Int32, prefetch_windows? : ArrayView[@parallel_ir.PrefetchWindow]) -> Bytes
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

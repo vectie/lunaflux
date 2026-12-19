@@ -3,6 +3,7 @@ fn bf16_mma_source(
   plan : @precision_ir.ExpertMlpPrecision,
   symbol : String,
   grouping : @matrix.ExpertGroupingPlan,
+  lowering~ : ExpertMmaLowering = ExpertMmaLowering::default(),
 ) -> PackedExpertMlpCudaSource raise {
   let (rows, hidden, mid, experts, selected) = plan.geometry()
   let jobs = grouping.maximum_groups()
@@ -40,17 +41,19 @@ fn bf16_mma_source(
       "mix[row*\{selected}+slot]",
     ]),
   ])
+  let gate_scale_off = if lowering.interleaved {
+    2L * step - 32L
+  } else {
+    step - 16L
+  }
+  let up_scale_off = if lowering.sector_aligned {
+    2L * step - 28L
+  } else {
+    2L * step - 16L
+  }
   let gate =
-    $|#ifdef LF_K32_INTERLEAVE
-    $|__nv_bfloat16 gate=__float2bfloat16_rn(d[0][j][i]*(*((const float*)(w+\{2L*step-32L}ULL))));
-    $|#else
-    $|__nv_bfloat16 gate=__float2bfloat16_rn(d[0][j][i]*(*((const float*)(w+\{step-16L}ULL))));
-    $|#endif
-    $|#ifdef LF_SECTOR_BANK
-    $|__nv_bfloat16 up=__float2bfloat16_rn(d[1][j][i]*(*((const float*)(w+\{2L*step-28L}ULL))));
-    $|#else
-    $|__nv_bfloat16 up=__float2bfloat16_rn(d[1][j][i]*(*((const float*)(w+\{2L*step-16L}ULL))));
-    $|#endif
+    $|__nv_bfloat16 gate=__float2bfloat16_rn(d[0][j][i]*(*((const float*)(w+\{gate_scale_off}ULL))));
+    $|__nv_bfloat16 up=__float2bfloat16_rn(d[1][j][i]*(*((const float*)(w+\{up_scale_off}ULL))));
     $|\{clamp}
     $|float g=__bfloat162float(gate);
     $|activation[at]=__float2bfloat16_rn(local<0?0.f:\{expr(Product,["g","up"])});
@@ -60,102 +63,93 @@ fn bf16_mma_source(
     let skip = if down { 1 } else { selected }
     let m = if down { 1 } else { 2 }
     let publish = if down {
-      (
-        $|#ifdef LF_SECTOR_BANK
-        $|weighted[at]=local<0?0.f:d[0][j][i]*(*(const float*)(w-24));
-        $|#else
-        $|weighted[at]=local<0?0.f:d[0][j][i]*(*((const float*)(w+\{step-16L}ULL)));
-        $|#endif
-      )
+      if lowering.sector_aligned {
+        "weighted[at]=local<0?0.f:d[0][j][i]*(*(const float*)(w-24));"
+      } else {
+        "weighted[at]=local<0?0.f:d[0][j][i]*(*((const float*)(w+\{step - 16L}ULL)));"
+      }
     } else {
       gate
+    }
+    let loop_hdr = if lowering.cta_waves && n / 32 % 4 == 0 {
+      (
+        $|const unsigned stripes=meta[0]*\{n / 128}u;
+        $|if(!stripes)return;
+        $|const unsigned waves=(stripes+gridDim.x-1)/gridDim.x;
+        $|const unsigned pitch=(stripes+waves-1)/waves;
+        $|if(blockIdx.x>=pitch)return;
+        $|for(unsigned unit=blockIdx.x*4+threadIdx.x/32;unit<stripes*4;unit+=pitch*4){
+      )
+    } else {
+      "for(unsigned long long unit=blockIdx.x*4+threadIdx.x/32;unit<meta[0]*\{n / 32}ULL;unit+=gridDim.x*4){"
+    }
+    let sector_align_w = if lowering.sector_aligned {
+      " w+=((uintptr_t)w&16);"
+    } else {
+      ""
+    }
+    let prompt_local_skip = if lowering.prompt_local {
+      let zero_write = if down {
+        "weighted[at]=0.f;"
+      } else {
+        "activation[at]=__float2bfloat16_rn(0.f);"
+      }
+      (
+        $| if(local<0) {
+        $|  for(int r=0;r<16 && ids[r]>=0;r++){
+        $|   unsigned long long at=ids[r]*\{n}ULL+tile*32+lane;
+        $|   \{zero_write}
+        $|  }
+        $|  continue;
+        $| }
+      )
+    } else {
+      ""
+    }
+    let use_narrow = (lowering.gate_transpose && m == 2) ||
+      (lowering.down_pairs && m == 1) ||
+      (lowering.prompt_local && lowering.gate_transpose && m == 1)
+    let narrow_cond = if lowering.prompt_local && !lowering.down_pairs && m == 1 {
+      "if(counts[3]>3 && ids[8]<0){"
+    } else {
+      "if(ids[8]<0){"
+    }
+    let narrow_block = if use_narrow {
+      (
+        $| \{narrow_cond}
+        $|  float d[\{m}][4][2]={};
+        $|  int row=ids[g];
+        $|  lf_narrow_dot<\{m},\{k},\{step}>(\{if down { "activation" } else { "input" }},w,row<0?-1:row/\{skip},tile,d);
+        $|  #pragma unroll
+        $|  for(int i=0;i<2;i++){
+        $|   int job=ids[t*2+i];if(job<0)continue;
+        $|   #pragma unroll
+        $|   for(int j=0;j<4;j++){
+        $|    unsigned long long at=job*\{n}ULL+tile*32+j*8+g;
+        $|    \{publish}
+        $|   }
+        $|  }
+        $|  continue;
+        $| }
+      )
+    } else {
+      ""
     }
     (
       $|const int *meta=(const int*)((const unsigned char*)activation+\{meta}ULL);
       $|int lane=threadIdx.x%32,g=lane/4,t=lane%4;
-      $|#if defined(LF_CTA_WAVES) && \{n/32}%4==0
-      $|// Keep a four-record stripe on one CTA even in the last wave.
-      $|const unsigned stripes=meta[0]*\{n/128}u;
-      $|if(!stripes)return;
-      $|const unsigned waves=(stripes+gridDim.x-1)/gridDim.x;
-      $|const unsigned pitch=(stripes+waves-1)/waves;
-      $|if(blockIdx.x>=pitch)return;
-      $|for(unsigned unit=blockIdx.x*4+threadIdx.x/32;unit<stripes*4;unit+=pitch*4){
-      $|#elif defined(LF_EVEN_WAVES)
-      $|// Keep the same wave count but avoid a nearly empty last wave.
-      $|const unsigned long long units=meta[0]*\{n/32}ULL;
-      $|if(!units)return;
-      $|const unsigned capacity=gridDim.x*4;
-      $|const unsigned waves=(units+capacity-1)/capacity;
-      $|const unsigned pitch=(units+waves-1)/waves;
-      $|const unsigned warp=blockIdx.x*4+threadIdx.x/32;
-      $|if(warp>=pitch)return;
-      $|for(unsigned long long unit=warp;unit<units;unit+=pitch){
-      $|#else
-      $|for(unsigned long long unit=blockIdx.x*4+threadIdx.x/32;unit<meta[0]*\{n/32}ULL;unit+=gridDim.x*4){
-      $|#endif
-      $|#ifdef LF_BALANCED_TILES
-      $| // Deal one contiguous CTA-sized stripe to each group in turn.
-      $| // Both ranks see the same groups, even on the last partial wave.
-      $| constexpr int stripe=(\{n/32}%4==0)?4:1;
-      $| unsigned wave=unsigned(unit/stripe);
-      $| int group=wave%unsigned(meta[0]),tile=wave/unsigned(meta[0])*stripe+unit%stripe;
-      $|#else
-      $| int group=unit/\{n/32},tile=unit%\{n/32};
-      $|#endif
+      $|\{loop_hdr}
+      $| int group=unit/\{n / 32},tile=unit%\{n / 32};
       $| int e=meta[1+group],local=e>=0&&e<\{experts}?expert_map[e]:-1;
       $| if(local>=\{plan.local_experts().length()})local=-1;
-      $| const unsigned char *w=bank+(local<0?0:local)*\{stride}ULL+\{if down {2L*step} else {0L}}ULL;
-      $|#ifdef LF_SECTOR_BANK
-      $| w+=((uintptr_t)w&16);
-      $|#endif
+      $| const unsigned char *w=bank+(local<0?0:local)*\{stride}ULL+\{if down { 2L * step } else { 0L }}ULL;
+      $|\{sector_align_w}
       $| const int *ids=meta+1+\{jobs}+group*16;
-      $|#ifdef LF_PROMPT_LOCAL
-      $| // Every lane in the warp owns one output column. Remote slots
-      $| // must still publish zero to prevent stale workspace reads.
-      $| if(local<0) {
-      $|  for(int r=0;r<16 && ids[r]>=0;r++){
-      $|   unsigned long long at=ids[r]*\{n}ULL+tile*32+lane;
-      $|   \{if down {"weighted[at]=0.f;"} else {"activation[at]=__float2bfloat16_rn(0.f);"}}
-      $|  }
-      $|  continue;
-      $| }
-      $|#endif
-      $|#if defined(LF_EXPERT_TRANSPOSE) || (defined(LF_GATE_TRANSPOSE) && \{m} == 2) || (defined(LF_DOWN_PAIRS) && \{m} == 1) || (defined(LF_PROMPT_LOCAL) && defined(LF_GATE_TRANSPOSE) && \{m} == 1)
-      $| // Groups are dense and -1 padded. This check is warp uniform, including
-      $| // repeated experts within a row. Larger groups keep the full 16-row path.
-      $| // Only prefill opts into the transposed Down path on the
-      $| // original scale layout. Leave the narrow decode schedule intact.
-      $|#if defined(LF_PROMPT_LOCAL) && !defined(LF_DOWN_PAIRS) && !defined(LF_EXPERT_TRANSPOSE) && \{m} == 1
-      $| if(counts[3]>3 && ids[8]<0){
-      $|#else
-      $| if(ids[8]<0){
-      $|#endif
-      $|  float d[\{m}][4][2]={};
-      $|  int row=ids[g];
-      $|  lf_narrow_dot<\{m},\{k},\{step}>(\{if down {"activation"} else {"input"}},w,row<0?-1:row/\{skip},tile,d);
-      $|  #pragma unroll
-      $|  for(int i=0;i<2;i++){
-      $|   int job=ids[t*2+i];if(job<0)continue;
-      $|   #pragma unroll
-      $|   for(int j=0;j<4;j++){
-      $|    unsigned long long at=job*\{n}ULL+tile*32+j*8+g;
-      $|    \{publish}
-      $|   }
-      $|  }
-      $|  continue;
-      $| }
-      $|#endif
+      $|\{prompt_local_skip}
+      $|\{narrow_block}
       $| int a=ids[g],b=ids[g+8];
       $| float d[\{m}][4][4]={};
-      $|#if defined(LF_LOW_DOWN) && \{m} == 1
-      $| // Dense job order makes this uniform across the warp. Skip the upper
-      $| // MMA outputs only when no lane can subsequently publish them.
-      $| if(ids[8]<0)
-      $|  lf_tile_dot<1,\{k},\{step},true>(activation,w,a,-1,tile,d);
-      $| else
-      $|#endif
-      $| lf_tile_dot<\{m},\{k},\{step}>(\{if down {"activation"} else {"input"}},w,a<0?-1:a/\{skip},b<0?-1:b/\{skip},tile,d);
+      $| lf_tile_dot<\{m},\{k},\{step}>(\{if down { "activation" } else { "input" }},w,a<0?-1:a/\{skip},b<0?-1:b/\{skip},tile,d);
       $| #pragma unroll
       $| for(int j=0;j<4;j++){
       $|  #pragma unroll
@@ -168,19 +162,25 @@ fn bf16_mma_source(
       $|}
     )
   }
-  let text = bf16_mma_helpers() +
-    "\n" +
-    bf16_mma_bank(plan, symbol) +
-    "\n" +
-    grouping_kernel(symbol + "_group", rows, selected, meta) +
+  let resident_symbols = if lowering.resident_grid {
     (
-      $|
-      $|#ifdef LF_RESIDENT_GRID
       $|extern "C" {
       $| __device__ unsigned char lf_grid_\{symbol}_gate_up;
       $| __device__ unsigned char lf_grid_\{symbol}_down;
       $|}
-      $|#endif
+    )
+  } else {
+    ""
+  }
+  let text = bf16_mma_helpers(lowering~) +
+    "\n" +
+    bf16_mma_bank(plan, symbol, lowering~) +
+    "\n" +
+    grouping_kernel(symbol + "_group", rows, selected, meta) +
+    "\n" +
+    resident_symbols +
+    (
+      $|
       $|extern "C" __global__ void \{symbol}_gate_up(const int*,const __nv_bfloat16 *input,const int*,const int *expert_map,const unsigned char *bank,__nv_bfloat16 *activation){
       $|\{body(false)}
       $|}

@@ -26,6 +26,21 @@ pub fn SelectedExpertMlpCudaSourceError::not_equal(Self, Self) -> Bool
 pub fn SelectedExpertMlpCudaSourceError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct ExpertMmaLowering {
+  interleaved : Bool
+  sector_aligned : Bool
+  cta_bank : Bool
+  cta_waves : Bool
+  compact_word : Bool
+  double_buffer : Bool
+  gate_transpose : Bool
+  down_pairs : Bool
+  prompt_local : Bool
+  resident_grid : Bool
+}
+pub fn ExpertMmaLowering::default() -> Self
+
 pub struct PackedExpertMlpCudaSource {
   // private fields
 }

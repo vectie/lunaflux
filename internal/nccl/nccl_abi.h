@@ -144,16 +144,13 @@ typedef struct lf_nccl_communicator {
 
 struct lf_roce_tp2 *lf_roce_tp2_try_init(lf_nccl_communicator *c);
 void lf_roce_tp2_destroy(struct lf_roce_tp2 *r);
-void lf_roce_tp2_set_next_prefetch(
-  struct lf_roce_tp2 *r,
-  uintptr_t ptr,
-  uint32_t bytes
-);
 int lf_roce_tp2_try_allreduce_f32(
   struct lf_roce_tp2 *r,
   uintptr_t send_addr,
   uintptr_t recv_addr,
   size_t count,
+  uintptr_t prefetch_addr,
+  uint32_t prefetch_bytes,
   void *stream
 );
 

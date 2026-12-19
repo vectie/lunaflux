@@ -1,0 +1,6 @@
+import {
+  "moonbitlang/core/encoding/utf8",
+  "vectie/lunaflux/compiler/parallel_ir" @parallel,
+}
+
+supported_targets = "native"

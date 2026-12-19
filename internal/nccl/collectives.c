@@ -182,6 +182,8 @@ int32_t lf_nccl_communicator_submit_typed(
       send_address,
       receive_address,
       (size_t)send_elements,
+      0,
+      0,
       queue_token
     );
   }
