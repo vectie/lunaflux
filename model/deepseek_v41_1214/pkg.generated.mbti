@@ -1,0 +1,76 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/lunaflux/model/deepseek_v41_1214"
+
+import {
+  "moonbitlang/core/json",
+  "vectie/lunaflux/model/streaming_safetensors",
+}
+
+// Values
+pub fn check_table(Bytes, layer~ : Int32, lo~ : Int32, hi~ : Int32, total~ : Int32, size~ : Int64) -> Unit raise
+
+pub fn decode_row(Bytes) -> Array[Float] raise
+
+pub fn expert_slice(Int32, Int32, Int32, Int32) -> ExpertSlice raise
+
+pub fn parse(Bytes) -> Profile raise
+
+// Errors
+
+// Types and methods
+pub struct ExpertSlice {
+  k : Int32
+  n : Int32
+  start : Int32
+  length : Int32
+  stride : Int32
+  count : Int32
+  suh_start : Int32
+  svh_start : Int32
+}
+
+pub struct Inventory {
+  tensors : Map[String, Tensor]
+  projections : Map[String, Projection]
+  payload : Int64
+  expert_bytes_per_rank : Int64
+}
+
+#derive(@json.FromJson)
+pub struct Profile {
+  hidden_size : Int32
+  vocab_size : Int32
+  num_hidden_layers : Int32
+  n_routed_experts : Int32
+  num_experts_per_tok : Int32
+  moe_intermediate_size : Int32
+  engram_layer_ids : Array[Int32]
+  engram_num_embeddings : Array[Int32]
+  engram_compressed_vocab_size : Int32
+  engram_n_heads : Int32
+  engram_max_ngram_size : Int32
+  engram_pad_token_id : Int32
+}
+pub fn Profile::bind(Self, @streaming_safetensors.StreamingSafetensorsInspection, Array[String], @json.Json) -> Inventory raise
+pub fn Profile::check_map(Self, Bytes, Bytes, Bytes) -> Array[Int32] raise
+pub fn Profile::engram_rows(Self, Bytes, Int32, ArrayView[Int32]) -> Array[Int32] raise
+
+pub struct Projection {
+  k : Int32
+  n : Int32
+  words : Int32
+  trellis : Tensor
+  input_scale : Tensor
+  output_scale : Tensor
+  marker : Tensor
+}
+
+pub struct Tensor {
+  file : Int32
+  at : Int64
+  meta : @streaming_safetensors.StreamingSafetensorsTensorMetadata
+}
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,9 @@
+import {
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+  "vectie/lunaflux/internal/json_guard",
+  "vectie/lunaflux/model/deepseek_v4_quantized_payload" @fp8,
+  "vectie/lunaflux/model/streaming_safetensors" @st,
+}
+
+supported_targets = "native"

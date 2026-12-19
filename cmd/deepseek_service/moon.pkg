@@ -1,0 +1,21 @@
+import {
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/env",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "moonbitlang/async/socket",
+  "moonbitlang/async/http",
+  "moonbitlang/async/fs",
+  "moonbitlang/x/crypto",
+  "vectie/lunaflux/kernels/deepseek_v41_decode" @decode,
+  "vectie/lunaflux/runtime/approved_fs" @root,
+  "vectie/lunaflux/tokenizer",
+  "vectie/lunaflux/integration/checkpoint_text_input" @text,
+  "vectie/lunaflux/model/deepseek_v41_1214" @model,
+  "vectie/lunaflux/device",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"

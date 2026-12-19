@@ -1,5 +1,13 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-20 · [DeepSeek 1214 dual Spark preparation and text serving](../DEEPSEEK_1214_SPARK.md)
+
+- The 1214 checkpoint stores six Engram tensors in the preceding layer’s shard. Bind by header name across each stage. Test chat across both ranks after loading. Health and model discovery do not touch the decoding path.
+- The 512-token serving ceiling is the first sparse-index boundary. It is not 512K. Longer sequences need the learned index and block prefill.
+- Read the nested 5120-wide EXL3 text profile separately. The V4 FP8 path rejects it. A successful source generator build does not establish a linked 1214 generation path.
+- Check the real little-endian Engram magic and the prime-bucket boundaries from the new map. Both ranks need the full EXL3 set and their own two external tables.
+- Bind the half-bit width from each trellis shape. Never run the old three-bit decoder on a 2.5-bit allocation. The original expert projection missed the circular bit order, mul1 codebook and both rotations.
+
 ## 2026-12-19 · [Complete TP2 generation step](../GLM_COMPLETE_STEP_SEARCH.md)
 
 - Pin the prior winning plan as well as its cubin. The frozen recipe predates the numerator and triple changes. Its counters are a different baseline even with identical answers. Remeasure the incumbent on the same pair each time.

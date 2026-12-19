@@ -1,0 +1,16 @@
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/x/crypto",
+  "vectie/lunaflux/model/deepseek_v41_1214" @model,
+  "vectie/lunaflux/model/streaming_safetensors" @st,
+  "vectie/lunaflux/runtime/approved_fs" @fs,
+  "vectie/lunaflux/internal/json_guard",
+  "vectie/lunaflux/integration/deepseek_v4_token_hash_operand_plan" @plans,
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"

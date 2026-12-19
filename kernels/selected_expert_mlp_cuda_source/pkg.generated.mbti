@@ -8,7 +8,15 @@ import {
 }
 
 // Values
-pub fn exl3_mul1_gemv_source(symbol~ : String, rows~ : Int32, hidden~ : Int32, output_dim~ : Int32, bits_per_weight? : Int32) -> Bytes
+pub fn exl3_mul1_gemv_source(symbol~ : String, rows~ : Int32, hidden~ : Int32, output_dim~ : Int32, trellis_words_u16? : Int32, packed_scales? : Bool, k_groups? : Int32, slices? : Int32) -> Bytes
+
+pub fn exl3_mul1_moe_down_source(symbol~ : String, intermediate_per_rank~ : Int32, hidden~ : Int32, top_k? : Int32, trellis_words_u16? : Int32) -> Bytes
+
+pub fn exl3_mul1_moe_gate_up_swiglu_source(symbol~ : String, hidden~ : Int32, intermediate_per_rank~ : Int32, top_k? : Int32, split_k? : Int32, trellis_words_u16? : Int32) -> Bytes
+
+pub fn exl3_mul1_prefill_gemm_source(symbol~ : String, hidden~ : Int32, output_dim~ : Int32, trellis_words_u16? : Int32) -> Bytes
+
+pub fn exl3_mul1_splitk_gemv_source(symbol~ : String, rows~ : Int32, hidden~ : Int32, output_dim~ : Int32, split_k? : Int32, slices? : Int32, trellis_words_u16? : Int32) -> Bytes
 
 pub fn packed_expert_mlp_source(@precision_ir.ExpertMlpPrecision, symbol~ : String, grouping? : @grouped_matrix_ir.ExpertGroupingPlan) -> PackedExpertMlpCudaSource raise
 

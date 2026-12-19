@@ -15,9 +15,11 @@ pub fn exl3_mul1_gemv_source(
   hidden~ : Int32,
   output_dim~ : Int32,
   trellis_words_u16~ : Int32 = 48,
+  packed_scales~ : Bool = false,
   k_groups~ : Int32 = 1,
   slices~ : Int32 = 1,
 ) -> Bytes {
+  let scale_type = if packed_scales { "__half" } else { "float" }
   let half_bits = trellis_words_u16 / 8
   let words = trellis_words_u16 / 2
   let text =
@@ -52,8 +54,8 @@ pub fn exl3_mul1_gemv_source(
     $|static __device__ __forceinline__ void \{symbol}_run_live(
     $|  const __nv_bfloat16 *input,
     $|  const uint32_t *trellis,
-    $|  const float *su,
-    $|  const float *sv,
+    $|  const \{scale_type} *su,
+    $|  const \{scale_type} *sv,
     $|  __nv_bfloat16 *output,
     $|  float (*scratch)[128],
     $|  float (*tile_x)[6][128]
@@ -64,7 +66,7 @@ pub fn exl3_mul1_gemv_source(
     $|  const int tid = threadIdx.x, ky = threadIdx.y, sl = blockIdx.y;
     $|  const int col = blockIdx.x * 128 + tid;
     $|  const uint32_t *tr = trellis + (unsigned long long)sl * slice_tr_stride;
-    $|  const float *su_s = su + (unsigned long long)sl * K;
+    $|  const \{scale_type} *su_s = su + (unsigned long long)sl * K;
     $|  const int k_blocks = K / 128;
     $|  const int kb_begin = (k_blocks * ky) / KG;
     $|  const int kb_end = (k_blocks * (ky + 1)) / KG;
@@ -138,8 +140,8 @@ pub fn exl3_mul1_gemv_source(
     $|  const int *counts,
     $|  const __nv_bfloat16 *input,
     $|  const uint32_t *trellis,
-    $|  const float *su,
-    $|  const float *sv,
+    $|  const \{scale_type} *su,
+    $|  const \{scale_type} *sv,
     $|  __nv_bfloat16 *output
     $|) {
     $|  constexpr int N = \{output_dim}, KG = \{k_groups}, SLICES = \{slices};

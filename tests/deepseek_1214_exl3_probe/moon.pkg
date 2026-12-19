@@ -1,0 +1,16 @@
+import {
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/env",
+  "moonbitlang/core/math",
+  "moonbitlang/core/json",
+  "moonbitlang/async/fs",
+  "vectie/lunaflux/runtime/approved_fs" @root,
+  "vectie/lunaflux/device",
+  "vectie/lunaflux/model/deepseek_v41_1214" @model,
+  "vectie/lunaflux/kernels/selected_expert_mlp_cuda_source" @source,
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"
