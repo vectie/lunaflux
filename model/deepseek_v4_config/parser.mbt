@@ -397,6 +397,39 @@ fn validate_exact(
 }
 
 ///|
+fn validate_v41_flash_1214(
+  root : Map[String, Json],
+) -> @deepseek_v4_spec.DeepSeekV4ModelSpec raise DeepSeekV4ConfigError {
+  let spec = @deepseek_v4_spec.DeepSeekV4ModelSpec::from_official_model_id(
+    "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  ) catch {
+    _ => raise UnsupportedProfile
+  }
+  guard root.get("architectures") is Some(Array([String("DeepseekV41ForCausalLM")])) else {
+    raise UnsupportedProfile
+  }
+  guard root.get("quantization_config") is Some(Object(qc)) &&
+    qc.get("quant_method") is Some(String("exl3")) &&
+    qc.get("codebook") is Some(String("mul1")) else {
+    raise UnsupportedProfile
+  }
+  guard root.get("text_config") is Some(Object(tc)) else {
+    raise MissingField(19)
+  }
+  guard tc.get("model_type") is Some(String("deepseek_v41_text")) &&
+    tc.get("vocab_size") is Some(Number(129280.0, repr=_)) &&
+    tc.get("hidden_size") is Some(Number(5120.0, repr=_)) &&
+    tc.get("moe_intermediate_size") is Some(Number(2304.0, repr=_)) &&
+    tc.get("num_hidden_layers") is Some(Number(40.0, repr=_)) &&
+    tc.get("num_attention_heads") is Some(Number(64.0, repr=_)) &&
+    tc.get("n_routed_experts") is Some(Number(384.0, repr=_)) &&
+    tc.get("num_experts_per_tok") is Some(Number(6.0, repr=_)) else {
+    raise UnsupportedProfile
+  }
+  spec
+}
+
+///|
 fn parse_spec_text(
   document : StringView,
   max_depth : Int32,
@@ -409,6 +442,9 @@ fn parse_spec_text(
   }
   let parsed = @json.parse(document) catch { _ => raise MalformedJson }
   guard parsed is Object(root) else { raise NonObjectRoot }
+  if root.get("model_type") is Some(String("deepseek_v41")) {
+    return validate_v41_flash_1214(root)
+  }
   let spec = select_spec(root)
   validate_exact(root, spec)
   spec

@@ -352,6 +352,7 @@ pub fn DeepSeekV4WeightBinding::materialization_readiness(
     Pro => "deepseek-ai/DeepSeek-V4-Pro"
     ProBase => "deepseek-ai/DeepSeek-V4-Pro-Base"
     Flash0731 => "deepseek-ai/DeepSeek-V4-Flash-0731"
+    Flash1214 => "deepseek-ai/DeepSeek-V4.1-Flash-1214"
   }
   let spec = try! @deepseek_v4_spec.DeepSeekV4ModelSpec::from_official_model_id(
     model_id,

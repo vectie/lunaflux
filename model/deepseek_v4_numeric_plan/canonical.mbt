@@ -21,6 +21,7 @@ fn profile_tag(profile : @deepseek_v4_spec.DeepSeekV4Profile) -> Byte {
     Pro => 3
     ProBase => 4
     Flash0731 => 5
+    Flash1214 => 6
   }
 }
 

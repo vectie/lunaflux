@@ -8,6 +8,7 @@ pub(all) enum DeepSeekV4Profile {
   Pro
   ProBase
   Flash0731
+  Flash1214
 }
 
 ///|
@@ -16,6 +17,7 @@ pub(all) enum DeepSeekV4Profile {
 pub(all) enum DeepSeekV4ExpertStorage {
   Fp4E2M1
   Fp8E4M3
+  Exl3Mul1
 }
 
 ///|
@@ -58,6 +60,7 @@ pub fn DeepSeekV4ModelSpec::from_official_model_id(
     "deepseek-ai/DeepSeek-V4-Pro" => Pro
     "deepseek-ai/DeepSeek-V4-Pro-Base" => ProBase
     "deepseek-ai/DeepSeek-V4-Flash-0731" => Flash0731
+    "deepseek-ai/DeepSeek-V4.1-Flash-1214" => Flash1214
     _ => raise UnsupportedProfile
   }
   { profile, }
@@ -70,14 +73,18 @@ pub fn DeepSeekV4ModelSpec::profile(self : Self) -> DeepSeekV4Profile {
 
 ///|
 pub fn DeepSeekV4ModelSpec::architecture(self : Self) -> String {
-  ignore(self)
-  "DeepseekV4ForCausalLM"
+  match self.profile {
+    Flash1214 => "DeepseekV41ForCausalLM"
+    _ => "DeepseekV4ForCausalLM"
+  }
 }
 
 ///|
 pub fn DeepSeekV4ModelSpec::model_type(self : Self) -> String {
-  ignore(self)
-  "deepseek_v4"
+  match self.profile {
+    Flash1214 => "deepseek_v41"
+    _ => "deepseek_v4"
+  }
 }
 
 ///|
@@ -91,6 +98,7 @@ pub fn DeepSeekV4ModelSpec::execution_profile_identity(self : Self) -> String {
     Pro => "deepseek-ai/DeepSeek-V4-Pro/v1"
     ProBase => "deepseek-ai/DeepSeek-V4-Pro-Base/v1"
     Flash0731 => "deepseek-ai/DeepSeek-V4-Flash-0731/v1"
+    Flash1214 => "deepseek-ai/DeepSeek-V4.1-Flash-1214/v1"
   }
 }
 
@@ -104,6 +112,7 @@ pub fn DeepSeekV4ModelSpec::vocabulary_size(self : Self) -> Int32 {
 pub fn DeepSeekV4ModelSpec::hidden_size(self : Self) -> Int32 {
   match self.profile {
     Flash | FlashBase | Flash0731 => 4096
+    Flash1214 => 5120
     Pro | ProBase => 7168
   }
 }
@@ -112,6 +121,7 @@ pub fn DeepSeekV4ModelSpec::hidden_size(self : Self) -> Int32 {
 pub fn DeepSeekV4ModelSpec::moe_intermediate_size(self : Self) -> Int32 {
   match self.profile {
     Flash | FlashBase | Flash0731 => 2048
+    Flash1214 => 2304
     Pro | ProBase => 3072
   }
 }
@@ -120,6 +130,7 @@ pub fn DeepSeekV4ModelSpec::moe_intermediate_size(self : Self) -> Int32 {
 pub fn DeepSeekV4ModelSpec::layer_count(self : Self) -> Int32 {
   match self.profile {
     Flash | FlashBase | Flash0731 => 43
+    Flash1214 => 40
     Pro | ProBase => 61
   }
 }
@@ -127,7 +138,7 @@ pub fn DeepSeekV4ModelSpec::layer_count(self : Self) -> Int32 {
 ///|
 pub fn DeepSeekV4ModelSpec::attention_head_count(self : Self) -> Int32 {
   match self.profile {
-    Flash | FlashBase | Flash0731 => 64
+    Flash | FlashBase | Flash0731 | Flash1214 => 64
     Pro | ProBase => 128
   }
 }
@@ -154,6 +165,7 @@ pub fn DeepSeekV4ModelSpec::rope_head_dimension(self : Self) -> Int32 {
 pub fn DeepSeekV4ModelSpec::q_lora_rank(self : Self) -> Int32 {
   match self.profile {
     Flash | FlashBase | Flash0731 => 1024
+    Flash1214 => 1280
     Pro | ProBase => 1536
   }
 }
@@ -167,7 +179,7 @@ pub fn DeepSeekV4ModelSpec::o_lora_rank(self : Self) -> Int32 {
 ///|
 pub fn DeepSeekV4ModelSpec::output_group_count(self : Self) -> Int32 {
   match self.profile {
-    Flash | FlashBase | Flash0731 => 8
+    Flash | FlashBase | Flash0731 | Flash1214 => 8
     Pro | ProBase => 16
   }
 }
@@ -176,7 +188,7 @@ pub fn DeepSeekV4ModelSpec::output_group_count(self : Self) -> Int32 {
 pub fn DeepSeekV4ModelSpec::routed_expert_count(self : Self) -> Int32 {
   match self.profile {
     Flash | FlashBase | Flash0731 => 256
-    Pro | ProBase => 384
+    Pro | ProBase | Flash1214 => 384
   }
 }
 
@@ -195,7 +207,7 @@ pub fn DeepSeekV4ModelSpec::experts_per_token(self : Self) -> Int32 {
 ///|
 pub fn DeepSeekV4ModelSpec::routed_scaling_factor(self : Self) -> Double {
   match self.profile {
-    Flash | FlashBase | Flash0731 => 1.5
+    Flash | FlashBase | Flash0731 | Flash1214 => 1.5
     Pro | ProBase => 2.5
   }
 }
@@ -207,6 +219,7 @@ pub fn DeepSeekV4ModelSpec::expert_storage(
   match self.profile {
     Flash | Pro | Flash0731 => Fp4E2M1
     FlashBase | ProBase => Fp8E4M3
+    Flash1214 => Exl3Mul1
   }
 }
 
@@ -260,8 +273,10 @@ pub fn DeepSeekV4ModelSpec::rope_beta_slow(self : Self) -> Double {
 
 ///|
 pub fn DeepSeekV4ModelSpec::rms_norm_epsilon(self : Self) -> Double {
-  ignore(self)
-  0.000001
+  match self.profile {
+    Flash1214 => 1.0e-20
+    _ => 0.000001
+  }
 }
 
 ///|
@@ -286,8 +301,10 @@ pub fn DeepSeekV4ModelSpec::hyper_connection_sinkhorn_iterations(
 
 ///|
 pub fn DeepSeekV4ModelSpec::index_head_count(self : Self) -> Int32 {
-  ignore(self)
-  64
+  match self.profile {
+    Flash1214 => 32
+    _ => 64
+  }
 }
 
 ///|
@@ -299,7 +316,7 @@ pub fn DeepSeekV4ModelSpec::index_head_dimension(self : Self) -> Int32 {
 ///|
 pub fn DeepSeekV4ModelSpec::index_top_k(self : Self) -> Int32 {
   match self.profile {
-    Flash | FlashBase | Flash0731 => 512
+    Flash | FlashBase | Flash0731 | Flash1214 => 512
     Pro | ProBase => 1024
   }
 }
@@ -320,16 +337,20 @@ pub fn DeepSeekV4ModelSpec::swiglu_limit(self : Self) -> Double {
 
 ///|
 pub fn DeepSeekV4ModelSpec::hash_layer_count(self : Self) -> Int32 {
-  ignore(self)
-  3
+  match self.profile {
+    Flash1214 => 2
+    _ => 3
+  }
 }
 
 ///|
 pub fn DeepSeekV4ModelSpec::next_token_prediction_layer_count(
   self : Self,
 ) -> Int32 {
-  ignore(self)
-  1
+  match self.profile {
+    Flash1214 => 3
+    _ => 1
+  }
 }
 
 ///|
@@ -340,14 +361,14 @@ pub fn DeepSeekV4ModelSpec::next_token_prediction_layer_count(
 /// count rather than reinterpret the configuration field.
 pub fn DeepSeekV4ModelSpec::prediction_stage_count(self : Self) -> Int32 {
   match self.profile {
-    Flash0731 => 3
+    Flash0731 | Flash1214 => 3
     Flash | FlashBase | Pro | ProBase => 1
   }
 }
 
 ///|
 pub fn DeepSeekV4ModelSpec::has_dspark(self : Self) -> Bool {
-  self.profile is Flash0731
+  self.profile is (Flash0731 | Flash1214)
 }
 
 ///|
@@ -372,10 +393,10 @@ pub fn DeepSeekV4ModelSpec::dspark_noise_token_id(self : Self) -> Int32 {
 pub fn DeepSeekV4ModelSpec::dspark_target_layer_ids(
   self : Self,
 ) -> ReadOnlyArray[Int32] {
-  if self.has_dspark() {
-    [40, 41, 42]
-  } else {
-    []
+  match self.profile {
+    Flash0731 => [40, 41, 42]
+    Flash1214 => [37, 38, 39]
+    _ => []
   }
 }
 
@@ -394,6 +415,7 @@ pub fn DeepSeekV4ModelSpec::attention_profile_count(self : Self) -> Int32 {
     Flash | FlashBase => 44
     Pro | ProBase => 62
     Flash0731 => 46
+    Flash1214 => 43
   }
 }
 
@@ -416,6 +438,14 @@ pub fn DeepSeekV4ModelSpec::compression_ratio(
         Some(4)
       } else {
         Some(128)
+      }
+    Flash1214 =>
+      if index < 2 || index >= 40 {
+        Some(0)
+      } else if index < 20 {
+        Some(2)
+      } else {
+        Some(1)
       }
     Pro | ProBase =>
       if index < 2 {

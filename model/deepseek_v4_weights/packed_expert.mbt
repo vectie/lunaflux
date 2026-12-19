@@ -65,7 +65,7 @@ pub fn packed_block_expert_weights(
         ("w2", spec.hidden_size(), spec.moe_intermediate_size()),
       ] {
       let representation = match spec.expert_storage() {
-        Fp4E2M1 =>
+        Fp4E2M1 | Exl3Mul1 =>
           @precision_format.Representation::new(format=MxFp4, rows~, columns~)
         Fp8E4M3 =>
           @precision_format.Representation::new(

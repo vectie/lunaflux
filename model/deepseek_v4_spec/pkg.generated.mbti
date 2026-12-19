@@ -35,6 +35,7 @@ pub fn DeepSeekV4BlockAddress::uses_token_hash(Self, DeepSeekV4ModelSpec) -> Boo
 pub(all) enum DeepSeekV4ExpertStorage {
   Fp4E2M1
   Fp8E4M3
+  Exl3Mul1
 }
 pub fn DeepSeekV4ExpertStorage::equal(Self, Self) -> Bool
 pub fn DeepSeekV4ExpertStorage::not_equal(Self, Self) -> Bool
@@ -114,6 +115,7 @@ pub(all) enum DeepSeekV4Profile {
   Pro
   ProBase
   Flash0731
+  Flash1214
 }
 pub fn DeepSeekV4Profile::equal(Self, Self) -> Bool
 pub fn DeepSeekV4Profile::not_equal(Self, Self) -> Bool
