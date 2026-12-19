@@ -1,0 +1,236 @@
+{
+  "selected": {
+    "id": "packed-exp-three",
+    "defines": [
+      "-DLF_K32_INTERLEAVE",
+      "-DLF_GATE_TRANSPOSE",
+      "-DLF_K32_DOUBLE_BUFFER",
+      "-DLF_RESIDENT_GRID",
+      "-DLF_PROMPT_BALLOT",
+      "-DLF_PROMPT_LOCAL",
+      "-DLF_DIRECT_PARTIAL",
+      "-DLF_DENSE_RETAIN",
+      "-DLF_HC_NARROW",
+      "-DLF_K32_STAGE",
+      "-DLF_HC_OVERLAP",
+      "-DLF_COMPACT_WORD",
+      "-DLF_REUSE_NUMERATOR",
+      "-DLF_FIXED_TRIPLE"
+    ]
+  },
+  "image": "6481806e252712a495483e878938a41644cb11dc271655e4e48d5b62c9c67177",
+  "targets": {
+    "three_row": false,
+    "stable": true,
+    "stretch": false
+  },
+  "baseline": {
+    "brief_tps": 20.454515616589426,
+    "fixed_tps": 17.377138202552267,
+    "rounds": [
+      20.683535783128843,
+      19.79386273131881,
+      20.483373328762426,
+      20.650364283423194,
+      19.975572278476026,
+      20.48074039161918
+    ],
+    "batches": [
+      20.443332516883025,
+      20.465710957956407
+    ],
+    "width3_ms": 98.6058981233244,
+    "attempts": 2091,
+    "hits": 2427,
+    "tokens": 4674,
+    "wall_ms": 228507,
+    "prefill_ms": 15756,
+    "steps": 2239,
+    "answers": "0b4c72f06499e305c73749242941f1292d47692a794d8dbdb76e9cfd3e1fde77",
+    "prompts": "27a146d10e205a4931229e04fc23cc89817a881e4f984ea8b4445a9a15ed5ba2"
+  },
+  "reference": {
+    "brief_tps": 26.535666937298952,
+    "fixed_tps": 23.341336656231956,
+    "rounds": [
+      27.158169177288528,
+      26.8701053200108,
+      25.86120818771842,
+      27.130661264650556,
+      26.83025482000809,
+      25.903885582837425
+    ],
+    "batches": [
+      26.536485097636177,
+      26.534848827410435
+    ],
+    "width3_ms": 0,
+    "attempts": 1178,
+    "hits": 0,
+    "tokens": 2582,
+    "wall_ms": 97303,
+    "prefill_ms": 8049,
+    "steps": 1178,
+    "answers": "8396d81d766a189f46b5fd4c5adae6309ab011e73167d4acd1f988ca8847a6ef",
+    "prompts": "27a146d10e205a4931229e04fc23cc89817a881e4f984ea8b4445a9a15ed5ba2"
+  },
+  "score": {
+    "brief_tps": 20.70826336799479,
+    "fixed_tps": 17.444633730834752,
+    "rounds": [
+      20.976850989883946,
+      20.124637796213232,
+      20.749229500368973,
+      20.904199393901912,
+      20.155038759689923,
+      20.60877813227559
+    ],
+    "batches": [
+      20.739780976553487,
+      20.676841406768414
+    ],
+    "width3_ms": 97.41204690831556,
+    "attempts": 2085,
+    "hits": 2433,
+    "tokens": 4674,
+    "wall_ms": 225707,
+    "prefill_ms": 15873,
+    "steps": 2232,
+    "answers": "0b4c72f06499e305c73749242941f1292d47692a794d8dbdb76e9cfd3e1fde77",
+    "prompts": "27a146d10e205a4931229e04fc23cc89817a881e4f984ea8b4445a9a15ed5ba2"
+  },
+  "trials": [
+    {
+      "id": "packed-exp-three",
+      "key": "c775dccf6041dbf8fd1902644ab63e377cd255407deb047251958e11e865d695",
+      "cached": true,
+      "image": "6481806e252712a495483e878938a41644cb11dc271655e4e48d5b62c9c67177",
+      "score": {
+        "brief_tps": 20.70826336799479,
+        "fixed_tps": 17.444633730834752,
+        "rounds": [
+          20.976850989883946,
+          20.124637796213232,
+          20.749229500368973,
+          20.904199393901912,
+          20.155038759689923,
+          20.60877813227559
+        ],
+        "batches": [
+          20.739780976553487,
+          20.676841406768414
+        ],
+        "width3_ms": 97.41204690831556,
+        "attempts": 2085,
+        "hits": 2433,
+        "tokens": 4674,
+        "wall_ms": 225707,
+        "prefill_ms": 15873,
+        "steps": 2232,
+        "answers": "0b4c72f06499e305c73749242941f1292d47692a794d8dbdb76e9cfd3e1fde77",
+        "prompts": "27a146d10e205a4931229e04fc23cc89817a881e4f984ea8b4445a9a15ed5ba2"
+      },
+      "rejected": "",
+      "probe": {
+        "dsa_fraction": 0.010898301706794894,
+        "kda_fraction": -0.018657651457764424
+      },
+      "gap_tps": {
+        "front": 0.15313108397926958,
+        "cost_per_step": 4.680690211414844,
+        "steps_per_token": 0.9935822739100468,
+        "total": 5.827403569304163
+      }
+    },
+    {
+      "id": "packed-exp-masked",
+      "key": "355ad3ba8ee8eb91530c0c1f413d46dd6b3df64b251a973190a74fe119b17252",
+      "cached": true,
+      "image": "c25ebec805f69983d631181b0b06c29631fe66dad6ef293764bc9c6d42e50cde",
+      "score": {
+        "brief_tps": 20.672086049659004,
+        "fixed_tps": 17.57437070938215,
+        "rounds": [
+          20.93494990786764,
+          20.11665277943102,
+          20.6194461219912,
+          20.825310762311116,
+          20.191963041140628,
+          20.68726737643902
+        ],
+        "batches": [
+          20.68764052900873,
+          20.6565549427238
+        ],
+        "width3_ms": 97.48833510074232,
+        "attempts": 2088,
+        "hits": 2431,
+        "tokens": 4674,
+        "wall_ms": 226102,
+        "prefill_ms": 15835,
+        "steps": 2234,
+        "answers": "0b4c72f06499e305c73749242941f1292d47692a794d8dbdb76e9cfd3e1fde77",
+        "prompts": "27a146d10e205a4931229e04fc23cc89817a881e4f984ea8b4445a9a15ed5ba2"
+      },
+      "rejected": "whole-request regression",
+      "probe": {
+        "dsa_fraction": 0.014805003994660951,
+        "kda_fraction": 0.025492352233060143
+      },
+      "gap_tps": {
+        "front": 0.14840382760033824,
+        "cost_per_step": 4.702751559758398,
+        "steps_per_token": 1.0124255002812126,
+        "total": 5.863580887639948
+      }
+    }
+  ],
+  "scope": {
+    "source": "cde2c9461d339b4b66d97ddf924d59ed97bb7e3853d5ce14cba177a3ec8d9922",
+    "hardware": "GB10 TP2 178+179 CPU 5-9,15-19 RoCE NCCL_MAX_NCHANNELS=2 driver 580.178.04",
+    "toolchain": "sm_121a nvcc 13.0.88 fbb111f057786ddd10ba723d993cc7dd43abf978b6baa32fedd3c9d806dc79e1 -O3 -lineinfo -std=c++17 -dc -dlink",
+    "contract": "GLM 5.3 Flash e6f7173cbfab52a99688dfebdfb0b948bbe418de5ff45f69440cbab0949356d9 ctx262144 output32768 slots3 KDA ordered BF16 local-combined-f32 conditional pooled MTP maximum_rows=3 retain_first",
+    "worker": "e49e04b9d4e125f990391fbd1cd52e0a0831c84e834470d2412c12db0bf4294a",
+    "sampler": "12e0f9515028c0f3b2c1803e2457d8901f8138d51a465775f770b01f67dd1931",
+    "proposal": "44c0bfd0ae72b030748b45bbfd8d59136e0087bd3568f95a5b1f36afdb64b7aa",
+    "baseline": "91b41cf070963693567b20703051ae77c72fb9c13c4b920ad200fdc25c31ba2e",
+    "workload": "bench5 c0c8062e77f9acd142c825c81e466982a41b2333784c98f3ae26ac5780e70995 tasks dc210e8adf73b8bcc8d68810d3622f20f1d2834a3a9ded9357fc1c0b270cb25d bound64 c3ab6c1d3e474a009d7439bf022af0dfef660904db4d241ccbb438524a81a2a2"
+  },
+  "gap_ms": {
+    "dsa": 1.6300201698796428,
+    "kda": 1.3501330787667687,
+    "body": 10.160118146222032,
+    "moe": 1.93116839431665,
+    "hc": 1.2988475706452394,
+    "partial": 0.43859826882091246
+  },
+  "gap_tps": {
+    "front": 0.15313108397926958,
+    "cost_per_step": 4.680690211414844,
+    "steps_per_token": 0.9935822739100468,
+    "total": 5.827403569304163
+  },
+  "required": {
+    "step_ms": 94.01164874551971,
+    "tokens_per_step": 2.0940860215053765,
+    "reference_step_ms": 75.76740237691001,
+    "reference_tokens_per_step": 2.191850594227504,
+    "at_fixed_work": [
+      {
+        "tps": 25,
+        "max_step_ms": 76.65188172043011,
+        "cut_ms_per_step": 17.359767025089596
+      },
+      {
+        "tps": 26.535666937298952,
+        "max_step_ms": 71.80434022138378,
+        "cut_ms_per_step": 22.207308524135925
+      },
+      {
+        "tps": 27,
+        "max_step_ms": 70.44718239745121,
+        "cut_ms_per_step": 23.564466348068493
+      }
+    ]
+  }
+}

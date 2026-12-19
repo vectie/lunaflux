@@ -266,12 +266,29 @@ pub fn selected_sparse_source(
     $|  if (worker == 0) {
     $|    maximum = -INFINITY;
     $|    for (int item = 0; item < visible; ++item) if (scores[item] > maximum) maximum = scores[item];
+    $|#ifdef LF_REUSE_NUMERATOR
+    $|  }
+    $|  __syncthreads();
+    $|  // Publish independent exponentials, retain the ordered FP32 sum.
+    $|  for (int item=worker; item<visible; item+=blockDim.x)
+    $|    scores[item]=expf(__fsub_rn(scores[item],maximum));
+    $|  __syncthreads();
+    $|  if (worker == 0) {
+    $|    float sum=0.0f;
+    $|    for (int item=0; item<visible; ++item) sum=__fadd_rn(sum,scores[item]);
+    $|    denominator=sum;
+    $|  }
+    $|  __syncthreads();
+    $|  for (int item=worker; item<visible; item+=blockDim.x)
+    $|    scores[item]=__bfloat162float(__float2bfloat16_rn(__fdividef(scores[item],denominator)));
+    $|#else
     $|    denominator = 0.0f;
     $|    for (int item = 0; item < visible; ++item) denominator = \{denominator};
     $|  }
     $|  __syncthreads(); // score readers retire before score-to-probability reuse
     $|  for (int item = worker; item < visible; item += blockDim.x)
     $|    scores[item] = __bfloat162float(\{probability});
+    $|#endif
     $|  __syncthreads();
     $|  \{output_body}
     $|}
@@ -315,7 +332,13 @@ pub fn selected_sparse_source(
       source: @utf8.encode(source + "\n" + cohort_source + "\n" + dispatch),
     }
   }
-  { schedule, reuse: None, source: @utf8.encode(source + "\n"), }
+  {
+    schedule,
+    reuse: None,
+    source: @utf8.encode(
+      "// LF_REGION_BEGIN dsa\n" + source + "\n// LF_REGION_END\n",
+    ),
+  }
 }
 
 ///|

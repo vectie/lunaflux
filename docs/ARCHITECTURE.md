@@ -15,6 +15,13 @@ and publication coalescing must be represented before emission. A renderer
 must not silently change a reduction law or infer a different ownership map.
 Source coverage and physical performance completion are tracked separately.
 
+The [offline GLM TP2 path](FUNCTIONAL_TP_AUTOTUNING.md) applies this
+separation to exported paired kernels. The kernel catalog enumerates typed
+recipes. Parallel IR accounts for a joined interval. An offline command owns
+profile ingestion, search, compilation receipts and empirical acceptance.
+An external evaluator owns access to the device pair. Serving consumes
+a frozen module and has no dependency on the search or the evaluator.
+
 The [numerical correctness rethink](NUMERICAL_CORRECTNESS_RETHINK_2026-10-12.md)
 separates semantic validity, finite-precision compatibility, next-token prediction
 differences and held-out task/media quality. Exact rewrites, analytically bounded

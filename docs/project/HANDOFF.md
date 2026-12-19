@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-19 · [Offline TP2 compiler](../FUNCTIONAL_TP_AUTOTUNING.md)
+
+- The full export contains 34 KDA and 11 DSA regions. Keep the paired preamble in all three translation units. A change to the cold build target or the device linker needs its own cache identity. CUDA 13 with `-arch=sm_121a -dc` ran two front ends on the main body. The sm_121a-only build skips the extra virtual target.
+- The serial bench5 client requires a fresh result directory for each batch. A private LF rank-zero launch also resolves its API credential relative to its run root. Prepare that root outside version control and discard temporary access on exit. Check serving readiness on the restored pair.
+- Verify both the per-rank image digests and the complete output vector. Keep three-row latency distinct from amortized time per generation step. A width-three trace cannot predict accepted tokens per step, front-end costs or output length.
+
 ## 2026-12-19 · [TP2 throughput gap and CTA stripes](../GLM_TP_STRIPES_2026-12-19.md)
 
 - Separate per-step cost from output per step with glm-throughput-gap.mbtx. Report fixed and free outputs separately. A 92.94 ms three-row result alone would only predict 21.52 token/s at the measured baseline work mix.

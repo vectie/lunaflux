@@ -1,0 +1,19 @@
+{
+  "scope": {
+    "source": "cde2c9461d339b4b66d97ddf924d59ed97bb7e3853d5ce14cba177a3ec8d9922",
+    "hardware": "GB10 TP2 178+179 CPU 5-9,15-19 RoCE NCCL_MAX_NCHANNELS=2 driver 580.178.04",
+    "toolchain": "sm_121a nvcc 13.0.88 fbb111f057786ddd10ba723d993cc7dd43abf978b6baa32fedd3c9d806dc79e1 -O3 -lineinfo -std=c++17 -dc -dlink",
+    "contract": "GLM 5.3 Flash e6f7173cbfab52a99688dfebdfb0b948bbe418de5ff45f69440cbab0949356d9 ctx262144 output32768 slots3 KDA ordered BF16 local-combined-f32 conditional pooled MTP maximum_rows=3 retain_first",
+    "worker": "e49e04b9d4e125f990391fbd1cd52e0a0831c84e834470d2412c12db0bf4294a",
+    "sampler": "12e0f9515028c0f3b2c1803e2457d8901f8138d51a465775f770b01f67dd1931",
+    "proposal": "44c0bfd0ae72b030748b45bbfd8d59136e0087bd3568f95a5b1f36afdb64b7aa",
+    "baseline": "91b41cf070963693567b20703051ae77c72fb9c13c4b920ad200fdc25c31ba2e",
+    "workload": "bench5 c0c8062e77f9acd142c825c81e466982a41b2333784c98f3ae26ac5780e70995 tasks dc210e8adf73b8bcc8d68810d3622f20f1d2834a3a9ded9357fc1c0b270cb25d bound64 c3ab6c1d3e474a009d7439bf022af0dfef660904db4d241ccbb438524a81a2a2"
+  },
+  "history": "../GLM_TP_STRIPES_2026-12-19.json",
+  "trace_reference": "isletap",
+  "trace_baseline": "isleh",
+  "baseline": "juno/junobase.json",
+  "reference": "juno/junoref.json",
+  "budget": 0
+}

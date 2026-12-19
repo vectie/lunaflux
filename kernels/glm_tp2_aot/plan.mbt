@@ -1,0 +1,183 @@
+///|
+/// One layout is shared by packing, Gate/Up and Down. The striped schedule
+/// cannot be requested without its bank. The graph keeps its original widths.
+#derive(Eq)
+priv enum ExpertBank {
+  Interleaved
+  Striped
+}
+
+///|
+#derive(Eq)
+priv enum Scores {
+  Recompute
+  RetainExp
+}
+
+///|
+#derive(Eq)
+priv enum Projection {
+  Predicated
+  Triple
+}
+
+///|
+/// The packer and its reader are indivisible recipes. There is no
+/// representation for waves without striped addresses, or overlapping HC
+/// controls without narrow publication.
+priv enum Prompt {
+  Standard
+  LocalBallot
+}
+
+///|
+priv enum Partial {
+  Generic
+  DirectK32
+}
+
+///|
+priv enum Connections {
+  Standard
+  NarrowOverlap
+}
+
+///|
+pub struct Plan {
+  priv bank : ExpertBank
+  priv scores : Scores
+  priv projection : Projection
+  priv prompt : Prompt
+  priv partial : Partial
+  priv connections : Connections
+}
+
+///|
+pub fn Plan::frozen() -> Plan {
+  incumbent
+}
+
+///|
+pub fn Plan::with_numerator(self : Plan) -> Plan {
+  { ..self, scores: RetainExp, }
+}
+
+///|
+pub fn Plan::with_triple(self : Plan) -> Plan {
+  { ..self, projection: Triple, }
+}
+
+///|
+pub fn Plan::uses_triple(self : Plan) -> Bool {
+  self.projection == Triple
+}
+
+///|
+#derive(Eq)
+pub(all) enum UnitKind {
+  Whole
+  Body
+  Dsa
+  Kda
+}
+
+///|
+let incumbent : Plan = {
+  bank: Interleaved,
+  scores: Recompute,
+  projection: Predicated,
+  prompt: LocalBallot,
+  partial: DirectK32,
+  connections: NarrowOverlap,
+}
+
+///|
+pub fn Plan::name(self : Plan) -> String {
+  (if self.bank == Striped { "stripe" } else { "packed" }) +
+  (if self.scores == RetainExp { "-exp" } else { "-serial" }) +
+  (if self.projection == Triple { "-three" } else { "-masked" }) +
+  (if self.prompt is Standard { "-basic-prompt" } else { "" }) +
+  (if self.partial is Generic { "-generic" } else { "" }) +
+  (if self.connections is Standard { "-serial-hc" } else { "" })
+}
+
+///|
+/// Backend-only lowering. Keep the original flag order for reproducibility.
+/// Paired decoding is owned by the exporter, never overridden here.
+pub fn Plan::defines(self : Plan, part : UnitKind) -> Array[String] {
+  let defs : Array[String] = []
+  let whole = part == Whole
+  if part == Body || whole {
+    defs.append([
+      "LF_K32_INTERLEAVE", "LF_GATE_TRANSPOSE", "LF_K32_DOUBLE_BUFFER", "LF_RESIDENT_GRID",
+    ])
+    if self.prompt is LocalBallot {
+      defs.append(["LF_PROMPT_BALLOT", "LF_PROMPT_LOCAL"])
+    }
+    if self.partial is DirectK32 {
+      defs.push("LF_DIRECT_PARTIAL")
+    }
+  }
+  if part == Dsa || whole {
+    defs.push("LF_DENSE_RETAIN")
+  }
+  if part == Body || whole {
+    if self.connections is NarrowOverlap {
+      defs.push("LF_HC_NARROW")
+    }
+    if self.partial is DirectK32 {
+      defs.push("LF_K32_STAGE")
+    }
+    if self.connections is NarrowOverlap {
+      defs.push("LF_HC_OVERLAP")
+    }
+    defs.push("LF_COMPACT_WORD")
+    if self.bank == Striped {
+      defs.append(["LF_CTA_BANK", "LF_CTA_WAVES"])
+    }
+  }
+  if (part == Dsa || whole) && self.scores == RetainExp {
+    defs.push("LF_REUSE_NUMERATOR")
+  }
+  if (part == Kda || whole) && self.projection == Triple {
+    defs.push("LF_FIXED_TRIPLE")
+  }
+  defs.map(s => "-D" + s)
+}
+
+///|
+/// The producer, not a regular expression over function names, declares
+/// separable translation units. Both rank images must declare the same ABI.
+pub fn regions(source : String) -> Map[String, String] raise {
+  let header = "#define LF_PAIR_DECODE 1\n"
+  guard source.has_prefix(header) else {
+    fail("paired decode preamble missing")
+  }
+  let out = {
+    "body": StringBuilder(),
+    "kda": StringBuilder(),
+    "dsa": StringBuilder(),
+  }
+  let mut active = "body"
+  for line in source.split("\n") {
+    if line.has_prefix("// LF_REGION_BEGIN ") {
+      guard active == "body" else { fail("nested region") }
+      active = line.strip_prefix("// LF_REGION_BEGIN ").unwrap().to_owned()
+      guard active == "dsa" || active == "kda" else { fail("unknown region") }
+    } else if line == "// LF_REGION_END" {
+      guard active != "body" else { fail("unmatched region") }
+      active = "body"
+    } else {
+      out[active].write_stringview(line)
+      out[active].write_char('\n')
+    }
+  }
+  guard active == "body" else { fail("unterminated region") }
+  let result : Map[String, String] = Map([])
+  for key, buf in out {
+    let text = buf.to_string()
+    guard !text.trim().is_empty() else { fail("missing region " + key) }
+    result[key] = if key == "body" { text } else { header + text }
+  }
+  result
+}

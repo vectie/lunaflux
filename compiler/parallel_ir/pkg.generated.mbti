@@ -8,6 +8,8 @@ import {
 // Values
 pub fn compile(rank~ : Int32, world_size~ : Int32, ArrayView[Arena], ArrayView[Buffer], ArrayView[Step]) -> Program raise ParallelError
 
+pub fn joined_cost(ArrayView[Array[Double]], service~ : Double) -> Double raise ParallelError
+
 // Errors
 pub(all) suberror ParallelError {
   Capacity

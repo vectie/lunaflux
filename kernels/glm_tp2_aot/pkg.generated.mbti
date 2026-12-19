@@ -1,0 +1,44 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/lunaflux/kernels/glm_tp2_aot"
+
+// Values
+pub fn catalog() -> Array[Plan]
+
+pub fn regions(String) -> Map[String, String] raise
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+pub(all) enum Axis {
+  Scores
+  Output
+  Experts
+  Prefill
+  Partial
+  Connections
+}
+
+pub struct Plan {
+  // private fields
+}
+pub fn Plan::alternate(Self, Axis) -> Self
+pub fn Plan::defines(Self, UnitKind) -> Array[String]
+pub fn Plan::frozen() -> Self
+pub fn Plan::name(Self) -> String
+pub fn Plan::parse(String) -> Self raise
+pub fn Plan::uses_triple(Self) -> Bool
+pub fn Plan::with_numerator(Self) -> Self
+pub fn Plan::with_triple(Self) -> Self
+
+#derive(Eq)
+pub(all) enum UnitKind {
+  Whole
+  Body
+  Dsa
+  Kda
+}
+
+// Type aliases
+
+// Traits

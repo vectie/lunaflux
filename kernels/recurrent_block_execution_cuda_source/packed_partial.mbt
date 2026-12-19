@@ -9,6 +9,7 @@ fn packed_partial(
   columns : Int32,
 ) -> Bytes {
   let text =
+    $|// LF_REGION_BEGIN kda
     $|#include <cuda_bf16.h>
     $|extern "C" __global__ void \{symbol}_pack(unsigned short *w) {
     $|  __shared__ unsigned short s[4*\{inner}];
@@ -35,6 +36,23 @@ fn packed_partial(
     $|    for(int c=blockIdx.x*8+threadIdx.x/16;c<\{columns};c+=gridDim.x*8){
     $|      const auto w=weight+(c/4)*4ULL*\{inner}+(c%4)*32+pair*2;
     $|      float even[3]={},odd[3]={};
+    $|#if defined(LF_FIXED_TRIPLE) && defined(LF_PAIR_DECODE)
+    $|      // Uniform register tile, preserving independent K32 chains.
+    $|      if(live==3){
+    $|        #pragma unroll 4
+    $|        for(int k=0;k<\{inner};k+=32){
+    $|          const auto a=input+k+logical*2;
+    $|          const float2 b=__bfloat1622float2(*reinterpret_cast<const __nv_bfloat162*>(w+k*4));
+    $|          #pragma unroll
+    $|          for(int r=0;r<3;r++){
+    $|            const float2 x=__bfloat1622float2(*reinterpret_cast<const __nv_bfloat162*>(a+r*\{inner}));
+    $|            even[r]=__fadd_rn(even[r],__fmul_rn(x.x,b.x));
+    $|            odd[r]=__fadd_rn(odd[r],__fmul_rn(x.y,b.y));
+    $|          }
+    $|        }
+    $|      } else
+    $|#endif
+    $|      {
     $|      #pragma unroll 4
     $|      for(int k=0;k<\{inner};k+=32){
     $|        const float2 b=__bfloat1622float2(*reinterpret_cast<const __nv_bfloat162*>(w+k*4));
@@ -45,6 +63,7 @@ fn packed_partial(
     $|          even[r]=__fadd_rn(even[r],__fmul_rn(x.x,b.x));
     $|          odd[r]=__fadd_rn(odd[r],__fmul_rn(x.y,b.y));
     $|        }
+    $|      }
     $|      }
     $|      #pragma unroll
     $|      for(int r=0;r<3;r++)if(r<live){
@@ -86,5 +105,6 @@ fn packed_partial(
     $|      output[(row+i/2*8)*\{columns}ULL+col+t*2+i%2]=d[i];
     $|  }
     $|}
+    $|// LF_REGION_END
   @utf8.encode(text)
 }
