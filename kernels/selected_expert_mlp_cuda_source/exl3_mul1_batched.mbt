@@ -25,8 +25,9 @@ pub fn exl3_mul1_moe_gate_up_swiglu_source(
     $|#include <stdint.h>
     $|static __device__ __forceinline__ float \{symbol}_mul1_code(uint32_t state) {
     $|  const uint32_t z = state * 0x83DCD12Du;
-    $|  const int h = 1024 + (z & 255u) + ((z >> 8) & 255u) + ((z >> 16) & 255u) + (z >> 24);
-    $|  return __half2float(__float2half_rn((h * 1774 - 2721792) * 0x1p-18f));
+    $|  uint32_t h;
+    $|  asm("dp4a.u32.u32 %0, %1, 0x01010101, 1024;" : "=r"(h) : "r"(z));
+    $|  return fmaf((float)h, 0.00676727294921875f, -10.3828125f);
     $|}
     $|static __device__ __forceinline__ float \{symbol}_wht128_mix(float v, float *scratch) {
     $|  const int i = threadIdx.x;
@@ -150,8 +151,9 @@ pub fn exl3_mul1_moe_down_source(
     $|#include <stdint.h>
     $|static __device__ __forceinline__ float \{symbol}_mul1_code(uint32_t state) {
     $|  const uint32_t z = state * 0x83DCD12Du;
-    $|  const int h = 1024 + (z & 255u) + ((z >> 8) & 255u) + ((z >> 16) & 255u) + (z >> 24);
-    $|  return __half2float(__float2half_rn((h * 1774 - 2721792) * 0x1p-18f));
+    $|  uint32_t h;
+    $|  asm("dp4a.u32.u32 %0, %1, 0x01010101, 1024;" : "=r"(h) : "r"(z));
+    $|  return fmaf((float)h, 0.00676727294921875f, -10.3828125f);
     $|}
     $|static __device__ __forceinline__ float \{symbol}_wht128_mix(float v, float *scratch) {
     $|  const int i = threadIdx.x;
@@ -268,8 +270,9 @@ pub fn exl3_mul1_splitk_gemv_source(
     $|#include <stdint.h>
     $|static __device__ __forceinline__ float \{symbol}_mul1_code(uint32_t state) {
     $|  const uint32_t z = state * 0x83DCD12Du;
-    $|  const int h = 1024 + (z & 255u) + ((z >> 8) & 255u) + ((z >> 16) & 255u) + (z >> 24);
-    $|  return __half2float(__float2half_rn((h * 1774 - 2721792) * 0x1p-18f));
+    $|  uint32_t h;
+    $|  asm("dp4a.u32.u32 %0, %1, 0x01010101, 1024;" : "=r"(h) : "r"(z));
+    $|  return fmaf((float)h, 0.00676727294921875f, -10.3828125f);
     $|}
     $|static __device__ __forceinline__ float \{symbol}_wht128_mix(float v, float *scratch) {
     $|  const int i = threadIdx.x;

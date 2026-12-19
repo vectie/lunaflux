@@ -120,6 +120,7 @@ pub fn Flash1214Tp2StagePlan::aot_source_bytes(self : Self) -> Bytes {
       hidden=h,
       intermediate_per_rank=m_tp,
       top_k~,
+      split_k=4,
       trellis_words_u16=48,
     ),
     @expert_src.exl3_mul1_moe_down_source(
@@ -134,6 +135,7 @@ pub fn Flash1214Tp2StagePlan::aot_source_bytes(self : Self) -> Bytes {
       hidden=h,
       intermediate_per_rank=m_tp,
       top_k~,
+      split_k=4,
       trellis_words_u16=40,
     ),
     @expert_src.exl3_mul1_moe_down_source(
