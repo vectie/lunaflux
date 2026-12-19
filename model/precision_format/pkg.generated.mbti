@@ -73,6 +73,48 @@ pub fn Format::name(Self) -> String
 pub fn Format::not_equal(Self, Self) -> Bool
 pub fn Format::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
+pub(all) enum KvCacheContract {
+  LatentBf16
+  LatentFp8E4M3(scale_granularity~ : Int32)
+}
+pub fn KvCacheContract::cache_bytes(Self, pages~ : Int64, page_tokens~ : Int64, latent_dim~ : Int64, layers~ : Int64) -> Int64
+pub fn KvCacheContract::element_bytes(Self) -> Int64
+pub fn KvCacheContract::equal(Self, Self) -> Bool
+pub fn KvCacheContract::not_equal(Self, Self) -> Bool
+pub fn KvCacheContract::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MemoryMapPolicy {
+  StreamedUpload
+  UnifiedZeroCopyMmap(alignment_bytes~ : Int64)
+}
+pub fn MemoryMapPolicy::equal(Self, Self) -> Bool
+pub fn MemoryMapPolicy::not_equal(Self, Self) -> Bool
+pub fn MemoryMapPolicy::to_repr(Self) -> @debug.Repr
+
+pub struct PackedArtifactContract {
+  // private fields
+}
+pub fn PackedArtifactContract::companion_drafter(Self) -> PackedArtifactFormat?
+pub fn PackedArtifactContract::dense_format(Self) -> PackedArtifactFormat
+pub fn PackedArtifactContract::kv_cache(Self) -> KvCacheContract
+pub fn PackedArtifactContract::map_policy(Self) -> MemoryMapPolicy
+pub fn PackedArtifactContract::new(weight_format~ : PackedArtifactFormat, dense_format~ : PackedArtifactFormat, kv_cache~ : KvCacheContract, map_policy~ : MemoryMapPolicy, companion_drafter? : PackedArtifactFormat) -> Self raise PrecisionError
+pub fn PackedArtifactContract::weight_format(Self) -> PackedArtifactFormat
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PackedArtifactFormat {
+  RawSafetensors
+  SwizzledNvFp4Bank(arch~ : String, sector_aligned~ : Bool)
+  QuantizedDenseFp8E4M3
+  QuantizedDenseInt8
+  DFlash2CompanionQ4(block_width~ : Int32)
+}
+pub fn PackedArtifactFormat::equal(Self, Self) -> Bool
+pub fn PackedArtifactFormat::not_equal(Self, Self) -> Bool
+pub fn PackedArtifactFormat::to_repr(Self) -> @debug.Repr
+
 pub struct PackedTensor {
   // private fields
 }

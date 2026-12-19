@@ -40,7 +40,7 @@ test "unique recipes and identical lowering for whole and independent units" {
   )
   assert_eq(
     @glm_tp2_aot.Plan::frozen().alternate(Experts).expert_layout_tag(),
-    @glm_tp2_aot.ExpertLayoutTag::StripedCtaBankK32,
+    @glm_tp2_aot.ExpertLayoutTag::StripedSectorDownPairsK32,
   )
   try @glm_tp2_aot.Plan::parse("packed-serial-masked -use_fast_math") catch {
     _ => ()

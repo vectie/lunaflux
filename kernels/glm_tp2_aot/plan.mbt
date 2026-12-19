@@ -113,13 +113,14 @@ pub fn Plan::name(self : Plan) -> String {
 pub(all) enum ExpertLayoutTag {
   InterleavedK32
   StripedCtaBankK32
+  StripedSectorDownPairsK32
 }
 
 ///|
 pub fn Plan::expert_layout_tag(self : Plan) -> ExpertLayoutTag {
   match self.bank {
     Interleaved => InterleavedK32
-    Striped => StripedCtaBankK32
+    Striped => StripedSectorDownPairsK32
   }
 }
 
@@ -186,7 +187,7 @@ pub fn Plan::defines(self : Plan, part : UnitKind) -> Array[String] {
     }
     defs.push("LF_COMPACT_WORD")
     if self.bank == Striped {
-      defs.append(["LF_CTA_BANK", "LF_CTA_WAVES"])
+      defs.append(["LF_CTA_BANK", "LF_CTA_WAVES", "LF_DOWN_PAIRS", "LF_SECTOR_BANK"])
     }
   }
   if (part == Dsa || whole) && self.scores == RetainExp {

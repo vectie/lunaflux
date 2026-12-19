@@ -107,6 +107,8 @@ struct lf_roce_tp2 {
   pthread_t proxy_thread;
   int proxy_started;
   atomic_int failed;
+  uintptr_t next_pf_ptr;
+  uint32_t next_pf_bytes;
 };
 
 static int lf_roce_pick_gid(const char *hca) {
@@ -474,6 +476,16 @@ struct lf_roce_tp2 *lf_roce_tp2_try_init(lf_nccl_communicator *c) {
   return r;
 }
 
+void lf_roce_tp2_set_next_prefetch(
+  struct lf_roce_tp2 *r,
+  uintptr_t ptr,
+  uint32_t bytes
+) {
+  if (r == NULL) return;
+  r->next_pf_ptr = ptr;
+  r->next_pf_bytes = bytes;
+}
+
 int lf_roce_tp2_try_allreduce_f32(
   struct lf_roce_tp2 *r,
   uintptr_t send_addr,
@@ -486,8 +498,10 @@ int lf_roce_tp2_try_allreduce_f32(
     return 0;
   }
   uint32_t n = (uint32_t)count;
-  uintptr_t pf_ptr = 0;
-  uint32_t pf_bytes = 0;
+  uintptr_t pf_ptr = r->next_pf_ptr;
+  uint32_t pf_bytes = r->next_pf_bytes;
+  r->next_pf_ptr = 0;
+  r->next_pf_bytes = 0;
   void *args[8] = {
     &send_addr,
     &recv_addr,
@@ -508,6 +522,7 @@ int lf_roce_tp2_try_allreduce_f32(
 #else
 
 void lf_roce_tp2_destroy(struct lf_roce_tp2 *r) { (void)r; }
+void lf_roce_tp2_set_next_prefetch(struct lf_roce_tp2 *r, uintptr_t p, uint32_t b) { (void)r; (void)p; (void)b; }
 struct lf_roce_tp2 *lf_roce_tp2_try_init(lf_nccl_communicator *c) { (void)c; return NULL; }
 int lf_roce_tp2_try_allreduce_f32(
   struct lf_roce_tp2 *r, uintptr_t s, uintptr_t d, size_t n, void *st

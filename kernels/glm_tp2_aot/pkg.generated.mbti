@@ -31,6 +31,7 @@ pub(all) enum Axis {
 pub(all) enum ExpertLayoutTag {
   InterleavedK32
   StripedCtaBankK32
+  StripedSectorDownPairsK32
 }
 
 pub struct Plan {
