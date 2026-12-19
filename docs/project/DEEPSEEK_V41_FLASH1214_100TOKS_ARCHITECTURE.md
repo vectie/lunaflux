@@ -219,3 +219,33 @@ Unlike discrete PCIe GPUs, GB10's 20-core Grace ARM CPU and Blackwell GPU share 
 
 ### 7.6 Idle-Time Predictive Turn Prefetch into LunaCake NVMe KV
 - Between user turns or while waiting on external tool calls, use the **20 Grace ARM cores + idle GB10 cycles** to speculatively prefill likely next-turn tool outputs / system branches into LunaCake's `1.75 KB/tok` FP8 MLA KV store on NVMe — turning multi-turn agent TTFT into **`~0–5 ms`**.
+---
+
+## 8. Compiler, Numerical & Systems-Level Frontier
+
+### 8.1 Offline Scale-Folding in LunaCake (`w_norm * su` and `sv_a * su_b`)
+- Every EXL3 linear after RMSNorm computes `H_128(su * RMSNorm(x, w_norm))` — mathematically identical to `H_128((su * w_norm) * (x / rms(x)))`.
+- Folding `su` into `w_norm` offline during LunaCake packing eliminates `su` DRAM loads and one FP32 multiply per element in `wq_a`, `wkv`, `shared_up`, and `head`.
+- For back-to-back linear stages (`wo_a → wo_b`), pre-multiplying `s_ab = sv_a * su_b` eliminates another vector load + multiply on all 40 layers.
+
+### 8.2 Dynamic Online Speculative Depth Controller (`block_size ∈ {1..12}`, up to `300+ tok/s`)
+- A fixed `block_size = 5` wastes verification FLOPs on high-temperature creative text (`T = 1.0`) and leaves speed on the table on high-match code edits / structured outputs.
+- A zero-allocation EWMA acceptance controller dynamically selects `block_size ∈ {1, 2, 4, 6, 8, 12}` per request from the last 4 steps' acceptance rate + Tier-1 NVMe suffix match length:
+  - High-match edits (`block=12` verified in `~35 ms`) → **`300+ tok/s`**!
+  - High-temperature creative prompts (`block=1..2`) → **zero speculative regression**.
+
+### 8.3 FP8 E4M3 Quantized CX7 Collectives for Prefill & Wide Batches (`2×` Faster Prefill AllReduce)
+- Standard BF16 AllReduce transfers `2 B/elem` (~`1.6 GB` across 80 AllReduces for `M = 2048` prefill).
+- Quantizing partial sums to per-128-element **FP8 E4M3** (`1 B/elem + 4 B scale`) immediately before CX7 RDMA write cuts wire traffic **in half** (`2×` faster prefill collectives, saving `~15–30 ms` on `M = 2048` prefill) with `< 0.05%` relative L2 error.
+
+### 8.4 Grace 20-Core NEON/SVE2 Heterogeneous Offload of Latency-Bound Control Ops
+- On GB10's coherent NVLink-C2C UMA, the 20 Grace ARM cores have zero GPU launch overhead (`~0.1 µs` vs `~5 µs` GPU launch).
+- Offloading tiny latency-bound ops — **Engram `F8_E4M3 × F8_E8M0` row dequantization (`2 KB`)**, **CopyFirst NVMe suffix lookup**, **Top-P expert grouping**, and **TP2 argmax finalization** — to Grace NEON/SVE2 concurrently with the GPU stream eliminates GPU launch stalls completely.
+
+### 8.5 Zero-Copy `O(1)` CoW KV-Tree Rollback & Speculative Branch Retention
+- Because DeepSeek-V4.1-Flash writes KV on only 4 layers (`1.75 KB/tok`), ring-pointer rollback (`pos -= rejected`) with branch-indexed CoW page tables makes draft rejection **`O(1)` (0 ns, zero GPU kernel)** and allows retaining rejected speculative KV branches briefly for parallel self-consistency / beam / edit reuse.
+
+### 8.6 3-Tier Context Memory Hierarchy (Hot FP8 → Warm 4-Bit → Cold LunaCake NVMe)
+- **Hot (last 8K + top-512 sparse index):** FP8 E4M3 in GPU L2/UMA (`1.75 KB/tok`).
+- **Warm (8K–256K):** 4-bit block-quantized MLA latent in UMA (`~0.9 KB/tok`, **2× higher long-context concurrency** in the same 2.62 GiB pool).
+- **Cold (> 256K / idle sessions):** `io_uring` `O_DIRECT` pages in LunaCake NVMe (`0 GiB` RAM, restored at `~25 ms` per 100K tokens).
