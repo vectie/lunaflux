@@ -3,39 +3,47 @@ fn attention() -> String {
   let code =
     $|// Token metadata: id, position, compression ratio, live rows.
     $|// Adjacent complex pairs occupy the final 64 coordinates.
-    $|__device__ void rotate_pair(B* a, int j, int position, bool compressed){
+    $|__device__ void rotate_pair(B* a, int j, int position, bool compressed,int start=448){
     $|  float r=powf(compressed?160000.f:10000.f,-float(j)/32.f);
     $|  if(compressed)r*=1.f-(15.f/16.f)*fminf(1.f,fmaxf(0.f,(j-15.f)/10.f));
     $|  float s,c;sincosf(position*r,&s,&c);
-    $|  int i=448+2*j;
+    $|  int i=start+2*j;
     $|  float x=float(a[i]),y=float(a[i+1]);
     $|  a[i]=B(c*x-s*y);a[i+1]=B(c*y+s*x);
     $|}
     $|OP q_norm(B* a,const B* w){
+    $|  a+=blockIdx.y*1280;
     $|  float ss=0;FOR(i,1280){float v=float(a[i]);ss+=v*v;}
     $|  float inv=rsqrtf(sum256(ss)/1280+1.e-20f);
     $|  FOR(i,1280)a[i]=B(float(a[i])*inv*float(w[i]));
     $|}
     $|OP pool2(const int* t,const B* kv,const B* gate,const float* ape,float* prev,B* out){
+    $|  t+=blockIdx.y*4;kv+=blockIdx.y*512;gate+=blockIdx.y*512;out+=blockIdx.y*512;
     $|  int i=threadIdx.x+blockIdx.x*256;
     $|  float v=float(kv[i]),z=float(gate[i])+ape[(t[1]&1)*512+i];
-    $|  if(!(t[1]&1)){prev[i]=v;prev[512+i]=z;}
+    $|  if(gridDim.y>1){
+    $|    if(t[1]&1){float g=sig(z-(float(gate[i-512])+ape[i]));out[i]=B(float(kv[i-512])*(1.f-g)+v*g);}
+    $|  }else if(!(t[1]&1)){prev[i]=v;prev[512+i]=z;}
     $|  else{float g=sig(z-prev[i+512]);out[i]=B(prev[i]*(1.f-g)+v*g);}
     $|}
-    $|OP save_kv(const int* t,const B* a,const B* w,B* cache){
+    $|OP save_kv(const int* t,B* a,const B* w,B* cache){
+    $|  t+=blockIdx.y*4;a+=blockIdx.y*512;
     $|  int pos=t[1],ratio=t[2];bool pooled=gridDim.x==2;
     $|  if(blockIdx.x || (pooled && ratio==2 && !(pos&1)))return;
-    $|  int row=pooled?pos/ratio:pos%128;
+    $|  int row=pooled?pos/ratio:pos%136;
     $|  B* dest=cache+row*512;
     $|  float ss=0;FOR(i,512){float v=float(a[i]);ss+=v*v;}
     $|  float inv=rsqrtf(sum256(ss)/512+1.e-20f);
-    $|  FOR(i,512)dest[i]=B(float(a[i])*inv*float(w[i]));
+    $|  FOR(i,512){dest[i]=B(float(a[i])*inv*float(w[i]));if(pooled)a[i]=dest[i];}
     $|  __syncthreads();
     $|  if(threadIdx.x<32)rotate_pair(dest,threadIdx.x,pooled?row*ratio:pos,ratio>0);
     $|}
-    $|OP attend(const int* t,B* q,const B* window,const B* pooled,const float* sink,B* out){
+    $|OP attend(const int* t,B* q,const B* window,const B* pooled,const float* sink,const int* sel,B* out){
+    $|  t+=blockIdx.y*4;q+=blockIdx.y*32768;out+=blockIdx.y*32768;sel+=blockIdx.y*512;
     $|  const int pos=t[1],ratio=t[2],h=blockIdx.x,tid=threadIdx.x;
-    $|  const int nw=min(pos+1,128),n=nw+(ratio?(pos+1)/ratio:0);
+    $|  const int nw=min(pos+1,128),nc=ratio?(pos+1)/ratio:0,n=nw+min(nc,512);
+    $|  __shared__ int offsets[640];
+    $|  FOR(j,n)offsets[j]=512*(j<nw?(j+128*((pos-j)/128))%136:nc>512?sel[j-nw]:j-nw);
     $|  __shared__ float weights[640];
     $|  __shared__ float query[512];
     $|  B* x=q+512*h;
@@ -45,24 +53,36 @@ fn attention() -> String {
     $|  __syncthreads();
     $|  int lane=tid%32;
     $|  for(int j=tid/32;j<n;j+=8){
-    $|    const B* key=j<nw?window+j*512:pooled+(j-nw)*512;
+    $|    const B* key=j<nw?window+offsets[j]:pooled+offsets[j];
     $|    float d=0;
     $|    for(int i=lane;i<512;i+=32)d+=query[i]*float(key[i]);
     $|    for(int s=16;s;s>>=1)d+=__shfl_xor_sync(0xffffffff,d,s);
     $|    if(!lane)weights[j]=d*0.044194173824f;
     $|  }
     $|  __syncthreads();
+    $|  // Parallel extrema and exponentials. Retain the checkpoint order
+    $|  // of the denominator and value reductions.
+    $|  __shared__ float partial[8],den;
+    $|  float peak=sink[h];FOR(j,n)peak=fmaxf(peak,weights[j]);
+    $|  for(int d=16;d;d>>=1)peak=fmaxf(peak,__shfl_xor_sync(0xffffffff,peak,d));
+    $|  if(!lane)partial[tid/32]=peak;
+    $|  __syncthreads();
+    $|  peak=partial[tid%8];
+    $|  for(int d=4;d;d>>=1)peak=fmaxf(peak,__shfl_xor_sync(0xffffffff,peak,d));
+    $|  FOR(j,n)weights[j]=expf(weights[j]-peak);
+    $|  __syncthreads();
     $|  if(!tid){
-    $|    float m=sink[h]; for(int j=0;j<n;j++)m=fmaxf(m,weights[j]);
-    $|    float den=expf(sink[h]-m);
-    $|    for(int j=0;j<n;j++){weights[j]=expf(weights[j]-m);den+=weights[j];}
-    $|    for(int j=0;j<n;j++)weights[j]/=den;
+    $|    float sum=expf(sink[h]-peak);
+    $|    for(int j=0;j<n;j++)sum+=weights[j];
+    $|    den=sum;
     $|  }
+    $|  __syncthreads();
+    $|  FOR(j,n)weights[j]/=den;
     $|  __syncthreads();
     $|  B* y=out+512*h;
     $|  FOR(i,512){
     $|    float z=0;
-    $|    for(int j=0;j<n;j++)z+=weights[j]*float(j<nw?window[j*512+i]:pooled[(j-nw)*512+i]);
+    $|    for(int j=0;j<n;j++)z+=weights[j]*float(j<nw?window[offsets[j]+i]:pooled[offsets[j]+i]);
     $|    y[i]=B(z);
     $|  }
     $|  __syncthreads();

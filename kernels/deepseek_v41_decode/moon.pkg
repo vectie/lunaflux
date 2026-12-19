@@ -1,7 +1,6 @@
 import {
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/buffer",
-  "vectie/lunaflux/kernels/selected_expert_mlp_cuda_source" @exl,
 }
 
 supported_targets = "native"

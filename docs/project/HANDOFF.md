@@ -3,7 +3,9 @@
 ## 2026-12-20 · [DeepSeek 1214 dual Spark preparation and text serving](../DEEPSEEK_1214_SPARK.md)
 
 - The 1214 checkpoint stores six Engram tensors in the preceding layer’s shard. Bind by header name across each stage. Test chat across both ranks after loading. Health and model discovery do not touch the decoding path.
-- The 512-token serving ceiling is the first sparse-index boundary. It is not 512K. Longer sequences need the learned index and block prefill.
+- The old 512 limit was the learned shortlist width. Count template tokens with `lf-chat count`. Keep the two independent budgets and test both 513 and 1,026 positions. At 16,385 positions also check the second-stage block shortlist. A successful count or synthetic last-slot check does not prove end-to-end document retrieval.
+- Deploy matching stage binaries and graph modules. Wait for queued work before overwriting the previous hidden state or releasing the stream after a disconnect. Measure the first real chat after both ranks are ready.
+- The TP2 harness counts candidate rows with reused allocation data. Measure accepted output on the actual service before citing its numbers. The current service uses a sequential two-stage decode and overlaps only prompt chunks.
 - Read the nested 5120-wide EXL3 text profile separately. The V4 FP8 path rejects it. A successful source generator build does not establish a linked 1214 generation path.
 - Check the real little-endian Engram magic and the prime-bucket boundaries from the new map. Both ranks need the full EXL3 set and their own two external tables.
 - Bind the half-bit width from each trellis shape. Never run the old three-bit decoder on a 2.5-bit allocation. The original expert projection missed the circular bit order, mul1 codebook and both rotations.

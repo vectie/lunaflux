@@ -2,6 +2,21 @@
 const MODEL = "deepseek-v4.1-flash-1214"
 
 ///|
+const CHUNK = 8
+
+///|
+const INPUT_LIMIT = 524288
+
+///|
+const OUTPUT_LIMIT = 16384
+
+///|
+const CAPACITY : Int32 = INPUT_LIMIT + OUTPUT_LIMIT
+
+///|
+const BODY_LIMIT = 8388608
+
+///|
 #derive(FromJson)
 priv struct Message {
   role : String
@@ -16,6 +31,16 @@ priv struct Chat {
   max_tokens : Int32?
   max_completion_tokens : Int32?
   stream : Bool?
+}
+
+///|
+fn Chat::budget(chat : Chat) -> Int32 {
+  chat.max_completion_tokens.unwrap_or(chat.max_tokens.unwrap_or(128))
+}
+
+///|
+fn Chat::valid_budget(chat : Chat) -> Bool {
+  chat.budget() > 0 && chat.budget() <= OUTPUT_LIMIT
 }
 
 ///|
@@ -45,9 +70,12 @@ fn encode(
     let result = spec.encode_text(
       msg.content,
       special_policy=AsOrdinary,
-      output_limit=512,
+      output_limit=INPUT_LIMIT,
       truncation=RejectOverflow,
     )
+    guard ids.length() + result.token_ids.length() <= INPUT_LIMIT else {
+      fail("input too long")
+    }
     for t in result.token_ids {
       ids.push(t)
     }
@@ -57,7 +85,7 @@ fn encode(
   }
   ids.push(128804)
   ids.push(128822)
-  guard ids.length() < 512 else { fail("prompt exceeds 512-token context") }
+  guard ids.length() <= INPUT_LIMIT else { fail("prompt exceeds input limit") }
   ids
 }
 
@@ -90,9 +118,7 @@ async fn generate(
   let start = @env.now()
   let req = "chatcmpl-\{start}"
   let created = (start / 1000UL).to_int()
-  let limit = chat.max_completion_tokens
-    .unwrap_or(chat.max_tokens.unwrap_or(128))
-    .min(512 - ids.length())
+  let limit = chat.budget()
   if stream {
     c.send_response(200, "OK", extra_headers={
       "Content-Type": "text/event-stream",
@@ -102,9 +128,25 @@ async fn generate(
   }
   let history = []
   let mut token = 0
-  for id in ids {
-    history.push(id)
-    token = advance(g, t, peer, history)
+  let mut heartbeat = start
+  while history.length() < ids.length() {
+    let pos = history.length()
+    let n = if ids.length() - pos >= CHUNK { CHUNK } else { 1 }
+    token = advance(
+      g,
+      t,
+      peer,
+      history,
+      Array::makei(n, fn(j) { ids[pos + j] }),
+      pos + n == ids.length(),
+    )
+    // SSE comments keep intermediaries alive during long prefills. A
+    // disconnected peer also releases the single admission before decode.
+    if stream && @env.now() - heartbeat >= 15000UL {
+      c.write(": prefill\n\n")
+      c.flush()
+      heartbeat = @env.now()
+    }
   }
   let first = @env.now()
   let output = []
@@ -141,8 +183,7 @@ async fn generate(
     if output.length() == limit {
       break
     }
-    history.push(token)
-    token = advance(g, t, peer, history)
+    token = advance(g, t, peer, history, [token], true)
   }
   let usage : Json = {
     "prompt_tokens": ids.length(),
@@ -220,14 +261,16 @@ async fn serve(
                 "id": MODEL,
                 "object": "model",
                 "owned_by": "lunaflux",
-                "max_model_len": 512,
+                "max_model_len": CAPACITY,
+                "max_input_tokens": INPUT_LIMIT,
+                "max_output_tokens": OUTPUT_LIMIT,
               },
             ],
           })
         (Post, "/v1/chat/completions") => {
           let b = @buffer.Buffer()
           while body.read_some(max_len=8192) is Some(part) {
-            if b.length() + part.length() > 65536 {
+            if b.length() + part.length() > BODY_LIMIT {
               reply(c, 413, { "error": "request too large" })
               return
             }
@@ -245,14 +288,15 @@ async fn serve(
             reply(c, 404, { "error": "unknown model" })
             return
           }
-          if chat.max_completion_tokens.unwrap_or(chat.max_tokens.unwrap_or(1)) <
-            1 {
+          if !chat.valid_budget() {
             reply(c, 400, { "error": "invalid max_tokens" })
             return
           }
           let ids = encode(spec, chat.messages) catch {
             _ => {
-              reply(c, 400, { "error": "expected text turns within 512 tokens" })
+              reply(c, 400, {
+                "error": "expected text turns within 524288 tokens",
+              })
               return
             }
           }

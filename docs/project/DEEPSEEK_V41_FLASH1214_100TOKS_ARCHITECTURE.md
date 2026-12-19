@@ -1,23 +1,31 @@
 # DeepSeek-V4.1-Flash-1214 on 2× DGX Spark (CX7): Architecture for 100–200+ tok/s
 
-This document captures the verified baseline, the code/kernel optimizations, the
+This document captures the prototype baseline, the code/kernel optimizations, the
 NVMe/disk compute-shortening architecture, and the full hardware capabilities of
 two Blackwell GB10 DGX Sparks connected via ConnectX-7 (CX7) RoCEv2.
 
 ---
 
-## 1. Verified Baseline (`b4207206`, `.178` ↔ `.179`)
+## 1. TP2 kernel harness baseline (`b4207206`, `.178` ↔ `.179`)
 
-All numbers below are measured live on `.178` (`rocep1s0f1`, `10.0.22.1`) and
+**Scope correction, 2026-12-20.** The following figures describe the TP2
+prototype. They cannot be used as completed chat throughput. The v4 harness
+reuses trellis buffers and runs communication after the graph. The v6
+harness adds fixed overheads, counts candidate rows regardless of acceptance,
+and estimates prefill from two projections. See [the live service results](../DEEPSEEK_1214_SPARK.md#dual-gb10-measurements-2026-12-20)
+for a comparison that includes the full checkpoint, routing, attention,
+Engram and token delivery.
+
+The hardware used for these probes is `.178` (`rocep1s0f1`, `10.0.22.1`) and
 `.179` (`rocep1s0f0`, `10.0.22.2`) using pure MoonBit AOT CUDA codegen
 (`dsv41_flash1214.cubin`, `sm_121a`, zero `#ifdef`, zero Python/PyTorch):
 
 | Metric | MiaAI-Lab 1214 Target | LunaFlux Current (`b4207206`) | Target After This Plan |
 | :--- | :---: | :---: | :---: |
-| **C=1 Raw Decode** (`EXPERT_TOPP=0.85`) | `66.2 tok/s` (`15.1 ms`) | `52.5 tok/s` (`19.06 ms`) | **`64–69 tok/s`** (`14.5–15.5 ms`) |
-| **C=4 Decode** (`EXPERT_TOPP=0.85`) | `129.6 tok/s` (`30.9 ms`) | `103.6 tok/s` (`38.60 ms`) | **`138–148 tok/s`** (`27–29 ms`) |
-| **C=1 Speculative / Disk-Draft (`LIVE=6`)** | `196.4 tok/s` | `120.9 tok/s` (undeduplicated) | **`110–215 tok/s`** (3–5.5 accept) |
-| **Prefill** | `3,005 tok/s` | `1,692 tok/s` (`M=512` BF16) | **`3,500–5,000+ tok/s`** (FP8 TC) |
+| **C=1 simulated decode step** (`EXPERT_TOPP=0.85`) | `66.2 tok/s` (`15.1 ms`) | `52.5 tok/s` (`19.06 ms`) | **`64–69 tok/s`** (`14.5–15.5 ms`) |
+| **C=4 simulated decode step** (`EXPERT_TOPP=0.85`) | `129.6 tok/s` (`30.9 ms`) | `103.6 tok/s` (`38.60 ms`) | **`138–148 tok/s`** (`27–29 ms`) |
+| **C=1 candidate positions / Disk-Draft (`LIVE=6`)** | `196.4 tok/s` | `120.9 tok/s` (undeduplicated) | **`110–215 tok/s`** (3–5.5 accept) |
+| **Prefill estimate** | `3,005 tok/s` | `1,692 tok/s` (`M=512` BF16) | **`3,500–5,000+ tok/s`** (FP8 TC) |
 | **Direct RoCEv2 (80× 10 KB AllReduce)** | RoCEv2 | **`0.58 ms`** (`7.24 µs/op`) | **`0.24–0.40 ms`** (GDA + dual-rail) |
 | **Engram GPU Budget** | `0 GiB` | **`0 GiB`** (`mmap` `r{0,1}of2.bin`) | **`0 GiB`** (+ CX7 `RDMA_READ`) |
 | **1.5M FP8 MLA KV Pool** | `2.62 GiB/rank` | **`2.62 GiB/rank`** (4 KV layers) | **`2.62 GiB/rank`** (+ LunaCake NVMe) |

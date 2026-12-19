@@ -1,9 +1,10 @@
 # DeepSeek V4.1 Flash 1214 on two GB10s
 
-The short-context text service uses native LunaFlux CUDA on two GB10s.
+The text service uses native LunaFlux CUDA on two GB10s.
 It reads LunaCake artifacts directly. The current public model name is
 `deepseek-v4.1-flash-1214`. Initial qualification used `c0d86975`. The
-service uses the EXL3 generator from `b4207206` with FP16 checkpoint scales.
+service uses the native EXL3 packet decoder in `kernels/deepseek_v41_decode`
+with FP16 checkpoint scales.
 A build of the checkpoint export command alone cannot serve chat.
 
 ## Revisions and inputs
@@ -203,29 +204,124 @@ Engram layers 1 and 14 reside in safetensors files 00001 and 00014,
 alongside the preceding layer. Filtering by the primary layer silently
 loses six tensors, even though the checkpoint is complete.
 
-## Limits and acceptance
+## Capacity and execution
 
-The nested text profile advertises 1,048,576 positions. The initial service
-admits **512 tokens including the prompt, template and answer**. This keeps
-every eligible compressed position within index_topk=512. Lifting that
-limit requires the actual sparse indexer, position-safe cache ownership,
-chunked prefill, long-context retrieval tests and memory budgets on each
-device. A 524,288-token prompt and 16,384-token completion need at least
-540,672 positions plus template overhead. The checkpoint supports this
-range. This build does not.
+The service accepts up to 524,288 **serialized prompt tokens**, including
+BOS and chat delimiters, and up to 16,384 new tokens. The two budgets are
+independent. The HTTP request limit is 8 MiB. Preflight the actual request
+without loading weights or logging document text.
 
-Short-text smoke results through the private gateway forward on both Sparks,
-with the new kernel and a warmed model, 2026-12-20:
+~~~sh
+lf-chat count "$root" request.json
+~~~
 
-| Prompt | Tokens in / out | Time | Result |
-| --- | ---: | ---: | --- |
-| Capital of China | 15 / 5 | 6.37 s | 中国的首都是北京。 |
-| Recall a name from conversation history, SSE | 24 / 4 | 8.89 s | 你叫小林。 and DONE |
-| A short invitation | 21 / 16 | 11.80 s | 欢迎来到未来科学城，小小探索家们！未来等你来发现！ |
-| Recall across the 128-token local window | 138 / 2 | 43.47 s | 松果 |
+Use SSE for long jobs. The engine emits a comment every 15 seconds while
+prefilling and flushes it to detect disconnections. Clients should ignore
+comments. A proxy with a hard four-minute lifetime still cuts off a healthy
+stream. Verify per-read timeouts, proxy buffering and the independent public
+request body limit before advertising the private engine limits publicly.
+Only one sequence can occupy the pair at a time.
 
-These timings include prefill. They measure the private inference path only.
-A 68-token cap cut off a longer arithmetic explanation with a stray English
-fragment. Do not infer general answer quality or long-context accuracy from
-these smoke cases. The warm path currently spends about 0.32 s per token,
-including each prompt token. The first performance priority is block prefill.
+The stage protocol changed. Upgrade or roll back both executables and their
+matching cubins together. Preserve the old service files and private runtime
+token. A vocabulary projection runs only for the last prompt row and each
+generated step. The 8-row prompt path shares each dense matrix load over
+four rows. Stage 1 queues the graph, serves the next chunk's Engram lookup
+and fences before reusing activations. Decode still executes stages 0 and 1
+in sequence. No tensor-parallel collective is active in this service.
+
+* Cache each CUDA Graph by width, sparse path and whether logits are needed.
+  Bind the gate, up and down offsets for 384 routed experts and the shared
+  expert at load time. Keep all six selected experts and the shared expert.
+  Matrix packets share reads across two output columns in original FMA order.
+* Preserve the logical 128-token local window with 136 physical slots. A
+  full chunk always starts at an even position. The 2:1 compressor consumes
+  preceding even rows in the chunk. A singleton carries its unfinished pair.
+* Layers 2, 8 and 14 each store 270,336 pairs on the first GPU. Layer 20 on
+  the second GPU stores 540,672 rows. Each entry stores 512 BF16 features
+  and 128 BF16 index coordinates. This costs 990 MiB and 660 MiB respectively,
+  excluding local windows and scratch. Write the index before it is needed.
+* Above 512 visible rows, rank only causally visible keys. Refresh the
+  selection at layers 2, 8, 14, 20, 24, 28, 32 and 36. Above 16,384 rows,
+  layer 20 retains 2,048 blocks of eight for later reindexing. A stable
+  cutoff keeps earlier positions on ties. No cache truncation or CPU spill.
+
+## Dual GB10 measurements, 2026-12-20
+
+Use the same six SSE requests in order, greedy, one stream, from the
+management host to the private runtime. Time first nonempty content and
+the final usage event separately. Decode below is (generated tokens minus
+one) divided by seconds after first content, including stop overhead.
+Measure total time across all six requests. Each set consumed 107 prompt
+and 142 output tokens. Graph creation is included on a cache miss.
+
+| Stage | Total seconds | Median first content, seconds | Counting tok/s | Chinese explanation tok/s |
+| --- | ---: | ---: | ---: | ---: |
+| Original single-token path | 77.58 | 5.379 | 3.119 | 3.067 |
+| Graph and chunking, run 1 | 16.94 | 0.711 | 11.087 | 10.951 |
+| Graph and chunking, run 2 | 15.38 | 0.603 | 12.050 | 11.829 |
+| Overlap and parallel reductions, run 1 | 15.27 | 0.543 | 11.700 | 11.656 |
+| Overlap and parallel reductions, run 2 | 13.54 | 0.432 | 12.893 | 12.608 |
+| Overlap and parallel reductions, run 3 | 13.47 | 0.437 | 12.994 | 12.665 |
+| Final binary, run 1 | 15.19 | 0.552 | 11.818 | 11.613 |
+| Final binary, run 2 | 13.53 | 0.437 | 12.913 | 12.684 |
+| Final binary, run 3 | 13.51 | 0.432 | 12.978 | 12.632 |
+
+The final binary `6fa64e90` used the same `a8e89cd0` image and added the
+offline count and the SSE heartbeat. At 1,146 tokens the first comment
+arrived after 15.083 s, content after 18.60 s. A 16,384-token budget was
+accepted and the model stopped after two tokens.
+
+All 48 comparisons matched the original text, prompt and completion counts
+and finish reason. The counting prompt intentionally stops at the 64-token
+cap. These are regression samples, not a general accuracy benchmark.
+
+| Task | Prompt or turns in order | Output cap |
+| --- | --- | ---: |
+| Capital | 中国的首都是哪座城市？用一句话回答。 | 28 |
+| Recall | 我叫小林，请记住我的名字。 → 好的，小林。 → 我叫什么名字？ | 18 |
+| Invitation | 帮我写一句简短的中文欢迎语，给来参观未来科学城的小朋友。 | 72 |
+| Count | 请从1数到50，用逗号分隔。 | 64 |
+| Arithmetic | 9乘以7是多少？只回复数字。 | 12 |
+| Explain | 请解释白天的天空为什么是蓝色的。请用两句话。 | 66 |
+
+Retrieval used an initial 松果 marker, 185 or 683 repeated daily weather
+records, then a request for the original two characters. Both returned
+松果. At 1,146 input tokens, total time dropped from 31.52 to 18.74 seconds
+with overlap. At 4,134 tokens it took 67.18 seconds. These lengths exercise
+both compression thresholds. The second-stage block shortlist beyond
+16,384 was exercised separately with synthetic data.
+
+The real tokenizer admitted 524,284 repetitions of ` a` plus four chat
+tokens and 16,384 reserved output positions. Increasing either budget by
+one was rejected. Compute Sanitizer checks used actual CUDA kernels at the
+final position, testing both compression ratios and both widths. Verified
+KV writes, index scoring, block selection, reindex and attention, including
+the final key. CPU sorts agreed on ascending, descending, equal and mixed
+scores. Four EXL3 widths matched the previous GPU kernel byte for byte.
+No memory errors or leaks were reported. This does **not** establish a
+completed 512K prompt plus 16K generated answer. At even the short 4K
+throughput the pair would be busy for hours, with additional scoring cost
+at longer lengths.
+
+## Comparing other performance numbers
+
+[GLM 1104](https://github.com/MiaAI-Lab/GLM-5.3-Flash-DGX-Sparks-1104)
+reports 47.8 tokens/s for one stream of prose and 87.3 aggregate at four.
+[DeepSeek 1214](https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks)
+reports 66.2 and 129.6 respectively, with different sampling. Its greedy
+bench reports 55.9 for one stream and 119.3 aggregate. No reference server
+was started on the occupied pair.
+
+The [architecture proposal](project/DEEPSEEK_V41_FLASH1214_100TOKS_ARCHITECTURE.md)
+uses a different TP2 workload. The available v4 benchmark reuses two
+300 MiB trellis allocations for 40 layers and zeros the router. It runs 80
+real RoCE exchanges after graph synchronization. The v6 benchmark adds
+fixed communication and router estimates, counts all LIVE rows and estimates
+prefill from two dense projections. Neither harness checks accepted tokens
+against an actual chat. Use those figures for kernel planning only.
+
+Before introducing speculative decoding, bind the real two-rank weights
+and activations to TP2, include reductions where later kernels consume
+their results, then compare greedy outputs. Report accepted tokens,
+fallback cost and end-to-end stream times independently of candidate width.

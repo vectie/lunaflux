@@ -80,27 +80,45 @@ async fn worker(g : GPU, t : Tables, port : String) -> Unit {
     let (c, _) = listener.accept()
     defer c.close()
     let history = []
+    let mut pending : @device.OrderedKernelExecutor? = None
+    defer (if pending is Some(q) { finish(q) catch { _ => () } })
     try {
-      while history.length() < 512 {
+      while history.length() < CAPACITY {
         let msg = c.read_exactly(8)
-        let id = le(msg, 0)
         let pos = history.length()
-        guard pos == le(msg, 4) && id >= 0 && id < 129280 else {
-          fail("invalid step")
+        let n = le(msg, 0)
+        let head = le(msg, 4) == 1
+        guard valid_chunk(pos, n) else { fail("invalid chunk") }
+        let data = c.read_exactly(n * 4)
+        let ids = Array::makei(n, fn(i) { le(data, 4 * i) })
+        let remote = @buffer.Buffer()
+        for id in ids {
+          guard id >= 0 && id < 129280 else { fail("invalid step") }
+          history.push(id)
+          remote.write_bytesview(t.rows(history))
         }
-        history.push(id)
-        c.write(t.rows(history))
-        let hidden = c.read_exactly(40960 + 100)
-        g.put("x", hidden[:40960].to_owned())
-        g.put("mix", hidden[40960:].to_owned())
-        g.step(1, id, pos, [])
-        let result = @buffer.Buffer()
-        result.write_int_le(g.next_token())
-        c.write(result.to_bytes())
+        c.write(remote.to_bytes())
+        let hidden = c.read_exactly(n * (40960 + 100))
+        // Stage 1 of the preceding chunk runs while the peer computes
+        // stage 0. Fence only before reusing the device activation buffers.
+        if pending is Some(q) {
+          pending = None
+          finish(q)
+        }
+        g.put("x", hidden[:40960 * n].to_owned())
+        g.put("mix", hidden[40960 * n:].to_owned())
+        let q = g.submit(1, ids, pos, head)
+        if head {
+          finish(q)
+          c.write(g.get("chosen"))
+        } else {
+          pending = Some(q)
+        }
       }
     } catch {
       e =>
-        if e.to_string().contains("EndOfFile") == false {
+        if !e.to_string().contains("EndOfFile") &&
+          !e.to_string().contains("ReaderClosed") {
           println("peer ended after \{history.length()} tokens: \{e}")
         }
     }
@@ -108,32 +126,52 @@ async fn worker(g : GPU, t : Tables, port : String) -> Unit {
 }
 
 ///|
+/// The next chunk can cross the wire before the second stage finishes.
+/// Its Engram reply provides the pipeline's natural backpressure.
 async fn advance(
   g : GPU,
   t : Tables,
   c : @socket.Tcp,
   history : Array[Int32],
+  ids : Array[Int32],
+  head : Bool,
 ) -> Int32 {
-  let id = history[history.length() - 1]
-  let pos = history.length() - 1
+  let n = ids.length()
+  let pos = history.length()
   let msg = @buffer.Buffer()
-  msg.write_int_le(id)
-  msg.write_int_le(pos)
-  c.write(msg.to_bytes())
-  let own = t.rows(history)
-  let other = c.read_exactly(12288)
-  let both = []
-  for j in 0..<2 {
-    let b = @buffer.Buffer()
-    b.write_bytesview(own[j * 6144:(j + 1) * 6144])
-    b.write_bytesview(other[j * 6144:(j + 1) * 6144])
-    both.push(b.to_bytes())
+  msg.write_int_le(n)
+  msg.write_int_le(if head { 1 } else { 0 })
+  for id in ids {
+    msg.write_int_le(id)
   }
-  g.step(0, id, pos, both)
+  c.write(msg.to_bytes())
+  let own = []
+  for id in ids {
+    history.push(id)
+    own.push(t.rows(history))
+  }
+  let other = c.read_exactly(12288 * n)
+  for j, l in [1, 14] {
+    let b = @buffer.Buffer()
+    for r, data in own {
+      let off = r * 12288 + j * 6144
+      b.write_bytesview(data[j * 6144:(j + 1) * 6144])
+      b.write_bytesview(other[off:off + 6144])
+    }
+    g.put("eng\{l}", b.to_bytes())
+  }
+  finish(g.submit(0, ids, pos, false))
   let hidden = @buffer.Buffer()
-  hidden.write_bytesview(g.get("x"))
-  hidden.write_bytesview(g.get("mix"))
+  hidden.write_bytesview(
+    g.buffers["x"].copy_to_host(0L, (n * 40960).to_int64()),
+  )
+  hidden.write_bytesview(
+    g.buffers["mix"].copy_to_host(0L, (n * 100).to_int64()),
+  )
   c.write(hidden.to_bytes())
+  if !head {
+    return -1
+  }
   let token = le(c.read_exactly(4), 0)
   guard token >= 0 && token < 129280 else { fail("invalid next token") }
   token

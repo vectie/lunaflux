@@ -93,6 +93,7 @@ pub fn load_checkpoint_tokenizer(
   tokenizer_label : String,
   vocabulary_size~ : Int32,
   maximum_tokens~ : Int32,
+  maximum_bytes~ : Int32 = 1048576,
 ) -> @tokenizer.TokenizerSpec raise {
   load_tokenizer(
     root,
@@ -104,7 +105,7 @@ pub fn load_checkpoint_tokenizer(
       max_json_depth=16,
     ),
     limits={
-      max_input_bytes: 1048576,
+      max_input_bytes: maximum_bytes,
       max_output_tokens: maximum_tokens,
       max_decoded_bytes: 1048576,
       max_vocab_entries: vocabulary_size,

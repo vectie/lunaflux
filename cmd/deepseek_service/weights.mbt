@@ -8,12 +8,21 @@ priv struct GPU {
   functions : Map[String, @device.Function]
   memory : Array[@device.Allocation]
   regions : Map[String, @device.KernelArgument]
-  shapes : Map[String, String]
+  launches : Array[@device.OrderedKernelLaunch]
+  graphs : Map[String, @device.OrderedKernelExecutor]
+  mut rows : Int32
+  mut token : String
+  mut shard : String
   buffers : Map[String, @device.Allocation]
 }
 
 ///|
 fn GPU::close(g : GPU) -> Unit {
+  for _, q in g.graphs {
+    q.close() catch {
+      _ => ()
+    }
+  }
   for _, f in g.functions {
     f.close() catch {
       _ => ()
@@ -91,6 +100,8 @@ fn GPU::run(
   symbol : String,
   blocks : Int32,
   args : Array[String],
+  slots~ : Int32 = 1,
+  reuse~ : Int32 = 1,
 ) -> Unit raise {
   let f = match g.functions.get(symbol) {
     Some(f) => f
@@ -102,19 +113,30 @@ fn GPU::run(
   }
   let dims = @device.KernelLaunchDimensions::new(
     grid_x=blocks,
-    grid_y=1,
-    grid_z=1,
-    block_x=if symbol.has_prefix("mat_") { 128 } else { 256 },
+    grid_y=g.rows / reuse,
+    grid_z=slots,
+    block_x=if symbol == "transform" || symbol.has_prefix("mat_") {
+      128
+    } else {
+      256
+    },
     block_y=1,
     block_z=1,
     shared_memory_bytes=0,
   )
   let params = []
   for key in args {
+    let key = if key == "token" { g.token } else { key }
     guard g.regions.get(key) is Some(p) else { fail("missing tensor: " + key) }
     params.push(p)
   }
-  f.launch_synchronous(dims, @device.KernelArguments::new(params[:]), g.stream)
+  g.launches.push(
+    @device.OrderedKernelLaunch::new(
+      f,
+      dims,
+      @device.KernelArguments::new(params[:]),
+    ),
+  )
 }
 
 ///|
@@ -160,6 +182,9 @@ fn GPU::load_shard(
     g.ctx.copy_from_fixed_host(a, block, 0L, pos, len.to_int64())
     pos += len.to_int64()
   }
+  g.regions["shard\{layer}"] = region(a, 0L, size - start)
+  let offsets : Map[String, Int64] = Map([])
+  let shapes : Map[String, (Int32, Int32, Int32)] = Map([])
   for key, t in entries {
     // Shards group tensors by byte budget. Engram 1 lives in shard 0.
     if !key.has_prefix("layers.") &&
@@ -171,23 +196,96 @@ fn GPU::load_shard(
     guard t is { "data_offsets": [Number(lo, ..), Number(hi, ..)], .. } else {
       fail("offsets")
     }
+    offsets[key] = lo.to_int64()
     g.regions[key] = region(a, lo.to_int64(), (hi - lo).to_int64())
     if key.has_suffix(".trellis") {
       guard t is { "shape": [Number(k, ..), Number(m, ..), Number(w, ..)], .. } else {
         fail("EXL3 shape")
       }
       let name = key[:key.length() - 8].to_owned()
-      g.shapes[name] = "mat_\{k.to_int()*16}_\{m.to_int()*16}_\{w.to_int()}"
+      shapes[name] = (k.to_int() * 16, m.to_int() * 16, w.to_int())
     }
+  }
+  // Validate the checkpoint layout once before handing offsets to CUDA.
+  fn table(
+    id : String,
+    keys : Array[String],
+    k : Int32,
+    n : Int32,
+  ) -> Unit raise {
+    let data = @buffer.Buffer()
+    for j, key in keys {
+      let down = keys.length() > 8 && j % 3 == 2
+      let (kin, nout) = if down { (n, k) } else { (k, n) }
+      guard shapes.get(key) is Some((a, b, w)) &&
+        a == kin &&
+        b == nout &&
+        (w == 40 || w == 48 || w == 80 || w == 96) else {
+        fail("unexpected matrix " + key)
+      }
+      for
+        (suffix, bytes) in [
+          (".trellis", kin * nout / 128 * w),
+          (".suh", kin * 2),
+          (".svh", nout * 2),
+        ] {
+        let name = key + suffix
+        guard offsets.get(name) is Some(off) &&
+          entries.get(name)
+          is Some({ "data_offsets": [Number(lo, ..), Number(hi, ..)], .. }) &&
+          (hi - lo).to_int64() == bytes.to_int64() else {
+          fail("invalid matrix extent " + name)
+        }
+        data.write_int64_le(off)
+      }
+      data.write_int64_le((w / 8).to_int64())
+    }
+    g.buffer(id, data.length())
+    g.put(id, data.to_bytes())
+  }
+  let p = "layers.\{layer}."
+  let a = p + "attn."
+  let f = p + "ffn."
+  let keys = []
+  for i in 0..<385 {
+    let prefix = if i == 384 {
+      f + "shared_experts."
+    } else {
+      f + "experts.\{i}."
+    }
+    for suffix in ["w1", "w3", "w2"] {
+      keys.push(prefix + suffix)
+    }
+  }
+  table(f, keys, 5120, 2304)
+  let slices = Array::makei(8, fn(i) { a + "wo_a.slice.\{i}" })
+  table(a + "wo_a", slices, 4096, 1024)
+  for
+    (key, k, n) in [
+      ("wq_a", 5120, 1280),
+      ("wq_b", 1280, 32768),
+      ("wkv", 5120, 512),
+      ("wo_b", 8192, 5120),
+    ] {
+    table(a + key, [a + key], k, n)
+  }
+  if index_layer(layer) {
+    let name = a + "indexer.wq_b"
+    table(name, [name], 1280, 4096)
+  }
+  if layer == 39 {
+    table("head", ["head"], 5120, 129280)
   }
   println("loaded layer=\{layer} bytes=\{size}")
 }
 
 ///|
-fn GPU::init_scratch(g : GPU) -> Unit raise {
+fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
   for
     (name, bytes) in [
-      ("token", 16),
+      ("token0", 16),
+      ("token1", 16),
+      ("token2", 16),
       ("x", 40960),
       ("mix", 100),
       ("in", 10240),
@@ -202,28 +300,36 @@ fn GPU::init_scratch(g : GPU) -> Unit raise {
       ("router", 768),
       ("ids", 24),
       ("prob", 24),
-      ("gate", 4608),
-      ("up", 4608),
-      ("act", 4608),
+      ("gu", 14 * 4608),
+      ("hx", 14 * 5120 * 4),
+      ("act", 7 * 4608),
       ("partial", 71680),
-      ("eng", 12288),
+      ("eng1", 12288),
+      ("eng14", 12288),
       ("eng_out", 51200),
-      ("head_out", 258560),
+      ("ik", 256),
+      ("iq", 8192),
+      ("iw", 64),
+      ("sel", 512 * 4),
+      ("list", 2048 * 4),
+      ("score", CAPACITY * 4),
+      ("maxima", CAPACITY / 8 * 4),
     ] {
-    g.buffer(name, bytes)
+    g.buffer(name, bytes * CHUNK)
   }
-  for i in 0..<8 {
-    g.view_slice("o_in\{i}", "attention", i * 8192, 8192)
-    g.view_slice("o_out\{i}", "oa", i * 2048, 2048)
-  }
-  for j in 0..<7 {
-    g.view_slice("part\{j}", "partial", j * 10240, 10240)
+  g.buffer("head_out", 258560)
+  g.buffer("chosen", 4)
+  for rows in [1, CHUNK] {
+    g.view_slice("x\{rows}", "x", (rows - 1) * 40960, 40960)
+    g.view_slice("mix\{rows}", "mix", (rows - 1) * 100, 100)
   }
   for i in 0..<20 {
-    g.buffer("window\{i}", 128 * 1024)
+    g.buffer("window\{i}", (128 + CHUNK) * 1024)
   }
-  for i in [2, 8, 14, 20] {
-    g.buffer("cache\{i}", 512 * 1024)
+  for i in (if rank == 0 { [2, 8, 14] } else { [20] }) {
+    let rows = if rank == 0 { CAPACITY / 2 } else { CAPACITY }
+    g.buffer("cache\{i}", rows * 1024)
+    g.buffer("keys\{i}", rows * 256)
     g.buffer("carry\{i}", 4096)
   }
 }
@@ -281,7 +387,7 @@ fn GPU::load(
   files : Map[String, Entry],
   rank : Int32,
 ) -> Unit raise {
-  g.init_scratch()
+  g.init_scratch(rank)
   for l in (20 * rank)..<(20 * rank + 20) {
     let pad = if l < 9 { "0" } else { "" }
     let name = "model-000\{pad}\{l+1}-of-00041.safetensors"

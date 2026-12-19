@@ -11,7 +11,8 @@ fn load_text(
     "cake-store/" + digest,
     digest,
     vocabulary_size=129280,
-    maximum_tokens=512,
+    maximum_tokens=INPUT_LIMIT,
+    maximum_bytes=BODY_LIMIT,
   )
 }
 
@@ -19,6 +20,22 @@ fn load_text(
 async fn main {
   match @env.args() {
     [_, "export", path] => @fs.write_file(path, @decode.source())
+    // Preflight a real request without loading the GPU or printing its text.
+    [_, "count", path, request] => {
+      let root = @root.ApprovedRoot::open_absolute(path)
+      defer root.close()
+      let spec = load_text(root, path, model_files(root))
+      let data = @fs.read_file(request).binary()
+      guard data.length() <= BODY_LIMIT else { fail("request too large") }
+      let chat : Chat = @json.from_json(@json.parse(@utf8.decode(data)))
+      guard chat.model == MODEL && chat.valid_budget() else {
+        fail("model or output limit")
+      }
+      let ids = encode(spec, chat.messages)
+      println(
+        "prompt_tokens=\{ids.length()} max_output_tokens=\{chat.budget()} total=\{ids.length()+chat.budget()}",
+      )
+    }
     [_, "text", path] => {
       let root = @root.ApprovedRoot::open_absolute(path)
       defer root.close()
@@ -55,7 +72,11 @@ async fn main {
         image: ctx.load_module(cubin),
         memory: [],
         buffers: Map([]),
-        shapes: Map([]),
+        launches: [],
+        graphs: Map([]),
+        rows: 1,
+        token: "",
+        shard: "",
         regions: Map([]),
         functions: Map([]),
       }
@@ -67,6 +88,6 @@ async fn main {
         worker(gpu, tables, port)
       }
     }
-    _ => fail("expected export, text or serve")
+    _ => fail("expected export, count, text or serve")
   }
 }
