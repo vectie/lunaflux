@@ -1,7 +1,8 @@
 ///|
 /// High-throughput 128-bit `uint4` vectorized QK + 4-way split-K PV inside the
-/// 256-thread CTA. Lowered directly from SparseAttentionLowering with zero
-/// `#ifdef LF_*` flags.
+/// 256-thread CTA across the FULL retained range (`visible <= 2051`, staging in
+/// shared memory when `visible <= 512` and streaming L2-cached `scratch` beyond).
+/// Lowered directly from SparseAttentionLowering with zero `#ifdef LF_*` flags.
 fn step_bodies(
   score : String,
   output : String,
@@ -16,13 +17,14 @@ fn step_bodies(
       let dot =
         $|  __shared__ int page_rows[\{limit}];
         $|  __shared__ float staged_scores[\{limit}];
-        $|  const bool local = blockDim.x==\{workers} && query_count<=3 && visible<=\{limit} &&
-        $|    !(((uintptr_t)queries | (uintptr_t)keys | (uintptr_t)values | (uintptr_t)output)&15);
-        $|  if(local) {
-        $|    scores=staged_scores;
+        $|  const bool aligned16 = !(((uintptr_t)queries | (uintptr_t)keys | (uintptr_t)values | (uintptr_t)output)&15);
+        $|  const bool local = blockDim.x==\{workers} && query_count<=3 && visible<=\{limit} && aligned16;
+        $|  const bool fast_vec = blockDim.x==\{workers} && aligned16 && visible>0;
+        $|  if(fast_vec) {
+        $|    if(local) scores=staged_scores;
         $|    for(int i=worker;i<visible;i+=blockDim.x) {
         $|      const int row=retained[i];
-        $|      page_rows[i]=row;
+        $|      if(local) page_rows[i]=row;
         $|      const auto kbase=((unsigned long long)row*\{heads}+kv_head)*512ULL;
         $|      const auto q4=reinterpret_cast<const uint4*>(queries+qbase);
         $|      const auto k4=reinterpret_cast<const uint4*>(keys+kbase);
@@ -44,9 +46,10 @@ fn step_bodies(
         $|    \{score}
         $|  }
       let pv =
-        $|  if(local) {
+        $|  if(fast_vec) {
         $|    // 4-way split-K across 256 threads: 64 threads x 8 BF16 (uint4) = 512 dims.
         $|    __shared__ float pv_part[4][512];
+        $|    const int *row_src = local ? page_rows : retained;
         $|    const int split = worker >> 6, col = worker & 63;
         $|    const int chunk = (visible + 3) >> 2;
         $|    const int begin = split * chunk;
@@ -54,7 +57,7 @@ fn step_bodies(
         $|    float2 s0=make_float2(0.f,0.f), s1=make_float2(0.f,0.f), s2=make_float2(0.f,0.f), s3=make_float2(0.f,0.f);
         $|    #pragma unroll 4
         $|    for(int i=begin;i<end;++i) {
-        $|      const auto base=((unsigned long long)page_rows[i]*\{heads}+kv_head)*512ULL;
+        $|      const auto base=((unsigned long long)row_src[i]*\{heads}+kv_head)*512ULL;
         $|      const uint4 v4=reinterpret_cast<const uint4*>(values+base)[col];
         $|      const auto vp=reinterpret_cast<const __nv_bfloat162*>(&v4);
         $|      const float2 pp=make_float2(scores[i],scores[i]);

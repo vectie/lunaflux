@@ -1,27 +1,39 @@
 #include "nccl_abi.h"
 
 #if defined(__linux__)
+#include "roce_kernel_ptx.h"
+
 #include <arpa/inet.h>
 #include <dlfcn.h>
 #include <infiniband/verbs.h>
+#include <pthread.h>
+#include <sched.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #define LF_ROCE_MAX_BYTES (256 * 1024)
-#define LF_ROCE_MAX_OPS 2048
 #define LF_ROCE_RECV_POSTS 16
+#define LF_CU_MEMHOSTALLOC_DEVICEMAP 0x02U
 
-typedef int (*lf_cu_memcpy_dtoh_async_fn)(void *, uintptr_t, size_t, void *);
-typedef int (*lf_cu_memcpy_htod_async_fn)(uintptr_t, const void *, size_t, void *);
-typedef int (*lf_cu_launch_host_func_fn)(void *, void (*)(void *), void *);
 typedef int (*lf_cu_mem_host_alloc_fn)(void **, size_t, unsigned int);
 typedef int (*lf_cu_mem_free_host_fn)(void *);
+typedef int (*lf_cu_mem_host_get_dev_ptr_fn)(uintptr_t *, void *, unsigned int);
 typedef int (*lf_cu_mem_alloc_fn)(uintptr_t *, size_t);
 typedef int (*lf_cu_mem_free_fn)(uintptr_t);
+typedef int (*lf_cu_memcpy_htod_async_fn)(uintptr_t, const void *, size_t, void *);
+typedef int (*lf_cu_memcpy_dtoh_async_fn)(void *, uintptr_t, size_t, void *);
 typedef int (*lf_cu_stream_create_fn)(void **, unsigned int);
 typedef int (*lf_cu_stream_destroy_fn)(void *);
 typedef int (*lf_cu_stream_sync_fn)(void *);
+typedef int (*lf_cu_module_load_data_fn)(void **, const void *);
+typedef int (*lf_cu_module_unload_fn)(void *);
+typedef int (*lf_cu_module_get_func_fn)(void **, void *, const char *);
+typedef int (*lf_cu_launch_kernel_fn)(
+  void *, unsigned int, unsigned int, unsigned int,
+  unsigned int, unsigned int, unsigned int,
+  unsigned int, void *, void **, void **
+);
 
 typedef struct {
   struct ibv_device **(*get_device_list)(int *);
@@ -40,7 +52,6 @@ typedef struct {
   struct ibv_mr *(*reg_mr)(struct ibv_pd *, void *, size_t, int);
   int (*dereg_mr)(struct ibv_mr *);
   int (*query_gid)(struct ibv_context *, uint8_t, int, union ibv_gid *);
-  int (*query_port)(struct ibv_context *, uint8_t, struct ibv_port_attr *);
 } lf_ibv_api;
 
 typedef struct {
@@ -55,20 +66,30 @@ typedef struct {
 
 _Static_assert(sizeof(lf_roce_handshake) == 64, "roce handshake size");
 
-typedef struct lf_roce_op {
-  struct lf_roce_tp2 *roce;
-  size_t count;
-} lf_roce_op;
+typedef struct {
+  atomic_uint req_seq;   /* offset 0: written by GPU after send_buf ready */
+  uint32_t req_bytes;    /* offset 4: written by GPU before req_seq */
+  atomic_uint ack_seq;   /* offset 8: written by CPU proxy after RDMA recv */
+  atomic_uint stop;      /* offset 12: written by destroy() */
+  uint32_t gpu_seq;      /* offset 16: monotonic counter owned by GPU */
+  uint32_t pad[11];
+} lf_roce_doorbell;
+
+_Static_assert(sizeof(lf_roce_doorbell) == 64, "roce doorbell size");
 
 struct lf_roce_tp2 {
   void *ibv_lib;
   void *cuda_lib;
   lf_ibv_api ibv;
-  lf_cu_memcpy_dtoh_async_fn cu_dtoh_async;
-  lf_cu_memcpy_htod_async_fn cu_htod_async;
-  lf_cu_launch_host_func_fn cu_launch_host_func;
   lf_cu_mem_host_alloc_fn cu_mem_host_alloc;
   lf_cu_mem_free_host_fn cu_mem_free_host;
+  lf_cu_mem_host_get_dev_ptr_fn cu_host_get_dev_ptr;
+  lf_cu_module_load_data_fn cu_module_load_data;
+  lf_cu_module_unload_fn cu_module_unload;
+  lf_cu_module_get_func_fn cu_module_get_func;
+  lf_cu_launch_kernel_fn cu_launch_kernel;
+  void *cu_mod;
+  void *cu_fn;
   struct ibv_context *ctx;
   struct ibv_pd *pd;
   struct ibv_cq *cq;
@@ -77,12 +98,15 @@ struct lf_roce_tp2 {
   struct ibv_mr *recv_mr;
   void *send_buf;
   void *recv_buf;
+  lf_roce_doorbell *doorbell;
+  uintptr_t d_send_buf;
+  uintptr_t d_recv_buf;
+  uintptr_t d_doorbell;
   uint64_t remote_addr;
   uint32_t remote_rkey;
-  uint32_t seq;
-  lf_roce_op ops[LF_ROCE_MAX_OPS];
-  int32_t op_count;
-  int failed;
+  pthread_t proxy_thread;
+  int proxy_started;
+  atomic_int failed;
 };
 
 static int lf_roce_pick_gid(const char *hca) {
@@ -118,75 +142,98 @@ static int lf_roce_post_one_recv(struct lf_roce_tp2 *r) {
   return ibv_post_recv(r->qp, &wr, &bad);
 }
 
-static void lf_roce_host_rdma_sum_cb(void *arg) {
-  lf_roce_op *op = (lf_roce_op *)arg;
-  struct lf_roce_tp2 *r = op->roce;
-  if (r->failed) return;
-  size_t bytes = op->count * sizeof(float);
-  uint32_t seq = ++r->seq;
-
-  struct ibv_sge sge;
-  sge.addr = (uintptr_t)r->send_buf;
-  sge.length = (uint32_t)bytes;
-  sge.lkey = r->send_mr->lkey;
-
-  struct ibv_send_wr wr;
-  struct ibv_send_wr *bad = NULL;
-  memset(&wr, 0, sizeof(wr));
-  wr.wr_id = (uint64_t)seq;
-  wr.sg_list = &sge;
-  wr.num_sge = 1;
-  wr.opcode = IBV_WR_RDMA_WRITE_WITH_IMM;
-  wr.send_flags = IBV_SEND_SIGNALED;
-  wr.imm_data = htonl(seq);
-  wr.wr.rdma.remote_addr = r->remote_addr;
-  wr.wr.rdma.rkey = r->remote_rkey;
-
-  if (ibv_post_send(r->qp, &wr, &bad) != 0) {
-    r->failed = 1;
-    return;
-  }
-
-  int got_send = 0;
-  int got_recv = 0;
-  while (!got_send || !got_recv) {
-    struct ibv_wc wc[4];
-    int n = ibv_poll_cq(r->cq, 4, wc);
-    if (n < 0) {
-      r->failed = 1;
-      return;
-    }
-    for (int i = 0; i < n; ++i) {
-      if (wc[i].status != IBV_WC_SUCCESS) {
-        r->failed = 1;
-        return;
+static void *lf_roce_proxy_main(void *arg) {
+  struct lf_roce_tp2 *r = (struct lf_roce_tp2 *)arg;
+  lf_roce_doorbell *db = r->doorbell;
+  uint32_t last_seq = 0;
+  uint32_t idle_spins = 0;
+  while (atomic_load_explicit(&db->stop, memory_order_acquire) == 0) {
+    uint32_t seq = atomic_load_explicit(&db->req_seq, memory_order_acquire);
+    if (seq == last_seq) {
+      if (++idle_spins > 200000U) {
+        sched_yield();
+        idle_spins = 200000U;
       }
-      if (wc[i].opcode == IBV_WC_RDMA_WRITE) {
-        got_send = 1;
-      } else if (wc[i].opcode == IBV_WC_RECV_RDMA_WITH_IMM) {
-        got_recv = 1;
-        if (lf_roce_post_one_recv(r) != 0) {
-          r->failed = 1;
-          return;
+      continue;
+    }
+    idle_spins = 0;
+    uint32_t bytes = db->req_bytes;
+
+    struct ibv_sge sge;
+    sge.addr = (uintptr_t)r->send_buf;
+    sge.length = bytes;
+    sge.lkey = r->send_mr->lkey;
+
+    struct ibv_send_wr wr;
+    struct ibv_send_wr *bad = NULL;
+    memset(&wr, 0, sizeof(wr));
+    wr.wr_id = (uint64_t)seq;
+    wr.sg_list = &sge;
+    wr.num_sge = 1;
+    wr.opcode = IBV_WR_RDMA_WRITE_WITH_IMM;
+    wr.send_flags = IBV_SEND_SIGNALED;
+    wr.imm_data = htonl(seq);
+    wr.wr.rdma.remote_addr = r->remote_addr;
+    wr.wr.rdma.rkey = r->remote_rkey;
+
+    if (ibv_post_send(r->qp, &wr, &bad) != 0) {
+      atomic_store(&r->failed, 1);
+      atomic_store_explicit(&db->ack_seq, seq, memory_order_release);
+      break;
+    }
+
+    int got_send = 0;
+    int got_recv = 0;
+    while (!got_send || !got_recv) {
+      if (atomic_load_explicit(&db->stop, memory_order_acquire) != 0) {
+        atomic_store_explicit(&db->ack_seq, seq, memory_order_release);
+        return NULL;
+      }
+      struct ibv_wc wc[4];
+      int n = ibv_poll_cq(r->cq, 4, wc);
+      if (n < 0) {
+        atomic_store(&r->failed, 1);
+        atomic_store_explicit(&db->ack_seq, seq, memory_order_release);
+        return NULL;
+      }
+      for (int i = 0; i < n; ++i) {
+        if (wc[i].status != IBV_WC_SUCCESS) {
+          atomic_store(&r->failed, 1);
+          atomic_store_explicit(&db->ack_seq, seq, memory_order_release);
+          return NULL;
+        }
+        if (wc[i].opcode == IBV_WC_RDMA_WRITE) {
+          got_send = 1;
+        } else if (wc[i].opcode == IBV_WC_RECV_RDMA_WITH_IMM) {
+          got_recv = 1;
+          if (lf_roce_post_one_recv(r) != 0) {
+            atomic_store(&r->failed, 1);
+            atomic_store_explicit(&db->ack_seq, seq, memory_order_release);
+            return NULL;
+          }
         }
       }
     }
-  }
 
-  float *dst = (float *)r->send_buf;
-  const float *src = (const float *)r->recv_buf;
-  size_t count = op->count;
-  for (size_t i = 0; i < count; ++i) {
-    dst[i] += src[i];
+    last_seq = seq;
+    atomic_store_explicit(&db->ack_seq, seq, memory_order_release);
   }
+  return NULL;
 }
 
 void lf_roce_tp2_destroy(struct lf_roce_tp2 *r) {
   if (r == NULL) return;
+  if (r->proxy_started && r->doorbell != NULL) {
+    atomic_store_explicit(&r->doorbell->stop, 1, memory_order_release);
+    pthread_join(r->proxy_thread, NULL);
+    r->proxy_started = 0;
+  }
+  if (r->cu_mod && r->cu_module_unload) r->cu_module_unload(r->cu_mod);
   if (r->qp) r->ibv.destroy_qp(r->qp);
   if (r->cq) r->ibv.destroy_cq(r->cq);
   if (r->send_mr) r->ibv.dereg_mr(r->send_mr);
   if (r->recv_mr) r->ibv.dereg_mr(r->recv_mr);
+  if (r->doorbell && r->cu_mem_free_host) r->cu_mem_free_host(r->doorbell);
   if (r->send_buf && r->cu_mem_free_host) r->cu_mem_free_host(r->send_buf);
   if (r->recv_buf && r->cu_mem_free_host) r->cu_mem_free_host(r->recv_buf);
   if (r->pd) r->ibv.dealloc_pd(r->pd);
@@ -198,13 +245,14 @@ void lf_roce_tp2_destroy(struct lf_roce_tp2 *r) {
 
 struct lf_roce_tp2 *lf_roce_tp2_try_init(lf_nccl_communicator *c) {
   if (c == NULL || c->world_size != 2 || c->api == NULL || c->api->library == NULL) return NULL;
-  const char *enable = getenv("LF_ROCE_DIRECT");
-  if (enable == NULL || enable[0] != '1') return NULL;
+  const char *disable = getenv("LF_ROCE_DISABLE");
+  if (disable != NULL && disable[0] == '1') return NULL;
   const char *hca = getenv("NCCL_IB_HCA");
   if (hca == NULL || hca[0] == '\0') return NULL;
 
   struct lf_roce_tp2 *r = (struct lf_roce_tp2 *)calloc(1, sizeof(*r));
   if (r == NULL) return NULL;
+  atomic_init(&r->failed, 0);
 
   r->ibv_lib = dlopen("libibverbs.so.1", RTLD_NOW | RTLD_LOCAL);
   r->cuda_lib = dlopen("libcuda.so.1", RTLD_NOW | RTLD_LOCAL);
@@ -229,23 +277,35 @@ struct lf_roce_tp2 *lf_roce_tp2_try_init(lf_nccl_communicator *c) {
   *(void **)(&r->ibv.reg_mr) = dlsym(r->ibv_lib, "ibv_reg_mr");
   if (!r->ibv.reg_mr_iova2 && !r->ibv.reg_mr) { lf_roce_tp2_destroy(r); return NULL; }
 
-  LOAD_SYM(r->cuda_lib, r->cu_dtoh_async, "cuMemcpyDtoHAsync_v2");
-  LOAD_SYM(r->cuda_lib, r->cu_htod_async, "cuMemcpyHtoDAsync_v2");
-  LOAD_SYM(r->cuda_lib, r->cu_launch_host_func, "cuLaunchHostFunc");
   LOAD_SYM(r->cuda_lib, r->cu_mem_host_alloc, "cuMemHostAlloc");
   LOAD_SYM(r->cuda_lib, r->cu_mem_free_host, "cuMemFreeHost");
+  LOAD_SYM(r->cuda_lib, r->cu_host_get_dev_ptr, "cuMemHostGetDevicePointer_v2");
+  LOAD_SYM(r->cuda_lib, r->cu_module_load_data, "cuModuleLoadData");
+  LOAD_SYM(r->cuda_lib, r->cu_module_unload, "cuModuleUnload");
+  LOAD_SYM(r->cuda_lib, r->cu_module_get_func, "cuModuleGetFunction");
+  LOAD_SYM(r->cuda_lib, r->cu_launch_kernel, "cuLaunchKernel");
 
   lf_cu_mem_alloc_fn cu_alloc = NULL;
   lf_cu_mem_free_fn cu_free = NULL;
+  lf_cu_memcpy_htod_async_fn cu_htod = NULL;
+  lf_cu_memcpy_dtoh_async_fn cu_dtoh = NULL;
   lf_cu_stream_create_fn cu_stream_create = NULL;
   lf_cu_stream_destroy_fn cu_stream_destroy = NULL;
   lf_cu_stream_sync_fn cu_stream_sync = NULL;
   LOAD_SYM(r->cuda_lib, cu_alloc, "cuMemAlloc_v2");
   LOAD_SYM(r->cuda_lib, cu_free, "cuMemFree_v2");
+  LOAD_SYM(r->cuda_lib, cu_htod, "cuMemcpyHtoDAsync_v2");
+  LOAD_SYM(r->cuda_lib, cu_dtoh, "cuMemcpyDtoHAsync_v2");
   LOAD_SYM(r->cuda_lib, cu_stream_create, "cuStreamCreate");
   LOAD_SYM(r->cuda_lib, cu_stream_destroy, "cuStreamDestroy_v2");
   LOAD_SYM(r->cuda_lib, cu_stream_sync, "cuStreamSynchronize");
   #undef LOAD_SYM
+
+  if (r->cu_module_load_data(&r->cu_mod, LF_ROCE_ALLREDUCE_PTX) != 0 ||
+      r->cu_module_get_func(&r->cu_fn, r->cu_mod, "lf_roce_allreduce_f32") != 0) {
+    lf_roce_tp2_destroy(r);
+    return NULL;
+  }
 
   int num_devs = 0;
   struct ibv_device **list = r->ibv.get_device_list(&num_devs);
@@ -266,11 +326,22 @@ struct lf_roce_tp2 *lf_roce_tp2_try_init(lf_nccl_communicator *c) {
   r->cq = r->ibv.create_cq(r->ctx, 64, NULL, NULL, 0);
   if (!r->pd || !r->cq) { lf_roce_tp2_destroy(r); return NULL; }
 
-  if (r->cu_mem_host_alloc(&r->send_buf, LF_ROCE_MAX_BYTES, 0) != 0 ||
-      r->cu_mem_host_alloc(&r->recv_buf, LF_ROCE_MAX_BYTES, 0) != 0) {
+  void *db_raw = NULL;
+  if (r->cu_mem_host_alloc(&r->send_buf, LF_ROCE_MAX_BYTES, LF_CU_MEMHOSTALLOC_DEVICEMAP) != 0 ||
+      r->cu_mem_host_alloc(&r->recv_buf, LF_ROCE_MAX_BYTES, LF_CU_MEMHOSTALLOC_DEVICEMAP) != 0 ||
+      r->cu_mem_host_alloc(&db_raw, sizeof(lf_roce_doorbell), LF_CU_MEMHOSTALLOC_DEVICEMAP) != 0) {
     lf_roce_tp2_destroy(r);
     return NULL;
   }
+  r->doorbell = (lf_roce_doorbell *)db_raw;
+  memset(r->doorbell, 0, sizeof(lf_roce_doorbell));
+  if (r->cu_host_get_dev_ptr(&r->d_send_buf, r->send_buf, 0) != 0 ||
+      r->cu_host_get_dev_ptr(&r->d_recv_buf, r->recv_buf, 0) != 0 ||
+      r->cu_host_get_dev_ptr(&r->d_doorbell, r->doorbell, 0) != 0) {
+    lf_roce_tp2_destroy(r);
+    return NULL;
+  }
+
   int access = IBV_ACCESS_LOCAL_WRITE | IBV_ACCESS_REMOTE_WRITE;
   r->send_mr = r->ibv.reg_mr_iova2
     ? r->ibv.reg_mr_iova2(r->pd, r->send_buf, LF_ROCE_MAX_BYTES, (uintptr_t)r->send_buf, (unsigned int)access)
@@ -332,12 +403,12 @@ struct lf_roce_tp2 *lf_roce_tp2_try_init(lf_nccl_communicator *c) {
     return NULL;
   }
   memcpy(r->send_buf, &local_hs, sizeof(local_hs));
-  r->cu_htod_async(d_send, r->send_buf, sizeof(local_hs), tmp_stream);
+  cu_htod(d_send, r->send_buf, sizeof(local_hs), tmp_stream);
   lf_nccl_result nr = c->api->all_gather(
     (const void *)d_send, (void *)d_recv, sizeof(local_hs), 0 /* ncclInt8 */, c->handle, tmp_stream
   );
   if (nr == 0 || nr == LF_NCCL_IN_PROGRESS) {
-    r->cu_dtoh_async(r->recv_buf, d_recv, sizeof(peer_hs), tmp_stream);
+    cu_dtoh(r->recv_buf, d_recv, sizeof(peer_hs), tmp_stream);
     cu_stream_sync(tmp_stream);
     memcpy(peer_hs, r->recv_buf, sizeof(peer_hs));
   }
@@ -394,6 +465,12 @@ struct lf_roce_tp2 *lf_roce_tp2_try_init(lf_nccl_communicator *c) {
       return NULL;
     }
   }
+
+  if (pthread_create(&r->proxy_thread, NULL, lf_roce_proxy_main, r) != 0) {
+    lf_roce_tp2_destroy(r);
+    return NULL;
+  }
+  r->proxy_started = 1;
   return r;
 }
 
@@ -404,27 +481,21 @@ int lf_roce_tp2_try_allreduce_f32(
   size_t count,
   void *stream
 ) {
-  if (r == NULL || r->failed || count == 0 || count * sizeof(float) > LF_ROCE_MAX_BYTES) {
+  if (r == NULL || atomic_load(&r->failed) != 0 || count == 0 ||
+      count * sizeof(float) > LF_ROCE_MAX_BYTES) {
     return 0;
   }
-  lf_roce_op *op = NULL;
-  for (int32_t i = 0; i < r->op_count; ++i) {
-    if (r->ops[i].count == count) {
-      op = &r->ops[i];
-      break;
-    }
-  }
-  if (op == NULL) {
-    if (r->op_count >= LF_ROCE_MAX_OPS) return 0;
-    op = &r->ops[r->op_count++];
-    op->roce = r;
-    op->count = count;
-  }
-  size_t bytes = count * sizeof(float);
-  if (r->cu_dtoh_async(r->send_buf, send_addr, bytes, stream) != 0 ||
-      r->cu_launch_host_func(stream, lf_roce_host_rdma_sum_cb, op) != 0 ||
-      r->cu_htod_async(recv_addr, r->send_buf, bytes, stream) != 0) {
-    r->failed = 1;
+  uint32_t n = (uint32_t)count;
+  void *args[6] = {
+    &send_addr,
+    &recv_addr,
+    &r->d_send_buf,
+    &r->d_recv_buf,
+    &r->d_doorbell,
+    &n,
+  };
+  if (r->cu_launch_kernel(r->cu_fn, 1, 1, 1, 256, 1, 1, 0, stream, args, NULL) != 0) {
+    atomic_store(&r->failed, 1);
     return -1;
   }
   return 1;
