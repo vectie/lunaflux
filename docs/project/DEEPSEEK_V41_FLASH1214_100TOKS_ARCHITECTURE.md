@@ -1,0 +1,120 @@
+# DeepSeek-V4.1-Flash-1214 on 2× DGX Spark (CX7): Architecture for 100–200+ tok/s
+
+This document captures the verified baseline, the code/kernel optimizations, the
+NVMe/disk compute-shortening architecture, and the full hardware capabilities of
+two Blackwell GB10 DGX Sparks connected via ConnectX-7 (CX7) RoCEv2.
+
+---
+
+## 1. Verified Baseline (`b4207206`, `.178` ↔ `.179`)
+
+All numbers below are measured live on `.178` (`rocep1s0f1`, `10.0.22.1`) and
+`.179` (`rocep1s0f0`, `10.0.22.2`) using pure MoonBit AOT CUDA codegen
+(`dsv41_flash1214.cubin`, `sm_121a`, zero `#ifdef`, zero Python/PyTorch):
+
+| Metric | MiaAI-Lab 1214 Target | LunaFlux Current (`b4207206`) | Target After This Plan |
+| :--- | :---: | :---: | :---: |
+| **C=1 Raw Decode** (`EXPERT_TOPP=0.85`) | `66.2 tok/s` (`15.1 ms`) | `52.5 tok/s` (`19.06 ms`) | **`64–69 tok/s`** (`14.5–15.5 ms`) |
+| **C=4 Decode** (`EXPERT_TOPP=0.85`) | `129.6 tok/s` (`30.9 ms`) | `103.6 tok/s` (`38.60 ms`) | **`138–148 tok/s`** (`27–29 ms`) |
+| **C=1 Speculative / Disk-Draft (`LIVE=6`)** | `196.4 tok/s` | `120.9 tok/s` (undeduplicated) | **`110–215 tok/s`** (3–5.5 accept) |
+| **Prefill** | `3,005 tok/s` | `1,692 tok/s` (`M=512` BF16) | **`3,500–5,000+ tok/s`** (FP8 TC) |
+| **Direct RoCEv2 (80× 10 KB AllReduce)** | RoCEv2 | **`0.58 ms`** (`7.24 µs/op`) | **`0.24–0.40 ms`** (GDA + dual-rail) |
+| **Engram GPU Budget** | `0 GiB` | **`0 GiB`** (`mmap` `r{0,1}of2.bin`) | **`0 GiB`** (+ CX7 `RDMA_READ`) |
+| **1.5M FP8 MLA KV Pool** | `2.62 GiB/rank` | **`2.62 GiB/rank`** (4 KV layers) | **`2.62 GiB/rank`** (+ LunaCake NVMe) |
+
+**Physical Bandwidth Floor (Why 100 tok/s C=1 Requires Multi-Token Steps):**
+- Active weights/rank/token at `EXPERT_TOPP=0.85` (~4.1/6 routed experts): `~3.45 GB`.
+- GB10 LPDDR5X peak bandwidth: `273 GB/s`.
+- Hard 1-token/pass floor: `3.45 GB / 273 GB/s = 12.6 ms` (`79.4 tok/s`).
+- Therefore, **100+ tok/s at C=1 is achieved by combining a ~15 ms/step C=1 engine with a ~27–29 ms `LIVE=6` expert-grouped verifier fed by near-zero-cost NVMe/disk + DSpark drafters**.
+
+---
+
+## 2. Code & Kernel Optimizations (GPU Compute Side)
+
+### 2.1 Expert-Grouped Multi-Row MoE (`LIVE=2..6`) — Highest-Impact Win
+- **Problem:** `attn40` (`8.1→10.7 ms`), `sh40` (`2.0→2.7 ms`), and `head` (`1.06→1.14 ms`) are nearly flat from `LIVE=1` to `LIVE=6` because they reuse weights across rows. Only routed MoE (`dsv41_tp2_moe_gu_b3`/`b25` and `dsv41_tp2_moe_down_b3`/`b25`) scales linearly (`8.5 ms → 42 ms` at `LIVE=6`) because it launches `live * 6` independent CTAs without deduplicating shared experts.
+- **Design:**
+  1. Add `dsv41_moe_group_tokens` (`< 0.005 ms`, 1 CTA): deduplicates `expert_ids[live * 6]` into `U` unique expert IDs (`U <= live * 6`, typically `10–14` for `LIVE=6` contiguous tokens) plus a 6-bit `row_mask[U]` and per-row weight table `row_weights[U][6]`.
+  2. Update `exl3_mul1_moe_gate_up_swiglu_source` and `exl3_mul1_moe_down_source` to launch `grid = (N/128, U, ...)` and specialize on `popc(row_mask[u])` (`template <int M>` for `M = 1..6`), reading each unique expert's EXL3 trellis **once** from DRAM.
+- **Impact:** Cuts MoE DRAM traffic at `LIVE=6` by ~2× (`48.8 ms → ~27–29 ms` = **185–215 tok/s** Copy-First) and at `LIVE=4` by ~1.4× (`38.6 ms → ~27–29 ms` = **138–148 tok/s** C=4).
+
+### 2.2 Closing the Last ~4 ms on C=1 (`52.5 → 64–69 tok/s`)
+1. **Single-pass `k_groups=4` fused `w1`+`w3`+`SwiGLU`:** Eliminates the 2nd `_swiglu` launch and `partial_gu` DRAM bounce (`40` launches saved, lifts `gu3` from `183 GB/s` toward `230+ GB/s`).
+2. **`half2` (`hfma2`) dual-weight EXL3 decode:** Decode pairs of `mul1` weights via `dp4a.u32.u32` + `hfma2` to remove remaining FP32 ALU stalls and push all EXL3 kernels to `230–250 GB/s` (85–92% of GB10 peak).
+3. **Epilogue fusions:**
+   - Fuse `dsv41_rmsnorm(1280)` directly into `dsv41_tp2_wqa_b5_epilogue` (`-40` launches + `-40` DRAM round-trips).
+   - Fuse `SwiGLU(limit=10.0)` directly into `dsv41_tp2_shared_up_b5_epilogue` (`-40` launches).
+   - Fuse `dsv41_kv_rope_pack_fp8` directly into `dsv41_tp2_wkv_b5_epilogue` on layers `[2, 8, 14, 20]`.
+4. **RoCEv2 overlap with L2 prefetch:** Pass next-layer `wq_a` / `ffn.gate` address into `lf_roce_tp2_try_allreduce_f32(..., prefetch_addr, prefetch_bytes)` (already supported in `internal/nccl/roce_tp2.c`) so the 7.24 µs RDMA wire flight pre-warms L2.
+
+### 2.3 Wide-Batch Prefill (`1,692 → 3,500–5,000+ tok/s`)
+1. **BF16 output from `cublasGemmEx`** (`CUBLAS_COMPUTE_32F` accumulation, `CUDA_R_16BF` output) instead of FP32 — halves output DRAM traffic (`33 MB → 16 MB` on `wqb`).
+2. **Async double-buffered dequant stream:** Allocate two `64 MB` staging buffers; dequantize weight matrix `i+1` on Stream 1 while cuBLAS Tensor Cores execute matrix `i` on Stream 0 (`M = 1024..2048` chunks).
+3. **FP8 E4M3 dequant target (`{symbol}_dequant_fp8`):** Dequantize EXL3 `mul1` directly to `__nv_fp8_e4m3` (1 byte/weight instead of 2) + per-tensor scale → halves staging DRAM traffic AND unlocks **2× Blackwell FP8 Tensor Core throughput** (`~150–200 TFLOPS` → `4,000–5,000+ tok/s` prefill).
+
+---
+
+## 3. Disk / NVMe Compute-Shortening Architecture (100% Lossless)
+
+### 3.1 Tiered NVMe-Backed Speculative Drafting (`100–215 tok/s` C=1)
+Extend `CopyFirstDrafter` (`integration/deepseek_v4_prediction_execution/copy_first.mbt`) into a 3-tier zero-GPU-waste pipeline feeding the `LIVE=6` (`seed + 5 draft`) verifier:
+
+```
+Request Step (seed_token + history)
+   │
+   ├─► Tier 1a: In-RAM Prompt & OpenAI `prediction` Copy-First (< 0.02 ms, CPU)
+   │      └─ hit? ─► 5 draft tokens ─► LIVE=6 GPU Verifier (~28 ms)
+   │
+   ├─► Tier 1b: NVMe `mmap` Universal Suffix / N-Gram Index (0.05–0.15 ms, CPU)
+   │      • 50–200 GB content-addressed suffix array / 4..12-gram hash table on NVMe
+   │      • Indexed over: codebase, docs, tool schemas, + rolling append-only served rollouts
+   │      • 0 GPU VRAM, 0 GPU compute; OS page cache keeps hot n-grams in UMA RAM
+   │      └─ hit? ─► 5 draft tokens ─► LIVE=6 GPU Verifier (~28 ms)
+   │
+   ├─► Tier 1c: NVMe `mmap` Engram-Style 4-Gram Distill Table (0.05 ms, CPU)
+   │      • 20–50 GB fixed-slot open-addressed table: hash(t[-4..]) -> top-1/top-2 next tokens
+   │      • Predicts common continuations even on unseen prompts
+   │
+   └─► Tier 2: Built-in DSpark `mtp.0..2` Neural Drafter (~1.5 ms, GPU, 4-bit EXL3)
+          • Already present in `weights/` (`mtp.0..2`, 128 routed experts, top-3)
+          • Runs ONLY when Tier 1 misses
+          └─► 5 draft tokens ─► LIVE=6 GPU Verifier (~28 ms)
+```
+
+**Lossless Throughput Math (at `28 ms` per `LIVE=6` verification step):**
+- `3.0` avg accepted tokens/step (general prose + DSpark) → **`107 tok/s`**
+- `4.0` avg accepted tokens/step (code / agent tool calls + NVMe suffix index) → **`143 tok/s`**
+- `5.5` avg accepted tokens/step (edits / structured outputs) → **`196 tok/s`**
+
+### 3.2 LunaCake Persistent FP8 MLA KV-Cache on NVMe (`~4,000,000 tok/s` Effective Prefill)
+- DeepSeek-V4.1-Flash-1214 computes KV on only **4 layers** (`[2, 8, 14, 20]`).
+- Total FP8 MLA KV size per token across all 40 layers = **`1,790 bytes/token`** (`1.75 KB/token`).
+- A **100,000-token prefix** is only **`175 MB`** on NVMe:
+  - Sequential NVMe read (`7 GB/s`): **`25 ms`** (vs ~33 s compute at 3,000 tok/s = **1,300× faster**).
+- Store content-addressed 16-token KV pages (`28.6 KB/page`) in **LunaCake** keyed by rolling SHA-256 of the token prefix (`prefix_hash -> page_blob`).
+
+---
+
+## 4. Untapped Hardware Features: 2× DGX Spark (GB10) + ConnectX-7 (CX7)
+
+### 4.1 Unified Memory Architecture (UMA: 128 GB Coherent LPDDR5X per Spark)
+Unlike discrete PCIe GPUs, GB10's 20-core Grace ARM CPU and Blackwell GPU share the exact same physical memory over NVLink-C2C:
+- **Zero-copy `mmap` → GPU visibility:** NVMe page-cache pages (`engram-l{1,14}`, NVMe suffix index, LunaCake KV pages) can be mapped directly into GPU virtual address space (`cudaHostRegister` / HMM) with **zero `cudaMemcpy`**.
+- **20 idle Grace ARM cores = Free Control & Draft Plane:** Run NVMe suffix-tree drafting, Engram n-gram hashing + `madvise(MADV_WILLNEED)` async prefetch for Layers 1 & 14 (right after token sampling, before Layer 0 starts → `0.00 ms` Engram stall), LunaCake CAS hashing, and HTTP/SSE streaming entirely on CPU in parallel with the GPU CUDA Graph.
+
+### 4.2 ConnectX-7 (CX7) Dual-Rail RoCEv2 (`rocep1s0f0` + `rocep1s0f1`, up to 400 Gbps)
+1. **Dual-Rail Striping (`rocep1s0f0` + `rocep1s0f1`):**
+   - Stripe larger collectives (`LIVE=4..6` = `40–60 KB`, Prefill `M=1024..2048` = `10–20 MB`) across both CX7 ports (`NCCL_IB_HCA=rocep1s0f0,rocep1s0f1`, already parsed in `internal/nccl/roce_tp2.c`) to double wire bandwidth (`25 → 50 GB/s`).
+2. **GPUDirect Async (Kernel-Initiated RDMA Doorbell, Zero CPU Proxy):**
+   - Replace the CPU polling proxy in `roce_tp2.c` with direct GPU writes to the CX7 UAR doorbell BAR (`ibv_wr_rdma_write_with_imm` / `mlx5dv_devx`).
+   - Cuts 10 KB AllReduce latency from **`7.24 µs` → `~2.5–3.5 µs`** (`80 ops/step = 0.20–0.28 ms`).
+3. **One-Sided CX7 `RDMA_READ` for Distributed 256 GB Engram & KV Pool:**
+   - **Engram (`engram-l{1,14}-r{0,1}of2.bin`):** Register both ranks' `mmap` Engram regions as CX7 Memory Regions (`IBV_ACCESS_REMOTE_READ`). When Rank 0 needs a row owned by Rank 1, it issues a **one-sided 264-byte `RDMA_READ`** (`~3 µs`, zero remote CPU interrupt!).
+   - **Shared Distributed KV Pool (256 GB RAM + 8 TB NVMe across both Sparks):** Fetching a 100K-token FP8 MLA prefix (`175 MB`) from the peer Spark's UMA RAM over dual-rail CX7 takes **`~3.5 ms`** (`50 GB/s`) — 7× faster than local NVMe.
+
+### 4.3 Blackwell GB10 (`sm_121a`) Silicon Features
+1. **Native FP8 E4M3 (`mma.sync...e4m3`) & FP4 E2M1 Tensor Cores:** Unlocks 2×–4× higher prefill TFLOPS once `{symbol}_dequant_fp8` replaces BF16 staging.
+2. **TMA (`cp.async.bulk.tensor`) + `mbarrier`:** Hardware async global→SMEM copies for wide-batch Prefill and Expert-Grouped `LIVE=4..6` MoE tiles without consuming SM register/ALU slots.
+3. **L2 Cache Persistence (`CU_STREAM_ATTRIBUTE_ACCESS_POLICY_WINDOW`):** Pin hot small tensors (`ffn.gate` router weights, `su`/`sv` scale vectors, and the 4-layer FP8 MLA sliding-window KV ring) in GB10's L2 cache so they never evict to LPDDR5X during expert sweeps.
+4. **Hardware NVMe-to-UMA DMA + Direct I/O (`O_DIRECT` / `io_uring`):** For cold LunaCake KV-cache loads (`> 100 MB`), `io_uring` async reads avoid page-cache thrashing so hot EXL3 weights and active KV pages stay resident in RAM.
