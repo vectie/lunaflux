@@ -53,9 +53,20 @@ priv struct Opportunity {
 ///|
 /// Rank alternative *experiments*, never declare a speedup by summing
 /// overlapping counters. These substage measurements are inclusive.
-fn opportunity(reference : Json, baseline : Json) -> Opportunity raise {
+fn opportunity(
+  reference : Json,
+  baseline : Json,
+  mix? : StepCost,
+) -> Opportunity raise {
   fn delta(key : String) -> Double raise {
-    exposed(baseline, 3, key) - exposed(reference, 3, key)
+    let triple = exposed(baseline, 3, key) - exposed(reference, 3, key)
+    guard mix is Some(m) else { return triple }
+    let dual = if m.dual > 0 {
+      exposed(baseline, 2, key) - exposed(reference, 2, key)
+    } else {
+      0.0
+    }
+    (m.dual * dual + m.triple * triple) / (m.single + m.dual + m.triple)
   }
   {
     dsa: delta("retained_or_chunks"),
@@ -75,6 +86,7 @@ fn neighbours(
   parent : @tp.Plan,
   cost : Opportunity,
   visited : Map[String, Bool],
+  complete~ : Bool = false,
 ) -> Array[@tp.Plan] {
   let order : Array[(Double, @tp.Axis)] = [
     (cost.moe, Experts),
@@ -83,6 +95,9 @@ fn neighbours(
     (cost.dsa, Scores),
     (cost.kda, Output),
   ]
+  if complete {
+    order.append([(cost.dsa, StageAttention), (cost.kda, PairArithmetic)])
+  }
   order.sort_by(fn(a, b) { b.0.compare(a.0) })
   let axes = order.filter_map(fn(entry) {
     if entry.0 > 0 {

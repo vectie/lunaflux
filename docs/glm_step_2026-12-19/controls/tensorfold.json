@@ -1,0 +1,1352 @@
+[
+  {
+    "task": "boundary",
+    "seed": 17,
+    "variant": "sample64",
+    "http": 200,
+    "elapsed_ms": 2757,
+    "visible_ms": null,
+    "finish": "length",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 94,
+      "completion_tokens": 64,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 64
+      }
+    },
+    "answer": "",
+    "ph": "warm",
+    "ttft_ms": 337,
+    "rounds": 34
+  },
+  {
+    "task": "boundary",
+    "seed": 17,
+    "variant": "greedy64",
+    "http": 200,
+    "elapsed_ms": 2762,
+    "visible_ms": null,
+    "finish": "length",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 94,
+      "completion_tokens": 64,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 9
+      }
+    },
+    "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+    "ph": "warm",
+    "ttft_ms": 314,
+    "rounds": 36
+  },
+  {
+    "task": "boundary",
+    "seed": 18,
+    "variant": "greedy64",
+    "http": 200,
+    "elapsed_ms": 2769,
+    "visible_ms": null,
+    "finish": "length",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 94,
+      "completion_tokens": 64,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 9
+      }
+    },
+    "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+    "ph": "warm",
+    "ttft_ms": 313,
+    "rounds": 36
+  },
+  {
+    "task": "boundary",
+    "seed": 18,
+    "variant": "sample64",
+    "http": 200,
+    "elapsed_ms": 2810,
+    "visible_ms": null,
+    "finish": "length",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 94,
+      "completion_tokens": 64,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 60
+      }
+    },
+    "answer": "不能超过5%",
+    "ph": "warm",
+    "ttft_ms": 314,
+    "rounds": 36
+  },
+  {
+    "task": "boundary",
+    "seed": 19,
+    "variant": "sample64",
+    "http": 200,
+    "elapsed_ms": 2418,
+    "visible_ms": null,
+    "finish": "length",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 94,
+      "completion_tokens": 64,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 60
+      }
+    },
+    "answer": "偏差限制1时",
+    "ph": "warm",
+    "ttft_ms": 317,
+    "rounds": 27
+  },
+  {
+    "task": "boundary",
+    "seed": 19,
+    "variant": "greedy64",
+    "http": 200,
+    "elapsed_ms": 2775,
+    "visible_ms": null,
+    "finish": "length",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 94,
+      "completion_tokens": 64,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 9
+      }
+    },
+    "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+    "ph": "warm",
+    "ttft_ms": 315,
+    "rounds": 36
+  },
+  {
+    "task": "majority",
+    "seed": 17,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 1463,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 81,
+      "completion_tokens": 38,
+      "total_tokens": 119,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 13
+      }
+    },
+    "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed * 2 > total\n}",
+    "ph": "warm",
+    "ttft_ms": 313,
+    "rounds": 14
+  },
+  {
+    "task": "interval",
+    "seed": 17,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 1214,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 82,
+      "completion_tokens": 41,
+      "total_tokens": 123,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1
+      }
+    },
+    "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+    "ph": "warm",
+    "ttft_ms": 310,
+    "rounds": 10
+  },
+  {
+    "task": "coverage",
+    "seed": 17,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 4241,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 123,
+      "completion_tokens": 120,
+      "total_tokens": 243,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 65
+      }
+    },
+    "answer": "原保证比例：2351/10777≈21.8%，远低于50%，不过关。共用系数后合计仍2351个，比例不变，无改善。未获保证仅表明未达冻结标准，不构成收盘集中成交的证明。",
+    "ph": "warm",
+    "ttft_ms": 346,
+    "rounds": 49
+  },
+  {
+    "task": "boundary",
+    "seed": 17,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 6788,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 133,
+      "completion_tokens": 176,
+      "total_tokens": 309,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 90
+      }
+    },
+    "answer": "不能超过5%：限制偏差≤1个点时联合上界4.889880%<5%，这是已证上界，故不可行。不能断定临界恰为1.514162：它只是证书界（充分条件）；5.695880%仅在无边际限制下构造，两者约束不同，真实临界值落在其间，未被证明等于该数。",
+    "ph": "warm",
+    "ttft_ms": 364,
+    "rounds": 88
+  },
+  {
+    "task": "majority",
+    "seed": 18,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 2606,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 81,
+      "completion_tokens": 61,
+      "total_tokens": 142,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 37
+      }
+    },
+    "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}",
+    "ph": "warm",
+    "ttft_ms": 311,
+    "rounds": 32
+  },
+  {
+    "task": "interval",
+    "seed": 18,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 1219,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 82,
+      "completion_tokens": 41,
+      "total_tokens": 123,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1
+      }
+    },
+    "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+    "ph": "warm",
+    "ttft_ms": 314,
+    "rounds": 10
+  },
+  {
+    "task": "coverage",
+    "seed": 18,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 4730,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 123,
+      "completion_tokens": 125,
+      "total_tokens": 248,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 72
+      }
+    },
+    "answer": "2351/10777≈21.8%，未过半，不达标。共用系数合计2351=1088+1263，无改善。未获保证仅说明缺乏该保证，不能证明收盘集中成交（那是未证推断）。",
+    "ph": "warm",
+    "ttft_ms": 344,
+    "rounds": 60
+  },
+  {
+    "task": "boundary",
+    "seed": 18,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 6154,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 133,
+      "completion_tokens": 171,
+      "total_tokens": 304,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 79
+      }
+    },
+    "answer": "限1内不能超5%：联合上界4.889880%<5%是已证上界，覆盖所有可行构造。不能断定真实临界偏差恰为1.514162：该值仅是乘子证书给出的上界（充分条件），未证明其紧性；5.695880%的构造是不限边际时的，不适用于限1情形，缺乏下界匹配。",
+    "ph": "warm",
+    "ttft_ms": 364,
+    "rounds": 75
+  },
+  {
+    "task": "majority",
+    "seed": 19,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 5968,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 81,
+      "completion_tokens": 160,
+      "total_tokens": 241,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 135
+      }
+    },
+    "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total / 2\n}",
+    "ph": "warm",
+    "ttft_ms": 311,
+    "rounds": 74
+  },
+  {
+    "task": "interval",
+    "seed": 19,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 1324,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 82,
+      "completion_tokens": 40,
+      "total_tokens": 122,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1
+      }
+    },
+    "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\nlo1 <= hi2 && lo2 <= hi1\n}",
+    "ph": "warm",
+    "ttft_ms": 310,
+    "rounds": 12
+  },
+  {
+    "task": "coverage",
+    "seed": 19,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 5659,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 123,
+      "completion_tokens": 147,
+      "total_tokens": 270,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 73
+      }
+    },
+    "answer": "原保证2351/10777≈21.8%，未过半，不过关。上偏+下偏=1088+1263=2351，共用系数仅与互斥之和持平，无改善。未获保证部分不能证明收盘集中成交——偏移仅是集中的必要相关，非充分证明，属未证推断。",
+    "ph": "warm",
+    "ttft_ms": 344,
+    "rounds": 72
+  },
+  {
+    "task": "boundary",
+    "seed": 19,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 6947,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 133,
+      "completion_tokens": 171,
+      "total_tokens": 304,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 81
+      }
+    },
+    "answer": "不能超过5%：约束1个百分点下证书联合上界4.889880%<5%，这是充分上界，任何可行构造都不会超过5%（5.695880%构造不满足该约束，不适用）。不能断定真实临界偏差恰为1.514162：那只是无约束乘子证书的临界值，约束问题缺少匹配的下界构造，未证明二者相等。",
+    "ph": "warm",
+    "ttft_ms": 366,
+    "rounds": 93
+  },
+  {
+    "task": "boundary",
+    "seed": 17,
+    "variant": "sample64",
+    "http": 200,
+    "elapsed_ms": 2761,
+    "visible_ms": null,
+    "finish": "length",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 94,
+      "completion_tokens": 64,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 64
+      }
+    },
+    "answer": "",
+    "ph": "main",
+    "ttft_ms": 318,
+    "rounds": 34
+  },
+  {
+    "task": "boundary",
+    "seed": 17,
+    "variant": "greedy64",
+    "http": 200,
+    "elapsed_ms": 2772,
+    "visible_ms": null,
+    "finish": "length",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 94,
+      "completion_tokens": 64,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 9
+      }
+    },
+    "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+    "ph": "main",
+    "ttft_ms": 316,
+    "rounds": 36
+  },
+  {
+    "task": "boundary",
+    "seed": 18,
+    "variant": "greedy64",
+    "http": 200,
+    "elapsed_ms": 2785,
+    "visible_ms": null,
+    "finish": "length",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 94,
+      "completion_tokens": 64,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 9
+      }
+    },
+    "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+    "ph": "main",
+    "ttft_ms": 315,
+    "rounds": 36
+  },
+  {
+    "task": "boundary",
+    "seed": 18,
+    "variant": "sample64",
+    "http": 200,
+    "elapsed_ms": 2832,
+    "visible_ms": null,
+    "finish": "length",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 94,
+      "completion_tokens": 64,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 60
+      }
+    },
+    "answer": "不能超过5%",
+    "ph": "main",
+    "ttft_ms": 318,
+    "rounds": 36
+  },
+  {
+    "task": "boundary",
+    "seed": 19,
+    "variant": "sample64",
+    "http": 200,
+    "elapsed_ms": 2429,
+    "visible_ms": null,
+    "finish": "length",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 94,
+      "completion_tokens": 64,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 60
+      }
+    },
+    "answer": "偏差限制1时",
+    "ph": "main",
+    "ttft_ms": 315,
+    "rounds": 27
+  },
+  {
+    "task": "boundary",
+    "seed": 19,
+    "variant": "greedy64",
+    "http": 200,
+    "elapsed_ms": 2789,
+    "visible_ms": null,
+    "finish": "length",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 94,
+      "completion_tokens": 64,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 9
+      }
+    },
+    "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+    "ph": "main",
+    "ttft_ms": 315,
+    "rounds": 36
+  },
+  {
+    "task": "majority",
+    "seed": 17,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 1473,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 81,
+      "completion_tokens": 38,
+      "total_tokens": 119,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 13
+      }
+    },
+    "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed * 2 > total\n}",
+    "ph": "main",
+    "ttft_ms": 315,
+    "rounds": 14
+  },
+  {
+    "task": "interval",
+    "seed": 17,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 1214,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 82,
+      "completion_tokens": 41,
+      "total_tokens": 123,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1
+      }
+    },
+    "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+    "ph": "main",
+    "ttft_ms": 311,
+    "rounds": 10
+  },
+  {
+    "task": "coverage",
+    "seed": 17,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 4238,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 123,
+      "completion_tokens": 120,
+      "total_tokens": 243,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 65
+      }
+    },
+    "answer": "原保证比例：2351/10777≈21.8%，远低于50%，不过关。共用系数后合计仍2351个，比例不变，无改善。未获保证仅表明未达冻结标准，不构成收盘集中成交的证明。",
+    "ph": "main",
+    "ttft_ms": 346,
+    "rounds": 49
+  },
+  {
+    "task": "boundary",
+    "seed": 17,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 6826,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 133,
+      "completion_tokens": 176,
+      "total_tokens": 309,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 90
+      }
+    },
+    "answer": "不能超过5%：限制偏差≤1个点时联合上界4.889880%<5%，这是已证上界，故不可行。不能断定临界恰为1.514162：它只是证书界（充分条件）；5.695880%仅在无边际限制下构造，两者约束不同，真实临界值落在其间，未被证明等于该数。",
+    "ph": "main",
+    "ttft_ms": 368,
+    "rounds": 88
+  },
+  {
+    "task": "majority",
+    "seed": 18,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 2625,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 81,
+      "completion_tokens": 61,
+      "total_tokens": 142,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 37
+      }
+    },
+    "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}",
+    "ph": "main",
+    "ttft_ms": 312,
+    "rounds": 32
+  },
+  {
+    "task": "interval",
+    "seed": 18,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 1220,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 82,
+      "completion_tokens": 41,
+      "total_tokens": 123,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1
+      }
+    },
+    "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+    "ph": "main",
+    "ttft_ms": 314,
+    "rounds": 10
+  },
+  {
+    "task": "coverage",
+    "seed": 18,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 4763,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 123,
+      "completion_tokens": 125,
+      "total_tokens": 248,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 72
+      }
+    },
+    "answer": "2351/10777≈21.8%，未过半，不达标。共用系数合计2351=1088+1263，无改善。未获保证仅说明缺乏该保证，不能证明收盘集中成交（那是未证推断）。",
+    "ph": "main",
+    "ttft_ms": 345,
+    "rounds": 60
+  },
+  {
+    "task": "boundary",
+    "seed": 18,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 6198,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 133,
+      "completion_tokens": 171,
+      "total_tokens": 304,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 79
+      }
+    },
+    "answer": "限1内不能超5%：联合上界4.889880%<5%是已证上界，覆盖所有可行构造。不能断定真实临界偏差恰为1.514162：该值仅是乘子证书给出的上界（充分条件），未证明其紧性；5.695880%的构造是不限边际时的，不适用于限1情形，缺乏下界匹配。",
+    "ph": "main",
+    "ttft_ms": 365,
+    "rounds": 75
+  },
+  {
+    "task": "majority",
+    "seed": 19,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 5998,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 81,
+      "completion_tokens": 160,
+      "total_tokens": 241,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 135
+      }
+    },
+    "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total / 2\n}",
+    "ph": "main",
+    "ttft_ms": 314,
+    "rounds": 74
+  },
+  {
+    "task": "interval",
+    "seed": 19,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 1329,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 82,
+      "completion_tokens": 40,
+      "total_tokens": 122,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1
+      }
+    },
+    "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\nlo1 <= hi2 && lo2 <= hi1\n}",
+    "ph": "main",
+    "ttft_ms": 315,
+    "rounds": 12
+  },
+  {
+    "task": "coverage",
+    "seed": 19,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 5691,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 123,
+      "completion_tokens": 147,
+      "total_tokens": 270,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 73
+      }
+    },
+    "answer": "原保证2351/10777≈21.8%，未过半，不过关。上偏+下偏=1088+1263=2351，共用系数仅与互斥之和持平，无改善。未获保证部分不能证明收盘集中成交——偏移仅是集中的必要相关，非充分证明，属未证推断。",
+    "ph": "main",
+    "ttft_ms": 349,
+    "rounds": 72
+  },
+  {
+    "task": "boundary",
+    "seed": 19,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 6959,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 133,
+      "completion_tokens": 171,
+      "total_tokens": 304,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 81
+      }
+    },
+    "answer": "不能超过5%：约束1个百分点下证书联合上界4.889880%<5%，这是充分上界，任何可行构造都不会超过5%（5.695880%构造不满足该约束，不适用）。不能断定真实临界偏差恰为1.514162：那只是无约束乘子证书的临界值，约束问题缺少匹配的下界构造，未证明二者相等。",
+    "ph": "main",
+    "ttft_ms": 367,
+    "rounds": 93
+  },
+  {
+    "task": "boundary",
+    "seed": 17,
+    "variant": "sample64",
+    "http": 200,
+    "elapsed_ms": 2760,
+    "visible_ms": null,
+    "finish": "length",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 94,
+      "completion_tokens": 64,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 64
+      }
+    },
+    "answer": "",
+    "ph": "extra",
+    "ttft_ms": 318,
+    "rounds": 34
+  },
+  {
+    "task": "boundary",
+    "seed": 17,
+    "variant": "greedy64",
+    "http": 200,
+    "elapsed_ms": 2793,
+    "visible_ms": null,
+    "finish": "length",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 94,
+      "completion_tokens": 64,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 9
+      }
+    },
+    "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+    "ph": "extra",
+    "ttft_ms": 317,
+    "rounds": 36
+  },
+  {
+    "task": "boundary",
+    "seed": 18,
+    "variant": "greedy64",
+    "http": 200,
+    "elapsed_ms": 2793,
+    "visible_ms": null,
+    "finish": "length",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 94,
+      "completion_tokens": 64,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 9
+      }
+    },
+    "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+    "ph": "extra",
+    "ttft_ms": 316,
+    "rounds": 36
+  },
+  {
+    "task": "boundary",
+    "seed": 18,
+    "variant": "sample64",
+    "http": 200,
+    "elapsed_ms": 2843,
+    "visible_ms": null,
+    "finish": "length",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 94,
+      "completion_tokens": 64,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 60
+      }
+    },
+    "answer": "不能超过5%",
+    "ph": "extra",
+    "ttft_ms": 318,
+    "rounds": 36
+  },
+  {
+    "task": "boundary",
+    "seed": 19,
+    "variant": "sample64",
+    "http": 200,
+    "elapsed_ms": 2429,
+    "visible_ms": null,
+    "finish": "length",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 94,
+      "completion_tokens": 64,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 60
+      }
+    },
+    "answer": "偏差限制1时",
+    "ph": "extra",
+    "ttft_ms": 317,
+    "rounds": 27
+  },
+  {
+    "task": "boundary",
+    "seed": 19,
+    "variant": "greedy64",
+    "http": 200,
+    "elapsed_ms": 2788,
+    "visible_ms": null,
+    "finish": "length",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 94,
+      "completion_tokens": 64,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 9
+      }
+    },
+    "answer": "限1时上界4.889880%<5%，故不能超过5%。原乘子证书只给出临界偏差≥1.514162的下界（该点可行），未证其上界，故不能断定真实临界值恰",
+    "ph": "extra",
+    "ttft_ms": 316,
+    "rounds": 36
+  },
+  {
+    "task": "majority",
+    "seed": 17,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 1473,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 81,
+      "completion_tokens": 38,
+      "total_tokens": 119,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 13
+      }
+    },
+    "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed * 2 > total\n}",
+    "ph": "extra",
+    "ttft_ms": 314,
+    "rounds": 14
+  },
+  {
+    "task": "interval",
+    "seed": 17,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 1219,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 82,
+      "completion_tokens": 41,
+      "total_tokens": 123,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1
+      }
+    },
+    "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+    "ph": "extra",
+    "ttft_ms": 312,
+    "rounds": 10
+  },
+  {
+    "task": "coverage",
+    "seed": 17,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 4257,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 123,
+      "completion_tokens": 120,
+      "total_tokens": 243,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 65
+      }
+    },
+    "answer": "原保证比例：2351/10777≈21.8%，远低于50%，不过关。共用系数后合计仍2351个，比例不变，无改善。未获保证仅表明未达冻结标准，不构成收盘集中成交的证明。",
+    "ph": "extra",
+    "ttft_ms": 346,
+    "rounds": 49
+  },
+  {
+    "task": "boundary",
+    "seed": 17,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 6856,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 133,
+      "completion_tokens": 176,
+      "total_tokens": 309,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 90
+      }
+    },
+    "answer": "不能超过5%：限制偏差≤1个点时联合上界4.889880%<5%，这是已证上界，故不可行。不能断定临界恰为1.514162：它只是证书界（充分条件）；5.695880%仅在无边际限制下构造，两者约束不同，真实临界值落在其间，未被证明等于该数。",
+    "ph": "extra",
+    "ttft_ms": 365,
+    "rounds": 88
+  },
+  {
+    "task": "majority",
+    "seed": 18,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 2634,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 81,
+      "completion_tokens": 61,
+      "total_tokens": 142,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 37
+      }
+    },
+    "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}",
+    "ph": "extra",
+    "ttft_ms": 314,
+    "rounds": 32
+  },
+  {
+    "task": "interval",
+    "seed": 18,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 1217,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 82,
+      "completion_tokens": 41,
+      "total_tokens": 123,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1
+      }
+    },
+    "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}",
+    "ph": "extra",
+    "ttft_ms": 313,
+    "rounds": 10
+  },
+  {
+    "task": "coverage",
+    "seed": 18,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 4775,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 123,
+      "completion_tokens": 125,
+      "total_tokens": 248,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 72
+      }
+    },
+    "answer": "2351/10777≈21.8%，未过半，不达标。共用系数合计2351=1088+1263，无改善。未获保证仅说明缺乏该保证，不能证明收盘集中成交（那是未证推断）。",
+    "ph": "extra",
+    "ttft_ms": 348,
+    "rounds": 60
+  },
+  {
+    "task": "boundary",
+    "seed": 18,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 6204,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 133,
+      "completion_tokens": 171,
+      "total_tokens": 304,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 79
+      }
+    },
+    "answer": "限1内不能超5%：联合上界4.889880%<5%是已证上界，覆盖所有可行构造。不能断定真实临界偏差恰为1.514162：该值仅是乘子证书给出的上界（充分条件），未证明其紧性；5.695880%的构造是不限边际时的，不适用于限1情形，缺乏下界匹配。",
+    "ph": "extra",
+    "ttft_ms": 369,
+    "rounds": 75
+  },
+  {
+    "task": "majority",
+    "seed": 19,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 5989,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 81,
+      "completion_tokens": 160,
+      "total_tokens": 241,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 135
+      }
+    },
+    "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total / 2\n}",
+    "ph": "extra",
+    "ttft_ms": 311,
+    "rounds": 74
+  },
+  {
+    "task": "interval",
+    "seed": 19,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 1329,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 82,
+      "completion_tokens": 40,
+      "total_tokens": 122,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1
+      }
+    },
+    "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\nlo1 <= hi2 && lo2 <= hi1\n}",
+    "ph": "extra",
+    "ttft_ms": 314,
+    "rounds": 12
+  },
+  {
+    "task": "coverage",
+    "seed": 19,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 5690,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 123,
+      "completion_tokens": 147,
+      "total_tokens": 270,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 73
+      }
+    },
+    "answer": "原保证2351/10777≈21.8%，未过半，不过关。上偏+下偏=1088+1263=2351，共用系数仅与互斥之和持平，无改善。未获保证部分不能证明收盘集中成交——偏移仅是集中的必要相关，非充分证明，属未证推断。",
+    "ph": "extra",
+    "ttft_ms": 346,
+    "rounds": 72
+  },
+  {
+    "task": "boundary",
+    "seed": 19,
+    "variant": "brief",
+    "http": 200,
+    "elapsed_ms": 6972,
+    "visible_ms": null,
+    "finish": "stop",
+    "done": true,
+    "usage": {
+      "prompt_tokens": 133,
+      "completion_tokens": 171,
+      "total_tokens": 304,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 81
+      }
+    },
+    "answer": "不能超过5%：约束1个百分点下证书联合上界4.889880%<5%，这是充分上界，任何可行构造都不会超过5%（5.695880%构造不满足该约束，不适用）。不能断定真实临界偏差恰为1.514162：那只是无约束乘子证书的临界值，约束问题缺少匹配的下界构造，未证明二者相等。",
+    "ph": "extra",
+    "ttft_ms": 365,
+    "rounds": 93
+  }
+]

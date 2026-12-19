@@ -3,7 +3,7 @@ test "unique recipes and identical lowering for whole and independent units" {
   let ids : Map[String, Bool] = Map([])
   let recipes : Map[String, Bool] = Map([])
   let catalog = @glm_tp2_aot.catalog()
-  assert_eq(catalog.length(), 64)
+  assert_eq(catalog.length(), 256)
   for p in catalog {
     let full = p.defines(Whole)
     let parts = p.defines(Body) + p.defines(Dsa) + p.defines(Kda)
@@ -23,6 +23,8 @@ test "unique recipes and identical lowering for whole and independent units" {
       Prefill,
       Partial,
       Connections,
+      StageAttention,
+      PairArithmetic,
     ]
     for axis in axes {
       let alt = p.alternate(axis)

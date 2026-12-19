@@ -1,11 +1,16 @@
 ///|
-fn profile(doc : Json, ref_id : String, base_id : String) -> Opportunity raise {
+fn profile(
+  doc : Json,
+  ref_id : String,
+  base_id : String,
+  mix? : StepCost,
+) -> Opportunity raise {
   guard doc is { "timeline": Object(traces), .. } &&
     traces.get(ref_id) is Some({ "ranks": reference, .. }) &&
     traces.get(base_id) is Some({ "ranks": baseline, .. }) else {
     fail("trace pair")
   }
-  opportunity(reference, baseline)
+  opportunity(reference, baseline, mix?)
 }
 
 ///|

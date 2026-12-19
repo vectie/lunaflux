@@ -138,6 +138,14 @@ pub fn selected_sparse_source(
         matrix_bodies(qk_dimension, value_dimension, kv_heads, symbol)
       }
   }
+  let (score_body, output_body) = if paged_history is Some(_) &&
+    accumulation is OrderedFloat32 &&
+    qk_dimension == 512 &&
+    value_dimension == 512 {
+    step_bodies(score_body, output_body, kv_heads, 256)
+  } else {
+    (score_body, output_body)
+  }
   let extra_ports = if paged_history is Some(_) {
     ", const int32_t *row_sequences, const int32_t *page_offsets, const int32_t *page_ids, const int32_t *page_generations"
   } else {

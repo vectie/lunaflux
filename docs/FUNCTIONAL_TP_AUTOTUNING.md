@@ -57,8 +57,9 @@ flowchart LR
   H --> S
 ```
 
-The [catalog](../kernels/glm_tp2_aot) owns the six binary choices.
-Its 64 named combinations can be lowered either as a whole or by region.
+The first [catalog](../kernels/glm_tp2_aot) had six binary choices.
+The [complete step follow-up](GLM_COMPLETE_STEP_SEARCH.md) adds two more.
+The original 64 combinations and their extensions can be lowered as a whole or by region.
 Every plan carries the same paired decode policy. Each alternative on a
 single axis preserves the other decisions. The DSA rewrite shares the
 exponential numerator between the ordered sum and normalization. The KDA
@@ -89,7 +90,7 @@ identity, sampler and prompt file hashes. Client records verify task, phase,
 mode, seed, usage, answer and finish reason. LF adds the 32-bit worker digest.
 Equal prompt lengths alone cannot establish equal prompt bytes.
 
-The final decision only admits an improvement in both measured batches with
+The first campaign only admits an improvement in both measured batches with
 no fixed-output or width-three regression, all six free rounds above 20,
 and exact LF answer compatibility. A miss keeps the incumbent. The selection
 does not publish a production change. See the [campaign record and replay](glm_tp2_aot_2026-12-19/README.md).

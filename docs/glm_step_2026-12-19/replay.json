@@ -1,0 +1,373 @@
+{
+  "selected": {
+    "id": "stripe-exp-three-staged-pairs",
+    "defines": [
+      "-DLF_K32_INTERLEAVE",
+      "-DLF_GATE_TRANSPOSE",
+      "-DLF_K32_DOUBLE_BUFFER",
+      "-DLF_RESIDENT_GRID",
+      "-DLF_PROMPT_BALLOT",
+      "-DLF_PROMPT_LOCAL",
+      "-DLF_DIRECT_PARTIAL",
+      "-DLF_DENSE_RETAIN",
+      "-DLF_HC_NARROW",
+      "-DLF_K32_STAGE",
+      "-DLF_HC_OVERLAP",
+      "-DLF_COMPACT_WORD",
+      "-DLF_CTA_BANK",
+      "-DLF_CTA_WAVES",
+      "-DLF_REUSE_NUMERATOR",
+      "-DLF_FIXED_TRIPLE",
+      "-DLF_STAGE_SPARSE",
+      "-DLF_PAIR_FP32"
+    ]
+  },
+  "step_objective": {
+    "max_ms": 76.65,
+    "met": false,
+    "remaining_ms": 16.020222222222216,
+    "reached_27": false,
+    "baseline": {
+      "ms": 94.91063449508489,
+      "ms_per_token": 45.44501497646555,
+      "single": 147,
+      "dual": 236,
+      "triple": 1855,
+      "batch_ms": [
+        94.5128888888889,
+        95.31266846361186
+      ],
+      "batch_decode_ms": [
+        106327,
+        106083
+      ],
+      "round_ms": [
+        96.36753445635529,
+        91.34136546184739,
+        92.62331838565022,
+        97.33956386292834,
+        91.97177419354838,
+        93.19282511210763
+      ],
+      "verify_ms_per_step": 90.33869526362824,
+      "single_ms_per_step": 4.461572832886506,
+      "observe_ms_per_step": 8.166666666666666,
+      "pipeline_ms_per_step": 86.63360142984808,
+      "residual_ms_per_step": 0.11036639857015192
+    },
+    "selected": {
+      "ms": 92.67022222222222,
+      "ms_per_token": 44.61018399657681,
+      "single": 147,
+      "dual": 275,
+      "triple": 1828,
+      "batch_ms": [
+        92.61668145519077,
+        92.72395369545859
+      ],
+      "batch_decode_ms": [
+        104379,
+        104129
+      ],
+      "round_ms": [
+        94.47786259541985,
+        89.80722891566265,
+        90.28699551569507,
+        94.6717791411043,
+        89.70967741935483,
+        90.38116591928251
+      ],
+      "verify_ms_per_step": 88.20088888888888,
+      "single_ms_per_step": 4.348888888888889,
+      "observe_ms_per_step": 8.233777777777778,
+      "pipeline_ms_per_step": 84.316,
+      "residual_ms_per_step": 0.12044444444444445
+    },
+    "qualified_frontier": [
+      {
+        "id": "stripe-exp-three-staged-pairs",
+        "image": "490b8f41742d001803ccfd676372c637405fa77f16d9c965d0838a7c0bc77e53",
+        "ms": 92.67022222222222,
+        "tps": 20.82080476820484
+      },
+      {
+        "id": "stripe-exp-three-staged",
+        "image": "88bbe87ffcbf2d162897766547715ab9c0008c4fd37c54575d4819e1f34deea1",
+        "ms": 93.33092876465284,
+        "tps": 20.967727464403314
+      }
+    ]
+  },
+  "image": "490b8f41742d001803ccfd676372c637405fa77f16d9c965d0838a7c0bc77e53",
+  "targets": {
+    "three_row": false,
+    "stable": true,
+    "stretch": false
+  },
+  "baseline": {
+    "brief_tps": 20.47073044681727,
+    "fixed_tps": 17.37635187112539,
+    "rounds": [
+      20.616041476059774,
+      19.973211471793256,
+      20.511500171644354,
+      20.751791990913418,
+      19.91280782373041,
+      20.387272882367995
+    ],
+    "batches": [
+      20.45192004760738,
+      20.48957547914219
+    ],
+    "width3_ms": 98.5989218328841,
+    "attempts": 2091,
+    "hits": 2427,
+    "tokens": 4674,
+    "wall_ms": 228326,
+    "prefill_ms": 15916,
+    "steps": 2238,
+    "answers": "0b4c72f06499e305c73749242941f1292d47692a794d8dbdb76e9cfd3e1fde77",
+    "prompts": "27a146d10e205a4931229e04fc23cc89817a881e4f984ea8b4445a9a15ed5ba2"
+  },
+  "reference": {
+    "brief_tps": 26.577731114061905,
+    "fixed_tps": 23.433209251235734,
+    "rounds": [
+      27.270743945894843,
+      26.88099419154397,
+      25.929819292186014,
+      27.164070988772185,
+      26.837491571139584,
+      25.925925925925927
+    ],
+    "batches": [
+      26.599909341904645,
+      26.555589838527204
+    ],
+    "width3_ms": 0,
+    "attempts": 1178,
+    "hits": 0,
+    "tokens": 2582,
+    "wall_ms": 97149,
+    "prefill_ms": 8038,
+    "steps": 1178,
+    "answers": "8396d81d766a189f46b5fd4c5adae6309ab011e73167d4acd1f988ca8847a6ef",
+    "prompts": "27a146d10e205a4931229e04fc23cc89817a881e4f984ea8b4445a9a15ed5ba2"
+  },
+  "score": {
+    "brief_tps": 20.82080476820484,
+    "fixed_tps": 17.56673299938242,
+    "rounds": [
+      20.945328355203024,
+      20.23144453312051,
+      20.97779338190117,
+      20.99900596421471,
+      20.36308137199775,
+      20.95572117492328
+    ],
+    "batches": [
+      20.792739890564526,
+      20.84894550904614
+    ],
+    "width3_ms": 96.58862144420131,
+    "attempts": 2103,
+    "hits": 2414,
+    "tokens": 4674,
+    "wall_ms": 224487,
+    "prefill_ms": 15979,
+    "steps": 2250,
+    "answers": "0b4c72f06499e305c73749242941f1292d47692a794d8dbdb76e9cfd3e1fde77",
+    "prompts": "27a146d10e205a4931229e04fc23cc89817a881e4f984ea8b4445a9a15ed5ba2"
+  },
+  "trials": [
+    {
+      "id": "stripe-exp-three-staged-pairs",
+      "key": "10c3dcf34e1faf084ea7bb58f5eb63303cc72afc2cc43a39cf567cc1a04388d4",
+      "cached": true,
+      "image": "490b8f41742d001803ccfd676372c637405fa77f16d9c965d0838a7c0bc77e53",
+      "score": {
+        "brief_tps": 20.82080476820484,
+        "fixed_tps": 17.56673299938242,
+        "rounds": [
+          20.945328355203024,
+          20.23144453312051,
+          20.97779338190117,
+          20.99900596421471,
+          20.36308137199775,
+          20.95572117492328
+        ],
+        "batches": [
+          20.792739890564526,
+          20.84894550904614
+        ],
+        "width3_ms": 96.58862144420131,
+        "attempts": 2103,
+        "hits": 2414,
+        "tokens": 4674,
+        "wall_ms": 224487,
+        "prefill_ms": 15979,
+        "steps": 2250,
+        "answers": "0b4c72f06499e305c73749242941f1292d47692a794d8dbdb76e9cfd3e1fde77",
+        "prompts": "27a146d10e205a4931229e04fc23cc89817a881e4f984ea8b4445a9a15ed5ba2"
+      },
+      "step": {
+        "ms": 92.67022222222222,
+        "ms_per_token": 44.61018399657681,
+        "single": 147,
+        "dual": 275,
+        "triple": 1828,
+        "batch_ms": [
+          92.61668145519077,
+          92.72395369545859
+        ],
+        "batch_decode_ms": [
+          104379,
+          104129
+        ],
+        "round_ms": [
+          94.47786259541985,
+          89.80722891566265,
+          90.28699551569507,
+          94.6717791411043,
+          89.70967741935483,
+          90.38116591928251
+        ],
+        "verify_ms_per_step": 88.20088888888888,
+        "single_ms_per_step": 4.348888888888889,
+        "observe_ms_per_step": 8.233777777777778,
+        "pipeline_ms_per_step": 84.316,
+        "residual_ms_per_step": 0.12044444444444445
+      },
+      "rejected": "",
+      "probe": {
+        "dsa_fraction": 0.11587765989342283,
+        "kda_fraction": 0.030442262951320253
+      },
+      "gap_tps": {
+        "front": 0.16911453242409857,
+        "cost_per_step": 4.416519656510412,
+        "steps_per_token": 1.171292156922553,
+        "total": 5.756926345857064
+      }
+    },
+    {
+      "id": "stripe-exp-three-staged",
+      "key": "74d4743abe5cf2951c20fe3e47bea3bb8945fe0d59277b5006eb224b764b9ed6",
+      "cached": true,
+      "image": "88bbe87ffcbf2d162897766547715ab9c0008c4fd37c54575d4819e1f34deea1",
+      "score": {
+        "brief_tps": 20.967727464403314,
+        "fixed_tps": 17.71585430555235,
+        "rounds": [
+          21.155741937502935,
+          20.364717223650384,
+          20.919037199124727,
+          21.19255125713211,
+          20.485676188936928,
+          21.042437048776193
+        ],
+        "batches": [
+          20.930919903629995,
+          21.00466470730984
+        ],
+        "width3_ms": 96.17003628823224,
+        "attempts": 2070,
+        "hits": 2448,
+        "tokens": 4674,
+        "wall_ms": 222914,
+        "prefill_ms": 15906,
+        "steps": 2218,
+        "answers": "0b4c72f06499e305c73749242941f1292d47692a794d8dbdb76e9cfd3e1fde77",
+        "prompts": "27a146d10e205a4931229e04fc23cc89817a881e4f984ea8b4445a9a15ed5ba2"
+      },
+      "step": {
+        "ms": 93.33092876465284,
+        "ms_per_token": 44.28925973470261,
+        "single": 148,
+        "dual": 141,
+        "triple": 1929,
+        "batch_ms": [
+          93.49864743011722,
+          93.16321009918846
+        ],
+        "batch_decode_ms": [
+          103690,
+          103318
+        ],
+        "round_ms": [
+          95.41277258566979,
+          91.1639344262295,
+          90.54260089686099,
+          95.2367601246106,
+          90.57786885245902,
+          90.02242152466367
+        ],
+        "verify_ms_per_step": 88.78719567177637,
+        "single_ms_per_step": 4.434174932371506,
+        "observe_ms_per_step": 8.445446348061317,
+        "pipeline_ms_per_step": 84.77592425608657,
+        "residual_ms_per_step": 0.10955816050495942
+      },
+      "rejected": "complete step regression",
+      "probe": {
+        "dsa_fraction": 0.1219635045030924,
+        "kda_fraction": 0.005402132311184958
+      },
+      "gap_tps": {
+        "front": 0.16160420462134334,
+        "cost_per_step": 4.586562032036316,
+        "steps_per_token": 0.8618374130009353,
+        "total": 5.610003649658591
+      }
+    }
+  ],
+  "scope": {
+    "source": "a6883025f56fdbeb76fdfa46fd0a8f6a1eaa02c3fd0476c967c05160b185e846",
+    "hardware": "GB10 TP2 178+179 CPU 5-9,15-19 RoCE NCCL_MAX_NCHANNELS=2 driver 580.178.04",
+    "toolchain": "-gencode=arch=compute_121a,code=sm_121a nvcc 13.0.88 fbb111f057786ddd10ba723d993cc7dd43abf978b6baa32fedd3c9d806dc79e1 -O3 -lineinfo -std=c++17 -dc -dlink",
+    "contract": "GLM 5.3 Flash e6f7173cbfab52a99688dfebdfb0b948bbe418de5ff45f69440cbab0949356d9 ctx262144 output32768 slots3 KDA ordered BF16 local-combined-f32 conditional pooled MTP maximum_rows=3 retain_first",
+    "worker": "e49e04b9d4e125f990391fbd1cd52e0a0831c84e834470d2412c12db0bf4294a",
+    "sampler": "12e0f9515028c0f3b2c1803e2457d8901f8138d51a465775f770b01f67dd1931",
+    "proposal": "44c0bfd0ae72b030748b45bbfd8d59136e0087bd3568f95a5b1f36afdb64b7aa",
+    "baseline": "6481806e252712a495483e878938a41644cb11dc271655e4e48d5b62c9c67177",
+    "workload": "bench5 c0c8062e77f9acd142c825c81e466982a41b2333784c98f3ae26ac5780e70995 tasks dc210e8adf73b8bcc8d68810d3622f20f1d2834a3a9ded9357fc1c0b270cb25d bound64 c3ab6c1d3e474a009d7439bf022af0dfef660904db4d241ccbb438524a81a2a2",
+    "baseline_plan": "packed-exp-three"
+  },
+  "gap_ms": {
+    "dsa": 1.4555784922028592,
+    "kda": 1.2211802273469416,
+    "body": 9.216133848083931,
+    "moe": 1.7059812149743712,
+    "hc": 1.205514599850791,
+    "partial": 0.4044414999827553
+  },
+  "gap_tps": {
+    "front": 0.16911453242409857,
+    "cost_per_step": 4.416519656510412,
+    "steps_per_token": 1.171292156922553,
+    "total": 5.756926345857064
+  },
+  "required": {
+    "step_ms": 92.67022222222222,
+    "tokens_per_step": 2.0773333333333333,
+    "reference_step_ms": 75.64601018675721,
+    "reference_tokens_per_step": 2.191850594227504,
+    "at_fixed_work": [
+      {
+        "tps": 25,
+        "max_step_ms": 75.99155555555555,
+        "cut_ms_per_step": 16.678666666666672
+      },
+      {
+        "tps": 26.577731114061905,
+        "max_step_ms": 71.05889456924004,
+        "cut_ms_per_step": 21.611327652982183
+      },
+      {
+        "tps": 27,
+        "max_step_ms": 69.8364938271605,
+        "cut_ms_per_step": 22.833728395061726
+      }
+    ]
+  }
+}

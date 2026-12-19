@@ -50,6 +50,8 @@ pub struct Plan {
   priv prompt : Prompt
   priv partial : Partial
   priv connections : Connections
+  priv stage : Bool
+  priv pairs : Bool
 }
 
 ///|
@@ -89,6 +91,8 @@ let incumbent : Plan = {
   prompt: LocalBallot,
   partial: DirectK32,
   connections: NarrowOverlap,
+  stage: false,
+  pairs: false,
 }
 
 ///|
@@ -98,7 +102,9 @@ pub fn Plan::name(self : Plan) -> String {
   (if self.projection == Triple { "-three" } else { "-masked" }) +
   (if self.prompt is Standard { "-basic-prompt" } else { "" }) +
   (if self.partial is Generic { "-generic" } else { "" }) +
-  (if self.connections is Standard { "-serial-hc" } else { "" })
+  (if self.connections is Standard { "-serial-hc" } else { "" }) +
+  (if self.stage { "-staged" } else { "" }) +
+  (if self.pairs { "-pairs" } else { "" })
 }
 
 ///|
@@ -141,6 +147,12 @@ pub fn Plan::defines(self : Plan, part : UnitKind) -> Array[String] {
   }
   if (part == Kda || whole) && self.projection == Triple {
     defs.push("LF_FIXED_TRIPLE")
+  }
+  if (part == Dsa || whole) && self.stage {
+    defs.push("LF_STAGE_SPARSE")
+  }
+  if (part == Kda || whole) && self.pairs {
+    defs.push("LF_PAIR_FP32")
   }
   defs.map(s => "-D" + s)
 }

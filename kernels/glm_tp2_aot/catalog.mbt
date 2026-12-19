@@ -9,11 +9,15 @@ pub(all) enum Axis {
   Prefill
   Partial
   Connections
+  StageAttention
+  PairArithmetic
 }
 
 ///|
 pub fn Plan::alternate(self : Plan, axis : Axis) -> Plan {
   match axis {
+    StageAttention => { ..self, stage: !self.stage, }
+    PairArithmetic => { ..self, pairs: !self.pairs, }
     Scores =>
       {
         ..self,
@@ -75,7 +79,17 @@ pub fn Plan::alternate(self : Plan, axis : Axis) -> Plan {
 /// Enumerate legal recipes without exposing raw flag combinations.
 pub fn catalog() -> Array[Plan] {
   let plans = [incumbent]
-  for axis in [Scores, Output, Experts, Prefill, Partial, Connections] {
+  for
+    axis in [
+      Scores,
+      Output,
+      Experts,
+      Prefill,
+      Partial,
+      Connections,
+      StageAttention,
+      PairArithmetic,
+    ] {
     plans.append(plans.map(p => p.alternate(axis)))
   }
   plans

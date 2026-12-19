@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-19 · [Complete TP2 generation step](../GLM_COMPLETE_STEP_SEARCH.md)
+
+- Pin the prior winning plan as well as its cubin. The frozen recipe predates the numerator and triple changes. Its counters are a different baseline even with identical answers. Remeasure the incumbent on the same pair each time.
+- In `cmd/glm_service/worker.mbt` the proposal counter stops after `session.observe`. Both verification and single-step timers start before that call. Split worker time into observation and the remaining pipeline by subtraction. Head wait overlaps and must stay diagnostic. Client residual also includes rounding at both timing boundaries.
+- Fix the prompt bytes and MTP policy. Even for unchanged outputs, conditional timing can move visits between widths. Compare the pooled decode wall and actual step count in each batch. Matching just the output hash or the width-three time does not cover this.
+
 ## 2026-12-19 · [Offline TP2 compiler](../FUNCTIONAL_TP_AUTOTUNING.md)
 
 - The full export contains 34 KDA and 11 DSA regions. Keep the paired preamble in all three translation units. A change to the cold build target or the device linker needs its own cache identity. CUDA 13 with `-arch=sm_121a -dc` ran two front ends on the main body. The sm_121a-only build skips the extra virtual target.

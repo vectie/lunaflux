@@ -36,6 +36,10 @@ fn vector() -> Array[Json] {
             "one": 0,
             "two": 25,
             "two_ms": 2250,
+            "one_ms": 0,
+            "proposal_ms": 210,
+            "verification_ms": 2250,
+            "baseline_ms": 101,
             "prefill_ms": 100,
           })
         }

@@ -231,7 +231,11 @@ fn score(rows : Array[Json], reference~ : Bool = false) -> Score raise {
 /// Exact incumbent compatibility is stricter than retaining a quiz score.
 /// Require independent confirmation in *both* timed batches and protect
 /// fixed-output throughput. A lower mean cost per attempt alone cannot win.
-fn rejection(base : Score, trial : Score) -> String? {
+fn rejection(
+  base : Score,
+  trial : Score,
+  steps? : (StepCost, StepCost),
+) -> String? {
   if trial.prompts != base.prompts || trial.answers != base.answers {
     return Some("output or workload mismatch")
   }
@@ -241,7 +245,11 @@ fn rejection(base : Score, trial : Score) -> String? {
   if trial.fixed_tps < base.fixed_tps {
     return Some("fixed-output regression")
   }
-  if trial.width3_ms > base.width3_ms {
+  if steps is Some((before, after)) {
+    if step_rejection(before, after) is Some(reason) {
+      return Some(reason)
+    }
+  } else if trial.width3_ms > base.width3_ms {
     return Some("three-row regression")
   }
   for i, v in trial.batches {

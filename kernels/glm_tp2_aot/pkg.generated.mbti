@@ -17,6 +17,8 @@ pub(all) enum Axis {
   Prefill
   Partial
   Connections
+  StageAttention
+  PairArithmetic
 }
 
 pub struct Plan {

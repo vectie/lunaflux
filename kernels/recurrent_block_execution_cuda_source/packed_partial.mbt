@@ -46,8 +46,13 @@ fn packed_partial(
     $|          #pragma unroll
     $|          for(int r=0;r<3;r++){
     $|            const float2 x=__bfloat1622float2(*reinterpret_cast<const __nv_bfloat162*>(a+r*\{inner}));
+    $|#if defined(LF_PAIR_FP32) && __CUDA_ARCH__ >= 1000
+    $|            const float2 acc=__fadd2_rn(make_float2(even[r],odd[r]),__fmul2_rn(x,b));
+    $|            even[r]=acc.x; odd[r]=acc.y;
+    $|#else
     $|            even[r]=__fadd_rn(even[r],__fmul_rn(x.x,b.x));
     $|            odd[r]=__fadd_rn(odd[r],__fmul_rn(x.y,b.y));
+    $|#endif
     $|          }
     $|        }
     $|      } else
@@ -60,8 +65,13 @@ fn packed_partial(
     $|        for(int r=0;r<3;r++)if(r<live){
     $|          const auto a=input+r*\{inner}+k+logical*2;
     $|          const float2 x=__bfloat1622float2(*reinterpret_cast<const __nv_bfloat162*>(a));
+    $|#if defined(LF_PAIR_FP32) && __CUDA_ARCH__ >= 1000
+    $|          const float2 acc=__fadd2_rn(make_float2(even[r],odd[r]),__fmul2_rn(x,b));
+    $|          even[r]=acc.x; odd[r]=acc.y;
+    $|#else
     $|          even[r]=__fadd_rn(even[r],__fmul_rn(x.x,b.x));
     $|          odd[r]=__fadd_rn(odd[r],__fmul_rn(x.y,b.y));
+    $|#endif
     $|        }
     $|      }
     $|      }

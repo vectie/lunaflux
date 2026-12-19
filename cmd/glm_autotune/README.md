@@ -90,7 +90,36 @@ and the worker's 32-bit decode digest. This is a regression check on the
 specified workload, not a proof for arbitrary prompts. TensorFold can submit
 different tokens and reports TTFT on a different boundary.
 
-## Search policy
+## Complete generation steps
+
+For the current search, add `"objective":{"kind":"step","max_ms":76.65}`
+and set `scope.baseline_plan` to the actual incumbent recipe, for example
+`packed-exp-three`. Use the SHA-256 of the incumbent cubin for
+`scope.baseline`, and the new export for `scope.source`. Both fields must
+match the adapter. The recipe inherits all previous winning choices.
+
+The optimizer weights width-two and width-three observations by the live
+incumbent mix, including fallback visits in the denominator. Positive
+gaps can admit a joint change to short paged attention, paired KDA
+arithmetic and the expert bank. The next trial removes one axis according
+to the measured complete step and paired device probes. After a regression
+the unprobed bank is tested before removing a probe winner. Later trials
+explore neighbours of the best qualified plan. Stage times overlap.
+
+Each step costs total request wall less prefill divided by attempts plus
+single steps, pooled across the 24 measured free-length responses. Each
+batch must reduce both decode wall and complete step time while improving
+throughput. Exact LF output checks, the fixed-length guard and the six
+round floor remain active. Three-row time is diagnostic in this mode.
+The `qualified_frontier` contains candidates that pass against the original
+control and remain unbeaten on the pair of step latency and free throughput.
+A plan that takes fewer, slower steps can be retained without displacing
+the lower-latency winner. When its neighbours are exhausted, the search
+can visit neighbours of other retained recipes within the same budget.
+The target reports remaining headroom even if no candidate wins. See
+[the measurement record](../../docs/GLM_COMPLETE_STEP_SEARCH.md).
+
+## Legacy search policy
 
 The first queue targets DSA scoring and KDA output because their units
 can be rebuilt independently. Positive gaps admit an experiment. If both
@@ -98,7 +127,8 @@ are available the search combines them first and uses paired probe data
 to choose the next isolated trial. After these tests it ranks single changes
 to the best qualified recipe by measured region gap, with prefill last.
 Another win opens another neighbourhood. A visited plan is never measured
-twice in the same search. The six binary decisions define 64 recipes.
+twice in the same search. Legacy specs use six of the eight axes. The
+full catalog contains 256 recipes.
 The search is budgeted, greedy and can miss interactions between individually
 losing decisions. `plan` shows the initial queue. `tune` makes subsequent
 decisions using the observations.
