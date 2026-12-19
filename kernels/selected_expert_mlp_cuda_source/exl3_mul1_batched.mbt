@@ -67,6 +67,7 @@ pub fn exl3_mul1_moe_gate_up_swiglu_source(
     $|  const int r = job / TOPK;
     $|  const int slot = job % TOPK;
     $|  const int eid = expert_ids[r * TOPK + slot];
+    $|  if (eid < 0) return;
     $|  const int tid = threadIdx.x, col = blockIdx.x * 128 + tid;
     $|  const uint32_t *tr = (branch == 0 ? w1_trellis_bank : w3_trellis_bank) + (unsigned long long)eid * expert_trellis_stride;
     $|  const float *su = (branch == 0 ? w1_su_bank : w3_su_bank) + (unsigned long long)eid * K;
@@ -114,6 +115,7 @@ pub fn exl3_mul1_moe_gate_up_swiglu_source(
     $|  if (live < 1 || job >= live * TOPK || blockDim.x != 128 || blockIdx.x >= N / 128) return;
     $|  const int r = job / TOPK, slot = job % TOPK;
     $|  const int eid = expert_ids[r * TOPK + slot];
+    $|  if (eid < 0) return;
     $|  const int tid = threadIdx.x, col = blockIdx.x * 128 + tid;
     $|  __shared__ float scratch[128];
     $|  float s_gate = 0.f, s_up = 0.f;
@@ -190,6 +192,10 @@ pub fn exl3_mul1_moe_down_source(
     $|  const int eid = expert_ids[r * TOPK + slot];
     $|  const float ew = expert_weights[r * TOPK + slot];
     $|  const int tid = threadIdx.x, col = blockIdx.x * 128 + tid;
+    $|  if (eid < 0) {
+    $|    partial_out[(unsigned long long)job * N + col] = 0.f;
+    $|    return;
+    $|  }
     $|  const uint32_t *w2_tr = w2_trellis_bank + (unsigned long long)eid * expert_trellis_stride;
     $|  const float *w2_su = w2_su_bank + (unsigned long long)eid * K;
     $|  const float w2_sv_val = __ldg(w2_sv_bank + (unsigned long long)eid * N + col);

@@ -66,7 +66,7 @@ pub fn deepseek_v41_core_ops_source(
     $|  for (int off = 16; off > 0; off >>= 1) sum_sq += __shfl_xor_sync(0xffffffffu, sum_sq, off);
     $|  if ((tid & 31) == 0) s_sum[tid >> 5] = sum_sq;
     $|  __syncthreads();
-    $|  if (tid < 8) {
+    $|  if (tid < 32) {
     $|    float v = (tid < (blockDim.x >> 5)) ? s_sum[tid] : 0.f;
     $|    for (int off = 4; off > 0; off >>= 1) v += __shfl_xor_sync(0xffffffffu, v, off);
     $|    if (tid == 0) s_sum[0] = rsqrtf(v / (float)dim + 1e-20f);
@@ -112,7 +112,7 @@ pub fn deepseek_v41_core_ops_source(
     $|  for (int off = 16; off > 0; off >>= 1) sum_sq += __shfl_xor_sync(0xffffffffu, sum_sq, off);
     $|  if ((tid & 31) == 0) s_sum[tid >> 5] = sum_sq;
     $|  __syncthreads();
-    $|  if (tid < 8) {
+    $|  if (tid < 32) {
     $|    float v = (tid < (blockDim.x >> 5)) ? s_sum[tid] : 0.f;
     $|    for (int off = 4; off > 0; off >>= 1) v += __shfl_xor_sync(0xffffffffu, v, off);
     $|    if (tid == 0) s_sum[0] = rsqrtf(v / (float)H + 1e-20f);
@@ -165,7 +165,7 @@ pub fn deepseek_v41_core_ops_source(
     $|  const __nv_bfloat16 *input,
     $|  const __half *gate_weight,
     $|  const __half *gate_bias,
-    $|  float *router_logits
+    $|  __nv_bfloat16 *router_logits
     $|) {
     $|  constexpr int H = \{hidden}, E = \{experts};
     $|  const int live = counts[3];
@@ -181,7 +181,7 @@ pub fn deepseek_v41_core_ops_source(
     $|  }
     $|  for (int off = 16; off > 0; off >>= 1) acc += __shfl_xor_sync(0xffffffffu, acc, off);
     $|  if (lane == 0) {
-    $|    router_logits[r * E + e] = acc + __half2float(__ldg(gate_bias + e));
+    $|    router_logits[r * E + e] = __float2bfloat16_rn(acc + __half2float(__ldg(gate_bias + e)));
     $|  }
     $|}
     $|extern "C" __global__ void dsv41_kv_rope_pack_fp8(
@@ -205,8 +205,8 @@ pub fn deepseek_v41_core_ops_source(
     $|  for (int off = 16; off > 0; off >>= 1) sq += __shfl_xor_sync(0xffffffffu, sq, off);
     $|  if ((tid & 31) == 0) s_sq[tid >> 5] = sq;
     $|  __syncthreads();
-    $|  if (tid < 16) {
-    $|    float v = s_sq[tid];
+    $|  if (tid < 32) {
+    $|    float v = (tid < 16) ? s_sq[tid] : 0.f;
     $|    for (int off = 8; off > 0; off >>= 1) v += __shfl_xor_sync(0xffffffffu, v, off);
     $|    if (tid == 0) s_sq[0] = rsqrtf(v / (float)D + 1e-20f);
     $|  }
@@ -225,14 +225,14 @@ pub fn deepseek_v41_core_ops_source(
     $|  if ((tid & 127) == 0) kv_scale_pool[(unsigned long long)pos * 4 + grp] = scale;
     $|  const __nv_fp8_e4m3 q = __nv_fp8_e4m3(normed / scale);
     $|  kv_fp8_pool[(unsigned long long)pos * D + tid] = q.__x;
+    $|  __shared__ float rbuf[64];
+    $|  if (tid < R) rbuf[tid] = normed;
+    $|  __syncthreads();
     $|  if (tid < R) {
     $|    const int pair = tid >> 1;
     $|    const float freq = powf(10000.0f, -2.0f * (float)pair / (float)R);
     $|    const float ang = (float)pos * freq;
     $|    const float c = cosf(ang), s = sinf(ang);
-    $|    __shared__ float rbuf[64];
-    $|    rbuf[tid] = normed;
-    $|    __syncthreads();
     $|    const float x0 = rbuf[pair * 2], x1 = rbuf[pair * 2 + 1];
     $|    const float rot = ((tid & 1) == 0) ? (x0 * c - x1 * s) : (x0 * s + x1 * c);
     $|    kv_rope_pool[(unsigned long long)pos * R + tid] = __float2bfloat16_rn(rot);
