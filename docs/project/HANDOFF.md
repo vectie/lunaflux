@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-19 · [TP2 read stalls and isolated bank experiment](../GLM_TP_READ_PATH_2026-12-19.md)
+
+- Build both arms from the same generated CUDA source and compare ELF code by symbol. Reusing cedarc changed 42 grouping kernels even with live-group clearing disabled. The matched pair differs only in prepare, Gate/Up and Down. Leave LF_SECTOR_BANK off.
+- Separate hardware diagnostics from formal requests. On .178 a single GPU reproduced periodic slow reads even with a 2 MiB working set and no NCCL. Compare the same 16 KiB addresses with ca and cg before attributing a stall to external memory. No direct memory or fabric clock counter was available.
+- Compare attempts, width mix, per-width latency and total elapsed time together. The unchanged pooled MTP policy can still choose different widths when the measured costs vary.
+
 ## 2026-12-19 · [TP2 sectors, wave tiling and MTP cost](../GLM_TP_SECTORS_2026-12-19.md)
 
 - Align the packed record for its final expert slice. The scratch address is reused for all experts and cannot tell even and odd positions apart. Prepare the two banks independently before comparing kernels.

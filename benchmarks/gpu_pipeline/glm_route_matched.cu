@@ -7,6 +7,8 @@ static void bits(void *a,void *b,size_t n){
 }
 int main(int argc,char **argv){
   CHECK(argc==3||argc==4);
+  const bool stages=argc==4 && !strcmp(argv[3],"stages");
+  CHECK(argc==3 || stages || !strcmp(argv[3],"time"));
   OK(cudaSetDevice(0));OK(cudaFree(nullptr));
   constexpr int R=64,H=4096,I=1024,S=8,N=R*S,BYTES=7077936;
   CUmodule mod[2];
@@ -64,10 +66,18 @@ int main(int argc,char **argv){
     }
     OK(cudaDeviceSynchronize());
   }
-  auto run=[&](int j){
+  // Bracket the actual consecutive projections, preserving activation and
+  // cache state. Do not inject stage events into the end-to-end timing.
+  constexpr int reps=10;
+  cudaEvent_t stamp[reps][3];
+  if(stages)for(auto &row:stamp)for(auto &e:row)OK(cudaEventCreate(&e));
+  auto run=[&](int j,cudaEvent_t *mark=nullptr){
     call(group[j],1,128,counts,ids,act[j]);
+    if(mark)OK(cudaEventRecord(mark[0]));
     call(gate[j],blocks[j][0],128,counts,x,ids,map,packed[j],act[j]);
+    if(mark)OK(cudaEventRecord(mark[1]));
     call(down[j],blocks[j][1],128,counts,act[j],ids,w,map,packed[j],prod[j]);
+    if(mark)OK(cudaEventRecord(mark[2]));
     call(join[j],1024,256,counts,ids,w,prod[j],shared,joined[j]);
     call(publish[j],1024,256,counts,joined[j],out[j]);
   };
@@ -85,16 +95,27 @@ int main(int argc,char **argv){
     printf("equal %d %d groups=%d\n",r,u,m[0]);
     if(argc!=4 || r!=3 || u==1)continue;
     for(int t=-1;t<5;t++){
-      float timing[2];
+      float timing[2],part[2][2]={};
       for(int k=0;k<2;k++){
         int j=k^(t&1);
-        OK(cudaEventRecord(a));for(int z=0;z<10;z++)run(j);
+        OK(cudaEventRecord(a));
+        for(int z=0;z<reps;z++)run(j,stages?stamp[z]:nullptr);
         OK(cudaEventRecord(b));OK(cudaEventSynchronize(b));
         OK(cudaEventElapsedTime(&timing[j],a,b));
+        if(stages)for(auto &row:stamp)for(int d=0;d<2;d++){
+          float ms;
+          OK(cudaEventElapsedTime(&ms,row[d],row[d+1]));
+          part[j][d]+=ms*(1000.f/reps);
+        }
       }
-      if(t>=0)printf("paired %d %d %.3f %.3f us\n",u,t,timing[0]*100,timing[1]*100);
+      if(t<0)continue;
+      if(stages)printf("stages %d %d %.3f %.3f %.3f %.3f us\n",u,t,
+        part[0][0],part[1][0],part[0][1],part[1][1]);
+      else printf("paired %d %d %.3f %.3f us\n",u,t,
+        timing[0]*(1000.f/reps),timing[1]*(1000.f/reps));
     }
   }
+  if(stages)for(auto &row:stamp)for(auto e:row)OK(cudaEventDestroy(e));
   OK(cudaEventDestroy(a));OK(cudaEventDestroy(b));
   for(auto ptr:heap)OK(cudaFree(ptr));
   for(auto m:mod)OK(cuModuleUnload(m));

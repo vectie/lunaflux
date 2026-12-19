@@ -1,0 +1,157 @@
+----
+import {
+  "moonbitlang/async@0.22.4",
+  "moonbitlang/async@0.22.4/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// The time axis is the local GPU timer. The host stamp is only a join key
+/// for local telemetry. Never align two hosts by subtracting these stamps.
+struct Bin {
+  slot : Int64
+  host : Int64
+  a : Int64
+  b : Int64
+  c : Int64
+}
+
+///|
+fn middle(xs : Array[Int64]) -> Int64 {
+  xs.sort_by((a, b) => a.compare(b))
+  xs[xs.length() / 2]
+}
+
+///|
+fn describe(xs : Array[Bin]) -> (Int64, Int64, Int64) {
+  (middle(xs.map(x => x.a)), middle(xs.map(x => x.b)), middle(xs.map(x => x.c)))
+}
+
+///|
+/// The second path uses .cg over 2 MiB, or 16 KiB in cache-only mode.
+/// Require simultaneous degradation on both bypass paths. Ignore isolated
+/// outliers and break the run if even one time bin is missing.
+fn excursions(
+  xs : Array[Bin],
+  base : (Int64, Int64, Int64),
+  small : Bool,
+) -> Array[Array[Bin]] {
+  let runs : Array[Array[Bin]] = []
+  let mut active : Array[Bin] = []
+  for x in xs {
+    let hit = if small {
+      5L * x.b > 6L * base.1 && 5L * x.c > 7L * base.2
+    } else {
+      5L * x.b > 7L * base.1 && 5L * x.c > 6L * base.2
+    }
+    if !hit ||
+      (!active.is_empty() && active[active.length() - 1].slot + 1L != x.slot) {
+      if active.length() >= 4 {
+        runs.push(active)
+      }
+      active = []
+    }
+    if hit {
+      active.push(x)
+    }
+  }
+  if active.length() >= 4 {
+    runs.push(active)
+  }
+  runs
+}
+
+///|
+test "require four consecutive joint bins and respect the cache-only order" {
+  let x : Bin = { slot: 0L, host: 0L, a: 10L, b: 15L, c: 13L, }
+  let xs = [x, { ..x, slot: 1L, }, { ..x, slot: 2L, }, { ..x, slot: 3L, }]
+  let base = (10L, 10L, 10L)
+  assert_eq(excursions(xs, base, false).length(), 1)
+  assert_true(excursions(xs, base, true).is_empty())
+  xs[3] = { ..x, slot: 4L, }
+  assert_true(excursions(xs, base, false).is_empty())
+  xs[3] = { ..x, slot: 3L, c: 12L, }
+  assert_true(excursions(xs, base, false).is_empty())
+}
+
+///|
+fn bins(raw : String) -> Array[Bin] raise {
+  let xs : Array[Bin] = []
+  let mut prev = -1L
+  let mut start = 0L
+  let mut n = 0L
+  let mut acc : Bin = { slot: -1L, host: 0L, a: 0L, b: 0L, c: 0L, }
+  fn emit() {
+    if n > 0L {
+      xs.push({
+        ..acc,
+        a: (acc.a + n / 2L) / n,
+        b: (acc.b + n / 2L) / n,
+        c: (acc.c + n / 2L) / n,
+      })
+    }
+  }
+  for i, line in raw.split("\n") {
+    if i == 0 || line.length() == 0 {
+      continue
+    }
+    guard line.split(",").to_array() is [h, t, a, b, c, _, _, _] else {
+      fail("pulse row \{i}")
+    }
+    let ns = @string.parse_int64(t)
+    guard ns > prev else { fail("nonmonotone device timer") }
+    if prev < 0L {
+      start = ns
+    }
+    prev = ns
+    let slot = (ns - start) / 20000000L
+    if slot != acc.slot {
+      emit()
+      n = 0L
+      acc = { slot, host: @string.parse_int64(h), a: 0L, b: 0L, c: 0L, }
+    }
+    n += 1L
+    acc = {
+      ..acc,
+      a: acc.a + @string.parse_int64(a),
+      b: acc.b + @string.parse_int64(b),
+      c: acc.c + @string.parse_int64(c),
+    }
+  }
+  emit()
+  xs
+}
+
+///|
+test "mean, gap and final bin" {
+  let xs = bins(
+    "header\n1,0,10,20,30,0,0,0\n2,1,12,22,32,0,0,0\n3,40000000,7,8,9,0,0,0\n",
+  )
+  assert_eq(xs.length(), 2)
+  assert_eq(xs[0].a, 11L)
+  assert_eq(xs[1].slot, 2L)
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, path] else { fail("pulse.csv") }
+  let raw = @fs.read_file(path).text()
+  guard raw.has_prefix("host_us,device_ns,") else { fail("pulse header") }
+  let xs = bins(raw)
+  guard !xs.is_empty() else { fail("no pulses") }
+  let rest = xs.filter(x => {
+    x.host - xs[0].host >= 2000000L &&
+    x.host <= xs[xs.length() - 1].host - 20000L
+  })
+  guard !rest.is_empty() else { fail("need more than two seconds") }
+  let base = describe(rest)
+  println("median ns \{base.0} \{base.1} \{base.2}")
+  for run in excursions(xs, base, raw.contains(",tiny_cg_ns,")) {
+    let m = describe(run)
+    println(
+      "host_us=\{run[0].host} duration_ms=\{20*run.length()} ns=\{m.0} \{m.1} \{m.2}",
+    )
+  }
+}
