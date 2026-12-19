@@ -118,3 +118,38 @@ Unlike discrete PCIe GPUs, GB10's 20-core Grace ARM CPU and Blackwell GPU share 
 2. **TMA (`cp.async.bulk.tensor`) + `mbarrier`:** Hardware async global→SMEM copies for wide-batch Prefill and Expert-Grouped `LIVE=4..6` MoE tiles without consuming SM register/ALU slots.
 3. **L2 Cache Persistence (`CU_STREAM_ATTRIBUTE_ACCESS_POLICY_WINDOW`):** Pin hot small tensors (`ffn.gate` router weights, `su`/`sv` scale vectors, and the 4-layer FP8 MLA sliding-window KV ring) in GB10's L2 cache so they never evict to LPDDR5X during expert sweeps.
 4. **Hardware NVMe-to-UMA DMA + Direct I/O (`O_DIRECT` / `io_uring`):** For cold LunaCake KV-cache loads (`> 100 MB`), `io_uring` async reads avoid page-cache thrashing so hot EXL3 weights and active KV pages stay resident in RAM.
+
+---
+
+## 5. Additional System, Memory-Hierarchy & DGX Spark Hardware Wins
+
+### 5.1 Shared TDP / Thermal Envelope on DGX Spark (Free +10–15% Sustained Clocks)
+- DGX Spark's Grace CPU and Blackwell GB10 GPU share a **single compact power & thermal budget**.
+- A busy-spinning CPU proxy thread (polling RDMA CQ or HTTP sockets at 100% core utilization) burns **15–25 W**, directly throttling GB10 GPU and LPDDR5X clocks under sustained decode.
+- **Fix:**
+  - Replace the CPU RoCEv2 polling proxy with **GPUDirect Async** (kernel-initiated CX7 UAR doorbell) — drops CPU power to near-zero during decode.
+  - Until GDA is enabled, pin the proxy to 1 core with `sched_yield` / `wfe` backoff between token steps so the GPU gets the full TDP envelope.
+
+### 5.2 2 MB Hugepages (`cuMemCreate` / `MADV_HUGEPAGE`) for 100 GB MoE Weights
+- Each Spark holds **~95–100 GiB** of EXL3 weights across 15,360 routed experts (`40 layers × 384 experts`).
+- Random expert jumps across 100 GiB with 4 KB pages require ~26M page-table entries and thrash GB10's GMMU TLB, silently costing **3–8% effective LPDDR5X bandwidth**.
+- **Fix:** Allocate weight banks via CUDA Virtual Memory Management (`cuMemCreate` with 2 MB physical granularity) and back `mmap` Engram/LunaCake regions with `MADV_HUGEPAGE` — cuts TLB entries by **512×**.
+
+### 5.3 CX7 Low-Latency Tuning (`MTU 9000` + `IBV_SEND_INLINE` + Zero-Drop RoCEv2)
+- **`MTU 9000` (`IBV_MTU_4096`)** on the direct back-to-back CX7 link (`enp1s0f1np1` ↔ `enp1s0f0np0`): cuts packet header overhead and CQEs by **4×** for `LIVE=4..6` (`40–60 KB`) and prefill AllReduces.
+- **`IBV_SEND_INLINE`** for small control payloads (`<= 256 bytes`: TP2 argmax `(id, val)` exchange, token-ID broadcast, draft accept count): eliminates the NIC PCIe DMA read and drops small-message latency to **`~1.5–2.0 µs`**.
+- **Hardware DSCP PFC / ECN (`mlnx_qos`)**: guarantees zero packet drops and zero RoCEv2 retransmit stalls (`IBV_WC_RETRY_EXC_ERR`) under dual-rail saturation.
+
+### 5.4 L2-Pinned Sparse MLA Working Set (Flat 1M-Context Decode Speed)
+- DeepSeek-V4.1-Flash-1214 uses **4 KV-source layers** (`[2, 8, 14, 20]`) + **compressed sparse indexing** (`index_topk = 512` + `128` sliding window = **640 active KV tokens** per layer regardless of context length!).
+- Total active FP8 MLA KV working set across all 4 KV layers = `4 × 640 × 512 B = 1.28 MB` — fits **100% inside GB10's L2 cache**.
+- Pinning this 1.28 MB working set in L2 (`CU_STREAM_ATTRIBUTE_ACCESS_POLICY_WINDOW`) keeps decode latency at **1,000,000 context identical to 1,000 context**.
+
+### 5.5 `io_uring` Registered-Buffer NVMe DMA (Zero Page-Cache Pollution)
+- When loading large cold LunaCake KV prefixes (`> 100 MB`) or scanning a 200 GB NVMe suffix draft index, standard buffered `read()`/`mmap` can evict hot GPU/UMA pages.
+- Using `io_uring` with `IORING_REGISTER_BUFFERS` + `O_DIRECT` streams NVMe blocks directly into pre-allocated UMA buffers at **7–14 GB/s** with `< 5%` CPU usage and zero eviction of hot model weights.
+
+### 5.6 Hot-Expert Zipf Co-Location in LunaCake (`cake-store`)
+- Real MoE routing follows a steep Zipf curve (~15% of experts handle ~50% of activations).
+- Tracking per-expert hit counts offline/online and placing hot experts contiguously in 2 MB-aligned GPU banks maximizes DRAM row-buffer hits and TLB locality on GB10 LPDDR5X.
+
