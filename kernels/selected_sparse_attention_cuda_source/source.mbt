@@ -218,10 +218,20 @@ pub fn selected_sparse_source(
   }
   let softmax_body = if lowering.reuse_numerator() {
     (
-      $|  if (worker == 0) {
-      $|    maximum = -INFINITY;
-      $|    for (int item = 0; item < visible; ++item) if (scores[item] > maximum) maximum = scores[item];
+      $|  // Parallel block max reduction (exact fmaxf).
+      $|  __shared__ float max_s[256];
+      $|  float lmax = -INFINITY;
+      $|  for (int item = worker; item < visible; item += blockDim.x) {
+      $|    const float v = scores[item];
+      $|    if (v > lmax) lmax = v;
       $|  }
+      $|  max_s[worker] = lmax;
+      $|  __syncthreads();
+      $|  for (int s = 128; s > 0; s >>= 1) {
+      $|    if (worker < s && max_s[worker + s] > max_s[worker]) max_s[worker] = max_s[worker + s];
+      $|    __syncthreads();
+      $|  }
+      $|  if (worker == 0) maximum = max_s[0];
       $|  __syncthreads();
       $|  // Publish independent exponentials, retain the ordered FP32 sum.
       $|  for (int item=worker; item<visible; item+=blockDim.x)

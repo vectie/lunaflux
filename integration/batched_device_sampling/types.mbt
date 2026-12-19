@@ -5,6 +5,8 @@ priv enum State {
   AwaitingInput
   Executing
   Downloading
+  ExecutingFallback
+  DownloadingFallback
   Retired
   Failed
   Closed
@@ -29,7 +31,6 @@ pub struct BatchedDeviceSampler {
   priv parameters : FixedArray[Byte]
   priv output : FixedArray[Byte]
   priv mut count : Int32
-  priv mut all_greedy : Bool
   priv mut state : State
   priv mut close_phase : Int32
 }

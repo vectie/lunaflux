@@ -29,7 +29,7 @@ pub struct KdaLowering {
 ///|
 pub fn KdaLowering::new(
   weight_layout~ : KdaWeightLayout = K32ColMajor4,
-  decode_lowering~ : KdaDecodeLowering = FixedTriple(false),
+  decode_lowering~ : KdaDecodeLowering = FixedTriple(true),
   fused_conv_delta~ : Bool = false,
 ) -> KdaLowering {
   { weight_layout, decode_lowering, fused_conv_delta, }

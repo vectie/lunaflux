@@ -20,28 +20,20 @@ pub fn BatchedDeviceSampler::poll(self : Self) -> Bool raise {
         self.state = Retired
         return true
       }
-      let active = if self.all_greedy {
-        self.greedy_executor
-      } else {
-        self.executor
-      }
-      active.launch_captured()
-      active.record_completion()
+      // Always run the 1-kernel fast path (greedy + shared-memory top-p/top-k) first.
+      // Only fall back to the full bitonic sort graph if any row signals status -2.
+      self.greedy_executor.launch_captured()
+      self.greedy_executor.record_completion()
       self.state = Executing
       false
     }
     Executing => {
       self.state = Failed
-      let active = if self.all_greedy {
-        self.greedy_executor
-      } else {
-        self.executor
-      }
-      if !active.poll_completion() {
+      if !self.greedy_executor.poll_completion() {
         self.state = Executing
         return false
       }
-      active.reset()
+      self.greedy_executor.reset()
       self.download.enqueue(
         lane=0,
         host_offset=0L,
@@ -57,6 +49,54 @@ pub fn BatchedDeviceSampler::poll(self : Self) -> Bool raise {
       self.state = Failed
       if !self.download.poll(0) {
         self.state = Downloading
+        return false
+      }
+      self.download.read_host(
+        self.output,
+        host_offset=0L,
+        destination_offset=0,
+        bytes=self.count * 8,
+      )
+      self.download.reset(0)
+      let mut needs_fallback = false
+      for row in 0..<self.count {
+        if get_i32(self.output, row * 8 + 4) == -2 {
+          needs_fallback = true
+          break
+        }
+      }
+      if needs_fallback {
+        self.executor.launch_captured()
+        self.executor.record_completion()
+        self.state = ExecutingFallback
+        false
+      } else {
+        self.state = Retired
+        true
+      }
+    }
+    ExecutingFallback => {
+      self.state = Failed
+      if !self.executor.poll_completion() {
+        self.state = ExecutingFallback
+        return false
+      }
+      self.executor.reset()
+      self.download.enqueue(
+        lane=0,
+        host_offset=0L,
+        device_offset=0L,
+        bytes=self.count.to_int64() * 8L,
+        to_device=false,
+      )
+      self.download.record(0)
+      self.state = DownloadingFallback
+      false
+    }
+    DownloadingFallback => {
+      self.state = Failed
+      if !self.download.poll(0) {
+        self.state = DownloadingFallback
         return false
       }
       self.download.read_host(

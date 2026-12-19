@@ -73,9 +73,9 @@ pub fn BatchedDeviceSampler::new(
     workspace_arg,
     result_arg,
   ])
-  let launches = [init_launch]
+  let fallback_launches = []
   for i in 0..<program.stages().length() {
-    launches.push(
+    fallback_launches.push(
       launch(functions[1], (padded + 255) / 256, rows, [
         control_arg,
         workspace_arg,
@@ -84,17 +84,17 @@ pub fn BatchedDeviceSampler::new(
       ]),
     )
   }
-  launches.push(
+  fallback_launches.push(
     launch(functions[2], (vocabulary + 255) / 256, rows, [
       control_arg, workspace_arg, result_arg,
     ]),
   )
-  launches.push(
+  fallback_launches.push(
     launch(functions[3], rows, 1, [control_arg, workspace_arg, result_arg]),
   )
   let executor = context.create_ordered_kernel_executor(
     stream,
-    launches,
+    fallback_launches,
     policy=OrderedKernelCaptureRequired,
   )
   errdefer (executor.close() catch { _ => () })
@@ -118,7 +118,6 @@ pub fn BatchedDeviceSampler::new(
     parameters,
     output: FixedArray::make(result_bytes.to_int(), b'\x00'),
     count: 0,
-    all_greedy: false,
     state: Ready,
     close_phase: 0,
   }

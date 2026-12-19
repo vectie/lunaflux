@@ -32,7 +32,7 @@ test "short paged staging preserves ordered multiply-add chains and fallback geo
       assert_true(
         text.contains("__fadd_rn(__fadd_rn(dot,product.x),product.y)"),
       )
-      assert_true(text.contains("__fadd2_rn(sum,__fmul2_rn"))
+      assert_true(text.contains("__fadd2_rn(s0,__fmul2_rn"))
       assert_true(text.contains("scores=staged_scores"))
       assert_false(text.contains("#if defined(LF_STAGE_SPARSE)"))
       assert_false(text.contains("#ifdef LF_REUSE_NUMERATOR"))
@@ -71,7 +71,9 @@ test "chunked partition merge lowers without preprocessor macros and sizes scrat
   )
   let text = @utf8.decode(generated.source_bytes())
   assert_true(
-    text.contains("Ascending-partition accumulation over chunks of 16"),
+    text.contains(
+      "Ascending-partition 4-way split-K accumulation over chunks of 16",
+    ),
   )
   assert_false(text.contains("#ifdef LF_"))
   assert_true(generated.scratch_bytes() > 24L * 32896L)
