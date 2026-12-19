@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn moe_top_p_routing_source(symbol~ : String, rows~ : Int32, experts~ : Int32, top_k~ : Int32, top_p? : Double, route_scale? : Double) -> Bytes
+
 pub fn routing_source(@precision_ir.MoeRoutingPrecision, symbol~ : String, parallel_selection? : Bool) -> MoeRoutingCudaSource raise
 
 // Errors

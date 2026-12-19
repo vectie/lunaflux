@@ -247,8 +247,18 @@ struct lf_roce_tp2 *lf_roce_tp2_try_init(lf_nccl_communicator *c) {
   if (c == NULL || c->world_size != 2 || c->api == NULL || c->api->library == NULL) return NULL;
   const char *disable = getenv("LF_ROCE_DISABLE");
   if (disable != NULL && disable[0] == '1') return NULL;
-  const char *hca = getenv("NCCL_IB_HCA");
-  if (hca == NULL || hca[0] == '\0') return NULL;
+  const char *hca_env = getenv("NCCL_IB_HCA");
+  if (hca_env == NULL || hca_env[0] == '\0') return NULL;
+  /* Support both single-rail ("rocep1s0f1") and dual-rail comma-separated
+   * ("rocep1s0f0,rocep1s0f1") ConnectX-7 HCA specifications. */
+  char hca_buf[64];
+  size_t hca_len = 0;
+  while (hca_env[hca_len] != '\0' && hca_env[hca_len] != ',' && hca_len + 1 < sizeof(hca_buf)) {
+    hca_buf[hca_len] = hca_env[hca_len];
+    hca_len++;
+  }
+  hca_buf[hca_len] = '\0';
+  const char *hca = hca_buf;
 
   struct lf_roce_tp2 *r = (struct lf_roce_tp2 *)calloc(1, sizeof(*r));
   if (r == NULL) return NULL;

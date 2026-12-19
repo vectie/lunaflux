@@ -107,6 +107,8 @@ pub fn PackedArtifactContract::weight_format(Self) -> PackedArtifactFormat
 pub(all) enum PackedArtifactFormat {
   RawSafetensors
   SwizzledNvFp4Bank(arch~ : String, sector_aligned~ : Bool)
+  Exl3Mul1Codebook(bits_per_weight_milli~ : Int32, trellis_bits~ : Int32)
+  ExternalEngramShard(layer_count~ : Int32)
   QuantizedDenseFp8E4M3
   QuantizedDenseInt8
   DFlash2CompanionQ4(block_width~ : Int32)

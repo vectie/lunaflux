@@ -297,6 +297,17 @@ pub fn DeepSeekV4TokenHashOperandPlanStatus::equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashOperandPlanStatus::not_equal(Self, Self) -> Bool
 pub fn DeepSeekV4TokenHashOperandPlanStatus::to_repr(Self) -> @debug.Repr
 
+pub struct ExternalEngramPlan {
+  // private fields
+}
+pub fn ExternalEngramPlan::deepseek_v41_flash_1214(rank~ : Int32, world_size? : Int32, shard_bytes_per_rank~ : Int64, token_map_file? : String, zero_copy_mmap? : Bool) -> Self
+pub fn ExternalEngramPlan::gpu_budget_bytes(Self) -> Int64
+pub fn ExternalEngramPlan::layers(Self) -> ReadOnlyArray[Int32]
+pub fn ExternalEngramPlan::rank(Self) -> Int32
+pub fn ExternalEngramPlan::shard_bytes_per_rank(Self) -> Int64
+pub fn ExternalEngramPlan::token_map_file(Self) -> String
+pub fn ExternalEngramPlan::world_size(Self) -> Int32
+
 // Type aliases
 
 // Traits
