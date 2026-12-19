@@ -10,6 +10,8 @@ priv struct MtpDepth {
   mut second_hits : Int32
   mut one_ms : UInt64
   mut two_ms : UInt64
+  mut one_peak : UInt64
+  mut two_peak : UInt64
   after_hit : YieldHistory
   after_miss : YieldHistory
   mut last_hit : Bool
@@ -29,6 +31,8 @@ fn MtpDepth::new() -> Self {
     second_hits: 0,
     one_ms: 0UL,
     two_ms: 0UL,
+    one_peak: 0UL,
+    two_peak: 0UL,
     after_hit: YieldHistory::new(),
     after_miss: YieldHistory::new(),
     last_hit: false,
@@ -100,9 +104,11 @@ fn MtpDepth::record(
   if extra == 1 {
     self.one += 1
     self.one_ms += ms
+    self.one_peak = self.one_peak.max(ms)
   } else {
     self.two += 1
     self.two_ms += ms
+    self.two_peak = self.two_peak.max(ms)
     if matched > 0 {
       self.reached += 1
     }

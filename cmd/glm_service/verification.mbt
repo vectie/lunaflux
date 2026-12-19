@@ -6,6 +6,7 @@ priv struct VerificationPolicy {
   dynamic : Bool
   conditional_depth : Bool
   pooled_depth : Bool
+  marginal_depth : Bool
   retain_first : Bool
 }
 
@@ -25,6 +26,10 @@ fn verification_policy(value : Json?) -> VerificationPolicy? raise {
   let retain_first = json_optional_bool(j, "retain_first")
   let conditional_depth = json_optional_bool(j, "conditional_depth")
   let pooled_depth = json_optional_bool(j, "pooled_depth")
+  let marginal_depth = json_optional_bool(j, "marginal_depth")
+  if marginal_depth && !pooled_depth {
+    fail("marginal depth needs pooled MTP")
+  }
   if pooled_depth && !conditional_depth {
     fail("pooled depth needs conditional MTP")
   }
@@ -48,6 +53,7 @@ fn verification_policy(value : Json?) -> VerificationPolicy? raise {
     dynamic,
     conditional_depth,
     pooled_depth,
+    marginal_depth,
     retain_first,
     lookup: @lookup.PromptLookup::new(
       minimum_match=json_int(j, "minimum_match"),
@@ -205,7 +211,9 @@ async fn VerificationSession::observe(
         self.history,
         position,
         self.draft,
-        if self.policy.pooled_depth {
+        if self.policy.marginal_depth {
+          self.depth.marginal_choice(cap)
+        } else if self.policy.pooled_depth {
           self.depth.pooled_choice(cap)
         } else {
           self.depth.next_depth(cap)

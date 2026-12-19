@@ -1,5 +1,12 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-19 · [TP2 sectors, wave tiling and MTP cost](../GLM_TP_SECTORS_2026-12-19.md)
+
+- Align the packed record for its final expert slice. The scratch address is reused for all experts and cannot tell even and odd positions apart. Prepare the two banks independently before comparing kernels.
+- Report the same-width time and total verification time alongside the mean. The marginal policy reduced mean time by preferring two rows while increasing the number of attempts and total latency. Leave it opt-in.
+- Use quiet timing runs as well as instrumented ones. Frequent device queries can perturb the baseline. Experimental plans return HTTP 503 on metrics with production readiness disabled. Verify the two rank workers and the authenticated warmup, and require readiness again after restoring the resident.
+- Separate the two local clocks. KDA and HC slowed before the routed kernels on .178 and the peer arrived early. Power events, recovery counters and SM frequency did not explain the full episode. The collected intervals do not measure memory clocks.
+
 ## 2026-12-18 · [TP2 expert replay and collective entry](../GLM_TP_ARRIVAL_2026-12-18.md)
 
 - A long first attention reduction precedes every routed expert in that pass. Compare the previous head and draft handoff, the first embedding and the two local times to the reduction. A long NCCL span alone cannot distinguish peer arrival from NIC transfer.

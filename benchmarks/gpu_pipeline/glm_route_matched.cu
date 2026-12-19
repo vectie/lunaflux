@@ -34,25 +34,40 @@ int main(int argc,char **argv){
   auto counts=alloc<int>(8),ids=alloc<int>(N),map=alloc<int>(288);
   auto x=alloc<B>(R*H);
   auto w=alloc<float>(N),shared=alloc<float>(R*H);
-  auto packed=alloc<unsigned char>(BYTES*24);
+  // Exercise both physical layouts. Prepare into scratch then copy back,
+  // exactly like startup, including the odd (16 mod 32) expert offsets.
+  unsigned char *packed[2]={alloc<unsigned char>(BYTES*24),alloc<unsigned char>(BYTES*24)};
+  auto tmp=alloc<unsigned char>(BYTES);
   unsigned rnd=103;
   auto next=[&](){rnd=1664525*rnd+1013904223;return rnd;};
   for(int i=0;i<R*H;i++){x[i]=B((int(next()%101)-50)/256.f);shared[i]=(int(next()%71)-35)/128.f;}
   for(int i=0;i<N;i++)w[i]=(next()%1000+1)/8192.f;
   for(int i=0;i<288;i++)map[i]=i%24;
   for(int i=0;i<24;i++){
-    auto a=packed+i*BYTES;
-    for(int n=0;n<3*4096;n++){
-      auto p=a+576*n+(n>=8192?32:0);
-      for(int k=0;k<512;k++)p[k]=next()>>24;
-      for(int k=512;k<576;k++)p[k]=0x30+(next()%10);
+    auto a=packed[0]+i*BYTES;
+    for(int n=0;n<3;n++){
+      auto p=a+n*(BYTES/3);
+      for(int k=0;k<2097152;k++)p[k]=next()>>24;
+      for(int k=2097152;k<2359296;k++)p[k]=0x30+(next()%10);
+      memset(p+2359296,0,16);
+      *(float*)(p+2359296)=(n+1)*.015625f;
     }
-    for(int offset:{4718592,4718608,BYTES-16})*(float*)(a+offset)=.015625f;
+  }
+  memcpy(packed[1],packed[0],BYTES*24);
+  for(int j=0;j<2;j++){
+    auto prep=symbol(mod[j],"glm_routed_3_prepare_bank");
+    auto copy=symbol(mod[j],"glm_routed_3_prepare_bank_copy");
+    for(int i=0;i<24;i++){
+      auto dest=packed[j]+i*BYTES;
+      call(prep,256,256,dest,tmp);
+      call(copy,256,256,tmp,dest);
+    }
+    OK(cudaDeviceSynchronize());
   }
   auto run=[&](int j){
     call(group[j],1,128,counts,ids,act[j]);
-    call(gate[j],blocks[j][0],128,counts,x,ids,map,packed,act[j]);
-    call(down[j],blocks[j][1],128,counts,act[j],ids,w,map,packed,prod[j]);
+    call(gate[j],blocks[j][0],128,counts,x,ids,map,packed[j],act[j]);
+    call(down[j],blocks[j][1],128,counts,act[j],ids,w,map,packed[j],prod[j]);
     call(join[j],1024,256,counts,ids,w,prod[j],shared,joined[j]);
     call(publish[j],1024,256,counts,joined[j],out[j]);
   };

@@ -46,7 +46,11 @@ fn bf16_mma_source(
     $|#else
     $|__nv_bfloat16 gate=__float2bfloat16_rn(d[0][j][i]*(*((const float*)(w+\{step-16L}ULL))));
     $|#endif
+    $|#ifdef LF_SECTOR_BANK
+    $|__nv_bfloat16 up=__float2bfloat16_rn(d[1][j][i]*(*((const float*)(w+\{2L*step-28L}ULL))));
+    $|#else
     $|__nv_bfloat16 up=__float2bfloat16_rn(d[1][j][i]*(*((const float*)(w+\{2L*step-16L}ULL))));
+    $|#endif
     $|\{clamp}
     $|float g=__bfloat162float(gate);
     $|activation[at]=__float2bfloat16_rn(local<0?0.f:\{expr(Product,["g","up"])});
@@ -56,14 +60,32 @@ fn bf16_mma_source(
     let skip = if down { 1 } else { selected }
     let m = if down { 1 } else { 2 }
     let publish = if down {
-      "weighted[at]=local<0?0.f:d[0][j][i]*(*((const float*)(w+\{step-16L}ULL)));"
+      (
+        $|#ifdef LF_SECTOR_BANK
+        $|weighted[at]=local<0?0.f:d[0][j][i]*(*(const float*)(w-24));
+        $|#else
+        $|weighted[at]=local<0?0.f:d[0][j][i]*(*((const float*)(w+\{step-16L}ULL)));
+        $|#endif
+      )
     } else {
       gate
     }
     (
       $|const int *meta=(const int*)((const unsigned char*)activation+\{meta}ULL);
       $|int lane=threadIdx.x%32,g=lane/4,t=lane%4;
+      $|#ifdef LF_EVEN_WAVES
+      $|// Keep the same wave count but avoid a nearly empty last wave.
+      $|const unsigned long long units=meta[0]*\{n/32}ULL;
+      $|if(!units)return;
+      $|const unsigned capacity=gridDim.x*4;
+      $|const unsigned waves=(units+capacity-1)/capacity;
+      $|const unsigned pitch=(units+waves-1)/waves;
+      $|const unsigned warp=blockIdx.x*4+threadIdx.x/32;
+      $|if(warp>=pitch)return;
+      $|for(unsigned long long unit=warp;unit<units;unit+=pitch){
+      $|#else
       $|for(unsigned long long unit=blockIdx.x*4+threadIdx.x/32;unit<meta[0]*\{n/32}ULL;unit+=gridDim.x*4){
+      $|#endif
       $|#ifdef LF_BALANCED_TILES
       $| // Deal one contiguous CTA-sized stripe to each group in turn.
       $| // Both ranks see the same groups, even on the last partial wave.
@@ -76,6 +98,9 @@ fn bf16_mma_source(
       $| int e=meta[1+group],local=e>=0&&e<\{experts}?expert_map[e]:-1;
       $| if(local>=\{plan.local_experts().length()})local=-1;
       $| const unsigned char *w=bank+(local<0?0:local)*\{stride}ULL+\{if down {2L*step} else {0L}}ULL;
+      $|#ifdef LF_SECTOR_BANK
+      $| w+=((uintptr_t)w&16);
+      $|#endif
       $| const int *ids=meta+1+\{jobs}+group*16;
       $|#ifdef LF_PROMPT_LOCAL
       $| // Every lane in the warp owns one output column. Remote slots
@@ -115,6 +140,13 @@ fn bf16_mma_source(
       $|#endif
       $| int a=ids[g],b=ids[g+8];
       $| float d[\{m}][4][4]={};
+      $|#if defined(LF_LOW_DOWN) && \{m} == 1
+      $| // Dense job order makes this uniform across the warp. Skip the upper
+      $| // MMA outputs only when no lane can subsequently publish them.
+      $| if(ids[8]<0)
+      $|  lf_tile_dot<1,\{k},\{step},true>(activation,w,a,-1,tile,d);
+      $| else
+      $|#endif
       $| lf_tile_dot<\{m},\{k},\{step}>(\{if down {"activation"} else {"input"}},w,a<0?-1:a/\{skip},b<0?-1:b/\{skip},tile,d);
       $| #pragma unroll
       $| for(int j=0;j<4;j++){

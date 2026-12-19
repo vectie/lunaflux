@@ -24,6 +24,20 @@ fn bf16_mma_bank(
   (
     $|extern "C" __global__ void \{symbol}_prepare_bank(const unsigned char *src,unsigned char *dst){
     $| const int tid=blockIdx.x*blockDim.x+threadIdx.x,lane=tid%32,g=lane/4,t=lane%4;
+    $|#ifdef LF_SECTOR_BANK
+    $|#ifndef LF_K32_INTERLEAVE
+    $|#error LF_SECTOR_BANK requires LF_K32_INTERLEAVE
+    $|#endif
+    $| // The scratch slice will be copied back to src. Align in that address
+    $| // space, not at the scratch address. Reuse the old 48 bytes of padding.
+    $| const int pad=(uintptr_t)src&16;
+    $| if(!tid){
+    $|  if(pad)*(uint4*)dst=make_uint4(0,0,0,0);
+    $|  else *(uint4*)(dst+\{3L*span+32L}ULL)=make_uint4(0,0,0,0);
+    $|  *(uint4*)(dst+pad+\{2L*span+16L}ULL)=make_uint4(0,0,0,0);
+    $| }
+    $| dst+=pad;
+    $|#endif
     $| for(int p=0;p<3;p++){
     $|  const int K=p==2?\{mid}:\{hidden};
     $|  const unsigned char *a=src+p*\{span+16L}ULL;
@@ -65,11 +79,19 @@ fn bf16_mma_bank(
     $|    }
     $|   }
     $|  }
+    $|#ifdef LF_SECTOR_BANK
+    $|  if(!tid){
+    $|   unsigned *scales=(unsigned*)(dst+\{2L*span}ULL);
+    $|   scales[p]=*(const unsigned*)(a+\{span}ULL);
+    $|   if(!p)scales[3]=0;
+    $|  }
+    $|#else
     $|  unsigned char *scale=b+\{span}ULL;
     $|#ifdef LF_K32_INTERLEAVE
     $|  if(p==0)scale=dst+\{2L*span}ULL;
     $|#endif
     $|  if(!tid)((uint4*)scale)[0]=make_uint4(*(const unsigned*)(a+\{span}ULL),0,0,0);
+    $|#endif
     $| }
     $|}
     $|extern "C" __global__ void \{symbol}_prepare_bank_copy(const uint4 *a,uint4 *b){
@@ -179,7 +201,7 @@ fn bf16_mma_helpers() -> String {
     #| }
     #|}
     #|#endif
-    #|template<int M,int K,int STEP>
+    #|template<int M,int K,int STEP,bool LOW_ONLY=false>
     #|__device__ __forceinline__ void lf_tile_dot(const __nv_bfloat16* x,const unsigned char* base,
     #|  int ja,int jb,int tile,float (&d)[M][4][4]){
     #| const int lane=threadIdx.x%32,t=lane%4;
@@ -214,7 +236,7 @@ fn bf16_mma_helpers() -> String {
     #|  #pragma unroll
     #|  for(int h=0;h<2;h++){
     #|   int r=k*16+h*8+t;
-    #|   uint2 u=ja<0?make_uint2(0,0):make_uint2(a[r],a[r+4]),z=jb<0?make_uint2(0,0):make_uint2(b[r],b[r+4]);
+    #|   uint2 u=ja<0?make_uint2(0,0):make_uint2(a[r],a[r+4]),z=LOW_ONLY||jb<0?make_uint2(0,0):make_uint2(b[r],b[r+4]);
     #|   #pragma unroll
     #|   for(int m=0;m<M;m++){
     #|    #pragma unroll
@@ -227,7 +249,7 @@ fn bf16_mma_helpers() -> String {
     #|      : "=f"(p[0]),"=f"(p[1]),"=f"(p[2]),"=f"(p[3]) : "r"(u.x),"r"(z.x),"r"(u.y),"r"(z.y),"r"(c),"r"(e),"f"(0.f));
     #|     __nv_fp8x2_e4m3 sf;sf.__x=scales;float2 scale=(float2)sf;
     #|     #pragma unroll
-    #|     for(int i=0;i<4;i++)d[m][j][i]=fmaf(p[i],(i&1)?scale.y:scale.x,d[m][j][i]);
+    #|     for(int i=0;i<(LOW_ONLY?2:4);i++)d[m][j][i]=fmaf(p[i],(i&1)?scale.y:scale.x,d[m][j][i]);
     #|    }
     #|   }
     #|  }

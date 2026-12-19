@@ -1,0 +1,50 @@
+----
+import {
+  "moonbitlang/async@0.21.3",
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// Cumulative Linux counters. Sample on the same host as the GPU trace.
+/// Record uptime as well as wall time to expose clock adjustments.
+async fn main {
+  guard @env.args() is [_, period, samples] else { fail("PERIOD_MS SAMPLES") }
+  let ms = @string.parse_int(period)
+  let n = @string.parse_int(samples)
+  guard ms > 0 && n > 0 else { fail("positive period and count required") }
+  let fields = [
+    "pgmajfault", "pgpgin", "pgpgout", "pswpin", "pswpout", "pgscan_kswapd",
+    "pgscan_direct", "pgsteal_kswapd", "pgsteal_direct", "compact_stall",
+    "pgfault", "nr_free_pages",
+  ]
+  println("ms uptime memory_psi_us cpu_psi_us io_psi_us " + fields.join(" "))
+  for _ in 0..<n {
+    let start = @async.now()
+    let up = @fs.read_file("/proc/uptime").text()
+    let row = StringBuilder()
+    row <+ "\{start} "
+    row.write_string(up.split(" ").to_array()[0].to_owned())
+    for path in ["memory", "cpu", "io"] {
+      let pressure = @fs.read_file("/proc/pressure/" + path).text()
+      let some = pressure.split("\n").to_array()[0]
+      row <+ " "
+      row.write_string(some.split("total=").to_array()[1].to_owned())
+    }
+    let vm = @fs.read_file("/proc/vmstat").text()
+    let stats : Map[String, String] = Map([])
+    for line in vm.split("\n") {
+      if line.split(" ").to_array() is [k, v] {
+        stats[k.to_owned()] = v.to_owned()
+      }
+    }
+    for key in fields {
+      row <+ " "
+      row.write_string(stats.get(key).unwrap_or("NA"))
+    }
+    println(row.to_string())
+    @async.sleep(ms)
+  }
+}
