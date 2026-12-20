@@ -112,8 +112,11 @@ async fn generate(
   port : String,
   ids : Array[Int32],
 ) -> Unit {
-  let peer = @socket.Tcp::connect(@socket.Addr::parse("127.0.0.1:" + port))
-  defer peer.close()
+  let peer = match g.channel {
+    Some(c) => c
+    None => @socket.Tcp::connect(@socket.Addr::parse("127.0.0.1:" + port))
+  }
+  defer (if g.tp < 0 { peer.close() })
   let stream = chat.stream.unwrap_or(false)
   let start = @env.now()
   let req = "chatcmpl-\{start}"
@@ -152,6 +155,14 @@ async fn generate(
   let output = []
   let mut pending = []
   let mut reason = "length"
+  let ready = []
+  let drafts = @draft.CopyFirstDrafter::new()
+  let scratch = FixedArray::make(5, 0)
+  let inputs = FixedArray::make(6, 0)
+  let committed = FixedArray::make(6, 0)
+  let mut proposed = 0
+  let mut accepted = 0
+  let mut steps = 0
   while output.length() < limit {
     if token == 1 {
       reason = "stop"
@@ -183,15 +194,61 @@ async fn generate(
     if output.length() == limit {
       break
     }
-    token = advance(g, t, peer, history, [token], true)
+    if g.tp < 0 {
+      token = advance(g, t, peer, history, [token], true)
+    } else {
+      if ready.is_empty() {
+        let base = history.length()
+        history.push(token)
+        let left = limit - output.length()
+        let step = drafts.prepare_verify_batch(
+          token,
+          history[:],
+          [],
+          [],
+          scratch,
+          inputs,
+          max_block=(left - 1).max(1),
+        )
+        ignore(history.pop())
+        let batch = Array::makei(if left == 1 { 1 } else { step.verify_rows }, fn(
+          i,
+        ) {
+          inputs[i]
+        })
+        let picks = verify_rows(g, t, peer, history, batch, true)
+        let n = if left == 1 {
+          committed[0] = picks[0]
+          1
+        } else {
+          @draft.verify_speculative_batch(step, batch[:], picks[:], committed)
+        }
+        steps += 1
+        proposed += batch.length() - 1
+        rewind(history, base + n)
+        for i in 0..<n {
+          ready.push(committed[n - i - 1])
+        }
+      }
+      token = ready.pop().unwrap()
+      // The last committed row is a target correction or a bonus. A
+      // verified end marker and any unused tail are never delivered.
+      if token != 1 && !ready.is_empty() {
+        accepted += 1
+      }
+    }
   }
   let usage : Json = {
     "prompt_tokens": ids.length(),
     "completion_tokens": output.length(),
     "total_tokens": ids.length() + output.length(),
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": accepted,
+      "rejected_prediction_tokens": proposed - accepted,
+    },
   }
   println(
-    "prompt=\{ids.length()} completion=\{output.length()} first_ms=\{first-start} total_ms=\{@env.now()-start}",
+    "steps=\{steps} proposed=\{proposed} accepted=\{accepted} prompt=\{ids.length()} completion=\{output.length()} first_ms=\{first-start} total_ms=\{@env.now()-start}",
   )
   if stream {
     let data : Json = {

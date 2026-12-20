@@ -21,10 +21,12 @@ fn attention() -> String {
     $|  t+=blockIdx.y*4;kv+=blockIdx.y*512;gate+=blockIdx.y*512;out+=blockIdx.y*512;
     $|  int i=threadIdx.x+blockIdx.x*256;
     $|  float v=float(kv[i]),z=float(gate[i])+ape[(t[1]&1)*512+i];
-    $|  if(gridDim.y>1){
-    $|    if(t[1]&1){float g=sig(z-(float(gate[i-512])+ape[i]));out[i]=B(float(kv[i-512])*(1.f-g)+v*g);}
-    $|  }else if(!(t[1]&1)){prev[i]=v;prev[512+i]=z;}
-    $|  else{float g=sig(z-prev[i+512]);out[i]=B(prev[i]*(1.f-g)+v*g);}
+    $|  prev+=((t[1]>>1)&7)*1024;
+    $|  if(!(t[1]&1)){prev[i]=v;prev[512+i]=z;return;}
+    $|  // First odd row may follow a rejected draft. Never read a later pair.
+    $|  float a=blockIdx.y?float(kv[i-512]):prev[i];
+    $|  float b=blockIdx.y?float(gate[i-512])+ape[i]:prev[512+i];
+    $|  float g=sig(z-b);out[i]=B(a*(1.f-g)+v*g);
     $|}
     $|OP save_kv(const int* t,B* a,const B* w,B* cache){
     $|  t+=blockIdx.y*4;a+=blockIdx.y*512;
@@ -41,6 +43,7 @@ fn attention() -> String {
     $|OP attend(const int* t,B* q,const B* window,const B* pooled,const float* sink,const int* sel,B* out){
     $|  t+=blockIdx.y*4;q+=blockIdx.y*32768;out+=blockIdx.y*32768;sel+=blockIdx.y*512;
     $|  const int pos=t[1],ratio=t[2],h=blockIdx.x,tid=threadIdx.x;
+    $|  if((t[0]>>20) && h/32!=(t[0]>>20)-1)return;
     $|  const int nw=min(pos+1,128),nc=ratio?(pos+1)/ratio:0,n=nw+min(nc,512);
     $|  __shared__ int offsets[640];
     $|  FOR(j,n)offsets[j]=512*(j<nw?(j+128*((pos-j)/128))%136:nc>512?sel[j-nw]:j-nw);

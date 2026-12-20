@@ -1,5 +1,13 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-20 · [DeepSeek 1214 live TP2 and verified output](../DEEPSEEK_1214_TP2.md)
+
+- Check both active port MTUs, not just the 4096 capability. On the two GB10s, a queue pair set to 4096 transmitted and retried while both receive counters stayed flat. Negotiate the smaller active MTU and check a maximum stripe and back-to-back sums before loading the model.
+- Keep the peer's receive slot live until GPU consumption finishes. A receive completion for the next sequence can precede local send completion. Use two slots and carry that completion forward.
+- Do not reuse a single compressor carry after a verification rejection. The committed position selects the paired key, the causal window and the Engram history on both ranks.
+- Measure visible completion tokens on real chat. Keep copy-friendly cases separate and check start latency. The TP2 service uses history proposals. The learned DSpark path belongs to the TensorFold control in this comparison.
+- In TensorFold 1214 leave TF_DSV41_EXPERT_TOPP unset for full expert routing. Setting it to 1 still enters prune_pass and faulted on both ranks. Exclude termination tokens when comparing the two streaming APIs.
+
 ## 2026-12-20 · [DeepSeek 1214 dual Spark preparation and text serving](../DEEPSEEK_1214_SPARK.md)
 
 - The 1214 checkpoint stores six Engram tensors in the preceding layer’s shard. Bind by header name across each stage. Test chat across both ranks after loading. Health and model discovery do not touch the decoding path.

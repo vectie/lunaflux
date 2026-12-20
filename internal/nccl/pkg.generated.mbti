@@ -39,6 +39,14 @@ pub(all) enum CollectiveElementType {
 pub fn CollectiveElementType::equal(Self, Self) -> Bool
 pub fn CollectiveElementType::not_equal(Self, Self) -> Bool
 
+pub struct DirectPair {
+  hello : Bytes
+  // private fields
+}
+pub fn DirectPair::close(Self) -> Unit
+pub fn DirectPair::connect(Self, Bytes) -> Bytes raise
+pub fn DirectPair::open() -> Self raise
+
 #derive(Eq, @debug.Debug)
 pub(all) enum NcclAvailability {
   Available

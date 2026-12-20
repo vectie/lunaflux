@@ -1,6 +1,7 @@
 # DeepSeek V4.1 Flash 1214 on two GB10s
 
-The text service uses native LunaFlux CUDA on two GB10s.
+For distributed chat, see the [TP2 service and matched comparison](DEEPSEEK_1214_TP2.md).
+The original text service uses native LunaFlux CUDA on two GB10s.
 It reads LunaCake artifacts directly. The current public model name is
 `deepseek-v4.1-flash-1214`. Initial qualification used `c0d86975`. The
 service uses the native EXL3 packet decoder in `kernels/deepseek_v41_decode`
@@ -168,9 +169,9 @@ of 5,684 tests. Both failing packages were independently built at
 `c0d86975` and had the same ten failing tests and differences in GLM
 upload and packed execution. No existing expectations were changed.
 
-## Native inference
+## Native pipeline baseline
 
-`cmd/deepseek_service` uses a pipeline split. Stage 0 owns zero-based
+The `serve` mode of `cmd/deepseek_service` uses a pipeline split. Stage 0 owns zero-based
 layers 0–19, stage 1 owns 20–39 and the vocabulary projection. Both stages
 read their twelve Engram heads and stage 1 returns its rows before stage 0
 runs the token. The handoff carries four residual streams and mHC state.
@@ -336,8 +337,7 @@ multiple accepted tokens per pass or measure multiple streams together.
 reports 47.8 tokens/s for one stream of prose and 87.3 aggregate at four.
 [DeepSeek 1214](https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks)
 reports 66.2 and 129.6 respectively, with different sampling. Its greedy
-bench reports 55.9 for one stream and 119.3 aggregate. No reference server
-was started on the occupied pair.
+bench reports 55.9 for one stream and 119.3 aggregate. These are upstream figures. The initial pipeline experiment ran alone.
 
 The [architecture proposal](project/DEEPSEEK_V41_FLASH1214_100TOKS_ARCHITECTURE.md)
 uses a different TP2 workload. The available v4 benchmark reuses two
@@ -347,7 +347,5 @@ fixed communication and router estimates, counts all LIVE rows and estimates
 prefill from two dense projections. Neither harness checks accepted tokens
 against an actual chat. Use those figures for kernel planning only.
 
-Before introducing speculative decoding, bind the real two-rank weights
-and activations to TP2, include reductions where later kernels consume
-their results, then compare greedy outputs. Report accepted tokens,
-fallback cost and end-to-end stream times independently of candidate width.
+The subsequent `serve-tp` experiment uses the actual chat path and reports
+committed output, prompt latency and per-task results separately.

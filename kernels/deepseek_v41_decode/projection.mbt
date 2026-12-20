@@ -27,9 +27,15 @@ fn projection() -> String {
     $|  }
     $|  __syncthreads();return v;
     $|}
-    $|OP transform(const char* base,const Matrix* m,const int* ids,const B* x,float* hx){
+    $|OP transform(const char* base,const Matrix* m,const int* ids,const B* x,float* hx,const int* token){
     $|  __shared__ float tmp[128];
     $|  int i=blockIdx.x*128+threadIdx.x,k=gridDim.x*128;
+    $|  // The peer owns the remaining heads. Its activations are absent
+    $|  // until the row-parallel output projection finishes reducing.
+    $|  if(gridDim.z==8||k==8192){
+    $|    int side=(token[0]>>20)-1;
+    $|    if(side>=0 && (k==8192?i/4096:int(blockIdx.z)/4)!=side)return;
+    $|  }
     $|  int slot=blockIdx.y*gridDim.z+blockIdx.z;
     $|  Matrix d=matrix(m,ids,blockIdx.y);
     $|  float v=float(x[(gridDim.z==14?blockIdx.y:slot)*k+i])*float(((const __half*)(base+d.su))[i]);
@@ -38,14 +44,14 @@ fn projection() -> String {
     $|// Each lane owns two columns sharing a consecutive 32-code packet.
     $|// Load a single wrap word and the packet once. Preserve serial FP32 FMA
     $|// order per column, including when broadcasting weights over a prompt.
-    $|template<int HB,int R>
+    $|template<int HB,int R,bool Partial=false>
     $|__device__ __forceinline__ void dot_pair(const unsigned* __restrict__ tr,const float* __restrict__ hx,
-    $|    const __half* sv,B* y,int k,int n,int stride){
+    $|    const __half* sv,B* y,int k,int n,int stride,int offset=0,int full=0,int width=H){
     $|  constexpr int words=HB*4;
-    $|  const int lane=threadIdx.x&7, tile=blockIdx.x*16+threadIdx.x/8;
+    $|  const int lane=threadIdx.x&7, tile=blockIdx.x*16+threadIdx.x/8+offset/16;
     $|  float sums[R][2]={};
     $|  #pragma unroll 4
-    $|  for(int i=0;i<k;i+=16){
+    $|  for(int i=0;i<(tile<n/16?k:0);i+=16){
     $|    const unsigned* t=tr+((long long)(i/16)*(n/16)+tile)*words;
     $|    int start=lane*HB*16, idx=start>>5;
     $|    unsigned pack[1+(HB+1)/2];
@@ -73,29 +79,59 @@ fn projection() -> String {
     $|  for(int r=0;r<R;r++){
     $|    int local=threadIdx.x/8*16+lane;
     $|    col[local]=sums[r][0];col[local+8]=sums[r][1];__syncthreads();
+    $|    if constexpr(Partial){
+    $|      int base=r*width+blockIdx.x*256+threadIdx.x;
+    $|      reinterpret_cast<float*>(y)[base]=col[threadIdx.x];
+    $|      if(base+128<width)reinterpret_cast<float*>(y)[base+128]=col[threadIdx.x+128];
+    $|      __syncthreads();
+    $|    }else{
     $|    #pragma unroll
     $|    for(int j=0;j<2;j++){
     $|      int o=threadIdx.x+j*128,c=blockIdx.x*256+o;
+    $|      if(c+offset>=n)break;
     $|      float v=wht(col[o],tmp);
-    $|      y[r*stride*n+c]=B((v*(1.f/128.f))*float(sv[c]));
+    $|      y[r*stride*(full?full:n)+c]=B((v*(1.f/128.f))*float(sv[c]));
+    $|    }
     $|    }
     $|  }
     $|}
-    $|template<int R> __device__ void project(const char* base,const Matrix* m,const int* ids,const float* hx,B* y){
+    $|template<int R,bool TP=false> __device__ void project(const char* base,const Matrix* m,const int* ids,const float* hx,B* y,int rank=0){
     $|  int row=blockIdx.y*R,slot=row*gridDim.z+blockIdx.z;
     $|  Matrix d=matrix(m,ids,row);
-    $|  int n=gridDim.x*256;
+    $|  bool packed=TP&&(gridDim.z==14||gridDim.z==7);
+    $|  int n=packed?(gridDim.z==14?1152:2560):gridDim.x*256*(TP&&gridDim.z==1?2:1);
+    $|  if(TP&&gridDim.z==8&&blockIdx.z/4!=rank)return;
     $|  int k=gridDim.z==14?H:gridDim.z==7?2304:gridDim.z==8?4096:
     $|        n==4096||n==32768?1280:n==H?8192:H;
     $|  const auto tr=(const unsigned*)(base+d.tr);
-    $|  const auto sv=(const __half*)(base+d.sv);
-    $|  hx+=slot*k;y+=slot*n;
-    $|  if(d.bits==5)dot_pair<5,R>(tr,hx,sv,y,k,n,gridDim.z);
-    $|  else if(d.bits==6)dot_pair<6,R>(tr,hx,sv,y,k,n,gridDim.z);
-    $|  else if(d.bits==10)dot_pair<10,R>(tr,hx,sv,y,k,n,gridDim.z);
-    $|  else dot_pair<12,R>(tr,hx,sv,y,k,n,gridDim.z);
+    $|  auto sv=(const __half*)(base+d.sv);
+    $|  int full=packed?n*2:n;
+    $|  int shift=TP&&gridDim.z!=8?rank*(full/2):0;
+    $|  hx+=slot*k;y+=slot*full+shift;sv+=shift;
+    $|  if(d.bits==5)dot_pair<5,R>(tr,hx,sv,y,k,n,gridDim.z,packed?0:shift,full);
+    $|  else if(d.bits==6)dot_pair<6,R>(tr,hx,sv,y,k,n,gridDim.z,packed?0:shift,full);
+    $|  else if(d.bits==10)dot_pair<10,R>(tr,hx,sv,y,k,n,gridDim.z,packed?0:shift,full);
+    $|  else dot_pair<12,R>(tr,hx,sv,y,k,n,gridDim.z,packed?0:shift,full);
     $|}
     $|OP mat_single(const char* b,const Matrix* m,const int* ids,const float* x,B* y){project<1>(b,m,ids,x,y);}
     $|OP mat_four(const char* b,const Matrix* m,const int* ids,const float* x,B* y){project<4>(b,m,ids,x,y);}
+    $|OP mat_tp(const char* b,const Matrix* m,const int* ids,const float* x,B* y,const Pair* p){project<1,true>(b,m,ids,x,y,p->rank);}
+    $|OP mat_tp_four(const char* b,const Matrix* m,const int* ids,const float* x,B* y,const Pair* p){project<4,true>(b,m,ids,x,y,p->rank);}
+    $|OP mat_wo(const char* b,const Matrix* m,const float* hx,B* out,const Pair* p){
+    $|  int shift=p->rank*4096;
+    $|  const auto w=(const unsigned*)(b+m->tr)+(long long)shift*H*m->bits/64;
+    $|  const float* x=hx+blockIdx.y*8192+shift;
+    $|  out+=blockIdx.y*H*2;
+    $|  if(m->bits==5)dot_pair<5,1,true>(w,x,nullptr,out,4096,H,1);
+    $|  else if(m->bits==6)dot_pair<6,1,true>(w,x,nullptr,out,4096,H,1);
+    $|  else if(m->bits==10)dot_pair<10,1,true>(w,x,nullptr,out,4096,H,1);
+    $|  else dot_pair<12,1,true>(w,x,nullptr,out,4096,H,1);
+    $|}
+    $|OP mat_finish(const char* b,const Matrix* m,const float* sum,B* out){
+    $|  __shared__ float tmp[128];
+    $|  int i=blockIdx.x*128+threadIdx.x,j=blockIdx.y*H+i;
+    $|  float v=wht(sum[j],tmp);
+    $|  out[j]=B((v*(1.f/128.f))*float(reinterpret_cast<const __half*>(b+m->sv)[i]));
+    $|}
   code
 }

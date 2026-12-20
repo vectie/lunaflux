@@ -2,6 +2,9 @@
 /// Run only against the verified, private, immutable MOD4 directory. Bind
 /// contiguous shard payloads once. No files are opened in the routed MLP.
 priv struct GPU {
+  split_k : Bool
+  tp : Int32
+  mut channel : @socket.Tcp?
   ctx : @device.Context
   stream : @device.Stream
   image : @device.Module
@@ -168,22 +171,97 @@ fn GPU::load_shard(
   guard @json.parse(@utf8.decode(read(file, 8L, n))) is Object(entries) else {
     fail("header")
   }
-  let a = g.allocate(size - start)
+  let cuts : Array[(Int64, String, Int32, Int32)] = []
+  let offsets : Map[String, Int64] = Map([])
+  let mut total = 0L
+  for key, t in entries {
+    if !key.has_prefix("layers.") &&
+      key != "embed.weight" &&
+      key != "norm.weight" &&
+      !key.has_prefix("head.") {
+      continue
+    }
+    guard t is { "data_offsets": [Number(lo, ..), Number(hi, ..)], .. } &&
+      hi > lo &&
+      hi.to_int64() <= size - start &&
+      lo >= 0.0 &&
+      hi - lo <= 2147483647.0 else {
+      fail("invalid tensor extent")
+    }
+    let len = (hi - lo).to_int()
+    let strip = if g.tp >= 0 &&
+      key.contains(".ffn.") &&
+      key.has_suffix(".trellis") {
+      guard t
+        is { "shape": [Number(kt, ..), Number(nt, ..), Number(w, ..)], .. } &&
+        kt > 0.0 &&
+        nt.to_int() % 16 == 0 &&
+        kt * nt * w * 2.0 == hi - lo else {
+        fail("invalid TP tile extent")
+      }
+      len / (2 * kt.to_int())
+    } else {
+      0
+    }
+    cuts.push((lo.to_int64(), key, len, strip))
+    total += ((if strip > 0 { len / 2 } else { len }).to_int64() + 15L) & -16L
+  }
+  let span = if g.tp < 0 { size - start } else { total }
+  let a = g.allocate(span)
   let mut pos = 0L
   let block = FixedArray::make(16777216, b'\x00')
-  while pos < size - start {
-    let len = (size - start - pos).min(block.length().to_int64()).to_int()
-    file.read_exactly_at(
-      block,
-      destination_offset=0,
-      byte_count=len,
-      position=start + pos,
-    )
-    g.ctx.copy_from_fixed_host(a, block, 0L, pos, len.to_int64())
-    pos += len.to_int64()
+  if g.tp >= 0 {
+    // EXL3 is [K/16,N/16,words]. Selecting halves of the entire file
+    // would split K and invalidate the 128-column post transform.
+    cuts.sort_by(fn(a, b) { a.0.compare(b.0) })
+    for (off, key, len, strip) in cuts {
+      offsets[key] = pos
+      let mut consumed = 0
+      let step = if strip == 0 {
+        block.length()
+      } else {
+        block.length() / (strip * 2) * (strip * 2)
+      }
+      guard step > 0 else { fail("TP strip too large") }
+      while consumed < len {
+        let take = (len - consumed).min(step)
+        file.read_exactly_at(
+          block,
+          destination_offset=0,
+          byte_count=take,
+          position=start + off + consumed.to_int64(),
+        )
+        if strip > 0 {
+          for i in 0..<(take / (strip * 2)) {
+            block.blit_to(
+              block,
+              len=strip,
+              src_offset=(2 * i + g.tp) * strip,
+              dst_offset=i * strip,
+            )
+          }
+        }
+        let kept = if strip == 0 { take } else { take / 2 }
+        g.ctx.copy_from_fixed_host(a, block, 0L, pos, kept.to_int64())
+        pos += kept.to_int64()
+        consumed += take
+      }
+      pos = (pos + 15L) & -16L
+    }
+  } else {
+    while pos < size - start {
+      let len = (size - start - pos).min(block.length().to_int64()).to_int()
+      file.read_exactly_at(
+        block,
+        destination_offset=0,
+        byte_count=len,
+        position=start + pos,
+      )
+      g.ctx.copy_from_fixed_host(a, block, 0L, pos, len.to_int64())
+      pos += len.to_int64()
+    }
   }
-  g.regions["shard\{layer}"] = region(a, 0L, size - start)
-  let offsets : Map[String, Int64] = Map([])
+  g.regions["shard\{layer}"] = region(a, 0L, span)
   let shapes : Map[String, (Int32, Int32, Int32)] = Map([])
   for key, t in entries {
     // Shards group tensors by byte budget. Engram 1 lives in shard 0.
@@ -196,8 +274,12 @@ fn GPU::load_shard(
     guard t is { "data_offsets": [Number(lo, ..), Number(hi, ..)], .. } else {
       fail("offsets")
     }
-    offsets[key] = lo.to_int64()
-    g.regions[key] = region(a, lo.to_int64(), (hi - lo).to_int64())
+    if g.tp < 0 {
+      offsets[key] = lo.to_int64()
+    }
+    if !key.has_suffix(".trellis") {
+      g.regions[key] = region(a, offsets[key], (hi - lo).to_int64())
+    }
     if key.has_suffix(".trellis") {
       guard t is { "shape": [Number(k, ..), Number(m, ..), Number(w, ..)], .. } else {
         fail("EXL3 shape")
@@ -276,7 +358,7 @@ fn GPU::load_shard(
   if layer == 39 {
     table("head", ["head"], 5120, 129280)
   }
-  println("loaded layer=\{layer} bytes=\{size}")
+  println("loaded layer=\{layer} bytes=\{span}")
 }
 
 ///|
@@ -317,20 +399,32 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
     ] {
     g.buffer(name, bytes * CHUNK)
   }
-  g.buffer("head_out", 258560)
-  g.buffer("chosen", 4)
-  for rows in [1, CHUNK] {
+  g.buffer("head_out", 258560 * CHUNK)
+  if g.split_k {
+    g.buffer("split", CHUNK * 8 * 1024 * 16 * 4)
+  }
+  g.buffer("oa_sum", 20480 * CHUNK)
+  g.buffer("link", 32)
+  g.buffer("chosen", if g.tp >= 0 { CHUNK * 4 } else { 4 })
+  for rows in 1..<(CHUNK + 1) {
     g.view_slice("x\{rows}", "x", (rows - 1) * 40960, 40960)
     g.view_slice("mix\{rows}", "mix", (rows - 1) * 100, 100)
   }
-  for i in 0..<20 {
+  for i in 0..<(if g.tp >= 0 { 40 } else { 20 }) {
     g.buffer("window\{i}", (128 + CHUNK) * 1024)
   }
-  for i in (if rank == 0 { [2, 8, 14] } else { [20] }) {
-    let rows = if rank == 0 { CAPACITY / 2 } else { CAPACITY }
+  for
+    i in (if g.tp >= 0 {
+      [2, 8, 14, 20]
+    } else if rank == 0 {
+      [2, 8, 14]
+    } else {
+      [20]
+    }) {
+    let rows = if i != 20 { CAPACITY / 2 } else { CAPACITY }
     g.buffer("cache\{i}", rows * 1024)
     g.buffer("keys\{i}", rows * 256)
-    g.buffer("carry\{i}", 4096)
+    g.buffer("carry\{i}", CHUNK * 4096)
   }
 }
 
@@ -387,8 +481,12 @@ fn GPU::load(
   files : Map[String, Entry],
   rank : Int32,
 ) -> Unit raise {
-  g.init_scratch(rank)
-  for l in (20 * rank)..<(20 * rank + 20) {
+  for
+    l in (if g.tp >= 0 { 0 } else { 20 * rank })..<(if g.tp >= 0 {
+      40
+    } else {
+      20 * rank + 20
+    }) {
     let pad = if l < 9 { "0" } else { "" }
     let name = "model-000\{pad}\{l+1}-of-00041.safetensors"
     guard files.get(name) is Some(entry) else { fail(name) }

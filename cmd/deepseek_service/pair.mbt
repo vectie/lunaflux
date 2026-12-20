@@ -1,0 +1,195 @@
+///|
+/// Only step descriptors cross the existing private control connection.
+/// Every attention all-reduce and expert stripe exchange runs inside CUDA.
+async fn open_peer(
+  g : GPU,
+  pair : @nccl.DirectPair,
+  port : String,
+) -> @socket.Tcp {
+  let addr = @socket.Addr::parse("127.0.0.1:" + port)
+  let c = if g.tp == 1 {
+    let listener = @socket.TcpServer(addr, reuse_addr=true)
+    defer listener.close()
+    let (conn, _) = listener.accept()
+    conn
+  } else {
+    let mut conn = None
+    while conn is None {
+      let link = @socket.Tcp::connect(addr) catch {
+        _ => {
+          @async.sleep(500)
+          continue
+        }
+      }
+      // The tunnel can accept TCP before the remote listener is ready.
+      let marker = link.read_exactly(4) catch {
+        _ => {
+          link.close()
+          @async.sleep(500)
+          continue
+        }
+      }
+      guard marker == b"LFT2" else {
+        link.close()
+        fail("TP protocol")
+      }
+      conn = Some(link)
+    }
+    conn.unwrap()
+  }
+  errdefer c.close()
+  if g.tp == 1 {
+    c.write(b"LFT2")
+  }
+  c.write(pair.hello)
+  let data = pair.connect(c.read_exactly(64))
+  let layout = @buffer.Buffer()
+  layout.write_bytesview(data)
+  layout.write_int64_le(g.tp.to_int64())
+  g.put("link", layout.to_bytes())
+  c.write(b"OK")
+  guard c.read_exactly(2) == b"OK" else { fail("peer init") }
+  println("TP2 RoCE ready rank=\{g.tp}")
+  c
+}
+
+///|
+fn valid_tp(pos : Int32, rows : Int32) -> Bool {
+  pos >= 0 && rows > 0 && rows <= CHUNK && pos <= CAPACITY - rows
+}
+
+///|
+fn rewind(tokens : Array[Int32], pos : Int32) -> Unit raise {
+  guard pos >= 0 && pos <= tokens.length() else { fail("invalid TP history") }
+  while tokens.length() > pos {
+    ignore(tokens.pop())
+  }
+}
+
+///|
+fn stage_local(
+  g : GPU,
+  t : Tables,
+  history : Array[Int32],
+  ids : Array[Int32],
+  head : Bool,
+) -> Unit raise {
+  let pos = history.length()
+  let rows = []
+  for id in ids {
+    guard id >= 0 && id < 129280 else { fail("invalid TP token") }
+    history.push(id)
+    rows.push(t.rows(history))
+  }
+  for j, l in [1, 14] {
+    let buf = FixedArray::make(ids.length() * 12288, b'\x00')
+    for i, data in rows {
+      let base = i * 12288 + g.tp * 6144
+      for k in 0..<6144 {
+        buf[base + k] = data[j * 6144 + k]
+      }
+    }
+    g.put("eng\{l}", Bytes::from_array(buf[:]))
+  }
+  finish(g.submit(g.tp, ids, pos, head))
+}
+
+///|
+async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
+  let history = []
+  while true {
+    let msg = c.read_exactly(8)
+    let pos = le(msg, 0)
+    let n = le(msg, 4)
+    guard valid_tp(pos, n) else { fail("invalid TP batch") }
+    rewind(history, pos)
+    let data = c.read_exactly(n * 4)
+    let ids = Array::makei(n, fn(i) { le(data, i * 4) })
+    stage_local(g, t, history, ids, false)
+  }
+}
+
+///|
+async fn verify_rows(
+  g : GPU,
+  t : Tables,
+  c : @socket.Tcp,
+  history : Array[Int32],
+  ids : Array[Int32],
+  head : Bool,
+) -> Array[Int32] {
+  let n = ids.length()
+  guard valid_tp(history.length(), n) else { fail("invalid TP batch") }
+  let msg = @buffer.Buffer()
+  msg.write_int_le(history.length())
+  msg.write_int_le(n)
+  for id in ids {
+    msg.write_int_le(id)
+  }
+  // The two ranks share the sequence number of a captured graph. A
+  // failed step cannot be retried on the same pair. Keep HTTP disconnects
+  // outside this scope so cancelling a stream does not restart the service.
+  try {
+    c.write(msg.to_bytes())
+    stage_local(g, t, history, ids, head)
+  } catch {
+    e => {
+      println("TP rank step failed: \{e}")
+      @env.exit(1)
+    }
+  }
+  if !head {
+    return []
+  }
+  let bytes = g.get("chosen")
+  let result = Array::makei(if n == CHUNK { 1 } else { n }, fn(i) {
+    le(bytes, i * 4)
+  })
+  for v in result {
+    guard v >= 0 && v < 129280 else { fail("invalid TP prediction") }
+  }
+  result
+}
+
+///|
+/// Exercise a full prompt stripe and two back-to-back FP32 reductions
+/// before either rank spends minutes loading the checkpoint.
+fn probe_wire(g : GPU) -> Unit raise {
+  let meta = @buffer.Buffer()
+  for v in [0, 0, 0, CHUNK] {
+    meta.write_int_le(v)
+  }
+  g.token = "token0"
+  g.rows = CHUNK
+  g.put("token0", meta.to_bytes())
+  let data = @buffer.Buffer()
+  for _ in 0..<(CHUNK * 5120) {
+    data.write_int_le(if g.tp == 0 { 0x3f800000 } else { 0x40000000 })
+  }
+  g.put("oa_sum", data.to_bytes())
+  let stripe = FixedArray::make(CHUNK * 7 * 2304 * 2, (g.tp + 1).to_byte())
+  g.put("act", Bytes::from_array(stripe[:]))
+  g.exchange("tp_act", "act")
+  g.exchange("tp_sum", "oa_sum")
+  let q = g.ctx.create_ordered_kernel_executor(
+    g.stream,
+    g.launches[:],
+    policy=OrderedKernelCaptureRequired,
+  )
+  defer (q.close() catch { _ => () })
+  g.launches.clear()
+  q.launch_captured()
+  q.record_completion()
+  finish(q)
+  let values = g.get("oa_sum")
+  for i in 0..<(CHUNK * 5120) {
+    guard le(values, 4 * i) == 0x40400000 else { fail("FP32 sum mismatch") }
+  }
+  let received = g.get("act")
+  for i in 0..<received.length() {
+    guard received[i].to_int() == 1 + i / 2304 % 2 else {
+      fail("expert stripe mismatch")
+    }
+  }
+  println("RoCE transport verified")
+}

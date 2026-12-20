@@ -7,6 +7,7 @@
 
 #include "communicator.c"
 #include "collectives.c"
+#include "graph.c"
 
 static void (*probe_finalizer)(void *) = NULL;
 static int32_t probe_increfs = 0;

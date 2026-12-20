@@ -14,7 +14,54 @@ fn GPU::project(
   slots~ : Int32 = 1,
 ) -> Unit raise {
   let group = if g.rows == CHUNK && (slots == 1 || slots == 8) { 4 } else { 1 }
-  g.run("transform", k / 128, [g.shard, w, "ids", x, "hx"], slots~)
+  g.run("transform", k / 128, [g.shard, w, "ids", x, "hx", "token"], slots~)
+  if g.split_k && g.rows < CHUNK && n != 129280 {
+    let width = if slots == 14 || slots == 7 || n == 32768 { n / 2 } else { n }
+    let parts = if slots == 8 || (slots == 1 && n <= 5120) { 16 } else { 4 }
+    g.rows *= parts
+    g.run(
+      "mat_split",
+      (width + 255) / 256,
+      [g.shard, w, "ids", "hx", "split", "link"],
+      slots~,
+    )
+    g.rows /= parts
+    g.run(
+      "mat_merge",
+      width / 128,
+      [g.shard, w, "ids", "split", if k == 8192 { "oa_sum" } else { y }, "link"],
+      slots~,
+    )
+    if k == 8192 {
+      g.exchange("tp_sum", "oa_sum")
+      g.run("mat_finish", 40, [g.shard, w, "oa_sum", y])
+    }
+    return
+  }
+  if g.tp >= 0 && k == 8192 {
+    g.run("mat_wo", 20, [g.shard, w, "hx", "oa_sum", "link"])
+    g.exchange("tp_sum", "oa_sum")
+    g.run("mat_finish", 40, [g.shard, w, "oa_sum", y])
+    return
+  }
+  if g.tp >= 0 && (slots > 1 || n == 32768) {
+    g.run(
+      if group == 1 {
+        "mat_tp"
+      } else {
+        "mat_tp_four"
+      },
+      if slots == 8 {
+        n / 256
+      } else {
+        (n / 2 + 255) / 256
+      },
+      [g.shard, w, "ids", "hx", y, "link"],
+      slots~,
+      reuse=group,
+    )
+    return
+  }
   g.run(
     if group == 1 {
       "mat_single"
@@ -26,6 +73,13 @@ fn GPU::project(
     slots~,
     reuse=group,
   )
+}
+
+///|
+fn GPU::exchange(g : GPU, symbol : String, key : String) -> Unit raise {
+  if g.tp >= 0 {
+    g.run(symbol, 1, ["link", "token", key], reuse=g.rows)
+  }
 }
 
 ///|
@@ -44,7 +98,8 @@ fn GPU::attention(g : GPU, l : Int32, p : String, sparse : Bool) -> Unit raise {
   g.run("q_norm", 1, ["qa", a + "q_norm.weight"])
   g.project(a + "wq_b", "qa", "q", 1280, 32768)
   g.project(a + "wkv", "in", "kv", 5120, 512)
-  let win = "window\{l%20}"
+  let slot = if g.tp >= 0 { l } else { l % 20 }
+  let win = "window\{slot}"
   g.run("save_kv", 1, ["token", "kv", a + "kv_norm.weight", win])
   let src = if l >= 20 {
     20
@@ -118,9 +173,11 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
   g.run("f16mv", 48, ["in", f + "gate.weight", "router"])
   g.run("select6", 1, ["router", f + "gate.bias", "ids", "prob"])
   g.project(f, "in", "gu", 5120, 2304, slots=14)
-  g.run("swiglu", 9, ["gu", "act"], slots=7)
+  g.run("swiglu", 9, ["gu", "act", "token"], slots=7)
+  g.exchange("tp_act", "act")
   g.project(f, "act", "partial", 2304, 5120, slots=7)
-  g.run("combine", 20, ["partial", "prob", "out"])
+  g.run("combine", 20, ["partial", "prob", "out", "token"])
+  g.exchange("tp_out", "out")
   g.run("scatter", 20, ["x", "mix", "out"])
 }
 
@@ -138,7 +195,12 @@ fn GPU::plan(
   }
   g.launches.clear()
   g.rows = rows
-  for l in (rank * 20)..<(rank * 20 + 20) {
+  for
+    l in (if g.tp >= 0 { 0 } else { rank * 20 })..<(if g.tp >= 0 {
+      40
+    } else {
+      rank * 20 + 20
+    }) {
     g.token = if l < 2 || l >= 37 {
       "token0"
     } else if l < 20 {
@@ -152,6 +214,7 @@ fn GPU::plan(
       g.run("embed", 80, ["token", "embed.weight", "x", "mix"])
     }
     if l == 1 || l == 14 {
+      g.exchange("tp_eng", "eng\{l}")
       let en = p + "engram."
       g.run("f16mv", 3200, ["eng\{l}", en + "wkv.weight", "eng_out"])
       g.run("engram", 4, ["x", "eng_out", en + "q_weight", en + "k_weight"])
@@ -160,8 +223,12 @@ fn GPU::plan(
     g.experts(p)
   }
   if head {
-    g.rows = 1
-    g.run("collapse", 1, ["x\{rows}", "mix\{rows}", "norm.weight", "in"])
+    if g.tp >= 0 && rows < CHUNK {
+      g.run("collapse", 1, ["x", "mix", "norm.weight", "in"])
+    } else {
+      g.rows = 1
+      g.run("collapse", 1, ["x\{rows}", "mix\{rows}", "norm.weight", "in"])
+    }
     g.project("head", "in", "head_out", 5120, 129280)
     g.run("argmax", 1, ["head_out", "chosen"])
   }
@@ -191,19 +258,27 @@ fn GPU::submit(
   head : Bool,
 ) -> @device.OrderedKernelExecutor raise {
   let rows = ids.length()
-  guard valid_chunk(pos, rows) else { fail("invalid chunk") }
-  for ratio in [0, if rank == 0 { 2 } else { 1 }] {
+  guard valid_chunk(pos, rows) || (g.tp >= 0 && valid_tp(pos, rows)) else {
+    fail("invalid chunk")
+  }
+  for
+    ratio in (if g.tp >= 0 {
+      [0, 1, 2]
+    } else {
+      [0, if rank == 0 { 2 } else { 1 }]
+    }) {
     let b = @buffer.Buffer()
     for j, id in ids {
       guard id >= 0 && id < 129280 else { fail("invalid token") }
-      b.write_int_le(id)
+      b.write_int_le(id | ((g.tp + 1) << 20))
       b.write_int_le(pos + j)
       b.write_int_le(ratio)
       b.write_int_le(rows)
     }
     g.put("token\{ratio}", b.to_bytes())
   }
-  let need_index = (pos + rows) / (if rank == 0 { 2 } else { 1 }) > 512
+  let need_index = (pos + rows) / (if g.tp < 0 && rank == 0 { 2 } else { 1 }) >
+    512
   let q = g.plan(rank, rows, need_index, head)
   q.launch_captured()
   q.record_completion()

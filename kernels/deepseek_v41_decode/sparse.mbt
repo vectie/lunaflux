@@ -119,6 +119,7 @@ fn sparse() -> String {
     $|  if(n>top&&!blockIdx.z)select_keys<top>(s+r*capacity,refine?8*shortlist:n,sel+r*top,refine?list+r*shortlist:nullptr);
     $|}
     $|OP argmax(const B* logits,int* token){
+    $|  logits+=blockIdx.y*129280;token+=blockIdx.y;
     $|  __shared__ float score[256];__shared__ int id[256];
     $|  int i=threadIdx.x,j=-1;float best=-INFINITY;
     $|  FOR(k,129280){

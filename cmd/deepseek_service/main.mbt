@@ -45,7 +45,8 @@ async fn main {
       ])
       println(spec.decode_text(ids[:], special_policy=Preserve))
     }
-    [_, "serve", path, r, addr, port, image, digest] => {
+    [_, mode, path, r, addr, port, image, digest] if mode == "serve" ||
+      mode == "serve-tp" => {
       let rank = @string.parse_int(r)
       guard rank == 0 || rank == 1 else { fail("rank") }
       let root = @root.ApprovedRoot::open_absolute(path)
@@ -67,6 +68,14 @@ async fn main {
       let ctx = @device.open_context(0)
       let stream = ctx.create_stream()
       let gpu : GPU = {
+        split_k: mode == "serve-tp" &&
+        @env.get_env_var("LUNAFLUX_TP_SPLIT_K") != Some("0"),
+        tp: if mode == "serve-tp" {
+          rank
+        } else {
+          -1
+        },
+        channel: None,
         ctx,
         stream,
         image: ctx.load_module(cubin),
@@ -81,13 +90,35 @@ async fn main {
         functions: Map([]),
       }
       defer gpu.close()
-      gpu.load(root, files, rank)
-      if text is Some(spec) {
-        serve(gpu, tables, spec, addr, port)
+      let pair = if mode == "serve-tp" {
+        Some(@nccl.DirectPair::open())
       } else {
-        worker(gpu, tables, port)
+        None
+      }
+      defer (if pair is Some(p) { p.close() })
+      gpu.init_scratch(rank)
+      if pair is Some(p) {
+        let peer = open_peer(gpu, p, port)
+        defer peer.close()
+        probe_wire(gpu)
+        gpu.load(root, files, rank)
+        peer.write(b"OK")
+        guard peer.read_exactly(2) == b"OK" else { fail("TP load failed") }
+        if text is Some(spec) {
+          gpu.channel = Some(peer)
+          serve(gpu, tables, spec, addr, port)
+        } else {
+          tp_worker(gpu, tables, peer)
+        }
+      } else {
+        gpu.load(root, files, rank)
+        if text is Some(spec) {
+          serve(gpu, tables, spec, addr, port)
+        } else {
+          worker(gpu, tables, port)
+        }
       }
     }
-    _ => fail("expected export, count, text or serve")
+    _ => fail("expected export, count, text, serve or serve-tp")
   }
 }

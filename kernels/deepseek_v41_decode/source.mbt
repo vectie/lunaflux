@@ -3,7 +3,16 @@
 /// The 20/20 layer boundary follows the checkpoint's KV ownership boundary.
 pub fn source() -> Bytes {
   let b = @buffer.Buffer()
-  for part in [branches(), attention(), experts(), projection(), sparse()] {
+  for
+    part in [
+      branches(),
+      tp(),
+      attention(),
+      experts(),
+      projection(),
+      split(),
+      sparse(),
+    ] {
     b.write_bytesview(@utf8.encode(part + "\n"))
   }
   b.to_bytes()

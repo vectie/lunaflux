@@ -137,6 +137,10 @@ async fn advance(
   head : Bool,
 ) -> Int32 {
   let n = ids.length()
+  if g.tp >= 0 {
+    let result = verify_rows(g, t, c, history, ids, head)
+    return if head { result[result.length() - 1] } else { -1 }
+  }
   let pos = history.length()
   let msg = @buffer.Buffer()
   msg.write_int_le(n)

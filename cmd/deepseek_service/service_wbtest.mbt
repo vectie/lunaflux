@@ -81,3 +81,63 @@ test "the preflight and live endpoint share the same independent output cap" {
   assert_false({ ..chat, max_tokens: Some(16385), }.valid_budget())
   assert_false({ ..chat, max_completion_tokens: Some(0), }.valid_budget())
 }
+
+///|
+test "verification rolls back a rejected suffix on both ranks before the next batch" {
+  let prompt = [10, 11, 12, 13, 14, 15, 16, 10, 11]
+  let worker = prompt.copy()
+  let seed = 12
+  prompt.push(seed)
+  let draft = @draft.CopyFirstDrafter::new()
+  let verify = FixedArray::make(6, 0)
+  let step = draft.prepare_verify_batch(
+    seed,
+    prompt[:],
+    [],
+    [],
+    FixedArray::make(5, 0),
+    verify,
+  )
+  assert_eq(step.verify_rows, 6)
+  let inputs = Array::makei(step.verify_rows, fn(i) { verify[i] })
+  let picked = FixedArray::make(6, 0)
+  let n = @draft.verify_speculative_batch(
+    step,
+    inputs[:],
+    [13, 14, 99, 3, 4, 5],
+    picked,
+  )
+  assert_eq(n, 3)
+  assert_eq(picked[2], 99)
+  for token in inputs {
+    worker.push(token)
+  }
+  rewind(worker, 9 + n)
+  assert_eq(worker, [10, 11, 12, 13, 14, 15, 16, 10, 11, 12, 13, 14])
+  rewind(worker, 0)
+  assert_true(worker.is_empty())
+}
+
+///|
+test "TP bounds protect the speculative KV window, paired compressor and two RoCE receive slots" {
+  for n in 1..<(CHUNK + 1) {
+    assert_true(valid_tp(CAPACITY - n, n))
+    assert_false(valid_tp(CAPACITY - n + 1, n))
+    assert_true(n * 7 * 1152 * 2 <= 131072)
+    assert_true(n.min(4) * 5120 * 4 <= 131072)
+    for pos in 129..<145 {
+      let old = pos - 127
+      let prev = (pos - 1) / 2
+      for j in 0..<n {
+        let current = pos + j
+        assert_true(old % 136 != current % 136)
+        if current % 2 == 0 {
+          assert_true(prev % CHUNK != current / 2 % CHUNK)
+        }
+      }
+    }
+  }
+  assert_false(valid_tp(-1, 1))
+  assert_false(valid_tp(0, 0))
+  assert_false(valid_tp(0, CHUNK + 1))
+}

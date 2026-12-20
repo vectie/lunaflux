@@ -51,6 +51,7 @@ typedef struct {
   struct ibv_mr *(*reg_mr_iova2)(struct ibv_pd *, void *, size_t, uint64_t, unsigned int);
   struct ibv_mr *(*reg_mr)(struct ibv_pd *, void *, size_t, int);
   int (*dereg_mr)(struct ibv_mr *);
+  int (*query_port)(struct ibv_context *, uint8_t, struct ibv_port_attr *);
   int (*query_gid)(struct ibv_context *, uint8_t, int, union ibv_gid *);
 } lf_ibv_api;
 
@@ -61,7 +62,8 @@ typedef struct {
   uint32_t gid_index;
   uint64_t remote_addr;
   uint8_t gid[16];
-  uint8_t pad[24];
+  uint32_t active_mtu;
+  uint8_t pad[20];
 } lf_roce_handshake;
 
 _Static_assert(sizeof(lf_roce_handshake) == 64, "roce handshake size");
@@ -106,6 +108,8 @@ struct lf_roce_tp2 {
   uint32_t remote_rkey;
   pthread_t proxy_thread;
   int proxy_started;
+  int direct;
+  lf_roce_handshake local;
   atomic_int failed;
 };
 
@@ -145,7 +149,7 @@ static int lf_roce_post_one_recv(struct lf_roce_tp2 *r) {
 static void *lf_roce_proxy_main(void *arg) {
   struct lf_roce_tp2 *r = (struct lf_roce_tp2 *)arg;
   lf_roce_doorbell *db = r->doorbell;
-  uint32_t last_seq = 0;
+  uint32_t last_seq = 0, early_bytes = 0;
   uint32_t idle_spins = 0;
   while (atomic_load_explicit(&db->stop, memory_order_acquire) == 0) {
     uint32_t seq = atomic_load_explicit(&db->req_seq, memory_order_acquire);
@@ -159,6 +163,11 @@ static void *lf_roce_proxy_main(void *arg) {
     idle_spins = 0;
     uint32_t bytes = db->req_bytes;
 
+    if (!bytes || bytes > LF_ROCE_MAX_BYTES / (1U + (unsigned)r->direct) ||
+        (early_bytes && early_bytes != bytes)) {
+      atomic_store(&db->stop, 1);
+      return NULL;
+    }
     struct ibv_sge sge;
     sge.addr = (uintptr_t)r->send_buf;
     sge.length = bytes;
@@ -173,17 +182,22 @@ static void *lf_roce_proxy_main(void *arg) {
     wr.opcode = IBV_WR_RDMA_WRITE_WITH_IMM;
     wr.send_flags = IBV_SEND_SIGNALED;
     wr.imm_data = htonl(seq);
-    wr.wr.rdma.remote_addr = r->remote_addr;
+    /* The faster peer can post the next write while this GPU still reads
+       the current response. Alternate receive slots on the direct path. */
+    wr.wr.rdma.remote_addr = r->remote_addr +
+      (r->direct && (seq & 1) ? LF_ROCE_MAX_BYTES / 2 : 0);
     wr.wr.rdma.rkey = r->remote_rkey;
 
     if (ibv_post_send(r->qp, &wr, &bad) != 0) {
+      if (r->direct) atomic_store(&db->stop, 1);
       atomic_store(&r->failed, 1);
       atomic_store_explicit(&db->ack_seq, seq, memory_order_release);
       break;
     }
 
     int got_send = 0;
-    int got_recv = 0;
+    int got_recv = early_bytes != 0;
+    early_bytes = 0;
     while (!got_send || !got_recv) {
       if (atomic_load_explicit(&db->stop, memory_order_acquire) != 0) {
         atomic_store_explicit(&db->ack_seq, seq, memory_order_release);
@@ -192,12 +206,17 @@ static void *lf_roce_proxy_main(void *arg) {
       struct ibv_wc wc[4];
       int n = ibv_poll_cq(r->cq, 4, wc);
       if (n < 0) {
+        if (r->direct) atomic_store(&db->stop, 1);
         atomic_store(&r->failed, 1);
         atomic_store_explicit(&db->ack_seq, seq, memory_order_release);
         return NULL;
       }
       for (int i = 0; i < n; ++i) {
         if (wc[i].status != IBV_WC_SUCCESS) {
+          if (r->direct) {
+            fprintf(stderr, "RoCE completion failed status=%d sequence=%u\n", wc[i].status, seq);
+            atomic_store(&db->stop, 1);
+          }
           atomic_store(&r->failed, 1);
           atomic_store_explicit(&db->ack_seq, seq, memory_order_release);
           return NULL;
@@ -205,8 +224,17 @@ static void *lf_roce_proxy_main(void *arg) {
         if (wc[i].opcode == IBV_WC_RDMA_WRITE) {
           got_send = 1;
         } else if (wc[i].opcode == IBV_WC_RECV_RDMA_WITH_IMM) {
-          got_recv = 1;
+          uint32_t tag = ntohl(wc[i].imm_data);
+          if (tag == seq && !got_recv && wc[i].byte_len == bytes) got_recv = 1;
+          else if (tag == seq + 1 && got_recv && !early_bytes) early_bytes = wc[i].byte_len;
+          else {
+            atomic_store(&db->stop, 1);
+            atomic_store(&r->failed, 1);
+            atomic_store(&db->ack_seq, seq);
+            return NULL;
+          }
           if (lf_roce_post_one_recv(r) != 0) {
+            if (r->direct) atomic_store(&db->stop, 1);
             atomic_store(&r->failed, 1);
             atomic_store_explicit(&db->ack_seq, seq, memory_order_release);
             return NULL;
@@ -243,8 +271,10 @@ void lf_roce_tp2_destroy(struct lf_roce_tp2 *r) {
   free(r);
 }
 
-struct lf_roce_tp2 *lf_roce_tp2_try_init(lf_nccl_communicator *c) {
-  if (c == NULL || c->world_size != 2 || c->api == NULL || c->api->library == NULL) return NULL;
+static struct lf_roce_tp2 *lf_roce_connect(struct lf_roce_tp2 *, const lf_roce_handshake *);
+
+static struct lf_roce_tp2 *lf_roce_prepare(lf_nccl_communicator *c, uint8_t *hello) {
+  if (!hello && (c == NULL || c->world_size != 2 || c->api == NULL || c->api->library == NULL)) return NULL;
   const char *disable = getenv("LF_ROCE_DISABLE");
   if (disable != NULL && disable[0] == '1') return NULL;
   const char *hca_env = getenv("NCCL_IB_HCA");
@@ -282,6 +312,7 @@ struct lf_roce_tp2 *lf_roce_tp2_try_init(lf_nccl_communicator *c) {
   LOAD_SYM(r->ibv_lib, r->ibv.destroy_qp, "ibv_destroy_qp");
   LOAD_SYM(r->ibv_lib, r->ibv.modify_qp, "ibv_modify_qp");
   LOAD_SYM(r->ibv_lib, r->ibv.dereg_mr, "ibv_dereg_mr");
+  LOAD_SYM(r->ibv_lib, r->ibv.query_port, "ibv_query_port");
   LOAD_SYM(r->ibv_lib, r->ibv.query_gid, "ibv_query_gid");
   *(void **)(&r->ibv.reg_mr_iova2) = dlsym(r->ibv_lib, "ibv_reg_mr_iova2");
   *(void **)(&r->ibv.reg_mr) = dlsym(r->ibv_lib, "ibv_reg_mr");
@@ -311,8 +342,8 @@ struct lf_roce_tp2 *lf_roce_tp2_try_init(lf_nccl_communicator *c) {
   LOAD_SYM(r->cuda_lib, cu_stream_sync, "cuStreamSynchronize");
   #undef LOAD_SYM
 
-  if (r->cu_module_load_data(&r->cu_mod, LF_ROCE_ALLREDUCE_PTX) != 0 ||
-      r->cu_module_get_func(&r->cu_fn, r->cu_mod, "lf_roce_allreduce_f32") != 0) {
+  if (!hello && (r->cu_module_load_data(&r->cu_mod, LF_ROCE_ALLREDUCE_PTX) != 0 ||
+      r->cu_module_get_func(&r->cu_fn, r->cu_mod, "lf_roce_allreduce_f32") != 0)) {
     lf_roce_tp2_destroy(r);
     return NULL;
   }
@@ -394,6 +425,13 @@ struct lf_roce_tp2 *lf_roce_tp2_try_init(lf_nccl_communicator *c) {
 
   lf_roce_handshake local_hs, peer_hs[2];
   memset(&local_hs, 0, sizeof(local_hs));
+  struct ibv_port_attr port = {0};
+  if (r->ibv.query_port(r->ctx, 1, &port) != 0 || port.state != IBV_PORT_ACTIVE ||
+      port.active_mtu < IBV_MTU_256 || port.active_mtu > IBV_MTU_4096) {
+    lf_roce_tp2_destroy(r);
+    return NULL;
+  }
+  local_hs.active_mtu = port.active_mtu;
   local_hs.qpn = r->qp->qp_num;
   local_hs.psn = 0x123456U;
   local_hs.rkey = r->recv_mr->rkey;
@@ -401,6 +439,13 @@ struct lf_roce_tp2 *lf_roce_tp2_try_init(lf_nccl_communicator *c) {
   local_hs.remote_addr = (uintptr_t)r->recv_buf;
   memcpy(local_hs.gid, local_gid.raw, 16);
 
+  r->local = local_hs;
+  if (hello) {
+    _Static_assert(sizeof(local_hs) <= 64, "TP hello length");
+    memcpy(hello, &local_hs, sizeof(local_hs));
+    r->direct = 1;
+    return r;
+  }
   uintptr_t d_send = 0, d_recv = 0;
   void *tmp_stream = NULL;
   if (cu_alloc(&d_send, sizeof(local_hs)) != 0 ||
@@ -430,13 +475,29 @@ struct lf_roce_tp2 *lf_roce_tp2_try_init(lf_nccl_communicator *c) {
     return NULL;
   }
 
-  const lf_roce_handshake *remote = &peer_hs[1 - c->rank];
+  return lf_roce_connect(r, &peer_hs[1 - c->rank]);
+}
+
+struct lf_roce_tp2 *lf_roce_tp2_try_init(lf_nccl_communicator *c) {
+  return lf_roce_prepare(c, NULL);
+}
+
+static struct lf_roce_tp2 *lf_roce_connect(struct lf_roce_tp2 *r, const lf_roce_handshake *remote) {
+  struct ibv_qp_attr attr;
+  int gid_idx = (int)r->local.gid_index;
+  lf_roce_handshake local_hs = r->local;
   r->remote_addr = remote->remote_addr;
   r->remote_rkey = remote->rkey;
 
   memset(&attr, 0, sizeof(attr));
   attr.qp_state = IBV_QPS_RTR;
-  attr.path_mtu = IBV_MTU_4096;
+  /* max_mtu is a capability, not the negotiated Ethernet path. */
+  if (remote->active_mtu < IBV_MTU_256 || remote->active_mtu > IBV_MTU_4096) {
+    lf_roce_tp2_destroy(r);
+    return NULL;
+  }
+  attr.path_mtu = (enum ibv_mtu)(local_hs.active_mtu < remote->active_mtu ?
+    local_hs.active_mtu : remote->active_mtu);
   attr.dest_qp_num = remote->qpn;
   attr.rq_psn = remote->psn;
   attr.max_dest_rd_atomic = 1;
@@ -526,3 +587,34 @@ int lf_roce_tp2_try_allreduce_f32(
 ) { (void)r; (void)s; (void)d; (void)n; (void)pf; (void)pfb; (void)st; return 0; }
 
 #endif
+
+/* MoonBit owns the handle from prepare to close. On connection failure
+   lf_roce_connect consumes the resource and clears the handle. */
+MOONBIT_FFI_EXPORT int32_t lf_roce_open_direct(uint64_t *state, uint8_t *hello) {
+#if defined(__linux__)
+  *state = (uintptr_t)lf_roce_prepare(NULL, hello);
+  return *state != 0;
+#else
+  (void)state; (void)hello; return 0;
+#endif
+}
+
+MOONBIT_FFI_EXPORT int32_t lf_roce_link_direct(uint64_t *state, const uint8_t *peer, uint8_t *layout) {
+#if defined(__linux__)
+  lf_roce_handshake hs;
+  memcpy(&hs, peer, sizeof(hs));
+  struct lf_roce_tp2 *r = (void *)(uintptr_t)*state;
+  if (!r || r->proxy_started) return 0;
+  if (!lf_roce_connect(r, &hs)) { *state = 0; return 0; }
+  uint64_t addresses[] = {r->d_send_buf, r->d_recv_buf, r->d_doorbell};
+  memcpy(layout, addresses, sizeof(addresses));
+  return 1;
+#else
+  (void)state; (void)peer; (void)layout; return 0;
+#endif
+}
+
+MOONBIT_FFI_EXPORT void lf_roce_close_direct(uint64_t *state) {
+  lf_roce_tp2_destroy((struct lf_roce_tp2 *)(uintptr_t)*state);
+  *state = 0;
+}

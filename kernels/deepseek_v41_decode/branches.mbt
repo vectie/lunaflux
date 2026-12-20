@@ -24,7 +24,7 @@ fn branches() -> String {
     $|OP embed(const int* t,const B* emb,B* x,float* prior){
     $|  x+=blockIdx.y*4*H;prior+=blockIdx.y*25;t+=blockIdx.y*4;
     $|  int i=blockIdx.x*256+threadIdx.x;
-    $|  if(i<4*H)x[i]=emb[(long long)t[0]*H+i%H];
+    $|  if(i<4*H)x[i]=emb[(long long)(t[0]&0xfffff)*H+i%H];
     $|  if(i<4)prior[i]=i==0;
     $|}
     $|// The pre coefficients for the collapse belong to the preceding site.
