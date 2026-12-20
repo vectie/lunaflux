@@ -2,12 +2,9 @@
 /// Pure MoonBit AOT CUDA codegen for Blackwell (`sm_121a`) Tensor Core
 /// `mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32` EXL3 dequant-into-registers.
 ///
-/// EXL3's 16x16 tile swizzle maps 1-to-1 onto `m16n8k16` fragment A:
-///   - `gid = (wtid >> 2)` (0..7) is the EXL3 sub-warp lane (`col = gid, gid + 8`)
-///   - `tig = (wtid & 3)`  (0..3) selects 8 contiguous bitstream indices `p = tig*8 + 0..7`
-///   - `b0, b1` carry up to 8 activation rows simultaneously (`gid = row 0..7`)
-///   - 4 warps (128 threads) x 2 tiles/warp = 128 output cols/CTA (`grid_x = n / 128`),
-///     matching the 128-element WHT width with zero cross-CTA sync.
+/// Uses 2-tile coalesced `uint4` prefetch per warp (2x MLP, 1 `__syncwarp()` per K-tile)
+/// and `__shared__` job metadata (`STACK:0`) across both decode (`rows=2..6`) and
+/// 8-row grouped prefill (`rows=8, 32`).
 fn mma() -> String {
   let code =
     $|template<int HB,int R,bool Partial=false>
@@ -17,30 +14,32 @@ fn mma() -> String {
     $|  constexpr int words=HB*4;
     $|  const int warp=threadIdx.x>>5, wtid=threadIdx.x&31;
     $|  const int gid=wtid>>2, tig=wtid&3;
-    $|  __shared__ unsigned sm_tile[4][words];
+    $|  __shared__ alignas(16) unsigned sm_tile[4][2][words];
     $|  __shared__ float out_s[R][128];
     $|  __shared__ float tmp[128];
     $|  float d[2][4]={};
     $|  const int base_tile=blockIdx.x*8+offset/16+warp*2;
+    $|  const int nt=n/16;
+    $|  const float* hxr=(gid<R)?(hx+(long long)gid*stride*k):nullptr;
     $|  for(int i=0;i<k;i+=16){
     $|    unsigned b0=0u, b1=0u;
-    $|    if(gid<R){
-    $|      const float* hxr=hx+(long long)gid*stride*k+i;
-    $|      __half2 h0=__float22half2_rn(make_float2(__ldg(hxr+2*tig),__ldg(hxr+2*tig+1)));
-    $|      __half2 h1=__float22half2_rn(make_float2(__ldg(hxr+2*tig+8),__ldg(hxr+2*tig+9)));
+    $|    if(hxr){
+    $|      __half2 h0=__float22half2_rn(make_float2(__ldg(hxr+i+2*tig),__ldg(hxr+i+2*tig+1)));
+    $|      __half2 h1=__float22half2_rn(make_float2(__ldg(hxr+i+2*tig+8),__ldg(hxr+i+2*tig+9)));
     $|      b0=*reinterpret_cast<unsigned*>(&h0);
     $|      b1=*reinterpret_cast<unsigned*>(&h1);
     $|    }
+    $|    // Coalesced 2-tile uint4 prefetch into double-buffered sm_tile (1 syncwarp for both tiles).
+    $|    const unsigned* t0=tr+((long long)(i>>4)*nt+base_tile)*words;
+    $|    if(wtid<HB){
+    $|      if(base_tile<nt)reinterpret_cast<uint4*>(sm_tile[warp][0])[wtid]=__ldg(reinterpret_cast<const uint4*>(t0)+wtid);
+    $|      if(base_tile+1<nt)reinterpret_cast<uint4*>(sm_tile[warp][1])[wtid]=__ldg(reinterpret_cast<const uint4*>(t0+words)+wtid);
+    $|    }
+    $|    __syncwarp();
     $|    #pragma unroll
     $|    for(int ti=0;ti<2;ti++){
-    $|      int tile=base_tile+ti;
-    $|      if(tile>=n/16)continue;
-    $|      const unsigned* t=tr+((long long)(i/16)*(n/16)+tile)*words;
-    $|      const uint4* tv=reinterpret_cast<const uint4*>(t);
-    $|      uint4* sm=reinterpret_cast<uint4*>(sm_tile[warp]);
-    $|      if(wtid<HB)sm[wtid]=__ldg(tv+wtid);
-    $|      __syncwarp();
-    $|      const unsigned* ts=sm_tile[warp];
+    $|      if(base_tile+ti>=nt)continue;
+    $|      const unsigned* ts=sm_tile[warp][ti];
     $|      int base_bit=gid*HB*16+16;
     $|      float w[8];
     $|      #pragma unroll
@@ -91,21 +90,22 @@ fn mma() -> String {
     $|    }
     $|  }
     $|}
-    $|// Tensor Core grouped MoE dot product for 1..6 active rows (reads weights once, 1 mma.sync per tile).
+    $|// Tensor Core grouped MoE dot product for 1..8 active rows (STACK:0 via __shared__ job tables + 2-tile prefetch).
     $|template<int HB,bool Partial=false>
     $|__device__ __forceinline__ void dot_mma_grouped(
     $|    const unsigned* __restrict__ tr,const float* __restrict__ hx,
     $|    const __half* sv,B* y,float* pbuf,int k_full,int ks,int k,int n,int full,int shift,int os,int part,
-    $|    int cnt,const int* ri,const int* ds,const int* hs){
+    $|    int cnt,const int* s_ri,const int* s_ds,const int* s_hs){
     $|  constexpr int words=HB*4;
     $|  const int warp=threadIdx.x>>5, wtid=threadIdx.x&31;
     $|  const int gid=wtid>>2, tig=wtid&3;
-    $|  __shared__ unsigned sm_tile[4][words];
-    $|  __shared__ float out_s[6][128];
+    $|  __shared__ alignas(16) unsigned sm_tile[4][2][words];
+    $|  __shared__ float out_s[8][128];
     $|  __shared__ float tmp[128];
     $|  float d[2][4]={};
     $|  const int base_tile=blockIdx.x*8+warp*2;
-    $|  const float* hxp=(gid<cnt)?(hx+(long long)hs[gid]*k_full+ks):nullptr;
+    $|  const int nt=n/16;
+    $|  const float* hxp=(gid<cnt)?(hx+(long long)s_hs[gid]*k_full+ks):nullptr;
     $|  for(int i=0;i<k;i+=16){
     $|    unsigned b0=0u, b1=0u;
     $|    if(hxp){
@@ -114,15 +114,15 @@ fn mma() -> String {
     $|      b0=*reinterpret_cast<unsigned*>(&h0);
     $|      b1=*reinterpret_cast<unsigned*>(&h1);
     $|    }
+    $|    const unsigned* t0=tr+((long long)(i>>4)*nt+base_tile)*words;
+    $|    if(wtid<HB){
+    $|      reinterpret_cast<uint4*>(sm_tile[warp][0])[wtid]=__ldg(reinterpret_cast<const uint4*>(t0)+wtid);
+    $|      reinterpret_cast<uint4*>(sm_tile[warp][1])[wtid]=__ldg(reinterpret_cast<const uint4*>(t0+words)+wtid);
+    $|    }
+    $|    __syncwarp();
     $|    #pragma unroll
     $|    for(int ti=0;ti<2;ti++){
-    $|      int tile=base_tile+ti;
-    $|      const unsigned* t=tr+((long long)(i/16)*(n/16)+tile)*words;
-    $|      const uint4* tv=reinterpret_cast<const uint4*>(t);
-    $|      uint4* sm=reinterpret_cast<uint4*>(sm_tile[warp]);
-    $|      if(wtid<HB)sm[wtid]=__ldg(tv+wtid);
-    $|      __syncwarp();
-    $|      const unsigned* ts=sm_tile[warp];
+    $|      const unsigned* ts=sm_tile[warp][ti];
     $|      int base_bit=gid*HB*16+16;
     $|      float w[8];
     $|      #pragma unroll
@@ -163,10 +163,10 @@ fn mma() -> String {
     $|  int c=blockIdx.x*128+threadIdx.x;
     $|  for(int m=0;m<cnt;m++){
     $|    if constexpr(Partial){
-    $|      pbuf[(long long)((ri[m]*14+ds[m])*4+part)*1152+c]=out_s[m][threadIdx.x];
+    $|      pbuf[(long long)((s_ri[m]*14+s_ds[m])*4+part)*1152+c]=out_s[m][threadIdx.x];
     $|    }else{
     $|      float v=wht(out_s[m][threadIdx.x],tmp);
-    $|      y[(long long)(ri[m]*os+ds[m])*full+shift+c]=B((v*(1.f/128.f))*float(__ldg(sv+shift+c)));
+    $|      y[(long long)(s_ri[m]*os+s_ds[m])*full+shift+c]=B((v*(1.f/128.f))*float(__ldg(sv+shift+c)));
     $|    }
     $|  }
     $|}

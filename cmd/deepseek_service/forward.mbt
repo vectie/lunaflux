@@ -241,6 +241,30 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
     g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
     return
   }
+  if g.tp >= 0 && (g.rows == CHUNK || g.rows == 8) {
+    let saved = g.rows
+    let blks = saved / 8
+    let rhb = g.bits.get(f).unwrap_or(6)
+    g.rows = blks
+    g.run("group_experts_8", 1, ["ids", "u_eid", "u_mask", "u_slots"])
+    g.rows = saved
+    g.run("transform", 5120 / 128, [g.shard, f, "ids", "in", "hx", "token"], slots=14)
+    g.rows = blks * 48
+    g.run("mat_moe_prefill_hb\{rhb}", 9, [g.shard, f, "u_eid", "u_mask", "u_slots", "hx", "gu", "link"], slots=2)
+    g.rows = blks
+    g.run("mat_shared_prefill_hb10", 9, [g.shard, f, "hx", "gu", "link"], slots=2)
+    g.rows = saved
+    g.run("swiglu_transform", 9, [g.shard, f, "ids", "gu", "hx", "token"], slots=7)
+    g.rows = blks * 48
+    g.run("mat_moe_prefill_hb\{rhb}", 40, [g.shard, f, "u_eid", "u_mask", "u_slots", "hx", "partial", "link"], slots=1)
+    g.rows = blks
+    g.run("mat_shared_prefill_hb10", 40, [g.shard, f, "hx", "partial", "link"], slots=1)
+    g.rows = saved
+    g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
+    g.exchange("tp_sum", "oa_sum")
+    g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
+    return
+  }
   g.project(f, "in", "gu", 5120, 2304, slots=14)
   g.run("swiglu", 9, ["gu", "act", "token"], slots=7)
   if g.tp >= 0 {

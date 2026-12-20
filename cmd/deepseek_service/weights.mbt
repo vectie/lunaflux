@@ -503,9 +503,9 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
   g.buffer("link", 32)
   g.buffer("chosen", if g.tp >= 0 { 6 * 4 } else { 4 })
   g.buffer("best_val", 6 * 4)
-  g.buffer("u_eid", (6 * 6 + 1) * 4)
-  g.buffer("u_mask", (6 * 6 + 1) * 4)
-  g.buffer("u_slots", (6 * 6 + 1) * 24)
+  g.buffer("u_eid", (CHUNK * 6 + 1) * 4)
+  g.buffer("u_mask", (CHUNK * 6 + 1) * 4)
+  g.buffer("u_slots", (CHUNK * 6 + 1) * 32)
   g.buffer("topp", 4)
   let topp_val : Float = match @env.get_env_vars().get("LUNAFLUX_EXPERT_TOPP") {
     Some("0.70") => 0.70
