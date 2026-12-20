@@ -9,9 +9,9 @@ fn split() -> String {
     $|  __device__ explicit Slice(int width,int rank) {
     $|    int z=gridDim.z;
     $|    n=z==14?1152:width;
-    $|    k=z==7?2304:z==8?4096:n==16384||n==4096?1280:n==H?8192:H;
+    $|    k=z==7?1152:z==8?4096:n==16384||n==4096?1280:n==H?8192:H;
     $|    s=z==8||(z==1&&n<=H)?16:4;
-    $|    shift=(z==14||z==7||n==16384)?rank*n:0;
+    $|    shift=(z==14||n==16384)?rank*n:0;
     $|  }
     $|};
     $|template<int R>
@@ -53,7 +53,7 @@ fn split() -> String {
     $|  for(int j=1;j<a.s;j++)sum+=tmp[j*a.n];
     $|  if(a.k==8192){reinterpret_cast<float*>(out)[slot*H+c]=sum;return;}
     $|  Matrix d=matrix(m,ids,blockIdx.y);
-    $|  int width=(z==14||z==7||a.n==16384)?2*a.n:a.n;
+    $|  int width=(z==14||a.n==16384)?2*a.n:a.n;
     $|  __shared__ float scratch[128];
     $|  float v=wht(sum,scratch);
     $|  out[slot*width+a.shift+c]=B((v*(1.f/128.f))*float(reinterpret_cast<const __half*>(b+d.sv)[a.shift+c]));

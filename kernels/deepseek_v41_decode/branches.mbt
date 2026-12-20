@@ -87,6 +87,18 @@ fn branches() -> String {
     $|    x[j*H+i]=B(t);
     $|  }
     $|}
+    $|OP scatter_f32(B* x,const float* p,const float* y){
+    $|  x+=blockIdx.y*4*H;p+=blockIdx.y*25;y+=blockIdx.y*H;
+    $|  int i=blockIdx.x*256+threadIdx.x;if(i>=H)return;
+    $|  float a[4];
+    $|  for(int j=0;j<4;j++)a[j]=float(x[j*H+i]);
+    $|  float yi=y[i];
+    $|  for(int j=0;j<4;j++){
+    $|    float t=p[4+j]*yi;
+    $|    for(int k=0;k<4;k++) t+=p[8+4*k+j]*a[k];
+    $|    x[j*H+i]=B(t);
+    $|  }
+    $|}
     $|  OP f16mv(const B* x,const __half* w,B* y){
     $|  int m=blockIdx.x*8+threadIdx.x/32,k=gridDim.x==3200?6144:gridDim.x==16?512:H;
     $|  x+=blockIdx.y*k;y+=blockIdx.y*gridDim.x*8;

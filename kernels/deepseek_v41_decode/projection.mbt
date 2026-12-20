@@ -38,7 +38,8 @@ fn projection() -> String {
     $|  }
     $|  int slot=blockIdx.y*gridDim.z+blockIdx.z;
     $|  Matrix d=matrix(m,ids,blockIdx.y);
-    $|  float v=float(x[(gridDim.z==14?blockIdx.y:slot)*k+i])*float(((const __half*)(base+d.su))[i]);
+    $|  int su_off=(gridDim.z==7 && (token[0]>>20)>0)?((token[0]>>20)-1)*1152:0;
+    $|  float v=float(x[(gridDim.z==14?blockIdx.y:slot)*k+i])*float(((const __half*)(base+d.su))[su_off+i]);
     $|  hx[slot*k+i]=wht(v,tmp);
     $|}
     $|// Each lane owns two columns sharing a consecutive 32-code packet.
@@ -101,15 +102,15 @@ fn projection() -> String {
     $|template<int R,bool TP=false> __device__ void project(const char* base,const Matrix* m,const int* ids,const float* hx,B* y,int rank=0){
     $|  int row=blockIdx.y*R,slot=row*gridDim.z+blockIdx.z;
     $|  Matrix d=matrix(m,ids,row);
-    $|  bool packed=TP&&(gridDim.z==14||gridDim.z==7);
-    $|  int n=packed?(gridDim.z==14?1152:2560):gridDim.x*256*(TP&&gridDim.z==1?2:1);
+    $|  bool packed=TP&&(gridDim.z==14);
+    $|  int n=packed?1152:gridDim.x*256*(TP&&gridDim.z==1?2:1);
     $|  if(TP&&gridDim.z==8&&blockIdx.z/4!=rank)return;
-    $|  int k=gridDim.z==14?H:gridDim.z==7?2304:gridDim.z==8?4096:
+    $|  int k=gridDim.z==14?H:gridDim.z==7?(TP?1152:2304):gridDim.z==8?4096:
     $|        n==4096||n==32768?1280:n==H?8192:H;
     $|  const auto tr=(const unsigned*)(base+d.tr);
     $|  auto sv=(const __half*)(base+d.sv);
     $|  int full=packed?n*2:n;
-    $|  int shift=TP&&gridDim.z!=8?rank*(full/2):0;
+    $|  int shift=TP&&gridDim.z!=8&&gridDim.z!=7?rank*(full/2):0;
     $|  hx+=slot*k;y+=slot*full+shift;sv+=shift;
     $|  if(d.bits==5)dot_pair<5,R>(tr,hx,sv,y,k,n,gridDim.z,packed?0:shift,full);
     $|  else if(d.bits==6)dot_pair<6,R>(tr,hx,sv,y,k,n,gridDim.z,packed?0:shift,full);
@@ -125,6 +126,8 @@ fn projection() -> String {
     $|OP mat_four(const char* b,const Matrix* m,const int* ids,const float* x,B* y){project<4>(b,m,ids,x,y);}
     $|OP mat_tp(const char* b,const Matrix* m,const int* ids,const float* x,B* y,const Pair* p){project<1,true>(b,m,ids,x,y,p->rank);}
     $|OP mat_tp_four(const char* b,const Matrix* m,const int* ids,const float* x,B* y,const Pair* p){project<4,true>(b,m,ids,x,y,p->rank);}
+    $|OP mat_tp_eight(const char* b,const Matrix* m,const int* ids,const float* x,B* y,const Pair* p){project<8,true>(b,m,ids,x,y,p->rank);}
+    $|OP mat_eight(const char* b,const Matrix* m,const int* ids,const float* x,B* y){project<8>(b,m,ids,x,y);}
     $|OP mat_wo(const char* b,const Matrix* m,const float* hx,B* out,const Pair* p){
     $|  int shift=p->rank*4096;
     $|  const auto w=(const unsigned*)(b+m->tr)+(long long)shift*H*m->bits/64;

@@ -31,11 +31,17 @@ fn experts() -> String {
     $|  if(!i)for(int j=0;j<6;j++)weight[j]=1.5f*value[ids[j]]/total;
     $|}
     $|OP swiglu(const B* gate,B* act,const int* t){
-    $|  int slot=blockIdx.y*7+blockIdx.z;gate+=slot*4608;const B* up=gate+2304;act+=slot*2304;
+    $|  int slot=blockIdx.y*7+blockIdx.z;gate+=slot*4608;const B* up=gate+2304;
     $|  int i=blockIdx.x*256+threadIdx.x;
-    $|  if((t[0]>>20) && i/1152!=(t[0]>>20)-1)return;
-    $|  float g=fminf(10.f,float(gate[i]));
-    $|  act[i]=B(g*sig(g)*fminf(10.f,fmaxf(-10.f,float(up[i]))));
+    $|  int side=(t[0]>>20)-1;
+    $|  if(side>=0){
+    $|    if(i/1152!=side)return;
+    $|    float g=fminf(10.f,float(gate[i]));
+    $|    act[slot*1152+(i-side*1152)]=B(g*sig(g)*fminf(10.f,fmaxf(-10.f,float(up[i]))));
+    $|  }else{
+    $|    float g=fminf(10.f,float(gate[i]));
+    $|    act[slot*2304+i]=B(g*sig(g)*fminf(10.f,fmaxf(-10.f,float(up[i]))));
+    $|  }
     $|}
     $|OP combine(const B* partial,const float* weights,B* y,const int* t){
     $|  partial+=blockIdx.y*7*H;weights+=blockIdx.y*6;y+=blockIdx.y*H;
@@ -44,6 +50,13 @@ fn experts() -> String {
     $|  float v=float(partial[6*H+i]);
     $|  for(int j=0;j<6;j++)v+=weights[j]*float(partial[j*H+i]);
     $|  y[i]=B(v);
+    $|}
+    $|OP combine_tp(const B* partial,const float* weights,float* y){
+    $|  partial+=blockIdx.y*7*H;weights+=blockIdx.y*6;y+=blockIdx.y*H;
+    $|  int i=blockIdx.x*256+threadIdx.x;
+    $|  float v=float(partial[6*H+i]);
+    $|  for(int j=0;j<6;j++)v+=weights[j]*float(partial[j*H+i]);
+    $|  y[i]=v;
     $|}
   code
 }

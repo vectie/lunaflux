@@ -13,10 +13,10 @@ fn GPU::project(
   n : Int32,
   slots~ : Int32 = 1,
 ) -> Unit raise {
-  let group = if g.rows == CHUNK && (slots == 1 || slots == 8) { 4 } else { 1 }
+  let group = if g.rows == CHUNK && (slots == 1 || slots == 8) { 8 } else { 1 }
   g.run("transform", k / 128, [g.shard, w, "ids", x, "hx", "token"], slots~)
   if g.split_k && g.rows < CHUNK && n != 129280 {
-    let width = if slots == 14 || slots == 7 || n == 32768 { n / 2 } else { n }
+    let width = if slots == 14 || n == 32768 { n / 2 } else { n }
     let parts = if slots == 8 || (slots == 1 && n <= 5120) { 16 } else { 4 }
     let reuse = if g.rows >= 2 && g.rows <= 6 && (slots == 1 || slots == 8) {
       g.rows
@@ -55,10 +55,12 @@ fn GPU::project(
     g.run(
       if group == 1 {
         "mat_tp"
+      } else if group == 8 {
+        "mat_tp_eight"
       } else {
         "mat_tp_four"
       },
-      if slots == 8 {
+      if slots == 8 || slots == 7 {
         n / 256
       } else {
         (n / 2 + 255) / 256
@@ -76,6 +78,8 @@ fn GPU::project(
   }
   let head_sym = if head_reuse == 1 {
     "mat_single"
+  } else if group == 8 && g.rows == CHUNK {
+    "mat_eight"
   } else if group == 4 && g.rows == CHUNK {
     "mat_four"
   } else {
@@ -189,11 +193,16 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
   g.run("select6", 1, ["router", f + "gate.bias", "ids", "prob"])
   g.project(f, "in", "gu", 5120, 2304, slots=14)
   g.run("swiglu", 9, ["gu", "act", "token"], slots=7)
-  g.exchange("tp_act", "act")
-  g.project(f, "act", "partial", 2304, 5120, slots=7)
-  g.run("combine", 20, ["partial", "prob", "out", "token"])
-  g.exchange("tp_out", "out")
-  g.run("scatter", 20, ["x", "mix", "out"])
+  if g.tp >= 0 {
+    g.project(f, "act", "partial", 1152, 5120, slots=7)
+    g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
+    g.exchange("tp_sum", "oa_sum")
+    g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
+  } else {
+    g.project(f, "act", "partial", 2304, 5120, slots=7)
+    g.run("combine", 20, ["partial", "prob", "out", "token"])
+    g.run("scatter", 20, ["x", "mix", "out"])
+  }
 }
 
 ///|

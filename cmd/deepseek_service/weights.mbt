@@ -189,8 +189,13 @@ fn GPU::load_shard(
       fail("invalid tensor extent")
     }
     let len = (hi - lo).to_int()
+    let is_w2_tr = g.tp >= 0 &&
+      key.contains(".ffn.") &&
+      key.contains(".w2.") &&
+      key.has_suffix(".trellis")
     let strip = if g.tp >= 0 &&
       key.contains(".ffn.") &&
+      !key.contains(".w2.") &&
       key.has_suffix(".trellis") {
       guard t
         is { "shape": [Number(kt, ..), Number(nt, ..), Number(w, ..)], .. } &&
@@ -200,11 +205,13 @@ fn GPU::load_shard(
         fail("invalid TP tile extent")
       }
       len / (2 * kt.to_int())
+    } else if is_w2_tr {
+      -1
     } else {
       0
     }
     cuts.push((lo.to_int64(), key, len, strip))
-    total += ((if strip > 0 { len / 2 } else { len }).to_int64() + 15L) & -16L
+    total += ((if strip != 0 { len / 2 } else { len }).to_int64() + 15L) & -16L
   }
   let span = if g.tp < 0 { size - start } else { total }
   let a = g.allocate(span)
@@ -216,6 +223,26 @@ fn GPU::load_shard(
     cuts.sort_by(fn(a, b) { a.0.compare(b.0) })
     for (off, key, len, strip) in cuts {
       offsets[key] = pos
+      if strip == -1 {
+        // Row-sharded w2.trellis: contiguous half along K (K/2 = 1152 = 9*128).
+        let half = len / 2
+        let base_off = start + off + (g.tp * half).to_int64()
+        let mut consumed = 0
+        while consumed < half {
+          let take = (half - consumed).min(block.length())
+          file.read_exactly_at(
+            block,
+            destination_offset=0,
+            byte_count=take,
+            position=base_off + consumed.to_int64(),
+          )
+          g.ctx.copy_from_fixed_host(a, block, 0L, pos, take.to_int64())
+          pos += take.to_int64()
+          consumed += take
+        }
+        pos = (pos + 15L) & -16L
+        continue
+      }
       let mut consumed = 0
       let step = if strip == 0 {
         block.length()
@@ -401,7 +428,7 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
   }
   g.buffer("head_out", 258560 * CHUNK)
   if g.split_k {
-    g.buffer("split", CHUNK * 8 * 1024 * 16 * 4)
+    g.buffer("split", CHUNK * 7 * 4 * 5120 * 4)
   }
   g.buffer("oa_sum", 20480 * CHUNK)
   g.buffer("link", 32)
