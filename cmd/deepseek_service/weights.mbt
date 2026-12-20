@@ -17,6 +17,7 @@ priv struct GPU {
   mut token : String
   mut shard : String
   buffers : Map[String, @device.Allocation]
+  bits : Map[String, Int32]
 }
 
 ///|
@@ -178,7 +179,8 @@ fn GPU::load_shard(
     if !key.has_prefix("layers.") &&
       key != "embed.weight" &&
       key != "norm.weight" &&
-      !key.has_prefix("head.") {
+      !key.has_prefix("head.") &&
+      !(g.tp >= 0 && key.has_prefix("mtp.")) {
       continue
     }
     guard t is { "data_offsets": [Number(lo, ..), Number(hi, ..)], .. } &&
@@ -193,7 +195,8 @@ fn GPU::load_shard(
       ((key.contains(".ffn.") &&
         key.contains(".w2.") &&
         key.has_suffix(".trellis")) ||
-      key.has_suffix(".engram.wkv.weight"))
+      key.has_suffix(".engram.wkv.weight") ||
+      key.has_suffix(".markov_w2.weight"))
     let strip = if g.tp >= 0 &&
       ((key.contains(".ffn.") &&
         !key.contains(".w2.") &&
@@ -297,7 +300,8 @@ fn GPU::load_shard(
     if !key.has_prefix("layers.") &&
       key != "embed.weight" &&
       key != "norm.weight" &&
-      !key.has_prefix("head.") {
+      !key.has_prefix("head.") &&
+      !(g.tp >= 0 && key.has_prefix("mtp.")) {
       continue
     }
     guard t is { "data_offsets": [Number(lo, ..), Number(hi, ..)], .. } else {
@@ -307,7 +311,9 @@ fn GPU::load_shard(
       offsets[key] = lo.to_int64()
     }
     if !key.has_suffix(".trellis") {
-      let reg_len = if g.tp >= 0 && key.has_suffix(".engram.wkv.weight") {
+      let reg_len = if g.tp >= 0 &&
+        (key.has_suffix(".engram.wkv.weight") ||
+        key.has_suffix(".markov_w2.weight")) {
         (hi - lo).to_int64() / 2L
       } else {
         (hi - lo).to_int64()
@@ -330,14 +336,25 @@ fn GPU::load_shard(
     n : Int32,
   ) -> Unit raise {
     let data = @buffer.Buffer()
+    let mut first_hb = 0
     for j, key in keys {
+      if key == "" {
+        data.write_int64_le(-1L)
+        data.write_int64_le(0L)
+        data.write_int64_le(0L)
+        data.write_int64_le(0L)
+        continue
+      }
       let down = keys.length() > 8 && j % 3 == 2
       let (kin, nout) = if down { (n, k) } else { (k, n) }
       guard shapes.get(key) is Some((a, b, w)) &&
         a == kin &&
         b == nout &&
-        (w == 40 || w == 48 || w == 80 || w == 96) else {
+        (w == 40 || w == 48 || w == 64 || w == 80 || w == 96) else {
         fail("unexpected matrix " + key)
+      }
+      if first_hb == 0 {
+        first_hb = w / 8
       }
       for
         (suffix, bytes) in [
@@ -356,41 +373,84 @@ fn GPU::load_shard(
       }
       data.write_int64_le((w / 8).to_int64())
     }
+    g.bits[id] = first_hb
     g.buffer(id, data.length())
     g.put(id, data.to_bytes())
   }
-  let p = "layers.\{layer}."
-  let a = p + "attn."
-  let f = p + "ffn."
-  let keys = []
-  for i in 0..<385 {
-    let prefix = if i == 384 {
-      f + "shared_experts."
-    } else {
-      f + "experts.\{i}."
+  fn build_mtp_tables(m : Int32) -> Unit raise {
+    let mp = "mtp.\{m}."
+    let ma = mp + "attn."
+    let mf = mp + "ffn."
+    let mkeys = []
+    for i in 0..<385 {
+      if i < 128 {
+        for suffix in ["w1", "w3", "w2"] {
+          mkeys.push(mf + "experts.\{i}." + suffix)
+        }
+      } else if i == 384 {
+        for suffix in ["w1", "w3", "w2"] {
+          mkeys.push(mf + "shared_experts." + suffix)
+        }
+      } else {
+        mkeys.push("")
+        mkeys.push("")
+        mkeys.push("")
+      }
     }
-    for suffix in ["w1", "w3", "w2"] {
-      keys.push(prefix + suffix)
+    table(mf, mkeys, 5120, 2304)
+    let mslices = Array::makei(8, fn(i) { ma + "wo_a.slice.\{i}" })
+    table(ma + "wo_a", mslices, 4096, 1024)
+    for
+      (key, k, n) in [
+        ("wq_a", 5120, 1280),
+        ("wq_b", 1280, 32768),
+        ("wkv", 5120, 512),
+        ("wo_b", 8192, 5120),
+      ] {
+      table(ma + key, [ma + key], k, n)
     }
   }
-  table(f, keys, 5120, 2304)
-  let slices = Array::makei(8, fn(i) { a + "wo_a.slice.\{i}" })
-  table(a + "wo_a", slices, 4096, 1024)
-  for
-    (key, k, n) in [
-      ("wq_a", 5120, 1280),
-      ("wq_b", 1280, 32768),
-      ("wkv", 5120, 512),
-      ("wo_b", 8192, 5120),
-    ] {
-    table(a + key, [a + key], k, n)
-  }
-  if index_layer(layer) {
-    let name = a + "indexer.wq_b"
-    table(name, [name], 1280, 4096)
-  }
-  if layer == 39 {
-    table("head", ["head"], 5120, 129280)
+  if layer < 40 {
+    let p = "layers.\{layer}."
+    let a = p + "attn."
+    let f = p + "ffn."
+    let keys = []
+    for i in 0..<385 {
+      let prefix = if i == 384 {
+        f + "shared_experts."
+      } else {
+        f + "experts.\{i}."
+      }
+      for suffix in ["w1", "w3", "w2"] {
+        keys.push(prefix + suffix)
+      }
+    }
+    table(f, keys, 5120, 2304)
+    let slices = Array::makei(8, fn(i) { a + "wo_a.slice.\{i}" })
+    table(a + "wo_a", slices, 4096, 1024)
+    for
+      (key, k, n) in [
+        ("wq_a", 5120, 1280),
+        ("wq_b", 1280, 32768),
+        ("wkv", 5120, 512),
+        ("wo_b", 8192, 5120),
+      ] {
+      table(a + key, [a + key], k, n)
+    }
+    if index_layer(layer) {
+      let name = a + "indexer.wq_b"
+      table(name, [name], 1280, 4096)
+    }
+    if layer == 39 {
+      table("head", ["head"], 5120, 129280)
+      if g.tp >= 0 {
+        table("mtp.0.main_proj", ["mtp.0.main_proj"], 15360, 5120)
+        build_mtp_tables(0)
+      }
+    }
+  } else if layer == 40 && g.tp >= 0 {
+    build_mtp_tables(1)
+    build_mtp_tables(2)
   }
   println("loaded layer=\{layer} bytes=\{span}")
 }
@@ -444,6 +504,29 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
   g.buffer("u_eid", (CHUNK * 6 + 1) * 4)
   g.buffer("u_mask", (CHUNK * 6 + 1) * 4)
   g.buffer("u_slots", (CHUNK * 6 + 1) * 24)
+  g.buffer("topp", 4)
+  let topp_val : Float = match @env.get_env_vars().get("LUNAFLUX_EXPERT_TOPP") {
+    Some("0.70") => 0.70
+    Some("0.75") => 0.75
+    Some("0.80") => 0.80
+    Some("0.85") => 0.85
+    Some("0.90") => 0.90
+    _ => 1.0
+  }
+  let tb = @buffer.Buffer()
+  tb.write_float_le(topp_val)
+  g.put("topp", tb.to_bytes())
+  if g.tp >= 0 {
+    g.buffer("cap", CHUNK * 3 * 5120 * 2)
+    g.buffer("mtp_main", CHUNK * 5120 * 2)
+    g.buffer("mtp_hx", CHUNK * 15360 * 4)
+    g.buffer("mtp_dkv", 5 * 512 * 2)
+    g.buffer("mtp_token", 5 * 4 * 4)
+    g.buffer("mtp_ids", 6 * 4)
+    for m in 0..<3 {
+      g.buffer("mtp_ring\{m}", (128 + CHUNK) * 1024)
+    }
+  }
   for rows in 1..<(CHUNK + 1) {
     g.view_slice("x\{rows}", "x", (rows - 1) * 40960, 40960)
     g.view_slice("mix\{rows}", "mix", (rows - 1) * 100, 100)
@@ -521,7 +604,7 @@ fn GPU::load(
 ) -> Unit raise {
   for
     l in (if g.tp >= 0 { 0 } else { 20 * rank })..<(if g.tp >= 0 {
-      40
+      41
     } else {
       20 * rank + 20
     }) {

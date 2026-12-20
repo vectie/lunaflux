@@ -201,11 +201,17 @@ async fn generate(
         let base = history.length()
         history.push(token)
         let left = limit - output.length()
+        let copied = drafts.propose(history[:], [], scratch)
+        let fallback = if copied == 0 && left > 1 && base > 0 {
+          dspark_draft(g, peer, token, base)
+        } else {
+          []
+        }
         let step = drafts.prepare_verify_batch(
           token,
           history[:],
           [],
-          [],
+          fallback[:],
           scratch,
           inputs,
           max_block=(left - 1).max(1),

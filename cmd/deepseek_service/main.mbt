@@ -81,6 +81,7 @@ async fn main {
         image: ctx.load_module(cubin),
         memory: [],
         buffers: Map([]),
+        bits: Map([]),
         launches: [],
         graphs: Map([]),
         rows: 1,

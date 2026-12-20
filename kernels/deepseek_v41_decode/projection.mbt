@@ -9,6 +9,7 @@ fn projection() -> String {
     $|  if(gridDim.z==7 || gridDim.z==14){
     $|    int j=gridDim.z==14?s/2:s;
     $|    int e=j==6?384:ids[r*6+j];
+    $|    if(e<0)return Matrix{-1,0,0,0};
     $|    return table[3*e+(gridDim.z==14?s%2:2)];
     $|  }
     $|  return table[s];
@@ -38,6 +39,7 @@ fn projection() -> String {
     $|  }
     $|  int slot=blockIdx.y*gridDim.z+blockIdx.z;
     $|  Matrix d=matrix(m,ids,blockIdx.y);
+    $|  if(d.tr<0)return;
     $|  int su_off=(gridDim.z==7 && (token[0]>>20)>0)?((token[0]>>20)-1)*1152:0;
     $|  float v=float(x[(gridDim.z==14?blockIdx.y:slot)*k+i])*float(((const __half*)(base+d.su))[su_off+i]);
     $|  hx[slot*k+i]=wht(v,tmp);
@@ -102,6 +104,7 @@ fn projection() -> String {
     $|template<int R,bool TP=false> __device__ void project(const char* base,const Matrix* m,const int* ids,const float* hx,B* y,int rank=0){
     $|  int row=blockIdx.y*R,slot=row*gridDim.z+blockIdx.z;
     $|  Matrix d=matrix(m,ids,row);
+    $|  if(d.tr<0)return;
     $|  bool packed=TP&&(gridDim.z==14);
     $|  int n=packed?1152:gridDim.x*256*(TP&&gridDim.z==1?2:1);
     $|  if(TP&&gridDim.z==8&&blockIdx.z/4!=rank)return;
@@ -114,6 +117,7 @@ fn projection() -> String {
     $|  hx+=slot*k;y+=slot*full+shift;sv+=shift;
     $|  if(d.bits==5)dot_pair<5,R>(tr,hx,sv,y,k,n,gridDim.z,packed?0:shift,full);
     $|  else if(d.bits==6)dot_pair<6,R>(tr,hx,sv,y,k,n,gridDim.z,packed?0:shift,full);
+    $|  else if(d.bits==8)dot_pair<8,R>(tr,hx,sv,y,k,n,gridDim.z,packed?0:shift,full);
     $|  else if(d.bits==10)dot_pair<10,R>(tr,hx,sv,y,k,n,gridDim.z,packed?0:shift,full);
     $|  else dot_pair<12,R>(tr,hx,sv,y,k,n,gridDim.z,packed?0:shift,full);
     $|}
@@ -149,6 +153,7 @@ fn projection() -> String {
     $|  out+=blockIdx.y*H*2;
     $|  if(m->bits==5)dot_pair<5,1,true>(w,x,nullptr,out,4096,H,1);
     $|  else if(m->bits==6)dot_pair<6,1,true>(w,x,nullptr,out,4096,H,1);
+    $|  else if(m->bits==8)dot_pair<8,1,true>(w,x,nullptr,out,4096,H,1);
     $|  else if(m->bits==10)dot_pair<10,1,true>(w,x,nullptr,out,4096,H,1);
     $|  else dot_pair<12,1,true>(w,x,nullptr,out,4096,H,1);
     $|}

@@ -1,0 +1,230 @@
+///|
+/// Pure MoonBit AOT CUDA codegen for DeepSeek-V4.1-Flash DSpark (`mtp.0..2`)
+/// 5-token block-diffusion speculative proposer.
+/// Zero `#ifdef`, zero Python, explicit deterministic buffers.
+fn dspark() -> String {
+  let code =
+    $|template<int SEG>
+    $|__device__ __forceinline__ void capture_mean_impl(const B* x,B* dst){
+    $|  int i=blockIdx.x*256+threadIdx.x;
+    $|  if(i>=H)return;
+    $|  const B* xr=x+(long long)blockIdx.y*4*H;
+    $|  float v=0.25f*(float(xr[i])+float(xr[H+i])+float(xr[2*H+i])+float(xr[3*H+i]));
+    $|  dst[(long long)(blockIdx.y*3+SEG)*H+i]=B(v);
+    $|}
+    $|OP capture_mean_0(const B* x,B* dst){capture_mean_impl<0>(x,dst);}
+    $|OP capture_mean_1(const B* x,B* dst){capture_mean_impl<1>(x,dst);}
+    $|OP capture_mean_2(const B* x,B* dst){capture_mean_impl<2>(x,dst);}
+    $|OP rms_norm_h(B* x,const B* w){
+    $|  x+=(long long)blockIdx.y*H;
+    $|  float s=0.f;
+    $|  FOR(i,H){float v=float(x[i]);s+=v*v;}
+    $|  float inv=rsqrtf(sum256(s)/H+1.e-20f);
+    $|  FOR(i,H)x[i]=B(float(x[i])*inv*float(w[i]));
+    $|}
+    $|// EXL3 4.0bpw (HB=8) projection for mtp.0.main_proj (15360 -> 5120).
+    $|OP mat_main_proj(const char* base,const Matrix* m,const float* hx,B* y){
+    $|  Matrix d=m[0];
+    $|  const auto tr=(const unsigned*)(base+d.tr);
+    $|  const auto sv=(const __half*)(base+d.sv);
+    $|  dot_pair<8,1>(tr,hx+(long long)blockIdx.y*15360,sv,y+(long long)blockIdx.y*H,15360,H,1);
+    $|}
+    $|// Committed main KV ring for mtp.0..2 (136 slots prevents speculative overwrite).
+    $|OP mtp_save_kv(const int* t,B* a,const B* w,B* ring){
+    $|  t+=blockIdx.y*4;a+=blockIdx.y*512;
+    $|  int pos=t[1];
+    $|  B* dest=ring+(pos%136)*512;
+    $|  float ss=0.f;FOR(i,512){float v=float(a[i]);ss+=v*v;}
+    $|  float inv=rsqrtf(sum256(ss)/512+1.e-20f);
+    $|  FOR(i,512)dest[i]=B(float(a[i])*inv*float(w[i]));
+    $|  __syncthreads();
+    $|  if(threadIdx.x<32)rotate_pair(dest,threadIdx.x,pos,false);
+    $|}
+    $|// Draft KV normalization + base RoPE into linear 5-row scratch buffer.
+    $|OP mtp_norm_dkv(const int* t,B* a,const B* w,B* out){
+    $|  t+=blockIdx.y*4;a+=blockIdx.y*512;
+    $|  B* dest=out+blockIdx.y*512;
+    $|  float ss=0.f;FOR(i,512){float v=float(a[i]);ss+=v*v;}
+    $|  float inv=rsqrtf(sum256(ss)/512+1.e-20f);
+    $|  FOR(i,512)dest[i]=B(float(a[i])*inv*float(w[i]));
+    $|  __syncthreads();
+    $|  if(threadIdx.x<32)rotate_pair(dest,threadIdx.x,t[1],false);
+    $|}
+    $|// Bidirectional 5-row DSpark attention over [min(pos0,128) committed ring || 5 draft KVs].
+    $|OP mtp_attend(const int* t,B* q,const B* ring,const B* dkv,const float* sink,B* out){
+    $|  const int row=blockIdx.y, h=blockIdx.x, tid=threadIdx.x;
+    $|  const int* tr=t+row*4;
+    $|  if((tr[0]>>20) && h/32!=(tr[0]>>20)-1)return;
+    $|  const int pos=tr[1], pos0=t[1];
+    $|  const int nw=min(pos0,128), n=nw+5;
+    $|  __shared__ int offsets[144];
+    $|  FOR(j,n)offsets[j]=j<nw?(((pos0-nw+j)%136)*512):((j-nw)*512);
+    $|  __shared__ float weights[144];
+    $|  __shared__ float query[512];
+    $|  B* x=q+(long long)row*32768+512*h;
+    $|  if(tid<32)rotate_pair(x,tid,pos,false);
+    $|  __syncthreads();
+    $|  FOR(i,512)query[i]=float(x[i]);
+    $|  __syncthreads();
+    $|  int lane=tid&31;
+    $|  for(int j=tid>>5;j<n;j+=8){
+    $|    const B* key=(j<nw?ring:dkv)+offsets[j];
+    $|    float d=0.f;
+    $|    for(int i=lane;i<512;i+=32)d=fmaf(query[i],float(__ldg(key+i)),d);
+    $|    for(int s=16;s;s>>=1)d+=__shfl_xor_sync(0xffffffff,d,s);
+    $|    if(!lane)weights[j]=d*0.044194173824f;
+    $|  }
+    $|  __syncthreads();
+    $|  __shared__ float partial[8], den;
+    $|  float peak=sink[h];FOR(j,n)peak=fmaxf(peak,weights[j]);
+    $|  for(int d=16;d;d>>=1)peak=fmaxf(peak,__shfl_xor_sync(0xffffffff,peak,d));
+    $|  if(!lane)partial[tid>>5]=peak;
+    $|  __syncthreads();
+    $|  peak=partial[tid&7];
+    $|  for(int d=4;d;d>>=1)peak=fmaxf(peak,__shfl_xor_sync(0xffffffff,peak,d));
+    $|  FOR(j,n)weights[j]=expf(weights[j]-peak);
+    $|  __syncthreads();
+    $|  if(!tid){
+    $|    float sum=expf(sink[h]-peak);
+    $|    for(int j=0;j<n;j++)sum+=weights[j];
+    $|    den=sum;
+    $|  }
+    $|  __syncthreads();
+    $|  FOR(j,n)weights[j]/=den;
+    $|  __syncthreads();
+    $|  B* y=out+(long long)row*32768+512*h;
+    $|  FOR(i,512){
+    $|    float z=0.f;
+    $|    for(int j=0;j<n;j++)z=fmaf(weights[j],float(__ldg((j<nw?ring:dkv)+offsets[j]+i)),z);
+    $|    y[i]=B(z);
+    $|  }
+    $|  __syncthreads();
+    $|  if(tid<32)rotate_pair(y,tid,-pos,false);
+    $|}
+    $|// MTP 128-expert router projection (5120 -> 128, vectorized uint4).
+    $|OP f16mv_mtp_gate(const B* x,const __half* w,B* y){
+    $|  int m=blockIdx.x*8+threadIdx.x/32;
+    $|  x+=blockIdx.y*H;y+=blockIdx.y*128;
+    $|  const uint4* xv=reinterpret_cast<const uint4*>(x);
+    $|  const uint4* wv=reinterpret_cast<const uint4*>(w+(long long)m*H);
+    $|  float v=0.f;
+    $|  for(int i=threadIdx.x&31;i<H/8;i+=32){
+    $|    uint4 xb=__ldg(xv+i), wb=__ldg(wv+i);
+    $|    const B* xp=reinterpret_cast<const B*>(&xb);
+    $|    const __half* wp=reinterpret_cast<const __half*>(&wb);
+    $|    #pragma unroll
+    $|    for(int q=0;q<8;q++)v=fmaf(float(xp[q]),float(wp[q]),v);
+    $|  }
+    $|  for(int j=16;j;j>>=1)v+=__shfl_xor_sync(0xffffffff,v,j);
+    $|  if(!(threadIdx.x&31))y[m]=B(v);
+    $|}
+    $|// Top-3 router over 128 MTP experts; pads slots 3..5 with -1 / 0.f for grouped MoE reuse.
+    $|OP select3_128(const B* logits,const __half* bias,int* ids,float* weight){
+    $|  logits+=blockIdx.y*128;ids+=blockIdx.y*6;weight+=blockIdx.y*6;
+    $|  int i=threadIdx.x;
+    $|  if(i>=32)return;
+    $|  __shared__ float value[128], key[128];
+    $|  for(int j=i;j<128;j+=32){
+    $|    float x=float(logits[j]);
+    $|    value[j]=sqrtf(fmaxf(x,0.f)+log1pf(expf(-fabsf(x))));
+    $|    key[j]=value[j]+float(bias[j]);
+    $|  }
+    $|  float total=1.e-20f;
+    $|  for(int slot=0;slot<3;slot++){
+    $|    __syncwarp();
+    $|    int id=i;float best=key[i];
+    $|    #pragma unroll
+    $|    for(int j=i+32;j<128;j+=32){
+    $|      if(key[j]>best){best=key[j];id=j;}
+    $|    }
+    $|    for(int d=16;d;d>>=1){
+    $|      int other=__shfl_xor_sync(0xffffffff,id,d);
+    $|      float v=__shfl_xor_sync(0xffffffff,best,d);
+    $|      if(v>best||(best==v&&other<id)){best=v;id=other;}
+    $|    }
+    $|    if(!i){ids[slot]=id;total+=value[id];key[id]=-INFINITY;}
+    $|  }
+    $|  if(!i){
+    $|    for(int j=0;j<3;j++)weight[j]=1.5f*value[ids[j]]/total;
+    $|    for(int j=3;j<6;j++){ids[j]=-1;weight[j]=0.f;}
+    $|  }
+    $|}
+    $|// Sequential Markov refinement for row R (0..4): bias local 64640 logits using mtp_ids[R].
+    $|template<int R>
+    $|__device__ __forceinline__ void markov_bias_impl(
+    $|    const int* mtp_ids,const B* w1,const __half* w2,B* head_out){
+    $|  __shared__ float emb[256];
+    $|  int tok=mtp_ids[R];
+    $|  if(threadIdx.x<256){
+    $|    emb[threadIdx.x]=(tok>=0&&tok<129280)?float(__ldg(w1+(long long)tok*256+threadIdx.x)):0.f;
+    $|  }
+    $|  __syncthreads();
+    $|  int word=blockIdx.x*256+threadIdx.x;
+    $|  if(word>=64640)return;
+    $|  const uint4* wv=reinterpret_cast<const uint4*>(w2+(long long)word*256);
+    $|  float sum=0.f;
+    $|  #pragma unroll 4
+    $|  for(int i=0;i<32;i++){
+    $|    uint4 wb=__ldg(wv+i);
+    $|    const __half* wp=reinterpret_cast<const __half*>(&wb);
+    $|    int base=i*8;
+    $|    #pragma unroll
+    $|    for(int q=0;q<8;q++)sum=fmaf(emb[base+q],float(wp[q]),sum);
+    $|  }
+    $|  B* dst=head_out+(long long)R*64640+word;
+    $|  *dst=B(float(*dst)+sum);
+    $|}
+    $|OP markov_bias_0(const int* ids,const B* w1,const __half* w2,B* y){markov_bias_impl<0>(ids,w1,w2,y);}
+    $|OP markov_bias_1(const int* ids,const B* w1,const __half* w2,B* y){markov_bias_impl<1>(ids,w1,w2,y);}
+    $|OP markov_bias_2(const int* ids,const B* w1,const __half* w2,B* y){markov_bias_impl<2>(ids,w1,w2,y);}
+    $|OP markov_bias_3(const int* ids,const B* w1,const __half* w2,B* y){markov_bias_impl<3>(ids,w1,w2,y);}
+    $|OP markov_bias_4(const int* ids,const B* w1,const __half* w2,B* y){markov_bias_impl<4>(ids,w1,w2,y);}
+    $|// Per-row TP2 argmax + 16-byte RoCE reduction writing global winner into mtp_ids[R+1].
+    $|template<int R>
+    $|__device__ __forceinline__ void markov_pick_impl(
+    $|    const Pair* p,const B* head_out,int* mtp_ids){
+    $|  const B* x=head_out+(long long)R*64640;
+    $|  int off=int(p->rank)*64640;
+    $|  int i=threadIdx.x, id=0;
+    $|  float best=-INFINITY;
+    $|  for(int j=i;j<64640;j+=256){
+    $|    float v=float(x[j]);
+    $|    if(v>best){best=v;id=j;}
+    $|  }
+    $|  __shared__ float vals[8];__shared__ int idx[8];
+    $|  for(int d=16;d;d>>=1){
+    $|    float v=__shfl_xor_sync(0xffffffff,best,d);
+    $|    int k=__shfl_xor_sync(0xffffffff,id,d);
+    $|    if(v>best||(v==best&&k<id)){best=v;id=k;}
+    $|  }
+    $|  if(!(i&31)){vals[i>>5]=best;idx[i>>5]=id;}
+    $|  __syncthreads();
+    $|  if(i<8){
+    $|    best=vals[i];id=idx[i];
+    $|    for(int d=4;d;d>>=1){
+    $|      float v=__shfl_xor_sync(0xff,best,d);
+    $|      int k=__shfl_xor_sync(0xff,id,d);
+    $|      if(v>best||(v==best&&k<id)){best=v;id=k;}
+    $|    }
+    $|    if(!i){
+    $|      reinterpret_cast<float*>(p->tx)[0]=best;
+    $|      reinterpret_cast<int*>(p->tx)[1]=id+off;
+    $|    }
+    $|  }
+    $|  __syncthreads();
+    $|  const uint4* other=exchange_pair(p,1);
+    $|  if(!i){
+    $|    float lv=reinterpret_cast<float*>(p->tx)[0];
+    $|    int li=reinterpret_cast<int*>(p->tx)[1];
+    $|    float pv=reinterpret_cast<const float*>(other)[0];
+    $|    int pi=reinterpret_cast<const int*>(other)[1];
+    $|    mtp_ids[R+1]=(pv>lv||(pv==lv&&pi<li))?pi:li;
+    $|  }
+    $|}
+    $|OP markov_pick_0(const Pair* p,const B* y,int* ids){markov_pick_impl<0>(p,y,ids);}
+    $|OP markov_pick_1(const Pair* p,const B* y,int* ids){markov_pick_impl<1>(p,y,ids);}
+    $|OP markov_pick_2(const Pair* p,const B* y,int* ids){markov_pick_impl<2>(p,y,ids);}
+    $|OP markov_pick_3(const Pair* p,const B* y,int* ids){markov_pick_impl<3>(p,y,ids);}
+    $|OP markov_pick_4(const Pair* p,const B* y,int* ids){markov_pick_impl<4>(p,y,ids);}
+  code
+}

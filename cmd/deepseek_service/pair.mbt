@@ -101,6 +101,11 @@ async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
     let msg = c.read_exactly(8)
     let pos = le(msg, 0)
     let raw_n = le(msg, 4)
+    if (raw_n & 0x20000) != 0 {
+      let seed = le(c.read_exactly(4), 0)
+      finish(g.dspark_submit(seed, pos))
+      continue
+    }
     let head = (raw_n & 0x10000) != 0
     let n = raw_n & 0xffff
     guard valid_tp(pos, n) else { fail("invalid TP batch") }
@@ -151,6 +156,34 @@ async fn verify_rows(
     guard v >= 0 && v < 129280 else { fail("invalid TP prediction") }
   }
   result
+}
+
+///|
+async fn dspark_draft(
+  g : GPU,
+  c : @socket.Tcp,
+  seed : Int32,
+  pos : Int32,
+) -> Array[Int32] {
+  let msg = @buffer.Buffer()
+  msg.write_int_le(pos)
+  msg.write_int_le(0x20000)
+  msg.write_int_le(seed)
+  try {
+    c.write(msg.to_bytes())
+    finish(g.dspark_submit(seed, pos))
+  } catch {
+    e => {
+      println("TP dspark step failed: \{e}")
+      @env.exit(1)
+    }
+  }
+  let bytes = g.get("mtp_ids")
+  let out = Array::makei(5, fn(i) { le(bytes, (i + 1) * 4) })
+  for v in out {
+    guard v >= 0 && v < 129280 else { fail("invalid dspark prediction") }
+  }
+  out
 }
 
 ///|

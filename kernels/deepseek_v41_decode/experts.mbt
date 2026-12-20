@@ -2,7 +2,7 @@
 fn experts() -> String {
   let code =
     $|// Text router uses the text correction bias only for selection.
-    $|OP select6(const B* logits,const __half* bias,int* ids,float* weight){
+    $|OP select6(const B* logits,const __half* bias,int* ids,float* weight,const float* topp_ptr){
     $|  logits+=blockIdx.y*384;ids+=blockIdx.y*6;weight+=blockIdx.y*6;
     $|  // Warp-local candidates, lower index wins ties as in the serial scan.
     $|  int i=threadIdx.x;
@@ -28,7 +28,23 @@ fn experts() -> String {
     $|    }
     $|    if(!i){ids[slot]=id;total+=value[id];key[id]=-INFINITY;}
     $|  }
-    $|  if(!i)for(int j=0;j<6;j++)weight[j]=1.5f*value[ids[j]]/total;
+    $|  if(!i){
+    $|    float topp=topp_ptr[0];
+    $|    if(topp>0.f && topp<0.999f){
+    $|      float thresh=topp*total, acc=0.f;
+    $|      int keep=0;
+    $|      for(int j=0;j<6;j++){
+    $|        acc+=value[ids[j]];
+    $|        keep=j+1;
+    $|        if(keep>=2 && acc>=thresh)break;
+    $|      }
+    $|      float kt=acc+1.e-20f;
+    $|      for(int j=0;j<keep;j++)weight[j]=1.5f*value[ids[j]]/kt;
+    $|      for(int j=keep;j<6;j++){ids[j]=-1;weight[j]=0.f;}
+    $|    }else{
+    $|      for(int j=0;j<6;j++)weight[j]=1.5f*value[ids[j]]/total;
+    $|    }
+    $|  }
     $|}
     $|OP swiglu(const B* gate,B* act,const int* t){
     $|  int slot=blockIdx.y*7+blockIdx.z;gate+=slot*4608;const B* up=gate+2304;
@@ -55,7 +71,7 @@ fn experts() -> String {
     $|  partial+=blockIdx.y*7*H;weights+=blockIdx.y*6;y+=blockIdx.y*H;
     $|  int i=blockIdx.x*256+threadIdx.x;
     $|  float v=float(partial[6*H+i]);
-    $|  for(int j=0;j<6;j++)v+=weights[j]*float(partial[j*H+i]);
+    $|  for(int j=0;j<6;j++)if(weights[j]!=0.f)v+=weights[j]*float(partial[j*H+i]);
     $|  y[i]=v;
     $|}
   code

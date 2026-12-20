@@ -33,21 +33,35 @@ fn tp() -> String {
     $|}
     $|OP tp_act(const Pair* p,const int* t,B* x){stripes<1152,7>(p,t,x);}
     $|OP tp_eng(const Pair* p,const int* t,B* x){stripes<3072,1>(p,t,x);}
-    $|OP f16mv_tp_eng(const B* x,const __half* w,B* y,const Pair* p){
+    $|OP f16mv_tp_eng(const B* x,const __half* w,B* y,const Pair* p,const int* tok){
+    $|  int rows=tok[3];
     $|  int m=blockIdx.x*8+threadIdx.x/32;
-    $|  x+=blockIdx.y*6144;y+=blockIdx.y*25600+int(p->rank)*12800;
-    $|  const uint4* xv=reinterpret_cast<const uint4*>(x);
+    $|  int shift=int(p->rank)*12800;
     $|  const uint4* wv=reinterpret_cast<const uint4*>(w+(long long)m*6144);
-    $|  float v=0;
+    $|  float v0=0.f,v1=0.f,v2=0.f,v3=0.f,v4=0.f,v5=0.f,v6=0.f,v7=0.f;
     $|  for(int i=threadIdx.x&31;i<6144/8;i+=32){
-    $|    uint4 xb=__ldg(xv+i), wb=__ldg(wv+i);
-    $|    const B* xp=reinterpret_cast<const B*>(&xb);
+    $|    uint4 wb=__ldg(wv+i);
     $|    const __half* wp=reinterpret_cast<const __half*>(&wb);
+    $|    float wf[8];
     $|    #pragma unroll
-    $|    for(int q=0;q<8;q++) v=fmaf(float(xp[q]),float(wp[q]),v);
+    $|    for(int q=0;q<8;q++)wf[q]=float(wp[q]);
+    $|    auto acc=[&](int r,float& v){
+    $|      uint4 xb=__ldg(reinterpret_cast<const uint4*>(x+(long long)r*6144)+i);
+    $|      const B* xp=reinterpret_cast<const B*>(&xb);
+    $|      #pragma unroll
+    $|      for(int q=0;q<8;q++)v=fmaf(float(xp[q]),wf[q],v);
+    $|    };
+    $|    acc(0,v0);
+    $|    if(rows>1)acc(1,v1);if(rows>2)acc(2,v2);if(rows>3)acc(3,v3);
+    $|    if(rows>4)acc(4,v4);if(rows>5)acc(5,v5);if(rows>6)acc(6,v6);if(rows>7)acc(7,v7);
     $|  }
-    $|  for(int j=16;j;j>>=1)v+=__shfl_xor_sync(0xffffffff,v,j);
-    $|  if(!(threadIdx.x&31))y[m]=B(v);
+    $|  auto put=[&](int r,float v){
+    $|    for(int j=16;j;j>>=1)v+=__shfl_xor_sync(0xffffffff,v,j);
+    $|    if(!(threadIdx.x&31))y[(long long)r*25600+shift+m]=B(v);
+    $|  };
+    $|  put(0,v0);
+    $|  if(rows>1)put(1,v1);if(rows>2)put(2,v2);if(rows>3)put(3,v3);
+    $|  if(rows>4)put(4,v4);if(rows>5)put(5,v5);if(rows>6)put(6,v6);if(rows>7)put(7,v7);
     $|}
     $|OP tp_eng_out(const Pair* p,const int* t,B* x){
     $|  // 12800 BF16 = 25600 B/row; chunk 4 rows (100 KB <= 128 KB) per exchange.
