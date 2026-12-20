@@ -19,7 +19,7 @@ fn split() -> String {
     $|__device__ __forceinline__ void mat_split_hb(const char* b,const Matrix* m,const int* ids,const float* hx,float* tmp,const Pair* p){
     $|  int rank=p->rank;
     $|  if(gridDim.z==8&&blockIdx.z/4!=rank)return;
-    $|  Slice a(gridDim.x*256,rank);
+    $|  Slice a(gridDim.x*(R>=2?128:256),rank);
     $|  int row=(blockIdx.y/a.s)*R, part=blockIdx.y%a.s;
     $|  int slot=row*gridDim.z+blockIdx.z;
     $|  Matrix d=matrix(m,ids,row);
@@ -29,11 +29,12 @@ fn split() -> String {
     $|  int pitch=a.n==16384?32768:a.n;
     $|  int offset=a.n==16384?a.shift:0;
     $|  const auto w=reinterpret_cast<const unsigned*>(b+d.tr)+(long long)ks*pitch*HB/64;
-    $|  const float* x=hx+slot*a.k+ks;
-    $|  B* out=reinterpret_cast<B*>(tmp+(slot*a.s+part)*a.n);
+    $|  const float* x=hx+(long long)slot*a.k+ks;
+    $|  B* out=reinterpret_cast<B*>(tmp+(long long)(slot*a.s+part)*a.n);
     $|  int row_step=gridDim.z*a.s*a.n;
     $|  int hx_stride=gridDim.z*a.s*(a.k==8192?2:1);
-    $|  dot_pair<HB,R,true>(w,x,nullptr,out,k,pitch,hx_stride,offset,row_step,a.n);
+    $|  if constexpr(R>=2)dot_mma<HB,R,true>(w,x,nullptr,out,k,pitch,hx_stride,offset,row_step,a.n);
+    $|  else dot_pair<HB,R,true>(w,x,nullptr,out,k,pitch,hx_stride,offset,row_step,a.n);
     $|}
     $|template<int R>
     $|__device__ __forceinline__ void mat_split_impl(const char* b,const Matrix* m,const int* ids,const float* hx,float* tmp,const Pair* p){

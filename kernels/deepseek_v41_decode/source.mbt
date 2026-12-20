@@ -10,6 +10,7 @@ pub fn source() -> Bytes {
       attention(),
       experts(),
       projection(),
+      mma(),
       split(),
       grouped_moe(),
       dspark(),
