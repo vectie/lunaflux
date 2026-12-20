@@ -11,6 +11,7 @@ pub fn source() -> Bytes {
       experts(),
       projection(),
       split(),
+      grouped_moe(),
       sparse(),
     ] {
     b.write_bytesview(@utf8.encode(part + "\n"))

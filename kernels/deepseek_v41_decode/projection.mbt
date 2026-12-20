@@ -128,6 +128,20 @@ fn projection() -> String {
     $|OP mat_tp_four(const char* b,const Matrix* m,const int* ids,const float* x,B* y,const Pair* p){project<4,true>(b,m,ids,x,y,p->rank);}
     $|OP mat_tp_eight(const char* b,const Matrix* m,const int* ids,const float* x,B* y,const Pair* p){project<8,true>(b,m,ids,x,y,p->rank);}
     $|OP mat_eight(const char* b,const Matrix* m,const int* ids,const float* x,B* y){project<8>(b,m,ids,x,y);}
+    $|template<int R>
+    $|__device__ __forceinline__ void head_tp_impl(const char* base,const Matrix* m,const float* hx,B* y,const Pair* p){
+    $|  int row=blockIdx.y*R;
+    $|  Matrix d=m[0];
+    $|  const auto tr=(const unsigned*)(base+d.tr);
+    $|  const auto sv=(const __half*)(base+d.sv)+int(p->rank)*64640;
+    $|  dot_pair<12,R>(tr,hx+row*H,sv,y+(long long)row*64640,H,64640,1,0,64640);
+    $|}
+    $|OP mat_head_tp_1(const char* b,const Matrix* m,const float* x,B* y,const Pair* p){head_tp_impl<1>(b,m,x,y,p);}
+    $|OP mat_head_tp_2(const char* b,const Matrix* m,const float* x,B* y,const Pair* p){head_tp_impl<2>(b,m,x,y,p);}
+    $|OP mat_head_tp_3(const char* b,const Matrix* m,const float* x,B* y,const Pair* p){head_tp_impl<3>(b,m,x,y,p);}
+    $|OP mat_head_tp_4(const char* b,const Matrix* m,const float* x,B* y,const Pair* p){head_tp_impl<4>(b,m,x,y,p);}
+    $|OP mat_head_tp_5(const char* b,const Matrix* m,const float* x,B* y,const Pair* p){head_tp_impl<5>(b,m,x,y,p);}
+    $|OP mat_head_tp_6(const char* b,const Matrix* m,const float* x,B* y,const Pair* p){head_tp_impl<6>(b,m,x,y,p);}
     $|OP mat_wo(const char* b,const Matrix* m,const float* hx,B* out,const Pair* p){
     $|  int shift=p->rank*4096;
     $|  const auto w=(const unsigned*)(b+m->tr)+(long long)shift*H*m->bits/64;

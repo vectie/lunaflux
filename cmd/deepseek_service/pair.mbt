@@ -100,12 +100,14 @@ async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
   while true {
     let msg = c.read_exactly(8)
     let pos = le(msg, 0)
-    let n = le(msg, 4)
+    let raw_n = le(msg, 4)
+    let head = (raw_n & 0x10000) != 0
+    let n = raw_n & 0xffff
     guard valid_tp(pos, n) else { fail("invalid TP batch") }
     rewind(history, pos)
     let data = c.read_exactly(n * 4)
     let ids = Array::makei(n, fn(i) { le(data, i * 4) })
-    stage_local(g, t, history, ids, false)
+    stage_local(g, t, history, ids, head)
   }
 }
 
@@ -122,7 +124,7 @@ async fn verify_rows(
   guard valid_tp(history.length(), n) else { fail("invalid TP batch") }
   let msg = @buffer.Buffer()
   msg.write_int_le(history.length())
-  msg.write_int_le(n)
+  msg.write_int_le(if head { n | 0x10000 } else { n })
   for id in ids {
     msg.write_int_le(id)
   }

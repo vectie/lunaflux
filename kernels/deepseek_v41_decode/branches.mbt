@@ -100,7 +100,7 @@ fn branches() -> String {
     $|  }
     $|}
     $|  OP f16mv(const B* x,const __half* w,B* y){
-    $|  int m=blockIdx.x*8+threadIdx.x/32,k=gridDim.x==3200?6144:gridDim.x==16?512:H;
+    $|  int m=blockIdx.x*8+threadIdx.x/32,k=gridDim.x==3200||gridDim.x==1600?6144:gridDim.x==16?512:H;
     $|  x+=blockIdx.y*k;y+=blockIdx.y*gridDim.x*8;
     $|  const uint4* xv=reinterpret_cast<const uint4*>(x);
     $|  const uint4* wv=reinterpret_cast<const uint4*>(w+(long long)m*k);

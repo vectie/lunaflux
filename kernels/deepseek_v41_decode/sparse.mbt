@@ -136,5 +136,24 @@ fn sparse() -> String {
     $|  }
     $|  if(!i)token[0]=id[0];
     $|}
+    $|OP argmax_tp(const B* logits,float* best_val,int* best_id,const Pair* p){
+    $|  logits+=blockIdx.y*64640;
+    $|  int base=int(p->rank)*64640;
+    $|  __shared__ float score[256];__shared__ int id[256];
+    $|  int i=threadIdx.x,j=-1;float best=-INFINITY;
+    $|  FOR(k,64640){
+    $|    float v=float(__ldg(logits+k));
+    $|    if(!isfinite(v)){j=-1;best=INFINITY;break;}
+    $|    if(v>best){j=base+k;best=v;}
+    $|  }
+    $|  score[i]=best;id[i]=j;__syncthreads();
+    $|  for(int d=128;d;d>>=1){
+    $|    if(i<d&&(score[i+d]>score[i]||(score[i+d]==score[i]&&id[i+d]<id[i]))){
+    $|      score[i]=score[i+d];id[i]=id[i+d];
+    $|    }
+    $|    __syncthreads();
+    $|  }
+    $|  if(!i){best_val[blockIdx.y]=score[0];best_id[blockIdx.y]=id[0];}
+    $|}
   code
 }

@@ -191,6 +191,23 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
   let f = p + "ffn."
   g.run("f16mv", 48, ["in", f + "gate.weight", "router"])
   g.run("select6", 1, ["router", f + "gate.bias", "ids", "prob"])
+  if g.tp >= 0 && g.rows >= 2 && g.rows <= 6 {
+    let saved = g.rows
+    g.run("group_experts", 1, ["ids", "u_eid", "u_mask", "u_slots", "token"], reuse=saved)
+    g.run("transform", 5120 / 128, [g.shard, f, "ids", "in", "hx", "token"], slots=14)
+    g.rows = saved * 6 + 1
+    g.run("mat_moe_grouped", 5, [g.shard, f, "u_eid", "u_mask", "u_slots", "hx", "gu", "link"], slots=2)
+    g.rows = saved
+    g.run("swiglu", 9, ["gu", "act", "token"], slots=7)
+    g.run("transform", 1152 / 128, [g.shard, f, "ids", "act", "hx", "token"], slots=7)
+    g.rows = saved * 6 + 1
+    g.run("mat_moe_grouped", 20, [g.shard, f, "u_eid", "u_mask", "u_slots", "hx", "partial", "link"], slots=1)
+    g.rows = saved
+    g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
+    g.exchange("tp_sum", "oa_sum")
+    g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
+    return
+  }
   g.project(f, "in", "gu", 5120, 2304, slots=14)
   g.run("swiglu", 9, ["gu", "act", "token"], slots=7)
   if g.tp >= 0 {
@@ -240,21 +257,39 @@ fn GPU::plan(
     if l == 1 || l == 14 {
       g.exchange("tp_eng", "eng\{l}")
       let en = p + "engram."
-      g.run("f16mv", 3200, ["eng\{l}", en + "wkv.weight", "eng_out"])
+      if g.tp >= 0 {
+        g.run("f16mv_tp_eng", 1600, ["eng\{l}", en + "wkv.weight", "eng_out", "link"])
+        g.exchange("tp_eng_out", "eng_out")
+      } else {
+        g.run("f16mv", 3200, ["eng\{l}", en + "wkv.weight", "eng_out"])
+      }
       g.run("engram", 4, ["x", "eng_out", en + "q_weight", en + "k_weight"])
     }
     g.attention(l, p, sparse)
     g.experts(p)
   }
   if head {
+    let head_rows = if g.tp >= 0 && rows < CHUNK { rows } else { 1 }
     if g.tp >= 0 && rows < CHUNK {
       g.run("collapse", 1, ["x", "mix", "norm.weight", "in"])
     } else {
       g.rows = 1
       g.run("collapse", 1, ["x\{rows}", "mix\{rows}", "norm.weight", "in"])
     }
-    g.project("head", "in", "head_out", 5120, 129280)
-    g.run("argmax", 1, ["head_out", "chosen"])
+    if g.tp >= 0 {
+      g.run("transform", 5120 / 128, [g.shard, "head", "ids", "in", "hx", "token"])
+      g.run(
+        "mat_head_tp_\{head_rows}",
+        (64640 + 255) / 256,
+        [g.shard, "head", "hx", "head_out", "link"],
+        reuse=head_rows,
+      )
+      g.run("argmax_tp", 1, ["head_out", "best_val", "chosen", "link"])
+      g.run("tp_argmax", 1, ["link", "token", "best_val", "chosen"], reuse=g.rows)
+    } else {
+      g.project("head", "in", "head_out", 5120, 129280)
+      g.run("argmax", 1, ["head_out", "chosen"])
+    }
   }
   let q = g.ctx.create_ordered_kernel_executor(
     g.stream,
