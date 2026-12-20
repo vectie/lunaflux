@@ -224,6 +224,36 @@ fn grouped_moe() -> String {
     $|OP mat_shared_5_hb10(const char* b,const Matrix* m,const float* hx,float* tmp,const Pair* p){mat_shared_split_impl<5,10>(b,m,hx,tmp,p);}
     $|OP mat_shared_6_hb10(const char* b,const Matrix* m,const float* hx,float* tmp,const Pair* p){mat_shared_split_impl<6,10>(b,m,hx,tmp,p);}
     $|OP mat_shared_5_hb8(const char* b,const Matrix* m,const float* hx,float* tmp,const Pair* p){mat_shared_split_impl<5,8>(b,m,hx,tmp,p);}
+    $|// Fused routed+shared Split-K merge + SwiGLU + w2 WHT input transform (eliminates gu DRAM round-trip & 80 launches/step).
+    $|OP mat_gu_merge_swiglu_transform(
+    $|    const char* b,const Matrix* m,const int* ids,const float* pbuf,const float* sh_pbuf,float* hx,const Pair* p){
+    $|  int r=blockIdx.y, j=blockIdx.z;
+    $|  int e=(j==6)?384:ids[r*6+j];
+    $|  if(e<0)return;
+    $|  int c=blockIdx.x*128+threadIdx.x;
+    $|  int shift=int(p->rank)*1152;
+    $|  float g_sum=0.f, u_sum=0.f;
+    $|  if(j<6){
+    $|    const float* gp=pbuf+(long long)((r*14+j*2)*4)*1152+c;
+    $|    const float* up=pbuf+(long long)((r*14+j*2+1)*4)*1152+c;
+    $|    g_sum=gp[0]+gp[1152]+gp[2304]+gp[3456];
+    $|    u_sum=up[0]+up[1152]+up[2304]+up[3456];
+    $|  }else{
+    $|    const float* gp=sh_pbuf+(long long)((r*2+0)*16)*1152+c;
+    $|    const float* up=sh_pbuf+(long long)((r*2+1)*16)*1152+c;
+    $|    #pragma unroll
+    $|    for(int s=0;s<16;s++){g_sum+=gp[(long long)s*1152];u_sum+=up[(long long)s*1152];}
+    $|  }
+    $|  __shared__ float scratch[128];
+    $|  Matrix d0=m[3*e+0], d1=m[3*e+1], d2=m[3*e+2];
+    $|  float gv=wht(g_sum,scratch);
+    $|  float g=fminf(10.f,float(B((gv*(1.f/128.f))*float(reinterpret_cast<const __half*>(b+d0.sv)[shift+c]))));
+    $|  float uv=wht(u_sum,scratch);
+    $|  float u=fminf(10.f,fmaxf(-10.f,float(B((uv*(1.f/128.f))*float(reinterpret_cast<const __half*>(b+d1.sv)[shift+c])))));
+    $|  float a=float(B(g*sig(g)*u));
+    $|  float v=a*float(reinterpret_cast<const __half*>(b+d2.su)[shift+c]);
+    $|  hx[(long long)(r*7+j)*1152+c]=wht(v,scratch);
+    $|}
     $|OP swiglu_transform(const char* base,const Matrix* m,const int* ids,const B* gate,float* hx,const int* t){
     $|  __shared__ float tmp[128];
     $|  int slot=blockIdx.y*7+blockIdx.z;

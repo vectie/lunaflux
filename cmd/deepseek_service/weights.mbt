@@ -498,6 +498,7 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
   g.buffer("head_out", if g.tp >= 0 { 129280 * 6 } else { 258560 * 6 })
   if g.split_k {
     g.buffer("split", 6 * 7 * 4 * 5120 * 4)
+    g.view_slice("shared_split", "split", 1548288, 1892352)
   }
   g.buffer("oa_sum", 20480 * CHUNK)
   g.buffer("link", 32)

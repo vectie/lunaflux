@@ -2,11 +2,15 @@
 /// Pure MoonBit AOT CUDA codegen for Blackwell (`sm_121a`) Tensor Core
 /// `mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32` EXL3 dequant-into-registers.
 ///
-/// Uses 2-tile coalesced `uint4` prefetch per warp (2x MLP, 1 `__syncwarp()` per K-tile)
-/// and `__shared__` job metadata (`STACK:0`) across both decode (`rows=2..6`) and
-/// 8-row grouped prefill (`rows=8, 32`).
+/// Uses 2-stage `cp.async.cg.shared.global` cross-iteration software pipelining
+/// (overlapping LPDDR5X fetch of K-tile `i+16` with `dp4a` + `mma.sync` on K-tile `i`)
+/// and `__shared__` job metadata (`STACK:0`).
 fn mma() -> String {
   let code =
+    $|__device__ __forceinline__ void cp_async_16(void* sm_ptr,const void* g_ptr){
+    $|  unsigned sm_addr=static_cast<unsigned>(__cvta_generic_to_shared(sm_ptr));
+    $|  asm volatile("cp.async.cg.shared.global [%0], [%1], 16;" :: "r"(sm_addr), "l"(g_ptr));
+    $|}
     $|template<int HB,int R,bool Partial=false>
     $|__device__ __forceinline__ void dot_mma(
     $|    const unsigned* __restrict__ tr,const float* __restrict__ hx,
@@ -14,14 +18,33 @@ fn mma() -> String {
     $|  constexpr int words=HB*4;
     $|  const int warp=threadIdx.x>>5, wtid=threadIdx.x&31;
     $|  const int gid=wtid>>2, tig=wtid&3;
-    $|  __shared__ alignas(16) unsigned sm_tile[4][2][words];
+    $|  __shared__ alignas(16) unsigned sm_tile[4][2][2][words];
     $|  __shared__ float out_s[R][128];
     $|  __shared__ float tmp[128];
     $|  float d[2][4]={};
     $|  const int base_tile=blockIdx.x*8+offset/16+warp*2;
     $|  const int nt=n/16;
     $|  const float* hxr=(gid<R)?(hx+(long long)gid*stride*k):nullptr;
+    $|  if(k>0 && wtid<HB){
+    $|    const unsigned* t0=tr+(long long)base_tile*words;
+    $|    if(base_tile<nt)cp_async_16(reinterpret_cast<uint4*>(sm_tile[warp][0][0])+wtid,reinterpret_cast<const uint4*>(t0)+wtid);
+    $|    if(base_tile+1<nt)cp_async_16(reinterpret_cast<uint4*>(sm_tile[warp][0][1])+wtid,reinterpret_cast<const uint4*>(t0+words)+wtid);
+    $|  }
+    $|  asm volatile("cp.async.commit_group;");
     $|  for(int i=0;i<k;i+=16){
+    $|    int st=(i>>4)&1, nxt=st^1;
+    $|    if(i+16<k){
+    $|      if(wtid<HB){
+    $|        const unsigned* tn=tr+((long long)((i+16)>>4)*nt+base_tile)*words;
+    $|        if(base_tile<nt)cp_async_16(reinterpret_cast<uint4*>(sm_tile[warp][nxt][0])+wtid,reinterpret_cast<const uint4*>(tn)+wtid);
+    $|        if(base_tile+1<nt)cp_async_16(reinterpret_cast<uint4*>(sm_tile[warp][nxt][1])+wtid,reinterpret_cast<const uint4*>(tn+words)+wtid);
+    $|      }
+    $|      asm volatile("cp.async.commit_group;");
+    $|      asm volatile("cp.async.wait_group 1;");
+    $|    }else{
+    $|      asm volatile("cp.async.wait_group 0;");
+    $|    }
+    $|    __syncwarp();
     $|    unsigned b0=0u, b1=0u;
     $|    if(hxr){
     $|      __half2 h0=__float22half2_rn(make_float2(__ldg(hxr+i+2*tig),__ldg(hxr+i+2*tig+1)));
@@ -29,17 +52,10 @@ fn mma() -> String {
     $|      b0=*reinterpret_cast<unsigned*>(&h0);
     $|      b1=*reinterpret_cast<unsigned*>(&h1);
     $|    }
-    $|    // Coalesced 2-tile uint4 prefetch into double-buffered sm_tile (1 syncwarp for both tiles).
-    $|    const unsigned* t0=tr+((long long)(i>>4)*nt+base_tile)*words;
-    $|    if(wtid<HB){
-    $|      if(base_tile<nt)reinterpret_cast<uint4*>(sm_tile[warp][0])[wtid]=__ldg(reinterpret_cast<const uint4*>(t0)+wtid);
-    $|      if(base_tile+1<nt)reinterpret_cast<uint4*>(sm_tile[warp][1])[wtid]=__ldg(reinterpret_cast<const uint4*>(t0+words)+wtid);
-    $|    }
-    $|    __syncwarp();
     $|    #pragma unroll
     $|    for(int ti=0;ti<2;ti++){
     $|      if(base_tile+ti>=nt)continue;
-    $|      const unsigned* ts=sm_tile[warp][ti];
+    $|      const unsigned* ts=sm_tile[warp][st][ti];
     $|      int base_bit=gid*HB*16+16;
     $|      float w[8];
     $|      #pragma unroll
@@ -49,8 +65,8 @@ fn mma() -> String {
     $|        int aw=ab>>5;
     $|        unsigned lo=ts[aw?aw-1:words-1];
     $|        unsigned hi=(aw<words)?ts[aw]:0u;
-    $|        unsigned st=__funnelshift_l(hi,lo,ab&31)>>16;
-    $|        unsigned z=st*0x83DCD12Du, h;
+    $|        unsigned stw=__funnelshift_l(hi,lo,ab&31)>>16;
+    $|        unsigned z=stw*0x83DCD12Du, h;
     $|        asm("dp4a.u32.u32 %0, %1, 0x01010101, 1024;" : "=r"(h) : "r"(z));
     $|        w[q]=fmaf((float)h,0.00676727294921875f,-10.3828125f);
     $|      }
@@ -90,7 +106,7 @@ fn mma() -> String {
     $|    }
     $|  }
     $|}
-    $|// Tensor Core grouped MoE dot product for 1..8 active rows (STACK:0 via __shared__ job tables + 2-tile prefetch).
+    $|// Tensor Core grouped MoE dot product for 1..8 active rows (cp.async 2-stage pipeline + STACK:0).
     $|template<int HB,bool Partial=false>
     $|__device__ __forceinline__ void dot_mma_grouped(
     $|    const unsigned* __restrict__ tr,const float* __restrict__ hx,
@@ -99,14 +115,33 @@ fn mma() -> String {
     $|  constexpr int words=HB*4;
     $|  const int warp=threadIdx.x>>5, wtid=threadIdx.x&31;
     $|  const int gid=wtid>>2, tig=wtid&3;
-    $|  __shared__ alignas(16) unsigned sm_tile[4][2][words];
+    $|  __shared__ alignas(16) unsigned sm_tile[4][2][2][words];
     $|  __shared__ float out_s[8][128];
     $|  __shared__ float tmp[128];
     $|  float d[2][4]={};
     $|  const int base_tile=blockIdx.x*8+warp*2;
     $|  const int nt=n/16;
     $|  const float* hxp=(gid<cnt)?(hx+(long long)s_hs[gid]*k_full+ks):nullptr;
+    $|  if(k>0 && wtid<HB){
+    $|    const unsigned* t0=tr+(long long)base_tile*words;
+    $|    cp_async_16(reinterpret_cast<uint4*>(sm_tile[warp][0][0])+wtid,reinterpret_cast<const uint4*>(t0)+wtid);
+    $|    cp_async_16(reinterpret_cast<uint4*>(sm_tile[warp][0][1])+wtid,reinterpret_cast<const uint4*>(t0+words)+wtid);
+    $|  }
+    $|  asm volatile("cp.async.commit_group;");
     $|  for(int i=0;i<k;i+=16){
+    $|    int st=(i>>4)&1, nxt=st^1;
+    $|    if(i+16<k){
+    $|      if(wtid<HB){
+    $|        const unsigned* tn=tr+((long long)((i+16)>>4)*nt+base_tile)*words;
+    $|        cp_async_16(reinterpret_cast<uint4*>(sm_tile[warp][nxt][0])+wtid,reinterpret_cast<const uint4*>(tn)+wtid);
+    $|        cp_async_16(reinterpret_cast<uint4*>(sm_tile[warp][nxt][1])+wtid,reinterpret_cast<const uint4*>(tn+words)+wtid);
+    $|      }
+    $|      asm volatile("cp.async.commit_group;");
+    $|      asm volatile("cp.async.wait_group 1;");
+    $|    }else{
+    $|      asm volatile("cp.async.wait_group 0;");
+    $|    }
+    $|    __syncwarp();
     $|    unsigned b0=0u, b1=0u;
     $|    if(hxp){
     $|      __half2 h0=__float22half2_rn(make_float2(__ldg(hxp+i+2*tig),__ldg(hxp+i+2*tig+1)));
@@ -114,15 +149,9 @@ fn mma() -> String {
     $|      b0=*reinterpret_cast<unsigned*>(&h0);
     $|      b1=*reinterpret_cast<unsigned*>(&h1);
     $|    }
-    $|    const unsigned* t0=tr+((long long)(i>>4)*nt+base_tile)*words;
-    $|    if(wtid<HB){
-    $|      reinterpret_cast<uint4*>(sm_tile[warp][0])[wtid]=__ldg(reinterpret_cast<const uint4*>(t0)+wtid);
-    $|      reinterpret_cast<uint4*>(sm_tile[warp][1])[wtid]=__ldg(reinterpret_cast<const uint4*>(t0+words)+wtid);
-    $|    }
-    $|    __syncwarp();
     $|    #pragma unroll
     $|    for(int ti=0;ti<2;ti++){
-    $|      const unsigned* ts=sm_tile[warp][ti];
+    $|      const unsigned* ts=sm_tile[warp][st][ti];
     $|      int base_bit=gid*HB*16+16;
     $|      float w[8];
     $|      #pragma unroll
@@ -132,8 +161,8 @@ fn mma() -> String {
     $|        int aw=ab>>5;
     $|        unsigned lo=ts[aw?aw-1:words-1];
     $|        unsigned hi=(aw<words)?ts[aw]:0u;
-    $|        unsigned st=__funnelshift_l(hi,lo,ab&31)>>16;
-    $|        unsigned z=st*0x83DCD12Du, h;
+    $|        unsigned stw=__funnelshift_l(hi,lo,ab&31)>>16;
+    $|        unsigned z=stw*0x83DCD12Du, h;
     $|        asm("dp4a.u32.u32 %0, %1, 0x01010101, 1024;" : "=r"(h) : "r"(z));
     $|        w[q]=fmaf((float)h,0.00676727294921875f,-10.3828125f);
     $|      }
