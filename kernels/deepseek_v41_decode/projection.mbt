@@ -51,16 +51,23 @@ fn projection() -> String {
     $|__device__ __forceinline__ void dot_pair(const unsigned* __restrict__ tr,const float* __restrict__ hx,
     $|    const __half* sv,B* y,int k,int n,int stride,int offset=0,int full=0,int width=H){
     $|  constexpr int words=HB*4;
-    $|  const int lane=threadIdx.x&7, tile=blockIdx.x*16+threadIdx.x/8+offset/16;
+    $|  const int lane=threadIdx.x&7, sw=threadIdx.x>>3, tile=blockIdx.x*16+sw+offset/16;
+    $|  __shared__ unsigned sm_tile[16][words];
     $|  float sums[R][2]={};
-    $|  #pragma unroll 4
+    $|  #pragma unroll 2
     $|  for(int i=0;i<(tile<n/16?k:0);i+=16){
     $|    const unsigned* t=tr+((long long)(i/16)*(n/16)+tile)*words;
+    $|    const uint4* tv=reinterpret_cast<const uint4*>(t);
+    $|    uint4* sm=reinterpret_cast<uint4*>(sm_tile[sw]);
+    $|    if(lane<HB)sm[lane]=__ldg(tv+lane);
+    $|    if constexpr(HB>8){if(lane+8<HB)sm[lane+8]=__ldg(tv+lane+8);}
+    $|    __syncwarp();
+    $|    const unsigned* ts=sm_tile[sw];
     $|    int start=lane*HB*16, idx=start>>5;
     $|    unsigned pack[2+(HB+1)/2];
-    $|    pack[0]=__ldg(t+(idx?idx-1:words-1));
+    $|    pack[0]=ts[idx?idx-1:words-1];
     $|    #pragma unroll
-    $|    for(int b=0;b<(HB+1)/2;b++)pack[b+1]=__ldg(t+idx+b);
+    $|    for(int b=0;b<(HB+1)/2;b++)pack[b+1]=ts[idx+b];
     $|    pack[1+(HB+1)/2]=0u;
     $|    #pragma unroll
     $|    for(int u=0;u<16;u++){

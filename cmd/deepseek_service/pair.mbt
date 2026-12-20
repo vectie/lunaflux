@@ -149,7 +149,7 @@ async fn verify_rows(
     return []
   }
   let bytes = g.get("chosen")
-  let result = Array::makei(if n == CHUNK { 1 } else { n }, fn(i) {
+  let result = Array::makei(if n > 6 { 1 } else { n }, fn(i) {
     le(bytes, i * 4)
   })
   for v in result {

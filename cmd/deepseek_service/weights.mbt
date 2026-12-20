@@ -119,7 +119,9 @@ fn GPU::run(
     grid_x=blocks,
     grid_y=g.rows / reuse,
     grid_z=slots,
-    block_x=if symbol == "transform" || symbol.has_prefix("mat_") {
+    block_x=if symbol == "transform" ||
+      symbol == "swiglu_transform" ||
+      symbol.has_prefix("mat_") {
       128
     } else {
       256
@@ -493,17 +495,17 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
     ] {
     g.buffer(name, bytes * CHUNK)
   }
-  g.buffer("head_out", if g.tp >= 0 { 129280 * CHUNK } else { 258560 * CHUNK })
+  g.buffer("head_out", if g.tp >= 0 { 129280 * 6 } else { 258560 * 6 })
   if g.split_k {
-    g.buffer("split", CHUNK * 7 * 4 * 5120 * 4)
+    g.buffer("split", 6 * 7 * 4 * 5120 * 4)
   }
   g.buffer("oa_sum", 20480 * CHUNK)
   g.buffer("link", 32)
-  g.buffer("chosen", if g.tp >= 0 { CHUNK * 4 } else { 4 })
-  g.buffer("best_val", CHUNK * 4)
-  g.buffer("u_eid", (CHUNK * 6 + 1) * 4)
-  g.buffer("u_mask", (CHUNK * 6 + 1) * 4)
-  g.buffer("u_slots", (CHUNK * 6 + 1) * 24)
+  g.buffer("chosen", if g.tp >= 0 { 6 * 4 } else { 4 })
+  g.buffer("best_val", 6 * 4)
+  g.buffer("u_eid", (6 * 6 + 1) * 4)
+  g.buffer("u_mask", (6 * 6 + 1) * 4)
+  g.buffer("u_slots", (6 * 6 + 1) * 24)
   g.buffer("topp", 4)
   let topp_val : Float = match @env.get_env_vars().get("LUNAFLUX_EXPERT_TOPP") {
     Some("0.70") => 0.70

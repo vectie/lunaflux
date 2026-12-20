@@ -33,7 +33,7 @@ fn dspark() -> String {
     $|OP mtp_save_kv(const int* t,B* a,const B* w,B* ring){
     $|  t+=blockIdx.y*4;a+=blockIdx.y*512;
     $|  int pos=t[1];
-    $|  B* dest=ring+(pos%136)*512;
+    $|  B* dest=ring+(pos%160)*512;
     $|  float ss=0.f;FOR(i,512){float v=float(a[i]);ss+=v*v;}
     $|  float inv=rsqrtf(sum256(ss)/512+1.e-20f);
     $|  FOR(i,512)dest[i]=B(float(a[i])*inv*float(w[i]));
@@ -58,7 +58,7 @@ fn dspark() -> String {
     $|  const int pos=tr[1], pos0=t[1];
     $|  const int nw=min(pos0,128), n=nw+5;
     $|  __shared__ int offsets[144];
-    $|  FOR(j,n)offsets[j]=j<nw?(((pos0-nw+j)%136)*512):((j-nw)*512);
+    $|  FOR(j,n)offsets[j]=j<nw?(((pos0-nw+j)%160)*512):((j-nw)*512);
     $|  __shared__ float weights[144];
     $|  __shared__ float query[512];
     $|  B* x=q+(long long)row*32768+512*h;

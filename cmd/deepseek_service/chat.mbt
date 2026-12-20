@@ -2,7 +2,7 @@
 const MODEL = "deepseek-v4.1-flash-1214"
 
 ///|
-const CHUNK = 8
+const CHUNK = 32
 
 ///|
 const INPUT_LIMIT = 524288
@@ -134,7 +134,13 @@ async fn generate(
   let mut heartbeat = start
   while history.length() < ids.length() {
     let pos = history.length()
-    let n = if ids.length() - pos >= CHUNK { CHUNK } else { 1 }
+    let n = if ids.length() - pos >= CHUNK {
+      CHUNK
+    } else if g.tp >= 0 && ids.length() - pos >= 8 {
+      8
+    } else {
+      1
+    }
     token = advance(
       g,
       t,

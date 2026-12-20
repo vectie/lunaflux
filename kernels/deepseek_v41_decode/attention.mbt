@@ -32,7 +32,7 @@ fn attention() -> String {
     $|  t+=blockIdx.y*4;a+=blockIdx.y*512;
     $|  int pos=t[1],ratio=t[2];bool pooled=gridDim.x==2;
     $|  if(blockIdx.x || (pooled && ratio==2 && !(pos&1)))return;
-    $|  int row=pooled?pos/ratio:pos%136;
+    $|  int row=pooled?pos/ratio:pos%160;
     $|  B* dest=cache+row*512;
     $|  float ss=0;FOR(i,512){float v=float(a[i]);ss+=v*v;}
     $|  float inv=rsqrtf(sum256(ss)/512+1.e-20f);
@@ -46,7 +46,7 @@ fn attention() -> String {
     $|  if((t[0]>>20) && h/32!=(t[0]>>20)-1)return;
     $|  const int nw=min(pos+1,128),nc=ratio?(pos+1)/ratio:0,n=nw+min(nc,512);
     $|  __shared__ int offsets[640];
-    $|  FOR(j,n)offsets[j]=512*(j<nw?(j+128*((pos-j)/128))%136:nc>512?sel[j-nw]:j-nw);
+    $|  FOR(j,n)offsets[j]=512*(j<nw?(j+128*((pos-j)/128))%160:nc>512?sel[j-nw]:j-nw);
     $|  __shared__ float weights[640];
     $|  __shared__ float query[512];
     $|  B* x=q+512*h;
