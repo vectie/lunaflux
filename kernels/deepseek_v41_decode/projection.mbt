@@ -54,10 +54,11 @@ fn projection() -> String {
     $|  for(int i=0;i<(tile<n/16?k:0);i+=16){
     $|    const unsigned* t=tr+((long long)(i/16)*(n/16)+tile)*words;
     $|    int start=lane*HB*16, idx=start>>5;
-    $|    unsigned pack[1+(HB+1)/2];
-    $|    pack[0]=t[idx?idx-1:words-1];
+    $|    unsigned pack[2+(HB+1)/2];
+    $|    pack[0]=__ldg(t+(idx?idx-1:words-1));
     $|    #pragma unroll
-    $|    for(int b=0;b<(HB+1)/2;b++)pack[b+1]=t[idx+b];
+    $|    for(int b=0;b<(HB+1)/2;b++)pack[b+1]=__ldg(t+idx+b);
+    $|    pack[1+(HB+1)/2]=0u;
     $|    #pragma unroll
     $|    for(int u=0;u<16;u++){
     $|      #pragma unroll
@@ -65,12 +66,12 @@ fn projection() -> String {
     $|        int p=((u&6)<<2)+4*j+((u&8)>>2)+(u&1);
     $|        int bit=(start&31)+16+(((p+1)*HB)>>1);
     $|        int a=bit>>5;
-    $|        unsigned state=__funnelshift_l(pack[min(a+1,(HB+1)/2)],pack[a],bit&31)>>16;
+    $|        unsigned state=__funnelshift_l(pack[a+1],pack[a],bit&31)>>16;
     $|        unsigned z=state*0x83DCD12Du,h;
     $|        asm("dp4a.u32.u32 %0, %1, 0x01010101, 1024;" : "=r"(h) : "r"(z));
     $|        float w=fmaf((float)h,0.00676727294921875f,-10.3828125f);
     $|        #pragma unroll
-    $|        for(int r=0;r<R;r++) sums[r][j]=fmaf(hx[r*stride*k+i+u],w,sums[r][j]);
+    $|        for(int r=0;r<R;r++) sums[r][j]=fmaf(__ldg(hx+r*stride*k+i+u),w,sums[r][j]);
     $|      }
     $|    }
     $|  }
@@ -80,9 +81,11 @@ fn projection() -> String {
     $|    int local=threadIdx.x/8*16+lane;
     $|    col[local]=sums[r][0];col[local+8]=sums[r][1];__syncthreads();
     $|    if constexpr(Partial){
-    $|      int base=r*width+blockIdx.x*256+threadIdx.x;
-    $|      reinterpret_cast<float*>(y)[base]=col[threadIdx.x];
-    $|      if(base+128<width)reinterpret_cast<float*>(y)[base+128]=col[threadIdx.x+128];
+    $|      int base=(r*gridDim.z)*width*0; // unused
+    $|      (void)base;
+    $|      int dst_off=r*(full?full:width)+blockIdx.x*256+threadIdx.x;
+    $|      reinterpret_cast<float*>(y)[dst_off]=col[threadIdx.x];
+    $|      if(blockIdx.x*256+threadIdx.x+128<width)reinterpret_cast<float*>(y)[dst_off+128]=col[threadIdx.x+128];
     $|      __syncthreads();
     $|    }else{
     $|    #pragma unroll
@@ -114,6 +117,11 @@ fn projection() -> String {
     $|  else dot_pair<12,R>(tr,hx,sv,y,k,n,gridDim.z,packed?0:shift,full);
     $|}
     $|OP mat_single(const char* b,const Matrix* m,const int* ids,const float* x,B* y){project<1>(b,m,ids,x,y);}
+    $|OP mat_single_2(const char* b,const Matrix* m,const int* ids,const float* x,B* y){project<2>(b,m,ids,x,y);}
+    $|OP mat_single_3(const char* b,const Matrix* m,const int* ids,const float* x,B* y){project<3>(b,m,ids,x,y);}
+    $|OP mat_single_4(const char* b,const Matrix* m,const int* ids,const float* x,B* y){project<4>(b,m,ids,x,y);}
+    $|OP mat_single_5(const char* b,const Matrix* m,const int* ids,const float* x,B* y){project<5>(b,m,ids,x,y);}
+    $|OP mat_single_6(const char* b,const Matrix* m,const int* ids,const float* x,B* y){project<6>(b,m,ids,x,y);}
     $|OP mat_four(const char* b,const Matrix* m,const int* ids,const float* x,B* y){project<4>(b,m,ids,x,y);}
     $|OP mat_tp(const char* b,const Matrix* m,const int* ids,const float* x,B* y,const Pair* p){project<1,true>(b,m,ids,x,y,p->rank);}
     $|OP mat_tp_four(const char* b,const Matrix* m,const int* ids,const float* x,B* y,const Pair* p){project<4,true>(b,m,ids,x,y,p->rank);}

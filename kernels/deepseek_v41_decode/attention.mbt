@@ -58,7 +58,7 @@ fn attention() -> String {
     $|  for(int j=tid/32;j<n;j+=8){
     $|    const B* key=j<nw?window+offsets[j]:pooled+offsets[j];
     $|    float d=0;
-    $|    for(int i=lane;i<512;i+=32)d+=query[i]*float(key[i]);
+    $|    for(int i=lane;i<512;i+=32)d=fmaf(query[i],float(__ldg(key+i)),d);
     $|    for(int s=16;s;s>>=1)d+=__shfl_xor_sync(0xffffffff,d,s);
     $|    if(!lane)weights[j]=d*0.044194173824f;
     $|  }
@@ -85,7 +85,7 @@ fn attention() -> String {
     $|  B* y=out+512*h;
     $|  FOR(i,512){
     $|    float z=0;
-    $|    for(int j=0;j<n;j++)z+=weights[j]*float(j<nw?window[offsets[j]+i]:pooled[offsets[j]+i]);
+    $|    for(int j=0;j<n;j++)z=fmaf(weights[j],float(__ldg((j<nw?window:pooled)+offsets[j]+i)),z);
     $|    y[i]=B(z);
     $|  }
     $|  __syncthreads();

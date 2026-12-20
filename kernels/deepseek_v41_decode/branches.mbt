@@ -42,7 +42,15 @@ fn branches() -> String {
     $|OP mix_logits(const B* x,const float* fn,float* p){
     $|  x+=blockIdx.y*4*H;p+=blockIdx.y*25;
     $|  int j=blockIdx.x;float v=0.f;
-    $|  FOR(i,4*H){float u=float(x[i]);v+=u*(j==24?u:fn[j*(4*H)+i]);}
+    $|  const uint2* xv=reinterpret_cast<const uint2*>(x);
+    $|  const float4* fv=reinterpret_cast<const float4*>(fn+j*(4*H));
+    $|  for(int i=threadIdx.x;i<(4*H)/4;i+=blockDim.x){
+    $|    uint2 xb=__ldg(xv+i);
+    $|    const B* b=reinterpret_cast<const B*>(&xb);
+    $|    float u0=float(b[0]),u1=float(b[1]),u2=float(b[2]),u3=float(b[3]);
+    $|    if(j==24){v+=u0*u0+u1*u1+u2*u2+u3*u3;}
+    $|    else{float4 f=__ldg(fv+i);v+=u0*f.x+u1*f.y+u2*f.z+u3*f.w;}
+    $|  }
     $|  v=sum256(v);if(!threadIdx.x)p[j]=v;
     $|}
     $|OP mix(const float* base,const float* scale,float* p){
@@ -79,11 +87,19 @@ fn branches() -> String {
     $|    x[j*H+i]=B(t);
     $|  }
     $|}
-    $|OP f16mv(const B* x,const __half* w,B* y){
+    $|  OP f16mv(const B* x,const __half* w,B* y){
     $|  int m=blockIdx.x*8+threadIdx.x/32,k=gridDim.x==3200?6144:gridDim.x==16?512:H;
     $|  x+=blockIdx.y*k;y+=blockIdx.y*gridDim.x*8;
+    $|  const uint4* xv=reinterpret_cast<const uint4*>(x);
+    $|  const uint4* wv=reinterpret_cast<const uint4*>(w+(long long)m*k);
     $|  float v=0;
-    $|  for(int i=threadIdx.x%32;i<k;i+=32)v+=float(x[i])*float(w[m*k+i]);
+    $|  for(int i=threadIdx.x&31;i<k/8;i+=32){
+    $|    uint4 xb=__ldg(xv+i), wb=__ldg(wv+i);
+    $|    const B* xp=reinterpret_cast<const B*>(&xb);
+    $|    const __half* wp=reinterpret_cast<const __half*>(&wb);
+    $|    #pragma unroll
+    $|    for(int q=0;q<8;q++) v=fmaf(float(xp[q]),float(wp[q]),v);
+    $|  }
     $|  for(int j=16;j;j>>=1)v+=__shfl_xor_sync(0xffffffff,v,j);
     $|  if(!(threadIdx.x&31))y[m]=B(v);
     $|}

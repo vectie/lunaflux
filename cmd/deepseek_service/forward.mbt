@@ -18,12 +18,19 @@ fn GPU::project(
   if g.split_k && g.rows < CHUNK && n != 129280 {
     let width = if slots == 14 || slots == 7 || n == 32768 { n / 2 } else { n }
     let parts = if slots == 8 || (slots == 1 && n <= 5120) { 16 } else { 4 }
+    let reuse = if g.rows >= 2 && g.rows <= 6 && (slots == 1 || slots == 8) {
+      g.rows
+    } else {
+      1
+    }
+    let sym = if reuse == 1 { "mat_split" } else { "mat_split_\{reuse}" }
     g.rows *= parts
     g.run(
-      "mat_split",
+      sym,
       (width + 255) / 256,
       [g.shard, w, "ids", "hx", "split", "link"],
       slots~,
+      reuse~,
     )
     g.rows /= parts
     g.run(
@@ -62,16 +69,24 @@ fn GPU::project(
     )
     return
   }
+  let head_reuse = if g.rows >= 2 && g.rows <= 6 && slots == 1 {
+    g.rows
+  } else {
+    group
+  }
+  let head_sym = if head_reuse == 1 {
+    "mat_single"
+  } else if group == 4 && g.rows == CHUNK {
+    "mat_four"
+  } else {
+    "mat_single_\{head_reuse}"
+  }
   g.run(
-    if group == 1 {
-      "mat_single"
-    } else {
-      "mat_four"
-    },
+    head_sym,
     n / 256,
     [g.shard, w, "ids", "hx", y],
     slots~,
-    reuse=group,
+    reuse=head_reuse,
   )
 }
 

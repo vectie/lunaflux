@@ -1,10 +1,15 @@
 ///|
+const ENGRAM_CACHE_SLOTS : Int32 = 65536
+
+///|
 priv struct Tables {
   files : Array[@root.ApprovedFile]
   map : Bytes
   profile : @model.Profile
   split : Array[Int32]
   rank : Int32
+  cache_keys : Array[FixedArray[Int32]]
+  cache_vals : Array[FixedArray[Byte]]
 }
 
 ///|
@@ -28,6 +33,8 @@ fn Tables::open(
     Bytes::from_array(@crypto.sha256(config)[:]),
   )
   let tables : Array[@root.ApprovedFile] = []
+  let cache_keys : Array[FixedArray[Int32]] = []
+  let cache_vals : Array[FixedArray[Byte]] = []
   errdefer (for f in tables {
     f.close()
   })
@@ -36,6 +43,8 @@ fn Tables::open(
       @root.ApprovedRelativeLocator::new("engram/engram-l\{l}-r\{rank}of2.bin"),
     )
     tables.push(f)
+    cache_keys.push(FixedArray::make(ENGRAM_CACHE_SLOTS, -1))
+    cache_vals.push(FixedArray::make(ENGRAM_CACHE_SLOTS * 512, b'\x00'))
     let total = p.engram_num_embeddings[j]
     @model.check_table(
       read(f, 0L, 48),
@@ -46,26 +55,48 @@ fn Tables::open(
       size=f.stamp().byte_count(),
     )
   }
-  { files: tables, map: lookup, profile: p, split, rank, }
+  { files: tables, map: lookup, profile: p, split, rank, cache_keys, cache_vals }
 }
 
 ///|
 fn Tables::rows(t : Tables, tokens : Array[Int32]) -> Bytes raise {
-  let b = @buffer.Buffer()
+  let out = FixedArray::make(t.files.length() * 6144, b'\x00')
+  let raw = FixedArray::make(264, b'\x00')
   for j, f in t.files {
     let ids = t.profile.engram_rows(t.map, j, tokens[:])
     let offset = if t.rank == 0 { 0 } else { t.split[j] }
-    for h in (12 * t.rank)..<(12 * t.rank + 12) {
-      let data = read(f, 4096L + (ids[h] - offset).to_int64() * 264L, 264)
-      for v in @model.decode_row(data) {
-        let u = v.reinterpret_as_uint()
-        let q = (u + 0x7fffU + ((u >> 16) & 1U)) >> 16
-        b.write_byte((q & 255U).to_byte())
-        b.write_byte((q >> 8).to_byte())
+    let keys = t.cache_keys[j]
+    let vals = t.cache_vals[j]
+    for hi in 0..<12 {
+      let row_id = ids[12 * t.rank + hi] - offset
+      let slot = row_id & (ENGRAM_CACHE_SLOTS - 1)
+      let dst = j * 6144 + hi * 512
+      let c_off = slot * 512
+      if keys[slot] == row_id {
+        vals.blit_to(out, len=512, src_offset=c_off, dst_offset=dst)
+      } else {
+        f.read_exactly_at(
+          raw,
+          destination_offset=0,
+          byte_count=264,
+          position=4096L + row_id.to_int64() * 264L,
+        )
+        let decoded = @model.decode_row(Bytes::from_array(raw[:]))
+        for k, v in decoded {
+          let u = v.reinterpret_as_uint()
+          let q = (u + 0x7fffU + ((u >> 16) & 1U)) >> 16
+          let lo = (q & 255U).to_byte()
+          let hi_b = (q >> 8).to_byte()
+          vals[c_off + k * 2] = lo
+          vals[c_off + k * 2 + 1] = hi_b
+          out[dst + k * 2] = lo
+          out[dst + k * 2 + 1] = hi_b
+        }
+        keys[slot] = row_id
       }
     }
   }
-  b.to_bytes()
+  Bytes::from_array(out[:])
 }
 
 ///|

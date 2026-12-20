@@ -1,3 +1,4 @@
+#define _POSIX_C_SOURCE 200809L
 #include "nccl_abi.h"
 
 #if defined(__linux__)
@@ -8,6 +9,7 @@
 #include <infiniband/verbs.h>
 #include <pthread.h>
 #include <sched.h>
+#include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -154,9 +156,10 @@ static void *lf_roce_proxy_main(void *arg) {
   while (atomic_load_explicit(&db->stop, memory_order_acquire) == 0) {
     uint32_t seq = atomic_load_explicit(&db->req_seq, memory_order_acquire);
     if (seq == last_seq) {
-      if (++idle_spins > 20000000U) {
-        sched_yield();
-        idle_spins = 20000000U;
+      if (++idle_spins > 5000000U) {
+        struct timespec ts = {0, 100000};
+        nanosleep(&ts, NULL);
+        idle_spins = 5000000U;
       }
       continue;
     }
