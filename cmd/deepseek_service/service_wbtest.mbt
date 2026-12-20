@@ -121,10 +121,11 @@ test "verification rolls back a rejected suffix on both ranks before the next ba
 ///|
 test "TP bounds protect the speculative KV window, paired compressor and two RoCE receive slots" {
   for n in 1..<(CHUNK + 1) {
-    assert_true(valid_tp(CAPACITY - n, n))
+    assert_eq(valid_tp(CAPACITY - n, n), n <= 6 || n == 8 || n == CHUNK)
     assert_false(valid_tp(CAPACITY - n + 1, n))
     assert_true(n.min(8) * 7 * 1152 * 2 <= 131072)
-    assert_true(n.min(4) * 5120 * 4 <= 131072)
+    assert_true(n.min(6) * 5120 * 4 <= 131072)
+    assert_true(n.min(4) * 12800 * 2 <= 131072)
     for pos in 129..<145 {
       let old = pos - 127
       let prev = (pos - 1) / 2
@@ -132,7 +133,7 @@ test "TP bounds protect the speculative KV window, paired compressor and two RoC
         let current = pos + j
         assert_true(old % 160 != current % 160)
         if n <= 6 && current % 2 == 0 {
-          assert_true(prev % 8 != current / 2 % 8)
+          assert_true(prev % 16 != current / 2 % 16)
         }
       }
     }
@@ -140,4 +141,56 @@ test "TP bounds protect the speculative KV window, paired compressor and two RoC
   assert_false(valid_tp(-1, 1))
   assert_false(valid_tp(0, 0))
   assert_false(valid_tp(0, CHUNK + 1))
+}
+
+///|
+test "1214 compressed backbone is distinct from the three draft layers" {
+  let ratio = Array::makei(43, attention_metadata)
+  assert_eq(ratio[:2].to_owned(), ["token0", "token0"])
+  for i in 2..<20 {
+    assert_eq(ratio[i], "token2")
+  }
+  for i in 20..<40 {
+    assert_eq(ratio[i], "token1")
+  }
+  for i in 40..<43 {
+    assert_eq(ratio[i], "token0")
+  }
+}
+
+///|
+test "prompt tails always use a legal graph and cover each token once" {
+  for n in 1..<(3 * CHUNK + 1) {
+    let mut pos = 0
+    while pos < n {
+      let rows = prefill_rows(n - pos, true)
+      assert_true(valid_tp(pos, rows))
+      assert_true(rows <= n - pos)
+      pos += rows
+    }
+    assert_eq(pos, n)
+  }
+  assert_eq(prefill_rows(7, true), 6)
+  assert_eq(prefill_rows(6, true), 6)
+  assert_eq(prefill_rows(8, false), 1)
+  assert_false(valid_tp(1, 8))
+  assert_false(valid_tp(1, CHUNK))
+}
+
+///|
+test "DSpark width tracks cumulative mass and cannot draft beyond EOS" {
+  fn width(p : Array[Float], eos : Int32) -> Int32 {
+    let b = @buffer.Buffer()
+    for i in 0..<6 {
+      b.write_int_le(if i == eos { 1 } else { 12 })
+    }
+    for x in p {
+      b.write_float_le(x)
+    }
+    draft_depth(b.to_bytes())
+  }
+  assert_eq(width([1, 1, 1, 1, 1], -1), 5)
+  assert_eq(width([1, 1, 1, 1, 1], 3), 2)
+  assert_eq(width([1, 1, 0.01, 1, 1], -1), 2)
+  assert_eq(width([0.01, 1, 1, 1, 1], -1), 0)
 }

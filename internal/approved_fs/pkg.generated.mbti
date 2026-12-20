@@ -26,6 +26,8 @@ pub fn open_inherited_root(Int32, @ref.Ref[Int32]) -> @approved_fs_capability.Na
 
 pub fn open_root(Bytes, @ref.Ref[Int32]) -> @approved_fs_capability.NativeApprovedHandle
 
+pub fn prefetch_at(@approved_fs_capability.NativeApprovedHandle, Int32, Int64) -> Int32
+
 pub fn prepare_worker_roots() -> @approved_fs_inheritance.WorkerApprovedRoots
 
 pub fn read_exact_at(@approved_fs_capability.NativeApprovedHandle, FixedArray[Byte], Int32, Int32, Int64) -> Int32

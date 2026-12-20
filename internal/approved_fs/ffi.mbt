@@ -105,3 +105,11 @@ extern "c" fn raw_worker_roots_is_closed(
 extern "c" fn raw_close_worker_roots(
   roots : @inheritance.WorkerApprovedRoots,
 ) -> Int32 = "lunaflux_approved_fs_worker_roots_close"
+
+///|
+#borrow(file)
+extern "c" fn raw_prefetch_at(
+  file : @cap.ApprovedHandle,
+  byte_count : Int32,
+  position : Int64,
+) -> Int32 = "lunaflux_approved_fs_prefetch_at"

@@ -23,12 +23,19 @@ fn dspark() -> String {
     $|  FOR(i,H)x[i]=B(float(x[i])*inv*float(w[i]));
     $|}
     $|// EXL3 4.0bpw (HB=8) projection for mtp.0.main_proj (15360 -> 5120).
-    $|OP mat_main_proj(const char* base,const Matrix* m,const float* hx,B* y){
-    $|  Matrix d=m[0];
-    $|  const auto tr=(const unsigned*)(base+d.tr);
-    $|  const auto sv=(const __half*)(base+d.sv);
-    $|  dot_pair<8,1>(tr,hx+(long long)blockIdx.y*15360,sv,y+(long long)blockIdx.y*H,15360,H,1);
+    $|template<int R>
+    $|__device__ __forceinline__ void main_proj(const char* base,const Matrix* m,const float* hx,B* y){
+    $|  const auto tr=(const unsigned*)(base+m->tr);
+    $|  const auto sv=(const __half*)(base+m->sv);
+    $|  dot_mma<8,R>(tr,hx+(long long)blockIdx.y*R*15360,sv,y+(long long)blockIdx.y*R*H,15360,H,1);
     $|}
+    $|OP mat_main_proj_1(const char* b,const Matrix* m,const float* hx,B* y){main_proj<1>(b,m,hx,y);}
+    $|OP mat_main_proj_2(const char* b,const Matrix* m,const float* hx,B* y){main_proj<2>(b,m,hx,y);}
+    $|OP mat_main_proj_3(const char* b,const Matrix* m,const float* hx,B* y){main_proj<3>(b,m,hx,y);}
+    $|OP mat_main_proj_4(const char* b,const Matrix* m,const float* hx,B* y){main_proj<4>(b,m,hx,y);}
+    $|OP mat_main_proj_5(const char* b,const Matrix* m,const float* hx,B* y){main_proj<5>(b,m,hx,y);}
+    $|OP mat_main_proj_6(const char* b,const Matrix* m,const float* hx,B* y){main_proj<6>(b,m,hx,y);}
+    $|OP mat_main_proj_8(const char* b,const Matrix* m,const float* hx,B* y){main_proj<8>(b,m,hx,y);}
     $|// Committed main KV ring for mtp.0..2 (136 slots prevents speculative overwrite).
     $|OP mtp_save_kv(const int* t,B* a,const B* w,B* ring){
     $|  t+=blockIdx.y*4;a+=blockIdx.y*512;
@@ -212,6 +219,13 @@ fn dspark() -> String {
     $|    }
     $|  }
     $|  __syncthreads();
+    $|  // Share the partition sum in the same 16-byte exchange as the top
+    $|  // logit. Local softmaxes alone overestimate the probability of a match.
+    $|  float peak=reinterpret_cast<float*>(p->tx)[0];
+    $|  float mass=0.f;
+    $|  for(int j=i;j<64640;j+=256)mass+=expf(float(x[j])-peak);
+    $|  mass=sum256(mass);
+    $|  if(!i)reinterpret_cast<float*>(p->tx)[2]=mass;
     $|  const uint4* other=exchange_pair(p,1);
     $|  if(!i){
     $|    float lv=reinterpret_cast<float*>(p->tx)[0];
@@ -219,6 +233,9 @@ fn dspark() -> String {
     $|    float pv=reinterpret_cast<const float*>(other)[0];
     $|    int pi=reinterpret_cast<const int*>(other)[1];
     $|    mtp_ids[R+1]=(pv>lv||(pv==lv&&pi<li))?pi:li;
+    $|    float pm=reinterpret_cast<const float*>(other)[2], peak2=fmaxf(lv,pv);
+    $|    float total=mass*expf(lv-peak2)+pm*expf(pv-peak2);
+    $|    mtp_ids[6+R]=__float_as_int(1.f/total);
     $|  }
     $|}
     $|OP markov_pick_0(const Pair* p,const B* y,int* ids){markov_pick_impl<0>(p,y,ids);}

@@ -1,0 +1,1852 @@
+{
+  "date": "2026-12-21",
+  "hardware": "two DGX Spark GB10, one RoCE rail",
+  "artifact": "deepseek-v4.1-flash-1214",
+  "tokenizer_sha256": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+  "temperature": 0,
+  "stream": true,
+  "thinking": false,
+  "parallel": 1,
+  "case_and_limit": [
+    [
+      "中国的首都是哪座城市？用一句话回答。",
+      28
+    ],
+    [
+      [
+        {
+          "role": "user",
+          "content": "我叫小林，请记住我的名字。"
+        },
+        {
+          "role": "assistant",
+          "content": "好的，小林。"
+        },
+        {
+          "role": "user",
+          "content": "我叫什么名字？"
+        }
+      ],
+      18
+    ],
+    [
+      "帮我写一句简短的中文欢迎语，给来参观未来科学城的小朋友。",
+      72
+    ],
+    [
+      "请从1数到50，用逗号分隔。",
+      64
+    ],
+    [
+      "9乘以7是多少？只回复数字。",
+      12
+    ],
+    [
+      "请解释白天的天空为什么是蓝色的。请用两句话。",
+      66
+    ],
+    [
+      "请原样抄写下面的文字，不要加前缀或标点：未来科学城东路桥跨过温榆河，连接未来中心和北侧产业园。今天我们在街区客厅见面，讨论周末活动。",
+      62
+    ],
+    [
+      "只输出以下 JSON，不做解释：{\"site\":\"MoonTown\",\"zone\":\"北京昌平\",\"event\":\"星空观测\",\"time\":\"19:30\",\"seats\":28,\"indoor\":false}",
+      56
+    ]
+  ],
+  "objective_case_limit_expected": [
+    [
+      "只输出答案数字：127 + 286 等于多少？",
+      12,
+      "413"
+    ],
+    [
+      "只回答英文单词：水的英文是什么？",
+      12,
+      "water"
+    ],
+    [
+      "只输出答案数字：7 的平方减去 13 是多少？",
+      12,
+      "36"
+    ],
+    [
+      "只输出大写字母：下面哪个选项是质数？ A.21 B.23 C.25",
+      10,
+      "B"
+    ],
+    [
+      "只输出数字：1 千米等于多少米？",
+      12,
+      "1000"
+    ],
+    [
+      "只输出城市名：中国的首都是哪里？",
+      8,
+      "北京"
+    ],
+    [
+      "只输出结果：把 abcde 倒过来。",
+      10,
+      "edcba"
+    ],
+    [
+      "只回复‘是’或‘否’：所有的正方形都是长方形吗？",
+      8,
+      "是"
+    ],
+    [
+      "只回复数字：8、4、5、1、3 的中位数是几？",
+      8,
+      "4"
+    ],
+    [
+      "只输出答案：英文词 cat 的复数形式是？",
+      8,
+      "cats"
+    ],
+    [
+      "只输出答案数字：如果手里有 12 个苹果，送出 5 个，又买了 2 个，还剩几个？",
+      8,
+      "9"
+    ],
+    [
+      "只输出数字：字符串 banana 中字母 a 出现了几次？",
+      8,
+      "3"
+    ]
+  ],
+  "sustained_case_and_limit": [
+    "请从1连续数到100，每个数字之间只写一个英文逗号，不写解释。",
+    196
+  ],
+  "retrieval_case_and_limit": [
+    "我们约定取件号是 6724。下面都是无关信息。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n小镇有一座桥，公园里有三棵树。\n取件号是什么？只回复数字。",
+    12
+  ],
+  "code_case_and_limit": [
+    "用 Python 实现一个滑动窗口函数，输入整数数组 nums 和正整数 k，输出每个完整窗口的最大值，时间复杂度 O(n)。请写可运行的函数和两条断言，最后解释为什么每个下标最多出队一次。",
+    768
+  ],
+  "metrics": "First eight suite cases discarded. Each warm record is a full eight-case pass. step = client decode milliseconds per server step. s = steps. first in ms, elapsed in seconds. decode = (visible tokens - requests) / decode seconds. e2e = visible tokens / elapsed. exact ignores case and surrounding whitespace.",
+  "reference": {
+    "reference_binary": "a3dde1a13a1956b58f58f252bebf962e07be6afce61a3e41949493c935362b02",
+    "reference_base": "83b5b7f186570f74066f31454b43f499d54a8628",
+    "reference_recipe": "0e04751f7cb69b62b1b5397820b3b281bea642be"
+  },
+  "original": {
+    "source": "03f5136e5d3c59cda86a624d3654b24cd92ee68f",
+    "binary_sha256": "2085619831657c7ce0b7c90579da66b493bda9da12cf26f6a84a30cc55bb9b14",
+    "cubin_sha256": "13a194928382ee4d1638f192d6fbc7cf892396be9ae763d851d38a702b35381f",
+    "current_expert_top_p": 0.7,
+    "objective_correct": 12,
+    "columns": [
+      "visible",
+      "decode_tps",
+      "total_s",
+      "e2e_tps",
+      "median_first_s",
+      "steps",
+      "accepted",
+      "proposed",
+      "ms_per_step"
+    ],
+    "mixed": [
+      [
+        199,
+        48.64361921323337,
+        6.5830028732307255,
+        30.229365508743463,
+        0.29495229898020625,
+        60,
+        138,
+        297,
+        65.44195075985044
+      ],
+      [
+        199,
+        48.728443839575,
+        6.566683530807495,
+        30.304490701644834,
+        0.2938764179125428,
+        60,
+        138,
+        297,
+        65.3280318947509
+      ],
+      [
+        199,
+        48.95664198121112,
+        6.519720587413758,
+        30.52278043696644,
+        0.29325579944998026,
+        60,
+        138,
+        297,
+        65.02352294822533
+      ]
+    ],
+    "continuous": [
+      [
+        196,
+        57.36694166260064,
+        3.870242910925299,
+        50.64281609991768,
+        0.4710726859048009,
+        33,
+        162,
+        162,
+        103.00515833395448
+      ],
+      [
+        196,
+        85.6141801715063,
+        2.624367701821029,
+        74.68465637036954,
+        0.34670762717723846,
+        33,
+        162,
+        162,
+        69.02000226193306
+      ],
+      [
+        196,
+        87.19523315811209,
+        2.5839719302020967,
+        75.85221716579194,
+        0.3476111460477114,
+        33,
+        162,
+        162,
+        67.76850861073895
+      ]
+    ],
+    "retrieval_first_s": 10.594408374745399,
+    "code_elapsed_s": 16.239890478085726,
+    "syntax": false,
+    "budget384_total_seconds": [
+      15.266,
+      10.87,
+      10.856
+    ],
+    "budget384_syntax_errors": 3
+  },
+  "sha256": {
+    "fixed_arm": "cfa9f584168342fd412226b4f4c242de68a0e751b782f55c5058b6a87e1bd15b",
+    "fixed_32_arm": "a87a18312dddcfad4b37642668f17200b188e742bfbd234d75d87e0498151eca",
+    "fixed_cubin": "ffcb896545a79dd1dcb4bc21815fd0e1231b9163a5224bdbd975f483b03b0f59",
+    "adaptive_arm": "a7d9fdf6bc8e3a14464412cb2c6e609cf771ff444d5b053f1783c66a5a73b1e0",
+    "adaptive_cubin": "9fec9e7d4e5c7226f0a6977b4d438440757415bf0ac47802db749e55ca5092de",
+    "adaptive_grouped_arm": "1d09d64d3bdc8b8ad316ddafc157407cc2b72500830dda63ec38ff66de9a999b",
+    "adaptive_grouped_32_arm": "b880a3ec90a25a5d9c0492f28463e33304838ebd3b8a528c28be4b6e20d040d5",
+    "adaptive_grouped_cubin": "631278fffd240d34d697fe8071bf77be9733108dd5f316f306d1c2b9fc30c973",
+    "adaptive_grouped_cuda": "171ad17f2fbef482922302164f23fe1ae5290b9e8b194eff754fd387895be365",
+    "final_arm": "cca6046bdda3f58e31d05bddf080e1fe997c6cc1a964119e2d80d46aa78e03e5",
+    "final_arm_32": "7b0fa03fcbf29c17e16002df94eaf2d0da358cafbf462be281695fdce5b486dd",
+    "final_cubin": "df549287d2f7287ba1a6aacb836c2c9c7a8fc5024291848041772d729cb950e7",
+    "final_cuda": "5d2860fda9e3bec043440038f61998bcefec40c0174eedee24fbe3d76ad695d5"
+  },
+  "matched_32k": {
+    "mean_per_prompt": [
+      {
+        "case": 1,
+        "p": 15,
+        "n": 5,
+        "reference_first_ms": 142.95,
+        "reference_decode_ms": 96.68,
+        "reference_steps": 2,
+        "fixed_first_ms": 223.21,
+        "fixed_decode_ms": 215.66,
+        "fixed_steps": 3,
+        "new_first_ms": 217.43,
+        "new_decode_ms": 174.19,
+        "new_steps": 3,
+        "extra_first_ms": 74.48,
+        "extra_decode_ms": 77.51
+      },
+      {
+        "case": 2,
+        "p": 24,
+        "n": 4,
+        "reference_first_ms": 158.75,
+        "reference_decode_ms": 38.85,
+        "reference_steps": 1,
+        "fixed_first_ms": 353.87,
+        "fixed_decode_ms": 84.28,
+        "fixed_steps": 1,
+        "new_first_ms": 345.61,
+        "new_decode_ms": 61.06,
+        "new_steps": 1,
+        "extra_first_ms": 186.86,
+        "extra_decode_ms": 22.21
+      },
+      {
+        "case": 3,
+        "p": 21,
+        "n": 13,
+        "reference_first_ms": 157.84,
+        "reference_decode_ms": 320.26,
+        "reference_steps": 8,
+        "fixed_first_ms": 298.27,
+        "fixed_decode_ms": 594.04,
+        "fixed_steps": 8,
+        "new_first_ms": 295.45,
+        "new_decode_ms": 469.13,
+        "new_steps": 9,
+        "extra_first_ms": 137.61,
+        "extra_decode_ms": 148.87
+      },
+      {
+        "case": 4,
+        "p": 16,
+        "n": 64,
+        "reference_first_ms": 142.35,
+        "reference_decode_ms": 477.7,
+        "reference_steps": 11,
+        "fixed_first_ms": 239.8,
+        "fixed_decode_ms": 818.44,
+        "fixed_steps": 12,
+        "new_first_ms": 236.52,
+        "new_decode_ms": 803.66,
+        "new_steps": 12,
+        "extra_first_ms": 94.17,
+        "extra_decode_ms": 325.96
+      },
+      {
+        "case": 5,
+        "p": 13,
+        "n": 1,
+        "reference_first_ms": 135.86,
+        "reference_decode_ms": 41.69,
+        "reference_steps": 1,
+        "fixed_first_ms": 187.24,
+        "fixed_decode_ms": 70.52,
+        "fixed_steps": 1,
+        "new_first_ms": 181.1,
+        "new_decode_ms": 40.92,
+        "new_steps": 1,
+        "extra_first_ms": 45.24,
+        "extra_decode_ms": -0.77
+      },
+      {
+        "case": 6,
+        "p": 18,
+        "n": 51,
+        "reference_first_ms": 153.51,
+        "reference_decode_ms": 841.47,
+        "reference_steps": 23,
+        "fixed_first_ms": 288.82,
+        "fixed_decode_ms": 1345.53,
+        "fixed_steps": 19,
+        "new_first_ms": 282.4,
+        "new_decode_ms": 1142.65,
+        "new_steps": 21,
+        "extra_first_ms": 128.89,
+        "extra_decode_ms": 301.18
+      },
+      {
+        "case": 7,
+        "p": 47,
+        "n": 24,
+        "reference_first_ms": 226.21,
+        "reference_decode_ms": 286.68,
+        "reference_steps": 7,
+        "fixed_first_ms": 475.12,
+        "fixed_decode_ms": 559.24,
+        "fixed_steps": 8,
+        "new_first_ms": 432.56,
+        "new_decode_ms": 463.24,
+        "new_steps": 8,
+        "extra_first_ms": 206.35,
+        "extra_decode_ms": 176.56
+      },
+      {
+        "case": 8,
+        "p": 45,
+        "n": 33,
+        "reference_first_ms": 225.16,
+        "reference_decode_ms": 248.51,
+        "reference_steps": 5,
+        "fixed_first_ms": 457.37,
+        "fixed_decode_ms": 429.4,
+        "fixed_steps": 6,
+        "new_first_ms": 408.89,
+        "new_decode_ms": 417.25,
+        "new_steps": 6,
+        "extra_first_ms": 183.73,
+        "extra_decode_ms": 168.74
+      }
+    ],
+    "decode_extra_from_more_steps_at_reference_cost_ms": 121.65,
+    "decode_extra_from_mean_step_cost_ms": 1098.61
+  },
+  "runs": {
+    "opt12c-full": {
+      "warm": [
+        {
+          "step": 71.1,
+          "s": 58,
+          "e2e": 29.4,
+          "decode": 45.35,
+          "first": 289,
+          "accepted": 136,
+          "proposed": 285,
+          "visible": 195,
+          "elapsed": 6.632
+        },
+        {
+          "step": 70.35,
+          "s": 58,
+          "e2e": 29.5,
+          "decode": 45.83,
+          "first": 296,
+          "accepted": 136,
+          "proposed": 285,
+          "visible": 195,
+          "elapsed": 6.609
+        },
+        {
+          "step": 71.05,
+          "s": 58,
+          "e2e": 29.34,
+          "decode": 45.38,
+          "first": 296,
+          "accepted": 136,
+          "proposed": 285,
+          "visible": 195,
+          "elapsed": 6.647
+        }
+      ],
+      "count": [
+        {
+          "step": 74.41,
+          "s": 33,
+          "e2e": 68.2,
+          "decode": 79.41,
+          "first": 418,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.874
+        },
+        {
+          "step": 72.18,
+          "s": 33,
+          "e2e": 70.71,
+          "decode": 81.86,
+          "first": 390,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.772
+        },
+        {
+          "step": 71.94,
+          "s": 33,
+          "e2e": 71.01,
+          "decode": 82.14,
+          "first": 386,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.76
+        }
+      ],
+      "retrieval": {
+        "step": 88.91,
+        "s": 1,
+        "e2e": 0.18,
+        "decode": 11.25,
+        "first": 10789,
+        "accepted": 1,
+        "proposed": 5,
+        "visible": 2,
+        "elapsed": 10.878
+      },
+      "code": {
+        "step": 80.7,
+        "s": 209,
+        "e2e": 35.72,
+        "decode": 36.94,
+        "first": 603,
+        "accepted": 415,
+        "proposed": 1041,
+        "visible": 624,
+        "elapsed": 17.469
+      },
+      "exact": 12,
+      "capacity": 540672,
+      "retrieved": "6724",
+      "answers": [
+        "413",
+        "Water",
+        "36",
+        "B",
+        "1000",
+        "北京",
+        "edcba",
+        "是",
+        "4",
+        "cats",
+        "9",
+        "3"
+      ],
+      "prompt_token_counts": [
+        15,
+        24,
+        21,
+        16,
+        13,
+        18,
+        47,
+        45,
+        17,
+        13,
+        19,
+        25,
+        15,
+        14,
+        15,
+        20,
+        23,
+        17,
+        34,
+        18,
+        26,
+        26,
+        26,
+        1198,
+        52
+      ],
+      "code_sha256": "a716d84e6908b83e6a799d7fada0675111ef879ad44ba03e2136f2433e1fde60",
+      "parse": true,
+      "outputs_identical_to_fixed": 49,
+      "same_text_1based": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "same_text_decode": [
+        57.26,
+        57.61,
+        57.01
+      ],
+      "window_case_tests": 21324,
+      "generated_assertions_passed": 2
+    },
+    "opt12c-32": {
+      "warm": [
+        {
+          "step": 70.8,
+          "s": 58,
+          "e2e": 29.44,
+          "decode": 45.54,
+          "first": 292,
+          "accepted": 136,
+          "proposed": 285,
+          "visible": 195,
+          "elapsed": 6.625
+        },
+        {
+          "step": 71.16,
+          "s": 58,
+          "e2e": 29.32,
+          "decode": 45.31,
+          "first": 296,
+          "accepted": 136,
+          "proposed": 285,
+          "visible": 195,
+          "elapsed": 6.651
+        },
+        {
+          "step": 71.0,
+          "s": 58,
+          "e2e": 29.34,
+          "decode": 45.41,
+          "first": 293,
+          "accepted": 136,
+          "proposed": 285,
+          "visible": 195,
+          "elapsed": 6.646
+        }
+      ],
+      "count": [
+        {
+          "step": 73.12,
+          "s": 33,
+          "e2e": 69.13,
+          "decode": 80.82,
+          "first": 422,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.835
+        },
+        {
+          "step": 71.75,
+          "s": 33,
+          "e2e": 70.94,
+          "decode": 82.36,
+          "first": 395,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.763
+        },
+        {
+          "step": 71.97,
+          "s": 33,
+          "e2e": 70.95,
+          "decode": 82.1,
+          "first": 387,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.762
+        }
+      ],
+      "retrieval": {
+        "step": 97.37,
+        "s": 1,
+        "e2e": 0.18,
+        "decode": 10.27,
+        "first": 10789,
+        "accepted": 1,
+        "proposed": 5,
+        "visible": 2,
+        "elapsed": 10.886
+      },
+      "code": {
+        "step": 80.51,
+        "s": 209,
+        "e2e": 35.83,
+        "decode": 37.02,
+        "first": 591,
+        "accepted": 415,
+        "proposed": 1041,
+        "visible": 624,
+        "elapsed": 17.418
+      },
+      "exact": 12,
+      "capacity": 32768,
+      "retrieved": "6724",
+      "answers": [
+        "413",
+        "Water",
+        "36",
+        "B",
+        "1000",
+        "北京",
+        "edcba",
+        "是",
+        "4",
+        "cats",
+        "9",
+        "3"
+      ],
+      "prompt_token_counts": [
+        15,
+        24,
+        21,
+        16,
+        13,
+        18,
+        47,
+        45,
+        17,
+        13,
+        19,
+        25,
+        15,
+        14,
+        15,
+        20,
+        23,
+        17,
+        34,
+        18,
+        26,
+        26,
+        26,
+        1198,
+        52
+      ],
+      "code_sha256": "a716d84e6908b83e6a799d7fada0675111ef879ad44ba03e2136f2433e1fde60",
+      "parse": true,
+      "outputs_identical_to_fixed": 49,
+      "same_text_1based": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "same_text_decode": [
+        57.42,
+        57.53,
+        57.26
+      ],
+      "window_case_tests": 21324,
+      "generated_assertions_passed": 2
+    },
+    "tf-opt12-full": {
+      "warm": [
+        {
+          "step": 40.83,
+          "s": 58,
+          "e2e": 52.12,
+          "decode": 78.97,
+          "first": 154,
+          "accepted": 141,
+          "proposed": 202,
+          "visible": 195,
+          "elapsed": 3.742
+        },
+        {
+          "step": 40.5,
+          "s": 58,
+          "e2e": 53.01,
+          "decode": 79.6,
+          "first": 157,
+          "accepted": 141,
+          "proposed": 201,
+          "visible": 195,
+          "elapsed": 3.678
+        },
+        {
+          "step": 40.32,
+          "s": 58,
+          "e2e": 53.23,
+          "decode": 79.97,
+          "first": 156,
+          "accepted": 141,
+          "proposed": 201,
+          "visible": 195,
+          "elapsed": 3.663
+        }
+      ],
+      "count": [
+        {
+          "step": 42.83,
+          "s": 33,
+          "e2e": 123.47,
+          "decode": 137.97,
+          "first": 174,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 1.587
+        },
+        {
+          "step": 42.89,
+          "s": 33,
+          "e2e": 123.93,
+          "decode": 137.77,
+          "first": 166,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 1.581
+        },
+        {
+          "step": 43.17,
+          "s": 33,
+          "e2e": 123.34,
+          "decode": 136.89,
+          "first": 165,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 1.589
+        }
+      ],
+      "retrieval": {
+        "step": 64.46,
+        "s": 1,
+        "e2e": 2.96,
+        "decode": 15.51,
+        "first": 611,
+        "accepted": 2,
+        "proposed": 4,
+        "visible": 2,
+        "elapsed": 0.675
+      },
+      "code": {
+        "step": 41.41,
+        "s": 204,
+        "e2e": 80.41,
+        "decode": 82.5,
+        "first": 232,
+        "accepted": 495,
+        "proposed": 661,
+        "visible": 698,
+        "elapsed": 8.68
+      },
+      "exact": 12,
+      "capacity": 32768,
+      "retrieved": "6724",
+      "answers": [
+        "413",
+        "Water",
+        "36",
+        "B",
+        "1000",
+        "北京",
+        "edcba",
+        "是",
+        "4",
+        "cats",
+        "9",
+        "3"
+      ],
+      "prompt_token_counts": [
+        15,
+        24,
+        21,
+        16,
+        13,
+        18,
+        47,
+        45,
+        17,
+        13,
+        19,
+        25,
+        15,
+        14,
+        15,
+        20,
+        23,
+        17,
+        34,
+        18,
+        26,
+        26,
+        26,
+        1198,
+        52
+      ],
+      "code_sha256": "6230f992943bc9455da333859ac68baca4bc7c759f6af4a34e0000f1c3ac0ec8",
+      "parse": true,
+      "outputs_identical_to_fixed": 48,
+      "same_text_1based": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "same_text_decode": [
+        104.97,
+        104.76,
+        105.37
+      ],
+      "window_case_tests": 21324,
+      "generated_assertions_passed": 1
+    },
+    "opt11full-1": {
+      "warm": [
+        {
+          "step": 76.82,
+          "s": 56,
+          "e2e": 26.91,
+          "decode": 44.63,
+          "first": 349,
+          "accepted": 143,
+          "proposed": 275,
+          "visible": 200,
+          "elapsed": 7.433
+        },
+        {
+          "step": 76.42,
+          "s": 56,
+          "e2e": 27.0,
+          "decode": 44.86,
+          "first": 349,
+          "accepted": 143,
+          "proposed": 275,
+          "visible": 200,
+          "elapsed": 7.408
+        },
+        {
+          "step": 76.62,
+          "s": 56,
+          "e2e": 26.92,
+          "decode": 44.75,
+          "first": 353,
+          "accepted": 143,
+          "proposed": 275,
+          "visible": 200,
+          "elapsed": 7.429
+        }
+      ],
+      "count": [
+        {
+          "step": 111.82,
+          "s": 33,
+          "e2e": 46.04,
+          "decode": 52.84,
+          "first": 567,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 4.257
+        },
+        {
+          "step": 78.09,
+          "s": 33,
+          "e2e": 65.69,
+          "decode": 75.67,
+          "first": 407,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.984
+        },
+        {
+          "step": 78.42,
+          "s": 33,
+          "e2e": 65.48,
+          "decode": 75.35,
+          "first": 405,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.993
+        }
+      ],
+      "retrieval": {
+        "step": 133.79,
+        "s": 1,
+        "e2e": 0.15,
+        "decode": 7.47,
+        "first": 12796,
+        "accepted": 1,
+        "proposed": 5,
+        "visible": 2,
+        "elapsed": 12.93
+      },
+      "code": {
+        "step": 106.48,
+        "s": 232,
+        "e2e": 29.87,
+        "decode": 31.05,
+        "first": 1004,
+        "accepted": 535,
+        "proposed": 1147,
+        "visible": 768,
+        "elapsed": 25.707
+      },
+      "exact": 12,
+      "capacity": 540672,
+      "retrieved": "6724",
+      "answers": [
+        "413",
+        "Water",
+        "36",
+        "B",
+        "1000",
+        "北京",
+        "edcba",
+        "是",
+        "4",
+        "cats",
+        "9",
+        "3"
+      ],
+      "prompt_token_counts": [
+        15,
+        24,
+        21,
+        16,
+        13,
+        18,
+        47,
+        45,
+        17,
+        13,
+        19,
+        25,
+        15,
+        14,
+        15,
+        20,
+        23,
+        17,
+        34,
+        18,
+        26,
+        26,
+        26,
+        1198,
+        52
+      ],
+      "code_sha256": "3557c4ec31f0f1ee0b04d5f5ce378918e794a8f5cd97b3625e09c08aa140c4c3",
+      "parse": false,
+      "outputs_identical_to_fixed": 40,
+      "same_text_1based": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "same_text_decode": [
+        54.49,
+        54.61,
+        54.53
+      ]
+    },
+    "opt12d-full": {
+      "warm": [
+        {
+          "step": 60.08,
+          "s": 61,
+          "e2e": 31.53,
+          "decode": 51.02,
+          "first": 293,
+          "accepted": 133,
+          "proposed": 191,
+          "visible": 195,
+          "elapsed": 6.184
+        },
+        {
+          "step": 60.41,
+          "s": 61,
+          "e2e": 31.44,
+          "decode": 50.75,
+          "first": 294,
+          "accepted": 133,
+          "proposed": 191,
+          "visible": 195,
+          "elapsed": 6.202
+        },
+        {
+          "step": 60.43,
+          "s": 61,
+          "e2e": 31.42,
+          "decode": 50.73,
+          "first": 292,
+          "accepted": 133,
+          "proposed": 191,
+          "visible": 195,
+          "elapsed": 6.206
+        }
+      ],
+      "count": [
+        {
+          "step": 72.58,
+          "s": 33,
+          "e2e": 69.69,
+          "decode": 81.41,
+          "first": 417,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.812
+        },
+        {
+          "step": 71.09,
+          "s": 33,
+          "e2e": 71.66,
+          "decode": 83.12,
+          "first": 389,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.735
+        },
+        {
+          "step": 71.41,
+          "s": 33,
+          "e2e": 71.36,
+          "decode": 82.74,
+          "first": 390,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.747
+        }
+      ],
+      "retrieval": {
+        "step": 72.68,
+        "s": 1,
+        "e2e": 0.18,
+        "decode": 13.76,
+        "first": 10791,
+        "accepted": 1,
+        "proposed": 1,
+        "visible": 2,
+        "elapsed": 10.864
+      },
+      "code": {
+        "step": 67.87,
+        "s": 217,
+        "e2e": 40.7,
+        "decode": 42.3,
+        "first": 603,
+        "accepted": 407,
+        "proposed": 672,
+        "visible": 624,
+        "elapsed": 15.331
+      },
+      "exact": 12,
+      "capacity": 540672,
+      "retrieved": "6724",
+      "answers": [
+        "413",
+        "Water",
+        "36",
+        "B",
+        "1000",
+        "北京",
+        "edcba",
+        "是",
+        "4",
+        "cats",
+        "9",
+        "3"
+      ],
+      "prompt_token_counts": [
+        15,
+        24,
+        21,
+        16,
+        13,
+        18,
+        47,
+        45,
+        17,
+        13,
+        19,
+        25,
+        15,
+        14,
+        15,
+        20,
+        23,
+        17,
+        34,
+        18,
+        26,
+        26,
+        26,
+        1198,
+        52
+      ],
+      "code_sha256": "a716d84e6908b83e6a799d7fada0675111ef879ad44ba03e2136f2433e1fde60",
+      "parse": true,
+      "outputs_identical_to_fixed": 49,
+      "same_text_1based": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "same_text_decode": [
+        62.07,
+        61.48,
+        61.53
+      ],
+      "window_case_tests": 21324,
+      "generated_assertions_passed": 2
+    },
+    "opt12e-32": {
+      "warm": [
+        {
+          "step": 59.4,
+          "s": 61,
+          "e2e": 32.13,
+          "decode": 51.61,
+          "first": 289,
+          "accepted": 133,
+          "proposed": 191,
+          "visible": 195,
+          "elapsed": 6.07
+        },
+        {
+          "step": 59.49,
+          "s": 61,
+          "e2e": 32.1,
+          "decode": 51.53,
+          "first": 291,
+          "accepted": 133,
+          "proposed": 191,
+          "visible": 195,
+          "elapsed": 6.074
+        },
+        {
+          "step": 59.21,
+          "s": 61,
+          "e2e": 32.22,
+          "decode": 51.78,
+          "first": 291,
+          "accepted": 133,
+          "proposed": 191,
+          "visible": 195,
+          "elapsed": 6.051
+        }
+      ],
+      "count": [
+        {
+          "step": 72.57,
+          "s": 33,
+          "e2e": 69.51,
+          "decode": 81.42,
+          "first": 425,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.82
+        },
+        {
+          "step": 71.9,
+          "s": 33,
+          "e2e": 71.07,
+          "decode": 82.19,
+          "first": 385,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.758
+        },
+        {
+          "step": 70.76,
+          "s": 33,
+          "e2e": 71.94,
+          "decode": 83.5,
+          "first": 389,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.724
+        }
+      ],
+      "retrieval": {
+        "step": 64.77,
+        "s": 1,
+        "e2e": 0.24,
+        "decode": 15.44,
+        "first": 8440,
+        "accepted": 1,
+        "proposed": 1,
+        "visible": 2,
+        "elapsed": 8.505
+      },
+      "code": {
+        "step": 68.1,
+        "s": 217,
+        "e2e": 40.67,
+        "decode": 42.16,
+        "first": 565,
+        "accepted": 407,
+        "proposed": 672,
+        "visible": 624,
+        "elapsed": 15.343
+      },
+      "exact": 12,
+      "capacity": 32768,
+      "retrieved": "6724",
+      "answers": [
+        "413",
+        "Water",
+        "36",
+        "B",
+        "1000",
+        "北京",
+        "edcba",
+        "是",
+        "4",
+        "cats",
+        "9",
+        "3"
+      ],
+      "prompt_token_counts": [
+        15,
+        24,
+        21,
+        16,
+        13,
+        18,
+        47,
+        45,
+        17,
+        13,
+        19,
+        25,
+        15,
+        14,
+        15,
+        20,
+        23,
+        17,
+        34,
+        18,
+        26,
+        26,
+        26,
+        1198,
+        52
+      ],
+      "code_sha256": "a716d84e6908b83e6a799d7fada0675111ef879ad44ba03e2136f2433e1fde60",
+      "parse": true,
+      "outputs_identical_to_fixed": 49,
+      "same_text_1based": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "same_text_decode": [
+        63.03,
+        62.75,
+        62.6
+      ],
+      "window_case_tests": 21324,
+      "generated_assertions_passed": 2
+    },
+    "opt12e-full": {
+      "warm": [
+        {
+          "step": 59.42,
+          "s": 61,
+          "e2e": 32.18,
+          "decode": 51.59,
+          "first": 292,
+          "accepted": 133,
+          "proposed": 191,
+          "visible": 195,
+          "elapsed": 6.06
+        },
+        {
+          "step": 59.4,
+          "s": 61,
+          "e2e": 32.13,
+          "decode": 51.61,
+          "first": 292,
+          "accepted": 133,
+          "proposed": 191,
+          "visible": 195,
+          "elapsed": 6.069
+        },
+        {
+          "step": 59.44,
+          "s": 61,
+          "e2e": 32.17,
+          "decode": 51.58,
+          "first": 289,
+          "accepted": 133,
+          "proposed": 191,
+          "visible": 195,
+          "elapsed": 6.062
+        }
+      ],
+      "count": [
+        {
+          "step": 73.0,
+          "s": 33,
+          "e2e": 69.18,
+          "decode": 80.95,
+          "first": 424,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.833
+        },
+        {
+          "step": 71.22,
+          "s": 33,
+          "e2e": 71.58,
+          "decode": 82.97,
+          "first": 388,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.738
+        },
+        {
+          "step": 71.56,
+          "s": 33,
+          "e2e": 71.34,
+          "decode": 82.58,
+          "first": 386,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.747
+        }
+      ],
+      "retrieval": {
+        "step": 62.8,
+        "s": 1,
+        "e2e": 0.23,
+        "decode": 15.92,
+        "first": 8453,
+        "accepted": 1,
+        "proposed": 1,
+        "visible": 2,
+        "elapsed": 8.516
+      },
+      "code": {
+        "step": 68.17,
+        "s": 217,
+        "e2e": 40.63,
+        "decode": 42.11,
+        "first": 565,
+        "accepted": 407,
+        "proposed": 672,
+        "visible": 624,
+        "elapsed": 15.358
+      },
+      "exact": 12,
+      "capacity": 540672,
+      "retrieved": "6724",
+      "answers": [
+        "413",
+        "Water",
+        "36",
+        "B",
+        "1000",
+        "北京",
+        "edcba",
+        "是",
+        "4",
+        "cats",
+        "9",
+        "3"
+      ],
+      "prompt_token_counts": [
+        15,
+        24,
+        21,
+        16,
+        13,
+        18,
+        47,
+        45,
+        17,
+        13,
+        19,
+        25,
+        15,
+        14,
+        15,
+        20,
+        23,
+        17,
+        34,
+        18,
+        26,
+        26,
+        26,
+        1198,
+        52
+      ],
+      "code_sha256": "a716d84e6908b83e6a799d7fada0675111ef879ad44ba03e2136f2433e1fde60",
+      "parse": true,
+      "outputs_identical_to_fixed": 49,
+      "same_text_1based": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "same_text_decode": [
+        62.74,
+        62.63,
+        62.81
+      ],
+      "window_case_tests": 21324,
+      "generated_assertions_passed": 2
+    },
+    "opt12f-32": {
+      "warm": [
+        {
+          "step": 58.83,
+          "s": 61,
+          "e2e": 32.56,
+          "decode": 52.11,
+          "first": 286,
+          "accepted": 133,
+          "proposed": 191,
+          "visible": 195,
+          "elapsed": 5.989
+        },
+        {
+          "step": 58.67,
+          "s": 61,
+          "e2e": 32.6,
+          "decode": 52.25,
+          "first": 291,
+          "accepted": 133,
+          "proposed": 191,
+          "visible": 195,
+          "elapsed": 5.981
+        },
+        {
+          "step": 58.18,
+          "s": 61,
+          "e2e": 32.8,
+          "decode": 52.69,
+          "first": 290,
+          "accepted": 133,
+          "proposed": 191,
+          "visible": 195,
+          "elapsed": 5.946
+        }
+      ],
+      "count": [
+        {
+          "step": 70.99,
+          "s": 33,
+          "e2e": 71.04,
+          "decode": 83.24,
+          "first": 416,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.759
+        },
+        {
+          "step": 70.26,
+          "s": 33,
+          "e2e": 72.61,
+          "decode": 84.1,
+          "first": 381,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.699
+        },
+        {
+          "step": 69.75,
+          "s": 33,
+          "e2e": 73.05,
+          "decode": 84.72,
+          "first": 381,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.683
+        }
+      ],
+      "retrieval": {
+        "step": 62.08,
+        "s": 1,
+        "e2e": 0.24,
+        "decode": 16.11,
+        "first": 8318,
+        "accepted": 1,
+        "proposed": 1,
+        "visible": 2,
+        "elapsed": 8.38
+      },
+      "code": {
+        "step": 66.28,
+        "s": 217,
+        "e2e": 41.79,
+        "decode": 43.31,
+        "first": 549,
+        "accepted": 407,
+        "proposed": 672,
+        "visible": 624,
+        "elapsed": 14.932
+      },
+      "exact": 12,
+      "capacity": 32768,
+      "retrieved": "6724",
+      "answers": [
+        "413",
+        "Water",
+        "36",
+        "B",
+        "1000",
+        "北京",
+        "edcba",
+        "是",
+        "4",
+        "cats",
+        "9",
+        "3"
+      ],
+      "prompt_token_counts": [
+        15,
+        24,
+        21,
+        16,
+        13,
+        18,
+        47,
+        45,
+        17,
+        13,
+        19,
+        25,
+        15,
+        14,
+        15,
+        20,
+        23,
+        17,
+        34,
+        18,
+        26,
+        26,
+        26,
+        1198,
+        52
+      ],
+      "code_sha256": "a716d84e6908b83e6a799d7fada0675111ef879ad44ba03e2136f2433e1fde60",
+      "parse": true,
+      "outputs_identical_to_fixed": 49,
+      "same_text_1based": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "same_text_decode": [
+        63.56,
+        63.62,
+        64.12
+      ],
+      "window_case_tests": 21324,
+      "generated_assertions_passed": 2
+    },
+    "opt12f-full": {
+      "warm": [
+        {
+          "step": 58.47,
+          "s": 61,
+          "e2e": 32.68,
+          "decode": 52.43,
+          "first": 287,
+          "accepted": 133,
+          "proposed": 191,
+          "visible": 195,
+          "elapsed": 5.966
+        },
+        {
+          "step": 58.98,
+          "s": 61,
+          "e2e": 32.42,
+          "decode": 51.98,
+          "first": 287,
+          "accepted": 133,
+          "proposed": 191,
+          "visible": 195,
+          "elapsed": 6.015
+        },
+        {
+          "step": 59.29,
+          "s": 61,
+          "e2e": 32.39,
+          "decode": 51.71,
+          "first": 289,
+          "accepted": 133,
+          "proposed": 191,
+          "visible": 195,
+          "elapsed": 6.02
+        }
+      ],
+      "count": [
+        {
+          "step": 71.19,
+          "s": 33,
+          "e2e": 70.81,
+          "decode": 83.01,
+          "first": 419,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.768
+        },
+        {
+          "step": 69.84,
+          "s": 33,
+          "e2e": 72.88,
+          "decode": 84.6,
+          "first": 385,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.69
+        },
+        {
+          "step": 70.66,
+          "s": 33,
+          "e2e": 72.12,
+          "decode": 83.62,
+          "first": 386,
+          "accepted": 162,
+          "proposed": 162,
+          "visible": 196,
+          "elapsed": 2.718
+        }
+      ],
+      "retrieval": {
+        "step": 61.56,
+        "s": 1,
+        "e2e": 0.24,
+        "decode": 16.24,
+        "first": 8291,
+        "accepted": 1,
+        "proposed": 1,
+        "visible": 2,
+        "elapsed": 8.352
+      },
+      "code": {
+        "step": 65.9,
+        "s": 217,
+        "e2e": 42.01,
+        "decode": 43.57,
+        "first": 555,
+        "accepted": 407,
+        "proposed": 672,
+        "visible": 624,
+        "elapsed": 14.855
+      },
+      "exact": 12,
+      "capacity": 540672,
+      "retrieved": "6724",
+      "answers": [
+        "413",
+        "Water",
+        "36",
+        "B",
+        "1000",
+        "北京",
+        "edcba",
+        "是",
+        "4",
+        "cats",
+        "9",
+        "3"
+      ],
+      "prompt_token_counts": [
+        15,
+        24,
+        21,
+        16,
+        13,
+        18,
+        47,
+        45,
+        17,
+        13,
+        19,
+        25,
+        15,
+        14,
+        15,
+        20,
+        23,
+        17,
+        34,
+        18,
+        26,
+        26,
+        26,
+        1198,
+        52
+      ],
+      "code_sha256": "a716d84e6908b83e6a799d7fada0675111ef879ad44ba03e2136f2433e1fde60",
+      "parse": true,
+      "outputs_identical_to_fixed": 49,
+      "same_text_1based": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "same_text_decode": [
+        64.11,
+        63.85,
+        63.95
+      ],
+      "window_case_tests": 21324,
+      "generated_assertions_passed": 2,
+      "reviewed_function_block": "\nfrom collections import deque\n\n\ndef sliding_window_max(nums, k):\n    \"\"\"\n    返回 nums 中每个长度为 k 的连续窗口的最大值。\n    时间复杂度 O(n)，空间复杂度 O(k)。\n    \"\"\"\n    if k <= 0 or k > len(nums):\n        return []\n\n    dq = deque()          # 存下标，对应值单调递减\n    result = []\n\n    for i, x in enumerate(nums):\n        # 1. 移除队首已滑出窗口的下标\n        while dq and dq[0] <= i - k:\n            dq.popleft()\n\n        # 2. 移除队尾所有不大于当前值的下标（它们不可能再成为最大值）\n        while dq and nums[dq[-1]] <= x:\n            dq.pop()\n\n        # 3. 当前下标入队\n        dq.append(i)\n\n        # 4. 窗口形成后记录队首（即当前窗口最大值）\n        if i >= k - 1:\n            result.append(nums[dq[0]])\n\n    return result\n\n\n# ---- 断言 ----\nassert sliding_window_max([1, 3, -1, -3, 5, 3, 6, 7], 3) == [3, 3, 5, 5, 6, 7]\nassert sliding_window_max([9, 11, 8, 5, 7, 3], 2) == [11, 11, 8, 7, 7]\n"
+    }
+  },
+  "additional_code_cases": [
+    [
+      "只输出一个带 python 标记的代码块。请实现 lower_bound(a, x)，在已排序的整数数组 a 中找出首个大于等于 x 的下标，若不存在返回 len(a)。不使用 bisect。写两条 assert。",
+      384
+    ],
+    [
+      "只输出一个带 python 标记的代码块。给定整数列表 nums 和 target，返回两数之和是 target 的两个不同下标，不存在时返回 None。函数名 two_sum，时间复杂度 O(n)。给两条 assert。",
+      384
+    ]
+  ],
+  "opt12d_extra": {
+    "lower_bound": 5544,
+    "two_sum": 22960,
+    "assertions": 4,
+    "code_wall_s": [
+      15.331,
+      14.998,
+      14.994
+    ],
+    "retrieval_first_s": [
+      10.791,
+      10.79,
+      10.795
+    ],
+    "same_code_three": true
+  },
+  "opt12e_extra": {
+    "lower_bound": 5544,
+    "two_sum": 22960,
+    "assertions": 4,
+    "code_wall_s": [
+      15.358,
+      14.954,
+      14.818
+    ],
+    "retrieval_first_s": [
+      8.453,
+      8.427,
+      8.435
+    ],
+    "same_code_three": true
+  },
+  "opt12f_extra": {
+    "lower_bound": 5544,
+    "two_sum": 22960,
+    "assertions": 4,
+    "code_wall_s": [
+      14.855,
+      14.477,
+      14.501
+    ],
+    "retrieval_first_s": [
+      8.291,
+      8.268,
+      8.276
+    ],
+    "same_code_three": true,
+    "budget384_code_block_matches": 3,
+    "budget384_total_seconds": [
+      8.885,
+      8.847,
+      8.803
+    ]
+  }
+}

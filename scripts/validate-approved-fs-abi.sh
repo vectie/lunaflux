@@ -48,7 +48,7 @@ fi
 
 if ! rg -q 'LF_APPROVED_IDENTITY_MISMATCH = 10' \
     internal/approved_fs/approved_fs_private.h ||
-  ! rg -q 'const STATUS_IDENTITY_MISMATCH : Int = 10' \
+  ! rg -q 'const STATUS_IDENTITY_MISMATCH : Int32 = 10' \
     runtime/approved_fs/api.mbt; then
   printf '%s\n' \
     'approved root identity native and MoonBit status values disagree' >&2

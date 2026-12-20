@@ -107,8 +107,10 @@ fn tp() -> String {
     $|// wo_b is row parallel. Reduce FP32 partial products before the
     $|// post transform so there is only one BF16 rounding per output.
     $|OP tp_sum(const Pair* p,const int* t,float* x){
-    $|  for(int row=0;row<t[3];row+=4){
-    $|    int count=min(4,t[3]-row)*(H/4);
+    $|  // A complete six-row verification fits in one 128 KiB RX slot.
+    $|  constexpr int stripe=8192/(H/4);
+    $|  for(int row=0;row<t[3];row+=stripe){
+    $|    int count=min(stripe,t[3]-row)*(H/4);
     $|    float* dst=x+row*H;
     $|    FOR(i,count)p->tx[i]=reinterpret_cast<const uint4*>(dst)[i];
     $|    const float* peer=reinterpret_cast<const float*>(exchange_pair(p,count));

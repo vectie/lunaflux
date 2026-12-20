@@ -194,16 +194,24 @@ fn GPU::load_shard(
     }
     let len = (hi - lo).to_int()
     let is_row_half = g.tp >= 0 &&
-      ((key.contains(".ffn.") &&
-        key.contains(".w2.") &&
-        key.has_suffix(".trellis")) ||
-      key.has_suffix(".engram.wkv.weight") ||
-      key.has_suffix(".markov_w2.weight"))
+      (
+        (
+          key.contains(".ffn.") &&
+          key.contains(".w2.") &&
+          key.has_suffix(".trellis")
+        ) ||
+        key.has_suffix(".engram.wkv.weight") ||
+        key.has_suffix(".markov_w2.weight")
+      )
     let strip = if g.tp >= 0 &&
-      ((key.contains(".ffn.") &&
-        !key.contains(".w2.") &&
-        key.has_suffix(".trellis")) ||
-      key == "head.trellis") {
+      (
+        (
+          key.contains(".ffn.") &&
+          !key.contains(".w2.") &&
+          key.has_suffix(".trellis")
+        ) ||
+        key == "head.trellis"
+      ) {
       guard t
         is { "shape": [Number(kt, ..), Number(nt, ..), Number(w, ..)], .. } &&
         kt > 0.0 &&
@@ -314,8 +322,10 @@ fn GPU::load_shard(
     }
     if !key.has_suffix(".trellis") {
       let reg_len = if g.tp >= 0 &&
-        (key.has_suffix(".engram.wkv.weight") ||
-        key.has_suffix(".markov_w2.weight")) {
+        (
+          key.has_suffix(".engram.wkv.weight") ||
+          key.has_suffix(".markov_w2.weight")
+        ) {
         (hi - lo).to_int64() / 2L
       } else {
         (hi - lo).to_int64()
@@ -475,7 +485,7 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
       ("pooled", 1024),
       ("attention", 65536),
       ("oa", 16384),
-      ("router", 768),
+      ("router", 384 * 4),
       ("ids", 24),
       ("prob", 24),
       ("gu", 14 * 4608),
@@ -496,7 +506,8 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
     g.buffer(name, bytes * CHUNK)
   }
   g.buffer("head_out", if g.tp >= 0 { 129280 * 6 } else { 258560 * 6 })
-  if g.split_k {
+  // Grouped experts use the split workspace even when dense splitting is off.
+  if g.tp >= 0 {
     g.buffer("split", 6 * 7 * 4 * 5120 * 4)
     g.view_slice("shared_split", "split", 1548288, 1892352)
   }
@@ -505,27 +516,15 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
   g.buffer("chosen", if g.tp >= 0 { 6 * 4 } else { 4 })
   g.buffer("best_val", 6 * 4)
   g.buffer("u_eid", (CHUNK * 6 + 1) * 4)
-  g.buffer("u_mask", (CHUNK * 6 + 1) * 4)
+  g.buffer("u_count", (CHUNK * 6 + 1) * 4)
   g.buffer("u_slots", (CHUNK * 6 + 1) * 32)
-  g.buffer("topp", 4)
-  let topp_val : Float = match @env.get_env_vars().get("LUNAFLUX_EXPERT_TOPP") {
-    Some("0.70") => 0.70
-    Some("0.75") => 0.75
-    Some("0.80") => 0.80
-    Some("0.85") => 0.85
-    Some("0.90") => 0.90
-    _ => 1.0
-  }
-  let tb = @buffer.Buffer()
-  tb.write_float_le(topp_val)
-  g.put("topp", tb.to_bytes())
   if g.tp >= 0 {
     g.buffer("cap", CHUNK * 3 * 5120 * 2)
     g.buffer("mtp_main", CHUNK * 5120 * 2)
     g.buffer("mtp_hx", CHUNK * 15360 * 4)
     g.buffer("mtp_dkv", 5 * 512 * 2)
     g.buffer("mtp_token", 5 * 4 * 4)
-    g.buffer("mtp_ids", 6 * 4)
+    g.buffer("mtp_ids", (6 + 5) * 4)
     for m in 0..<3 {
       g.buffer("mtp_ring\{m}", (128 + CHUNK) * 1024)
     }

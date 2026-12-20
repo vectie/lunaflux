@@ -1,62 +1,59 @@
 ///|
 /// Pure MoonBit AOT CUDA generator for Expert-Grouped Multi-Row MoE verification
-/// (`rows = 2..6`) and 8-row grouped prefill (`rows = 8, 32`).
+/// (`rows = 1..6`) and 8-row grouped prefill (`rows = 8, 32`).
 /// Uses Blackwell Tensor Core `dot_mma_grouped` (`m16n8k16`) with `__shared__`
-/// job tables (`STACK:0`) and 2-tile coalesced `uint4` prefetch.
+/// job tables (`STACK:0`) and register-resident EXL3 packets.
 fn grouped_moe() -> String {
   let code =
-    $|OP group_experts(const int* ids,int* u_eid,int* u_mask,int* u_slots,const int* tok){
-    $|  if(threadIdx.x)return;
-    $|  int rows=tok[3];
-    $|  int cap=rows*6+1;
-    $|  int u=0;
-    $|  for(int r=0;r<rows;r++){
-    $|    for(int j=0;j<6;j++){
-    $|      int e=ids[r*6+j];
-    $|      if(e<0)continue;
-    $|      int found=-1;
-    $|      for(int k=0;k<u;k++){if(u_eid[k]==e){found=k;break;}}
-    $|      if(found<0){
-    $|        found=u++;
-    $|        u_eid[found]=e;
-    $|        u_mask[found]=0;
-    $|        for(int q=0;q<6;q++)u_slots[found*6+q]=-1;
-    $|      }
-    $|      u_mask[found]|=(1<<r);
-    $|      u_slots[found*6+r]=j;
-    $|    }
+    $|// A 256-thread CTA covers at most 32 rows of six distinct picks.
+    $|// Fold the entire prompt stripe before dividing each expert's members
+    $|// into MMA tiles. A member encodes the original row * 6 + route slot.
+    $|// Only the row mask uses atomics. Job order follows the original picks.
+    $|__device__ __forceinline__ void make_jobs(const int* ids,int* eid,int* count,int* members,int rows){
+    $|  __shared__ unsigned mask[384];
+    $|  __shared__ int base[384][4], leaders[8];
+    $|  int i=threadIdx.x, warp=i/32, lane=i%32, size=rows*6;
+    $|  for(int k=i;k<384;k+=256)mask[k]=0;
+    $|  if(i<size)eid[i]=-1;
+    $|  __syncthreads();
+    $|  int e=i<size?ids[i]:-1;
+    $|  unsigned bit=e>=0?1u<<(i/6):0u;
+    $|  if(e>=0)atomicOr(mask+e,bit);
+    $|  __syncthreads();
+    $|  unsigned all=e>=0?mask[e]:0u;
+    $|  int ordinal=__popc(all&(bit-1u));
+    $|  bool lead=e>=0 && ordinal%8==0;
+    $|  unsigned votes=__ballot_sync(0xffffffff,lead);
+    $|  if(!lane)leaders[warp]=__popc(votes);
+    $|  __syncthreads();
+    $|  if(lead){
+    $|    int job=__popc(votes&((1u<<lane)-1u));
+    $|    for(int w=0;w<warp;++w)job+=leaders[w];
+    $|    base[e][ordinal/8]=job;
+    $|    eid[job]=e;
+    $|    count[job]=min(8,__popc(all)-ordinal);
     $|  }
-    $|  for(int k=u;k<cap;k++){u_eid[k]=-1;u_mask[k]=0;}
+    $|  __syncthreads();
+    $|  if(e>=0)members[base[e][ordinal/8]*8+ordinal%8]=i;
     $|}
-    $|// Group each 8-row prefill block (blockIdx.y = 0..rows/8-1) into up to 48 unique experts.
-    $|OP group_experts_8(const int* ids,int* u_eid,int* u_mask,int* u_slots){
-    $|  if(threadIdx.x)return;
-    $|  int blk=blockIdx.y;
-    $|  int base_r=blk*8;
-    $|  int base_u=blk*48;
-    $|  int u=0;
-    $|  for(int r=0;r<8;r++){
-    $|    for(int j=0;j<6;j++){
-    $|      int e=ids[(base_r+r)*6+j];
-    $|      if(e<0)continue;
-    $|      int found=-1;
-    $|      for(int k=0;k<u;k++){if(u_eid[base_u+k]==e){found=k;break;}}
-    $|      if(found<0){
-    $|        found=u++;
-    $|        u_eid[base_u+found]=e;
-    $|        u_mask[base_u+found]=0;
-    $|        for(int q=0;q<8;q++)u_slots[(base_u+found)*8+q]=-1;
-    $|      }
-    $|      u_mask[base_u+found]|=(1<<r);
-    $|      u_slots[(base_u+found)*8+r]=j;
-    $|    }
+    $|OP group_experts(const int* ids,int* eid,int* count,int* members,const int* tok){
+    $|  make_jobs(ids,eid,count,members,tok[3]);
+    $|}
+    $|// Job metadata is shared by the four warps in the projection block.
+    $|__device__ __forceinline__ int load_members(const int* count,const int* members,int job,int branch,int* ri,int* ds,int* hs){
+    $|  int m=threadIdx.x, n=count[job];
+    $|  if(m<n){
+    $|    int pick=members[job*8+m], r=pick/6, j=pick%6;
+    $|    int slot=branch<2?2*j+branch:j;
+    $|    ri[m]=r;ds[m]=slot;hs[m]=r*(branch<2?14:7)+slot;
     $|  }
-    $|  for(int k=u;k<48;k++){u_eid[base_u+k]=-1;u_mask[base_u+k]=0;}
+    $|  __syncthreads();
+    $|  return n;
     $|}
     $|// Tensor Core Split-K = 4 routed MoE w1/w3 (grid_x=9, grid_y=jobs*4, grid_z=2, STACK:0).
     $|template<int HB>
     $|__device__ __forceinline__ void mat_moe_gu_split_impl(
-    $|    const char* b,const Matrix* m,const int* u_eid,const int* u_mask,
+    $|    const char* b,const Matrix* m,const int* u_eid,const int* u_count,
     $|    const int* u_slots,const float* hx,float* pbuf){
     $|  int job=blockIdx.y>>2, part=blockIdx.y&3;
     $|  int e=u_eid[job];
@@ -64,19 +61,8 @@ fn grouped_moe() -> String {
     $|  int branch=blockIdx.z;
     $|  Matrix d=m[3*e+branch];
     $|  if(d.bits!=HB)return;
-    $|  __shared__ int s_ri[8], s_ds[8], s_hs[8], s_cnt;
-    $|  if(!threadIdx.x){
-    $|    int mask=u_mask[job], c=0;
-    $|    for(int r=0;r<6;r++){
-    $|      if((mask>>r)&1){
-    $|        int j=u_slots[job*6+r];
-    $|        s_ri[c]=r; s_ds[c]=j*2+branch; s_hs[c]=r*14+s_ds[c];
-    $|        c++;
-    $|      }
-    $|    }
-    $|    s_cnt=c;
-    $|  }
-    $|  __syncthreads();
+    $|  __shared__ int s_ri[8], s_ds[8], s_hs[8];
+    $|  int s_cnt=load_members(u_count,u_slots,job,branch,s_ri,s_ds,s_hs);
     $|  int k=H/4, ks=k*part;
     $|  const auto tr=reinterpret_cast<const unsigned*>(b+d.tr)+(long long)ks*1152*HB/64;
     $|  dot_mma_grouped<HB,true>(tr,hx,nullptr,nullptr,pbuf,H,ks,k,1152,2304,0,14,part,s_cnt,s_ri,s_ds,s_hs);
@@ -100,7 +86,7 @@ fn grouped_moe() -> String {
     $|// Tensor Core routed MoE w2 (k=1152, n=5120, grid_x=40, grid_y=jobs, grid_z=1, STACK:0).
     $|template<int HB>
     $|__device__ __forceinline__ void mat_moe_hb_impl(
-    $|    const char* b,const Matrix* m,const int* u_eid,const int* u_mask,
+    $|    const char* b,const Matrix* m,const int* u_eid,const int* u_count,
     $|    const int* u_slots,const float* hx,B* y,const Pair* p){
     $|  (void)p;
     $|  int job=blockIdx.y;
@@ -108,19 +94,8 @@ fn grouped_moe() -> String {
     $|  if(e<0)return;
     $|  Matrix d=m[3*e+2];
     $|  if(d.bits!=HB)return;
-    $|  __shared__ int s_ri[8], s_ds[8], s_hs[8], s_cnt;
-    $|  if(!threadIdx.x){
-    $|    int mask=u_mask[job], c=0;
-    $|    for(int r=0;r<6;r++){
-    $|      if((mask>>r)&1){
-    $|        int j=u_slots[job*6+r];
-    $|        s_ri[c]=r; s_ds[c]=j; s_hs[c]=r*7+j;
-    $|        c++;
-    $|      }
-    $|    }
-    $|    s_cnt=c;
-    $|  }
-    $|  __syncthreads();
+    $|  __shared__ int s_ri[8], s_ds[8], s_hs[8];
+    $|  int s_cnt=load_members(u_count,u_slots,job,2,s_ri,s_ds,s_hs);
     $|  const auto tr=(const unsigned*)(b+d.tr);
     $|  const auto sv=(const __half*)(b+d.sv);
     $|  dot_mma_grouped<HB,false>(tr,hx,sv,y,nullptr,1152,0,1152,H,H,0,7,0,s_cnt,s_ri,s_ds,s_hs);
@@ -131,7 +106,7 @@ fn grouped_moe() -> String {
     $|// Tensor Core 8-row grouped prefill MoE (grid_z==2: w1/w3 grid_x=9; grid_z==1: w2 grid_x=40).
     $|template<int HB>
     $|__device__ __forceinline__ void mat_moe_prefill_impl(
-    $|    const char* b,const Matrix* m,const int* u_eid,const int* u_mask,
+    $|    const char* b,const Matrix* m,const int* u_eid,const int* u_count,
     $|    const int* u_slots,const float* hx,B* y,const Pair* p){
     $|  int job=blockIdx.y;
     $|  int e=u_eid[job];
@@ -140,23 +115,8 @@ fn grouped_moe() -> String {
     $|  int branch=is_gu?blockIdx.z:2;
     $|  Matrix d=m[3*e+branch];
     $|  if(d.bits!=HB)return;
-    $|  int base_r=(job/48)*8;
-    $|  __shared__ int s_ri[8], s_ds[8], s_hs[8], s_cnt;
-    $|  if(!threadIdx.x){
-    $|    int mask=u_mask[job], c=0;
-    $|    for(int r=0;r<8;r++){
-    $|      if((mask>>r)&1){
-    $|        int j=u_slots[job*8+r];
-    $|        int gr=base_r+r;
-    $|        s_ri[c]=gr;
-    $|        s_ds[c]=is_gu?(j*2+branch):j;
-    $|        s_hs[c]=is_gu?(gr*14+s_ds[c]):(gr*7+j);
-    $|        c++;
-    $|      }
-    $|    }
-    $|    s_cnt=c;
-    $|  }
-    $|  __syncthreads();
+    $|  __shared__ int s_ri[8], s_ds[8], s_hs[8];
+    $|  int s_cnt=load_members(u_count,u_slots,job,branch,s_ri,s_ds,s_hs);
     $|  int k=is_gu?H:1152, n=is_gu?1152:H, full=is_gu?2304:H;
     $|  int shift=is_gu?(int(p->rank)*1152):0, os=is_gu?14:7;
     $|  const auto tr=(const unsigned*)(b+d.tr);
@@ -218,6 +178,7 @@ fn grouped_moe() -> String {
     $|  float v=wht(sum,scratch);
     $|  y[(long long)(r*os+ds)*full+shift+c]=B((v*(1.f/128.f))*float(reinterpret_cast<const __half*>(b+d.sv)[shift+c]));
     $|}
+    $|OP mat_shared_1_hb10(const char* b,const Matrix* m,const float* hx,float* tmp,const Pair* p){mat_shared_split_impl<1,10>(b,m,hx,tmp,p);}
     $|OP mat_shared_2_hb10(const char* b,const Matrix* m,const float* hx,float* tmp,const Pair* p){mat_shared_split_impl<2,10>(b,m,hx,tmp,p);}
     $|OP mat_shared_3_hb10(const char* b,const Matrix* m,const float* hx,float* tmp,const Pair* p){mat_shared_split_impl<3,10>(b,m,hx,tmp,p);}
     $|OP mat_shared_4_hb10(const char* b,const Matrix* m,const float* hx,float* tmp,const Pair* p){mat_shared_split_impl<4,10>(b,m,hx,tmp,p);}

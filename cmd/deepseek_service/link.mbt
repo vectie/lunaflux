@@ -55,20 +55,53 @@ fn Tables::open(
       size=f.stamp().byte_count(),
     )
   }
-  { files: tables, map: lookup, profile: p, split, rank, cache_keys, cache_vals }
+  {
+    files: tables,
+    map: lookup,
+    profile: p,
+    split,
+    rank,
+    cache_keys,
+    cache_vals,
+  }
 }
 
 ///|
 fn Tables::rows(t : Tables, tokens : Array[Int32]) -> Bytes raise {
-  let out = FixedArray::make(t.files.length() * 6144, b'\x00')
-  let raw = FixedArray::make(264, b'\x00')
+  t.read_rows(t.prefetch(tokens))
+}
+
+///|
+/// Queue misses for the entire verification or prompt block before waiting
+/// for any page. Cache replacement and exact reads still run in token order.
+fn Tables::prefetch(
+  t : Tables,
+  tokens : Array[Int32],
+) -> FixedArray[Int32] raise {
+  let indices = FixedArray::make(t.files.length() * 12, 0)
   for j, f in t.files {
     let ids = t.profile.engram_rows(t.map, j, tokens[:])
     let offset = if t.rank == 0 { 0 } else { t.split[j] }
+    for h in 0..<12 {
+      let row = ids[12 * t.rank + h] - offset
+      indices[j * 12 + h] = row
+      if t.cache_keys[j][row & (ENGRAM_CACHE_SLOTS - 1)] != row {
+        f.prefetch_at(position=4096L + row.to_int64() * 264L, byte_count=264)
+      }
+    }
+  }
+  indices
+}
+
+///|
+fn Tables::read_rows(t : Tables, indices : FixedArray[Int32]) -> Bytes raise {
+  let out = FixedArray::make(t.files.length() * 6144, b'\x00')
+  let raw = FixedArray::make(264, b'\x00')
+  for j, f in t.files {
     let keys = t.cache_keys[j]
     let vals = t.cache_vals[j]
     for hi in 0..<12 {
-      let row_id = ids[12 * t.rank + hi] - offset
+      let row_id = indices[12 * j + hi]
       let slot = row_id & (ENGRAM_CACHE_SLOTS - 1)
       let dst = j * 6144 + hi * 512
       let c_off = slot * 512

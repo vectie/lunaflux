@@ -55,7 +55,9 @@ async fn open_peer(
 
 ///|
 fn valid_tp(pos : Int32, rows : Int32) -> Bool {
-  pos >= 0 && rows > 0 && rows <= CHUNK && pos <= CAPACITY - rows
+  let decode = rows >= 1 && rows <= 6
+  let prefill = (rows == 8 || rows == CHUNK) && pos % 2 == 0
+  pos >= 0 && (decode || prefill) && pos <= CAPACITY - rows
 }
 
 ///|
@@ -75,11 +77,15 @@ fn stage_local(
   head : Bool,
 ) -> Unit raise {
   let pos = history.length()
-  let rows = []
+  let lookups = []
   for id in ids {
     guard id >= 0 && id < 129280 else { fail("invalid TP token") }
     history.push(id)
-    rows.push(t.rows(history))
+    lookups.push(t.prefetch(history))
+  }
+  let rows = []
+  for indices in lookups {
+    rows.push(t.read_rows(indices))
   }
   for j, l in [1, 14] {
     let buf = FixedArray::make(ids.length() * 12288, b'\x00')
@@ -159,6 +165,41 @@ async fn verify_rows(
 }
 
 ///|
+/// A correct draft prefix earns one more visible token per match. A
+/// rejected tail still pays for all of its routed projections. On the
+/// GB10 pair the first row costs ~39 ms and five more cost ~42 ms.
+/// Compare expected tokens per unit time, including the seed, at each
+/// possible depth. A proposal never supplies a target logit.
+fn draft_depth(bytes : Bytes) -> Int32 {
+  let seed_ms = 39.0F
+  let row_ms = 42.0F / 5.0F
+  let mut best = 1.0F / seed_ms
+  let mut width = 0
+  let mut probability = 1.0F
+  let mut expected = 1.0F
+  let mut cost = seed_ms
+  for j in 0..<5 {
+    // Verifying the preceding row already scores the end marker.
+    if le(bytes, 4 * (j + 1)) == 1 {
+      break
+    }
+    let p = Float::reinterpret_from_uint(
+      le(bytes, 4 * (6 + j)).reinterpret_as_uint(),
+    )
+    guard p > 0.0F && p <= 1.0F else { break }
+    probability *= p
+    expected += probability
+    cost += row_ms
+    let rate = expected / cost
+    if rate > best {
+      width = j + 1
+      best = rate
+    }
+  }
+  width
+}
+
+///|
 async fn dspark_draft(
   g : GPU,
   c : @socket.Tcp,
@@ -179,7 +220,7 @@ async fn dspark_draft(
     }
   }
   let bytes = g.get("mtp_ids")
-  let out = Array::makei(5, fn(i) { le(bytes, (i + 1) * 4) })
+  let out = Array::makei(draft_depth(bytes), fn(i) { le(bytes, (i + 1) * 4) })
   for v in out {
     guard v >= 0 && v < 129280 else { fail("invalid dspark prediction") }
   }

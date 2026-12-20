@@ -49,6 +49,7 @@ async test "approved root and file pin exact objects across namespace replacemen
     )
     let file = root.open_file(approved_locator("model.bin"))
     let bytes = FixedArray::make(3, b'\x00')
+    file.prefetch_at(position=0L, byte_count=3)
     file.read_exactly_at(bytes, destination_offset=0, byte_count=3, position=0L)
     assert_eq(bytes, FixedArray::from_array([b'o', b'l', b'd']))
     file.close()

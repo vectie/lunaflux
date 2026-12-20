@@ -386,3 +386,22 @@ pub fn ApprovedFile::read_immutable_snapshot(
   raise_operation_status(status.val, Read)
   snapshot
 }
+
+///|
+/// Hint that an upcoming absolute read will need these pages. Success
+/// never certifies residency or contents. Always perform the exact read.
+pub fn ApprovedFile::prefetch_at(
+  self : ApprovedFile,
+  byte_count~ : Int32,
+  position~ : Int64,
+) -> Unit raise ApprovedFsError {
+  if byte_count <= 0 ||
+    position < 0L ||
+    position > 0x7fffffffffffffffL - byte_count.to_int64() {
+    raise Invalid(ReadRange)
+  }
+  raise_operation_status(
+    @native.prefetch_at(self.handle, byte_count, position),
+    Read,
+  )
+}

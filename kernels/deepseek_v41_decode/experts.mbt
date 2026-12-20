@@ -2,7 +2,7 @@
 fn experts() -> String {
   let code =
     $|// Text router uses the text correction bias only for selection.
-    $|OP select6(const B* logits,const __half* bias,int* ids,float* weight,const float* topp_ptr){
+    $|OP select6(const float* logits,const __half* bias,int* ids,float* weight){
     $|  logits+=blockIdx.y*384;ids+=blockIdx.y*6;weight+=blockIdx.y*6;
     $|  // Warp-local candidates, lower index wins ties as in the serial scan.
     $|  int i=threadIdx.x;
@@ -28,23 +28,9 @@ fn experts() -> String {
     $|    }
     $|    if(!i){ids[slot]=id;total+=value[id];key[id]=-INFINITY;}
     $|  }
-    $|  if(!i){
-    $|    float topp=topp_ptr[0];
-    $|    if(topp>0.f && topp<0.999f){
-    $|      float thresh=topp*total, acc=0.f;
-    $|      int keep=0;
-    $|      for(int j=0;j<6;j++){
-    $|        acc+=value[ids[j]];
-    $|        keep=j+1;
-    $|        if(keep>=2 && acc>=thresh)break;
-    $|      }
-    $|      float kt=acc+1.e-20f;
-    $|      for(int j=0;j<keep;j++)weight[j]=1.5f*value[ids[j]]/kt;
-    $|      for(int j=keep;j<6;j++){ids[j]=-1;weight[j]=0.f;}
-    $|    }else{
-    $|      for(int j=0;j<6;j++)weight[j]=1.5f*value[ids[j]]/total;
-    $|    }
-    $|  }
+    $|  // The target always evaluates the complete top six. Biased order
+    $|  // selects the experts, it is not a descending mass order for pruning.
+    $|  if(!i)for(int j=0;j<6;j++)weight[j]=1.5f*(value[ids[j]]/total);
     $|}
     $|OP swiglu(const B* gate,B* act,const int* t){
     $|  int slot=blockIdx.y*7+blockIdx.z;gate+=slot*4608;const B* up=gate+2304;

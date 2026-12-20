@@ -190,6 +190,28 @@ int32_t lunaflux_approved_fs_is_closed(lf_approved_handle *handle) {
   return (state & LF_APPROVED_STATE_CLOSING) != 0;
 }
 
+/* Start an advisory read against the pinned descriptor only. No owned
+ * references, background workers or user buffers outlive the call. */
+MOONBIT_FFI_EXPORT
+int32_t lunaflux_approved_fs_prefetch_at(
+  lf_approved_handle *file, int32_t byte_count, int64_t position
+) {
+  if (byte_count <= 0 || position < 0 ||
+      position > INT64_MAX - (int64_t)byte_count) {
+    return LF_APPROVED_INVALID;
+  }
+  int fd = -1;
+  int32_t status = lf_begin_operation(file, LF_APPROVED_FILE, &fd);
+  if (status != LF_APPROVED_OK) return status;
+#if defined(__linux__) && defined(POSIX_FADV_WILLNEED)
+  /* Hints can be ignored by the filesystem. The normal exact read remains
+   * responsible for EOF and I/O errors, including on other platforms. */
+  (void)posix_fadvise(fd, (off_t)position, (off_t)byte_count, POSIX_FADV_WILLNEED);
+#endif
+  lf_end_operation(file);
+  return LF_APPROVED_OK;
+}
+
 MOONBIT_FFI_EXPORT
 int32_t lunaflux_approved_fs_read_exact_at(
   lf_approved_handle *file,

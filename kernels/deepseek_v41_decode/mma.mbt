@@ -2,15 +2,46 @@
 /// Pure MoonBit AOT CUDA codegen for Blackwell (`sm_121a`) Tensor Core
 /// `mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32` EXL3 dequant-into-registers.
 ///
-/// Uses 2-stage `cp.async.cg.shared.global` cross-iteration software pipelining
-/// (overlapping LPDDR5X fetch of K-tile `i+16` with `dp4a` + `mma.sync` on K-tile `i`)
-/// and `__shared__` job metadata (`STACK:0`).
+/// Each lane owns a circular EXL3 window. Decode directly into MMA operand
+/// pairs and keep the accumulation and the final Hadamard order unchanged.
 fn mma() -> String {
   let code =
-    $|__device__ __forceinline__ void cp_async_16(void* sm_ptr,const void* g_ptr){
-    $|  unsigned sm_addr=static_cast<unsigned>(__cvta_generic_to_shared(sm_ptr));
-    $|  asm volatile("cp.async.cg.shared.global [%0], [%1], 16;" :: "r"(sm_addr), "l"(g_ptr));
-    $|}
+    $|// Eight consecutive EXL3 values overlap by 16 minus the code width.
+    $|// Even at the last lane, the final state ends at the tile boundary.
+    $|template<int HB>
+    $|struct Packet {
+    $|  static_assert(HB==5 || HB==6 || HB==8 || HB==10 || HB==12);
+    $|  unsigned first,second,third;
+    $|  int skip;
+    $|  __device__ __forceinline__ Packet(const unsigned* t,int lane){
+    $|    int bit=lane*(4*HB)+(HB/2)-16;
+    $|    skip=bit&31;
+    $|    int word=bit>>5;
+    $|    first=t[word<0?4*HB-1:word];
+    $|    second=t[word+1];
+    $|    if constexpr(HB>8)third=t[min(word+2,4*HB-1)];
+    $|    else third=0;
+    $|  }
+    $|  __device__ __forceinline__ void fragments(unsigned (&f)[4]) const {
+    $|    unsigned a=__funnelshift_l(second,first,skip);
+    $|    unsigned b=__funnelshift_l(third,second,skip);
+    $|    unsigned code[8];
+    $|    #pragma unroll
+    $|    for(int j=0;j<8;j++){
+    $|      int shift=((j+1)*HB)/2-HB/2;
+    $|      unsigned word=shift<32?__funnelshift_l(b,a,shift):(b<<(shift-32));
+    $|      // The byte sum is in [0,1020], exactly representable in the
+    $|      // mantissa of half(1024). Construct both operands without int->float.
+    $|      code[j]=__dp4a((word>>16)*0x83DCD12Du,0x01010101u,0x6400u);
+    $|    }
+    $|    #pragma unroll
+    $|    for(int j=0;j<4;j++){
+    $|      __half2 pair=__halves2half2(__ushort_as_half(code[2*j]),__ushort_as_half(code[2*j+1]));
+    $|      __half2 w=__hfma2(pair,__float2half2_rn(0.00676727294921875f),__float2half2_rn(-10.3828125f));
+    $|      f[j]=__half_as_ushort(w.x)|(unsigned(__half_as_ushort(w.y))<<16);
+    $|    }
+    $|  }
+    $|};
     $|template<int HB,int R,bool Partial=false>
     $|__device__ __forceinline__ void dot_mma(
     $|    const unsigned* __restrict__ tr,const float* __restrict__ hx,
@@ -18,33 +49,16 @@ fn mma() -> String {
     $|  constexpr int words=HB*4;
     $|  const int warp=threadIdx.x>>5, wtid=threadIdx.x&31;
     $|  const int gid=wtid>>2, tig=wtid&3;
-    $|  __shared__ alignas(16) unsigned sm_tile[4][2][2][words];
     $|  __shared__ float out_s[R][128];
     $|  __shared__ float tmp[128];
     $|  float d[2][4]={};
     $|  const int base_tile=blockIdx.x*8+offset/16+warp*2;
     $|  const int nt=n/16;
     $|  const float* hxr=(gid<R)?(hx+(long long)gid*stride*k):nullptr;
-    $|  if(k>0 && wtid<HB){
-    $|    const unsigned* t0=tr+(long long)base_tile*words;
-    $|    if(base_tile<nt)cp_async_16(reinterpret_cast<uint4*>(sm_tile[warp][0][0])+wtid,reinterpret_cast<const uint4*>(t0)+wtid);
-    $|    if(base_tile+1<nt)cp_async_16(reinterpret_cast<uint4*>(sm_tile[warp][0][1])+wtid,reinterpret_cast<const uint4*>(t0+words)+wtid);
-    $|  }
-    $|  asm volatile("cp.async.commit_group;");
+    $|  #pragma unroll 2
     $|  for(int i=0;i<k;i+=16){
-    $|    int st=(i>>4)&1, nxt=st^1;
-    $|    if(i+16<k){
-    $|      if(wtid<HB){
-    $|        const unsigned* tn=tr+((long long)((i+16)>>4)*nt+base_tile)*words;
-    $|        if(base_tile<nt)cp_async_16(reinterpret_cast<uint4*>(sm_tile[warp][nxt][0])+wtid,reinterpret_cast<const uint4*>(tn)+wtid);
-    $|        if(base_tile+1<nt)cp_async_16(reinterpret_cast<uint4*>(sm_tile[warp][nxt][1])+wtid,reinterpret_cast<const uint4*>(tn+words)+wtid);
-    $|      }
-    $|      asm volatile("cp.async.commit_group;");
-    $|      asm volatile("cp.async.wait_group 1;");
-    $|    }else{
-    $|      asm volatile("cp.async.wait_group 0;");
-    $|    }
-    $|    __syncwarp();
+    $|    const unsigned* t=tr+((long long)(i/16)*nt+base_tile)*words;
+    $|    Packet<HB> left(t,wtid),right(t+words,wtid);
     $|    unsigned b0=0u, b1=0u;
     $|    if(hxr){
     $|      __half2 h0=__float22half2_rn(make_float2(__ldg(hxr+i+2*tig),__ldg(hxr+i+2*tig+1)));
@@ -55,34 +69,13 @@ fn mma() -> String {
     $|    #pragma unroll
     $|    for(int ti=0;ti<2;ti++){
     $|      if(base_tile+ti>=nt)continue;
-    $|      const unsigned* ts=sm_tile[warp][st][ti];
-    $|      int base_bit=gid*HB*16+16;
-    $|      float w[8];
-    $|      #pragma unroll
-    $|      for(int q=0;q<8;q++){
-    $|        int p=tig*8+q;
-    $|        int ab=base_bit+(((p+1)*HB)>>1);
-    $|        int aw=ab>>5;
-    $|        unsigned lo=ts[aw?aw-1:words-1];
-    $|        unsigned hi=(aw<words)?ts[aw]:0u;
-    $|        unsigned stw=__funnelshift_l(hi,lo,ab&31)>>16;
-    $|        unsigned z=stw*0x83DCD12Du, h;
-    $|        asm("dp4a.u32.u32 %0, %1, 0x01010101, 1024;" : "=r"(h) : "r"(z));
-    $|        w[q]=fmaf((float)h,0.00676727294921875f,-10.3828125f);
-    $|      }
-    $|      __half2 ha0=__float22half2_rn(make_float2(w[0],w[1]));
-    $|      __half2 ha1=__float22half2_rn(make_float2(w[4],w[5]));
-    $|      __half2 ha2=__float22half2_rn(make_float2(w[2],w[3]));
-    $|      __half2 ha3=__float22half2_rn(make_float2(w[6],w[7]));
-    $|      unsigned a0=*reinterpret_cast<unsigned*>(&ha0);
-    $|      unsigned a1=*reinterpret_cast<unsigned*>(&ha1);
-    $|      unsigned a2=*reinterpret_cast<unsigned*>(&ha2);
-    $|      unsigned a3=*reinterpret_cast<unsigned*>(&ha3);
+    $|      unsigned frag[4];
+    $|      (ti?right:left).fragments(frag);
     $|      asm volatile(
     $|        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 "
     $|        "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};"
     $|        : "+f"(d[ti][0]), "+f"(d[ti][1]), "+f"(d[ti][2]), "+f"(d[ti][3])
-    $|        : "r"(a0), "r"(a1), "r"(a2), "r"(a3), "r"(b0), "r"(b1));
+    $|        : "r"(frag[0]), "r"(frag[2]), "r"(frag[1]), "r"(frag[3]), "r"(b0), "r"(b1));
     $|    }
     $|  }
     $|  int r0=2*tig, r1=r0+1;
@@ -106,7 +99,7 @@ fn mma() -> String {
     $|    }
     $|  }
     $|}
-    $|// Tensor Core grouped MoE dot product for 1..8 active rows (cp.async 2-stage pipeline + STACK:0).
+    $|// Tensor Core grouped MoE dot product for 1..8 active rows using the same packet layout as dense projections.
     $|template<int HB,bool Partial=false>
     $|__device__ __forceinline__ void dot_mma_grouped(
     $|    const unsigned* __restrict__ tr,const float* __restrict__ hx,
@@ -115,70 +108,52 @@ fn mma() -> String {
     $|  constexpr int words=HB*4;
     $|  const int warp=threadIdx.x>>5, wtid=threadIdx.x&31;
     $|  const int gid=wtid>>2, tig=wtid&3;
-    $|  __shared__ alignas(16) unsigned sm_tile[4][2][2][words];
     $|  __shared__ float out_s[8][128];
     $|  __shared__ float tmp[128];
     $|  float d[2][4]={};
     $|  const int base_tile=blockIdx.x*8+warp*2;
     $|  const int nt=n/16;
     $|  const float* hxp=(gid<cnt)?(hx+(long long)s_hs[gid]*k_full+ks):nullptr;
-    $|  if(k>0 && wtid<HB){
-    $|    const unsigned* t0=tr+(long long)base_tile*words;
-    $|    cp_async_16(reinterpret_cast<uint4*>(sm_tile[warp][0][0])+wtid,reinterpret_cast<const uint4*>(t0)+wtid);
-    $|    cp_async_16(reinterpret_cast<uint4*>(sm_tile[warp][0][1])+wtid,reinterpret_cast<const uint4*>(t0+words)+wtid);
+    $|  // Neighbouring lanes share EXL3 words. Fetch each aligned uint4 once
+    $|  // per warp, then let lanes read their overlapping windows locally.
+    $|  // Split Gate/Up needs one stage. Down and prompt projections use two.
+    $|  constexpr int depth=Partial?1:2;
+    $|  static_assert(words/2<=32 && H%(16*depth)==0 && 1152%(16*depth)==0);
+    $|  __shared__ __align__(16) unsigned stage[4][2*words];
+    $|  const unsigned* first=tr+base_tile*words;
+    $|  uint4 ring[depth];
+    $|  #pragma unroll
+    $|  for(int z=0;z<depth;z++){
+    $|    if(wtid<words/2)ring[z]=__ldg((const uint4*)(first+nt*words*z)+wtid);
     $|  }
-    $|  asm volatile("cp.async.commit_group;");
-    $|  for(int i=0;i<k;i+=16){
-    $|    int st=(i>>4)&1, nxt=st^1;
-    $|    if(i+16<k){
-    $|      if(wtid<HB){
-    $|        const unsigned* tn=tr+((long long)((i+16)>>4)*nt+base_tile)*words;
-    $|        cp_async_16(reinterpret_cast<uint4*>(sm_tile[warp][nxt][0])+wtid,reinterpret_cast<const uint4*>(tn)+wtid);
-    $|        cp_async_16(reinterpret_cast<uint4*>(sm_tile[warp][nxt][1])+wtid,reinterpret_cast<const uint4*>(tn+words)+wtid);
-    $|      }
-    $|      asm volatile("cp.async.commit_group;");
-    $|      asm volatile("cp.async.wait_group 1;");
-    $|    }else{
-    $|      asm volatile("cp.async.wait_group 0;");
-    $|    }
-    $|    __syncwarp();
-    $|    unsigned b0=0u, b1=0u;
-    $|    if(hxp){
-    $|      __half2 h0=__float22half2_rn(make_float2(__ldg(hxp+i+2*tig),__ldg(hxp+i+2*tig+1)));
-    $|      __half2 h1=__float22half2_rn(make_float2(__ldg(hxp+i+2*tig+8),__ldg(hxp+i+2*tig+9)));
-    $|      b0=*reinterpret_cast<unsigned*>(&h0);
-    $|      b1=*reinterpret_cast<unsigned*>(&h1);
-    $|    }
+    $|  for(int q=0;q<k;q+=16*depth){
     $|    #pragma unroll
-    $|    for(int ti=0;ti<2;ti++){
-    $|      const unsigned* ts=sm_tile[warp][st][ti];
-    $|      int base_bit=gid*HB*16+16;
-    $|      float w[8];
-    $|      #pragma unroll
-    $|      for(int q=0;q<8;q++){
-    $|        int p=tig*8+q;
-    $|        int ab=base_bit+(((p+1)*HB)>>1);
-    $|        int aw=ab>>5;
-    $|        unsigned lo=ts[aw?aw-1:words-1];
-    $|        unsigned hi=(aw<words)?ts[aw]:0u;
-    $|        unsigned stw=__funnelshift_l(hi,lo,ab&31)>>16;
-    $|        unsigned z=stw*0x83DCD12Du, h;
-    $|        asm("dp4a.u32.u32 %0, %1, 0x01010101, 1024;" : "=r"(h) : "r"(z));
-    $|        w[q]=fmaf((float)h,0.00676727294921875f,-10.3828125f);
+    $|    for(int z=0;z<depth;z++){
+    $|      int i=q+16*z;
+    $|      __syncwarp();
+    $|      if(wtid<words/2){
+    $|        ((uint4*)stage[warp])[wtid]=ring[z];
+    $|        if(i+16*depth<k)ring[z]=__ldg((const uint4*)(first+nt*words*(i/16+depth))+wtid);
     $|      }
-    $|      __half2 ha0=__float22half2_rn(make_float2(w[0],w[1]));
-    $|      __half2 ha1=__float22half2_rn(make_float2(w[4],w[5]));
-    $|      __half2 ha2=__float22half2_rn(make_float2(w[2],w[3]));
-    $|      __half2 ha3=__float22half2_rn(make_float2(w[6],w[7]));
-    $|      unsigned a0=*reinterpret_cast<unsigned*>(&ha0);
-    $|      unsigned a1=*reinterpret_cast<unsigned*>(&ha1);
-    $|      unsigned a2=*reinterpret_cast<unsigned*>(&ha2);
-    $|      unsigned a3=*reinterpret_cast<unsigned*>(&ha3);
-    $|      asm volatile(
-    $|        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 "
-    $|        "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};"
-    $|        : "+f"(d[ti][0]), "+f"(d[ti][1]), "+f"(d[ti][2]), "+f"(d[ti][3])
-    $|        : "r"(a0), "r"(a1), "r"(a2), "r"(a3), "r"(b0), "r"(b1));
+    $|      __syncwarp();
+    $|      Packet<HB> left(stage[warp],wtid),right(stage[warp]+words,wtid);
+    $|      unsigned b0=0u, b1=0u;
+    $|      if(hxp){
+    $|        __half2 h0=__float22half2_rn(make_float2(__ldg(hxp+i+2*tig),__ldg(hxp+i+2*tig+1)));
+    $|        __half2 h1=__float22half2_rn(make_float2(__ldg(hxp+i+2*tig+8),__ldg(hxp+i+2*tig+9)));
+    $|        b0=*reinterpret_cast<unsigned*>(&h0);
+    $|        b1=*reinterpret_cast<unsigned*>(&h1);
+    $|      }
+    $|      #pragma unroll
+    $|      for(int ti=0;ti<2;ti++){
+    $|        unsigned frag[4];
+    $|        (ti?right:left).fragments(frag);
+    $|        asm volatile(
+    $|          "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 "
+    $|          "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};"
+    $|          : "+f"(d[ti][0]), "+f"(d[ti][1]), "+f"(d[ti][2]), "+f"(d[ti][3])
+    $|          : "r"(frag[0]), "r"(frag[2]), "r"(frag[1]), "r"(frag[3]), "r"(b0), "r"(b1));
+    $|      }
     $|    }
     $|  }
     $|  int r0=2*tig, r1=r0+1;
@@ -199,6 +174,17 @@ fn mma() -> String {
     $|    }
     $|  }
     $|}
+    $|// In prefill consecutive rows are 8192 apart, each rank consumes 4096.
+    $|template<int HB>
+    $|__device__ __forceinline__ void wo8(const char* b,const Matrix* m,const float* hx,B* out,int shift){
+    $|  const unsigned* w=(const unsigned*)(b+m->tr)+(long long)shift*H*HB/64;
+    $|  dot_mma<HB,8,true>(w,hx+blockIdx.y*8*8192+shift,nullptr,out+blockIdx.y*8*H*2,4096,H,2,0,H,H);
+    $|}
+    $|OP mat_wo8_hb5(const char* b,const Matrix* m,const float* hx,B* out,const Pair* p){wo8<5>(b,m,hx,out,4096*p->rank);}
+    $|OP mat_wo8_hb6(const char* b,const Matrix* m,const float* hx,B* out,const Pair* p){wo8<6>(b,m,hx,out,4096*p->rank);}
+    $|OP mat_wo8_hb8(const char* b,const Matrix* m,const float* hx,B* out,const Pair* p){wo8<8>(b,m,hx,out,4096*p->rank);}
+    $|OP mat_wo8_hb10(const char* b,const Matrix* m,const float* hx,B* out,const Pair* p){wo8<10>(b,m,hx,out,4096*p->rank);}
+    $|OP mat_wo8_hb12(const char* b,const Matrix* m,const float* hx,B* out,const Pair* p){wo8<12>(b,m,hx,out,4096*p->rank);}
     $|template<int R>
     $|__device__ __forceinline__ void head_tp_mma(const char* base,const Matrix* m,const float* hx,B* y,const Pair* p){
     $|  int row=blockIdx.y*R;
@@ -207,6 +193,7 @@ fn mma() -> String {
     $|  const auto sv=(const __half*)(base+d.sv)+int(p->rank)*64640;
     $|  dot_mma<12,R>(tr,hx+(long long)row*H,sv,y+(long long)row*64640,H,64640,1,0,64640);
     $|}
+    $|OP mat_head_tp_1(const char* b,const Matrix* m,const float* x,B* y,const Pair* p){head_tp_mma<1>(b,m,x,y,p);}
     $|OP mat_head_tp_2(const char* b,const Matrix* m,const float* x,B* y,const Pair* p){head_tp_mma<2>(b,m,x,y,p);}
     $|OP mat_head_tp_3(const char* b,const Matrix* m,const float* x,B* y,const Pair* p){head_tp_mma<3>(b,m,x,y,p);}
     $|OP mat_head_tp_4(const char* b,const Matrix* m,const float* x,B* y,const Pair* p){head_tp_mma<4>(b,m,x,y,p);}

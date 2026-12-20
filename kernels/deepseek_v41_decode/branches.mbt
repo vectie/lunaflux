@@ -88,19 +88,26 @@ fn branches() -> String {
     $|    p[j]=j<4?sig(z)+1.e-6f:j<8?2*sig(z):z;
     $|  }
     $|  __syncwarp();
-    $|  float *a=p+8;
-    $|  if(lane<4){int i=lane;
-    $|    float *r=a+4*i,m=-INFINITY,t=0.f;
-    $|    for(int j=0;j<4;j++)m=fmaxf(m,r[j]);
-    $|    for(int j=0;j<4;j++){r[j]=expf(r[j]-m);t+=r[j];}
-    $|    for(int j=0;j<4;j++)r[j]=r[j]/t+1.e-6f;
-    $|  }
+    $|  // The 4x4 matrix fits in half a warp. Use the same left-to-right
+    $|  // additions on every lane as the original serial Sinkhorn reduction.
+    $|  if(lane>=16)return;
+    $|  int row=lane&12, col=lane&3;
+    $|  float v=p[8+lane],peak=-INFINITY;
+    $|  #pragma unroll
+    $|  for(int j=0;j<4;j++)peak=fmaxf(peak,__shfl_sync(65535,v,row+j));
+    $|  v=expf(v-peak);
+    $|  float sum=0.f;
+    $|  #pragma unroll
+    $|  for(int j=0;j<4;j++)sum+=__shfl_sync(65535,v,row+j);
+    $|  v=v/sum+1.e-6f;
+    $|  #pragma unroll 2
     $|  for(int k=0;k<39;k++){
-    $|    __syncwarp();if(lane>=4)continue;int i=lane;
-    $|    int o=(k&1)?4*i:i,d=(k&1)?1:4;
-    $|    float s=1.e-6f;for(int j=0;j<4;j++)s+=a[o+j*d];
-    $|    for(int j=0;j<4;j++)a[o+j*d]/=s;
+    $|    float den=1.e-6f;
+    $|    #pragma unroll
+    $|    for(int j=0;j<4;j++)den+=__shfl_sync(65535,v,(k&1)?row+j:col+4*j);
+    $|    v/=den;
     $|  }
+    $|  p[8+lane]=v;
     $|}
     $|OP scatter(B* x,const float* p,const B* y){
     $|  x+=blockIdx.y*4*H;p+=blockIdx.y*25;y+=blockIdx.y*H;
@@ -141,7 +148,7 @@ fn branches() -> String {
     $|  for(int j=16;j;j>>=1)v+=__shfl_xor_sync(0xffffffff,v,j);
     $|  if(!(threadIdx.x&31))y[m]=B(v);
     $|}
-    $|OP f16mv_router_n(const B* x,const __half* w,B* y,const int* tok){
+    $|OP f16mv_router_n(const B* x,const __half* w,float* y,const int* tok){
     $|  int total_rows=tok[3];
     $|  int m=blockIdx.x*8+threadIdx.x/32;
     $|  const uint4* wv=reinterpret_cast<const uint4*>(w+(long long)m*H);
@@ -166,7 +173,7 @@ fn branches() -> String {
     $|    }
     $|    auto put=[&](int r,float v){
     $|      for(int j=16;j;j>>=1)v+=__shfl_xor_sync(0xffffffff,v,j);
-    $|      if(!(threadIdx.x&31))y[(base+r)*384+m]=B(v);
+    $|      if(!(threadIdx.x&31))y[(base+r)*384+m]=v;
     $|    };
     $|    put(0,v0);
     $|    if(rows>1)put(1,v1);if(rows>2)put(2,v2);if(rows>3)put(3,v3);

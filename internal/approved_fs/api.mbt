@@ -105,3 +105,12 @@ pub fn worker_roots_is_closed(roots : @inheritance.WorkerApprovedRoots) -> Bool 
 pub fn close_worker_roots(roots : @inheritance.WorkerApprovedRoots) -> Int32 {
   raw_close_worker_roots(roots)
 }
+
+///|
+pub fn prefetch_at(
+  file : ApprovedHandle,
+  byte_count : Int32,
+  position : Int64,
+) -> Int32 {
+  raw_prefetch_at(file, byte_count, position)
+}

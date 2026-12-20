@@ -44,6 +44,21 @@ fn Chat::valid_budget(chat : Chat) -> Bool {
 }
 
 ///|
+/// Verification kernels can also consume a 1..6 row prompt tail. Never
+/// launch seven rows, which have neither a verify nor a prefill plan.
+fn prefill_rows(left : Int32, tp : Bool) -> Int32 {
+  if left >= CHUNK {
+    CHUNK
+  } else if !tp {
+    1
+  } else if left >= 8 {
+    8
+  } else {
+    left.min(6)
+  }
+}
+
+///|
 fn encode(
   spec : @tokenizer.TokenizerSpec,
   messages : Array[Message],
@@ -134,13 +149,7 @@ async fn generate(
   let mut heartbeat = start
   while history.length() < ids.length() {
     let pos = history.length()
-    let n = if ids.length() - pos >= CHUNK {
-      CHUNK
-    } else if g.tp >= 0 && ids.length() - pos >= 8 {
-      8
-    } else {
-      1
-    }
+    let n = prefill_rows(ids.length() - pos, g.tp >= 0)
     token = advance(
       g,
       t,
@@ -162,6 +171,8 @@ async fn generate(
   let mut pending = []
   let mut reason = "length"
   let ready = []
+  let speculative = g.tp >= 0 &&
+    @env.get_env_var("LUNAFLUX_SPECULATIVE") != Some("0")
   let drafts = @draft.CopyFirstDrafter::new()
   let scratch = FixedArray::make(5, 0)
   let inputs = FixedArray::make(6, 0)
@@ -200,7 +211,10 @@ async fn generate(
     if output.length() == limit {
       break
     }
-    if g.tp < 0 {
+    if !speculative {
+      if g.tp >= 0 {
+        steps += 1
+      }
       token = advance(g, t, peer, history, [token], true)
     } else {
       if ready.is_empty() {

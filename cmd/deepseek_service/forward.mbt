@@ -1,4 +1,18 @@
 ///|
+/// The three trailing zero ratios in the 1214 checkpoint belong to the
+/// draft layers 40..42. Capturing backbone layers 37..39 for DSpark does
+/// not remove their access to the compressed keys from layer 20.
+fn attention_metadata(layer : Int32) -> String {
+  if layer < 2 || layer >= 40 {
+    "token0"
+  } else if layer < 20 {
+    "token2"
+  } else {
+    "token1"
+  }
+}
+
+///|
 fn index_layer(l : Int32) -> Bool {
   l == 2 || l == 8 || l == 14 || (l >= 20 && l <= 36 && l % 4 == 0)
 }
@@ -36,7 +50,7 @@ fn GPU::project(
     g.rows *= parts
     g.run(
       sym,
-      if reuse >= 2 && (slots == 1 || slots == 8) {
+      if slots == 1 || slots == 8 {
         width / 128
       } else {
         (width + 255) / 256
@@ -59,7 +73,21 @@ fn GPU::project(
     return
   }
   if g.tp >= 0 && k == 8192 {
-    g.run("mat_wo", 20, [g.shard, w, "hx", "oa_sum", "link"])
+    let wo = if group == 8 {
+      "mat_wo8_hb\{g.bits.get(w).unwrap_or(10)}"
+    } else {
+      "mat_wo"
+    }
+    g.run(
+      wo,
+      if group == 8 {
+        40
+      } else {
+        20
+      },
+      [g.shard, w, "hx", "oa_sum", "link"],
+      reuse=group,
+    )
     g.exchange("tp_sum", "oa_sum")
     g.run("mat_finish", 40, [g.shard, w, "oa_sum", y])
     return
@@ -75,9 +103,13 @@ fn GPU::project(
         "mat_tp_four"
       },
       if slots == 8 || slots == 7 {
-        if is_mma8 { n / 128 } else { n / 256 }
+        if is_mma8 {
+          n / 128
+        } else {
+          n / 256
+        }
       } else if is_mma8 {
-        (n / 2) / 128
+        n / 2 / 128
       } else {
         (n / 2 + 255) / 256
       },
@@ -104,7 +136,11 @@ fn GPU::project(
   }
   g.run(
     head_sym,
-    if is_mma8_s { n / 128 } else { n / 256 },
+    if is_mma8_s {
+      n / 128
+    } else {
+      n / 256
+    },
     [g.shard, w, "ids", "hx", y],
     slots~,
     reuse=head_reuse,
@@ -122,7 +158,7 @@ fn GPU::exchange(g : GPU, symbol : String, key : String) -> Unit raise {
 fn GPU::branch(g : GPU, p : String, which : String) -> Unit raise {
   let key = p + "hc_" + which
   g.run("collapse", 1, ["x", "mix", p + which + "_norm.weight", "in"])
-  if g.rows > 1 {
+  if g.tp >= 0 || g.rows > 1 {
     g.run("mix_logits_n", 25, ["x", key + "_fn", "mix", "token"], reuse=g.rows)
   } else {
     g.run("mix_logits", 25, ["x", key + "_fn", "mix"])
@@ -210,29 +246,74 @@ fn GPU::attention(g : GPU, l : Int32, p : String, sparse : Bool) -> Unit raise {
 fn GPU::experts(g : GPU, p : String) -> Unit raise {
   g.branch(p, "ffn")
   let f = p + "ffn."
-  if g.rows > 1 {
-    g.run("f16mv_router_n", 48, ["in", f + "gate.weight", "router", "token"], reuse=g.rows)
-  } else {
-    g.run("f16mv", 48, ["in", f + "gate.weight", "router"])
+  // Keep the logits in FP32 through selection. Rounding a near tie to
+  // BF16 before adding the correction bias changes the expert set.
+  g.run(
+    "f16mv_router_n",
+    48,
+    ["in", f + "gate.weight", "router", "token"],
+    reuse=g.rows,
+  )
+  g.run("select6", 1, ["router", f + "gate.bias", "ids", "prob"])
+  if g.tp >= 0 {
+    g.run(
+      "group_experts",
+      1,
+      ["ids", "u_eid", "u_count", "u_slots", "token"],
+      reuse=g.rows,
+    )
   }
-  g.run("select6", 1, ["router", f + "gate.bias", "ids", "prob", "topp"])
-  if g.tp >= 0 && g.rows >= 2 && g.rows <= 6 {
+  if g.tp >= 0 && g.rows <= 6 {
     let saved = g.rows
-    g.run("group_experts", 1, ["ids", "u_eid", "u_mask", "u_slots", "token"], reuse=saved)
-    g.run("transform", 5120 / 128, [g.shard, f, "ids", "in", "hx", "token"], slots=14)
+    g.run(
+      "transform",
+      5120 / 128,
+      [g.shard, f, "ids", "in", "hx", "token"],
+      slots=14,
+    )
     let rhb = g.bits.get(f).unwrap_or(6)
     g.rows = saved * 6 * 4
-    g.run("mat_moe_gu_hb\{rhb}", 9, [g.shard, f, "u_eid", "u_mask", "u_slots", "hx", "split"], slots=2)
+    g.run(
+      "mat_moe_gu_hb\{rhb}",
+      9,
+      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "split"],
+      slots=2,
+    )
     g.rows = 16
-    g.run("mat_shared_\{saved}_hb10", 9, [g.shard, f, "hx", "shared_split", "link"], slots=2)
+    g.run(
+      "mat_shared_\{saved}_hb10",
+      9,
+      [g.shard, f, "hx", "shared_split", "link"],
+      slots=2,
+    )
     g.rows = saved
-    g.run("mat_gu_merge_swiglu_transform", 9, [g.shard, f, "ids", "split", "shared_split", "hx", "link"], slots=7)
+    g.run(
+      "mat_gu_merge_swiglu_transform",
+      9,
+      [g.shard, f, "ids", "split", "shared_split", "hx", "link"],
+      slots=7,
+    )
     g.rows = saved * 6
-    g.run("mat_moe_hb\{rhb}", 40, [g.shard, f, "u_eid", "u_mask", "u_slots", "hx", "partial", "link"], slots=1)
+    g.run(
+      "mat_moe_hb\{rhb}",
+      40,
+      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "partial", "link"],
+      slots=1,
+    )
     g.rows = 4
-    g.run("mat_shared_\{saved}_hb10", 40, [g.shard, f, "hx", "split", "link"], slots=1)
+    g.run(
+      "mat_shared_\{saved}_hb10",
+      40,
+      [g.shard, f, "hx", "split", "link"],
+      slots=1,
+    )
     g.rows = saved
-    g.run("mat_shared_merge", 40, [g.shard, f, "split", "partial", "link"], slots=1)
+    g.run(
+      "mat_shared_merge",
+      40,
+      [g.shard, f, "split", "partial", "link"],
+      slots=1,
+    )
     g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
     g.exchange("tp_sum", "oa_sum")
     g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
@@ -242,20 +323,47 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
     let saved = g.rows
     let blks = saved / 8
     let rhb = g.bits.get(f).unwrap_or(6)
-    g.rows = blks
-    g.run("group_experts_8", 1, ["ids", "u_eid", "u_mask", "u_slots"])
-    g.rows = saved
-    g.run("transform", 5120 / 128, [g.shard, f, "ids", "in", "hx", "token"], slots=14)
+    g.run(
+      "transform",
+      5120 / 128,
+      [g.shard, f, "ids", "in", "hx", "token"],
+      slots=14,
+    )
     g.rows = blks * 48
-    g.run("mat_moe_prefill_hb\{rhb}", 9, [g.shard, f, "u_eid", "u_mask", "u_slots", "hx", "gu", "link"], slots=2)
+    g.run(
+      "mat_moe_prefill_hb\{rhb}",
+      9,
+      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "gu", "link"],
+      slots=2,
+    )
     g.rows = blks
-    g.run("mat_shared_prefill_hb10", 9, [g.shard, f, "hx", "gu", "link"], slots=2)
+    g.run(
+      "mat_shared_prefill_hb10",
+      9,
+      [g.shard, f, "hx", "gu", "link"],
+      slots=2,
+    )
     g.rows = saved
-    g.run("swiglu_transform", 9, [g.shard, f, "ids", "gu", "hx", "token"], slots=7)
+    g.run(
+      "swiglu_transform",
+      9,
+      [g.shard, f, "ids", "gu", "hx", "token"],
+      slots=7,
+    )
     g.rows = blks * 48
-    g.run("mat_moe_prefill_hb\{rhb}", 40, [g.shard, f, "u_eid", "u_mask", "u_slots", "hx", "partial", "link"], slots=1)
+    g.run(
+      "mat_moe_prefill_hb\{rhb}",
+      40,
+      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "partial", "link"],
+      slots=1,
+    )
     g.rows = blks
-    g.run("mat_shared_prefill_hb10", 40, [g.shard, f, "hx", "partial", "link"], slots=1)
+    g.run(
+      "mat_shared_prefill_hb10",
+      40,
+      [g.shard, f, "hx", "partial", "link"],
+      slots=1,
+    )
     g.rows = saved
     g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
     g.exchange("tp_sum", "oa_sum")
@@ -296,13 +404,7 @@ fn GPU::plan(
     } else {
       rank * 20 + 20
     }) {
-    g.token = if l < 2 || l >= 37 {
-      "token0"
-    } else if l < 20 {
-      "token2"
-    } else {
-      "token1"
-    }
+    g.token = attention_metadata(l)
     g.shard = "shard\{l}"
     let p = "layers.\{l}."
     if l == 0 {
@@ -312,7 +414,12 @@ fn GPU::plan(
       g.exchange("tp_eng", "eng\{l}")
       let en = p + "engram."
       if g.tp >= 0 {
-        g.run("f16mv_tp_eng", 1600, ["eng\{l}", en + "wkv.weight", "eng_out", "link", "token"], reuse=g.rows)
+        g.run(
+          "f16mv_tp_eng",
+          1600,
+          ["eng\{l}", en + "wkv.weight", "eng_out", "link", "token"],
+          reuse=g.rows,
+        )
         g.exchange("tp_eng_out", "eng_out")
       } else {
         g.run("f16mv", 3200, ["eng\{l}", en + "wkv.weight", "eng_out"])
@@ -327,8 +434,16 @@ fn GPU::plan(
   }
   if g.tp >= 0 {
     g.shard = "shard39"
-    g.run("transform", 15360 / 128, ["shard39", "mtp.0.main_proj", "ids", "cap", "mtp_hx", "token"])
-    g.run("mat_main_proj", 20, ["shard39", "mtp.0.main_proj", "mtp_hx", "mtp_main"])
+    g.run("transform", 15360 / 128, [
+      "shard39", "mtp.0.main_proj", "ids", "cap", "mtp_hx", "token",
+    ])
+    let main_rows = if rows >= 8 { 8 } else { rows }
+    g.run(
+      "mat_main_proj_\{main_rows}",
+      40,
+      ["shard39", "mtp.0.main_proj", "mtp_hx", "mtp_main"],
+      reuse=main_rows,
+    )
     g.run("rms_norm_h", 1, ["mtp_main", "mtp.0.main_norm.weight"])
     for m in 0..<3 {
       g.shard = if m == 0 { "shard39" } else { "shard40" }
@@ -351,15 +466,27 @@ fn GPU::plan(
       g.run("collapse", 1, ["x\{rows}", "mix\{rows}", "norm.weight", "in"])
     }
     if g.tp >= 0 {
-      g.run("transform", 5120 / 128, [g.shard, "head", "ids", "in", "hx", "token"])
+      g.run("transform", 5120 / 128, [
+        g.shard,
+        "head",
+        "ids",
+        "in",
+        "hx",
+        "token",
+      ])
       g.run(
         "mat_head_tp_\{head_rows}",
-        if head_rows >= 2 { 64640 / 128 } else { (64640 + 255) / 256 },
+        64640 / 128,
         [g.shard, "head", "hx", "head_out", "link"],
         reuse=head_rows,
       )
       g.run("argmax_tp", 1, ["head_out", "best_val", "chosen", "link"])
-      g.run("tp_argmax", 1, ["link", "token", "best_val", "chosen"], reuse=g.rows)
+      g.run(
+        "tp_argmax",
+        1,
+        ["link", "token", "best_val", "chosen"],
+        reuse=g.rows,
+      )
     } else {
       g.project("head", "in", "head_out", 5120, 129280)
       g.run("argmax", 1, ["head_out", "chosen"])
@@ -453,20 +580,55 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
     g.branch(p, "ffn")
     g.run("f16mv_mtp_gate", 16, ["in", f + "gate.weight", "router"])
     g.run("select3_128", 1, ["router", f + "gate.bias", "ids", "prob"])
-    g.run("group_experts", 1, ["ids", "u_eid", "u_mask", "u_slots", "token"], reuse=5)
-    g.run("transform", 5120 / 128, [g.shard, f, "ids", "in", "hx", "token"], slots=14)
+    g.run(
+      "group_experts",
+      1,
+      ["ids", "u_eid", "u_count", "u_slots", "token"],
+      reuse=5,
+    )
+    g.run(
+      "transform",
+      5120 / 128,
+      [g.shard, f, "ids", "in", "hx", "token"],
+      slots=14,
+    )
     g.rows = 15 * 4
-    g.run("mat_moe_gu_hb8", 9, [g.shard, f, "u_eid", "u_mask", "u_slots", "hx", "split"], slots=2)
+    g.run(
+      "mat_moe_gu_hb8",
+      9,
+      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "split"],
+      slots=2,
+    )
     g.rows = 16
-    g.run("mat_shared_5_hb8", 9, [g.shard, f, "hx", "shared_split", "link"], slots=2)
+    g.run(
+      "mat_shared_5_hb8",
+      9,
+      [g.shard, f, "hx", "shared_split", "link"],
+      slots=2,
+    )
     g.rows = 5
-    g.run("mat_gu_merge_swiglu_transform", 9, [g.shard, f, "ids", "split", "shared_split", "hx", "link"], slots=7)
+    g.run(
+      "mat_gu_merge_swiglu_transform",
+      9,
+      [g.shard, f, "ids", "split", "shared_split", "hx", "link"],
+      slots=7,
+    )
     g.rows = 15
-    g.run("mat_moe_hb8", 40, [g.shard, f, "u_eid", "u_mask", "u_slots", "hx", "partial", "link"], slots=1)
+    g.run(
+      "mat_moe_hb8",
+      40,
+      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "partial", "link"],
+      slots=1,
+    )
     g.rows = 4
     g.run("mat_shared_5_hb8", 40, [g.shard, f, "hx", "split", "link"], slots=1)
     g.rows = 5
-    g.run("mat_shared_merge", 40, [g.shard, f, "split", "partial", "link"], slots=1)
+    g.run(
+      "mat_shared_merge",
+      40,
+      [g.shard, f, "split", "partial", "link"],
+      slots=1,
+    )
     g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
     g.exchange("tp_sum", "oa_sum")
     g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
@@ -485,9 +647,7 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
       "markov_bias_\{r}",
       (64640 + 255) / 256,
       [
-        "mtp_ids",
-        "mtp.2.markov_head.markov_w1.weight",
-        "mtp.2.markov_head.markov_w2.weight",
+        "mtp_ids", "mtp.2.markov_head.markov_w1.weight", "mtp.2.markov_head.markov_w2.weight",
         "head_out",
       ],
       reuse=5,
@@ -521,7 +681,7 @@ fn GPU::dspark_submit(
   g.put("mtp_token", b.to_bytes())
   let ids = @buffer.Buffer()
   ids.write_int_le(seed)
-  for _ in 0..<5 {
+  for _ in 0..<10 {
     ids.write_int_le(0)
   }
   g.put("mtp_ids", ids.to_bytes())

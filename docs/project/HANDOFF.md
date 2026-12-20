@@ -1,5 +1,18 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-21 · [DeepSeek 1214 opt12 verified generation](../DEEPSEEK_1214_OPT12.md)
+
+- The 1214 capture boundary at 37 is independent of the attention boundary at 40. Layers 37–39 still attend to compressed keys. Check the checkpoint's full 43-entry ratio vector. The paired carry ring must cover 16 pairs in a 32-row launch.
+- Keep the six target experts, FP32 routing scores, and the same arithmetic at verification widths 1–6. Compare argmax on identical prefixes, then run the generated code against independent examples. Serial and speculative paths can agree on an invalid answer.
+- Deploy the service and exported CUDA image together on both ranks. The grouped expert metadata now carries counts and original row-slot indices. An old image can load with the wrong interpretation. Run `scripts/probe-deepseek-1214-cuda.sh <service-exe> <sm_target>` on a CUDA test host.
+- Keep comparing full routing and like-sized KV pools. Count accepted visible tokens and include prompt latency. Matching a copy-only sequence does not establish performance on code. The current limiter on the retrieval prompt is processing many small prompt chunks.
+
+## 2026-12-21 · DeepSeek 1214 opt11 performance and code generation
+
+- Both live ranks exported the CUDA source from `03f5136e` and ran with `LUNAFLUX_EXPERT_TOPP=0.70`. The December 20 comparison retained all six experts. Record the running threshold before comparing performance. The eight-request median was 48.73 visible decode tokens/s. The 196-token counting sequence accepted 162/162 drafts and reached 85.61 tokens/s, which overstates performance on open-ended work.
+- All twelve short checks passed but this greedy prompt produced invalid Python on three attempts at 384 tokens and a complete 501-token reply at limit 768. Parse the first fenced block without executing it. Line 17 contained `for i, num Kenny in enumerate(nums):`. The opt12 replay above covers both full routing and serial verification.
+  > 用 Python 实现一个滑动窗口函数，输入整数数组 nums 和正整数 k，输出每个完整窗口的最大值，时间复杂度 O(n)。请写可运行的函数和两条断言，最后解释为什么每个下标最多出队一次。
+
 ## 2026-12-20 · [DeepSeek 1214 live TP2 and verified output](../DEEPSEEK_1214_TP2.md)
 
 - Check both active port MTUs, not just the 4096 capability. On the two GB10s, a queue pair set to 4096 transmitted and retried while both receive counters stayed flat. Negotiate the smaller active MTU and check a maximum stripe and back-to-back sums before loading the model.

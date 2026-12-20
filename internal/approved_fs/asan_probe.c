@@ -294,6 +294,9 @@ int main(void) {
 
     uint8_t *destination = (uint8_t *)probe_array(1, 5);
     memset(destination, '!', 5);
+    assert(lunaflux_approved_fs_prefetch_at(file, 3, 0) == LF_APPROVED_OK);
+    assert(lunaflux_approved_fs_prefetch_at(file, 0, 0) == LF_APPROVED_INVALID);
+    assert(lunaflux_approved_fs_prefetch_at(file, 2, INT64_MAX) == LF_APPROVED_INVALID);
     assert(lunaflux_approved_fs_read_exact_at(file, destination, 1, 3, 0) == 0);
     assert(destination[0] == '!' && destination[1] == 'a');
     assert(destination[2] == 'b' && destination[3] == 'c');
