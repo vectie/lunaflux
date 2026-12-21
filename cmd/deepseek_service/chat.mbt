@@ -2,7 +2,7 @@
 const MODEL = "deepseek-v4.1-flash-1214"
 
 ///|
-const CHUNK = 128
+const CHUNK = 512
 
 ///|
 const INPUT_LIMIT = 524288
@@ -51,6 +51,8 @@ fn prefill_rows(left : Int32, tp : Bool) -> Int32 {
     CHUNK
   } else if !tp {
     1
+  } else if left >= 128 {
+    128
   } else if left >= 32 {
     32
   } else if left >= 8 {

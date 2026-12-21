@@ -65,6 +65,44 @@ fn grouped_moe() -> String {
     $|OP group_experts(const int* ids,int* eid,int* count,int* members,const int* tok){
     $|  make_jobs(ids,eid,count,members,tok[3]);
     $|}
+    $|// Compact histogram + 16-row job emitter for arbitrarily wide prefill (up to CHUNK=512).
+    $|// Splits hot experts into balanced 16-row jobs (zero stragglers).
+    $|// Encodes job_eid[job], job_meta[job] = (base << 5) | cnt (in count_out), and flat members[rows*6].
+    $|OP group_experts_prefill(const int* ids,int* job_eid,int* job_meta,int* members,const int* tok){
+    $|  __shared__ int hist[384], off[384];
+    $|  int tid=threadIdx.x, rows=tok[3], size=rows*6;
+    $|  int max_jobs=rows==8?48:rows==32?192:rows==128?384:576;
+    $|  for(int e=tid;e<384;e+=256)hist[e]=0;
+    $|  for(int j=tid;j<max_jobs;j+=256)job_eid[j]=-1;
+    $|  __syncthreads();
+    $|  for(int i=tid;i<size;i+=256){
+    $|    int e=ids[i];
+    $|    if(e>=0)atomicAdd(hist+e,1);
+    $|  }
+    $|  __syncthreads();
+    $|  if(!tid){
+    $|    int sum=0, job=0;
+    $|    for(int e=0;e<384;e++){
+    $|      int c=hist[e];
+    $|      off[e]=sum;
+    $|      for(int m0=0;m0<c;m0+=16){
+    $|        int cnt=min(16,c-m0);
+    $|        job_eid[job]=e;
+    $|        job_meta[job]=((sum+m0)<<5)|cnt;
+    $|        job++;
+    $|      }
+    $|      sum+=c;
+    $|    }
+    $|  }
+    $|  __syncthreads();
+    $|  for(int i=tid;i<size;i+=256){
+    $|    int e=ids[i];
+    $|    if(e>=0){
+    $|      int pos=atomicAdd(off+e,1);
+    $|      members[pos]=i;
+    $|    }
+    $|  }
+    $|}
     $|// Job metadata is shared by the four warps in the projection block.
     $|__device__ __forceinline__ int load_members(const int* count,const int* members,int job,int branch,int* ri,int* ds,int* hs){
     $|  int m=threadIdx.x, n=count[job];
@@ -129,25 +167,32 @@ fn grouped_moe() -> String {
     $|OP mat_moe_hb5(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* y,const Pair* p){mat_moe_hb_impl<5>(b,m,ue,um,us,hx,y,p);}
     $|OP mat_moe_hb6(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* y,const Pair* p){mat_moe_hb_impl<6>(b,m,ue,um,us,hx,y,p);}
     $|OP mat_moe_hb8(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* y,const Pair* p){mat_moe_hb_impl<8>(b,m,ue,um,us,hx,y,p);}
-    $|// Tensor Core grouped prefill MoE (grid_z==2: w1/w3 grid_x=9; grid_z==1: w2 grid_x=40).
+    $|// Balanced 16-row grouped prefill MoE (0 stack, 0 spills, no stragglers).
     $|template<int HB>
     $|__device__ __forceinline__ void mat_moe_prefill_impl(
-    $|    const char* b,const Matrix* m,const int* u_eid,const int* u_count,
+    $|    const char* b,const Matrix* m,const int* job_eid,const int* job_meta,
     $|    const int* u_slots,const __half* hx,B* y,const Pair* p){
     $|  int job=blockIdx.y;
-    $|  int e=u_eid[job];
+    $|  int e=job_eid[job];
     $|  if(e<0)return;
     $|  int is_gu=(gridDim.z==2);
     $|  int branch=is_gu?blockIdx.z:2;
     $|  Matrix d=m[3*e+branch];
     $|  if(d.bits!=HB)return;
-    $|  __shared__ int s_ri[8], s_ds[8], s_hs[8];
-    $|  int s_cnt=load_members(u_count,u_slots,job,branch,s_ri,s_ds,s_hs);
+    $|  int meta=job_meta[job];
+    $|  int base=meta>>5, cnt=meta&31;
     $|  int k=is_gu?H:1152, n=is_gu?1152:H, full=is_gu?2304:H;
     $|  int shift=is_gu?(int(p->rank)*1152):0, os=is_gu?14:7;
     $|  const auto tr=(const unsigned*)(b+d.tr);
     $|  const auto sv=(const __half*)(b+d.sv);
-    $|  dot_mma_grouped<HB,false>(tr,hx,sv,y,nullptr,k,0,k,n,full,shift,os,0,s_cnt,s_ri,s_ds,s_hs);
+    $|  __shared__ int s_ri[16], s_ds[16], s_hs[16];
+    $|  if(threadIdx.x<cnt){
+    $|    int pick=u_slots[base+threadIdx.x], r=pick/6, j=pick%6;
+    $|    int slot=branch<2?2*j+branch:j;
+    $|    s_ri[threadIdx.x]=r;s_ds[threadIdx.x]=slot;s_hs[threadIdx.x]=r*(branch<2?14:7)+slot;
+    $|  }
+    $|  __syncthreads();
+    $|  dot_mma_grouped_16<HB>(tr,hx,sv,y,k,n,full,shift,os,cnt,s_ri,s_ds,s_hs);
     $|}
     $|OP mat_moe_prefill_hb5(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* y,const Pair* p){mat_moe_prefill_impl<5>(b,m,ue,um,us,hx,y,p);}
     $|OP mat_moe_prefill_hb6(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* y,const Pair* p){mat_moe_prefill_impl<6>(b,m,ue,um,us,hx,y,p);}

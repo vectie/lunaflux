@@ -33,7 +33,7 @@ fn split() -> String {
     $|  B* out=reinterpret_cast<B*>(tmp+(long long)(slot*a.s+part)*a.n);
     $|  int row_step=gridDim.z*a.s*a.n;
     $|  int hx_stride=gridDim.z*a.s*(a.k==8192?2:1);
-    $|  dot_mma<HB,R,true>(w,x,nullptr,out,k,pitch,hx_stride,offset,row_step,a.n);
+    $|  dot_mma<HB,R,true,4>(w,x,nullptr,out,k,pitch,hx_stride,offset,row_step,a.n);
     $|}
     $|template<int R>
     $|__device__ __forceinline__ void mat_split_impl(const char* b,const Matrix* m,const int* ids,const float* hx,float* tmp,const Pair* p){

@@ -123,7 +123,7 @@ test "TP bounds protect the speculative KV window, paired compressor and two RoC
   for n in 1..<(CHUNK + 1) {
     assert_eq(
       valid_tp(CAPACITY - n, n),
-      n <= 6 || n == 8 || n == 32 || n == CHUNK,
+      n <= 6 || n == 8 || n == 32 || n == 128 || n == CHUNK,
     )
     assert_false(valid_tp(CAPACITY - n + 1, n))
     assert_true(n.min(8) * 7 * 1152 * 2 <= 131072)
@@ -134,9 +134,9 @@ test "TP bounds protect the speculative KV window, paired compressor and two RoC
       let prev = (pos - 1) / 2
       for j in 0..<n {
         let current = pos + j
-        assert_true(old % 256 != current % 256)
+        assert_true(old % 1024 != current % 1024)
         if n <= 6 && current % 2 == 0 {
-          assert_true(prev % 64 != current / 2 % 64)
+          assert_true(prev % 256 != current / 2 % 256)
         }
       }
     }
@@ -177,9 +177,11 @@ test "prompt tails always use a legal graph and cover each token once" {
   assert_eq(prefill_rows(6, true), 6)
   assert_eq(prefill_rows(32, true), 32)
   assert_eq(prefill_rows(128, true), 128)
+  assert_eq(prefill_rows(512, true), 512)
   assert_eq(prefill_rows(8, false), 1)
   assert_false(valid_tp(1, 8))
   assert_false(valid_tp(1, 32))
+  assert_false(valid_tp(1, 128))
   assert_false(valid_tp(1, CHUNK))
 }
 

@@ -21,8 +21,8 @@ fn attention() -> String {
     $|  t+=blockIdx.y*4;kv+=blockIdx.y*512;gate+=blockIdx.y*512;out+=blockIdx.y*512;
     $|  int i=threadIdx.x+blockIdx.x*256;
     $|  float v=float(kv[i]),z=float(gate[i])+ape[(t[1]&1)*512+i];
-    $|  // 128 prompt rows span 64 distinct pairs. Do not alias concurrent even-row CTAs.
-    $|  prev+=((t[1]>>1)&63)*1024;
+    $|  // 512 prompt rows span 256 distinct pairs. Do not alias concurrent even-row CTAs.
+    $|  prev+=((t[1]>>1)&255)*1024;
     $|  if(!(t[1]&1)){prev[i]=v;prev[512+i]=z;return;}
     $|  // First odd row may follow a rejected draft. Never read a later pair.
     $|  float a=blockIdx.y?float(kv[i-512]):prev[i];
@@ -33,7 +33,7 @@ fn attention() -> String {
     $|  t+=blockIdx.y*4;a+=blockIdx.y*512;
     $|  int pos=t[1],ratio=t[2];bool pooled=gridDim.x==2;
     $|  if(blockIdx.x || (pooled && ratio==2 && !(pos&1)))return;
-    $|  int row=pooled?pos/ratio:(pos&255);
+    $|  int row=pooled?pos/ratio:(pos&1023);
     $|  B* dest=cache+row*512;
     $|  float ss=0;FOR(i,512){float v=float(a[i]);ss+=v*v;}
     $|  float inv=rsqrtf(sum256(ss)/512+1.e-20f);
@@ -47,7 +47,7 @@ fn attention() -> String {
     $|  if((t[0]>>20) && h/32!=(t[0]>>20)-1)return;
     $|  const int nw=min(pos+1,128),nc=ratio?(pos+1)/ratio:0,n=nw+min(nc,512);
     $|  __shared__ int offsets[640];
-    $|  FOR(j,n)offsets[j]=512*(j<nw?((j+128*((pos-j)/128))&255):nc>512?sel[j-nw]:j-nw);
+    $|  FOR(j,n)offsets[j]=512*(j<nw?((j+128*((pos-j)/128))&1023):nc>512?sel[j-nw]:j-nw);
     $|  __shared__ float weights[640];
     $|  __shared__ float query[512];
     $|  B* x=q+512*h;

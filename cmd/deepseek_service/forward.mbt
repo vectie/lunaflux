@@ -28,7 +28,7 @@ fn GPU::project(
   slots~ : Int32 = 1,
 ) -> Unit raise {
   let group = if g.tp >= 0 &&
-    (g.rows == CHUNK || g.rows == 32) &&
+    (g.rows == CHUNK || g.rows == 128 || g.rows == 32) &&
     (slots == 1 || slots == 8) {
     32
   } else if g.tp >= 0 && g.rows == 8 && (slots == 1 || slots == 8) {
@@ -83,7 +83,7 @@ fn GPU::project(
     )
     if k == 8192 {
       g.exchange("tp_sum", "oa_sum")
-      g.run("mat_finish", 40, [g.shard, w, "oa_sum", y])
+      g.run("mat_finish_scatter", 40, [g.shard, w, "oa_sum", "x", "mix"])
     }
     return
   }
@@ -107,7 +107,7 @@ fn GPU::project(
       reuse=group,
     )
     g.exchange("tp_sum", "oa_sum")
-    g.run("mat_finish", 40, [g.shard, w, "oa_sum", y])
+    g.run("mat_finish_scatter", 40, [g.shard, w, "oa_sum", "x", "mix"])
     return
   }
   if g.tp >= 0 && (slots > 1 || n == 32768) {
@@ -213,9 +213,27 @@ fn GPU::attention(g : GPU, l : Int32, p : String, sparse : Bool) -> Unit raise {
   let cache = "cache\{src}"
   if l == src {
     let c = a + "compressor."
-    g.run("f16mv", 64, ["in", c + "wkv.weight", "pooled"])
+    if g.rows > 1 {
+      g.run(
+        "f16mv_n",
+        64,
+        ["in", c + "wkv.weight", "pooled", "token"],
+        reuse=g.rows,
+      )
+    } else {
+      g.run("f16mv", 64, ["in", c + "wkv.weight", "pooled"])
+    }
     if l != 20 {
-      g.run("f16mv", 64, ["in", c + "wgate.weight", "scores"])
+      if g.rows > 1 {
+        g.run(
+          "f16mv_n",
+          64,
+          ["in", c + "wgate.weight", "scores", "token"],
+          reuse=g.rows,
+        )
+      } else {
+        g.run("f16mv", 64, ["in", c + "wgate.weight", "scores"])
+      }
       g.run("pool2", 2, [
         "token",
         "pooled",
@@ -227,7 +245,16 @@ fn GPU::attention(g : GPU, l : Int32, p : String, sparse : Bool) -> Unit raise {
     }
     g.run("save_kv", 2, ["token", "pooled", c + "norm.weight", cache])
     // Populate the key index even while every row fits in the shortlist.
-    g.run("f16mv", 16, ["pooled", a + "indexer.wk.weight", "ik"])
+    if g.rows > 1 {
+      g.run(
+        "f16mv_n",
+        16,
+        ["pooled", a + "indexer.wk.weight", "ik", "token"],
+        reuse=g.rows,
+      )
+    } else {
+      g.run("f16mv", 16, ["pooled", a + "indexer.wk.weight", "ik"])
+    }
     g.run("index_key", 1, [
       "token",
       "ik",
@@ -238,7 +265,16 @@ fn GPU::attention(g : GPU, l : Int32, p : String, sparse : Bool) -> Unit raise {
   if sparse && index_layer(l) {
     g.project(a + "indexer.wq_b", "qa", "iq", 1280, 4096)
     g.run("index_rotate", 32, ["token", "iq"])
-    g.run("f16mv", 4, ["in", a + "indexer.weights_proj.weight", "iw"])
+    if g.rows > 1 {
+      g.run(
+        "f16mv_n",
+        4,
+        ["in", a + "indexer.weights_proj.weight", "iw", "token"],
+        reuse=g.rows,
+      )
+    } else {
+      g.run("f16mv", 4, ["in", a + "indexer.weights_proj.weight", "iw"])
+    }
     let stages = if l > 20 { 2 } else { 1 }
     if g.rows <= 32 {
       g.run(
@@ -290,7 +326,9 @@ fn GPU::attention(g : GPU, l : Int32, p : String, sparse : Bool) -> Unit raise {
   ])
   g.project(a + "wo_a", "attention", "oa", 4096, 1024, slots=8)
   g.project(a + "wo_b", "oa", "out", 8192, 5120)
-  g.run("scatter", 20, ["x", "mix", "out"])
+  if g.tp < 0 {
+    g.run("scatter", 20, ["x", "mix", "out"])
+  }
 }
 
 ///|
@@ -308,7 +346,11 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
   g.run("select6", 1, ["router", f + "gate.bias", "ids", "prob"])
   if g.tp >= 0 {
     g.run(
-      "group_experts",
+      if g.rows <= 6 {
+        "group_experts"
+      } else {
+        "group_experts_prefill"
+      },
       1,
       ["ids", "u_eid", "u_count", "u_slots", "token"],
       reuse=g.rows,
@@ -370,7 +412,8 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
     g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
     return
   }
-  if g.tp >= 0 && (g.rows == CHUNK || g.rows == 32 || g.rows == 8) {
+  if g.tp >= 0 &&
+    (g.rows == CHUNK || g.rows == 128 || g.rows == 32 || g.rows == 8) {
     let saved = g.rows
     let rhb = g.bits.get(f).unwrap_or(6)
     let sh_sym = if saved >= 32 {
@@ -379,13 +422,22 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
       "mat_shared_prefill_hb10"
     }
     let sh_blks = if saved >= 32 { saved / 32 } else { 1 }
+    let moe_jobs = if saved == 8 {
+      48
+    } else if saved == 32 {
+      192
+    } else if saved == 128 {
+      384
+    } else {
+      576
+    }
     g.run(
       "transform_h",
       5120 / 128,
       [g.shard, f, "ids", "in", "hx", "token"],
       slots=14,
     )
-    g.rows = saved * 6
+    g.rows = moe_jobs
     g.run(
       "mat_moe_prefill_hb\{rhb}",
       9,
@@ -401,7 +453,7 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
       [g.shard, f, "ids", "gu", "hx", "token"],
       slots=7,
     )
-    g.rows = saved * 6
+    g.rows = moe_jobs
     g.run(
       "mat_moe_prefill_hb\{rhb}",
       40,
@@ -622,7 +674,6 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
     ])
     g.project(a + "wo_a", "attention", "oa", 4096, 1024, slots=8)
     g.project(a + "wo_b", "oa", "out", 8192, 5120)
-    g.run("scatter", 20, ["x", "mix", "out"])
     g.branch(p, "ffn")
     g.run("f16mv_mtp_gate", 16, ["in", f + "gate.weight", "router"])
     g.run("select3_128", 1, ["router", f + "gate.bias", "ids", "prob"])

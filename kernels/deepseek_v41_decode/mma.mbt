@@ -42,12 +42,12 @@ fn mma() -> String {
     $|    }
     $|  }
     $|};
-    $|template<int HB,int R,bool Partial=false>
+    $|template<int HB,int R,bool Partial=false,int Depth=2>
     $|__device__ __forceinline__ void dot_mma(
     $|    const unsigned* __restrict__ tr,const __half* __restrict__ hx,
     $|    const __half* sv,B* y,int k,int n,int stride,int offset=0,int full=0,int width=H){
     $|  constexpr int words=HB*4;
-    $|  constexpr int depth=2;
+    $|  constexpr int depth=Depth;
     $|  const int warp=threadIdx.x>>5, wtid=threadIdx.x&31;
     $|  const int gid=wtid>>2, tig=wtid&3;
     $|  __shared__ float out_s[R][128];
@@ -214,8 +214,8 @@ fn mma() -> String {
     $|  const __half* hxp=(gid<cnt)?(hx+(long long)s_hs[gid]*k_full+ks):nullptr;
     $|  // Neighbouring lanes share EXL3 words. Fetch each aligned uint4 once
     $|  // per warp, then let lanes read their overlapping windows locally.
-    $|  // Target HB<=6 routed Gate/Up and all Down/prefill use two-stage prefetching.
-    $|  constexpr int depth=(Partial && HB>6)?1:2;
+    $|  // Target HB<=6 routed Gate/Up and all Down/prefill use 4-stage prefetching (k % 64 == 0).
+    $|  constexpr int depth=(Partial && HB>6)?2:4;
     $|  static_assert(words/2<=32 && H%(16*depth)==0 && 1152%(16*depth)==0);
     $|  __shared__ __align__(16) unsigned stage[4][2*words];
     $|  const unsigned* first=tr+base_tile*words;
@@ -270,6 +270,82 @@ fn mma() -> String {
     $|    }
     $|  }
     $|}
+    $|// Wide 16-row grouped MoE prefill (G=2, depth=2, 0 bytes stack, 0 spills): reads each expert's weights ONCE per 16 active rows.
+    $|template<int HB>
+    $|__device__ __forceinline__ void dot_mma_grouped_16(
+    $|    const unsigned* __restrict__ tr,const __half* __restrict__ hx,
+    $|    const __half* sv,B* y,int k,int n,int full,int shift,int os,
+    $|    int cnt,const int* s_ri,const int* s_ds,const int* s_hs){
+    $|  constexpr int words=HB*4;
+    $|  constexpr int depth=2;
+    $|  const int warp=threadIdx.x>>5, wtid=threadIdx.x&31;
+    $|  const int gid=wtid>>2, tig=wtid&3;
+    $|  __shared__ float out_s[8][128];
+    $|  __shared__ float tmp[128];
+    $|  __shared__ __align__(16) unsigned stage[4][2*words];
+    $|  const int base_tile=blockIdx.x*8+warp*2;
+    $|  const int nt=n/16;
+    $|  const unsigned* first=tr+base_tile*words;
+    $|  float d00=0.f,d01=0.f,d02=0.f,d03=0.f,d10=0.f,d11=0.f,d12=0.f,d13=0.f;
+    $|  float e00=0.f,e01=0.f,e02=0.f,e03=0.f,e10=0.f,e11=0.f,e12=0.f,e13=0.f;
+    $|  const __half* hxp0=(gid<cnt)?(hx+(long long)s_hs[gid]*k):nullptr;
+    $|  const __half* hxp1=(gid+8<cnt)?(hx+(long long)s_hs[gid+8]*k):nullptr;
+    $|  uint4 ring[depth];
+    $|  #pragma unroll
+    $|  for(int z=0;z<depth;z++){
+    $|    if(wtid<words/2)ring[z]=__ldg((const uint4*)(first+(long long)nt*words*z)+wtid);
+    $|  }
+    $|  for(int q=0;q<k;q+=16*depth){
+    $|    #pragma unroll
+    $|    for(int z=0;z<depth;z++){
+    $|      int i=q+16*z;
+    $|      __syncwarp();
+    $|      if(wtid<words/2){
+    $|        ((uint4*)stage[warp])[wtid]=ring[z];
+    $|        if(i+16*depth<k)ring[z]=__ldg((const uint4*)(first+(long long)nt*words*(i/16+depth))+wtid);
+    $|      }
+    $|      __syncwarp();
+    $|      Packet<HB> left(stage[warp],wtid),right(stage[warp]+words,wtid);
+    $|      unsigned b00=0u,b01=0u,b10=0u,b11=0u;
+    $|      if(hxp0){
+    $|        b00=__ldg(reinterpret_cast<const unsigned*>(hxp0+i+2*tig));
+    $|        b01=__ldg(reinterpret_cast<const unsigned*>(hxp0+i+2*tig+8));
+    $|      }
+    $|      if(hxp1){
+    $|        b10=__ldg(reinterpret_cast<const unsigned*>(hxp1+i+2*tig));
+    $|        b11=__ldg(reinterpret_cast<const unsigned*>(hxp1+i+2*tig+8));
+    $|      }
+    $|      unsigned fl[4], fr[4];
+    $|      left.fragments(fl);
+    $|      asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(d00),"+f"(d01),"+f"(d02),"+f"(d03):"r"(fl[0]),"r"(fl[2]),"r"(fl[1]),"r"(fl[3]),"r"(b00),"r"(b01));
+    $|      asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(e00),"+f"(e01),"+f"(e02),"+f"(e03):"r"(fl[0]),"r"(fl[2]),"r"(fl[1]),"r"(fl[3]),"r"(b10),"r"(b11));
+    $|      right.fragments(fr);
+    $|      asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(d10),"+f"(d11),"+f"(d12),"+f"(d13):"r"(fr[0]),"r"(fr[2]),"r"(fr[1]),"r"(fr[3]),"r"(b00),"r"(b01));
+    $|      asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(e10),"+f"(e11),"+f"(e12),"+f"(e13):"r"(fr[0]),"r"(fr[2]),"r"(fr[1]),"r"(fr[3]),"r"(b10),"r"(b11));
+    $|    }
+    $|  }
+    $|  int r0=2*tig, r1=r0+1, c=blockIdx.x*128+threadIdx.x;
+    $|  int c0=(warp*2)*16+gid, c1=(warp*2+1)*16+gid;
+    $|  int cnt0=min(8,cnt);
+    $|  if(r0<cnt0){out_s[r0][c0]=d00;out_s[r0][c0+8]=d02;out_s[r0][c1]=d10;out_s[r0][c1+8]=d12;}
+    $|  if(r1<cnt0){out_s[r1][c0]=d01;out_s[r1][c0+8]=d03;out_s[r1][c1]=d11;out_s[r1][c1+8]=d13;}
+    $|  __syncthreads();
+    $|  for(int m=0;m<cnt0;m++){
+    $|    float v=wht(out_s[m][threadIdx.x],tmp);
+    $|    y[(long long)(s_ri[m]*os+s_ds[m])*full+shift+c]=B((v*(1.f/128.f))*float(__ldg(sv+shift+c)));
+    $|  }
+    $|  int cnt1=cnt-8;
+    $|  if(cnt1>0){
+    $|    __syncthreads();
+    $|    if(r0<cnt1){out_s[r0][c0]=e00;out_s[r0][c0+8]=e02;out_s[r0][c1]=e10;out_s[r0][c1+8]=e12;}
+    $|    if(r1<cnt1){out_s[r1][c0]=e01;out_s[r1][c0+8]=e03;out_s[r1][c1]=e11;out_s[r1][c1+8]=e13;}
+    $|    __syncthreads();
+    $|    for(int m=0;m<cnt1;m++){
+    $|      float v=wht(out_s[m][threadIdx.x],tmp);
+    $|      y[(long long)(s_ri[8+m]*os+s_ds[8+m])*full+shift+c]=B((v*(1.f/128.f))*float(__ldg(sv+shift+c)));
+    $|    }
+    $|  }
+    $|}
     $|// In prefill consecutive rows are 8192 apart, each rank consumes 4096.
     $|template<int HB>
     $|__device__ __forceinline__ void wo8(const char* b,const Matrix* m,const __half* hx,B* out,int shift){
@@ -297,7 +373,7 @@ fn mma() -> String {
     $|  Matrix d=m[0];
     $|  const auto tr=(const unsigned*)(base+d.tr);
     $|  const auto sv=(const __half*)(base+d.sv)+int(p->rank)*64640;
-    $|  dot_mma<12,R>(tr,hx+(long long)row*H,sv,y+(long long)row*64640,H,64640,1,0,64640);
+    $|  dot_mma<12,R,false,4>(tr,hx+(long long)row*H,sv,y+(long long)row*64640,H,64640,1,0,64640);
     $|}
     $|OP mat_head_tp_1(const char* b,const Matrix* m,const __half* x,B* y,const Pair* p){head_tp_mma<1>(b,m,x,y,p);}
     $|OP mat_head_tp_2(const char* b,const Matrix* m,const __half* x,B* y,const Pair* p){head_tp_mma<2>(b,m,x,y,p);}

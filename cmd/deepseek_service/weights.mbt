@@ -534,7 +534,7 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
     g.buffer("mtp_token", 5 * 4 * 4)
     g.buffer("mtp_ids", (6 + 5) * 4)
     for m in 0..<3 {
-      g.buffer("mtp_ring\{m}", (128 + CHUNK) * 1024)
+      g.buffer("mtp_ring\{m}", 1024 * 1024)
     }
   }
   for rows in 1..<(CHUNK + 1) {
@@ -542,7 +542,7 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
     g.view_slice("mix\{rows}", "mix", (rows - 1) * 100, 100)
   }
   for i in 0..<(if g.tp >= 0 { 40 } else { 20 }) {
-    g.buffer("window\{i}", (128 + CHUNK) * 1024)
+    g.buffer("window\{i}", 1024 * 1024)
   }
   for
     i in (if g.tp >= 0 {
