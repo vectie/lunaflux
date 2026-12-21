@@ -1,5 +1,5 @@
 {
-  "card_version": "2.0",
+  "card_version": "2.1",
   "id": "deepseek-v4.1-flash-1214",
   "build": "v21",
   "runtime": "LunaFlux + LunaCake",
@@ -59,7 +59,7 @@
   },
   "validation": {
     "combined_budget_preflight": "passed",
-    "full_length_end_to_end": "not_tested",
+    "full_length_end_to_end": "passed",
     "mixed_retrieval_prompt_tokens": 33831,
     "mixed_retrieval_passed": true,
     "mixed_stream_prompt_tokens": 241,
@@ -71,10 +71,82 @@
     "two_image_retrieval_prompt_tokens": 66234,
     "two_image_retrieval_passed": true,
     "two_image_retrieval_wall_seconds": 231.409119,
-    "two_image_retrieval_output": "729164, red, circle, blue"
+    "two_image_retrieval_output": "729164, red, circle, blue",
+    "full_length_private_tp2": {
+      "prompt_tokens": 524288,
+      "completion_tokens": 16384,
+      "total_tokens": 540672,
+      "image_tokens": 184,
+      "status": 200,
+      "finish_reason": "length",
+      "prefill_comments": 216,
+      "done_events": 1,
+      "wall_seconds": 4005.58024,
+      "first_content_seconds": 3620.441259,
+      "server_first_ms": 3617049,
+      "server_total_ms": 4002211,
+      "steps": 2941,
+      "proposed": 14541,
+      "accepted": 13442,
+      "rejected": 1099,
+      "workload": "repeated weather text, blue PNG, color and decimal count",
+      "memory_kib": [
+        {
+          "rank": 0,
+          "total": 127598772,
+          "initial_available": 3958744,
+          "minimum_available": 3619800,
+          "final_available": 3633036,
+          "max_service_rss": 736324,
+          "max_service_swap": 0,
+          "initial_swap_used": 9037336,
+          "max_swap_used": 9037336,
+          "final_swap_used": 8736864
+        },
+        {
+          "rank": 1,
+          "total": 127598772,
+          "initial_available": 6285564,
+          "minimum_available": 6077364,
+          "final_available": 6103820,
+          "max_service_rss": 581920,
+          "max_service_swap": 0,
+          "initial_swap_used": 8953460,
+          "max_swap_used": 8953460,
+          "final_swap_used": 8839172
+        }
+      ],
+      "image_answer": "Blue",
+      "contiguous_numbers_verified": 5794,
+      "memory_sampling_interval_seconds": 3,
+      "memory_samples_per_rank": 1336,
+      "input_positions_per_second_to_first_content": 144.81,
+      "after_first_content_tokens_per_second": 42.54,
+      "end_to_end_output_tokens_per_second": 4.09,
+      "request_sha256": "991729af11718eae2886c58939b11967872f9dd082c54d448649f9f662d927c1"
+    },
+    "public_gateway": {
+      "auth": "existing authorized enterprise key",
+      "anonymous_status": 401,
+      "model_list_image_capability": true,
+      "image_order_json": "Red, Blue",
+      "image_order_reversed_sse": "Blue, Red",
+      "single_token_limit_passed": true,
+      "mixed_long_prompt_tokens": 80915,
+      "completion_tokens": 7,
+      "elapsed_seconds": 290.487772,
+      "first_http_byte_seconds": 16.491337,
+      "prefill_comments": 18,
+      "done_events": 1,
+      "retrieval_answer": "715932, red, blue circle",
+      "finish_reason": "stop",
+      "http_status": 200,
+      "full_length_end_to_end": "not_tested"
+    }
   },
   "base_model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
   "license": "MIT",
   "service_sha256": "936bcc8f0542f80aef698942360795ecdc4473b8f35d967bbfe12f1f2d2f6d22",
-  "cuda_image_sha256": "d7ba85b9cd3ae1879edc5d41c64d058057e5ccf1639dd87dd95804e06edfe325"
+  "cuda_image_sha256": "d7ba85b9cd3ae1879edc5d41c64d058057e5ccf1639dd87dd95804e06edfe325",
+  "public_base_url": "https://suanli.kechuangfuwu.com:8443/user/v1"
 }

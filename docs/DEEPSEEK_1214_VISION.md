@@ -105,7 +105,7 @@ correctness of every number. The input-limit test uses `lf-chat count`
 with a user turn containing 524,100 repetitions of ` a`, the example PNG
 (184 positions) and four template positions. Both deployed builds admitted
 524,288 input and 16,384 output together and rejected one extra token in
-either budget. No full 540,672-position end-to-end run is claimed. The pair
+either budget. The follow-up [full run](#full-budget-run) used all 540,672 positions. The pair
 serves a single sequence. A second request during generation received
 503 and succeeded on retry.
 
@@ -125,6 +125,73 @@ lengths and wording changed, so it cannot establish exact logit parity.
 The three v21 decode results were 57.08, 56.35 and 56.49 tokens/s.
 End-to-end results were 40.78, 40.41 and 40.46 tokens/s. These rates
 describe the text workload and cannot predict long visual prompt latency.
+
+## Full budget run
+
+Using one uninterrupted request over the private TP2 stream, the deployed
+v21 pair returned HTTP 200, 524,288 prompt positions, 16,384 output tokens,
+`finish_reason=length` and one `[DONE]`. No unit restarted. This run
+exercised capacity with a deliberately repetitive workload. It does not
+measure reasoning quality or retrieval accuracy on 512K of distinct facts.
+
+- The prompt includes the chat template and 184 image positions. It used
+  74,800 repetitions of a short weather sentence, a 428-token padding
+  suffix, the blue example PNG and a color-and-count instruction. The
+  serialized body was 3,218,135 bytes. The deployed tokenizer rejected
+  one more padding token. The 1,024 batches of 512 covered the full prompt.
+- The client measured 3,620.44 s until the first content delta, including
+  upload, tokenization and encoding. The engine logged 3,617.049 s after
+  preparation. There were 216 prefill comments. The first answer was
+  `Blue`, followed by all integers 1 through 5,794 in order with no skips
+  or duplicates. The cap stopped generation before 10,000 as intended.
+- Wall time was 4,005.58 s. The effective prompt rate was 144.81 positions/s.
+  After the first delta, 16,383 tokens took 385.14 s, or 42.54 tokens/s.
+  Across the whole request, output throughput was 4.09 tokens/s. The
+  engine logged 2,941 verification steps and accepted 13,442 of 14,541
+  proposals. Proposals are never added to the returned token count.
+- First content took 90.4% of the wall time. The cost grows within the
+  prompt. Each of the early index refreshes (layers 2, 8 and 14) scores
+  visible compressed history, and layer 20 scores the full visible range.
+  Only later refreshes use the layer 20 block shortlist. Inspect
+  `GPU::attention` and `index_score` before attributing a specific fraction
+  of the delay to an individual kernel. The end-to-end timer alone cannot
+  isolate that cost.
+
+The nodes each report 121.69 GiB of usable system RAM shared with the GPU.
+We sampled Linux `MemAvailable` and process status every 3 seconds, 1,336
+times on each node. These are sampled minima, not allocator high-water
+marks. The difference from baseline excludes weights and buffers already
+resident in the warm service. Process RSS alone does not capture GPU usage.
+
+| Rank | Before, GiB available | Minimum, GiB available | After, GiB available | Peak service RSS, GiB |
+|---|---:|---:|---:|---:|
+| 0 | 3.78 | 3.45 | 3.46 | 0.70 |
+| 1 | 5.99 | 5.80 | 5.82 | 0.55 |
+
+The service processes reported zero swap use in every sample. System swap
+was already occupied on both hosts. It did not increase above the starting
+values. See the [machine-readable record](DEEPSEEK_1214_MODEL_CARD.json)
+for KiB samples and the request digest.
+
+## Public gateway
+
+The same existing enterprise credential was used on its original client
+with certificate validation at the published HTTPS endpoint. Before the
+update, the grant listed the model but omitted modalities and limits.
+After deployment it advertised text and image inputs, a 524,288 input
+limit and a 16,384 output limit. Unauthenticated requests returned 401.
+Conflicting completion-limit parameters returned 400.
+
+The two-image 402-position request returned “Red, Blue” as JSON in 2.037 s.
+Reversing the two images returned “Blue, Red” over SSE in 1.724 s. With
+`max_completion_tokens=1` the same request returned “Blue” and `length`.
+A separate stream used 80,915 input positions with two images separated
+by 11,500 lines of text. The public response lasted 290.488 s, including
+18 prefill comments. The answer “715932, red, blue circle” matched the
+identifier and both images. There were seven completion tokens and exactly
+one `[DONE]`. The first HTTP byte arrived at 16.491 s. The engine logged
+289.044 s until first content on its own clock. Those measurements are
+different. The 540,672-position record above is for direct TP2.
 
 ## Reproduction checks
 

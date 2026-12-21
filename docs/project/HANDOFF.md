@@ -1,5 +1,10 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-21 · [Full mixed prompt and output](../DEEPSEEK_1214_VISION.md#full-budget-run)
+
+- Count first content separately from HTTP headers and SSE comments. The 524,288 + 16,384 run sent 216 prefill comments before returning Blue. Client TTFT includes work before the engine starts its clock. Use the actual usage trailer, finish reason and final event to verify completion.
+- On GB10, process RSS misses device allocations. Measure system MemAvailable on both warm ranks and keep the peak load separate from incremental request growth. Neither rank restarted, but the leader had as little as 3.45 GiB available.
+
 ## 2026-12-21 · [DeepSeek 1214 TP2 vision](../DEEPSEEK_1214_VISION.md)
 
 - Upgrade the TP2 peers and their cubins together. LFV1 carries packed BF16 image rows beside step descriptors. Count learned delimiters and every row break in the prompt budget, including across prefill chunk boundaries.
