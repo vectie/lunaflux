@@ -14,6 +14,8 @@ fn read_turn(
   sse : String,
   output : Int32,
   cached : Int32,
+  prompt~ : Int32 = 524288,
+  finish_reason~ : String = "length",
 ) -> (String, String) raise {
   let answer = StringBuilder()
   let mut done = false
@@ -41,17 +43,19 @@ fn read_turn(
     if item is { "delta": { "content": String(chunk), .. }, .. } {
       answer.write_string(chunk)
     }
-    if item is { "finish_reason": "length", .. } {
+    if item is { "finish_reason": String(reason), .. } {
+      guard reason == finish_reason else { fail("incorrect finish reason") }
       guard json is { "usage": usage, .. } &&
         usage
         is {
-          "prompt_tokens": 524288,
+          "prompt_tokens": used,
           "completion_tokens": n,
           "total_tokens": total,
           ..
         } &&
+        used == Json(prompt) &&
         n == Json(output) &&
-        total == Json(524288 + output) else {
+        total == Json(prompt + output) else {
         fail("token budget mismatch")
       }
       let actual = match usage {
@@ -67,9 +71,49 @@ fn read_turn(
 }
 
 ///|
+async fn verify_sequences(path : String, mode : String) -> Unit {
+  let ids = Map([])
+  let short = mode == "short"
+  let reused = if mode == "warm" { 8704 } else { 0 }
+  for i in 0..<8 {
+    let (id, answer) = read_turn(
+      @fs.read_file(path + "/s\{i}.json").text(),
+      if short {
+        78
+      } else {
+        79
+      },
+      reused,
+      prompt=if short { 27 } else { 8883 + i * 5 },
+      finish_reason=if short { "length" } else { "stop" },
+    )
+    guard !ids.contains(id) else { fail("duplicate stream") }
+    ids[id] = true
+    let first = 121 + i * 100
+    let expected = StringBuilder()
+    for j in 0..<40 {
+      if j > 0 {
+        expected.write_string(" ")
+      }
+      if !short || j != 39 {
+        expected.write_string((first + j).to_string())
+      }
+    }
+    guard answer == expected.to_string() else {
+      fail("unexpected count in lane \{i}")
+    }
+  }
+  println("verified=8 mode=\{mode} reused=\{reused}")
+}
+
+///|
 async fn main {
   guard @env.args() is [_, path, mode] else {
-    fail("DIRECTORY reference|seed|eight")
+    fail("DIRECTORY short|cold|warm|reference|seed|eight")
+  }
+  if mode == "short" || mode == "cold" || mode == "warm" {
+    verify_sequences(path, mode)
+    return
   }
   let (_, reference) = read_turn(
     @fs.read_file(path + "/reference.sse").text(),

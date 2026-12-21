@@ -24,3 +24,21 @@ The directory retains at most one checkpoint per configured slot in total. Entri
 Set `LUNAFLUX_PARALLEL=8`, `LUNAFLUX_NVME=1`, `LUNACAKE_KV_PROVIDER` (absolute path to the verified shared object) and `LUNACAKE_KV_DIRECTORY` (worker-owned local directory, mode 0700) on both TP ranks. Keep the v21 cubin. Allow capacity for eight active volumes, eight retained snapshots and borrowed generations that await release. Do not use a public or shared directory.
 
 Verify `nvme_paging`, `shared_sequence_tokens` and `max_concurrent_requests` at the private model endpoint. Track both machines' available memory and process swap separately. Drain the leader before replacing the two user service drop-ins together. Disable paging on both ranks to restore the compact layout and exclusive long mode. To roll the binary back, restore the saved v23 drop-ins on both machines, reload user systemd, restart the peer first and verify an actual completion on the leader.
+
+## Reproducing the v24 probes
+
+Use the private authenticated TP2 endpoint, fixed tokenizer and temperature zero. Use eight independent streaming requests. For lane index `i = 0..7`, use the decimal start number `N = 121 + i * 100`. Save the SSE bodies as `s0.json` through `s7.json` in a private directory for each run. Strip the private capability field before copying any capture.
+
+| Mode | User message | Output budget |
+|---|---|---:|
+| short | `Print the integers from N to M in ascending order, each separated by a space. Only the numbers.` with M = N + 39 | 78 |
+| cold | `Begin at N. Ignore the filler.\n`, then ` x` repeated 8840 + 5i times, then `\nPrint the 40 consecutive integers beginning at the number from the first line in ascending order, each separated by a space. Only the numbers.` | 16384 |
+| warm | Original cold input with its own capability | 16384 |
+
+The two line breaks in the cold input are literal newlines. Use `cache_prompt: true` only to create the cold checkpoints. Submit two warm batches, then present the second capability with the first input and expect zero reused positions. The eight cold requests each exceed the v23 exclusive threshold with their output reservations. Their actual histories fit below 25,088 positions. The explicit checkpoints exercise the large-slot path. A ninth overlapping request returned HTTP 503 and the following batches were admitted.
+
+Run `moon run benchmarks/gpu_pipeline/kv_paging_replay.mbtx DIRECTORY MODE` on the validation host. The replay requires eight distinct sequence IDs, correct counts and exact ordering of all returned integers, the expected termination reason and one final sentinel per lane. The short cap truncates each output after the space following integer 39. Cold and warm runs finish all 40 integers. The short replay passed against both the pre-change and v24 captures. In addition, eight copy requests matched the original serial responses including both token counts and stop reasons. All 12 TP2 objective responses matched the historical outputs including the initial capital in `Water`.
+
+Client first text was observed on unbuffered curl output via file notification, timed from immediately before client startup on the leader. Server decode rate is (completion count minus one) divided by (total minus first) per request, using the median of the eight rates. The counters measure accepted generation only. The first-text measurements include request submission overhead. Both devices reported 121.69 GiB system memory. Use MemAvailable on these unified-memory machines. At the end of all probes, worker VmSwap was 0 and 238,960 KiB respectively. Neither service restarted. The cumulative worker KV read/write counters include the Linux page cache and must not be reported as physical SSD traffic.
+
+See the [measured model card](DEEPSEEK_1214_MODEL_CARD.md) for timings. The one cold full-length prefill was interrupted on request before any output. No eight-way maximum-length run followed. Do not extrapolate the counting throughput, capacity under eight unrelated full histories, or general model accuracy from these samples.

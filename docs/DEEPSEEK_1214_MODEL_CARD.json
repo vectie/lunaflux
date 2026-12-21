@@ -19,6 +19,29 @@
   "nvme_paging": true,
   "compact_sequence_tokens": 25088,
   "exclusive_above_shared_sequence_tokens": false,
+  "eight_lane_probe": {
+    "build": "v24",
+    "date": "2026-12-21",
+    "endpoint": "private_worker",
+    "simultaneous_streams": 8,
+    "full_length_verified_in_this_probe": false,
+    "short_input": 27,
+    "short_output_cap": 78,
+    "independent_inputs": [8883, 8888, 8893, 8898, 8903, 8908, 8913, 8918],
+    "independent_output_cap": 16384,
+    "independent_output_actual": 79,
+    "objective_correct": 12,
+    "objective_total": 12,
+    "mismatched_capability_cached_tokens": 0,
+    "overflow_http": 503,
+    "memory_sample_seconds": 2,
+    "runs": [
+      {"scenario":"short","cached_per_request":0,"output_tokens":624,"client_first_median_ms":1028.37,"server_first_median_ms":987.5,"decode_per_request_median_tps":10.11,"batch_including_prefill_tps":69.981,"slowest_s":8.916697,"min_mem_available_kib":[3299152,6075260]},
+      {"scenario":"cold","cached_per_request":0,"output_tokens":632,"client_first_median_ms":196553.94,"server_first_median_ms":196391.5,"decode_per_request_median_tps":5.52,"batch_including_prefill_tps":2.996,"slowest_s":210.924755,"min_mem_available_kib":[3269936,5919204]},
+      {"scenario":"reuse1","cached_per_request":8704,"output_tokens":632,"client_first_median_ms":4207.53,"server_first_median_ms":3984.5,"decode_per_request_median_tps":5.905,"batch_including_prefill_tps":35.822,"slowest_s":17.642724,"min_mem_available_kib":[3232640,6120800]},
+      {"scenario":"reuse2","cached_per_request":8704,"output_tokens":632,"client_first_median_ms":3946.6,"server_first_median_ms":3777.5,"decode_per_request_median_tps":6.091,"batch_including_prefill_tps":37.167,"slowest_s":17.004486,"min_mem_available_kib":[3252808,6086260]}
+    ]
+  },
   "paging_probe": {
     "build": "v24",
     "endpoint": "private_worker",
