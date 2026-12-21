@@ -15,6 +15,7 @@ pub fn source() -> Bytes {
       grouped_moe(),
       dspark(),
       sparse(),
+      prefill_tc(),
     ] {
     b.write_bytesview(@utf8.encode(part + "\n"))
   }

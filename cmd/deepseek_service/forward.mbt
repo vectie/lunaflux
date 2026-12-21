@@ -174,7 +174,22 @@ fn GPU::project(
 ///|
 fn GPU::exchange(g : GPU, symbol : String, key : String) -> Unit raise {
   if g.tp >= 0 {
-    g.run(symbol, 1, ["link", "token", key], reuse=g.rows)
+    if symbol == "tp_sum" && g.rows > 6 {
+      let saved = g.rows
+      let stripes = (saved + 101) / 102
+      for s in 0..<stripes {
+        let n = (saved - s * 102).min(102)
+        g.rows = n
+        g.run("tp_sum_pack_\{s}", 10, ["link", "token", key])
+        g.rows = 1
+        g.run("tp_sum_xchg_\{s}", 1, ["link", "token"])
+        g.rows = n
+        g.run("tp_sum_add_\{s}", 10, ["link", "token", key])
+      }
+      g.rows = saved
+    } else {
+      g.run(symbol, 1, ["link", "token", key], reuse=g.rows)
+    }
   }
 }
 
@@ -182,7 +197,9 @@ fn GPU::exchange(g : GPU, symbol : String, key : String) -> Unit raise {
 fn GPU::branch(g : GPU, p : String, which : String) -> Unit raise {
   let key = p + "hc_" + which
   g.run("collapse", 1, ["x", "mix", p + which + "_norm.weight", "in"])
-  if g.tp >= 0 || g.rows > 1 {
+  if g.tp >= 0 && g.rows >= 128 {
+    g.run("mix_logits_mma16", 1, ["x", key + "_fn", "mix", "token"], reuse=16)
+  } else if g.tp >= 0 || g.rows > 1 {
     g.run("mix_logits_n", 25, ["x", key + "_fn", "mix", "token"], reuse=g.rows)
   } else {
     g.run("mix_logits", 25, ["x", key + "_fn", "mix"])
@@ -213,7 +230,14 @@ fn GPU::attention(g : GPU, l : Int32, p : String, sparse : Bool) -> Unit raise {
   let cache = "cache\{src}"
   if l == src {
     let c = a + "compressor."
-    if g.rows > 1 {
+    if g.tp >= 0 && g.rows >= 128 {
+      g.run(
+        "f16mv_mma32",
+        8,
+        ["in", c + "wkv.weight", "pooled", "token"],
+        reuse=32,
+      )
+    } else if g.rows > 1 {
       g.run(
         "f16mv_n",
         64,
@@ -224,7 +248,14 @@ fn GPU::attention(g : GPU, l : Int32, p : String, sparse : Bool) -> Unit raise {
       g.run("f16mv", 64, ["in", c + "wkv.weight", "pooled"])
     }
     if l != 20 {
-      if g.rows > 1 {
+      if g.tp >= 0 && g.rows >= 128 {
+        g.run(
+          "f16mv_mma32",
+          8,
+          ["in", c + "wgate.weight", "scores", "token"],
+          reuse=32,
+        )
+      } else if g.rows > 1 {
         g.run(
           "f16mv_n",
           64,
@@ -245,7 +276,14 @@ fn GPU::attention(g : GPU, l : Int32, p : String, sparse : Bool) -> Unit raise {
     }
     g.run("save_kv", 2, ["token", "pooled", c + "norm.weight", cache])
     // Populate the key index even while every row fits in the shortlist.
-    if g.rows > 1 {
+    if g.tp >= 0 && g.rows >= 128 {
+      g.run(
+        "f16mv_mma32",
+        2,
+        ["pooled", a + "indexer.wk.weight", "ik", "token"],
+        reuse=32,
+      )
+    } else if g.rows > 1 {
       g.run(
         "f16mv_n",
         16,
@@ -265,7 +303,14 @@ fn GPU::attention(g : GPU, l : Int32, p : String, sparse : Bool) -> Unit raise {
   if sparse && index_layer(l) {
     g.project(a + "indexer.wq_b", "qa", "iq", 1280, 4096)
     g.run("index_rotate", 32, ["token", "iq"])
-    if g.rows > 1 {
+    if g.tp >= 0 && g.rows >= 128 {
+      g.run(
+        "f16mv_mma32",
+        1,
+        ["in", a + "indexer.weights_proj.weight", "iw", "token"],
+        reuse=32,
+      )
+    } else if g.rows > 1 {
       g.run(
         "f16mv_n",
         4,
@@ -315,15 +360,15 @@ fn GPU::attention(g : GPU, l : Int32, p : String, sparse : Bool) -> Unit raise {
       g.rows = saved_rows
     }
   }
-  g.run("attend", 64, [
-    "token",
-    "q",
-    win,
-    cache,
-    a + "attn_sink",
-    "sel",
-    "attention",
-  ])
+  g.run(
+    if g.tp >= 0 && g.rows >= 128 {
+      "attend_prefill_u4"
+    } else {
+      "attend"
+    },
+    64,
+    ["token", "q", win, cache, a + "attn_sink", "sel", "attention"],
+  )
   g.project(a + "wo_a", "attention", "oa", 4096, 1024, slots=8)
   g.project(a + "wo_b", "oa", "out", 8192, 5120)
   if g.tp < 0 {
@@ -337,12 +382,21 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
   let f = p + "ffn."
   // Keep the logits in FP32 through selection. Rounding a near tie to
   // BF16 before adding the correction bias changes the expert set.
-  g.run(
-    "f16mv_router_n",
-    48,
-    ["in", f + "gate.weight", "router", "token"],
-    reuse=g.rows,
-  )
+  if g.tp >= 0 && g.rows >= 128 {
+    g.run(
+      "f16mv_router_mma32",
+      6,
+      ["in", f + "gate.weight", "router", "token"],
+      reuse=32,
+    )
+  } else {
+    g.run(
+      "f16mv_router_n",
+      48,
+      ["in", f + "gate.weight", "router", "token"],
+      reuse=g.rows,
+    )
+  }
   g.run("select6", 1, ["router", f + "gate.bias", "ids", "prob"])
   if g.tp >= 0 {
     g.run(
@@ -513,12 +567,21 @@ fn GPU::plan(
       g.exchange("tp_eng", "eng\{l}")
       let en = p + "engram."
       if g.tp >= 0 {
-        g.run(
-          "f16mv_tp_eng",
-          1600,
-          ["eng\{l}", en + "wkv.weight", "eng_out", "link", "token"],
-          reuse=g.rows,
-        )
+        if g.rows >= 128 {
+          g.run(
+            "f16mv_tp_eng_mma32",
+            200,
+            ["eng\{l}", en + "wkv.weight", "eng_out", "link", "token"],
+            reuse=32,
+          )
+        } else {
+          g.run(
+            "f16mv_tp_eng",
+            1600,
+            ["eng\{l}", en + "wkv.weight", "eng_out", "link", "token"],
+            reuse=g.rows,
+          )
+        }
         g.exchange("tp_eng_out", "eng_out")
       } else {
         g.run("f16mv", 3200, ["eng\{l}", en + "wkv.weight", "eng_out"])

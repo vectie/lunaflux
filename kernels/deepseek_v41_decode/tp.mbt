@@ -101,6 +101,48 @@ fn tp() -> String {
     $|  }
     $|}
     $|OP tp_out(const Pair* p,const int* t,B* x){stripes<2560,1,256>(p,t,x);}
+    $|// Multi-CTA parallel pack + 1-CTA RoCE exchange + multi-CTA add for wide prefill stripes (102 rows/stripe).
+    $|template<int S>
+    $|__device__ __forceinline__ void tp_sum_pack_impl(const Pair* p,const int* t,const float* x){
+    $|  int row=S*102+blockIdx.y;
+    $|  if(row>=t[3])return;
+    $|  int col=blockIdx.x*128+threadIdx.x;
+    $|  p->tx[(long long)blockIdx.y*(H/4)+col]=reinterpret_cast<const uint4*>(x+(long long)row*H)[col];
+    $|}
+    $|template<int S>
+    $|__device__ __forceinline__ void tp_sum_xchg_impl(const Pair* p,const int* t){
+    $|  int rows=min(102,t[3]-S*102);
+    $|  if(rows<=0)return;
+    $|  exchange_pair(p,rows*(H/4));
+    $|}
+    $|template<int S>
+    $|__device__ __forceinline__ void tp_sum_add_impl(const Pair* p,const int* t,float* x){
+    $|  int row=S*102+blockIdx.y;
+    $|  if(row>=t[3])return;
+    $|  int col=blockIdx.x*128+threadIdx.x;
+    $|  const float4* peer=reinterpret_cast<const float4*>(p->rx+(p->db[4]&1)*131072)+(long long)blockIdx.y*(H/4);
+    $|  float4* dst=reinterpret_cast<float4*>(x+(long long)row*H);
+    $|  float4 a=dst[col], b=peer[col];
+    $|  dst[col]=make_float4(a.x+b.x,a.y+b.y,a.z+b.z,a.w+b.w);
+    $|}
+    $|OP tp_sum_pack_0(const Pair* p,const int* t,const float* x){tp_sum_pack_impl<0>(p,t,x);}
+    $|OP tp_sum_pack_1(const Pair* p,const int* t,const float* x){tp_sum_pack_impl<1>(p,t,x);}
+    $|OP tp_sum_pack_2(const Pair* p,const int* t,const float* x){tp_sum_pack_impl<2>(p,t,x);}
+    $|OP tp_sum_pack_3(const Pair* p,const int* t,const float* x){tp_sum_pack_impl<3>(p,t,x);}
+    $|OP tp_sum_pack_4(const Pair* p,const int* t,const float* x){tp_sum_pack_impl<4>(p,t,x);}
+    $|OP tp_sum_pack_5(const Pair* p,const int* t,const float* x){tp_sum_pack_impl<5>(p,t,x);}
+    $|OP tp_sum_xchg_0(const Pair* p,const int* t){tp_sum_xchg_impl<0>(p,t);}
+    $|OP tp_sum_xchg_1(const Pair* p,const int* t){tp_sum_xchg_impl<1>(p,t);}
+    $|OP tp_sum_xchg_2(const Pair* p,const int* t){tp_sum_xchg_impl<2>(p,t);}
+    $|OP tp_sum_xchg_3(const Pair* p,const int* t){tp_sum_xchg_impl<3>(p,t);}
+    $|OP tp_sum_xchg_4(const Pair* p,const int* t){tp_sum_xchg_impl<4>(p,t);}
+    $|OP tp_sum_xchg_5(const Pair* p,const int* t){tp_sum_xchg_impl<5>(p,t);}
+    $|OP tp_sum_add_0(const Pair* p,const int* t,float* x){tp_sum_add_impl<0>(p,t,x);}
+    $|OP tp_sum_add_1(const Pair* p,const int* t,float* x){tp_sum_add_impl<1>(p,t,x);}
+    $|OP tp_sum_add_2(const Pair* p,const int* t,float* x){tp_sum_add_impl<2>(p,t,x);}
+    $|OP tp_sum_add_3(const Pair* p,const int* t,float* x){tp_sum_add_impl<3>(p,t,x);}
+    $|OP tp_sum_add_4(const Pair* p,const int* t,float* x){tp_sum_add_impl<4>(p,t,x);}
+    $|OP tp_sum_add_5(const Pair* p,const int* t,float* x){tp_sum_add_impl<5>(p,t,x);}
     $|// wo_b is row parallel. Reduce FP32 partial products before the
     $|// post transform so there is only one BF16 rounding per output.
     $|OP tp_sum(const Pair* p,const int* t,float* x){
