@@ -126,9 +126,9 @@ test "TP bounds protect the speculative KV window, paired compressor and two RoC
       n <= 6 || n == 8 || n == 32 || n == 128 || n == CHUNK,
     )
     assert_false(valid_tp(CAPACITY - n + 1, n))
-    assert_true(n.min(8) * 7 * 1152 * 2 <= 131072)
-    assert_true(n.min(6) * 5120 * 4 <= 131072)
-    assert_true(n.min(4) * 12800 * 2 <= 131072)
+    assert_true(n.min(128) * 7 * 1152 * 2 <= 2097152)
+    assert_true(n.min(102) * 5120 * 4 <= 2097152)
+    assert_true(n.min(80) * 12800 * 2 <= 2097152)
     for pos in 129..<145 {
       let old = pos - 127
       let prev = (pos - 1) / 2

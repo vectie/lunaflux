@@ -121,6 +121,7 @@ fn GPU::run(
     grid_z=slots,
     block_x=if symbol.has_prefix("transform") ||
       symbol.has_prefix("swiglu_transform") ||
+      symbol == "combine_tp_shared" ||
       symbol.has_prefix("mat_") {
       128
     } else {

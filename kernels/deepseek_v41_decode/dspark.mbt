@@ -191,17 +191,24 @@ fn dspark() -> String {
     $|OP markov_bias_2(const int* ids,const B* w1,const __half* w2,B* y){markov_bias_impl<2>(ids,w1,w2,y);}
     $|OP markov_bias_3(const int* ids,const B* w1,const __half* w2,B* y){markov_bias_impl<3>(ids,w1,w2,y);}
     $|OP markov_bias_4(const int* ids,const B* w1,const __half* w2,B* y){markov_bias_impl<4>(ids,w1,w2,y);}
-    $|// Per-row TP2 argmax + 16-byte RoCE reduction writing global winner into mtp_ids[R+1].
+    $|// Per-row TP2 argmax + fast-math vectorized softmax mass + 16-byte RoCE exchange.
     $|template<int R>
     $|__device__ __forceinline__ void markov_pick_impl(
     $|    const Pair* p,const B* head_out,int* mtp_ids){
     $|  const B* x=head_out+(long long)R*64640;
+    $|  const uint4* xv=reinterpret_cast<const uint4*>(x);
     $|  int off=int(p->rank)*64640;
     $|  int i=threadIdx.x, id=0;
     $|  float best=-INFINITY;
-    $|  for(int j=i;j<64640;j+=256){
-    $|    float v=float(x[j]);
-    $|    if(v>best){best=v;id=j;}
+    $|  for(int j=i;j<64640/8;j+=256){
+    $|    uint4 xb=__ldg(xv+j);
+    $|    const B* xp=reinterpret_cast<const B*>(&xb);
+    $|    int base=j*8;
+    $|    #pragma unroll
+    $|    for(int q=0;q<8;q++){
+    $|      float v=float(xp[q]);
+    $|      if(v>best){best=v;id=base+q;}
+    $|    }
     $|  }
     $|  __shared__ float vals[8];__shared__ int idx[8];
     $|  for(int d=16;d;d>>=1){
@@ -224,11 +231,15 @@ fn dspark() -> String {
     $|    }
     $|  }
     $|  __syncthreads();
-    $|  // Share the partition sum in the same 16-byte exchange as the top
-    $|  // logit. Local softmaxes alone overestimate the probability of a match.
+    $|  // Fast vectorized softmax mass for draft_depth confidence (never affects greedy token IDs).
     $|  float peak=reinterpret_cast<float*>(p->tx)[0];
     $|  float mass=0.f;
-    $|  for(int j=i;j<64640;j+=256)mass+=expf(float(x[j])-peak);
+    $|  for(int j=i;j<64640/8;j+=256){
+    $|    uint4 xb=__ldg(xv+j);
+    $|    const B* xp=reinterpret_cast<const B*>(&xb);
+    $|    #pragma unroll
+    $|    for(int q=0;q<8;q++)mass+=__expf(float(xp[q])-peak);
+    $|  }
     $|  mass=sum256(mass);
     $|  if(!i)reinterpret_cast<float*>(p->tx)[2]=mass;
     $|  const uint4* other=exchange_pair(p,1);
@@ -239,7 +250,7 @@ fn dspark() -> String {
     $|    int pi=reinterpret_cast<const int*>(other)[1];
     $|    mtp_ids[R+1]=(pv>lv||(pv==lv&&pi<li))?pi:li;
     $|    float pm=reinterpret_cast<const float*>(other)[2], peak2=fmaxf(lv,pv);
-    $|    float total=mass*expf(lv-peak2)+pm*expf(pv-peak2);
+    $|    float total=mass*__expf(lv-peak2)+pm*__expf(pv-peak2);
     $|    mtp_ids[6+R]=__float_as_int(1.f/total);
     $|  }
     $|}

@@ -14,7 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define LF_ROCE_MAX_BYTES (256 * 1024)
+#define LF_ROCE_MAX_BYTES (4 * 1024 * 1024)
 #define LF_ROCE_RECV_POSTS 16
 #define LF_CU_MEMHOSTALLOC_DEVICEMAP 0x02U
 

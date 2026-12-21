@@ -401,13 +401,14 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
       slots=1,
     )
     g.rows = saved
-    g.run(
-      "mat_shared_merge",
-      40,
-      [g.shard, f, "split", "partial", "link"],
-      slots=1,
-    )
-    g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
+    g.run("combine_tp_shared", 40, [
+      g.shard,
+      f,
+      "split",
+      "partial",
+      "prob",
+      "oa_sum",
+    ])
     g.exchange("tp_sum", "oa_sum")
     g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
     return
@@ -720,13 +721,14 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
     g.rows = 4
     g.run("mat_shared_5_hb8", 40, [g.shard, f, "hx", "split", "link"], slots=1)
     g.rows = 5
-    g.run(
-      "mat_shared_merge",
-      40,
-      [g.shard, f, "split", "partial", "link"],
-      slots=1,
-    )
-    g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
+    g.run("combine_tp_shared", 40, [
+      g.shard,
+      f,
+      "split",
+      "partial",
+      "prob",
+      "oa_sum",
+    ])
     g.exchange("tp_sum", "oa_sum")
     g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
   }

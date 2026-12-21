@@ -271,6 +271,21 @@ fn grouped_moe() -> String {
     $|OP mat_shared_5_hb10(const char* b,const Matrix* m,const __half* hx,float* tmp,const Pair* p){mat_shared_split_impl<5,10>(b,m,hx,tmp,p);}
     $|OP mat_shared_6_hb10(const char* b,const Matrix* m,const __half* hx,float* tmp,const Pair* p){mat_shared_split_impl<6,10>(b,m,hx,tmp,p);}
     $|OP mat_shared_5_hb8(const char* b,const Matrix* m,const __half* hx,float* tmp,const Pair* p){mat_shared_split_impl<5,8>(b,m,hx,tmp,p);}
+    $|// Fused shared Down Split-K=4 merge + combine_tp (eliminates 40 launches/step & partial[6] DRAM traffic).
+    $|OP combine_tp_shared(const char* b,const Matrix* m,const float* sh_tmp,const B* partial,const float* weights,float* y){
+    $|  int r=blockIdx.y, c=blockIdx.x*128+threadIdx.x;
+    $|  const float* src=sh_tmp+(long long)(r*4)*H+c;
+    $|  float sum=src[0]+src[H]+src[2*H]+src[3*H];
+    $|  Matrix d=m[3*384+2];
+    $|  __shared__ float scratch[128];
+    $|  float v=wht(sum,scratch);
+    $|  float sh=float(B((v*(1.f/128.f))*float(reinterpret_cast<const __half*>(b+d.sv)[c])));
+    $|  partial+=(long long)r*7*H;
+    $|  weights+=(long long)r*6;
+    $|  #pragma unroll
+    $|  for(int j=0;j<6;j++)if(weights[j]!=0.f)sh+=weights[j]*float(partial[j*H+c]);
+    $|  y[(long long)r*H+c]=sh;
+    $|}
     $|// Fused routed+shared Split-K merge + SwiGLU + w2 WHT input transform (writes FP16 hx directly).
     $|OP mat_gu_merge_swiglu_transform(
     $|    const char* b,const Matrix* m,const int* ids,const float* pbuf,const float* sh_pbuf,__half* hx,const Pair* p){

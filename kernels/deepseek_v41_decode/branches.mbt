@@ -186,32 +186,29 @@ fn branches() -> String {
     $|  int total_rows=tok[3];
     $|  int m=blockIdx.x*8+threadIdx.x/32;
     $|  const uint4* wv=reinterpret_cast<const uint4*>(w+(long long)m*H);
-    $|  for(int base=0;base<total_rows;base+=8){
-    $|    int rows=min(8,total_rows-base);
-    $|    float v0=0.f,v1=0.f,v2=0.f,v3=0.f,v4=0.f,v5=0.f,v6=0.f,v7=0.f;
+    $|  for(int base=0;base<total_rows;base+=16){
+    $|    int rows=min(16,total_rows-base);
+    $|    float v[16]={};
     $|    for(int i=threadIdx.x&31;i<H/8;i+=32){
     $|      uint4 wb=__ldg(wv+i);
     $|      const __half* wp=reinterpret_cast<const __half*>(&wb);
     $|      float wf[8];
     $|      #pragma unroll
     $|      for(int q=0;q<8;q++)wf[q]=float(wp[q]);
-    $|      auto acc=[&](int r,float& v){
+    $|      for(int r=0;r<rows;r++){
     $|        uint4 xb=__ldg(reinterpret_cast<const uint4*>(x+(long long)(base+r)*H)+i);
     $|        const B* xp=reinterpret_cast<const B*>(&xb);
+    $|        float acc=v[r];
     $|        #pragma unroll
-    $|        for(int q=0;q<8;q++)v=fmaf(float(xp[q]),wf[q],v);
-    $|      };
-    $|      acc(0,v0);
-    $|      if(rows>1)acc(1,v1);if(rows>2)acc(2,v2);if(rows>3)acc(3,v3);
-    $|      if(rows>4)acc(4,v4);if(rows>5)acc(5,v5);if(rows>6)acc(6,v6);if(rows>7)acc(7,v7);
+    $|        for(int q=0;q<8;q++)acc=fmaf(float(xp[q]),wf[q],acc);
+    $|        v[r]=acc;
+    $|      }
     $|    }
-    $|    auto put=[&](int r,float v){
-    $|      for(int j=16;j;j>>=1)v+=__shfl_xor_sync(0xffffffff,v,j);
-    $|      if(!(threadIdx.x&31))y[(base+r)*384+m]=v;
-    $|    };
-    $|    put(0,v0);
-    $|    if(rows>1)put(1,v1);if(rows>2)put(2,v2);if(rows>3)put(3,v3);
-    $|    if(rows>4)put(4,v4);if(rows>5)put(5,v5);if(rows>6)put(6,v6);if(rows>7)put(7,v7);
+    $|    for(int r=0;r<rows;r++){
+    $|      float val=v[r];
+    $|      for(int j=16;j;j>>=1)val+=__shfl_xor_sync(0xffffffff,val,j);
+    $|      if(!(threadIdx.x&31))y[(base+r)*384+m]=val;
+    $|    }
     $|  }
     $|}
     $|OP engram(B* stream,const B* kv,const B* q,const B* k){

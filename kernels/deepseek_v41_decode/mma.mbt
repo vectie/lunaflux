@@ -52,7 +52,7 @@ fn mma() -> String {
     $|  const int gid=wtid>>2, tig=wtid&3;
     $|  __shared__ float out_s[R][128];
     $|  __shared__ float tmp[128];
-    $|  __shared__ __align__(16) unsigned stage[4][2*words];
+    $|  __shared__ __align__(16) unsigned stage[4][2][2*words];
     $|  float d[2][4]={};
     $|  const int base_tile=blockIdx.x*8+offset/16+warp*2;
     $|  const int nt=n/16;
@@ -67,13 +67,13 @@ fn mma() -> String {
     $|    #pragma unroll
     $|    for(int z=0;z<depth;z++){
     $|      int i=q+16*z;
-    $|      __syncwarp();
+    $|      unsigned* st=stage[warp][z&1];
     $|      if(wtid<words/2 && base_tile<nt){
-    $|        ((uint4*)stage[warp])[wtid]=ring[z];
+    $|        ((uint4*)st)[wtid]=ring[z];
     $|        if(i+16*depth<k)ring[z]=__ldg((const uint4*)(first+(long long)nt*words*(i/16+depth))+wtid);
     $|      }
     $|      __syncwarp();
-    $|      Packet<HB> left(stage[warp],wtid),right(stage[warp]+words,wtid);
+    $|      Packet<HB> left(st,wtid),right(st+words,wtid);
     $|      unsigned b0=0u, b1=0u;
     $|      if(hxr){
     $|        b0=__ldg(reinterpret_cast<const unsigned*>(hxr+i+2*tig));
@@ -217,7 +217,7 @@ fn mma() -> String {
     $|  // Target HB<=6 routed Gate/Up and all Down/prefill use 4-stage prefetching (k % 64 == 0).
     $|  constexpr int depth=(Partial && HB>6)?2:4;
     $|  static_assert(words/2<=32 && H%(16*depth)==0 && 1152%(16*depth)==0);
-    $|  __shared__ __align__(16) unsigned stage[4][2*words];
+    $|  __shared__ __align__(16) unsigned stage[4][2][2*words];
     $|  const unsigned* first=tr+base_tile*words;
     $|  uint4 ring[depth];
     $|  #pragma unroll
@@ -228,13 +228,13 @@ fn mma() -> String {
     $|    #pragma unroll
     $|    for(int z=0;z<depth;z++){
     $|      int i=q+16*z;
-    $|      __syncwarp();
+    $|      unsigned* st=stage[warp][z&1];
     $|      if(wtid<words/2){
-    $|        ((uint4*)stage[warp])[wtid]=ring[z];
+    $|        ((uint4*)st)[wtid]=ring[z];
     $|        if(i+16*depth<k)ring[z]=__ldg((const uint4*)(first+nt*words*(i/16+depth))+wtid);
     $|      }
     $|      __syncwarp();
-    $|      Packet<HB> left(stage[warp],wtid),right(stage[warp]+words,wtid);
+    $|      Packet<HB> left(st,wtid),right(st+words,wtid);
     $|      unsigned b0=0u, b1=0u;
     $|      if(hxp){
     $|        b0=__ldg(reinterpret_cast<const unsigned*>(hxp+i+2*tig));

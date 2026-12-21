@@ -185,8 +185,8 @@ async fn verify_rows(
 /// Compare expected tokens per unit time, including the seed, at each
 /// possible depth. A proposal never supplies a target logit.
 fn draft_depth(bytes : Bytes) -> Int32 {
-  let seed_ms = 39.0F
-  let row_ms = 42.0F / 5.0F
+  let seed_ms = 40.0F
+  let row_ms = 4.2F
   let mut best = 1.0F / seed_ms
   let mut width = 0
   let mut probability = 1.0F

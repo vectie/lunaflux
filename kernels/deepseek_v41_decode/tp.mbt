@@ -18,7 +18,7 @@ fn tp() -> String {
     $|    if(db[3])asm volatile("trap;");
     $|  }
     $|  __syncthreads();__threadfence_system();
-    $|  const uint4* other=p->rx+(db[4]&1)*8192;
+    $|  const uint4* other=p->rx+(db[4]&1)*131072;
     $|  return other;
     $|}
     $|template<int Half, int Slots, int StepRows=8>
@@ -35,8 +35,8 @@ fn tp() -> String {
     $|    __syncthreads();
     $|  }
     $|}
-    $|OP tp_act(const Pair* p,const int* t,B* x){stripes<1152,7,8>(p,t,x);}
-    $|OP tp_eng(const Pair* p,const int* t,B* x){stripes<3072,1,16>(p,t,x);}
+    $|OP tp_act(const Pair* p,const int* t,B* x){stripes<1152,7,128>(p,t,x);}
+    $|OP tp_eng(const Pair* p,const int* t,B* x){stripes<3072,1,256>(p,t,x);}
     $|OP f16mv_tp_eng(const B* x,const __half* w,B* y,const Pair* p,const int* tok){
     $|  int total_rows=tok[3];
     $|  int m=blockIdx.x*8+threadIdx.x/32;
@@ -68,11 +68,11 @@ fn tp() -> String {
     $|  }
     $|}
     $|OP tp_eng_out(const Pair* p,const int* t,B* x){
-    $|  // 12800 BF16 = 25600 B/row; chunk 4 rows (100 KB <= 128 KB) per exchange.
+    $|  // 12800 BF16 = 25600 B/row; chunk 80 rows (2.00 MB <= 2 MiB) per exchange.
     $|  constexpr int width=12800/8;
     $|  int start=p->rank*width;
-    $|  for(int row=0;row<t[3];row+=4){
-    $|    int rows=min(4,t[3]-row);
+    $|  for(int row=0;row<t[3];row+=80){
+    $|    int rows=min(80,t[3]-row);
     $|    int count=rows*width;
     $|    auto q=reinterpret_cast<uint4*>(x+(long long)row*25600);
     $|    FOR(i,count)p->tx[i]=q[i+i/width*width+start];
@@ -100,12 +100,12 @@ fn tp() -> String {
     $|    }
     $|  }
     $|}
-    $|OP tp_out(const Pair* p,const int* t,B* x){stripes<2560,1,16>(p,t,x);}
+    $|OP tp_out(const Pair* p,const int* t,B* x){stripes<2560,1,256>(p,t,x);}
     $|// wo_b is row parallel. Reduce FP32 partial products before the
     $|// post transform so there is only one BF16 rounding per output.
     $|OP tp_sum(const Pair* p,const int* t,float* x){
-    $|  // A complete six-row verification fits in one 128 KiB RX slot.
-    $|  constexpr int stripe=8192/(H/4);
+    $|  // 102 FP32 rows (2,088,960 B <= 2 MiB) fit in one RX slot.
+    $|  constexpr int stripe=131072/(H/4);
     $|  for(int row=0;row<t[3];row+=stripe){
     $|    int count=min(stripe,t[3]-row)*(H/4);
     $|    float* dst=x+row*H;
