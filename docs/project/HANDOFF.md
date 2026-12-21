@@ -1,5 +1,18 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-21 · [DeepSeek 1214 NVMe paging](../DEEPSEEK_1214_PAGING.md)
+
+- v24 requires matching LFV3 peers. Upgrade or revert both, including the user service drop-ins. In this deployment the previous drop-in is kept as `kv-v24/v23.conf` under the model directory. The original v22b base unit is still available. Do not mix versions.
+- Keep all ring, MTP and compressor carry state private. Separate physical slots for small requests prevent writes to the tail shared by wide requests. A captured graph key includes both layout and page-fault mode. Dirty speculative rows require partial-page restoration before the next append.
+- Compare direct cold, direct hit and independent requests separately. Do not copy cache capabilities to logs or monitoring. Reuse expires on restart. Anonymous NVMe objects are owned by LunaCake, activation and numerical checks by LunaFlux.
+- Use a separate output directory outside the module when forcing a fresh format pass. A nested directory containing generated moon.pkg files can be picked up as duplicate packages by a full native test.
+
+## 2026-12-21 · [DeepSeek 1214 concurrent sequences](../DEEPSEEK_1214_MODEL_CARD.md)
+
+- Set `LUNAFLUX_PARALLEL=8` on **both** TP ranks for v23. Default 1. The LFV2 peer handshake checks the same width. Upgrade or roll back the two ranks together. Keep the v21 cubin. The deployment uses a user systemd drop-in named `80-eight-lanes.conf` over the v22b base units. Move the drop-ins outside the unit directories, reload user systemd and restart both ranks to roll back.
+- Never remove admission checks just to accept more requests. Captured target and draft graphs bind device addresses. Include the slot in graph keys, keep peer history per slot, and only hand off the link between complete steps. In shared mode the tail of cache20 backs additional rings and carry. Long input plus reserved output must take slot zero exclusively, even if slot zero is currently free.
+- Verify simultaneous progress using distinct prompts, eight active slots, independent SSE completions and serial answer parity. An HTTP 200 alone can be a buffered stream. Shared capacity is per sequence, including the requested output budget.
+
 ## 2026-12-21 · [DeepSeek 1214 function calls](../DEEPSEEK_1214_MODEL_CARD.md)
 
 - A request may end on a complete set of tool results. Match IDs against the preceding assistant message and encode results in invocation order. An assistant call may omit content or set it to null.

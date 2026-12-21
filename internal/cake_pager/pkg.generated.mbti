@@ -1,0 +1,20 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/lunaflux/internal/cake_pager"
+
+// Values
+pub fn ticket() -> FixedArray[Byte] raise
+
+// Errors
+
+// Types and methods
+pub struct Volume {
+  // private fields
+}
+pub fn Volume::close(Self) -> Unit
+pub fn Volume::hint(Self, Int32, Int32) -> Unit
+pub fn Volume::io(Self, Bool, Int32, Int32, FixedArray[Byte]) -> Unit raise
+pub fn Volume::open(Int32) -> Self raise
+
+// Type aliases
+
+// Traits

@@ -8,6 +8,7 @@ fn parse_chat(raw : Json) -> Chat raise {
   for
     key in [
       "tools", "parallel_tool_calls", "max_tokens", "max_completion_tokens", "stream",
+      "cache_prompt", "prompt_cache_key",
     ] {
     if fields.get(key) is Some(Null) {
       fields.remove(key)

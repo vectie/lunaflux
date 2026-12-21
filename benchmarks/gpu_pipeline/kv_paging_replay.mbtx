@@ -1,0 +1,115 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Replay trusted synthetic SSE captures only. No prompt, cache capability,
+/// generated content or bearer credential is included in the report.
+fn read_turn(
+  sse : String,
+  output : Int32,
+  cached : Int32,
+) -> (String, String) raise {
+  let answer = StringBuilder()
+  let mut done = false
+  let mut finish = false
+  let mut name = ""
+  for raw in sse.split("\n") {
+    let line = raw.trim()
+    if line.is_empty() || line.has_prefix(":") {
+      continue
+    }
+    guard !done && line.has_prefix("data: ") else { fail("unexpected frame") }
+    if line == "data: [DONE]" {
+      guard finish else { fail("premature finish") }
+      done = true
+      continue
+    }
+    let json = @json.parse(line[6:].to_owned())
+    guard !finish && json is { "id": String(id), "choices": [item], .. } else {
+      fail("invalid frame")
+    }
+    if name == "" {
+      name = id
+    }
+    guard name == id else { fail("sequence changed") }
+    if item is { "delta": { "content": String(chunk), .. }, .. } {
+      answer.write_string(chunk)
+    }
+    if item is { "finish_reason": "length", .. } {
+      guard json is { "usage": usage, .. } &&
+        usage
+        is {
+          "prompt_tokens": 524288,
+          "completion_tokens": n,
+          "total_tokens": total,
+          ..
+        } &&
+        n == Json(output) &&
+        total == Json(524288 + output) else {
+        fail("token budget mismatch")
+      }
+      let actual = match usage {
+        { "prompt_tokens_details": { "cached_tokens": v, .. }, .. } => v
+        _ => Json(0)
+      }
+      guard actual == Json(cached) else { fail("incorrect cache count") }
+      finish = true
+    }
+  }
+  guard done && name != "" else { fail("incomplete stream") }
+  (name, answer.to_string())
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, path, mode] else {
+    fail("DIRECTORY reference|seed|eight")
+  }
+  let (_, reference) = read_turn(
+    @fs.read_file(path + "/reference.sse").text(),
+    16384,
+    0,
+  )
+  guard reference.has_prefix("Blue\n") else { fail("reference image mismatch") }
+  let numbers = reference[5:].split(",").to_array()
+  guard numbers.length() >= 5794 else { fail("incomplete count") }
+  for i in 0..<5794 {
+    guard numbers[i] == (i + 1).to_string()[:] else { fail("count mismatch") }
+  }
+  if mode == "reference" {
+    println("reference validated")
+    return
+  }
+  guard mode == "seed" || mode == "eight" else { fail("unknown mode") }
+  let seed = mode == "seed"
+  let count = if seed { 1 } else { 8 }
+  let ids = Map([])
+  for i in 0..<count {
+    let (id, answer) = read_turn(
+      @fs.read_file(path + "/s\{i}.json").text(),
+      if seed {
+        64
+      } else {
+        16384
+      },
+      if seed {
+        0
+      } else {
+        523776
+      },
+    )
+    guard !ids.contains(id) else { fail("duplicate request") }
+    ids[id] = true
+    guard !answer.is_empty() &&
+      (if seed { reference.has_prefix(answer) } else { reference == answer }) else {
+      fail("stream \{i} differs from reference")
+    }
+  }
+  println("verified=\{count} output_limit=\{if seed {64} else {16384}}")
+}

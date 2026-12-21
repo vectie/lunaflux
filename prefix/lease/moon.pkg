@@ -1,0 +1,7 @@
+import {
+  "vectie/lunaflux/internal/cake_pager" @store,
+  "moonbitlang/x/crypto",
+  "moonbitlang/core/buffer",
+}
+
+supported_targets = "native"

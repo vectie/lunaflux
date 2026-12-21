@@ -2,6 +2,12 @@
 /// Run only against the verified, private, immutable MOD4 directory. Bind
 /// contiguous shard payloads once. No files are opened in the routed MLP.
 priv struct GPU {
+  lanes : Array[Map[String, @device.KernelArgument]]
+  mut tier : @tier.Pool?
+  large : FixedArray[Bool]
+  book : @lease.Book
+  step : @async.Mutex
+  mut lane : Int32
   split_k : Bool
   tp : Int32
   mut channel : @socket.Tcp?
@@ -22,6 +28,9 @@ priv struct GPU {
 
 ///|
 fn GPU::close(g : GPU) -> Unit {
+  if g.tier is Some(pool) {
+    pool.close()
+  }
   for _, q in g.graphs {
     q.close() catch {
       _ => ()
@@ -140,7 +149,16 @@ fn GPU::run(
   let params = []
   for key in args {
     let key = if key == "token" { g.token } else { key }
-    guard g.regions.get(key) is Some(p) else { fail("missing tensor: " + key) }
+    let arg = if g.large[g.lane] &&
+      (key.has_prefix("keys") || key.has_prefix("cache")) {
+      g.regions.get(key)
+    } else {
+      match g.lanes[g.lane].get(key) {
+        Some(p) => Some(p)
+        None => g.regions.get(key)
+      }
+    }
+    guard arg is Some(p) else { fail("missing tensor: " + key) }
     params.push(p)
   }
   g.launches.push(
@@ -548,7 +566,7 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
     g.buffer("mtp_token", 5 * 4 * 4)
     g.buffer("mtp_ids", (6 + 5) * 4)
     for m in 0..<3 {
-      g.buffer("mtp_ring\{m}", 1024 * 1024)
+      g.buffer("mtp_ring\{m}", RING_BYTES)
     }
   }
   for rows in 1..<(CHUNK + 1) {
@@ -556,7 +574,7 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
     g.view_slice("mix\{rows}", "mix", (rows - 1) * 100, 100)
   }
   for i in 0..<(if g.tp >= 0 { 40 } else { 20 }) {
-    g.buffer("window\{i}", 1024 * 1024)
+    g.buffer("window\{i}", RING_BYTES)
   }
   for
     i in (if g.tp >= 0 {
@@ -569,7 +587,7 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
     let rows = if i != 20 { CAPACITY / 2 } else { CAPACITY }
     g.buffer("cache\{i}", rows * 1024)
     g.buffer("keys\{i}", rows * 256)
-    g.buffer("carry\{i}", CHUNK / 2 * 4096)
+    g.buffer("carry\{i}", CARRY_BYTES)
   }
 }
 

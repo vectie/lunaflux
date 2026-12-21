@@ -1,0 +1,6 @@
+import {
+  "vectie/lunaflux/internal/cake_pager" @store,
+  "vectie/lunaflux/device",
+}
+
+supported_targets = "native"

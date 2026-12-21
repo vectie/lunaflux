@@ -1,0 +1,17 @@
+pkgtype(kind: "foreign_library")
+
+import {
+  "moonbitlang/core/env",
+} for "wbtest"
+
+supported_targets = "native"
+
+options(
+  link: {
+    "native": {
+      "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror",
+      "cc-link-flags": "-ldl",
+    },
+  },
+  "native-stub": [ "bridge.c" ],
+)

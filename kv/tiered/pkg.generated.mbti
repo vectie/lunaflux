@@ -1,0 +1,28 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/lunaflux/kv/tiered"
+
+import {
+  "vectie/lunaflux/device",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Pool {
+  // private fields
+}
+pub fn Pool::begin(Self, Int32, Int32, Int32) -> Unit raise
+pub fn Pool::close(Self) -> Unit
+pub fn Pool::forget(Self, Int32) -> Unit
+pub fn Pool::io(Self) -> (Int64, Int64, Int64)
+pub fn Pool::new(@device.Context, Array[(@device.Allocation, Int32)], Array[Array[@device.Allocation]]) -> Self raise
+pub fn Pool::prepare(Self, Int32, Int32, Int32) -> Bool raise
+pub fn Pool::release(Self, Int32) -> Unit
+pub fn Pool::seal(Self, Int32, Int32, Int32) -> Unit raise
+pub fn Pool::selected(Self, Int32, Bytes, Int32, Int32, Int32) -> Unit raise
+
+// Type aliases
+
+// Traits

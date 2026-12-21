@@ -29,7 +29,7 @@ async fn open_peer(
           continue
         }
       }
-      guard marker == b"LFV1" else {
+      guard marker == b"LFV3" else {
         link.close()
         fail("TP protocol")
       }
@@ -39,7 +39,17 @@ async fn open_peer(
   }
   errdefer c.close()
   if g.tp == 1 {
-    c.write(b"LFV1")
+    c.write(b"LFV3")
+  }
+  let width = @buffer.Buffer()
+  width.write_int_le(g.lanes.length())
+  width.write_int_le(if g.tier is Some(_) { 1 } else { 0 })
+  c.write(width.to_bytes())
+  guard le(c.read_exactly(4), 0) == g.lanes.length() else {
+    fail("TP lane mismatch")
+  }
+  guard le(c.read_exactly(4), 0) == (if g.tier is Some(_) { 1 } else { 0 }) else {
+    fail("TP cache mode mismatch")
   }
   c.write(pair.hello)
   let data = pair.connect(c.read_exactly(64))
@@ -128,11 +138,13 @@ fn stage_local(
 
 ///|
 async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
-  let history = []
+  let histories : Array[Array[Int32]] = Array::makei(g.lanes.length(), _ => [])
   while true {
     let msg = c.read_exactly(8)
     let pos = le(msg, 0)
     let raw_n = le(msg, 4)
+    g.lane = read_lane(raw_n, g.lanes.length())
+    let history = histories[g.lane]
     if (raw_n & 0x20000) != 0 {
       let seed = le(c.read_exactly(4), 0)
       if pos <= history.length() {
@@ -146,6 +158,10 @@ async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
     }
     let head = (raw_n & 0x10000) != 0
     let n = raw_n & 0xffff
+    if n == 0 {
+      g.control_peer(c, pos, history)
+      continue
+    }
     guard valid_tp(pos, n) else { fail("invalid TP batch") }
     rewind(history, pos)
     let data = c.read_exactly(n * 4)
@@ -179,7 +195,7 @@ async fn verify_rows(
   guard valid_tp(history.length(), n) else { fail("invalid TP batch") }
   let msg = @buffer.Buffer()
   msg.write_int_le(history.length())
-  msg.write_int_le(if head { n | 0x10000 } else { n })
+  msg.write_int_le(lane_word(if head { n | 0x10000 } else { n }, g.lane))
   for id in ids {
     msg.write_int_le(id)
   }
@@ -255,7 +271,7 @@ async fn dspark_draft(
 ) -> Array[Int32] {
   let msg = @buffer.Buffer()
   msg.write_int_le(pos)
-  msg.write_int_le(0x20000)
+  msg.write_int_le(lane_word(0x20000, g.lane))
   msg.write_int_le(seed)
   let prof = @env.get_env_var("LUNAFLUX_PROFILE") == Some("1")
   let t0 = if prof { @env.now() } else { 0UL }

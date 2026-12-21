@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/lunaflux/prefix/lease"
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Book {
+  // private fields
+}
+pub fn Book::expire(Self, UInt64, reserve? : Bool) -> Array[Int32]
+pub fn Book::lookup(Self, String, Array[Int32], Array[(Int32, Bytes)], UInt64) -> (Int32, Int32)
+pub fn Book::new(Int32, UInt64) -> Self
+pub fn Book::publish(Self, Array[Int32], Int32, Array[(Int32, Bytes)], UInt64) -> (String, Int32) raise
+
+// Type aliases
+
+// Traits

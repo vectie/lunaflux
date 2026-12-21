@@ -206,7 +206,13 @@ fn GPU::branch(g : GPU, p : String, which : String) -> Unit raise {
 }
 
 ///|
-fn GPU::attention(g : GPU, l : Int32, p : String, sparse : Bool) -> Unit raise {
+fn GPU::attention(
+  g : GPU,
+  l : Int32,
+  p : String,
+  sparse : Bool,
+  boundary : String?,
+) -> Unit raise {
   g.branch(p, "attn")
   let a = p + "attn."
   g.project(a + "wq_a", "in", "qa", 5120, 1280)
@@ -358,6 +364,15 @@ fn GPU::attention(g : GPU, l : Int32, p : String, sparse : Bool) -> Unit raise {
       g.token = saved_tok
       g.rows = saved_rows
     }
+  }
+  if boundary is Some(key) && index_layer(l) {
+    let stage = g.ctx.create_ordered_kernel_executor(
+      g.stream,
+      g.launches[:],
+      policy=OrderedKernelCaptureRequired,
+    )
+    g.graphs["\{key}/index\{l}"] = stage
+    g.launches.clear()
   }
   g.run(
     if g.tp >= 0 && g.rows >= 128 {
@@ -548,18 +563,20 @@ fn GPU::plan(
   rows : Int32,
   sparse : Bool,
   head : Bool,
+  fault : Bool,
+  pos : Int32,
 ) -> @device.OrderedKernelExecutor raise {
   let is_dyn = rows >= 7 &&
     rows != CHUNK &&
     rows != 128 &&
     rows != 32 &&
     rows != 8
-  let key = if is_dyn {
-    "dyn:\{rows}/\{sparse}/\{head}"
-  } else {
-    "\{rows}/\{sparse}/\{head}"
-  }
+  let tag = if is_dyn { "dyn:" } else { "" }
+  let key = "\{tag}\{g.lane}/\{rows}/\{sparse}/\{head}/\{g.large[g.lane]}/\{fault}"
   if g.graphs.get(key) is Some(q) {
+    if fault {
+      g.run_shortlists(key, rows, pos)
+    }
     return q
   }
   if is_dyn {
@@ -624,7 +641,7 @@ fn GPU::plan(
         "token",
       ])
     }
-    g.attention(l, p, sparse)
+    g.attention(l, p, sparse, if fault { Some(key) } else { None })
     g.experts(p)
     if g.tp >= 0 && l >= 37 {
       g.run("capture_mean_\{l - 37}", 20, ["x", "cap"])
@@ -697,7 +714,31 @@ fn GPU::plan(
   )
   g.graphs[key] = q
   g.launches.clear()
+  if fault {
+    g.run_shortlists(key, rows, pos)
+  }
   q
+}
+
+///|
+/// The same AOT operations and reductions run in order. Only a nonresident
+/// long decode pauses at index boundaries to gather missing value pages.
+fn GPU::run_shortlists(
+  g : GPU,
+  key : String,
+  rows : Int32,
+  pos : Int32,
+) -> Unit raise {
+  let pool = g.tier.unwrap()
+  for l in [2, 8, 14, 20, 24, 28, 32, 36] {
+    let stage = g.graphs["\{key}/index\{l}"]
+    stage.launch_captured()
+    stage.record_completion()
+    finish(stage)
+    let ids = g.buffers["sel"].copy_to_host(0L, (rows * 2048).to_int64())
+    let plane = if l >= 20 { 3 } else { (l - 2) / 6 }
+    pool.selected(plane, ids, rows, pos, if l >= 20 { 1 } else { 2 })
+  }
 }
 
 ///|
@@ -737,7 +778,8 @@ fn GPU::submit(
   }
   let need_index = (pos + rows) / (if g.tp < 0 && rank == 0 { 2 } else { 1 }) >
     512
-  let q = g.plan(rank, rows, need_index, head)
+  let fault = g.large[g.lane] && g.tier.unwrap().prepare(g.lane, pos, rows)
+  let q = g.plan(rank, rows, need_index, head, fault, pos)
   q.launch_captured()
   q.record_completion()
   q
@@ -745,7 +787,7 @@ fn GPU::submit(
 
 ///|
 fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
-  let key = "dspark"
+  let key = "dspark/\{g.lane}"
   if g.graphs.get(key) is Some(q) {
     return q
   }

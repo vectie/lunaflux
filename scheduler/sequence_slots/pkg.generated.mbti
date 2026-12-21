@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/lunaflux/scheduler/sequence_slots"
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Slots {
+  // private fields
+}
+pub fn Slots::acquire(Self, Int32, compact? : Bool) -> Int32?
+pub fn Slots::in_use(Self) -> Int32
+pub fn Slots::new(Int32, Int32) -> Self
+pub fn Slots::release(Self, Int32) -> Unit
+
+// Type aliases
+
+// Traits

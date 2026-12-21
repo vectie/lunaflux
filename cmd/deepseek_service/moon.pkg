@@ -1,4 +1,7 @@
 import {
+  "vectie/lunaflux/kv/tiered" @tier,
+  "vectie/lunaflux/prefix/lease",
+  "vectie/lunaflux/scheduler/sequence_slots" @slots,
   "moonbitlang/async",
   "vectie/lunaflux/integration/deepseek_v4_prediction_execution" @draft,
   "vectie/lunaflux/internal/nccl",

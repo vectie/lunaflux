@@ -33,6 +33,8 @@ priv struct Chat {
   max_tokens : Int32?
   max_completion_tokens : Int32?
   stream : Bool?
+  cache_prompt : Bool?
+  prompt_cache_key : String?
   tools : Array[Json]?
   tool_choice : Json?
   parallel_tool_calls : Bool?
@@ -85,9 +87,12 @@ async fn generate(
   ids : Array[Int32],
   images : Array[VisionInput],
   plan : ToolPlan,
+  lane : Int32,
 ) -> Unit {
   let spans = []
   for img in images {
+    g.enter(lane)
+    defer g.step.release()
     spans.push((img.start, g.encode_image(img)))
   }
   let text_start = match spans.last() {
@@ -101,7 +106,7 @@ async fn generate(
   defer (if g.tp < 0 { peer.close() })
   let stream = chat.stream.unwrap_or(false)
   let start = @env.now()
-  let req = "chatcmpl-\{start}"
+  let req = "chatcmpl-\{start}-\{lane}"
   let created = (start / 1000UL).to_int()
   let limit = chat.budget()
   if stream {
@@ -125,23 +130,41 @@ async fn generate(
   let tools = !plan.definitions.is_empty()
   let mut held = !plan.prefix.is_empty()
   let mut sent = 0
-  let history = []
+  let reused = g.begin_request(lane, chat, ids, spans)
+  defer @async.protect_from_cancel(() => g.release_request(lane))
+  let history = Array::makei(reused, i => ids[i])
+  let save_at = if reused == 0 &&
+    g.large[lane] &&
+    chat.cache_prompt.unwrap_or(false) {
+    (ids.length() - 1) / CHUNK * CHUNK
+  } else {
+    0
+  }
+  let mut ticket : String? = None
   let mut token = 0
   let mut heartbeat = start
   while history.length() < ids.length() {
     let pos = history.length()
     let n = prefill_rows(ids.length() - pos, g.tp >= 0)
-    token = advance(
-      g,
-      t,
-      peer,
-      history,
-      Array::makei(n, fn(j) { ids[pos + j] }),
-      pos + n == ids.length(),
-      visual=image_chunk(spans, pos, n),
-    )
+    token = {
+      g.enter(lane)
+      defer g.step.release()
+      let answer = advance(
+        g,
+        t,
+        peer,
+        history,
+        Array::makei(n, fn(j) { ids[pos + j] }),
+        pos + n == ids.length(),
+        visual=image_chunk(spans, pos, n),
+      )
+      if save_at == history.length() {
+        ticket = Some(g.checkpoint(ids, save_at, spans))
+      }
+      answer
+    }
     // SSE comments keep intermediaries alive during long prefills. A
-    // disconnected peer also releases the single admission before decode.
+    // disconnected peer also releases its sequence slot before decode.
     if stream && @env.now() - heartbeat >= 15000UL {
       c.write(": prefill\n\n")
       c.flush()
@@ -199,9 +222,13 @@ async fn generate(
       if g.tp >= 0 {
         steps += 1
       }
+      g.enter(lane)
+      defer g.step.release()
       token = advance(g, t, peer, history, [token], true)
     } else {
       if ready.is_empty() {
+        g.enter(lane)
+        defer g.step.release()
         let base = history.length()
         history.push(token)
         let left = limit - output.length()
@@ -273,12 +300,22 @@ async fn generate(
   }
   let usage : Json = {
     "prompt_tokens": ids.length(),
+    "prompt_tokens_details": { "cached_tokens": reused },
     "completion_tokens": output.length(),
     "total_tokens": ids.length() + output.length(),
     "completion_tokens_details": {
       "accepted_prediction_tokens": accepted,
       "rejected_prediction_tokens": proposed - accepted,
     },
+  }
+  if ticket is Some(key) && usage is Object(fields) {
+    fields["prompt_cache_key"] = Json(key)
+  }
+  if g.tier is Some(pool) && g.large[lane] {
+    let (read, written, kept) = pool.io()
+    println(
+      "KV lane=\{lane} reuse=\{reused} nvme_read=\{read} nvme_write=\{written} resident=\{kept}",
+    )
   }
   println(
     "steps=\{steps} proposed=\{proposed} accepted=\{accepted} prompt=\{ids.length()} completion=\{output.length()} first_ms=\{first-start} total_ms=\{@env.now()-start}",
@@ -343,8 +380,10 @@ async fn serve(
   }
   let server = @http.Server(@socket.Addr::parse(addr))
   defer server.close()
-  let mut busy = false
-  println("first-stage ready")
+  let width = g.lanes.length()
+  let limit = if g.tier is Some(_) { CAPACITY } else { shared_tokens(width) }
+  let slots = @slots.Slots::new(width, limit)
+  println("first-stage ready parallel=\{width} shared_tokens=\{limit}")
   server.run_forever(
     async fn(req, body, c) {
       if credential is Some(token) {
@@ -370,6 +409,9 @@ async fn serve(
                   ["text"]
                 },
                 "supports_tool_calls": true,
+                "max_concurrent_requests": width,
+                "shared_sequence_tokens": limit,
+                "nvme_paging": g.tier is Some(_),
                 "max_model_len": CAPACITY,
                 "max_input_tokens": INPUT_LIMIT,
                 "max_output_tokens": OUTPUT_LIMIT,
@@ -415,15 +457,17 @@ async fn serve(
             reply(c, 400, { "error": "images require TP2" })
             return
           }
-          if busy {
+          guard slots.acquire(
+              ids.length() + chat.budget(),
+              compact=g.tier is Some(_) && !chat.large(ids.length(), width),
+            )
+            is Some(lane) else {
             reply(c, 503, { "error": "busy" })
             return
           }
-          busy = true
-          defer {
-            busy = false
-          }
-          generate(g, t, spec, c, chat, port, ids, images, plan) catch {
+          defer slots.release(lane)
+          println("admit lane=\{lane} active=\{slots.in_use()}")
+          generate(g, t, spec, c, chat, port, ids, images, plan, lane) catch {
             e => {
               println("generation failed: \{e}")
               if chat.stream.unwrap_or(false) {

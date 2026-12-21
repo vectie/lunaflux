@@ -72,7 +72,21 @@ async fn main {
       }
       let ctx = @device.open_context(0)
       let stream = ctx.create_stream()
+      let width = if mode == "serve-tp" {
+        @string.parse_int(@env.get_env_var("LUNAFLUX_PARALLEL").unwrap_or("1"))
+      } else {
+        1
+      }
+      guard width > 0 && width <= MAX_LANES else {
+        fail("Invalid LUNAFLUX_PARALLEL")
+      }
       let gpu : GPU = {
+        lanes: [Map([])],
+        tier: None,
+        large: FixedArray::make(width, false),
+        book: @lease.Book::new(width, 3600000UL),
+        lane: 0,
+        step: @async.Mutex(),
         split_k: mode == "serve-tp" &&
         @env.get_env_var("LUNAFLUX_TP_SPLIT_K") != Some("0"),
         tp: if mode == "serve-tp" {
@@ -103,6 +117,11 @@ async fn main {
       }
       defer (if pair is Some(p) { p.close() })
       gpu.init_scratch(rank)
+      gpu.init_lanes(
+        width,
+        paged=mode == "serve-tp" &&
+          @env.get_env_var("LUNAFLUX_NVME") == Some("1"),
+      )
       gpu.init_vision()
       if pair is Some(p) {
         let peer = open_peer(gpu, p, port)
@@ -113,7 +132,12 @@ async fn main {
         guard peer.read_exactly(2) == b"OK" else { fail("TP load failed") }
         if text is Some(spec) {
           gpu.channel = Some(peer)
-          serve(gpu, tables, spec, addr, port)
+          @async.with_task_group(group => {
+            if gpu.tier is Some(_) {
+              group.spawn_bg(() => gpu.expire_loop(), no_wait=true)
+            }
+            serve(gpu, tables, spec, addr, port)
+          })
         } else {
           tp_worker(gpu, tables, peer)
         }
