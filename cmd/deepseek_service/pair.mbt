@@ -56,8 +56,7 @@ async fn open_peer(
 ///|
 fn valid_tp(pos : Int32, rows : Int32) -> Bool {
   let decode = rows >= 1 && rows <= 6
-  let prefill = (rows == 8 || rows == 32 || rows == 128 || rows == CHUNK) &&
-    pos % 2 == 0
+  let prefill = rows >= 7 && rows <= CHUNK && pos % 2 == 0
   pos >= 0 && (decode || prefill) && pos <= CAPACITY - rows
 }
 

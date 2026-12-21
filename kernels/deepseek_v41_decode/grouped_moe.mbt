@@ -65,13 +65,13 @@ fn grouped_moe() -> String {
     $|OP group_experts(const int* ids,int* eid,int* count,int* members,const int* tok){
     $|  make_jobs(ids,eid,count,members,tok[3]);
     $|}
-    $|// Compact histogram + 16-row job emitter for arbitrarily wide prefill (up to CHUNK=512).
-    $|// Splits hot experts into balanced 16-row jobs (zero stragglers).
-    $|// Encodes job_eid[job], job_meta[job] = (base << 5) | cnt (in count_out), and flat members[rows*6].
+    $|// Compact histogram + 32-row job emitter for arbitrarily wide prefill (up to CHUNK=512).
+    $|// Splits hot experts into balanced 32-row jobs (cuts 512-row MoE EXL3 reads in half).
+    $|// Encodes job_eid[job], job_meta[job] = (base << 6) | cnt (in count_out), and flat members[rows*6].
     $|OP group_experts_prefill(const int* ids,int* job_eid,int* job_meta,int* members,const int* tok){
     $|  __shared__ int hist[384], off[384];
     $|  int tid=threadIdx.x, rows=tok[3], size=rows*6;
-    $|  int max_jobs=rows==8?48:rows==32?192:rows==128?384:576;
+    $|  int max_jobs=min(size,384+size/32);
     $|  for(int e=tid;e<384;e+=256)hist[e]=0;
     $|  for(int j=tid;j<max_jobs;j+=256)job_eid[j]=-1;
     $|  __syncthreads();
@@ -85,10 +85,10 @@ fn grouped_moe() -> String {
     $|    for(int e=0;e<384;e++){
     $|      int c=hist[e];
     $|      off[e]=sum;
-    $|      for(int m0=0;m0<c;m0+=16){
-    $|        int cnt=min(16,c-m0);
+    $|      for(int m0=0;m0<c;m0+=32){
+    $|        int cnt=min(32,c-m0);
     $|        job_eid[job]=e;
-    $|        job_meta[job]=((sum+m0)<<5)|cnt;
+    $|        job_meta[job]=((sum+m0)<<6)|cnt;
     $|        job++;
     $|      }
     $|      sum+=c;
@@ -167,7 +167,7 @@ fn grouped_moe() -> String {
     $|OP mat_moe_hb5(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* y,const Pair* p){mat_moe_hb_impl<5>(b,m,ue,um,us,hx,y,p);}
     $|OP mat_moe_hb6(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* y,const Pair* p){mat_moe_hb_impl<6>(b,m,ue,um,us,hx,y,p);}
     $|OP mat_moe_hb8(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* y,const Pair* p){mat_moe_hb_impl<8>(b,m,ue,um,us,hx,y,p);}
-    $|// Balanced 16-row grouped prefill MoE (0 stack, 0 spills, no stragglers).
+    $|// Balanced 32-row grouped prefill MoE (0 stack, 0 spills, halves 512-row weight reads).
     $|template<int HB>
     $|__device__ __forceinline__ void mat_moe_prefill_impl(
     $|    const char* b,const Matrix* m,const int* job_eid,const int* job_meta,
@@ -180,19 +180,19 @@ fn grouped_moe() -> String {
     $|  Matrix d=m[3*e+branch];
     $|  if(d.bits!=HB)return;
     $|  int meta=job_meta[job];
-    $|  int base=meta>>5, cnt=meta&31;
+    $|  int base=meta>>6, cnt=meta&63;
     $|  int k=is_gu?H:1152, n=is_gu?1152:H, full=is_gu?2304:H;
     $|  int shift=is_gu?(int(p->rank)*1152):0, os=is_gu?14:7;
     $|  const auto tr=(const unsigned*)(b+d.tr);
     $|  const auto sv=(const __half*)(b+d.sv);
-    $|  __shared__ int s_ri[16], s_ds[16], s_hs[16];
+    $|  __shared__ int s_ri[32], s_ds[32], s_hs[32];
     $|  if(threadIdx.x<cnt){
     $|    int pick=u_slots[base+threadIdx.x], r=pick/6, j=pick%6;
     $|    int slot=branch<2?2*j+branch:j;
     $|    s_ri[threadIdx.x]=r;s_ds[threadIdx.x]=slot;s_hs[threadIdx.x]=r*(branch<2?14:7)+slot;
     $|  }
     $|  __syncthreads();
-    $|  dot_mma_grouped_16<HB>(tr,hx,sv,y,k,n,full,shift,os,cnt,s_ri,s_ds,s_hs);
+    $|  dot_mma_grouped_32<HB>(tr,hx,sv,y,k,n,full,shift,os,cnt,s_ri,s_ds,s_hs);
     $|}
     $|OP mat_moe_prefill_hb5(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* y,const Pair* p){mat_moe_prefill_impl<5>(b,m,ue,um,us,hx,y,p);}
     $|OP mat_moe_prefill_hb6(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* y,const Pair* p){mat_moe_prefill_impl<6>(b,m,ue,um,us,hx,y,p);}

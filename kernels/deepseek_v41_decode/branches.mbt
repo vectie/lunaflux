@@ -79,6 +79,64 @@ fn branches() -> String {
     $|    if(rows>4)put(4,v4);if(rows>5)put(5,v5);if(rows>6)put(6,v6);if(rows>7)put(7,v7);
     $|  }
     $|}
+    $|// Split-K=2 mix_logits (50 CTAs = 100% of 48 SMs) + fused merge in mix_split2.
+    $|OP mix_logits_split2(const B* x,const float* fn,float* p_tmp,const int* tok){
+    $|  int total_rows=tok[3];
+    $|  int j=blockIdx.x, part=blockIdx.y;
+    $|  int half=(4*H)/8; // 2560 float4s per half
+    $|  int start=part*half, end=start+half;
+    $|  const float4* fv=reinterpret_cast<const float4*>(fn+j*(4*H));
+    $|  float v0=0.f,v1=0.f,v2=0.f,v3=0.f,v4=0.f,v5=0.f;
+    $|  for(int i=start+threadIdx.x;i<end;i+=blockDim.x){
+    $|    float4 f=(j==24)?make_float4(0.f,0.f,0.f,0.f):__ldg(fv+i);
+    $|    auto acc=[&](int r,float& v){
+    $|      uint2 xb=__ldg(reinterpret_cast<const uint2*>(x+(long long)r*4*H)+i);
+    $|      const B* b=reinterpret_cast<const B*>(&xb);
+    $|      float u0=float(b[0]),u1=float(b[1]),u2=float(b[2]),u3=float(b[3]);
+    $|      if(j==24)v+=u0*u0+u1*u1+u2*u2+u3*u3;
+    $|      else v+=u0*f.x+u1*f.y+u2*f.z+u3*f.w;
+    $|    };
+    $|    acc(0,v0);
+    $|    if(total_rows>1)acc(1,v1);if(total_rows>2)acc(2,v2);
+    $|    if(total_rows>3)acc(3,v3);if(total_rows>4)acc(4,v4);if(total_rows>5)acc(5,v5);
+    $|  }
+    $|  float* dst=p_tmp+part*(6*25);
+    $|  auto put=[&](int r,float v){v=sum256(v);if(!threadIdx.x)dst[r*25+j]=v;};
+    $|  put(0,v0);
+    $|  if(total_rows>1)put(1,v1);if(total_rows>2)put(2,v2);
+    $|  if(total_rows>3)put(3,v3);if(total_rows>4)put(4,v4);if(total_rows>5)put(5,v5);
+    $|}
+    $|OP mix_split2(const float* base,const float* scale,const float* p_tmp,float* p){
+    $|  int r=blockIdx.y;
+    $|  p+=r*25;
+    $|  int lane=threadIdx.x;if(lane>=32)return;
+    $|  if(lane<25)p[lane]=p_tmp[r*25+lane]+p_tmp[(6+r)*25+lane];
+    $|  __syncwarp();
+    $|  float inv=rsqrtf(p[24]/(4*H)+1.e-20f);
+    $|  if(lane<24){int j=lane;
+    $|    float z=p[j]*inv*scale[j<4?0:j<8?1:2]+base[j];
+    $|    p[j]=j<4?sig(z)+1.e-6f:j<8?2*sig(z):z;
+    $|  }
+    $|  __syncwarp();
+    $|  if(lane>=16)return;
+    $|  int row=lane&12, col=lane&3;
+    $|  float v=p[8+lane],peak=-INFINITY;
+    $|  #pragma unroll
+    $|  for(int j=0;j<4;j++)peak=fmaxf(peak,__shfl_sync(65535,v,row+j));
+    $|  v=expf(v-peak);
+    $|  float sum=0.f;
+    $|  #pragma unroll
+    $|  for(int j=0;j<4;j++)sum+=__shfl_sync(65535,v,row+j);
+    $|  v=v/sum+1.e-6f;
+    $|  #pragma unroll 2
+    $|  for(int k=0;k<39;k++){
+    $|    float den=1.e-6f;
+    $|    #pragma unroll
+    $|    for(int j=0;j<4;j++)den+=__shfl_sync(65535,v,(k&1)?row+j:col+4*j);
+    $|    v/=den;
+    $|  }
+    $|  p[8+lane]=v;
+    $|}
     $|OP mix(const float* base,const float* scale,float* p){
     $|  p+=blockIdx.y*25;
     $|  int lane=threadIdx.x;if(lane>=32)return;
@@ -181,6 +239,36 @@ fn branches() -> String {
     $|    if(rows>1)put(1,v1);if(rows>2)put(2,v2);if(rows>3)put(3,v3);
     $|    if(rows>4)put(4,v4);if(rows>5)put(5,v5);if(rows>6)put(6,v6);if(rows>7)put(7,v7);
     $|  }
+    $|}
+    $|// 96-CTA router (4 outputs/CTA, 128 threads = 2 CTAs/SM for full latency hiding).
+    $|OP f16mv_router_96(const B* x,const __half* w,float* y,const int* tok){
+    $|  int total_rows=tok[3];
+    $|  int m=blockIdx.x*4+(threadIdx.x>>5);
+    $|  const uint4* wv=reinterpret_cast<const uint4*>(w+(long long)m*H);
+    $|  float v0=0.f,v1=0.f,v2=0.f,v3=0.f,v4=0.f,v5=0.f;
+    $|  for(int i=threadIdx.x&31;i<H/8;i+=32){
+    $|    uint4 wb=__ldg(wv+i);
+    $|    const __half* wp=reinterpret_cast<const __half*>(&wb);
+    $|    float wf[8];
+    $|    #pragma unroll
+    $|    for(int q=0;q<8;q++)wf[q]=float(wp[q]);
+    $|    auto acc=[&](int r,float& v){
+    $|      uint4 xb=__ldg(reinterpret_cast<const uint4*>(x+(long long)r*H)+i);
+    $|      const B* xp=reinterpret_cast<const B*>(&xb);
+    $|      #pragma unroll
+    $|      for(int q=0;q<8;q++)v=fmaf(float(xp[q]),wf[q],v);
+    $|    };
+    $|    acc(0,v0);
+    $|    if(total_rows>1)acc(1,v1);if(total_rows>2)acc(2,v2);
+    $|    if(total_rows>3)acc(3,v3);if(total_rows>4)acc(4,v4);if(total_rows>5)acc(5,v5);
+    $|  }
+    $|  auto put=[&](int r,float v){
+    $|    for(int j=16;j;j>>=1)v+=__shfl_xor_sync(0xffffffff,v,j);
+    $|    if(!(threadIdx.x&31))y[r*384+m]=v;
+    $|  };
+    $|  put(0,v0);
+    $|  if(total_rows>1)put(1,v1);if(total_rows>2)put(2,v2);
+    $|  if(total_rows>3)put(3,v3);if(total_rows>4)put(4,v4);if(total_rows>5)put(5,v5);
     $|}
     $|OP f16mv_router_n(const B* x,const __half* w,float* y,const int* tok){
     $|  int total_rows=tok[3];

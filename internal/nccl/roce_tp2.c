@@ -111,6 +111,7 @@ struct lf_roce_tp2 {
   pthread_t proxy_thread;
   int proxy_started;
   int direct;
+  uint32_t max_inline;
   lf_roce_handshake local;
   atomic_int failed;
 };
@@ -183,7 +184,7 @@ static void *lf_roce_proxy_main(void *arg) {
     wr.sg_list = &sge;
     wr.num_sge = 1;
     wr.opcode = IBV_WR_RDMA_WRITE_WITH_IMM;
-    wr.send_flags = IBV_SEND_SIGNALED;
+    wr.send_flags = IBV_SEND_SIGNALED | (bytes <= r->max_inline ? IBV_SEND_INLINE : 0);
     wr.imm_data = htonl(seq);
     /* The faster peer can post the next write while this GPU still reads
        the current response. Alternate receive slots on the direct path. */
@@ -404,8 +405,14 @@ static struct lf_roce_tp2 *lf_roce_prepare(lf_nccl_communicator *c, uint8_t *hel
   qia.cap.max_recv_wr = 32;
   qia.cap.max_send_sge = 1;
   qia.cap.max_recv_sge = 1;
+  qia.cap.max_inline_data = 64;
   r->qp = r->ibv.create_qp(r->pd, &qia);
+  if (!r->qp) {
+    qia.cap.max_inline_data = 0;
+    r->qp = r->ibv.create_qp(r->pd, &qia);
+  }
   if (!r->qp) { lf_roce_tp2_destroy(r); return NULL; }
+  r->max_inline = qia.cap.max_inline_data;
 
   struct ibv_qp_attr attr;
   memset(&attr, 0, sizeof(attr));

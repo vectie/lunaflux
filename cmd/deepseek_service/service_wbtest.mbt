@@ -121,10 +121,7 @@ test "verification rolls back a rejected suffix on both ranks before the next ba
 ///|
 test "TP bounds protect the speculative KV window, paired compressor and two RoCE receive slots" {
   for n in 1..<(CHUNK + 1) {
-    assert_eq(
-      valid_tp(CAPACITY - n, n),
-      n <= 6 || n == 8 || n == 32 || n == 128 || n == CHUNK,
-    )
+    assert_eq(valid_tp(CAPACITY - n, n), n <= 6 || n % 2 == 0)
     assert_false(valid_tp(CAPACITY - n + 1, n))
     assert_true(n.min(128) * 7 * 1152 * 2 <= 2097152)
     assert_true(n.min(102) * 5120 * 4 <= 2097152)
@@ -173,12 +170,14 @@ test "prompt tails always use a legal graph and cover each token once" {
     }
     assert_eq(pos, n)
   }
-  assert_eq(prefill_rows(7, true), 6)
+  assert_eq(prefill_rows(7, true), 7)
   assert_eq(prefill_rows(6, true), 6)
+  assert_eq(prefill_rows(55, true), 55)
   assert_eq(prefill_rows(32, true), 32)
   assert_eq(prefill_rows(128, true), 128)
   assert_eq(prefill_rows(512, true), 512)
   assert_eq(prefill_rows(8, false), 1)
+  assert_false(valid_tp(1, 7))
   assert_false(valid_tp(1, 8))
   assert_false(valid_tp(1, 32))
   assert_false(valid_tp(1, 128))

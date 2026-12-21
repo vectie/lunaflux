@@ -213,5 +213,127 @@ fn prefill_tc() -> String {
     $|  __syncthreads();
     $|  if(tid<32)rotate_pair(y,tid,-pos,ratio>0);
     $|}
+    $|// === EXL3 Dequant-Once-Per-Layer + 64-Row Pure Tensor Core Prefill GEMM ===
+    $|// Decodes EXL3 tiles once into MMA-lane-ordered uint4 FP16 scratch (w_f16),
+    $|// then multiplies 64 rows/CTA with zero EXL3 bit-unpacking (100% bit-exact with dot_mma!).
+    $|template<int HB>
+    $|__device__ __forceinline__ void exl3_dequant_impl(
+    $|    const unsigned* __restrict__ tr,uint4* __restrict__ dst,int nt_full,int nt_local,int offset_tiles){
+    $|  constexpr int words=HB*4;
+    $|  int warp=threadIdx.x>>5, lane=threadIdx.x&31;
+    $|  int tile=blockIdx.x*4+warp;
+    $|  if(tile>=nt_local)return;
+    $|  int ki=blockIdx.y;
+    $|  const unsigned* t=tr+((long long)ki*nt_full+(offset_tiles+tile))*words;
+    $|  unsigned frag[4];
+    $|  Packet<HB>(t,lane).fragments(frag);
+    $|  dst[((long long)ki*nt_local+tile)*32+lane]=make_uint4(frag[0],frag[2],frag[1],frag[3]);
+    $|}
+    $|template<int HB,bool TP=false,bool IsWo=false>
+    $|__device__ __forceinline__ void dequant_dense(const char* base,const Matrix* m,uint4* w_f16,int rank=0){
+    $|  int s=blockIdx.z;
+    $|  if(TP && gridDim.z==8 && s/4!=rank)return;
+    $|  Matrix d=m[s];
+    $|  if(d.tr<0)return;
+    $|  int nt_local=gridDim.x*4;
+    $|  int nt_full=(TP && gridDim.z==1 && !IsWo && nt_local==1024)?2048:nt_local;
+    $|  int off_t=(TP && gridDim.z==1 && !IsWo && nt_local==1024)?rank*1024:0;
+    $|  const unsigned* tr=reinterpret_cast<const unsigned*>(base+d.tr);
+    $|  if constexpr(IsWo){
+    $|    tr+=(long long)(rank*4096)*H*HB/64;
+    $|  }
+    $|  int local_s=(TP && gridDim.z==8)?(s&3):s;
+    $|  uint4* dst=w_f16+(long long)local_s*gridDim.y*nt_local*32;
+    $|  exl3_dequant_impl<HB>(tr,dst,nt_full,nt_local,off_t);
+    $|}
+    $|OP dequant_dense_hb5(const char* b,const Matrix* m,uint4* w,const Pair* p){dequant_dense<5,false,false>(b,m,w,p->rank);}
+    $|OP dequant_dense_hb6(const char* b,const Matrix* m,uint4* w,const Pair* p){dequant_dense<6,false,false>(b,m,w,p->rank);}
+    $|OP dequant_dense_hb8(const char* b,const Matrix* m,uint4* w,const Pair* p){dequant_dense<8,false,false>(b,m,w,p->rank);}
+    $|OP dequant_dense_hb10(const char* b,const Matrix* m,uint4* w,const Pair* p){dequant_dense<10,false,false>(b,m,w,p->rank);}
+    $|OP dequant_dense_hb12(const char* b,const Matrix* m,uint4* w,const Pair* p){dequant_dense<12,false,false>(b,m,w,p->rank);}
+    $|OP dequant_tp_hb5(const char* b,const Matrix* m,uint4* w,const Pair* p){dequant_dense<5,true,false>(b,m,w,p->rank);}
+    $|OP dequant_tp_hb6(const char* b,const Matrix* m,uint4* w,const Pair* p){dequant_dense<6,true,false>(b,m,w,p->rank);}
+    $|OP dequant_tp_hb8(const char* b,const Matrix* m,uint4* w,const Pair* p){dequant_dense<8,true,false>(b,m,w,p->rank);}
+    $|OP dequant_tp_hb10(const char* b,const Matrix* m,uint4* w,const Pair* p){dequant_dense<10,true,false>(b,m,w,p->rank);}
+    $|OP dequant_tp_hb12(const char* b,const Matrix* m,uint4* w,const Pair* p){dequant_dense<12,true,false>(b,m,w,p->rank);}
+    $|OP dequant_wo_hb5(const char* b,const Matrix* m,uint4* w,const Pair* p){dequant_dense<5,true,true>(b,m,w,p->rank);}
+    $|OP dequant_wo_hb6(const char* b,const Matrix* m,uint4* w,const Pair* p){dequant_dense<6,true,true>(b,m,w,p->rank);}
+    $|OP dequant_wo_hb8(const char* b,const Matrix* m,uint4* w,const Pair* p){dequant_dense<8,true,true>(b,m,w,p->rank);}
+    $|OP dequant_wo_hb10(const char* b,const Matrix* m,uint4* w,const Pair* p){dequant_dense<10,true,true>(b,m,w,p->rank);}
+    $|OP dequant_wo_hb12(const char* b,const Matrix* m,uint4* w,const Pair* p){dequant_dense<12,true,true>(b,m,w,p->rank);}
+    $|// Pure FP16 Tensor Core GEMM consuming w_f16: 4 warps = 128 threads, 64 rows/CTA (8x m16n8k16 per weight load!).
+    $|template<bool Partial=false>
+    $|__device__ __forceinline__ void gemm_wf16_64(
+    $|    const uint4* __restrict__ w_f16,const __half* __restrict__ hx,
+    $|    const __half* sv,B* y,int k,int n_local,int hx_stride,int out_stride,int full_n){
+    $|  const int warp=threadIdx.x>>5, lane=threadIdx.x&31;
+    $|  const int gid=lane>>2, tig=lane&3;
+    $|  const int nt=n_local/16;
+    $|  const int base_tile=blockIdx.x*8+warp*2;
+    $|  const long long row_hx=(long long)hx_stride*k;
+    $|  __shared__ float out_s[8][128];
+    $|  __shared__ float tmp[128];
+    $|  int r0=2*tig, r1=r0+1, c=blockIdx.x*128+threadIdx.x;
+    $|  // Process two 32-row halves back-to-back (64 rows total, <= 64 regs, 0 stack!).
+    $|  for(int half=0;half<2;half++){
+    $|    int r_off=half*32;
+    $|    float d[4][2][4]={};
+    $|    const __half* hxr[4];
+    $|    #pragma unroll
+    $|    for(int g=0;g<4;g++)hxr[g]=hx+(long long)(r_off+g*8+gid)*row_hx;
+    $|    for(int i=0;i<k;i+=16){
+    $|      const uint4* wp=w_f16+((long long)(i>>4)*nt+base_tile)*32+lane;
+    $|      uint4 aL=__ldg(wp), aR=__ldg(wp+32);
+    $|      #pragma unroll
+    $|      for(int g=0;g<4;g++){
+    $|        unsigned b0=__ldg(reinterpret_cast<const unsigned*>(hxr[g]+i+2*tig));
+    $|        unsigned b1=__ldg(reinterpret_cast<const unsigned*>(hxr[g]+i+2*tig+8));
+    $|        asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(d[g][0][0]),"+f"(d[g][0][1]),"+f"(d[g][0][2]),"+f"(d[g][0][3]):"r"(aL.x),"r"(aL.y),"r"(aL.z),"r"(aL.w),"r"(b0),"r"(b1));
+    $|        asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(d[g][1][0]),"+f"(d[g][1][1]),"+f"(d[g][1][2]),"+f"(d[g][1][3]):"r"(aR.x),"r"(aR.y),"r"(aR.z),"r"(aR.w),"r"(b0),"r"(b1));
+    $|      }
+    $|    }
+    $|    #pragma unroll
+    $|    for(int g=0;g<4;g++){
+    $|      __syncthreads();
+    $|      #pragma unroll
+    $|      for(int ti=0;ti<2;ti++){
+    $|        int c0=(warp*2+ti)*16+gid;
+    $|        out_s[r0][c0]=d[g][ti][0];out_s[r0][c0+8]=d[g][ti][2];
+    $|        out_s[r1][c0]=d[g][ti][1];out_s[r1][c0+8]=d[g][ti][3];
+    $|      }
+    $|      __syncthreads();
+    $|      #pragma unroll
+    $|      for(int r=0;r<8;r++){
+    $|        int gr=r_off+g*8+r;
+    $|        if constexpr(Partial){
+    $|          reinterpret_cast<float*>(y)[(long long)gr*full_n+c]=out_s[r][threadIdx.x];
+    $|        }else{
+    $|          float v=wht(out_s[r][threadIdx.x],tmp);
+    $|          y[(long long)gr*out_stride*full_n+c]=B((v*(1.f/128.f))*float(__ldg(sv+c)));
+    $|        }
+    $|      }
+    $|    }
+    $|  }
+    $|}
+    $|OP mat_wf16_64(const char* base,const Matrix* m,const uint4* w_f16,const __half* hx,B* y,const Pair* p){
+    $|  int s=blockIdx.z, rank=p->rank;
+    $|  if(gridDim.z==8 && s/4!=rank)return;
+    $|  Matrix d=m[s];
+    $|  if(d.tr<0)return;
+    $|  int n_local=gridDim.x*128;
+    $|  int is_wqb=(gridDim.z==1 && n_local==16384);
+    $|  int k=(gridDim.z==8)?4096:(n_local==4096||is_wqb)?1280:H;
+    $|  int full_n=is_wqb?32768:n_local;
+    $|  int shift=is_wqb?rank*16384:0;
+    $|  int row=blockIdx.y*64, slot=row*gridDim.z+s;
+    $|  int local_s=(gridDim.z==8)?(s&3):s;
+    $|  const uint4* wp=w_f16+(long long)local_s*(k/16)*(n_local/16)*32;
+    $|  const __half* sv=reinterpret_cast<const __half*>(base+d.sv)+shift;
+    $|  gemm_wf16_64<false>(wp,hx+(long long)slot*k,sv,y+(long long)slot*full_n+shift,k,n_local,gridDim.z,gridDim.z,full_n);
+    $|}
+    $|OP mat_wo_wf16_64(const uint4* w_f16,const __half* hx,B* out,const Pair* p){
+    $|  int shift=p->rank*4096;
+    $|  gemm_wf16_64<true>(w_f16,hx+(long long)blockIdx.y*64*8192+shift,nullptr,out+(long long)blockIdx.y*64*H*2,4096,H,2,1,H);
+    $|}
   code
 }

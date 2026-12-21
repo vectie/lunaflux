@@ -117,7 +117,7 @@ fn GPU::run(
   }
   let dims = @device.KernelLaunchDimensions::new(
     grid_x=blocks,
-    grid_y=g.rows / reuse,
+    grid_y=(g.rows + reuse - 1) / reuse,
     grid_z=slots,
     block_x=if symbol.has_prefix("transform") ||
       symbol.has_prefix("swiglu_transform") ||
@@ -126,6 +126,8 @@ fn GPU::run(
       symbol.has_prefix("tp_sum_add_") ||
       symbol.has_suffix("_mma32") ||
       symbol.has_suffix("_mma16") ||
+      symbol.has_prefix("dequant_") ||
+      symbol == "f16mv_router_96" ||
       symbol.has_prefix("mat_") {
       128
     } else {
@@ -523,6 +525,7 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
   if g.tp >= 0 {
     g.buffer("split", 6 * 7 * 4 * 5120 * 4)
     g.view_slice("shared_split", "split", 1548288, 1892352)
+    g.buffer("mix_tmp", 2 * 6 * 25 * 4)
   }
   g.buffer("oa_sum", 20480 * CHUNK)
   g.buffer("link", 32)

@@ -27,11 +27,9 @@ fn GPU::project(
   n : Int32,
   slots~ : Int32 = 1,
 ) -> Unit raise {
-  let group = if g.tp >= 0 &&
-    (g.rows == CHUNK || g.rows == 128 || g.rows == 32) &&
-    (slots == 1 || slots == 8) {
+  let group = if g.tp >= 0 && g.rows >= 17 && (slots == 1 || slots == 8) {
     32
-  } else if g.tp >= 0 && g.rows == 8 && (slots == 1 || slots == 8) {
+  } else if g.tp >= 0 && g.rows >= 7 && (slots == 1 || slots == 8) {
     8
   } else if g.tp < 0 && g.rows == CHUNK && (slots == 1 || slots == 8) {
     4
@@ -336,8 +334,9 @@ fn GPU::attention(g : GPU, l : Int32, p : String, sparse : Bool) -> Unit raise {
     } else {
       let saved_rows = g.rows
       let saved_tok = g.token
-      g.rows = 32
-      for s in 0..<(saved_rows / 32) {
+      let stripes = (saved_rows + 31) / 32
+      for s in 0..<stripes {
+        g.rows = (saved_rows - s * 32).min(32)
         g.token = saved_tok + "_s\{s}"
         g.run(
           "index_score",
@@ -388,6 +387,13 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
       6,
       ["in", f + "gate.weight", "router", "token"],
       reuse=32,
+    )
+  } else if g.tp >= 0 && g.rows <= 6 {
+    g.run(
+      "f16mv_router_96",
+      96,
+      ["in", f + "gate.weight", "router", "token"],
+      reuse=g.rows,
     )
   } else {
     g.run(
@@ -467,25 +473,16 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
     g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
     return
   }
-  if g.tp >= 0 &&
-    (g.rows == CHUNK || g.rows == 128 || g.rows == 32 || g.rows == 8) {
+  if g.tp >= 0 && g.rows >= 7 {
     let saved = g.rows
     let rhb = g.bits.get(f).unwrap_or(6)
-    let sh_sym = if saved >= 32 {
+    let sh_sym = if saved >= 17 {
       "mat_shared_prefill32_hb10"
     } else {
       "mat_shared_prefill_hb10"
     }
-    let sh_blks = if saved >= 32 { saved / 32 } else { 1 }
-    let moe_jobs = if saved == 8 {
-      48
-    } else if saved == 32 {
-      192
-    } else if saved == 128 {
-      384
-    } else {
-      576
-    }
+    let sh_blks = if saved >= 17 { (saved + 31) / 32 } else { (saved + 7) / 8 }
+    let moe_jobs = (saved * 6).min(384 + saved * 6 / 32)
     g.run(
       "transform_h",
       5120 / 128,
@@ -545,9 +542,35 @@ fn GPU::plan(
   sparse : Bool,
   head : Bool,
 ) -> @device.OrderedKernelExecutor raise {
-  let key = "\{rows}/\{sparse}/\{head}"
+  let is_dyn = rows >= 7 &&
+    rows != CHUNK &&
+    rows != 128 &&
+    rows != 32 &&
+    rows != 8
+  let key = if is_dyn {
+    "dyn:\{rows}/\{sparse}/\{head}"
+  } else {
+    "\{rows}/\{sparse}/\{head}"
+  }
   if g.graphs.get(key) is Some(q) {
     return q
+  }
+  if is_dyn {
+    let dyn_keys : Array[String] = []
+    for k, _ in g.graphs {
+      if k.has_prefix("dyn:") {
+        dyn_keys.push(k)
+      }
+    }
+    if dyn_keys.length() >= 16 {
+      let victim = dyn_keys[0]
+      if g.graphs.get(victim) is Some(old) {
+        old.close() catch {
+          _ => ()
+        }
+      }
+      g.graphs.remove(victim)
+    }
   }
   g.launches.clear()
   g.rows = rows
@@ -599,7 +622,7 @@ fn GPU::plan(
     g.run("transform_h", 15360 / 128, [
       "shard39", "mtp.0.main_proj", "ids", "cap", "mtp_hx", "token",
     ])
-    let main_rows = if rows >= 32 { 32 } else if rows >= 8 { 8 } else { rows }
+    let main_rows = if rows >= 17 { 32 } else if rows >= 7 { 8 } else { rows }
     g.run(
       "mat_main_proj_\{main_rows}",
       40,

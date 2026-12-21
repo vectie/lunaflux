@@ -44,21 +44,15 @@ fn Chat::valid_budget(chat : Chat) -> Bool {
 }
 
 ///|
-/// Verification kernels can also consume a 1..6 row prompt tail. Never
-/// launch seven rows, which have neither a verify nor a prefill plan.
+/// TP2 prefill consumes any prompt tail 7..CHUNK in a single 40-layer pass
+/// (eliminating multi-pass fragmentation like 55 = 32+8+8+6+1).
 fn prefill_rows(left : Int32, tp : Bool) -> Int32 {
   if left >= CHUNK {
     CHUNK
   } else if !tp {
     1
-  } else if left >= 128 {
-    128
-  } else if left >= 32 {
-    32
-  } else if left >= 8 {
-    8
   } else {
-    left.min(6)
+    left
   }
 }
 
