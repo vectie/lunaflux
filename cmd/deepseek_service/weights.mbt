@@ -7,6 +7,8 @@ priv struct GPU {
   large : FixedArray[Bool]
   book : @lease.Book
   step : @async.Mutex
+  prefill : @async.Mutex
+  share : DecodeShare
   mut lane : Int32
   split_k : Bool
   tp : Int32

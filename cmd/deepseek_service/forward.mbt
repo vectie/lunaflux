@@ -211,6 +211,7 @@ fn GPU::attention(
   l : Int32,
   p : String,
   sparse : Bool,
+  direct : Bool,
   boundary : String?,
 ) -> Unit raise {
   g.branch(p, "attn")
@@ -324,15 +325,18 @@ fn GPU::attention(
     } else {
       g.run("f16mv", 4, ["in", a + "indexer.weights_proj.weight", "iw"])
     }
-    let stages = if l > 20 { 2 } else { 1 }
+    let stages = if l > 20 && !direct { 2 } else { 1 }
+    // index_score uses a grid-stride loop. Keep full occupancy across
+    // prefill stripes without launching the inactive second z plane.
+    let blocks = if direct && g.rows >= 128 { 256 } else { 1024 }
     if g.rows <= 32 {
       g.run(
         "index_score",
-        1024,
+        blocks,
         ["token", "iq", "iw", "keys\{src}", "list", "score"],
         slots=stages,
       )
-      if l == 20 {
+      if l == 20 && !direct {
         g.run("block_max", 128, ["token", "score", "maxima"])
         g.run("pick_blocks", 1, ["token", "maxima", "list"])
       }
@@ -346,11 +350,11 @@ fn GPU::attention(
         g.token = saved_tok + "_s\{s}"
         g.run(
           "index_score",
-          1024,
+          blocks,
           ["token", "iq_s\{s}", "iw_s\{s}", "keys\{src}", "list_s\{s}", "score"],
           slots=stages,
         )
-        if l == 20 {
+        if l == 20 && !direct {
           g.run("block_max", 128, ["token", "score", "maxima"])
           g.run("pick_blocks", 1, ["token", "maxima", "list_s\{s}"])
         }
@@ -572,7 +576,8 @@ fn GPU::plan(
     rows != 32 &&
     rows != 8
   let tag = if is_dyn { "dyn:" } else { "" }
-  let key = "\{tag}\{g.lane}/\{rows}/\{sparse}/\{head}/\{g.large[g.lane]}/\{fault}"
+  let direct = pos + rows <= DIRECT_KEYS
+  let key = "\{tag}\{direct}/\{g.lane}/\{rows}/\{sparse}/\{head}/\{g.large[g.lane]}/\{fault}"
   if g.graphs.get(key) is Some(q) {
     if fault {
       g.run_shortlists(key, rows, pos)
@@ -641,7 +646,7 @@ fn GPU::plan(
         "token",
       ])
     }
-    g.attention(l, p, sparse, if fault { Some(key) } else { None })
+    g.attention(l, p, sparse, direct, if fault { Some(key) } else { None })
     g.experts(p)
     if g.tp >= 0 && l >= 37 {
       g.run("capture_mean_\{l - 37}", 20, ["x", "cap"])

@@ -87,6 +87,8 @@ async fn main {
         book: @lease.Book::new(width, 3600000UL),
         lane: 0,
         step: @async.Mutex(),
+        prefill: @async.Mutex(),
+        share: DecodeShare::new(),
         split_k: mode == "serve-tp" &&
         @env.get_env_var("LUNAFLUX_TP_SPLIT_K") != Some("0"),
         tp: if mode == "serve-tp" {

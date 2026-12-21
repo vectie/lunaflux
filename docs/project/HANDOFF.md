@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-21 · [TP2 first text and public reuse](../DEEPSEEK_1214_PREFILL.md)
+
+- Split prefill work from waiting and time the first nonempty content frame. Comments are transport heartbeats. The private leader schedules eight histories over one TP2 executor. A full graph per chunk per lane postpones all first text when prompts are similar in size.
+- Time-slice prefill and decode by service cost. A single verifier pass per 512-row chunk stalled streams even after first text improved. Never hold the device lock while waiting for another lane to drain. Include the direct-index threshold in captured graph identity.
+- Verify the public grant via model discovery, JSON save and reuse, SSE suffix edits and a mismatched prefix. Retain only counters, never cache handles. Keep the controller credential checks even on a hit.
+
 ## 2026-12-21 · [DeepSeek 1214 NVMe paging](../DEEPSEEK_1214_PAGING.md)
 
 - v24 requires matching LFV3 peers. Upgrade or revert both, including the user service drop-ins. In this deployment the previous drop-in is kept as `kv-v24/v23.conf` under the model directory. The original v22b base unit is still available. Do not mix versions.

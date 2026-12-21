@@ -1,7 +1,9 @@
 {
-  "card_version": "2.4",
+  "card_version": "2.5",
   "id": "deepseek-v4.1-flash-1214",
-  "build": "v24",
+  "build": "v25b",
+  "supports_prompt_cache": true,
+  "prefill_results": "DEEPSEEK_1214_PREFILL.json",
   "runtime": "LunaFlux + LunaCake",
   "quantization": "EXL3 v3 2.9 bpw",
   "input_modalities": [

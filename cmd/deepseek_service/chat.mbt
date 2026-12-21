@@ -143,12 +143,25 @@ async fn generate(
   let mut ticket : String? = None
   let mut token = 0
   let mut heartbeat = start
+  let mut service_ms = 0UL
+  let mut turn_rows = 0
+  let mut turn_start = start
+  let mut owns_turn = false
+  defer (if owns_turn { g.prefill.release() })
   while history.length() < ids.length() {
     let pos = history.length()
+    if !owns_turn && g.lanes.length() > 1 && ids.length() - pos > CHUNK {
+      wait_prefill(g.prefill, c, stream)
+      owns_turn = true
+      turn_start = @env.now()
+      turn_rows = 0
+    }
+    if owns_turn { g.share.yield_decode() }
     let n = prefill_rows(ids.length() - pos, g.tp >= 0)
     token = {
       g.enter(lane)
       defer g.step.release()
+      let begin = @env.now()
       let answer = advance(
         g,
         t,
@@ -161,7 +174,17 @@ async fn generate(
       if save_at == history.length() {
         ticket = Some(g.checkpoint(ids, save_at, spans))
       }
+      let spent = @env.now() - begin
+      service_ms += spent
+      if owns_turn && n == CHUNK {
+        g.share.credit_ms = spent.min(15000UL).to_int()
+      }
       answer
+    }
+    turn_rows += n
+    if owns_turn && turn_finished(turn_rows, @env.now() - turn_start, ids.length() - history.length()) {
+      owns_turn = false
+      g.prefill.release()
     }
     // SSE comments keep intermediaries alive during long prefills. A
     // disconnected peer also releases its sequence slot before decode.
@@ -171,7 +194,12 @@ async fn generate(
       heartbeat = @env.now()
     }
   }
+  g.share.active += 1
+  defer g.share.finish()
   let first = @env.now()
+  if ids.length() - reused > CHUNK {
+    println("prefill lane=\{lane} work_ms=\{service_ms} wait_ms=\{first - start - service_ms}")
+  }
   let output = []
   let mut pending = []
   let mut reason = "length"
