@@ -113,6 +113,30 @@ fn mma() -> String {
     $|    }
     $|  }
     $|}
+    $|// A warp handles all 128 channels of one row. The original five XOR
+    $|// stages stay within each 32-column quarter. Finish the two cross-quarter
+    $|// butterflies in registers instead of five CTA barriers per output row.
+    $|__device__ __forceinline__ void store_wht128(const float* row,const __half* sv,B* y){
+    $|  const int lane=threadIdx.x&31;
+    $|  float t[4];
+    $|  #pragma unroll
+    $|  for(int q=0;q<4;q++)t[q]=row[32*q+lane];
+    $|  #pragma unroll
+    $|  for(int d=1;d<32;d*=2){
+    $|    #pragma unroll
+    $|    for(int q=0;q<4;q++){
+    $|      float peer=__shfl_xor_sync(0xffffffffu,t[q],d);
+    $|      t[q]=(lane&d)?peer-t[q]:t[q]+peer;
+    $|    }
+    $|  }
+    $|  float a=t[0]+t[1], b=t[0]-t[1], c=t[2]+t[3], d=t[2]-t[3];
+    $|  float v[4]={a+c,b+d,a-c,b-d};
+    $|  #pragma unroll
+    $|  for(int q=0;q<4;q++){
+    $|    int i=q*32+lane;
+    $|    y[i]=B((v[q]*(1.f/128.f))*float(__ldg(sv+i)));
+    $|  }
+    $|}
     $|// Wide 32-row prefill Tensor Core MMA: decodes each EXL3 packet once and runs 4x m16n8k16 passes.
     $|template<int HB,int G,bool Partial=false>
     $|__device__ __forceinline__ void dot_mma_wide(
@@ -123,7 +147,6 @@ fn mma() -> String {
     $|  const int warp=threadIdx.x>>5, wtid=threadIdx.x&31;
     $|  const int gid=wtid>>2, tig=wtid&3;
     $|  __shared__ float out_s[8][128];
-    $|  __shared__ float tmp[128];
     $|  __shared__ __align__(16) unsigned stage[4][2*words];
     $|  float d[G][2][4]={};
     $|  const int base_tile=blockIdx.x*8+offset/16+warp*2;
@@ -183,16 +206,16 @@ fn mma() -> String {
     $|      out_s[r1][c0]=d[g][ti][1];out_s[r1][c0+8]=d[g][ti][3];
     $|    }
     $|    __syncthreads();
-    $|    #pragma unroll
-    $|    for(int r=0;r<8;r++){
-    $|      int gr=g*8+r;
-    $|      if constexpr(Partial){
-    $|        if(c<width)reinterpret_cast<float*>(y)[(long long)gr*(full?full:width)+c]=out_s[r][threadIdx.x];
-    $|      }else{
-    $|        if(c+offset<n){
-    $|          float v=wht(out_s[r][threadIdx.x],tmp);
-    $|          y[(long long)gr*stride*(full?full:n)+c]=B((v*(1.f/128.f))*float(__ldg(sv+c)));
-    $|        }
+    $|    if constexpr(Partial){
+    $|      #pragma unroll
+    $|      for(int r=0;r<8;r++){
+    $|        if(c<width)reinterpret_cast<float*>(y)[(long long)(g*8+r)*(full?full:width)+c]=out_s[r][threadIdx.x];
+    $|      }
+    $|    }else{
+    $|      int base=blockIdx.x*128;
+    $|      if(base+offset<n){
+    $|        for(int r=warp;r<8;r+=4)
+    $|          store_wht128(out_s[r],sv+base,y+(long long)(g*8+r)*stride*(full?full:n)+base);
     $|      }
     $|    }
     $|  }
@@ -357,7 +380,6 @@ fn mma() -> String {
     $|  const int warp=threadIdx.x>>5, wtid=threadIdx.x&31;
     $|  const int gid=wtid>>2, tig=wtid&3;
     $|  __shared__ float out_s[8][128];
-    $|  __shared__ float tmp[128];
     $|  __shared__ __align__(16) unsigned stage[4][2*words];
     $|  const int base_tile=blockIdx.x*8+warp*2;
     $|  const int nt=n/16;
@@ -404,7 +426,7 @@ fn mma() -> String {
     $|      asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(g10),"+f"(g11),"+f"(g12),"+f"(g13):"r"(fr[0]),"r"(fr[2]),"r"(fr[1]),"r"(fr[3]),"r"(b30),"r"(b31));
     $|    }
     $|  }
-    $|  int r0=2*tig, r1=r0+1, c=blockIdx.x*128+threadIdx.x;
+    $|  int r0=2*tig, r1=r0+1, c=blockIdx.x*128;
     $|  int c0=(warp*2)*16+gid, c1=(warp*2+1)*16+gid;
     $|  auto flush=[&](int off,int n_g,float a00,float a01,float a02,float a03,float a10,float a11,float a12,float a13){
     $|    if(n_g<=0)return;
@@ -413,9 +435,9 @@ fn mma() -> String {
     $|    if(r0<m_cnt){out_s[r0][c0]=a00;out_s[r0][c0+8]=a02;out_s[r0][c1]=a10;out_s[r0][c1+8]=a12;}
     $|    if(r1<m_cnt){out_s[r1][c0]=a01;out_s[r1][c0+8]=a03;out_s[r1][c1]=a11;out_s[r1][c1+8]=a13;}
     $|    __syncthreads();
-    $|    for(int m=0;m<m_cnt;m++){
-    $|      float v=wht(out_s[m][threadIdx.x],tmp);
-    $|      y[(long long)(s_ri[off+m]*os+s_ds[off+m])*full+shift+c]=B((v*(1.f/128.f))*float(__ldg(sv+shift+c)));
+    $|    for(int m=warp;m<m_cnt;m+=4){
+    $|      B* dst=y+(long long)(s_ri[off+m]*os+s_ds[off+m])*full+shift+c;
+    $|      store_wht128(out_s[m],sv+shift+c,dst);
     $|    }
     $|  };
     $|  flush(0,cnt,d00,d01,d02,d03,d10,d11,d12,d13);

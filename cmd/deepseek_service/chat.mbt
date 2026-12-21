@@ -147,30 +147,65 @@ async fn generate(
   let mut turn_rows = 0
   let mut turn_start = start
   let mut owns_turn = false
+  let mut queued = false
+  let eligible = g.batch.enabled &&
+    spans.is_empty() &&
+    reused == 0 &&
+    g.large[lane] &&
+    ids.length() > 2 * CHUNK
+  let offered = { ids, history, packed: 0, }
+  let mut co_rows = 0
   defer (if owns_turn { g.prefill.release() })
   while history.length() < ids.length() {
-    let pos = history.length()
-    if !owns_turn && g.lanes.length() > 1 && ids.length() - pos > CHUNK {
-      wait_prefill(g.prefill, c, stream)
+    if !owns_turn &&
+      g.lanes.length() > 1 &&
+      ids.length() - history.length() > CHUNK {
+      if eligible {
+        g.batch.waiting[lane] = Some(offered)
+      }
+      defer (if eligible { g.batch.waiting[lane] = None })
+      queued = wait_prefill(g.prefill, c, stream)
       owns_turn = true
       turn_start = @env.now()
       turn_rows = 0
     }
-    if owns_turn { g.share.yield_decode() }
+    if owns_turn {
+      g.share.yield_decode()
+    }
+    // A turn ahead of us may have advanced this history.
+    let pos = history.length()
     let n = prefill_rows(ids.length() - pos, g.tp >= 0)
     token = {
       g.enter(lane)
       defer g.step.release()
       let begin = @env.now()
-      let answer = advance(
-        g,
-        t,
-        peer,
-        history,
-        Array::makei(n, fn(j) { ids[pos + j] }),
-        pos + n == ids.length(),
-        visual=image_chunk(spans, pos, n),
-      )
+      let answer = if eligible &&
+        owns_turn &&
+        n == CHUNK &&
+        pos + CHUNK < ids.length() &&
+        pos + CHUNK <= DIRECT_KEYS &&
+        can_share_turn(
+          queued,
+          offered.packed,
+          co_rows,
+          turn_rows,
+          ids.length() - pos,
+          begin - turn_start,
+        ) &&
+        g.batch.find(lane) is Some((second, p)) {
+        co_rows += CHUNK
+        packed_step(g, t, peer, history, ids, second, p)
+      } else {
+        advance(
+          g,
+          t,
+          peer,
+          history,
+          Array::makei(n, fn(j) { ids[pos + j] }),
+          pos + n == ids.length(),
+          visual=image_chunk(spans, pos, n),
+        )
+      }
       if save_at == history.length() {
         ticket = Some(g.checkpoint(ids, save_at, spans))
       }
@@ -182,7 +217,12 @@ async fn generate(
       answer
     }
     turn_rows += n
-    if owns_turn && turn_finished(turn_rows, @env.now() - turn_start, ids.length() - history.length()) {
+    if owns_turn &&
+      turn_finished(
+        turn_rows,
+        @env.now() - turn_start,
+        ids.length() - history.length(),
+      ) {
       owns_turn = false
       g.prefill.release()
     }
@@ -198,7 +238,9 @@ async fn generate(
   defer g.share.finish()
   let first = @env.now()
   if ids.length() - reused > CHUNK {
-    println("prefill lane=\{lane} work_ms=\{service_ms} wait_ms=\{first - start - service_ms}")
+    println(
+      "prefill lane=\{lane} work_ms=\{service_ms} wait_ms=\{first - start - service_ms} paired=\{co_rows} borrowed=\{offered.packed}",
+    )
   }
   let output = []
   let mut pending = []

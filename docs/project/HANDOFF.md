@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-21 · [TP2 prefill work sharing](../DEEPSEEK_1214_BATCH.md)
+
+- Compare the end of the last response as well as the first, median and last text. A larger matrix can delay the first stream. Require zero reused positions for cold comparisons and replay each independent saved prefix.
+- Both LFV4 peers must agree on packing. Run the startup wire probe over the full configured row count. A 512-row write followed by a full allocation comparison falsely rejected the 1,024-row transport on v26b. Startup has no second slot.
+- Preserve separate compact KV planes, window state and history on both peers. Archive planes are grouped by type, while compact lane buffers are allocated by layer. Recompute the cursor after acquiring a turn. Test rank offsets against canaries as well as comparing active heads.
+
 ## 2026-12-21 · [TP2 first text and public reuse](../DEEPSEEK_1214_PREFILL.md)
 
 - Split prefill work from waiting and time the first nonempty content frame. Comments are transport heartbeats. The private leader schedules eight histories over one TP2 executor. A full graph per chunk per lane postpones all first text when prompts are similar in size.

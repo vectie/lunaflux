@@ -258,6 +258,39 @@ fn Pool::flush(self : Pool, lane : Int32) -> Unit raise {
 }
 
 ///|
+/// Append aligned pages generated in another lane's private compact buffers.
+/// This never replaces the currently active full-width device mapping.
+/// The follower can later restore these pages through the usual prepare.
+pub fn Pool::append_compact(
+  self : Pool,
+  lane : Int32,
+  planes : Array[@device.Allocation],
+  start : Int32,
+  stop : Int32,
+) -> Unit raise {
+  let s = self.slots[lane]
+  guard lane != self.active &&
+    start == s.end_pos &&
+    start == s.dirty &&
+    stop > start &&
+    s.prefix is None &&
+    planes.length() == self.planes.length() else {
+    fail("invalid compact append")
+  }
+  let a = s.tail.unwrap()
+  for i, p in self.planes {
+    guard start % p.tokens == 0 &&
+      stop % p.tokens == 0 &&
+      (stop / p.tokens).to_int64() * PAGE.to_int64() <= planes[i].byte_count() else {
+      fail("invalid compact pages")
+    }
+    self.transfer(a, planes[i], p.base, start / p.tokens, stop / p.tokens, true)
+  }
+  s.dirty = stop
+  s.end_pos = stop
+}
+
+///|
 pub fn Pool::seal(
   self : Pool,
   lane : Int32,

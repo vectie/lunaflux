@@ -8,6 +8,7 @@ priv struct GPU {
   book : @lease.Book
   step : @async.Mutex
   prefill : @async.Mutex
+  batch : Batch
   share : DecodeShare
   mut lane : Int32
   split_k : Bool
@@ -117,6 +118,25 @@ fn GPU::run(
   args : Array[String],
   slots~ : Int32 = 1,
   reuse~ : Int32 = 1,
+  back~ : Bool = false,
+) -> Unit raise {
+  if g.batch.second >= 0 && g.rows == PACKED_ROWS && separate_state(symbol) {
+    g.emit(symbol, blocks, args, CHUNK, slots, false)
+    g.emit(symbol, blocks, args, CHUNK, slots, true)
+  } else {
+    g.emit(symbol, blocks, args, (g.rows + reuse - 1) / reuse, slots, back)
+  }
+}
+
+///|
+fn GPU::emit(
+  g : GPU,
+  symbol : String,
+  blocks : Int32,
+  args : Array[String],
+  height : Int32,
+  slots : Int32,
+  back : Bool,
 ) -> Unit raise {
   let f = match g.functions.get(symbol) {
     Some(f) => f
@@ -128,7 +148,7 @@ fn GPU::run(
   }
   let dims = @device.KernelLaunchDimensions::new(
     grid_x=blocks,
-    grid_y=(g.rows + reuse - 1) / reuse,
+    grid_y=height,
     grid_z=slots,
     block_x=if symbol.has_prefix("transform") ||
       symbol.has_prefix("swiglu_transform") ||
@@ -151,7 +171,9 @@ fn GPU::run(
   let params = []
   for key in args {
     let key = if key == "token" { g.token } else { key }
-    let arg = if g.large[g.lane] &&
+    let arg = if back {
+      g.back_arg(key)
+    } else if g.large[g.lane] &&
       (key.has_prefix("keys") || key.has_prefix("cache")) {
       g.regions.get(key)
     } else {
@@ -501,6 +523,7 @@ fn GPU::load_shard(
 
 ///|
 fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
+  let width = if g.batch.enabled { PACKED_ROWS } else { CHUNK }
   for
     (name, bytes) in [
       ("visual", ROW_BYTES),
@@ -534,11 +557,11 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
       ("sel", 512 * 4),
       ("list", 2048 * 4),
     ] {
-    g.buffer(name, bytes * CHUNK)
+    g.buffer(name, bytes * width)
   }
   g.buffer("score", CAPACITY * 4 * 32)
   g.buffer("maxima", CAPACITY / 8 * 4 * 32)
-  for s in 0..<(CHUNK / 32) {
+  for s in 0..<(width / 32) {
     g.view_slice("token1_s\{s}", "token1", s * 32 * 16, 32 * 16)
     g.view_slice("token2_s\{s}", "token2", s * 32 * 16, 32 * 16)
     g.view_slice("iq_s\{s}", "iq", s * 32 * 8192, 32 * 8192)
@@ -553,23 +576,26 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
     g.view_slice("shared_split", "split", 1548288, 1892352)
     g.buffer("mix_tmp", 2 * 6 * 25 * 4)
   }
-  g.buffer("oa_sum", 20480 * CHUNK)
+  g.buffer("oa_sum", 20480 * width)
   g.buffer("link", 32)
   g.buffer("chosen", if g.tp >= 0 { 6 * 4 } else { 4 })
   g.buffer("best_val", 6 * 4)
-  g.buffer("u_eid", (CHUNK * 6 + 1) * 4)
-  g.buffer("u_count", (CHUNK * 6 + 1) * 4)
-  g.buffer("u_slots", (CHUNK * 6 + 1) * 32)
+  g.buffer("u_eid", (width * 6 + 1) * 4)
+  g.buffer("u_count", (width * 6 + 1) * 4)
+  g.buffer("u_slots", (width * 6 + 1) * 32)
   if g.tp >= 0 {
-    g.buffer("cap", CHUNK * 3 * 5120 * 2)
-    g.buffer("mtp_main", CHUNK * 5120 * 2)
-    g.buffer("mtp_hx", CHUNK * 15360 * 2)
+    g.buffer("cap", width * 3 * 5120 * 2)
+    g.buffer("mtp_main", width * 5120 * 2)
+    g.buffer("mtp_hx", width * 15360 * 2)
     g.buffer("mtp_dkv", 5 * 512 * 2)
     g.buffer("mtp_token", 5 * 4 * 4)
     g.buffer("mtp_ids", (6 + 5) * 4)
     for m in 0..<3 {
       g.buffer("mtp_ring\{m}", RING_BYTES)
     }
+  }
+  if g.batch.enabled {
+    g.batch_views()
   }
   for rows in 1..<(CHUNK + 1) {
     g.view_slice("x\{rows}", "x", (rows - 1) * 40960, 40960)

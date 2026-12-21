@@ -174,15 +174,20 @@ fn GPU::exchange(g : GPU, symbol : String, key : String) -> Unit raise {
   if g.tp >= 0 {
     if symbol == "tp_sum" && g.rows > 6 {
       let saved = g.rows
-      let stripes = (saved + 101) / 102
-      for s in 0..<stripes {
-        let n = (saved - s * 102).min(102)
-        g.rows = n
-        g.run("tp_sum_pack_\{s}", 10, ["link", "token", key])
-        g.rows = 1
-        g.run("tp_sum_xchg_\{s}", 1, ["link", "token"])
-        g.rows = n
-        g.run("tp_sum_add_\{s}", 10, ["link", "token", key])
+      let packed = saved == PACKED_ROWS
+      let height = if packed { CHUNK } else { saved }
+      let meta = if packed { "half_rows" } else { "token" }
+      let stripes = (height + 101) / 102
+      for part in 0..<(if packed { 2 } else { 1 }) {
+        for s in 0..<stripes {
+          let n = (height - s * 102).min(102)
+          g.rows = n
+          g.run("tp_sum_pack_\{s}", 10, ["link", meta, key], back=part == 1)
+          g.rows = 1
+          g.run("tp_sum_xchg_\{s}", 1, ["link", meta])
+          g.rows = n
+          g.run("tp_sum_add_\{s}", 10, ["link", meta, key], back=part == 1)
+        }
       }
       g.rows = saved
     } else {
@@ -349,10 +354,15 @@ fn GPU::attention(
         g.rows = (saved_rows - s * 32).min(32)
         g.token = saved_tok + "_s\{s}"
         g.run(
-          "index_score",
+          if direct && g.rows == 32 && saved_rows >= 128 {
+            "index_score_four"
+          } else {
+            "index_score"
+          },
           blocks,
           ["token", "iq_s\{s}", "iw_s\{s}", "keys\{src}", "list_s\{s}", "score"],
           slots=stages,
+          back=s * 32 >= CHUNK,
         )
         if l == 20 && !direct {
           g.run("block_max", 128, ["token", "score", "maxima"])
@@ -378,13 +388,18 @@ fn GPU::attention(
     g.graphs["\{key}/index\{l}"] = stage
     g.launches.clear()
   }
+  let paired = g.tp >= 0 && g.rows >= 128
   g.run(
-    if g.tp >= 0 && g.rows >= 128 {
-      "attend_prefill_u4"
+    if paired {
+      "attend_prefill_pair"
     } else {
       "attend"
     },
-    64,
+    if paired {
+      16
+    } else {
+      64
+    },
     ["token", "q", win, cache, a + "attn_sink", "sel", "attention"],
   )
   g.project(a + "wo_a", "attention", "oa", 4096, 1024, slots=8)
@@ -576,8 +591,8 @@ fn GPU::plan(
     rows != 32 &&
     rows != 8
   let tag = if is_dyn { "dyn:" } else { "" }
-  let direct = pos + rows <= DIRECT_KEYS
-  let key = "\{tag}\{direct}/\{g.lane}/\{rows}/\{sparse}/\{head}/\{g.large[g.lane]}/\{fault}"
+  let direct = rows == PACKED_ROWS || pos + rows <= DIRECT_KEYS
+  let key = "\{tag}\{direct}/\{g.lane}/\{g.batch.second}/\{rows}/\{sparse}/\{head}/\{g.large[g.lane]}/\{fault}"
   if g.graphs.get(key) is Some(q) {
     if fault {
       g.run_shortlists(key, rows, pos)
@@ -762,7 +777,16 @@ fn GPU::submit(
   head : Bool,
 ) -> @device.OrderedKernelExecutor raise {
   let rows = ids.length()
-  guard valid_chunk(pos, rows) || (g.tp >= 0 && valid_tp(pos, rows)) else {
+  let packed = g.batch.second >= 0
+  guard (if packed {
+    rows == PACKED_ROWS &&
+    !head &&
+    g.tp >= 0 &&
+    pos + CHUNK <= DIRECT_KEYS &&
+    g.batch.offset + CHUNK <= DIRECT_KEYS
+  } else {
+    valid_chunk(pos, rows) || (g.tp >= 0 && valid_tp(pos, rows))
+  }) else {
     fail("invalid chunk")
   }
   for
@@ -775,15 +799,23 @@ fn GPU::submit(
     for j, id in ids {
       guard id >= 0 && id <= VISUAL_ROW else { fail("invalid token") }
       b.write_int_le(id | ((g.tp + 1) << 20))
-      b.write_int_le(pos + j)
+      b.write_int_le(
+        if packed && j >= CHUNK {
+          g.batch.offset + j - CHUNK
+        } else {
+          pos + j
+        },
+      )
       b.write_int_le(ratio)
       b.write_int_le(rows)
     }
     g.put("token\{ratio}", b.to_bytes())
   }
-  let need_index = (pos + rows) / (if g.tp < 0 && rank == 0 { 2 } else { 1 }) >
+  let count = if packed { CHUNK } else { rows }
+  let last = if packed { pos.max(g.batch.offset) } else { pos }
+  let need_index = (last + count) / (if g.tp < 0 && rank == 0 { 2 } else { 1 }) >
     512
-  let fault = g.large[g.lane] && g.tier.unwrap().prepare(g.lane, pos, rows)
+  let fault = g.large[g.lane] && g.tier.unwrap().prepare(g.lane, pos, count)
   let q = g.plan(rank, rows, need_index, head, fault, pos)
   q.launch_captured()
   q.record_completion()

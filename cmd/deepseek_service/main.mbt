@@ -89,6 +89,13 @@ async fn main {
         step: @async.Mutex(),
         prefill: @async.Mutex(),
         share: DecodeShare::new(),
+        batch: Batch::new(
+          width,
+          mode == "serve-tp" &&
+          width > 1 &&
+          @env.get_env_var("LUNAFLUX_NVME") == Some("1") &&
+          @env.get_env_var("LUNAFLUX_PREFILL_PAIR") == Some("1"),
+        ),
         split_k: mode == "serve-tp" &&
         @env.get_env_var("LUNAFLUX_TP_SPLIT_K") != Some("0"),
         tp: if mode == "serve-tp" {

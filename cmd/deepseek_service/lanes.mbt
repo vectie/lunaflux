@@ -47,13 +47,20 @@ fn GPU::init_lanes(g : GPU, width : Int32, paged~ : Bool) -> Unit raise {
         side.push(a)
       }
       sides.push(side)
+      let planes = []
+      g.batch.compact.push(planes)
       for l in [2, 8, 14, 20] {
         let rows = if l == 20 { size } else { size / 2 }
         for (k, stride) in [("cache\{l}", 1024), ("keys\{l}", 256)] {
           let n = (rows * stride).to_int64()
-          view[k] = region(g.allocate(n), 0L, n)
+          let a = g.allocate(n)
+          planes.push(a)
+          view[k] = region(a, 0L, n)
         }
       }
+      // Compact allocations were created in layer-major order. Match
+      // the archive plane order (all values first, then all index keys).
+      g.batch.compact[lane] = Array::makei(8, i => planes[2 * (i % 4) + i / 4])
       g.lanes.push(view)
       continue
     }

@@ -29,7 +29,7 @@ async fn open_peer(
           continue
         }
       }
-      guard marker == b"LFV3" else {
+      guard marker == b"LFV4" else {
         link.close()
         fail("TP protocol")
       }
@@ -39,17 +39,21 @@ async fn open_peer(
   }
   errdefer c.close()
   if g.tp == 1 {
-    c.write(b"LFV3")
+    c.write(b"LFV4")
   }
   let width = @buffer.Buffer()
   width.write_int_le(g.lanes.length())
   width.write_int_le(if g.tier is Some(_) { 1 } else { 0 })
+  width.write_int_le(if g.batch.enabled { 1 } else { 0 })
   c.write(width.to_bytes())
   guard le(c.read_exactly(4), 0) == g.lanes.length() else {
     fail("TP lane mismatch")
   }
   guard le(c.read_exactly(4), 0) == (if g.tier is Some(_) { 1 } else { 0 }) else {
     fail("TP cache mode mismatch")
+  }
+  guard le(c.read_exactly(4), 0) == (if g.batch.enabled { 1 } else { 0 }) else {
+    fail("TP pack mode mismatch")
   }
   c.write(pair.hello)
   let data = pair.connect(c.read_exactly(64))
@@ -86,6 +90,7 @@ fn stage_local(
   ids : Array[Int32],
   head : Bool,
   visual : Bytes,
+  other~ : Array[Int32]? = None,
 ) -> Unit raise {
   let prof = @env.get_env_var("LUNAFLUX_PROFILE") == Some("1")
   let t0 = if prof { @env.now() } else { 0UL }
@@ -99,7 +104,8 @@ fn stage_local(
   let mut consumed = 0
   for i, id in ids {
     guard id >= 0 && id <= VISUAL_ROW else { fail("invalid TP token") }
-    history.push(id)
+    let current = if i >= CHUNK { other.unwrap() } else { history }
+    current.push(id)
     if id == VISUAL_ROW {
       guard consumed + ROW_BYTES <= visual.length() else {
         fail("missing visual row")
@@ -107,7 +113,7 @@ fn stage_local(
       dense.blit_from_bytes(i * ROW_BYTES, visual, consumed, ROW_BYTES)
       consumed += ROW_BYTES
     } else {
-      lookups.push((i, t.prefetch(history)))
+      lookups.push((i, t.prefetch(current)))
     }
   }
   guard consumed == visual.length() else { fail("visual row mismatch") }
@@ -128,6 +134,17 @@ fn stage_local(
   }
   let t1 = if prof { @env.now() } else { 0UL }
   finish(g.submit(g.tp, ids, pos, head))
+  if other is Some(_) {
+    let i = g.batch.second
+    g.tier
+    .unwrap()
+    .append_compact(
+      i,
+      g.batch.compact[i],
+      g.batch.offset,
+      g.batch.offset + CHUNK,
+    )
+  }
   if prof {
     let t2 = @env.now()
     println(
@@ -160,6 +177,30 @@ async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
     let n = raw_n & 0xffff
     if n == 0 {
       g.control_peer(c, pos, history)
+      continue
+    }
+    if n == PACKED_ROWS {
+      let ext = c.read_exactly(8)
+      let second = le(ext, 0)
+      let offset = le(ext, 4)
+      guard g.batch.enabled &&
+        !head &&
+        second > 0 &&
+        second < histories.length() &&
+        second != g.lane &&
+        g.large[second] &&
+        history.length() == pos &&
+        histories[second].length() == offset &&
+        pos % CHUNK == 0 &&
+        offset % CHUNK == 0 else {
+        fail("invalid TP pair")
+      }
+      let data = c.read_exactly(n * 4)
+      let ids = Array::makei(n, i => le(data, 4 * i))
+      g.batch.second = second
+      g.batch.offset = offset
+      defer g.batch.clear()
+      stage_local(g, t, history, ids, false, b"", other=Some(histories[second]))
       continue
     }
     guard valid_tp(pos, n) else { fail("invalid TP batch") }
@@ -299,19 +340,20 @@ async fn dspark_draft(
 /// Exercise a full prompt stripe and two back-to-back FP32 reductions
 /// before either rank spends minutes loading the checkpoint.
 fn probe_wire(g : GPU) -> Unit raise {
+  let rows = if g.batch.enabled { PACKED_ROWS } else { CHUNK }
   let meta = @buffer.Buffer()
-  for v in [0, 0, 0, CHUNK] {
+  for v in [0, 0, 0, rows] {
     meta.write_int_le(v)
   }
   g.token = "token0"
-  g.rows = CHUNK
+  g.rows = rows
   g.put("token0", meta.to_bytes())
   let data = @buffer.Buffer()
-  for _ in 0..<(CHUNK * 5120) {
+  for _ in 0..<(rows * 5120) {
     data.write_int_le(if g.tp == 0 { 0x3f800000 } else { 0x40000000 })
   }
   g.put("oa_sum", data.to_bytes())
-  let stripe = FixedArray::make(CHUNK * 7 * 2304 * 2, (g.tp + 1).to_byte())
+  let stripe = FixedArray::make(rows * 7 * 2304 * 2, (g.tp + 1).to_byte())
   g.put("act", Bytes::from_array(stripe[:]))
   g.exchange("tp_act", "act")
   g.exchange("tp_sum", "oa_sum")
@@ -326,7 +368,7 @@ fn probe_wire(g : GPU) -> Unit raise {
   q.record_completion()
   finish(q)
   let values = g.get("oa_sum")
-  for i in 0..<(CHUNK * 5120) {
+  for i in 0..<(rows * 5120) {
     guard le(values, 4 * i) == 0x40400000 else { fail("FP32 sum mismatch") }
   }
   let received = g.get("act")

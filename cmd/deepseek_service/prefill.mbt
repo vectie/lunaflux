@@ -4,11 +4,14 @@
 const DIRECT_KEYS : Int32 = 8 * 2048
 
 ///|
+const PREFILL_TURN_MS : UInt64 = 30000UL
+
+///|
 /// One FIFO turn covers up to the direct attention span. Keep a wall-time
 /// bound too, since a late window can take much longer than an early one.
 /// A single prompt chunk never queues behind a multi-chunk turn.
 fn turn_finished(rows : Int32, elapsed : UInt64, left : Int32) -> Bool {
-  rows >= DIRECT_KEYS || elapsed >= 30000UL || left == 0
+  rows >= DIRECT_KEYS || elapsed >= PREFILL_TURN_MS || left == 0
 }
 
 ///|
@@ -18,13 +21,13 @@ async fn wait_prefill(
   lock : @async.Mutex,
   c : @http.ServerConnection,
   stream : Bool,
-) -> Unit {
+) -> Bool {
   if lock.try_acquire() {
-    return
+    return false
   }
   if !stream {
     lock.acquire()
-    return
+    return true
   }
   let mut owned = false
   errdefer (if owned { lock.release() })
@@ -42,6 +45,7 @@ async fn wait_prefill(
     lock.acquire()
     owned = true
   })
+  true
 }
 
 ///|

@@ -13,6 +13,7 @@ import {
 pub struct Pool {
   // private fields
 }
+pub fn Pool::append_compact(Self, Int32, Array[@device.Allocation], Int32, Int32) -> Unit raise
 pub fn Pool::begin(Self, Int32, Int32, Int32) -> Unit raise
 pub fn Pool::close(Self) -> Unit
 pub fn Pool::forget(Self, Int32) -> Unit
