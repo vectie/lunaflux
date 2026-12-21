@@ -21,10 +21,12 @@ fn branches() -> String {
     $|  return r;
     $|}
     $|__device__ float sig(float x){ return 1.f/(1.f+expf(-x)); }
-    $|OP embed(const int* t,const B* emb,B* x,float* prior){
+    $|__device__ bool visual_row(const int* t){return (t[4*blockIdx.y]&0xfffff)==129280;}
+    $|OP embed(const int* t,const B* emb,B* x,float* prior,const B* visual){
+    $|  bool image=visual_row(t);
     $|  x+=blockIdx.y*4*H;prior+=blockIdx.y*25;t+=blockIdx.y*4;
     $|  int i=blockIdx.x*256+threadIdx.x;
-    $|  if(i<4*H)x[i]=emb[(long long)(t[0]&0xfffff)*H+i%H];
+    $|  if(i<4*H)x[i]=image?visual[blockIdx.y*H+i%H]:emb[(long long)(t[0]&0xfffff)*H+i%H];
     $|  if(i<4)prior[i]=i==0;
     $|}
     $|// The pre coefficients for the collapse belong to the preceding site.
@@ -299,7 +301,8 @@ fn branches() -> String {
     $|    }
     $|  }
     $|}
-    $|OP engram(B* stream,const B* kv,const B* q,const B* k){
+    $|OP engram(B* stream,const B* kv,const B* q,const B* k,const int* t){
+    $|  if(visual_row(t))return;
     $|  stream+=blockIdx.y*4*H;kv+=blockIdx.y*5*H;
     $|  int off=blockIdx.x*H;
     $|  float a=0,b=0,d=0;

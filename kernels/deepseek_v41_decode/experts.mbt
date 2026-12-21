@@ -2,7 +2,7 @@
 fn experts() -> String {
   let code =
     $|// Text router uses the text correction bias only for selection.
-    $|OP select6(const float* logits,const __half* bias,int* ids,float* weight){
+    $|OP select6(const float* logits,const __half* bias,int* ids,float* weight,const float* vl,const int* t){
     $|  logits+=blockIdx.y*384;ids+=blockIdx.y*6;weight+=blockIdx.y*6;
     $|  // Warp-local candidates, lower index wins ties as in the serial scan.
     $|  int i=threadIdx.x;
@@ -11,7 +11,7 @@ fn experts() -> String {
     $|  for(int j=i;j<384;j+=32){
     $|    float x=float(logits[j]);
     $|    value[j]=sqrtf(fmaxf(x,0.f)+log1pf(expf(-fabsf(x))));
-    $|    key[j]=value[j]+float(bias[j]);
+    $|    key[j]=value[j]+(visual_row(t)?vl[j]:float(bias[j]));
     $|  }
     $|  float total=1.e-20f;
     $|  for(int slot=0;slot<6;slot++){

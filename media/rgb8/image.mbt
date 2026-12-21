@@ -54,7 +54,7 @@ extern "C" fn decode_native(
 ) -> Bytes = "lunaflux_rgb8_decode"
 
 ///|
-/// In-memory 8-bit PNG/JPEG conversion. All C allocations are released before
+/// In-memory 8-bit PNG/JPEG conversion and optional Linux WebP. All C allocations are released before
 /// returning; decoding is outside the token scheduling/execution path.
 pub fn Image::decode(
   encoded : Bytes,

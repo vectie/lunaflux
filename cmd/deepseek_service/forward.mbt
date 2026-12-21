@@ -403,7 +403,14 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
       reuse=g.rows,
     )
   }
-  g.run("select6", 1, ["router", f + "gate.bias", "ids", "prob"])
+  g.run("select6", 1, [
+    "router",
+    f + "gate.bias",
+    "ids",
+    "prob",
+    f + "gate.bias_vl",
+    "token",
+  ])
   if g.tp >= 0 {
     g.run(
       if g.rows <= 6 {
@@ -584,7 +591,7 @@ fn GPU::plan(
     g.shard = "shard\{l}"
     let p = "layers.\{l}."
     if l == 0 {
-      g.run("embed", 80, ["token", "embed.weight", "x", "mix"])
+      g.run("embed", 80, ["token", "embed.weight", "x", "mix", "visual"])
     }
     if l == 1 || l == 14 {
       g.exchange("tp_eng", "eng\{l}")
@@ -609,7 +616,13 @@ fn GPU::plan(
       } else {
         g.run("f16mv", 3200, ["eng\{l}", en + "wkv.weight", "eng_out"])
       }
-      g.run("engram", 4, ["x", "eng_out", en + "q_weight", en + "k_weight"])
+      g.run("engram", 4, [
+        "x",
+        "eng_out",
+        en + "q_weight",
+        en + "k_weight",
+        "token",
+      ])
     }
     g.attention(l, p, sparse)
     g.experts(p)
@@ -714,7 +727,7 @@ fn GPU::submit(
     }) {
     let b = @buffer.Buffer()
     for j, id in ids {
-      guard id >= 0 && id < 129280 else { fail("invalid token") }
+      guard id >= 0 && id <= VISUAL_ROW else { fail("invalid token") }
       b.write_int_le(id | ((g.tp + 1) << 20))
       b.write_int_le(pos + j)
       b.write_int_le(ratio)
@@ -739,7 +752,7 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
   g.launches.clear()
   g.rows = 5
   g.token = "mtp_token"
-  g.run("embed", 80, ["token", "embed.weight", "x", "mix"])
+  g.run("embed", 80, ["token", "embed.weight", "x", "mix", "visual"])
   for m in 0..<3 {
     g.shard = if m == 0 { "shard39" } else { "shard40" }
     let p = "mtp.\{m}."

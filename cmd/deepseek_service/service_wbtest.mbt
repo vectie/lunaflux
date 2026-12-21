@@ -13,7 +13,7 @@ test "chat payload may omit all optional generation fields" {
     "model": MODEL,
     "messages": [{ "role": "user", "content": "你好" }],
   })
-  assert_eq(value.messages[0].content, "你好")
+  assert_true(value.messages[0].content is String("你好"))
   assert_eq(value.max_tokens, None)
   assert_eq(value.stream, None)
 }

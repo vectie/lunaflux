@@ -20,7 +20,7 @@ const BODY_LIMIT = 8388608
 #derive(FromJson)
 priv struct Message {
   role : String
-  content : String
+  content : Json
 }
 
 ///|
@@ -60,6 +60,7 @@ fn prefill_rows(left : Int32, tp : Bool) -> Int32 {
 fn encode(
   spec : @tokenizer.TokenizerSpec,
   messages : Array[Message],
+  images~ : Array[VisionInput] = [],
 ) -> Array[Int32] raise {
   guard messages.length() > 0 && messages[messages.length() - 1].role == "user" else {
     fail("expected last user message")
@@ -80,17 +81,33 @@ fn encode(
       }
       _ => fail("unsupported role or turn order")
     }
-    let result = spec.encode_text(
-      msg.content,
-      special_policy=AsOrdinary,
-      output_limit=INPUT_LIMIT,
-      truncation=RejectOverflow,
-    )
-    guard ids.length() + result.token_ids.length() <= INPUT_LIMIT else {
-      fail("input too long")
-    }
-    for t in result.token_ids {
-      ids.push(t)
+    for part in content_parts(msg) {
+      match part {
+        Words(text) => {
+          let result = spec.encode_text(
+            text,
+            special_policy=AsOrdinary,
+            output_limit=INPUT_LIMIT,
+            truncation=RejectOverflow,
+          )
+          guard ids.length() + result.token_ids.length() <= INPUT_LIMIT else {
+            fail("input too long")
+          }
+          for t in result.token_ids {
+            ids.push(t)
+          }
+        }
+        Inline(data) => {
+          let image = prepare_image(data, ids.length(), images)
+          guard ids.length() + image.grid.slots() <= INPUT_LIMIT else {
+            fail("input too long")
+          }
+          images.push(image)
+          for _ in 0..<image.grid.slots() {
+            ids.push(VISUAL_ROW)
+          }
+        }
+      }
     }
     if msg.role == "assistant" {
       ids.push(1)
@@ -124,7 +141,16 @@ async fn generate(
   chat : Chat,
   port : String,
   ids : Array[Int32],
+  images : Array[VisionInput],
 ) -> Unit {
+  let spans = []
+  for img in images {
+    spans.push((img.start, g.encode_image(img)))
+  }
+  let text_start = match spans.last() {
+    Some((start, data)) => start + data.length() / ROW_BYTES
+    None => 0
+  }
   let peer = match g.channel {
     Some(c) => c
     None => @socket.Tcp::connect(@socket.Addr::parse("127.0.0.1:" + port))
@@ -155,6 +181,7 @@ async fn generate(
       history,
       Array::makei(n, fn(j) { ids[pos + j] }),
       pos + n == ids.length(),
+      visual=image_chunk(spans, pos, n),
     )
     // SSE comments keep intermediaries alive during long prefills. A
     // disconnected peer also releases the single admission before decode.
@@ -219,7 +246,7 @@ async fn generate(
         let base = history.length()
         history.push(token)
         let left = limit - output.length()
-        let copied = drafts.propose(history[:], [], scratch)
+        let copied = drafts.propose(history[text_start:], [], scratch)
         let fallback = if copied == 0 && left > 1 && base > 0 {
           ignore(t.prefetch(history))
           dspark_draft(g, peer, token, base)
@@ -228,7 +255,7 @@ async fn generate(
         }
         let step = drafts.prepare_verify_batch(
           token,
-          history[:],
+          history[text_start:],
           [],
           fallback[:],
           scratch,
@@ -343,6 +370,11 @@ async fn serve(
                 "id": MODEL,
                 "object": "model",
                 "owned_by": "lunaflux",
+                "input_modalities": if g.tp == 0 {
+                  ["text", "image"]
+                } else {
+                  ["text"]
+                },
                 "max_model_len": CAPACITY,
                 "max_input_tokens": INPUT_LIMIT,
                 "max_output_tokens": OUTPUT_LIMIT,
@@ -374,13 +406,18 @@ async fn serve(
             reply(c, 400, { "error": "invalid max_tokens" })
             return
           }
-          let ids = encode(spec, chat.messages) catch {
+          let images = []
+          let ids = encode(spec, chat.messages, images~) catch {
             _ => {
               reply(c, 400, {
-                "error": "expected text turns within 524288 tokens",
+                "error": "invalid message or inline image, or input exceeds 524288 tokens",
               })
               return
             }
+          }
+          if !images.is_empty() && g.tp < 0 {
+            reply(c, 400, { "error": "images require TP2" })
+            return
           }
           if busy {
             reply(c, 503, { "error": "busy" })
@@ -390,7 +427,7 @@ async fn serve(
           defer {
             busy = false
           }
-          generate(g, t, spec, c, chat, port, ids) catch {
+          generate(g, t, spec, c, chat, port, ids, images) catch {
             e => {
               println("generation failed: \{e}")
               if chat.stream.unwrap_or(false) {

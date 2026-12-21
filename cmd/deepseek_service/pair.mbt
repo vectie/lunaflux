@@ -1,5 +1,5 @@
 ///|
-/// Only step descriptors cross the existing private control connection.
+/// Step descriptors and packed image rows share the private connection.
 /// Every attention all-reduce and expert stripe exchange runs inside CUDA.
 async fn open_peer(
   g : GPU,
@@ -29,7 +29,7 @@ async fn open_peer(
           continue
         }
       }
-      guard marker == b"LFT2" else {
+      guard marker == b"LFV1" else {
         link.close()
         fail("TP protocol")
       }
@@ -39,7 +39,7 @@ async fn open_peer(
   }
   errdefer c.close()
   if g.tp == 1 {
-    c.write(b"LFT2")
+    c.write(b"LFV1")
   }
   c.write(pair.hello)
   let data = pair.connect(c.read_exactly(64))
@@ -75,25 +75,44 @@ fn stage_local(
   history : Array[Int32],
   ids : Array[Int32],
   head : Bool,
+  visual : Bytes,
 ) -> Unit raise {
   let prof = @env.get_env_var("LUNAFLUX_PROFILE") == Some("1")
   let t0 = if prof { @env.now() } else { 0UL }
   let pos = history.length()
   let lookups = []
-  for id in ids {
-    guard id >= 0 && id < 129280 else { fail("invalid TP token") }
+  let dense = if visual.length() > 0 {
+    FixedArray::make(ids.length() * ROW_BYTES, b'\x00')
+  } else {
+    FixedArray::make(0, b'\x00')
+  }
+  let mut consumed = 0
+  for i, id in ids {
+    guard id >= 0 && id <= VISUAL_ROW else { fail("invalid TP token") }
     history.push(id)
-    lookups.push(t.prefetch(history))
+    if id == VISUAL_ROW {
+      guard consumed + ROW_BYTES <= visual.length() else {
+        fail("missing visual row")
+      }
+      dense.blit_from_bytes(i * ROW_BYTES, visual, consumed, ROW_BYTES)
+      consumed += ROW_BYTES
+    } else {
+      lookups.push((i, t.prefetch(history)))
+    }
+  }
+  guard consumed == visual.length() else { fail("visual row mismatch") }
+  if consumed > 0 {
+    g.put("visual", Bytes::from_array(dense[:]))
   }
   let rows = []
-  for indices in lookups {
-    rows.push(t.read_rows(indices))
+  for item in lookups {
+    rows.push((item.0, t.read_rows(item.1)))
   }
   for j, l in [1, 14] {
     let buf = FixedArray::make(ids.length() * 12288, b'\x00')
-    for i, data in rows {
-      let base = i * 12288 + g.tp * 6144
-      buf.blit_from_bytes(base, data, j * 6144, 6144)
+    for row in rows {
+      let base = row.0 * 12288 + g.tp * 6144
+      buf.blit_from_bytes(base, row.1, j * 6144, 6144)
     }
     g.put("eng\{l}", Bytes::from_array(buf[:]))
   }
@@ -131,7 +150,18 @@ async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
     rewind(history, pos)
     let data = c.read_exactly(n * 4)
     let ids = Array::makei(n, fn(i) { le(data, i * 4) })
-    stage_local(g, t, history, ids, head)
+    let mut count = 0
+    for id in ids {
+      if id == VISUAL_ROW {
+        count += 1
+      }
+    }
+    let visual = if count == 0 {
+      b""
+    } else {
+      c.read_exactly(count * ROW_BYTES)
+    }
+    stage_local(g, t, history, ids, head, visual)
   }
 }
 
@@ -143,6 +173,7 @@ async fn verify_rows(
   history : Array[Int32],
   ids : Array[Int32],
   head : Bool,
+  visual~ : Bytes = b"",
 ) -> Array[Int32] {
   let n = ids.length()
   guard valid_tp(history.length(), n) else { fail("invalid TP batch") }
@@ -157,7 +188,10 @@ async fn verify_rows(
   // outside this scope so cancelling a stream does not restart the service.
   try {
     c.write(msg.to_bytes())
-    stage_local(g, t, history, ids, head)
+    if visual.length() != 0 {
+      c.write(visual)
+    }
+    stage_local(g, t, history, ids, head, visual)
   } catch {
     e => {
       println("TP rank step failed: \{e}")

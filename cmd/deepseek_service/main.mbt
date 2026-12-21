@@ -98,6 +98,7 @@ async fn main {
       }
       defer (if pair is Some(p) { p.close() })
       gpu.init_scratch(rank)
+      gpu.init_vision()
       if pair is Some(p) {
         let peer = open_peer(gpu, p, port)
         defer peer.close()

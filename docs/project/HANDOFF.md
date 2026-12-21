@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-21 · [DeepSeek 1214 TP2 vision](../DEEPSEEK_1214_VISION.md)
+
+- Upgrade the TP2 peers and their cubins together. LFV1 carries packed BF16 image rows beside step descriptors. Count learned delimiters and every row break in the prompt budget, including across prefill chunk boundaries.
+- Keep the internal visual sentinel out of vocabulary, Engram lookups and speculative copies. Advance KV positions for every visual row. Image rows need the checkpoint's VL routing bias.
+- The server clock starts after visual encoding. Measure image latency at the client. Full-budget tokenizer admission, long retrieval and generating the output limit are separate checks.
+
 ## 2026-12-21 · [DeepSeek 1214 opt12 verified generation](../DEEPSEEK_1214_OPT12.md)
 
 - The 1214 capture boundary at 37 is independent of the attention boundary at 40. Layers 37–39 still attend to compressed keys. Check the checkpoint's full 43-entry ratio vector. The paired carry ring must cover 16 pairs in a 32-row launch.

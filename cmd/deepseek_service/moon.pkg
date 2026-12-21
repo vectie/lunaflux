@@ -3,6 +3,8 @@ import {
   "vectie/lunaflux/integration/deepseek_v4_prediction_execution" @draft,
   "vectie/lunaflux/internal/nccl",
   "moonbitlang/core/buffer",
+  "moonbitlang/core/encoding/base64",
+  "vectie/lunaflux/media/rgb8",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json",

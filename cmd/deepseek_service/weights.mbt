@@ -185,7 +185,8 @@ fn GPU::load_shard(
   let offsets : Map[String, Int64] = Map([])
   let mut total = 0L
   for key, t in entries {
-    if !key.has_prefix("layers.") &&
+    if !(g.tp == 0 && is_vision_tensor(key)) &&
+      !key.has_prefix("layers.") &&
       key != "embed.weight" &&
       key != "norm.weight" &&
       !key.has_prefix("head.") &&
@@ -314,7 +315,8 @@ fn GPU::load_shard(
   let shapes : Map[String, (Int32, Int32, Int32)] = Map([])
   for key, t in entries {
     // Shards group tensors by byte budget. Engram 1 lives in shard 0.
-    if !key.has_prefix("layers.") &&
+    if !(g.tp == 0 && is_vision_tensor(key)) &&
+      !key.has_prefix("layers.") &&
       key != "embed.weight" &&
       key != "norm.weight" &&
       !key.has_prefix("head.") &&
@@ -326,6 +328,9 @@ fn GPU::load_shard(
     }
     if g.tp < 0 {
       offsets[key] = lo.to_int64()
+    }
+    if g.tp == 0 && is_vision_tensor(key) {
+      check_vision_tensor(key, t)
     }
     if !key.has_suffix(".trellis") {
       let reg_len = if g.tp >= 0 &&
@@ -478,6 +483,7 @@ fn GPU::load_shard(
 fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
   for
     (name, bytes) in [
+      ("visual", ROW_BYTES),
       ("token0", 16),
       ("token1", 16),
       ("token2", 16),

@@ -79,8 +79,12 @@ fn Tables::prefetch(
   tokens : Array[Int32],
 ) -> FixedArray[Int32] raise {
   let indices = FixedArray::make(t.files.length() * 12, 0)
+  let mut from = tokens.length()
+  while from > 0 && tokens.length() - from < 4 && tokens[from - 1] != VISUAL_ROW {
+    from -= 1
+  }
   for j, f in t.files {
-    let ids = t.profile.engram_rows(t.map, j, tokens[:])
+    let ids = t.profile.engram_rows(t.map, j, tokens[from:])
     let offset = if t.rank == 0 { 0 } else { t.split[j] }
     for h in 0..<12 {
       let row = ids[12 * t.rank + h] - offset
@@ -199,10 +203,11 @@ async fn advance(
   history : Array[Int32],
   ids : Array[Int32],
   head : Bool,
+  visual~ : Bytes = b"",
 ) -> Int32 {
   let n = ids.length()
   if g.tp >= 0 {
-    let result = verify_rows(g, t, c, history, ids, head)
+    let result = verify_rows(g, t, c, history, ids, head, visual~)
     return if head { result[result.length() - 1] } else { -1 }
   }
   let pos = history.length()

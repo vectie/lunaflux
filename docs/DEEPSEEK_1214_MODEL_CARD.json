@@ -1,0 +1,80 @@
+{
+  "card_version": "2.0",
+  "id": "deepseek-v4.1-flash-1214",
+  "build": "v21",
+  "runtime": "LunaFlux + LunaCake",
+  "quantization": "EXL3 v3 2.9 bpw",
+  "input_modalities": [
+    "text",
+    "image"
+  ],
+  "output_modalities": [
+    "text"
+  ],
+  "max_input_tokens": 524288,
+  "max_output_tokens": 16384,
+  "max_model_len": 540672,
+  "default_output_tokens": 128,
+  "input_includes_chat_template": true,
+  "input_includes_image_tokens": true,
+  "max_request_body_bytes": 8388608,
+  "image": {
+    "mime_types": [
+      "image/png",
+      "image/jpeg",
+      "image/webp"
+    ],
+    "transport": "inline_base64_data_url",
+    "max_tokens_per_image": 1024,
+    "max_tokens_per_request": 4096,
+    "max_pixels_per_request": 16777216,
+    "roles": [
+      "user"
+    ],
+    "animated": false
+  },
+  "streaming": true,
+  "chat_endpoint": "/v1/chat/completions",
+  "example_request": {
+    "model": "deepseek-v4.1-flash-1214",
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "image_url",
+            "image_url": {
+              "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAGUlEQVR4AQEOAPH/AAAA/wAA/wAAAP8AAP8X9gP9z4n3RAAAAABJRU5ErkJggg=="
+            }
+          },
+          {
+            "type": "text",
+            "text": "What is the dominant color of this image? Answer with just one English word."
+          }
+        ]
+      }
+    ],
+    "max_completion_tokens": 16384,
+    "stream": true
+  },
+  "validation": {
+    "combined_budget_preflight": "passed",
+    "full_length_end_to_end": "not_tested",
+    "mixed_retrieval_prompt_tokens": 33831,
+    "mixed_retrieval_passed": true,
+    "mixed_stream_prompt_tokens": 241,
+    "mixed_stream_completion_tokens": 16384,
+    "mixed_stream_finish_reason": "length",
+    "mixed_stream_wall_seconds": 225.401208,
+    "text_objective_passed": 12,
+    "text_objective_total": 12,
+    "two_image_retrieval_prompt_tokens": 66234,
+    "two_image_retrieval_passed": true,
+    "two_image_retrieval_wall_seconds": 231.409119,
+    "two_image_retrieval_output": "729164, red, circle, blue"
+  },
+  "base_model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "license": "MIT",
+  "service_sha256": "936bcc8f0542f80aef698942360795ecdc4473b8f35d967bbfe12f1f2d2f6d22",
+  "cuda_image_sha256": "d7ba85b9cd3ae1879edc5d41c64d058057e5ccf1639dd87dd95804e06edfe325"
+}
