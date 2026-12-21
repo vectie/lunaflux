@@ -113,8 +113,12 @@ fn tp() -> String {
     $|    int count=min(stripe,t[3]-row)*(H/4);
     $|    float* dst=x+row*H;
     $|    FOR(i,count)p->tx[i]=reinterpret_cast<const uint4*>(dst)[i];
-    $|    const float* peer=reinterpret_cast<const float*>(exchange_pair(p,count));
-    $|    FOR(i,count*4)dst[i]+=peer[i];
+    $|    const float4* peer=reinterpret_cast<const float4*>(exchange_pair(p,count));
+    $|    float4* dst4=reinterpret_cast<float4*>(dst);
+    $|    FOR(i,count){
+    $|      float4 a=dst4[i], b=peer[i];
+    $|      dst4[i]=make_float4(a.x+b.x,a.y+b.y,a.z+b.z,a.w+b.w);
+    $|    }
     $|    __syncthreads();
     $|  }
     $|}

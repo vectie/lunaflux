@@ -5,36 +5,62 @@
 /// job tables (`STACK:0`) and register-resident EXL3 packets.
 fn grouped_moe() -> String {
   let code =
-    $|// A 256-thread CTA covers at most 32 rows of six distinct picks.
-    $|// Fold the entire prompt stripe before dividing each expert's members
-    $|// into MMA tiles. A member encodes the original row * 6 + route slot.
+    $|// A 256-thread CTA folds up to 128 prompt rows (768 picks) across all
+    $|// 384 experts before dividing each expert's members into 1..8-row MMA tiles.
+    $|// A member encodes the original row * 6 + route slot.
     $|// Only the row mask uses atomics. Job order follows the original picks.
     $|__device__ __forceinline__ void make_jobs(const int* ids,int* eid,int* count,int* members,int rows){
-    $|  __shared__ unsigned mask[384];
-    $|  __shared__ int base[384][4], leaders[8];
-    $|  int i=threadIdx.x, warp=i/32, lane=i%32, size=rows*6;
-    $|  for(int k=i;k<384;k+=256)mask[k]=0;
-    $|  if(i<size)eid[i]=-1;
+    $|  __shared__ unsigned mask[384][4];
+    $|  __shared__ int base[384][16], leaders[8], offset;
+    $|  int tid=threadIdx.x, warp=tid>>5, lane=tid&31, size=rows*6;
+    $|  for(int k=tid;k<384*4;k+=256)mask[k>>2][k&3]=0u;
+    $|  for(int i=tid;i<size;i+=256)eid[i]=-1;
+    $|  if(!tid)offset=0;
     $|  __syncthreads();
-    $|  int e=i<size?ids[i]:-1;
-    $|  unsigned bit=e>=0?1u<<(i/6):0u;
-    $|  if(e>=0)atomicOr(mask+e,bit);
-    $|  __syncthreads();
-    $|  unsigned all=e>=0?mask[e]:0u;
-    $|  int ordinal=__popc(all&(bit-1u));
-    $|  bool lead=e>=0 && ordinal%8==0;
-    $|  unsigned votes=__ballot_sync(0xffffffff,lead);
-    $|  if(!lane)leaders[warp]=__popc(votes);
-    $|  __syncthreads();
-    $|  if(lead){
-    $|    int job=__popc(votes&((1u<<lane)-1u));
-    $|    for(int w=0;w<warp;++w)job+=leaders[w];
-    $|    base[e][ordinal/8]=job;
-    $|    eid[job]=e;
-    $|    count[job]=min(8,__popc(all)-ordinal);
+    $|  for(int i=tid;i<size;i+=256){
+    $|    int e=ids[i];
+    $|    if(e>=0){
+    $|      int r=i/6;
+    $|      atomicOr(&mask[e][r>>5],1u<<(r&31));
+    $|    }
     $|  }
     $|  __syncthreads();
-    $|  if(e>=0)members[base[e][ordinal/8]*8+ordinal%8]=i;
+    $|  for(int start=0;start<size;start+=256){
+    $|    int i=start+tid;
+    $|    int e=i<size?ids[i]:-1;
+    $|    int ordinal=0, total=0;
+    $|    if(e>=0){
+    $|      int r=i/6, w=r>>5;
+    $|      unsigned m0=mask[e][0], m1=mask[e][1], m2=mask[e][2], m3=mask[e][3];
+    $|      unsigned bit=1u<<(r&31);
+    $|      total=__popc(m0)+__popc(m1)+__popc(m2)+__popc(m3);
+    $|      ordinal=__popc(mask[e][w]&(bit-1u));
+    $|      if(w>0)ordinal+=__popc(m0);
+    $|      if(w>1)ordinal+=__popc(m1);
+    $|      if(w>2)ordinal+=__popc(m2);
+    $|    }
+    $|    bool lead=e>=0 && (ordinal&7)==0;
+    $|    unsigned votes=__ballot_sync(0xffffffffu,lead);
+    $|    if(!lane)leaders[warp]=__popc(votes);
+    $|    __syncthreads();
+    $|    int base_off=offset;
+    $|    if(lead){
+    $|      int job=base_off+__popc(votes&((1u<<lane)-1u));
+    $|      for(int w=0;w<warp;++w)job+=leaders[w];
+    $|      base[e][ordinal>>3]=job;
+    $|      eid[job]=e;
+    $|      count[job]=min(8,total-ordinal);
+    $|    }
+    $|    __syncthreads();
+    $|    if(!tid){
+    $|      int sum=0;
+    $|      for(int w=0;w<8;++w)sum+=leaders[w];
+    $|      offset=base_off+sum;
+    $|    }
+    $|    __syncthreads();
+    $|    if(e>=0)members[base[e][ordinal>>3]*8+(ordinal&7)]=i;
+    $|    __syncthreads();
+    $|  }
     $|}
     $|OP group_experts(const int* ids,int* eid,int* count,int* members,const int* tok){
     $|  make_jobs(ids,eid,count,members,tok[3]);
@@ -54,7 +80,7 @@ fn grouped_moe() -> String {
     $|template<int HB>
     $|__device__ __forceinline__ void mat_moe_gu_split_impl(
     $|    const char* b,const Matrix* m,const int* u_eid,const int* u_count,
-    $|    const int* u_slots,const float* hx,float* pbuf){
+    $|    const int* u_slots,const __half* hx,float* pbuf){
     $|  int job=blockIdx.y>>2, part=blockIdx.y&3;
     $|  int e=u_eid[job];
     $|  if(e<0)return;
@@ -67,9 +93,9 @@ fn grouped_moe() -> String {
     $|  const auto tr=reinterpret_cast<const unsigned*>(b+d.tr)+(long long)ks*1152*HB/64;
     $|  dot_mma_grouped<HB,true>(tr,hx,nullptr,nullptr,pbuf,H,ks,k,1152,2304,0,14,part,s_cnt,s_ri,s_ds,s_hs);
     $|}
-    $|OP mat_moe_gu_hb5(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const float* hx,float* pbuf){mat_moe_gu_split_impl<5>(b,m,ue,um,us,hx,pbuf);}
-    $|OP mat_moe_gu_hb6(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const float* hx,float* pbuf){mat_moe_gu_split_impl<6>(b,m,ue,um,us,hx,pbuf);}
-    $|OP mat_moe_gu_hb8(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const float* hx,float* pbuf){mat_moe_gu_split_impl<8>(b,m,ue,um,us,hx,pbuf);}
+    $|OP mat_moe_gu_hb5(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,float* pbuf){mat_moe_gu_split_impl<5>(b,m,ue,um,us,hx,pbuf);}
+    $|OP mat_moe_gu_hb6(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,float* pbuf){mat_moe_gu_split_impl<6>(b,m,ue,um,us,hx,pbuf);}
+    $|OP mat_moe_gu_hb8(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,float* pbuf){mat_moe_gu_split_impl<8>(b,m,ue,um,us,hx,pbuf);}
     $|OP mat_moe_gu_merge(const char* b,const Matrix* m,const int* ids,const float* pbuf,B* gu,const Pair* p){
     $|  int r=blockIdx.y, ds=blockIdx.z;
     $|  int e=ids[r*6+ds/2];
@@ -87,7 +113,7 @@ fn grouped_moe() -> String {
     $|template<int HB>
     $|__device__ __forceinline__ void mat_moe_hb_impl(
     $|    const char* b,const Matrix* m,const int* u_eid,const int* u_count,
-    $|    const int* u_slots,const float* hx,B* y,const Pair* p){
+    $|    const int* u_slots,const __half* hx,B* y,const Pair* p){
     $|  (void)p;
     $|  int job=blockIdx.y;
     $|  int e=u_eid[job];
@@ -100,14 +126,14 @@ fn grouped_moe() -> String {
     $|  const auto sv=(const __half*)(b+d.sv);
     $|  dot_mma_grouped<HB,false>(tr,hx,sv,y,nullptr,1152,0,1152,H,H,0,7,0,s_cnt,s_ri,s_ds,s_hs);
     $|}
-    $|OP mat_moe_hb5(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const float* hx,B* y,const Pair* p){mat_moe_hb_impl<5>(b,m,ue,um,us,hx,y,p);}
-    $|OP mat_moe_hb6(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const float* hx,B* y,const Pair* p){mat_moe_hb_impl<6>(b,m,ue,um,us,hx,y,p);}
-    $|OP mat_moe_hb8(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const float* hx,B* y,const Pair* p){mat_moe_hb_impl<8>(b,m,ue,um,us,hx,y,p);}
-    $|// Tensor Core 8-row grouped prefill MoE (grid_z==2: w1/w3 grid_x=9; grid_z==1: w2 grid_x=40).
+    $|OP mat_moe_hb5(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* y,const Pair* p){mat_moe_hb_impl<5>(b,m,ue,um,us,hx,y,p);}
+    $|OP mat_moe_hb6(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* y,const Pair* p){mat_moe_hb_impl<6>(b,m,ue,um,us,hx,y,p);}
+    $|OP mat_moe_hb8(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* y,const Pair* p){mat_moe_hb_impl<8>(b,m,ue,um,us,hx,y,p);}
+    $|// Tensor Core grouped prefill MoE (grid_z==2: w1/w3 grid_x=9; grid_z==1: w2 grid_x=40).
     $|template<int HB>
     $|__device__ __forceinline__ void mat_moe_prefill_impl(
     $|    const char* b,const Matrix* m,const int* u_eid,const int* u_count,
-    $|    const int* u_slots,const float* hx,B* y,const Pair* p){
+    $|    const int* u_slots,const __half* hx,B* y,const Pair* p){
     $|  int job=blockIdx.y;
     $|  int e=u_eid[job];
     $|  if(e<0)return;
@@ -123,10 +149,10 @@ fn grouped_moe() -> String {
     $|  const auto sv=(const __half*)(b+d.sv);
     $|  dot_mma_grouped<HB,false>(tr,hx,sv,y,nullptr,k,0,k,n,full,shift,os,0,s_cnt,s_ri,s_ds,s_hs);
     $|}
-    $|OP mat_moe_prefill_hb5(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const float* hx,B* y,const Pair* p){mat_moe_prefill_impl<5>(b,m,ue,um,us,hx,y,p);}
-    $|OP mat_moe_prefill_hb6(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const float* hx,B* y,const Pair* p){mat_moe_prefill_impl<6>(b,m,ue,um,us,hx,y,p);}
+    $|OP mat_moe_prefill_hb5(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* y,const Pair* p){mat_moe_prefill_impl<5>(b,m,ue,um,us,hx,y,p);}
+    $|OP mat_moe_prefill_hb6(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* y,const Pair* p){mat_moe_prefill_impl<6>(b,m,ue,um,us,hx,y,p);}
     $|// Tensor Core 8-row batched shared expert 384 for prefill (grid_y = rows/8).
-    $|OP mat_shared_prefill_hb10(const char* b,const Matrix* m,const float* hx,B* y,const Pair* p){
+    $|OP mat_shared_prefill_hb10(const char* b,const Matrix* m,const __half* hx,B* y,const Pair* p){
     $|  int is_gu=(gridDim.z==2);
     $|  int branch=is_gu?blockIdx.z:2;
     $|  Matrix d=m[3*384+branch];
@@ -136,14 +162,29 @@ fn grouped_moe() -> String {
     $|  int base_r=blockIdx.y*8;
     $|  const auto tr=(const unsigned*)(b+d.tr);
     $|  const auto sv=(const __half*)(b+d.sv)+shift;
-    $|  const float* x=hx+(long long)(base_r*os+ds)*k;
+    $|  const __half* x=hx+(long long)(base_r*os+ds)*k;
     $|  B* out=y+(long long)(base_r*os+ds)*full+shift;
     $|  dot_mma<10,8,false>(tr,x,sv,out,k,n,os,0,full);
+    $|}
+    $|// Tensor Core 32-row batched shared expert 384 for wide prefill (grid_y = rows/32).
+    $|OP mat_shared_prefill32_hb10(const char* b,const Matrix* m,const __half* hx,B* y,const Pair* p){
+    $|  int is_gu=(gridDim.z==2);
+    $|  int branch=is_gu?blockIdx.z:2;
+    $|  Matrix d=m[3*384+branch];
+    $|  int k=is_gu?H:1152, n=is_gu?1152:H, full=is_gu?2304:H;
+    $|  int shift=is_gu?(int(p->rank)*1152):0, os=is_gu?14:7;
+    $|  int ds=is_gu?(12+branch):6;
+    $|  int base_r=blockIdx.y*32;
+    $|  const auto tr=(const unsigned*)(b+d.tr);
+    $|  const auto sv=(const __half*)(b+d.sv)+shift;
+    $|  const __half* x=hx+(long long)(base_r*os+ds)*k;
+    $|  B* out=y+(long long)(base_r*os+ds)*full+shift;
+    $|  dot_mma_wide<10,4,false>(tr,x,sv,out,k,n,os,0,full);
     $|}
     $|// Tensor Core Split-K shared expert 384 (grid_x=n/128: 9 for w1/w3 Split-K=16, 40 for w2 Split-K=4).
     $|template<int R,int HB>
     $|__device__ __forceinline__ void mat_shared_split_impl(
-    $|    const char* b,const Matrix* m,const float* hx,float* tmp,const Pair* p){
+    $|    const char* b,const Matrix* m,const __half* hx,float* tmp,const Pair* p){
     $|  (void)p;
     $|  int is_gu=(gridDim.z==2);
     $|  int branch=is_gu?blockIdx.z:2;
@@ -155,7 +196,7 @@ fn grouped_moe() -> String {
     $|  const auto w=reinterpret_cast<const unsigned*>(b+d.tr)+(long long)ks*n*HB/64;
     $|  int hx_os=is_gu?14:7;
     $|  int hx_s=is_gu?(12+branch):6;
-    $|  const float* x=hx+(long long)hx_s*k_full+ks;
+    $|  const __half* x=hx+(long long)hx_s*k_full+ks;
     $|  B* out=reinterpret_cast<B*>(tmp+(long long)(blockIdx.z*s+part)*n);
     $|  int row_step=gridDim.z*s*n;
     $|  dot_mma<HB,R,true>(w,x,nullptr,out,k,n,hx_os*s,0,row_step,n);
@@ -178,16 +219,16 @@ fn grouped_moe() -> String {
     $|  float v=wht(sum,scratch);
     $|  y[(long long)(r*os+ds)*full+shift+c]=B((v*(1.f/128.f))*float(reinterpret_cast<const __half*>(b+d.sv)[shift+c]));
     $|}
-    $|OP mat_shared_1_hb10(const char* b,const Matrix* m,const float* hx,float* tmp,const Pair* p){mat_shared_split_impl<1,10>(b,m,hx,tmp,p);}
-    $|OP mat_shared_2_hb10(const char* b,const Matrix* m,const float* hx,float* tmp,const Pair* p){mat_shared_split_impl<2,10>(b,m,hx,tmp,p);}
-    $|OP mat_shared_3_hb10(const char* b,const Matrix* m,const float* hx,float* tmp,const Pair* p){mat_shared_split_impl<3,10>(b,m,hx,tmp,p);}
-    $|OP mat_shared_4_hb10(const char* b,const Matrix* m,const float* hx,float* tmp,const Pair* p){mat_shared_split_impl<4,10>(b,m,hx,tmp,p);}
-    $|OP mat_shared_5_hb10(const char* b,const Matrix* m,const float* hx,float* tmp,const Pair* p){mat_shared_split_impl<5,10>(b,m,hx,tmp,p);}
-    $|OP mat_shared_6_hb10(const char* b,const Matrix* m,const float* hx,float* tmp,const Pair* p){mat_shared_split_impl<6,10>(b,m,hx,tmp,p);}
-    $|OP mat_shared_5_hb8(const char* b,const Matrix* m,const float* hx,float* tmp,const Pair* p){mat_shared_split_impl<5,8>(b,m,hx,tmp,p);}
-    $|// Fused routed+shared Split-K merge + SwiGLU + w2 WHT input transform (eliminates gu DRAM round-trip & 80 launches/step).
+    $|OP mat_shared_1_hb10(const char* b,const Matrix* m,const __half* hx,float* tmp,const Pair* p){mat_shared_split_impl<1,10>(b,m,hx,tmp,p);}
+    $|OP mat_shared_2_hb10(const char* b,const Matrix* m,const __half* hx,float* tmp,const Pair* p){mat_shared_split_impl<2,10>(b,m,hx,tmp,p);}
+    $|OP mat_shared_3_hb10(const char* b,const Matrix* m,const __half* hx,float* tmp,const Pair* p){mat_shared_split_impl<3,10>(b,m,hx,tmp,p);}
+    $|OP mat_shared_4_hb10(const char* b,const Matrix* m,const __half* hx,float* tmp,const Pair* p){mat_shared_split_impl<4,10>(b,m,hx,tmp,p);}
+    $|OP mat_shared_5_hb10(const char* b,const Matrix* m,const __half* hx,float* tmp,const Pair* p){mat_shared_split_impl<5,10>(b,m,hx,tmp,p);}
+    $|OP mat_shared_6_hb10(const char* b,const Matrix* m,const __half* hx,float* tmp,const Pair* p){mat_shared_split_impl<6,10>(b,m,hx,tmp,p);}
+    $|OP mat_shared_5_hb8(const char* b,const Matrix* m,const __half* hx,float* tmp,const Pair* p){mat_shared_split_impl<5,8>(b,m,hx,tmp,p);}
+    $|// Fused routed+shared Split-K merge + SwiGLU + w2 WHT input transform (writes FP16 hx directly).
     $|OP mat_gu_merge_swiglu_transform(
-    $|    const char* b,const Matrix* m,const int* ids,const float* pbuf,const float* sh_pbuf,float* hx,const Pair* p){
+    $|    const char* b,const Matrix* m,const int* ids,const float* pbuf,const float* sh_pbuf,__half* hx,const Pair* p){
     $|  int r=blockIdx.y, j=blockIdx.z;
     $|  int e=(j==6)?384:ids[r*6+j];
     $|  if(e<0)return;
@@ -213,7 +254,7 @@ fn grouped_moe() -> String {
     $|  float u=fminf(10.f,fmaxf(-10.f,float(B((uv*(1.f/128.f))*float(reinterpret_cast<const __half*>(b+d1.sv)[shift+c])))));
     $|  float a=float(B(g*sig(g)*u));
     $|  float v=a*float(reinterpret_cast<const __half*>(b+d2.su)[shift+c]);
-    $|  hx[(long long)(r*7+j)*1152+c]=wht(v,scratch);
+    $|  hx[(long long)(r*7+j)*1152+c]=__float2half_rn(wht(v,scratch));
     $|}
     $|OP swiglu_transform(const char* base,const Matrix* m,const int* ids,const B* gate,float* hx,const int* t){
     $|  __shared__ float tmp[128];
@@ -229,6 +270,21 @@ fn grouped_moe() -> String {
     $|  int su_off=side>=0?(side*1152):0;
     $|  float v=a*float(((const __half*)(base+d.su))[su_off+i]);
     $|  hx[slot*(gridDim.x*128)+i]=wht(v,tmp);
+    $|}
+    $|OP swiglu_transform_h(const char* base,const Matrix* m,const int* ids,const B* gate,__half* hx,const int* t){
+    $|  __shared__ float tmp[128];
+    $|  int slot=blockIdx.y*7+blockIdx.z;
+    $|  Matrix d=matrix(m,ids,blockIdx.y);
+    $|  if(d.tr<0)return;
+    $|  int side=(t[0]>>20)-1;
+    $|  int i=blockIdx.x*128+threadIdx.x;
+    $|  int gi=side>=0?(side*1152+i):i;
+    $|  gate+=(long long)slot*4608;const B* up=gate+2304;
+    $|  float g=fminf(10.f,float(gate[gi]));
+    $|  float a=float(B(g*sig(g)*fminf(10.f,fmaxf(-10.f,float(up[gi])))));
+    $|  int su_off=side>=0?(side*1152):0;
+    $|  float v=a*float(((const __half*)(base+d.su))[su_off+i]);
+    $|  hx[(long long)slot*(gridDim.x*128)+i]=__float2half_rn(wht(v,tmp));
     $|}
   code
 }

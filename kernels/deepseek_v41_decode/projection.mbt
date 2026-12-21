@@ -44,6 +44,21 @@ fn projection() -> String {
     $|  float v=float(x[(gridDim.z==14?blockIdx.y:slot)*k+i])*float(((const __half*)(base+d.su))[su_off+i]);
     $|  hx[slot*k+i]=wht(v,tmp);
     $|}
+    $|// FP16-output WHT transform for TP2 Tensor Core MMA (bit-exact with in-loop float->half).
+    $|OP transform_h(const char* base,const Matrix* m,const int* ids,const B* x,__half* hx,const int* token){
+    $|  __shared__ float tmp[128];
+    $|  int i=blockIdx.x*128+threadIdx.x,k=gridDim.x*128;
+    $|  if(gridDim.z==8||k==8192){
+    $|    int side=(token[0]>>20)-1;
+    $|    if(side>=0 && (k==8192?i/4096:int(blockIdx.z)/4)!=side)return;
+    $|  }
+    $|  int slot=blockIdx.y*gridDim.z+blockIdx.z;
+    $|  Matrix d=matrix(m,ids,blockIdx.y);
+    $|  if(d.tr<0)return;
+    $|  int su_off=(gridDim.z==7 && (token[0]>>20)>0)?((token[0]>>20)-1)*1152:0;
+    $|  float v=float(x[(gridDim.z==14?blockIdx.y:slot)*k+i])*float(((const __half*)(base+d.su))[su_off+i]);
+    $|  hx[(long long)slot*k+i]=__float2half_rn(wht(v,tmp));
+    $|}
     $|// Each lane owns two columns sharing a consecutive 32-code packet.
     $|// Load a single wrap word and the packet once. Preserve serial FP32 FMA
     $|// order per column, including when broadcasting weights over a prompt.

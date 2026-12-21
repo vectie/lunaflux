@@ -2,7 +2,7 @@
 const MODEL = "deepseek-v4.1-flash-1214"
 
 ///|
-const CHUNK = 32
+const CHUNK = 128
 
 ///|
 const INPUT_LIMIT = 524288
@@ -51,6 +51,8 @@ fn prefill_rows(left : Int32, tp : Bool) -> Int32 {
     CHUNK
   } else if !tp {
     1
+  } else if left >= 32 {
+    32
   } else if left >= 8 {
     8
   } else {
@@ -223,6 +225,7 @@ async fn generate(
         let left = limit - output.length()
         let copied = drafts.propose(history[:], [], scratch)
         let fallback = if copied == 0 && left > 1 && base > 0 {
+          ignore(t.prefetch(history))
           dspark_draft(g, peer, token, base)
         } else {
           []

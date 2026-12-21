@@ -27,12 +27,27 @@ fn GPU::project(
   n : Int32,
   slots~ : Int32 = 1,
 ) -> Unit raise {
-  let group = if (g.rows == CHUNK || g.rows == 8) && (slots == 1 || slots == 8) {
+  let group = if g.tp >= 0 &&
+    (g.rows == CHUNK || g.rows == 32) &&
+    (slots == 1 || slots == 8) {
+    32
+  } else if g.tp >= 0 && g.rows == 8 && (slots == 1 || slots == 8) {
     8
+  } else if g.tp < 0 && g.rows == CHUNK && (slots == 1 || slots == 8) {
+    4
   } else {
     1
   }
-  g.run("transform", k / 128, [g.shard, w, "ids", x, "hx", "token"], slots~)
+  g.run(
+    if g.tp >= 0 {
+      "transform_h"
+    } else {
+      "transform"
+    },
+    k / 128,
+    [g.shard, w, "ids", x, "hx", "token"],
+    slots~,
+  )
   if g.split_k && g.rows <= 6 && n != 129280 {
     let width = if slots == 14 || n == 32768 { n / 2 } else { n }
     let parts = if slots == 8 || (slots == 1 && n <= 5120) { 16 } else { 4 }
@@ -73,14 +88,17 @@ fn GPU::project(
     return
   }
   if g.tp >= 0 && k == 8192 {
-    let wo = if group == 8 {
-      "mat_wo8_hb\{g.bits.get(w).unwrap_or(10)}"
+    let hb = g.bits.get(w).unwrap_or(10)
+    let wo = if group == 32 {
+      "mat_wo32_hb\{hb}"
+    } else if group == 8 {
+      "mat_wo8_hb\{hb}"
     } else {
       "mat_wo"
     }
     g.run(
       wo,
-      if group == 8 {
+      if group >= 8 {
         40
       } else {
         20
@@ -93,22 +111,25 @@ fn GPU::project(
     return
   }
   if g.tp >= 0 && (slots > 1 || n == 32768) {
-    let is_mma8 = group == 8
+    let is_mma = group >= 8
+    let hb = g.bits.get(w).unwrap_or(10)
     g.run(
       if group == 1 {
         "mat_tp"
+      } else if group == 32 {
+        "mat_tp_32_hb\{hb}"
       } else if group == 8 {
         "mat_tp_eight"
       } else {
         "mat_tp_four"
       },
       if slots == 8 || slots == 7 {
-        if is_mma8 {
+        if is_mma {
           n / 128
         } else {
           n / 256
         }
-      } else if is_mma8 {
+      } else if is_mma {
         n / 2 / 128
       } else {
         (n / 2 + 255) / 256
@@ -124,10 +145,13 @@ fn GPU::project(
   } else {
     group
   }
-  let is_mma8_s = group == 8 && (g.rows == CHUNK || g.rows == 8)
+  let is_mma_s = g.tp >= 0 && group >= 8
+  let hb = g.bits.get(w).unwrap_or(10)
   let head_sym = if head_reuse == 1 {
     "mat_single"
-  } else if is_mma8_s {
+  } else if is_mma_s && group == 32 {
+    "mat_32_hb\{hb}"
+  } else if is_mma_s {
     "mat_eight"
   } else if group == 4 && g.rows == CHUNK {
     "mat_four"
@@ -136,7 +160,7 @@ fn GPU::project(
   }
   g.run(
     head_sym,
-    if is_mma8_s {
+    if is_mma_s {
       n / 128
     } else {
       n / 256
@@ -216,17 +240,44 @@ fn GPU::attention(g : GPU, l : Int32, p : String, sparse : Bool) -> Unit raise {
     g.run("index_rotate", 32, ["token", "iq"])
     g.run("f16mv", 4, ["in", a + "indexer.weights_proj.weight", "iw"])
     let stages = if l > 20 { 2 } else { 1 }
-    g.run(
-      "index_score",
-      1024,
-      ["token", "iq", "iw", "keys\{src}", "list", "score"],
-      slots=stages,
-    )
-    if l == 20 {
-      g.run("block_max", 128, ["token", "score", "maxima"])
-      g.run("pick_blocks", 1, ["token", "maxima", "list"])
+    if g.rows <= 32 {
+      g.run(
+        "index_score",
+        1024,
+        ["token", "iq", "iw", "keys\{src}", "list", "score"],
+        slots=stages,
+      )
+      if l == 20 {
+        g.run("block_max", 128, ["token", "score", "maxima"])
+        g.run("pick_blocks", 1, ["token", "maxima", "list"])
+      }
+      g.run("pick_keys", 1, ["token", "score", "list", "sel"], slots=stages)
+    } else {
+      let saved_rows = g.rows
+      let saved_tok = g.token
+      g.rows = 32
+      for s in 0..<(saved_rows / 32) {
+        g.token = saved_tok + "_s\{s}"
+        g.run(
+          "index_score",
+          1024,
+          ["token", "iq_s\{s}", "iw_s\{s}", "keys\{src}", "list_s\{s}", "score"],
+          slots=stages,
+        )
+        if l == 20 {
+          g.run("block_max", 128, ["token", "score", "maxima"])
+          g.run("pick_blocks", 1, ["token", "maxima", "list_s\{s}"])
+        }
+        g.run(
+          "pick_keys",
+          1,
+          ["token", "score", "list_s\{s}", "sel_s\{s}"],
+          slots=stages,
+        )
+      }
+      g.token = saved_tok
+      g.rows = saved_rows
     }
-    g.run("pick_keys", 1, ["token", "score", "list", "sel"], slots=stages)
   }
   g.run("attend", 64, [
     "token",
@@ -266,7 +317,7 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
   if g.tp >= 0 && g.rows <= 6 {
     let saved = g.rows
     g.run(
-      "transform",
+      "transform_h",
       5120 / 128,
       [g.shard, f, "ids", "in", "hx", "token"],
       slots=14,
@@ -319,51 +370,46 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
     g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
     return
   }
-  if g.tp >= 0 && (g.rows == CHUNK || g.rows == 8) {
+  if g.tp >= 0 && (g.rows == CHUNK || g.rows == 32 || g.rows == 8) {
     let saved = g.rows
-    let blks = saved / 8
     let rhb = g.bits.get(f).unwrap_or(6)
+    let sh_sym = if saved >= 32 {
+      "mat_shared_prefill32_hb10"
+    } else {
+      "mat_shared_prefill_hb10"
+    }
+    let sh_blks = if saved >= 32 { saved / 32 } else { 1 }
     g.run(
-      "transform",
+      "transform_h",
       5120 / 128,
       [g.shard, f, "ids", "in", "hx", "token"],
       slots=14,
     )
-    g.rows = blks * 48
+    g.rows = saved * 6
     g.run(
       "mat_moe_prefill_hb\{rhb}",
       9,
       [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "gu", "link"],
       slots=2,
     )
-    g.rows = blks
-    g.run(
-      "mat_shared_prefill_hb10",
-      9,
-      [g.shard, f, "hx", "gu", "link"],
-      slots=2,
-    )
+    g.rows = sh_blks
+    g.run(sh_sym, 9, [g.shard, f, "hx", "gu", "link"], slots=2)
     g.rows = saved
     g.run(
-      "swiglu_transform",
+      "swiglu_transform_h",
       9,
       [g.shard, f, "ids", "gu", "hx", "token"],
       slots=7,
     )
-    g.rows = blks * 48
+    g.rows = saved * 6
     g.run(
       "mat_moe_prefill_hb\{rhb}",
       40,
       [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "partial", "link"],
       slots=1,
     )
-    g.rows = blks
-    g.run(
-      "mat_shared_prefill_hb10",
-      40,
-      [g.shard, f, "hx", "partial", "link"],
-      slots=1,
-    )
+    g.rows = sh_blks
+    g.run(sh_sym, 40, [g.shard, f, "hx", "partial", "link"], slots=1)
     g.rows = saved
     g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
     g.exchange("tp_sum", "oa_sum")
@@ -434,10 +480,10 @@ fn GPU::plan(
   }
   if g.tp >= 0 {
     g.shard = "shard39"
-    g.run("transform", 15360 / 128, [
+    g.run("transform_h", 15360 / 128, [
       "shard39", "mtp.0.main_proj", "ids", "cap", "mtp_hx", "token",
     ])
-    let main_rows = if rows >= 8 { 8 } else { rows }
+    let main_rows = if rows >= 32 { 32 } else if rows >= 8 { 8 } else { rows }
     g.run(
       "mat_main_proj_\{main_rows}",
       40,
@@ -466,7 +512,7 @@ fn GPU::plan(
       g.run("collapse", 1, ["x\{rows}", "mix\{rows}", "norm.weight", "in"])
     }
     if g.tp >= 0 {
-      g.run("transform", 5120 / 128, [
+      g.run("transform_h", 5120 / 128, [
         g.shard,
         "head",
         "ids",
@@ -587,7 +633,7 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
       reuse=5,
     )
     g.run(
-      "transform",
+      "transform_h",
       5120 / 128,
       [g.shard, f, "ids", "in", "hx", "token"],
       slots=14,
@@ -635,7 +681,9 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
   }
   g.shard = "shard39"
   g.run("collapse", 1, ["x", "mix", "mtp.2.norm.weight", "in"])
-  g.run("transform", 5120 / 128, ["shard39", "head", "ids", "in", "hx", "token"])
+  g.run("transform_h", 5120 / 128, [
+    "shard39", "head", "ids", "in", "hx", "token",
+  ])
   g.run(
     "mat_head_tp_5",
     64640 / 128,

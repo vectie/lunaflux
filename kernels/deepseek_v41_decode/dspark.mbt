@@ -24,23 +24,28 @@ fn dspark() -> String {
     $|}
     $|// EXL3 4.0bpw (HB=8) projection for mtp.0.main_proj (15360 -> 5120).
     $|template<int R>
-    $|__device__ __forceinline__ void main_proj(const char* base,const Matrix* m,const float* hx,B* y){
+    $|__device__ __forceinline__ void main_proj(const char* base,const Matrix* m,const __half* hx,B* y){
     $|  const auto tr=(const unsigned*)(base+m->tr);
     $|  const auto sv=(const __half*)(base+m->sv);
     $|  dot_mma<8,R>(tr,hx+(long long)blockIdx.y*R*15360,sv,y+(long long)blockIdx.y*R*H,15360,H,1);
     $|}
-    $|OP mat_main_proj_1(const char* b,const Matrix* m,const float* hx,B* y){main_proj<1>(b,m,hx,y);}
-    $|OP mat_main_proj_2(const char* b,const Matrix* m,const float* hx,B* y){main_proj<2>(b,m,hx,y);}
-    $|OP mat_main_proj_3(const char* b,const Matrix* m,const float* hx,B* y){main_proj<3>(b,m,hx,y);}
-    $|OP mat_main_proj_4(const char* b,const Matrix* m,const float* hx,B* y){main_proj<4>(b,m,hx,y);}
-    $|OP mat_main_proj_5(const char* b,const Matrix* m,const float* hx,B* y){main_proj<5>(b,m,hx,y);}
-    $|OP mat_main_proj_6(const char* b,const Matrix* m,const float* hx,B* y){main_proj<6>(b,m,hx,y);}
-    $|OP mat_main_proj_8(const char* b,const Matrix* m,const float* hx,B* y){main_proj<8>(b,m,hx,y);}
-    $|// Committed main KV ring for mtp.0..2 (136 slots prevents speculative overwrite).
+    $|OP mat_main_proj_1(const char* b,const Matrix* m,const __half* hx,B* y){main_proj<1>(b,m,hx,y);}
+    $|OP mat_main_proj_2(const char* b,const Matrix* m,const __half* hx,B* y){main_proj<2>(b,m,hx,y);}
+    $|OP mat_main_proj_3(const char* b,const Matrix* m,const __half* hx,B* y){main_proj<3>(b,m,hx,y);}
+    $|OP mat_main_proj_4(const char* b,const Matrix* m,const __half* hx,B* y){main_proj<4>(b,m,hx,y);}
+    $|OP mat_main_proj_5(const char* b,const Matrix* m,const __half* hx,B* y){main_proj<5>(b,m,hx,y);}
+    $|OP mat_main_proj_6(const char* b,const Matrix* m,const __half* hx,B* y){main_proj<6>(b,m,hx,y);}
+    $|OP mat_main_proj_8(const char* b,const Matrix* m,const __half* hx,B* y){main_proj<8>(b,m,hx,y);}
+    $|OP mat_main_proj_32(const char* b,const Matrix* m,const __half* hx,B* y){
+    $|  const auto tr=(const unsigned*)(b+m->tr);
+    $|  const auto sv=(const __half*)(b+m->sv);
+    $|  dot_mma_wide<8,4,false>(tr,hx+(long long)blockIdx.y*32*15360,sv,y+(long long)blockIdx.y*32*H,15360,H,1);
+    $|}
+    $|// Committed main KV ring for mtp.0..2 (256 slots covers 128 window + 128 prefill chunk).
     $|OP mtp_save_kv(const int* t,B* a,const B* w,B* ring){
     $|  t+=blockIdx.y*4;a+=blockIdx.y*512;
     $|  int pos=t[1];
-    $|  B* dest=ring+(pos%160)*512;
+    $|  B* dest=ring+(pos&255)*512;
     $|  float ss=0.f;FOR(i,512){float v=float(a[i]);ss+=v*v;}
     $|  float inv=rsqrtf(sum256(ss)/512+1.e-20f);
     $|  FOR(i,512)dest[i]=B(float(a[i])*inv*float(w[i]));
@@ -65,7 +70,7 @@ fn dspark() -> String {
     $|  const int pos=tr[1], pos0=t[1];
     $|  const int nw=min(pos0,128), n=nw+5;
     $|  __shared__ int offsets[144];
-    $|  FOR(j,n)offsets[j]=j<nw?(((pos0-nw+j)%160)*512):((j-nw)*512);
+    $|  FOR(j,n)offsets[j]=j<nw?(((pos0-nw+j)&255)*512):((j-nw)*512);
     $|  __shared__ float weights[144];
     $|  __shared__ float query[512];
     $|  B* x=q+(long long)row*32768+512*h;

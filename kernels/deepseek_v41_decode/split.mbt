@@ -16,7 +16,7 @@ fn split() -> String {
     $|  }
     $|};
     $|template<int R,int HB>
-    $|__device__ __forceinline__ void mat_split_hb(const char* b,const Matrix* m,const int* ids,const float* hx,float* tmp,const Pair* p){
+    $|__device__ __forceinline__ void mat_split_hb(const char* b,const Matrix* m,const int* ids,const __half* hx,float* tmp,const Pair* p){
     $|  int rank=p->rank;
     $|  if(gridDim.z==8&&blockIdx.z/4!=rank)return;
     $|  Slice a(gridDim.x*128,rank);
@@ -29,7 +29,7 @@ fn split() -> String {
     $|  int pitch=a.n==16384?32768:a.n;
     $|  int offset=a.n==16384?a.shift:0;
     $|  const auto w=reinterpret_cast<const unsigned*>(b+d.tr)+(long long)ks*pitch*HB/64;
-    $|  const float* x=hx+(long long)slot*a.k+ks;
+    $|  const __half* x=hx+(long long)slot*a.k+ks;
     $|  B* out=reinterpret_cast<B*>(tmp+(long long)(slot*a.s+part)*a.n);
     $|  int row_step=gridDim.z*a.s*a.n;
     $|  int hx_stride=gridDim.z*a.s*(a.k==8192?2:1);
@@ -66,7 +66,7 @@ fn split() -> String {
   for r in [1, 2, 3, 4, 5, 6] {
     for hb in [5, 6, 8, 10, 12] {
       sb.write_string(
-        "OP mat_split_\{r}_hb\{hb}(const char* b,const Matrix* m,const int* ids,const float* hx,float* tmp,const Pair* p){mat_split_hb<\{r},\{hb}>(b,m,ids,hx,tmp,p);}\n",
+        "OP mat_split_\{r}_hb\{hb}(const char* b,const Matrix* m,const int* ids,const __half* hx,float* tmp,const Pair* p){mat_split_hb<\{r},\{hb}>(b,m,ids,hx,tmp,p);}\n",
       )
     }
   }

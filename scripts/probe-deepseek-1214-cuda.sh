@@ -54,7 +54,7 @@ __global__ void packets(const unsigned* t, unsigned* errors) {
 }
 
 constexpr int tiles = 4096;
-constexpr int jobs = 32 * 6;
+constexpr int jobs = 128 * 6;
 constexpr int cases = 512;
 struct Batch {
   int ids[jobs], expert[jobs], count[jobs], members[jobs*8];
@@ -62,7 +62,7 @@ struct Batch {
 
 __global__ void route(Batch* batches) {
   auto& b = batches[blockIdx.x];
-  make_jobs(b.ids, b.expert, b.count, b.members, blockIdx.x%32 + 1);
+  make_jobs(b.ids, b.expert, b.count, b.members, blockIdx.x%128 + 1);
 }
 
 // Each top-six row has distinct experts. Include padded three-way drafts,
@@ -119,10 +119,11 @@ int main() {
   Batch* device;
   auto input = new Batch[cases]();
   for (int i = 0; i < cases; ++i) {
-    for (int j = 0; j < (i%32+1)*6; ++j) {
-      int e = (j/6*(i/32) + j%6*83 + i/64) % 384;
-      if (i/32 == 1 && j%6 >= 3) e = -1;
-      if (i/32 == 2) e = 383-j;
+    int rows = i%128 + 1;
+    for (int j = 0; j < rows*6; ++j) {
+      int e = (j/6*(i/128) + j%6*83 + i/256) % 384;
+      if (i/128 == 1 && j%6 >= 3) e = -1;
+      if (i/128 == 2) e = 383 - (j % 384);
       input[i].ids[j] = e;
     }
   }
@@ -133,7 +134,7 @@ int main() {
   CHECK(cudaMemcpy(input, device, bytes, cudaMemcpyDeviceToHost));
   CHECK(cudaFree(device));
   for (int i = 0; i < cases; ++i) {
-    if (!valid(input[i], (i%32+1)*6)) {
+    if (!valid(input[i], (i%128+1)*6)) {
       fprintf(stderr, "invalid routing for batch %d\n", i);
       return 1;
     }

@@ -119,8 +119,8 @@ fn GPU::run(
     grid_x=blocks,
     grid_y=g.rows / reuse,
     grid_z=slots,
-    block_x=if symbol == "transform" ||
-      symbol == "swiglu_transform" ||
+    block_x=if symbol.has_prefix("transform") ||
+      symbol.has_prefix("swiglu_transform") ||
       symbol.has_prefix("mat_") {
       128
     } else {
@@ -489,7 +489,7 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
       ("ids", 24),
       ("prob", 24),
       ("gu", 14 * 4608),
-      ("hx", 14 * 5120 * 4),
+      ("hx", 14 * 5120 * (if g.tp >= 0 { 2 } else { 4 })),
       ("act", 7 * 4608),
       ("partial", 71680),
       ("eng1", 12288),
@@ -500,10 +500,18 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
       ("iw", 64),
       ("sel", 512 * 4),
       ("list", 2048 * 4),
-      ("score", CAPACITY * 4),
-      ("maxima", CAPACITY / 8 * 4),
     ] {
     g.buffer(name, bytes * CHUNK)
+  }
+  g.buffer("score", CAPACITY * 4 * 32)
+  g.buffer("maxima", CAPACITY / 8 * 4 * 32)
+  for s in 0..<(CHUNK / 32) {
+    g.view_slice("token1_s\{s}", "token1", s * 32 * 16, 32 * 16)
+    g.view_slice("token2_s\{s}", "token2", s * 32 * 16, 32 * 16)
+    g.view_slice("iq_s\{s}", "iq", s * 32 * 8192, 32 * 8192)
+    g.view_slice("iw_s\{s}", "iw", s * 32 * 64, 32 * 64)
+    g.view_slice("sel_s\{s}", "sel", s * 32 * 512 * 4, 32 * 512 * 4)
+    g.view_slice("list_s\{s}", "list", s * 32 * 2048 * 4, 32 * 2048 * 4)
   }
   g.buffer("head_out", if g.tp >= 0 { 129280 * 6 } else { 258560 * 6 })
   // Grouped experts use the split workspace even when dense splitting is off.
@@ -521,7 +529,7 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
   if g.tp >= 0 {
     g.buffer("cap", CHUNK * 3 * 5120 * 2)
     g.buffer("mtp_main", CHUNK * 5120 * 2)
-    g.buffer("mtp_hx", CHUNK * 15360 * 4)
+    g.buffer("mtp_hx", CHUNK * 15360 * 2)
     g.buffer("mtp_dkv", 5 * 512 * 2)
     g.buffer("mtp_token", 5 * 4 * 4)
     g.buffer("mtp_ids", (6 + 5) * 4)
@@ -547,7 +555,7 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
     let rows = if i != 20 { CAPACITY / 2 } else { CAPACITY }
     g.buffer("cache\{i}", rows * 1024)
     g.buffer("keys\{i}", rows * 256)
-    g.buffer("carry\{i}", CHUNK * 4096)
+    g.buffer("carry\{i}", CHUNK / 2 * 4096)
   }
 }
 

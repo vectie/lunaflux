@@ -56,7 +56,7 @@ async fn open_peer(
 ///|
 fn valid_tp(pos : Int32, rows : Int32) -> Bool {
   let decode = rows >= 1 && rows <= 6
-  let prefill = (rows == 8 || rows == CHUNK) && pos % 2 == 0
+  let prefill = (rows == 8 || rows == 32 || rows == CHUNK) && pos % 2 == 0
   pos >= 0 && (decode || prefill) && pos <= CAPACITY - rows
 }
 
@@ -76,6 +76,8 @@ fn stage_local(
   ids : Array[Int32],
   head : Bool,
 ) -> Unit raise {
+  let prof = @env.get_env_var("LUNAFLUX_PROFILE") == Some("1")
+  let t0 = if prof { @env.now() } else { 0UL }
   let pos = history.length()
   let lookups = []
   for id in ids {
@@ -91,13 +93,18 @@ fn stage_local(
     let buf = FixedArray::make(ids.length() * 12288, b'\x00')
     for i, data in rows {
       let base = i * 12288 + g.tp * 6144
-      for k in 0..<6144 {
-        buf[base + k] = data[j * 6144 + k]
-      }
+      buf.blit_from_bytes(base, data, j * 6144, 6144)
     }
     g.put("eng\{l}", Bytes::from_array(buf[:]))
   }
+  let t1 = if prof { @env.now() } else { 0UL }
   finish(g.submit(g.tp, ids, pos, head))
+  if prof {
+    let t2 = @env.now()
+    println(
+      "prof rank=\{g.tp} rows=\{ids.length()} pos=\{pos} eng_ms=\{t1-t0} gpu_ms=\{t2-t1}",
+    )
+  }
 }
 
 ///|
@@ -109,6 +116,12 @@ async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
     let raw_n = le(msg, 4)
     if (raw_n & 0x20000) != 0 {
       let seed = le(c.read_exactly(4), 0)
+      if pos <= history.length() {
+        rewind(history, pos)
+        history.push(seed)
+        ignore(t.prefetch(history))
+        ignore(history.pop())
+      }
       finish(g.dspark_submit(seed, pos))
       continue
     }
@@ -210,6 +223,8 @@ async fn dspark_draft(
   msg.write_int_le(pos)
   msg.write_int_le(0x20000)
   msg.write_int_le(seed)
+  let prof = @env.get_env_var("LUNAFLUX_PROFILE") == Some("1")
+  let t0 = if prof { @env.now() } else { 0UL }
   try {
     c.write(msg.to_bytes())
     finish(g.dspark_submit(seed, pos))
@@ -221,6 +236,9 @@ async fn dspark_draft(
   }
   let bytes = g.get("mtp_ids")
   let out = Array::makei(draft_depth(bytes), fn(i) { le(bytes, (i + 1) * 4) })
+  if prof {
+    println("prof dspark pos=\{pos} depth=\{out.length()} ms=\{@env.now()-t0}")
+  }
   for v in out {
     guard v >= 0 && v < 129280 else { fail("invalid dspark prediction") }
   }

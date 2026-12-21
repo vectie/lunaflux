@@ -21,9 +21,8 @@ fn attention() -> String {
     $|  t+=blockIdx.y*4;kv+=blockIdx.y*512;gate+=blockIdx.y*512;out+=blockIdx.y*512;
     $|  int i=threadIdx.x+blockIdx.x*256;
     $|  float v=float(kv[i]),z=float(gate[i])+ape[(t[1]&1)*512+i];
-    $|  // 32 prompt rows span 16 distinct pairs. Do not alias pair 0 and
-    $|  // pair 8 when both even-row CTAs publish their carry concurrently.
-    $|  prev+=((t[1]>>1)&15)*1024;
+    $|  // 128 prompt rows span 64 distinct pairs. Do not alias concurrent even-row CTAs.
+    $|  prev+=((t[1]>>1)&63)*1024;
     $|  if(!(t[1]&1)){prev[i]=v;prev[512+i]=z;return;}
     $|  // First odd row may follow a rejected draft. Never read a later pair.
     $|  float a=blockIdx.y?float(kv[i-512]):prev[i];
@@ -34,7 +33,7 @@ fn attention() -> String {
     $|  t+=blockIdx.y*4;a+=blockIdx.y*512;
     $|  int pos=t[1],ratio=t[2];bool pooled=gridDim.x==2;
     $|  if(blockIdx.x || (pooled && ratio==2 && !(pos&1)))return;
-    $|  int row=pooled?pos/ratio:pos%160;
+    $|  int row=pooled?pos/ratio:(pos&255);
     $|  B* dest=cache+row*512;
     $|  float ss=0;FOR(i,512){float v=float(a[i]);ss+=v*v;}
     $|  float inv=rsqrtf(sum256(ss)/512+1.e-20f);
@@ -48,7 +47,7 @@ fn attention() -> String {
     $|  if((t[0]>>20) && h/32!=(t[0]>>20)-1)return;
     $|  const int nw=min(pos+1,128),nc=ratio?(pos+1)/ratio:0,n=nw+min(nc,512);
     $|  __shared__ int offsets[640];
-    $|  FOR(j,n)offsets[j]=512*(j<nw?(j+128*((pos-j)/128))%160:nc>512?sel[j-nw]:j-nw);
+    $|  FOR(j,n)offsets[j]=512*(j<nw?((j+128*((pos-j)/128))&255):nc>512?sel[j-nw]:j-nw);
     $|  __shared__ float weights[640];
     $|  __shared__ float query[512];
     $|  B* x=q+512*h;
@@ -85,12 +84,16 @@ fn attention() -> String {
     $|  FOR(j,n)weights[j]/=den;
     $|  __syncthreads();
     $|  B* y=out+512*h;
-    $|  FOR(i,512){
-    $|    float z=0;
-    $|    #pragma unroll 8
-    $|    for(int j=0;j<n;j++)z=fmaf(weights[j],float(__ldg((j<nw?window:pooled)+offsets[j]+i)),z);
-    $|    y[i]=B(z);
+    $|  float z0=0.f, z1=0.f;
+    $|  #pragma unroll 4
+    $|  for(int j=0;j<n;j++){
+    $|    float w=weights[j];
+    $|    const B* kv=(j<nw?window:pooled)+offsets[j];
+    $|    z0=fmaf(w,float(__ldg(kv+tid)),z0);
+    $|    z1=fmaf(w,float(__ldg(kv+tid+256)),z1);
     $|  }
+    $|  y[tid]=B(z0);
+    $|  y[tid+256]=B(z1);
     $|  __syncthreads();
     $|  if(tid<32)rotate_pair(y,tid,-pos,ratio>0);
     $|}
