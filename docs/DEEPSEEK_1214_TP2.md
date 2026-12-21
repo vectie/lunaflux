@@ -1,6 +1,6 @@
 # DeepSeek 1214 distributed service
 
-See the [v21 model card](DEEPSEEK_1214_MODEL_CARD.md) and
+See the [deployment model card](DEEPSEEK_1214_MODEL_CARD.md) and
 [mixed prefill deployment notes](DEEPSEEK_1214_VISION.md) for current image
 support and the LFV1 protocol. The text benchmarks and setup below document
 the earlier text-only service.

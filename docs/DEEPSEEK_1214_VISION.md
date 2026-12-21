@@ -61,8 +61,10 @@ nvcc -O3 -std=c++17 --cubin -arch=sm_121a v21.cu -o service-v21.cubin
 sha256sum lf-chat-v21 v21.cu service-v21.cubin
 ~~~
 
-The [machine-readable card](DEEPSEEK_1214_MODEL_CARD.json) pins the actual
-executable and cubin. The exported source SHA-256 was
+The [machine-readable card](DEEPSEEK_1214_MODEL_CARD.json) pins the current
+executable and cubin. The v21 executable for the measurements below used
+`936bcc8f0542f80aef698942360795ecdc4473b8f35d967bbfe12f1f2d2f6d22`.
+The function-calling upgrade reuses the same cubin. The exported source SHA-256 was
 `5095df00488d15bad2d63822586b7b8d28c8751a14130c3e066d6d215e5df4b5`.
 Retain the previous units, executable and image. LFV1 replaces LFT2 and
 changes the embedding, Engram and router kernel signatures. Stop both ranks

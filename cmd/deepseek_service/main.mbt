@@ -27,11 +27,11 @@ async fn main {
       let spec = load_text(root, path, model_files(root))
       let data = @fs.read_file(request).binary()
       guard data.length() <= BODY_LIMIT else { fail("request too large") }
-      let chat : Chat = @json.from_json(@json.parse(@utf8.decode(data)))
+      let chat = parse_chat(@json.parse(@utf8.decode(data)))
       guard chat.model == MODEL && chat.valid_budget() else {
         fail("model or output limit")
       }
-      let ids = encode(spec, chat.messages)
+      let ids = encode(spec, chat.messages, plan=tool_plan(chat))
       println(
         "prompt_tokens=\{ids.length()} max_output_tokens=\{chat.budget()} total=\{ids.length()+chat.budget()}",
       )
@@ -41,7 +41,12 @@ async fn main {
       defer root.close()
       let spec = load_text(root, path, model_files(root))
       let ids = encode(spec, [
-        { role: "user", content: "你好，中国的首都是哪里？ 2+3", },
+        {
+          role: "user",
+          tool_calls: None,
+          tool_call_id: None,
+          content: "你好，中国的首都是哪里？ 2+3",
+        },
       ])
       println(spec.decode_text(ids[:], special_policy=Preserve))
     }

@@ -21,6 +21,8 @@ const BODY_LIMIT = 8388608
 priv struct Message {
   role : String
   content : Json
+  tool_calls : Array[Json]?
+  tool_call_id : String?
 }
 
 ///|
@@ -31,6 +33,9 @@ priv struct Chat {
   max_tokens : Int32?
   max_completion_tokens : Int32?
   stream : Bool?
+  tools : Array[Json]?
+  tool_choice : Json?
+  parallel_tool_calls : Bool?
 }
 
 ///|
@@ -57,69 +62,6 @@ fn prefill_rows(left : Int32, tp : Bool) -> Int32 {
 }
 
 ///|
-fn encode(
-  spec : @tokenizer.TokenizerSpec,
-  messages : Array[Message],
-  images~ : Array[VisionInput] = [],
-) -> Array[Int32] raise {
-  guard messages.length() > 0 && messages[messages.length() - 1].role == "user" else {
-    fail("expected last user message")
-  }
-  let ids = [0]
-  let mut answer = false
-  for i, msg in messages {
-    match msg.role {
-      "system" if i == 0 => ()
-      "user" if !answer => {
-        ids.push(128803)
-        answer = true
-      }
-      "assistant" if answer => {
-        ids.push(128804)
-        ids.push(128822)
-        answer = false
-      }
-      _ => fail("unsupported role or turn order")
-    }
-    for part in content_parts(msg) {
-      match part {
-        Words(text) => {
-          let result = spec.encode_text(
-            text,
-            special_policy=AsOrdinary,
-            output_limit=INPUT_LIMIT,
-            truncation=RejectOverflow,
-          )
-          guard ids.length() + result.token_ids.length() <= INPUT_LIMIT else {
-            fail("input too long")
-          }
-          for t in result.token_ids {
-            ids.push(t)
-          }
-        }
-        Inline(data) => {
-          let image = prepare_image(data, ids.length(), images)
-          guard ids.length() + image.grid.slots() <= INPUT_LIMIT else {
-            fail("input too long")
-          }
-          images.push(image)
-          for _ in 0..<image.grid.slots() {
-            ids.push(VISUAL_ROW)
-          }
-        }
-      }
-    }
-    if msg.role == "assistant" {
-      ids.push(1)
-    }
-  }
-  ids.push(128804)
-  ids.push(128822)
-  guard ids.length() <= INPUT_LIMIT else { fail("prompt exceeds input limit") }
-  ids
-}
-
-///|
 async fn reply(
   c : @http.ServerConnection,
   status : Int32,
@@ -142,6 +84,7 @@ async fn generate(
   port : String,
   ids : Array[Int32],
   images : Array[VisionInput],
+  plan : ToolPlan,
 ) -> Unit {
   let spans = []
   for img in images {
@@ -168,6 +111,20 @@ async fn generate(
     })
     c.flush()
   }
+  async fn send_delta(delta : Json) -> Unit {
+    let data : Json = {
+      "id": req,
+      "created": created,
+      "object": "chat.completion.chunk",
+      "model": chat.model,
+      "choices": [{ "index": 0, "delta": delta, "finish_reason": Json::null() }],
+    }
+    c.write("data: " + data.stringify() + "\n\n")
+    c.flush()
+  }
+  let tools = !plan.definitions.is_empty()
+  let mut held = !plan.prefix.is_empty()
+  let mut sent = 0
   let history = []
   let mut token = 0
   let mut heartbeat = start
@@ -211,27 +168,29 @@ async fn generate(
       break
     }
     output.push(token)
-    if stream {
+    if stream && !held {
       pending.push(token)
-      let part = spec.decode_bytes(pending[:], special_policy=Skip)
+      let part = spec.decode_bytes(
+        pending[:],
+        special_policy=if tools { Preserve } else { Skip },
+      )
       if (Some(@utf8.decode(part)) catch { _ => None }) is Some(text) {
-        let data : Json = {
-          "id": req,
-          "created": created,
-          "object": "chat.completion.chunk",
-          "model": chat.model,
-          "choices": [
-            {
-              "index": 0,
-              "delta": { "role": "assistant", "content": text },
-              "finish_reason": Json::null(),
-            },
-          ],
+        // Delay only a possible protocol prefix, so comparisons and HTML
+        // keep streaming even with tools enabled.
+        if tools && text.contains(CALL_START) {
+          held = true
+          pending = []
+        } else if !tools || !possible_call_start(text, sent) {
+          send_delta({ "role": "assistant", "content": text })
+          sent += text.length()
+          pending = []
         }
-        c.write("data: " + data.stringify() + "\n\n")
-        c.flush()
-        pending = []
       }
+    }
+    if stream && held && @env.now() - heartbeat >= 15000UL {
+      c.write(": decoding\n\n")
+      c.flush()
+      heartbeat = @env.now()
     }
     if output.length() == limit {
       break
@@ -290,6 +249,28 @@ async fn generate(
       }
     }
   }
+  let raw = if tools || !stream {
+    @utf8.decode_lossy(
+      spec.decode_bytes(
+        output[:],
+        special_policy=if tools { Preserve } else { Skip },
+      ),
+    )
+  } else {
+    ""
+  }
+  let (text, calls) = tool_reply(plan, raw, req) catch {
+    _ =>
+      // Never leak a partial protocol block or let it trigger a function.
+      if reason == "length" {
+        (raw[:sent].to_owned(), [])
+      } else {
+        fail("invalid function call from model")
+      }
+  }
+  if !calls.is_empty() {
+    reason = "tool_calls"
+  }
   let usage : Json = {
     "prompt_tokens": ids.length(),
     "completion_tokens": output.length(),
@@ -303,6 +284,15 @@ async fn generate(
     "steps=\{steps} proposed=\{proposed} accepted=\{accepted} prompt=\{ids.length()} completion=\{output.length()} first_ms=\{first-start} total_ms=\{@env.now()-start}",
   )
   if stream {
+    if tools &&
+      sent < text.length() &&
+      (calls.is_empty() || !text.trim().is_empty()) {
+      send_delta({ "role": "assistant", "content": text[sent:].to_owned() })
+    }
+    if !calls.is_empty() {
+      let deltas = calls.mapi((i, call) => call.openai(Some(i)))
+      send_delta({ "role": "assistant", "tool_calls": deltas })
+    }
     let data : Json = {
       "id": req,
       "created": created,
@@ -314,21 +304,25 @@ async fn generate(
     c.write("data: " + data.stringify() + "\n\ndata: [DONE]\n\n")
     c.end_response()
   } else {
-    let text = @utf8.decode_lossy(
-      spec.decode_bytes(output[:], special_policy=Skip),
-    )
+    let message : Json = if calls.is_empty() {
+      { "role": "assistant", "content": text }
+    } else {
+      {
+        "role": "assistant",
+        "content": if text.trim().is_empty() {
+          Json::null()
+        } else {
+          Json(text)
+        },
+        "tool_calls": calls.map(call => call.openai(None)),
+      }
+    }
     reply(c, 200, {
       "id": req,
       "created": created,
       "object": "chat.completion",
       "model": chat.model,
-      "choices": [
-        {
-          "index": 0,
-          "message": { "role": "assistant", "content": text },
-          "finish_reason": reason,
-        },
-      ],
+      "choices": [{ "index": 0, "message": message, "finish_reason": reason }],
       "usage": usage,
     })
   }
@@ -375,6 +369,7 @@ async fn serve(
                 } else {
                   ["text"]
                 },
+                "supports_tool_calls": true,
                 "max_model_len": CAPACITY,
                 "max_input_tokens": INPUT_LIMIT,
                 "max_output_tokens": OUTPUT_LIMIT,
@@ -390,9 +385,7 @@ async fn serve(
             }
             b.write_bytesview(part)
           }
-          let chat : Chat = @json.from_json(
-            @json.parse(@utf8.decode(b.to_bytes())),
-          ) catch {
+          let chat = parse_chat(@json.parse(@utf8.decode(b.to_bytes()))) catch {
             _ => {
               reply(c, 400, { "error": "invalid chat request" })
               return
@@ -407,10 +400,13 @@ async fn serve(
             return
           }
           let images = []
-          let ids = encode(spec, chat.messages, images~) catch {
+          let (ids, plan) = try {
+            let plan = tool_plan(chat)
+            (encode(spec, chat.messages, images~, plan~), plan)
+          } catch {
             _ => {
               reply(c, 400, {
-                "error": "invalid message or inline image, or input exceeds 524288 tokens",
+                "error": "invalid message, tools or inline image, or input exceeds 524288 tokens",
               })
               return
             }
@@ -427,7 +423,7 @@ async fn serve(
           defer {
             busy = false
           }
-          generate(g, t, spec, c, chat, port, ids, images) catch {
+          generate(g, t, spec, c, chat, port, ids, images, plan) catch {
             e => {
               println("generation failed: \{e}")
               if chat.stream.unwrap_or(false) {

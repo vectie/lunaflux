@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-21 · [DeepSeek 1214 function calls](../DEEPSEEK_1214_MODEL_CARD.md)
+
+- A request may end on a complete set of tool results. Match IDs against the preceding assistant message and encode results in invocation order. An assistant call may omit content or set it to null.
+- Preserve the checkpoint's DSML token when decoding a tool turn. Validate the complete block before returning indexed deltas. A partial argument must never trigger execution. The client owns execution and authorization.
+- Count the schema, forced assistant prefix, history and image slots with the same encoder used by generation. The v22b budget check is separate from the v21 full-generation measurement.
+
 ## 2026-12-21 · [Full mixed prompt and output](../DEEPSEEK_1214_VISION.md#full-budget-run)
 
 - Count first content separately from HTTP headers and SSE comments. The 524,288 + 16,384 run sent 216 prefill comments before returning Blue. Client TTFT includes work before the engine starts its clock. Use the actual usage trailer, finish reason and final event to verify completion.

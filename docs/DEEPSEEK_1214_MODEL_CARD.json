@@ -1,7 +1,7 @@
 {
-  "card_version": "2.1",
+  "card_version": "2.2",
   "id": "deepseek-v4.1-flash-1214",
-  "build": "v21",
+  "build": "v22b",
   "runtime": "LunaFlux + LunaCake",
   "quantization": "EXL3 v3 2.9 bpw",
   "input_modalities": [
@@ -34,6 +34,16 @@
     "animated": false
   },
   "streaming": true,
+  "supports_tool_calls": true,
+  "tool_calling": {
+    "type": "function",
+    "choices": ["auto", "none", "required", "named"],
+    "parallel_tool_calls": true,
+    "execution": "client",
+    "arguments": "json_string",
+    "streamed_calls": "indexed_after_complete_block",
+    "schema_and_results_count_toward_input": true
+  },
   "chat_endpoint": "/v1/chat/completions",
   "example_request": {
     "model": "deepseek-v4.1-flash-1214",
@@ -58,6 +68,8 @@
     "stream": true
   },
   "validation": {
+    "build": "v21",
+    "service_sha256": "936bcc8f0542f80aef698942360795ecdc4473b8f35d967bbfe12f1f2d2f6d22",
     "combined_budget_preflight": "passed",
     "full_length_end_to_end": "passed",
     "mixed_retrieval_prompt_tokens": 33831,
@@ -144,9 +156,43 @@
       "full_length_end_to_end": "not_tested"
     }
   },
+  "function_call_validation": {
+    "gateway": "OpenAI Chat Completions",
+    "build": "v22b",
+    "before_enablement_http_status": 400,
+    "anonymous_status": 401,
+    "cases": [
+      {"transport": "json", "per_pack": 37, "packs": 7, "final": "259", "http_seconds": [1.595439, 1.945807, 1.531328]},
+      {"transport": "sse", "per_pack": 43, "packs": 7, "final": "301", "http_seconds": [1.571004, 1.888166, 1.259395]}
+    ],
+    "tool_choice": "auto",
+    "turn_finish_reasons": ["tool_calls", "tool_calls", "stop"],
+    "parallel_reverse_order_passed": true,
+    "missing_or_duplicate_result_status": 400,
+    "truncated_block_emitted_calls": false,
+    "null_history_tool_calls_accepted": true,
+    "reversed_image_arguments": {"first": "blue", "second": "red"},
+    "mixed_tool_sse": {
+      "build": "v22b",
+      "prompt_tokens": 28645,
+      "max_completion_tokens": 16384,
+      "completion_tokens": 57,
+      "http_status": 200,
+      "elapsed_seconds": 92.978828,
+      "arguments": {"first": "red", "second": "blue", "code": "715932"}
+    },
+    "capacity_check": {
+      "build": "v22b",
+      "mode": "tokenizer_preflight",
+      "input_includes": ["two_images", "text", "tool_schema", "forced_invocation_prefix"],
+      "prompt_tokens": 524288,
+      "max_completion_tokens": 16384,
+      "one_extra_prompt_token_rejected": true
+    }
+  },
   "base_model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
   "license": "MIT",
-  "service_sha256": "936bcc8f0542f80aef698942360795ecdc4473b8f35d967bbfe12f1f2d2f6d22",
+  "service_sha256": "f496f48866ccf985a65677bd633af5e9fc94883daca20a453a83fdd95b027fef",
   "cuda_image_sha256": "d7ba85b9cd3ae1879edc5d41c64d058057e5ccf1639dd87dd95804e06edfe325",
   "public_base_url": "https://suanli.kechuangfuwu.com:8443/user/v1"
 }
