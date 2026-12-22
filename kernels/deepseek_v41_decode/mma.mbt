@@ -137,6 +137,48 @@ fn mma() -> String {
     $|    y[i]=B((v[q]*(1.f/128.f))*float(__ldg(sv+i)));
     $|  }
     $|}
+    $|__device__ __forceinline__ void store_wht128_f32(const float* row,const __half* sv,float* y){
+    $|  const int lane=threadIdx.x&31;
+    $|  float t[4];
+    $|  #pragma unroll
+    $|  for(int q=0;q<4;q++)t[q]=row[32*q+lane];
+    $|  #pragma unroll
+    $|  for(int d=1;d<32;d*=2){
+    $|    #pragma unroll
+    $|    for(int q=0;q<4;q++){
+    $|      float peer=__shfl_xor_sync(0xffffffffu,t[q],d);
+    $|      t[q]=(lane&d)?peer-t[q]:t[q]+peer;
+    $|    }
+    $|  }
+    $|  float a=t[0]+t[1], b=t[0]-t[1], c=t[2]+t[3], d=t[2]-t[3];
+    $|  float v[4]={a+c,b+d,a-c,b-d};
+    $|  #pragma unroll
+    $|  for(int q=0;q<4;q++){
+    $|    int i=q*32+lane;
+    $|    y[i]=(v[q]*(1.f/128.f))*float(__ldg(sv+i));
+    $|  }
+    $|}
+    $|__device__ __forceinline__ void add_wht128_f32(const float* row,const __half* sv,float* y,float w){
+    $|  const int lane=threadIdx.x&31;
+    $|  float t[4];
+    $|  #pragma unroll
+    $|  for(int q=0;q<4;q++)t[q]=row[32*q+lane];
+    $|  #pragma unroll
+    $|  for(int d=1;d<32;d*=2){
+    $|    #pragma unroll
+    $|    for(int q=0;q<4;q++){
+    $|      float peer=__shfl_xor_sync(0xffffffffu,t[q],d);
+    $|      t[q]=(lane&d)?peer-t[q]:t[q]+peer;
+    $|    }
+    $|  }
+    $|  float a=t[0]+t[1], b=t[0]-t[1], c=t[2]+t[3], d=t[2]-t[3];
+    $|  float v[4]={a+c,b+d,a-c,b-d};
+    $|  #pragma unroll
+    $|  for(int q=0;q<4;q++){
+    $|    int i=q*32+lane;
+    $|    atomicAdd(y+i,((v[q]*(1.f/128.f))*float(__ldg(sv+i)))*w);
+    $|  }
+    $|}
     $|// Wide 32-row prefill Tensor Core MMA: decodes each EXL3 packet once and runs 4x m16n8k16 passes.
     $|// Repack two K8 fragments per lane into the four adjacent values
     $|// expected by native m16n8k32. Two K16 iterations form one MMA.

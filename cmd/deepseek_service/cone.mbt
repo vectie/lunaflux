@@ -133,13 +133,16 @@ fn PrefillPlan::replay_strip(
   if pending < KEEP * 2 {
     return (left, 40)
   }
-  if pending <= CHUNK {
+  if pending <= self.width && (!busy || pending <= CHUNK) {
     return (pending, REPLAY_END)
   }
   if !busy && pending >= self.width + 2 * KEEP {
     return (self.width, REPLAY_BODY)
   }
-  ((pending - 2 * KEEP).min(CHUNK) / 2 * 2, REPLAY_BODY)
+  (
+    (pending - 2 * KEEP).min(if busy { CHUNK } else { self.width }) / 2 * 2,
+    REPLAY_BODY,
+  )
 }
 
 ///|
@@ -157,9 +160,9 @@ fn PrefillPlan::valid_cut(
       pos % 2 == 0 &&
       n >= KEEP * 2 &&
       (if depth == REPLAY_END {
-        n <= CHUNK
+        n <= self.width
       } else {
-        n % 2 == 0 && (n <= CHUNK || n == self.width)
+        n % 2 == 0 && n <= self.width
       })
   }
   pos % CHUNK == 0 && (n == CHUNK || (depth == 20 && n == self.width))

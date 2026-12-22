@@ -39,6 +39,43 @@ fn GPU::pack_prefill(g : GPU) -> Unit raise {
         false,
       )
     }
+    // Pack wo_b (K=4096/rank, N=5120) and Shared Expert 384 (GU + Down).
+    let wob = "layers.\{layer}.attn.wo_b"
+    let wob_hb = g.bits[wob]
+    let wob_dst = "e4/" + wob
+    g.buffer(wob_dst, 4096 * 5120)
+    bytes += (4096 * 5120).to_int64()
+    g.emit(
+      "prefill_pack_wo_\{wob_hb}",
+      5120 / 128,
+      ["shard\{layer}", wob, wob_dst, "link"],
+      4096 / 32,
+      1,
+      false,
+    )
+    let ffn = "layers.\{layer}.ffn."
+    let sh_gu = "e4/" + ffn + "sh_gu"
+    g.buffer(sh_gu, 5120 * 1152 * 2)
+    bytes += (5120 * 1152 * 2).to_int64()
+    g.emit(
+      "prefill_pack_sh_10",
+      1152 / 128,
+      ["shard\{layer}", ffn, sh_gu],
+      5120 / 32,
+      2,
+      false,
+    )
+    let sh_down = "e4/" + ffn + "sh_down"
+    g.buffer(sh_down, 1152 * 5120)
+    bytes += (1152 * 5120).to_int64()
+    g.emit(
+      "prefill_pack_sh_10",
+      5120 / 128,
+      ["shard\{layer}", ffn, sh_down],
+      1152 / 32,
+      1,
+      false,
+    )
   }
   let q = g.ctx.create_ordered_kernel_executor(
     g.stream,
@@ -63,12 +100,24 @@ fn GPU::packed_project(
   n : Int32,
   slots : Int32,
 ) -> Bool raise {
-  if !g.pf.pack || g.rows < 128 || g.batch.second >= 0 {
+  if !g.pf.pack || g.rows < KEEP || g.batch.second >= 0 {
     return false
   }
   let packed = "e4/" + w
   if g.regions.get(packed) is None {
     return false
+  }
+  if k == 8192 {
+    g.run("transform_e4_wo", 4096 / 128, [g.shard, w, x, "x_e4", "link"])
+    g.run(
+      "prefill_gemm_wo",
+      5120 / 128,
+      [packed, "x_e4", "oa_sum", "token"],
+      reuse=128,
+    )
+    g.exchange("tp_sum", "oa_sum")
+    g.run("mat_finish_scatter", 40, [g.shard, w, "oa_sum", "x", "mix"])
+    return true
   }
   let planes = if slots == 8 { 4 } else { 1 }
   let local_n = if n == 32768 { n / 2 } else { n }

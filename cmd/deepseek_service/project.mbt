@@ -92,7 +92,7 @@ fn GPU::project(
     g.run("mat_finish_scatter", 40, [g.shard, w, "oa_sum", "x", "mix"])
     return
   }
-  let weight_tile = if g.pf.fp8 && g.rows >= 128 { "32_e4" } else { "32" }
+  let weight_tile = if g.pf.fp8 && g.rows >= KEEP { "32_e4" } else { "32" }
   if g.tp >= 0 && (slots > 1 || n == 32768) {
     let is_mma = group >= 8
     let hb = g.bits.get(w).unwrap_or(10)

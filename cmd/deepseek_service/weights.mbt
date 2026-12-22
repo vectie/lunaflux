@@ -155,9 +155,12 @@ fn GPU::emit(
     grid_z=slots,
     block_x=if symbol.has_prefix("transform") ||
       symbol.has_prefix("swiglu_transform") ||
+      symbol == "pack_hx_e4_sh_down" ||
       symbol == "combine_tp_shared" ||
       symbol.has_prefix("tp_sum_pack_") ||
       symbol.has_prefix("tp_sum_add_") ||
+      symbol.has_prefix("tp_sum_bf16_pack_") ||
+      symbol.has_prefix("tp_sum_bf16_add_") ||
       symbol.has_suffix("_mma32") ||
       symbol.has_suffix("_mma16") ||
       symbol.has_prefix("dequant_") ||

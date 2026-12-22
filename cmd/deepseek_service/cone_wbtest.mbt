@@ -28,7 +28,7 @@ test "cone keeps every live decoder ancestor before the seal and the head" {
               last_skip = pos + n
             }
           } else {
-            assert_true(n <= CHUNK)
+            assert_true(n <= width)
           }
           pos += n
           if pos == seal {
@@ -64,9 +64,10 @@ test "the final replay strip must still populate every encoder key and head" {
     pack: true,
     replay: true,
   }
-  assert_eq(pf.replay_strip(1185, false), (512, REPLAY_BODY))
-  assert_eq(pf.replay_strip(673, false), (418, REPLAY_BODY))
-  assert_eq(pf.replay_strip(255, false), (254, REPLAY_END))
+  assert_eq(pf.replay_strip(1185, false), (1184, REPLAY_END))
+  assert_eq(pf.replay_strip(1185, true), (512, REPLAY_BODY))
+  assert_eq(pf.replay_strip(673, true), (418, REPLAY_BODY))
+  assert_eq(pf.replay_strip(255, true), (254, REPLAY_END))
   for row in 0..<254 {
     let window_rows = if replay_decoder(14, REPLAY_END) {
       row + 1
@@ -172,7 +173,7 @@ test "bounded replay covers every input once, reserves a disjoint tail and one h
           if cut == REPLAY_END {
             tails += 1
             assert_eq(pos + n, end - 1)
-            assert_true(n <= CHUNK)
+            assert_true(n <= width)
           }
         }
         pos += n

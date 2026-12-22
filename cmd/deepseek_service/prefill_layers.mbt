@@ -3,7 +3,7 @@ fn GPU::compress(g : GPU, l : Int32, src : Int32, a : String) -> Unit raise {
   let cache = "cache\{src}"
   if l == src {
     let c = a + "compressor."
-    if g.tp >= 0 && g.rows >= 128 {
+    if g.tp >= 0 && g.rows >= KEEP {
       g.run(
         "f16mv_mma32",
         8,
@@ -21,7 +21,7 @@ fn GPU::compress(g : GPU, l : Int32, src : Int32, a : String) -> Unit raise {
       g.run("f16mv", 64, ["in", c + "wkv.weight", "pooled"])
     }
     if l != 20 {
-      if g.tp >= 0 && g.rows >= 128 {
+      if g.tp >= 0 && g.rows >= KEEP {
         g.run(
           "f16mv_mma32",
           8,
@@ -49,7 +49,7 @@ fn GPU::compress(g : GPU, l : Int32, src : Int32, a : String) -> Unit raise {
     }
     g.run("save_kv", 2, ["token", "pooled", c + "norm.weight", cache])
     // Populate the key index even while every row fits in the shortlist.
-    if g.tp >= 0 && g.rows >= 128 {
+    if g.tp >= 0 && g.rows >= KEEP {
       g.run(
         "f16mv_mma32",
         2,
@@ -98,7 +98,7 @@ fn GPU::attention(
   let win = "window\{slot}"
   let wide = g.rows > PACKED_ROWS
   if wide {
-    g.run("window_begin", 1, ["token", win, "linear_kv"], reuse=g.rows / 128)
+    g.emit("window_begin", 1, ["token", win, "linear_kv"], 128, 1, false)
   }
   let window_arg = if wide { "linear_kv" } else { win }
   g.run("save_kv", if wide { 3 } else { 1 }, [
@@ -123,7 +123,7 @@ fn GPU::attention(
   if sparse && index_layer(l) {
     g.project(a + "indexer.wq_b", "qa", "iq", 1280, 4096)
     g.run("index_rotate", 32, ["token", "iq"])
-    if g.tp >= 0 && g.rows >= 128 {
+    if g.tp >= 0 && g.rows >= KEEP {
       g.run(
         "f16mv_mma32",
         1,
@@ -143,7 +143,7 @@ fn GPU::attention(
     let stages = if l > 20 && !direct { 2 } else { 1 }
     // index_score uses a grid-stride loop. Keep full occupancy across
     // prefill stripes without launching the inactive second z plane.
-    let blocks = if g.rows >= 128 { 256 } else { 1024 }
+    let blocks = if g.rows >= KEEP { 256 } else { 1024 }
     if g.rows <= 32 {
       g.run(
         "index_score",
@@ -164,8 +164,8 @@ fn GPU::attention(
         g.rows = (saved_rows - s * 32).min(32)
         g.token = saved_tok + "_s\{s}"
         g.run(
-          if g.rows == 32 && saved_rows >= 128 {
-            "index_score_four"
+          if saved_rows >= KEEP {
+            "index_score_mma"
           } else {
             "index_score"
           },
@@ -198,28 +198,24 @@ fn GPU::attention(
     g.graphs["\{key}/index\{l}"] = stage
     g.launches.clear()
   }
-  let paired = g.tp >= 0 && g.rows >= 128
+  let tc_attn = g.tp >= 0 && g.rows >= KEEP
   g.run(
     if replay {
-      "attend_replay"
-    } else if paired {
-      if g.pf.heads == 4 {
-        "attend_prefill_quad"
-      } else {
-        "attend_prefill_pair"
-      }
+      "attend_replay_tc16"
+    } else if tc_attn {
+      "attend_tc16"
     } else {
       "attend"
     },
-    if paired {
-      32 / g.pf.heads
+    if replay || tc_attn {
+      2
     } else {
       64
     },
     ["token", "q", window_arg, cache, a + "attn_sink", "sel", "attention"],
   )
   if wide {
-    g.run("window_end", 1, ["token", "linear_kv", win], reuse=g.rows / 1024)
+    g.emit("window_end", 1, ["token", "linear_kv", win], 1024, 1, false)
   }
   g.project(a + "wo_a", "attention", "oa", 4096, 1024, slots=8)
   g.project(a + "wo_b", "oa", "out", 8192, 5120)
@@ -234,7 +230,7 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
   let f = p + "ffn."
   // Keep the logits in FP32 through selection. Rounding a near tie to
   // BF16 before adding the correction bias changes the expert set.
-  if g.tp >= 0 && g.rows >= 128 {
+  if g.tp >= 0 && g.rows >= KEEP {
     g.run(
       "f16mv_router_mma32",
       6,
@@ -342,7 +338,12 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
       "mat_shared_prefill_hb10"
     }
     let sh_blks = if saved >= 17 { (saved + 31) / 32 } else { (saved + 7) / 8 }
-    let expert_kernel = "mat_moe_prefill_hb\{rhb}"
+    let moe_e4 = g.pf.fp8 && saved >= KEEP
+    let expert_kernel = if moe_e4 {
+      "mat_moe_prefill_e4_hb\{rhb}"
+    } else {
+      "mat_moe_prefill_hb\{rhb}"
+    }
     let moe_jobs = (saved * 6).min(384 + saved * 6 / 32)
     g.run(
       "transform_h",
@@ -357,8 +358,26 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
       [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "gu", "link"],
       slots=2,
     )
-    g.rows = sh_blks
-    g.run(sh_sym, 9, [g.shard, f, "hx", "gu", "link"], slots=2)
+    let sh_packed = g.pf.pack && saved >= KEEP && g.batch.second < 0
+    if sh_packed {
+      g.rows = saved
+      g.run(
+        "transform_e4_sh_gu",
+        5120 / 128,
+        [g.shard, f, "in", "x_e4"],
+        slots=2,
+      )
+      g.run(
+        "prefill_gemm_sh",
+        9,
+        [g.shard, f, "e4/" + f + "sh_gu", "x_e4", "gu", "link", "token"],
+        slots=2,
+        reuse=128,
+      )
+    } else {
+      g.rows = sh_blks
+      g.run(sh_sym, 9, [g.shard, f, "hx", "gu", "link"], slots=2)
+    }
     g.rows = saved
     g.run(
       "swiglu_transform_h",
@@ -366,17 +385,69 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
       [g.shard, f, "ids", "gu", "hx", "token"],
       slots=7,
     )
-    g.rows = moe_jobs
-    g.run(
-      expert_kernel,
-      40,
-      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "partial", "link"],
-      slots=1,
-    )
-    g.rows = sh_blks
-    g.run(sh_sym, 40, [g.shard, f, "hx", "partial", "link"], slots=1)
-    g.rows = saved
-    g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
+    if sh_packed && moe_e4 {
+      // Shared Expert Down initializes FP32 oa_sum directly, then routed MoE Down
+      // atomic-adds weighted outputs into oa_sum (eliminates 294 MB/layer partial DRAM traffic).
+      g.rows = saved
+      g.run("pack_hx_e4_sh_down", 9, ["hx", "x_e4"])
+      g.run(
+        "prefill_gemm_sh_down_f32",
+        40,
+        [g.shard, f, "e4/" + f + "sh_down", "x_e4", "oa_sum", "token"],
+        slots=1,
+        reuse=128,
+      )
+      g.rows = moe_jobs
+      g.run(
+        "mat_moe_prefill_e4_comb_hb\{rhb}",
+        40,
+        [
+          g.shard,
+          f,
+          "u_eid",
+          "u_count",
+          "u_slots",
+          "hx",
+          "prob",
+          "oa_sum",
+          "link",
+        ],
+        slots=1,
+      )
+      g.rows = saved
+    } else {
+      g.rows = moe_jobs
+      g.run(
+        expert_kernel,
+        40,
+        [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "partial", "link"],
+        slots=1,
+      )
+      if sh_packed {
+        g.rows = saved
+        g.run("pack_hx_e4_sh_down", 9, ["hx", "x_e4"])
+        g.run(
+          "prefill_gemm_sh",
+          40,
+          [
+            g.shard,
+            f,
+            "e4/" + f + "sh_down",
+            "x_e4",
+            "partial",
+            "link",
+            "token",
+          ],
+          slots=1,
+          reuse=128,
+        )
+      } else {
+        g.rows = sh_blks
+        g.run(sh_sym, 40, [g.shard, f, "hx", "partial", "link"], slots=1)
+      }
+      g.rows = saved
+      g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
+    }
     g.exchange("tp_sum", "oa_sum")
     g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
     return

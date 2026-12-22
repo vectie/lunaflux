@@ -213,6 +213,37 @@ fn grouped_moe() -> String {
     $|}
     $|OP mat_moe_prefill_hb5(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* y,const Pair* p){mat_moe_prefill_impl<5>(b,m,ue,um,us,hx,y,p);}
     $|OP mat_moe_prefill_hb6(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* y,const Pair* p){mat_moe_prefill_impl<6>(b,m,ue,um,us,hx,y,p);}
+    $|template<int HB,bool Combine=false>
+    $|__device__ __forceinline__ void mat_moe_prefill_e4_impl(
+    $|    const char* b,const Matrix* m,const int* job_eid,const int* job_meta,
+    $|    const int* u_slots,const __half* hx,B* y,const Pair* p,
+    $|    const float* prob=nullptr,float* oa_sum=nullptr){
+    $|  int job=blockIdx.y;
+    $|  int e=job_eid[job];
+    $|  if(e<0)return;
+    $|  int is_gu=(gridDim.z==2);
+    $|  int branch=is_gu?blockIdx.z:2;
+    $|  Matrix d=m[3*e+branch];
+    $|  if(d.bits!=HB)return;
+    $|  int meta=job_meta[job];
+    $|  int base=meta>>6, cnt=meta&63;
+    $|  int k=is_gu?H:1152, n=is_gu?1152:H, full=is_gu?2304:H;
+    $|  int shift=is_gu?(int(p->rank)*1152):0, os=is_gu?14:7;
+    $|  const auto tr=(const unsigned*)(b+d.tr);
+    $|  const auto sv=(const __half*)(b+d.sv);
+    $|  __shared__ int s_ri[32], s_ds[32], s_hs[32];
+    $|  if(threadIdx.x<cnt){
+    $|    int pick=u_slots[base+threadIdx.x], r=pick/6, j=pick%6;
+    $|    int slot=branch<2?2*j+branch:j;
+    $|    s_ri[threadIdx.x]=r;s_ds[threadIdx.x]=slot;s_hs[threadIdx.x]=r*(branch<2?14:7)+slot;
+    $|  }
+    $|  __syncthreads();
+    $|  dot_mma_grouped_32<HB,true,Combine>(tr,hx,sv,y,k,n,full,shift,os,cnt,s_ri,s_ds,s_hs,prob,oa_sum);
+    $|}
+    $|OP mat_moe_prefill_e4_hb5(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* y,const Pair* p){mat_moe_prefill_e4_impl<5,false>(b,m,ue,um,us,hx,y,p);}
+    $|OP mat_moe_prefill_e4_hb6(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* y,const Pair* p){mat_moe_prefill_e4_impl<6,false>(b,m,ue,um,us,hx,y,p);}
+    $|OP mat_moe_prefill_e4_comb_hb5(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,const float* prob,float* oa_sum,const Pair* p){mat_moe_prefill_e4_impl<5,true>(b,m,ue,um,us,hx,nullptr,p,prob,oa_sum);}
+    $|OP mat_moe_prefill_e4_comb_hb6(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,const float* prob,float* oa_sum,const Pair* p){mat_moe_prefill_e4_impl<6,true>(b,m,ue,um,us,hx,nullptr,p,prob,oa_sum);}
     $|// Tensor Core 8-row batched shared expert 384 for prefill (grid_y = rows/8).
     $|OP mat_shared_prefill_hb10(const char* b,const Matrix* m,const __half* hx,B* y,const Pair* p){
     $|  int is_gu=(gridDim.z==2);

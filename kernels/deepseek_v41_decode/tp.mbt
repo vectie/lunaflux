@@ -143,6 +143,47 @@ fn tp() -> String {
     $|OP tp_sum_add_3(const Pair* p,const int* t,float* x){tp_sum_add_impl<3>(p,t,x);}
     $|OP tp_sum_add_4(const Pair* p,const int* t,float* x){tp_sum_add_impl<4>(p,t,x);}
     $|OP tp_sum_add_5(const Pair* p,const int* t,float* x){tp_sum_add_impl<5>(p,t,x);}
+    $|// Multi-CTA BF16-wire prefill tp_sum (204 rows/stripe = 2x less RoCE traffic & fewer barriers; symmetric rank-identical rounding).
+    $|template<int S>
+    $|__device__ __forceinline__ void tp_sum_bf16_pack_impl(const Pair* p,const int* t,const float* x){
+    $|  int row=S*204+blockIdx.y;
+    $|  if(row>=t[3])return;
+    $|  int col=blockIdx.x*128+threadIdx.x; // 0..639 (uint4 of 8 BF16s)
+    $|  const float4* a=reinterpret_cast<const float4*>(x+(long long)row*H)+col*2;
+    $|  float4 f0=a[0], f1=a[1];
+    $|  uint4 pack;
+    $|  B* dst=reinterpret_cast<B*>(&pack);
+    $|  dst[0]=B(f0.x);dst[1]=B(f0.y);dst[2]=B(f0.z);dst[3]=B(f0.w);
+    $|  dst[4]=B(f1.x);dst[5]=B(f1.y);dst[6]=B(f1.z);dst[7]=B(f1.w);
+    $|  p->tx[(long long)blockIdx.y*(H/8)+col]=pack;
+    $|}
+    $|template<int S>
+    $|__device__ __forceinline__ void tp_sum_bf16_xchg_impl(const Pair* p,const int* t){
+    $|  int rows=min(204,t[3]-S*204);
+    $|  if(rows<=0)return;
+    $|  exchange_pair(p,rows*(H/8));
+    $|}
+    $|template<int S>
+    $|__device__ __forceinline__ void tp_sum_bf16_add_impl(const Pair* p,const int* t,float* x){
+    $|  int row=S*204+blockIdx.y;
+    $|  if(row>=t[3])return;
+    $|  int col=blockIdx.x*128+threadIdx.x;
+    $|  uint4 pk=p->rx[(p->db[4]&1)*131072+(long long)blockIdx.y*(H/8)+col];
+    $|  const B* pb=reinterpret_cast<const B*>(&pk);
+    $|  float4* dst=reinterpret_cast<float4*>(x+(long long)row*H)+col*2;
+    $|  float4 a0=dst[0], a1=dst[1];
+    $|  dst[0]=make_float4(float(B(a0.x))+float(pb[0]),float(B(a0.y))+float(pb[1]),float(B(a0.z))+float(pb[2]),float(B(a0.w))+float(pb[3]));
+    $|  dst[1]=make_float4(float(B(a1.x))+float(pb[4]),float(B(a1.y))+float(pb[5]),float(B(a1.z))+float(pb[6]),float(B(a1.w))+float(pb[7]));
+    $|}
+    $|OP tp_sum_bf16_pack_0(const Pair* p,const int* t,const float* x){tp_sum_bf16_pack_impl<0>(p,t,x);}
+    $|OP tp_sum_bf16_pack_1(const Pair* p,const int* t,const float* x){tp_sum_bf16_pack_impl<1>(p,t,x);}
+    $|OP tp_sum_bf16_pack_2(const Pair* p,const int* t,const float* x){tp_sum_bf16_pack_impl<2>(p,t,x);}
+    $|OP tp_sum_bf16_xchg_0(const Pair* p,const int* t){tp_sum_bf16_xchg_impl<0>(p,t);}
+    $|OP tp_sum_bf16_xchg_1(const Pair* p,const int* t){tp_sum_bf16_xchg_impl<1>(p,t);}
+    $|OP tp_sum_bf16_xchg_2(const Pair* p,const int* t){tp_sum_bf16_xchg_impl<2>(p,t);}
+    $|OP tp_sum_bf16_add_0(const Pair* p,const int* t,float* x){tp_sum_bf16_add_impl<0>(p,t,x);}
+    $|OP tp_sum_bf16_add_1(const Pair* p,const int* t,float* x){tp_sum_bf16_add_impl<1>(p,t,x);}
+    $|OP tp_sum_bf16_add_2(const Pair* p,const int* t,float* x){tp_sum_bf16_add_impl<2>(p,t,x);}
     $|// BF16-wire MoE sum reduction: halves RoCE payload & pinned-memory copy (60 KB vs 120 KB for 6 rows).
     $|OP tp_sum_bf16(const Pair* p,const int* t,float* x){
     $|  int rows=t[3];

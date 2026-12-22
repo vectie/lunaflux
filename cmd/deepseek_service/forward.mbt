@@ -22,30 +22,60 @@ fn GPU::exchange(g : GPU, symbol : String, key : String) -> Unit raise {
   if g.tp >= 0 {
     if symbol == "tp_sum" && g.rows > 6 {
       let saved = g.rows
-      let packed = saved >= PACKED_ROWS
-      let height = if packed { CHUNK } else { saved }
+      let packed = saved > CHUNK
+      let chunk_span = if packed { CHUNK } else { saved }
+      let parts = if packed { (saved + CHUNK - 1) / CHUNK } else { 1 }
       let meta = if packed { "half_rows" } else { "token" }
-      let stripes = (height + 101) / 102
-      for part in 0..<(if packed { saved / CHUNK } else { 1 }) {
-        let plane = if saved > PACKED_ROWS { "stripe\{part}" } else { key }
+      let bf16 = g.pf.fp8 && saved >= KEEP
+      let stripe_rows = if bf16 { 204 } else { 102 }
+      for part in 0..<parts {
+        let height = if packed {
+          (saved - part * CHUNK).min(CHUNK)
+        } else {
+          chunk_span
+        }
+        let plane = if packed && g.pf.width > PACKED_ROWS {
+          "stripe\{part}"
+        } else {
+          key
+        }
+        let stripes = (height + stripe_rows - 1) / stripe_rows
         for s in 0..<stripes {
-          let n = (height - s * 102).min(102)
+          let n = (height - s * stripe_rows).min(stripe_rows)
           g.rows = n
-          g.run(
-            "tp_sum_pack_\{s}",
-            10,
-            ["link", meta, plane],
-            back=saved == PACKED_ROWS && part == 1,
-          )
-          g.rows = 1
-          g.run("tp_sum_xchg_\{s}", 1, ["link", meta])
-          g.rows = n
-          g.run(
-            "tp_sum_add_\{s}",
-            10,
-            ["link", meta, plane],
-            back=saved == PACKED_ROWS && part == 1,
-          )
+          if bf16 {
+            g.run(
+              "tp_sum_bf16_pack_\{s}",
+              5,
+              ["link", meta, plane],
+              back=saved == PACKED_ROWS && part == 1,
+            )
+            g.rows = 1
+            g.run("tp_sum_bf16_xchg_\{s}", 1, ["link", meta])
+            g.rows = n
+            g.run(
+              "tp_sum_bf16_add_\{s}",
+              5,
+              ["link", meta, plane],
+              back=saved == PACKED_ROWS && part == 1,
+            )
+          } else {
+            g.run(
+              "tp_sum_pack_\{s}",
+              10,
+              ["link", meta, plane],
+              back=saved == PACKED_ROWS && part == 1,
+            )
+            g.rows = 1
+            g.run("tp_sum_xchg_\{s}", 1, ["link", meta])
+            g.rows = n
+            g.run(
+              "tp_sum_add_\{s}",
+              10,
+              ["link", meta, plane],
+              back=saved == PACKED_ROWS && part == 1,
+            )
+          }
         }
       }
       g.rows = saved
@@ -59,7 +89,7 @@ fn GPU::exchange(g : GPU, symbol : String, key : String) -> Unit raise {
 fn GPU::branch(g : GPU, p : String, which : String) -> Unit raise {
   let key = p + "hc_" + which
   g.run("collapse", 1, ["x", "mix", p + which + "_norm.weight", "in"])
-  if g.tp >= 0 && g.rows >= 128 {
+  if g.tp >= 0 && g.rows >= KEEP {
     g.run("mix_logits_mma16", 1, ["x", key + "_fn", "mix", "token"], reuse=16)
   } else if g.tp >= 0 || g.rows > 1 {
     g.run("mix_logits_n", 25, ["x", key + "_fn", "mix", "token"], reuse=g.rows)
@@ -130,7 +160,7 @@ fn GPU::plan(
       g.exchange("tp_eng", "eng\{l}")
       let en = p + "engram."
       if g.tp >= 0 {
-        if g.rows >= 128 {
+        if g.rows >= KEEP {
           g.run(
             "f16mv_tp_eng_mma32",
             200,

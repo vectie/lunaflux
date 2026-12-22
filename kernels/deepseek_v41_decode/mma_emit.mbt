@@ -151,11 +151,13 @@ fn mma_emit() -> String {
     $|  }
     $|}
     $|// Wide 32-row grouped MoE prefill (G=4, depth=2, 0 bytes stack, 0 spills): reads each expert's weights ONCE per 32 active rows.
-    $|template<int HB>
+    $|// Supports optional sm_120+ native FP8 m16n8k32 and fused weighted atomicAdd into oa_sum (eliminates partial DRAM round-trip).
+    $|template<int HB,bool FP8=false,bool Combine=false>
     $|__device__ __forceinline__ void dot_mma_grouped_32(
     $|    const unsigned* __restrict__ tr,const __half* __restrict__ hx,
     $|    const __half* sv,B* y,int k,int n,int full,int shift,int os,
-    $|    int cnt,const int* s_ri,const int* s_ds,const int* s_hs){
+    $|    int cnt,const int* s_ri,const int* s_ds,const int* s_hs,
+    $|    const float* prob=nullptr,float* oa_sum=nullptr){
     $|  constexpr int words=HB*4;
     $|  constexpr int depth=2;
     $|  const int warp=threadIdx.x>>5, wtid=threadIdx.x&31;
@@ -179,6 +181,9 @@ fn mma_emit() -> String {
     $|    if(wtid<words/2)ring[z]=__ldg((const uint4*)(first+(long long)nt*words*z)+wtid);
     $|  }
     $|  for(int q=0;q<k;q+=16*depth){
+    $|#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 1200
+    $|    unsigned paL0=0u,paL1=0u,paR0=0u,paR1=0u,pb0=0u,pb1=0u,pb2=0u,pb3=0u;
+    $|#endif
     $|    #pragma unroll
     $|    for(int z=0;z<depth;z++){
     $|      int i=q+16*z;
@@ -196,15 +201,33 @@ fn mma_emit() -> String {
     $|      if(hxp3){b30=__ldg(reinterpret_cast<const unsigned*>(hxp3+i+2*tig));b31=__ldg(reinterpret_cast<const unsigned*>(hxp3+i+2*tig+8));}
     $|      unsigned fl[4], fr[4];
     $|      left.fragments(fl);
-    $|      asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(d00),"+f"(d01),"+f"(d02),"+f"(d03):"r"(fl[0]),"r"(fl[2]),"r"(fl[1]),"r"(fl[3]),"r"(b00),"r"(b01));
-    $|      asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(e00),"+f"(e01),"+f"(e02),"+f"(e03):"r"(fl[0]),"r"(fl[2]),"r"(fl[1]),"r"(fl[3]),"r"(b10),"r"(b11));
-    $|      asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(f00),"+f"(f01),"+f"(f02),"+f"(f03):"r"(fl[0]),"r"(fl[2]),"r"(fl[1]),"r"(fl[3]),"r"(b20),"r"(b21));
-    $|      asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(g00),"+f"(g01),"+f"(g02),"+f"(g03):"r"(fl[0]),"r"(fl[2]),"r"(fl[1]),"r"(fl[3]),"r"(b30),"r"(b31));
     $|      right.fragments(fr);
-    $|      asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(d10),"+f"(d11),"+f"(d12),"+f"(d13):"r"(fr[0]),"r"(fr[2]),"r"(fr[1]),"r"(fr[3]),"r"(b00),"r"(b01));
-    $|      asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(e10),"+f"(e11),"+f"(e12),"+f"(e13):"r"(fr[0]),"r"(fr[2]),"r"(fr[1]),"r"(fr[3]),"r"(b10),"r"(b11));
-    $|      asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(f10),"+f"(f11),"+f"(f12),"+f"(f13):"r"(fr[0]),"r"(fr[2]),"r"(fr[1]),"r"(fr[3]),"r"(b20),"r"(b21));
-    $|      asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(g10),"+f"(g11),"+f"(g12),"+f"(g13):"r"(fr[0]),"r"(fr[2]),"r"(fr[1]),"r"(fr[3]),"r"(b30),"r"(b31));
+    $|#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 1200
+    $|      if constexpr(FP8){
+    $|        unsigned qb0=e4_fragment(b00,b01),qb1=e4_fragment(b10,b11),qb2=e4_fragment(b20,b21),qb3=e4_fragment(b30,b31);
+    $|        unsigned loL=e4_fragment(fl[0],fl[1]),hiL=e4_fragment(fl[2],fl[3]);
+    $|        unsigned loR=e4_fragment(fr[0],fr[1]),hiR=e4_fragment(fr[2],fr[3]);
+    $|        if(!z){paL0=loL;paL1=hiL;paR0=loR;paR1=hiR;pb0=qb0;pb1=qb1;pb2=qb2;pb3=qb3;continue;}
+    $|        asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(d00),"+f"(d01),"+f"(d02),"+f"(d03):"r"(paL0),"r"(paL1),"r"(loL),"r"(hiL),"r"(pb0),"r"(qb0));
+    $|        asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(e00),"+f"(e01),"+f"(e02),"+f"(e03):"r"(paL0),"r"(paL1),"r"(loL),"r"(hiL),"r"(pb1),"r"(qb1));
+    $|        asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(f00),"+f"(f01),"+f"(f02),"+f"(f03):"r"(paL0),"r"(paL1),"r"(loL),"r"(hiL),"r"(pb2),"r"(qb2));
+    $|        asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(g00),"+f"(g01),"+f"(g02),"+f"(g03):"r"(paL0),"r"(paL1),"r"(loL),"r"(hiL),"r"(pb3),"r"(qb3));
+    $|        asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(d10),"+f"(d11),"+f"(d12),"+f"(d13):"r"(paR0),"r"(paR1),"r"(loR),"r"(hiR),"r"(pb0),"r"(qb0));
+    $|        asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(e10),"+f"(e11),"+f"(e12),"+f"(e13):"r"(paR0),"r"(paR1),"r"(loR),"r"(hiR),"r"(pb1),"r"(qb1));
+    $|        asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(f10),"+f"(f11),"+f"(f12),"+f"(f13):"r"(paR0),"r"(paR1),"r"(loR),"r"(hiR),"r"(pb2),"r"(qb2));
+    $|        asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(g10),"+f"(g11),"+f"(g12),"+f"(g13):"r"(paR0),"r"(paR1),"r"(loR),"r"(hiR),"r"(pb3),"r"(qb3));
+    $|      } else
+    $|#endif
+    $|      {
+    $|        asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(d00),"+f"(d01),"+f"(d02),"+f"(d03):"r"(fl[0]),"r"(fl[2]),"r"(fl[1]),"r"(fl[3]),"r"(b00),"r"(b01));
+    $|        asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(e00),"+f"(e01),"+f"(e02),"+f"(e03):"r"(fl[0]),"r"(fl[2]),"r"(fl[1]),"r"(fl[3]),"r"(b10),"r"(b11));
+    $|        asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(f00),"+f"(f01),"+f"(f02),"+f"(f03):"r"(fl[0]),"r"(fl[2]),"r"(fl[1]),"r"(fl[3]),"r"(b20),"r"(b21));
+    $|        asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(g00),"+f"(g01),"+f"(g02),"+f"(g03):"r"(fl[0]),"r"(fl[2]),"r"(fl[1]),"r"(fl[3]),"r"(b30),"r"(b31));
+    $|        asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(d10),"+f"(d11),"+f"(d12),"+f"(d13):"r"(fr[0]),"r"(fr[2]),"r"(fr[1]),"r"(fr[3]),"r"(b00),"r"(b01));
+    $|        asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(e10),"+f"(e11),"+f"(e12),"+f"(e13):"r"(fr[0]),"r"(fr[2]),"r"(fr[1]),"r"(fr[3]),"r"(b10),"r"(b11));
+    $|        asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(f10),"+f"(f11),"+f"(f12),"+f"(f13):"r"(fr[0]),"r"(fr[2]),"r"(fr[1]),"r"(fr[3]),"r"(b20),"r"(b21));
+    $|        asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(g10),"+f"(g11),"+f"(g12),"+f"(g13):"r"(fr[0]),"r"(fr[2]),"r"(fr[1]),"r"(fr[3]),"r"(b30),"r"(b31));
+    $|      }
     $|    }
     $|  }
     $|  int r0=2*tig, r1=r0+1, c=blockIdx.x*128;
@@ -217,8 +240,13 @@ fn mma_emit() -> String {
     $|    if(r1<m_cnt){out_s[r1][c0]=a01;out_s[r1][c0+8]=a03;out_s[r1][c1]=a11;out_s[r1][c1+8]=a13;}
     $|    __syncthreads();
     $|    for(int m=warp;m<m_cnt;m+=4){
-    $|      B* dst=y+(long long)(s_ri[off+m]*os+s_ds[off+m])*full+shift+c;
-    $|      store_wht128(out_s[m],sv+shift+c,dst);
+    $|      if constexpr(Combine){
+    $|        int row=s_ri[off+m], slot=s_ds[off+m];
+    $|        add_wht128_f32(out_s[m],sv+c,oa_sum+(long long)row*H+c,prob[row*6+slot]);
+    $|      }else{
+    $|        B* dst=y+(long long)(s_ri[off+m]*os+s_ds[off+m])*full+shift+c;
+    $|        store_wht128(out_s[m],sv+shift+c,dst);
+    $|      }
     $|    }
     $|  };
     $|  flush(0,cnt,d00,d01,d02,d03,d10,d11,d12,d13);
