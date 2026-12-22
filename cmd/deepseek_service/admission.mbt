@@ -1,4 +1,36 @@
 ///|
+// Socket reads yield even if more data is already buffered. A zero timer
+// can resume the GPU after a single fragment. Grant the event loop one
+// timer tick when a body makes progress, never wait for an idle sender.
+priv struct Ingress {
+  mut pending : Bool
+}
+
+///|
+fn Ingress::take_tick_ms(self : Ingress) -> Int32 {
+  if self.pending {
+    self.pending = false
+    1
+  } else {
+    0
+  }
+}
+
+///|
+// Each socket read can yield to a multi-second GPU step. Drain queued
+// data in large reads, including for chunked bodies without a length.
+// Keep the actual byte limit independent of the advertised length.
+fn request_read_size(header : String?) -> Int32 {
+  let window = 256 * 1024
+  guard header is Some(value) &&
+    (Some(@string.parse_int(value)) catch { _ => None }) is Some(n) &&
+    n > 0 else {
+    return window
+  }
+  n.min(window)
+}
+
+///|
 async fn reply(
   c : @http.ServerConnection,
   status : Int32,
@@ -66,14 +98,21 @@ async fn serve(
             ],
           })
         (Post, "/v1/chat/completions") => {
+          let started = @env.now()
+          let window = request_read_size(req.headers.get("Content-Length"))
           let b = @buffer.Buffer()
-          while body.read_some(max_len=8192) is Some(part) {
+          let mut reads = 0
+          g.ingress.pending = true
+          while body.read_some(max_len=window) is Some(part) {
             if b.length() + part.length() > BODY_LIMIT {
               reply(c, 413, { "error": "request too large" })
               return
             }
+            reads += 1
+            g.ingress.pending = true
             b.write_bytesview(part)
           }
+          let received = @env.now()
           let chat = parse_chat(@json.parse(@utf8.decode(b.to_bytes()))) catch {
             _ => {
               reply(c, 400, { "error": "invalid chat request" })
@@ -143,7 +182,9 @@ async fn serve(
           // before publishing completion. Keep deltas streaming meanwhile.
           let final_frame = try {
             defer slots.release(lane)
-            println("admit lane=\{lane} active=\{slots.in_use()}")
+            println(
+              "admit lane=\{lane} active=\{slots.in_use()} bytes=\{b.length()} reads=\{reads} receive_ms=\{received - started} prepare_ms=\{@env.now() - received}",
+            )
             generate(g, t, spec, c, chat, port, ids, images, plan, lane, scope)
           } catch {
             e => {

@@ -123,7 +123,11 @@ async fn generate(
   )
   defer @async.protect_from_cancel(() => g.release_request(lane))
   let history = Array::makei(reused, i => ids[i])
-  let save_at = if g.large[lane] && chat.cache_prompt.unwrap_or(false) {
+  // The temporary closing instruction will not appear in the next turn.
+  // Restore the shared checkpoint but never replace it with that suffix.
+  let save_at = if g.large[lane] &&
+    chat.cache_prompt.unwrap_or(false) &&
+    !plan.closed {
     (ids.length() - 1) / CHUNK * CHUNK
   } else {
     0

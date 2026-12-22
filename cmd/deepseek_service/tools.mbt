@@ -14,6 +14,7 @@ priv struct ToolPlan {
   definitions : Map[String, Json]
   parallel : Bool
   prefix : String
+  closed : Bool
 }
 
 ///|
@@ -36,10 +37,17 @@ fn tool_plan(chat : Chat) -> ToolPlan raise {
     }
     definitions[name] = fn_schema
   }
+  // In an ongoing tool exchange keep the original preamble byte-for-byte.
+  // The final turn closes the tools after the last result, not at token zero.
+  let closed = chat.tool_choice is Some(String("none")) &&
+    !definitions.is_empty() &&
+    chat.messages.last() is Some({ role: "tool", .. })
   let prefix = match chat.tool_choice {
     None | Some(Null | String("auto")) => ""
     Some(String("none")) => {
-      definitions.clear()
+      if !closed {
+        definitions.clear()
+      }
       ""
     }
     Some(String("required")) if !definitions.is_empty() =>
@@ -54,7 +62,12 @@ fn tool_plan(chat : Chat) -> ToolPlan raise {
     }
     _ => fail("invalid tool_choice")
   }
-  { definitions, prefix, parallel: chat.parallel_tool_calls.unwrap_or(true), }
+  {
+    definitions,
+    prefix,
+    closed,
+    parallel: chat.parallel_tool_calls.unwrap_or(true),
+  }
 }
 
 ///|
@@ -205,6 +218,10 @@ fn tool_reply(
   req : String,
 ) -> (String, Array[Invocation]) raise {
   guard !plan.definitions.is_empty() else { return (text, []) }
+  if plan.closed {
+    guard !text.contains(DSML) else { fail("tools are disabled") }
+    return (text, [])
+  }
   let raw = plan.prefix + text
   guard raw.split_once(CALL_START) is Some((intro, body)) else {
     guard !raw.contains(DSML) else { fail("malformed tool output") }

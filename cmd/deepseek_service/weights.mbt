@@ -7,6 +7,7 @@ priv struct GPU {
   large : FixedArray[Bool]
   mut book : @lease.Book?
   step : @async.Mutex
+  ingress : Ingress
   prefill : PrefillTurns
   batch : Batch
   share : DecodeShare

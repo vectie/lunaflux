@@ -1,5 +1,41 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-22 · Large request admission and closing tool calls
+
+Each successful native socket read can yield to the GPU worker. An 8 KiB
+read window made a 387,437-byte research request compete with dozens of
+prefill steps before admission. Check `receive_ms`, `reads`, `prepare_ms`
+and then prefill wait separately. Keep the 8 MiB body cap on actual bytes.
+The relay can still split a large read into many small HTTP chunks.
+Consume one positive timer tick after upload progress, then revert to
+the normal zero-delay yield. A client which stops sending cannot hold
+the device. Only yield between entire peer exchanges.
+
+When the last message is a tool result and the client retains declarations
+with `tool_choice: "none"`, reuse the original preamble. Close the tools
+after the result and reject generated DSML. Never advance the retained
+checkpoint through this temporary instruction. Check automatic, disabled
+and automatic calls on the same history in that order.
+
+The local gateway replay used a lookup result of 37. The disabled request
+went from 0 cached rows and 5.34 s to 1,536 cached rows and 1.71 s.
+All three calls returned 37 with no new invocation in both runs.
+For admission, send a cold 12,840-token prompt and start a second cold
+6,245-token request two seconds later. The second reached the server as
+159,047 bytes over 79 reads. With the larger read window alone, receiving
+it took 28,939 ms. Its end-to-end client time was 53.79 s. Time both
+requests since queueing can move from admission to prefill.
+
+With the progress-triggered yield (ARM binary digest prefix `91dc5ef72bc2`),
+the second request took 2,472 ms to receive, then 3,769 ms in the prefill
+queue and 15,604 ms doing prefill. Client time fell to 25.39 s. The first
+request took 48.78 s instead of 33.06 s including 15.69 s waiting. The
+pair completed in approximately 48.78 s instead of 55.79 s. Both answers
+were 37 with no prefix hits. This is one paired replay, not a throughput
+or reliability guarantee. A separate two-turn research session read a
+changed value correctly after resume and restored 1,536 of 1,662 rows
+on its final response.
+
 ## 2026-12-22 · Chat message boundaries and interactive prefill
 
 Some clients send tool context, workspace context and a question as separate

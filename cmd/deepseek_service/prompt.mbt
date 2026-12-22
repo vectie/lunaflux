@@ -40,7 +40,12 @@ fn encode(
   spec : @tokenizer.TokenizerSpec,
   messages : Array[Message],
   images~ : Array[VisionInput] = [],
-  plan~ : ToolPlan = { definitions: {}, parallel: true, prefix: "", },
+  plan~ : ToolPlan = {
+    definitions: {},
+    parallel: true,
+    prefix: "",
+    closed: false,
+  },
 ) -> Array[Int32] raise {
   let ids = [0]
   fn add_text(text : String) -> Unit raise {
@@ -167,6 +172,11 @@ fn encode(
     }
   }
   guard answer && pending.is_empty() else { raise InvalidTurn }
+  if plan.closed {
+    add_text(
+      "\n\nTools are now disabled. Answer the user from the available results. Return the final answer only, without any tool calls or protocol markup.",
+    )
+  }
   ids.push(128804)
   ids.push(128822)
   add_markup(plan.prefix)

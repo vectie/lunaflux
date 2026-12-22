@@ -87,6 +87,7 @@ async fn main {
         book: None,
         lane: 0,
         step: @async.Mutex(),
+        ingress: { pending: false, },
         prefill: PrefillTurns::new(width),
         share: DecodeShare::new(),
         batch: Batch::new(

@@ -191,6 +191,30 @@ test "the encoder orders parallel tool results by invocation ID and rejects brok
   })
   let plan = call_plan("auto")
   let forward = encode(spec, [user, ask, a, b], plan~)
+  let closed_plan = tool_plan({
+    ..parse_chat({
+      "model": MODEL,
+      "messages": [],
+      "tools": [
+        { "type": "function", "function": { "name": "lookup" } },
+        { "type": "function", "function": { "name": "store" } },
+      ],
+      "tool_choice": "none",
+    }),
+    messages: [user, ask, a, b],
+  })
+  assert_true(closed_plan.closed)
+  let closed = encode(spec, [user, ask, a, b], plan=closed_plan)
+  assert_true(closed.length() > forward.length())
+  assert_eq(closed[:forward.length() - 2], forward[:forward.length() - 2])
+  let (_, calls) = tool_reply(closed_plan, "done", "id")
+  assert_true(calls.is_empty())
+  assert_true(
+    (Some(tool_reply(closed_plan, CALL_START + CALL_END, "id")) catch {
+      _ => None
+    })
+    is None,
+  )
   let context : Message = @json.from_json({
     "role": "user",
     "content": [{ "type": "text", "text": "context" }],
@@ -223,4 +247,26 @@ test "the encoder orders parallel tool results by invocation ID and rejects brok
     ] {
     assert_true((Some(encode(spec, broken, plan~)) catch { _ => None }) is None)
   }
+}
+
+///|
+test "admission scales reads for long histories without allocating the entire body limit" {
+  assert_eq(request_read_size(Some("123")), 123)
+  let window = request_read_size(None)
+  assert_true(window > 8192 && window < BODY_LIMIT)
+  assert_eq(request_read_size(Some("99999999")), window)
+  assert_eq(request_read_size(Some("0")), window)
+}
+
+///|
+test "upload fragments coalesce into one event loop tick without delaying idle decode" {
+  let ingress : Ingress = { pending: false, }
+  assert_eq(ingress.take_tick_ms(), 0)
+  for _ in 0..<79 {
+    ingress.pending = true
+  }
+  assert_eq(ingress.take_tick_ms(), 1)
+  assert_eq(ingress.take_tick_ms(), 0)
+  ingress.pending = true
+  assert_eq(ingress.take_tick_ms(), 1)
 }
