@@ -27,7 +27,7 @@ fn GPU::exchange(g : GPU, symbol : String, key : String) -> Unit raise {
       let parts = if packed { (saved + CHUNK - 1) / CHUNK } else { 1 }
       let meta = if packed { "half_rows" } else { "token" }
       let bf16 = g.pf.fp8 && saved >= KEEP
-      let stripe_rows = if bf16 { 204 } else { 102 }
+      let stripe_rows = if bf16 { 512 } else { 102 }
       for part in 0..<parts {
         let height = if packed {
           (saved - part * CHUNK).min(CHUNK)

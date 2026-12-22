@@ -201,14 +201,14 @@ fn GPU::attention(
   let tc_attn = g.tp >= 0 && g.rows >= KEEP
   g.run(
     if replay {
-      "attend_replay_tc16"
+      "attend_replay_tc32"
     } else if tc_attn {
-      "attend_tc16"
+      "attend_tc32"
     } else {
       "attend"
     },
     if replay || tc_attn {
-      2
+      1
     } else {
       64
     },
@@ -339,12 +339,61 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
     }
     let sh_blks = if saved >= 17 { (saved + 31) / 32 } else { (saved + 7) / 8 }
     let moe_e4 = g.pf.fp8 && saved >= KEEP
-    let expert_kernel = if moe_e4 {
-      "mat_moe_prefill_e4_hb\{rhb}"
-    } else {
-      "mat_moe_prefill_hb\{rhb}"
-    }
+    let sh_packed = g.pf.pack && saved >= KEEP && g.batch.second < 0
     let moe_jobs = (saved * 6).min(384 + saved * 6 / 32)
+    if moe_e4 && sh_packed {
+      // Row-batched linear FP8 E4M3 transform on 12 routed slots (reads x once, 126 MB vs 294 MB).
+      g.run("transform_e4_moe", 5120 / 128, [g.shard, f, "ids", "in", "hx"])
+      g.rows = moe_jobs
+      g.run(
+        "mat_moe_prefill_u8_hb\{rhb}",
+        9,
+        [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "gu", "link"],
+        slots=2,
+      )
+      g.rows = saved
+      g.run(
+        "transform_e4_sh_gu",
+        5120 / 128,
+        [g.shard, f, "in", "x_e4"],
+        slots=2,
+      )
+      g.run(
+        "prefill_gemm_sh",
+        9,
+        [g.shard, f, "e4/" + f + "sh_gu", "x_e4", "gu", "link", "token"],
+        slots=2,
+        reuse=128,
+      )
+      g.rows = saved
+      // Fused SwiGLU + WHT + FP8 for both 6 routed slots (hx) and shared slot 6 (x_e4).
+      g.run(
+        "swiglu_transform_e4",
+        9,
+        [g.shard, f, "ids", "gu", "hx", "x_e4", "link"],
+        slots=7,
+      )
+      g.rows = moe_jobs
+      g.run(
+        "mat_moe_prefill_u8_hb\{rhb}",
+        40,
+        [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "partial", "link"],
+        slots=1,
+      )
+      g.rows = saved
+      g.run(
+        "prefill_gemm_sh",
+        40,
+        [g.shard, f, "e4/" + f + "sh_down", "x_e4", "partial", "link", "token"],
+        slots=1,
+        reuse=128,
+      )
+      g.rows = saved
+      g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
+      g.exchange("tp_sum", "oa_sum")
+      g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
+      return
+    }
     g.run(
       "transform_h",
       5120 / 128,
@@ -353,12 +402,11 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
     )
     g.rows = moe_jobs
     g.run(
-      expert_kernel,
+      "mat_moe_prefill_hb\{rhb}",
       9,
       [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "gu", "link"],
       slots=2,
     )
-    let sh_packed = g.pf.pack && saved >= KEEP && g.batch.second < 0
     if sh_packed {
       g.rows = saved
       g.run(
@@ -385,69 +433,29 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
       [g.shard, f, "ids", "gu", "hx", "token"],
       slots=7,
     )
-    if sh_packed && moe_e4 {
-      // Shared Expert Down initializes FP32 oa_sum directly, then routed MoE Down
-      // atomic-adds weighted outputs into oa_sum (eliminates 294 MB/layer partial DRAM traffic).
+    g.rows = moe_jobs
+    g.run(
+      "mat_moe_prefill_hb\{rhb}",
+      40,
+      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "partial", "link"],
+      slots=1,
+    )
+    if sh_packed {
       g.rows = saved
       g.run("pack_hx_e4_sh_down", 9, ["hx", "x_e4"])
       g.run(
-        "prefill_gemm_sh_down_f32",
+        "prefill_gemm_sh",
         40,
-        [g.shard, f, "e4/" + f + "sh_down", "x_e4", "oa_sum", "token"],
+        [g.shard, f, "e4/" + f + "sh_down", "x_e4", "partial", "link", "token"],
         slots=1,
         reuse=128,
       )
-      g.rows = moe_jobs
-      g.run(
-        "mat_moe_prefill_e4_comb_hb\{rhb}",
-        40,
-        [
-          g.shard,
-          f,
-          "u_eid",
-          "u_count",
-          "u_slots",
-          "hx",
-          "prob",
-          "oa_sum",
-          "link",
-        ],
-        slots=1,
-      )
-      g.rows = saved
     } else {
-      g.rows = moe_jobs
-      g.run(
-        expert_kernel,
-        40,
-        [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "partial", "link"],
-        slots=1,
-      )
-      if sh_packed {
-        g.rows = saved
-        g.run("pack_hx_e4_sh_down", 9, ["hx", "x_e4"])
-        g.run(
-          "prefill_gemm_sh",
-          40,
-          [
-            g.shard,
-            f,
-            "e4/" + f + "sh_down",
-            "x_e4",
-            "partial",
-            "link",
-            "token",
-          ],
-          slots=1,
-          reuse=128,
-        )
-      } else {
-        g.rows = sh_blks
-        g.run(sh_sym, 40, [g.shard, f, "hx", "partial", "link"], slots=1)
-      }
-      g.rows = saved
-      g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
+      g.rows = sh_blks
+      g.run(sh_sym, 40, [g.shard, f, "hx", "partial", "link"], slots=1)
     }
+    g.rows = saved
+    g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
     g.exchange("tp_sum", "oa_sum")
     g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
     return

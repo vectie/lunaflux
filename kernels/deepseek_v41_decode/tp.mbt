@@ -18,7 +18,7 @@ fn tp() -> String {
     $|    if(db[3])asm volatile("trap;");
     $|  }
     $|  __syncthreads();__threadfence_system();
-    $|  const uint4* other=p->rx+(db[4]&1)*131072;
+    $|  const uint4* other=p->rx+(db[4]&1)*524288;
     $|  return other;
     $|}
     $|template<int Half, int Slots, int StepRows=8>
@@ -120,7 +120,7 @@ fn tp() -> String {
     $|  int row=S*102+blockIdx.y;
     $|  if(row>=t[3])return;
     $|  int col=blockIdx.x*128+threadIdx.x;
-    $|  const float4* peer=reinterpret_cast<const float4*>(p->rx+(p->db[4]&1)*131072)+(long long)blockIdx.y*(H/4);
+    $|  const float4* peer=reinterpret_cast<const float4*>(p->rx+(p->db[4]&1)*524288)+(long long)blockIdx.y*(H/4);
     $|  float4* dst=reinterpret_cast<float4*>(x+(long long)row*H);
     $|  float4 a=dst[col], b=peer[col];
     $|  dst[col]=make_float4(a.x+b.x,a.y+b.y,a.z+b.z,a.w+b.w);
@@ -143,10 +143,10 @@ fn tp() -> String {
     $|OP tp_sum_add_3(const Pair* p,const int* t,float* x){tp_sum_add_impl<3>(p,t,x);}
     $|OP tp_sum_add_4(const Pair* p,const int* t,float* x){tp_sum_add_impl<4>(p,t,x);}
     $|OP tp_sum_add_5(const Pair* p,const int* t,float* x){tp_sum_add_impl<5>(p,t,x);}
-    $|// Multi-CTA BF16-wire prefill tp_sum (204 rows/stripe = 2x less RoCE traffic & fewer barriers; symmetric rank-identical rounding).
+    $|// Multi-CTA BF16-wire prefill tp_sum (512 rows/stripe in 8 MiB RX slot = 1 RoCE round-trip per 512 rows!).
     $|template<int S>
     $|__device__ __forceinline__ void tp_sum_bf16_pack_impl(const Pair* p,const int* t,const float* x){
-    $|  int row=S*204+blockIdx.y;
+    $|  int row=S*512+blockIdx.y;
     $|  if(row>=t[3])return;
     $|  int col=blockIdx.x*128+threadIdx.x; // 0..639 (uint4 of 8 BF16s)
     $|  const float4* a=reinterpret_cast<const float4*>(x+(long long)row*H)+col*2;
@@ -159,16 +159,16 @@ fn tp() -> String {
     $|}
     $|template<int S>
     $|__device__ __forceinline__ void tp_sum_bf16_xchg_impl(const Pair* p,const int* t){
-    $|  int rows=min(204,t[3]-S*204);
+    $|  int rows=min(512,t[3]-S*512);
     $|  if(rows<=0)return;
     $|  exchange_pair(p,rows*(H/8));
     $|}
     $|template<int S>
     $|__device__ __forceinline__ void tp_sum_bf16_add_impl(const Pair* p,const int* t,float* x){
-    $|  int row=S*204+blockIdx.y;
+    $|  int row=S*512+blockIdx.y;
     $|  if(row>=t[3])return;
     $|  int col=blockIdx.x*128+threadIdx.x;
-    $|  uint4 pk=p->rx[(p->db[4]&1)*131072+(long long)blockIdx.y*(H/8)+col];
+    $|  uint4 pk=p->rx[(p->db[4]&1)*524288+(long long)blockIdx.y*(H/8)+col];
     $|  const B* pb=reinterpret_cast<const B*>(&pk);
     $|  float4* dst=reinterpret_cast<float4*>(x+(long long)row*H)+col*2;
     $|  float4 a0=dst[0], a1=dst[1];
@@ -211,7 +211,7 @@ fn tp() -> String {
     $|// post transform so there is only one BF16 rounding per output.
     $|OP tp_sum(const Pair* p,const int* t,float* x){
     $|  // 102 FP32 rows (2,088,960 B <= 2 MiB) fit in one RX slot.
-    $|  constexpr int stripe=131072/(H/4);
+    $|  constexpr int stripe=524288/(H/4);
     $|  for(int row=0;row<t[3];row+=stripe){
     $|    int count=min(stripe,t[3]-row)*(H/4);
     $|    float* dst=x+row*H;

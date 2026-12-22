@@ -321,6 +321,56 @@ fn packed_prefill() -> String {
     $|    }
     $|  }
     $|}
+    $|// Row-batched FP8 E4M3 transform for 12 routed MoE slots: reads x[r, c] ONCE (12x fewer CTAs & x reads!).
+    $|OP transform_e4_moe(const char* base,const Matrix* m,const int* ids,const B* x,unsigned char* hx_e4){
+    $|  __shared__ float tmp[128];
+    $|  __shared__ __align__(16) __half h[128];
+    $|  int i=threadIdx.x, r=blockIdx.y, c=128*blockIdx.x+i;
+    $|  float xv=float(__ldg(x+(long long)r*H+c));
+    $|  #pragma unroll
+    $|  for(int j=0;j<6;j++){
+    $|    int e=ids[r*6+j];
+    $|    if(e<0)continue;
+    $|    #pragma unroll
+    $|    for(int b=0;b<2;b++){
+    $|      Matrix d=m[3*e+b];
+    $|      float v=xv*float(__ldg(((const __half*)(base+d.su))+c));
+    $|      h[i]=__float2half_rn(wht(v,tmp));
+    $|      __syncthreads();
+    $|      if(i<32){
+    $|        unsigned q=e4_quad(*(const uint2*)(h+i*4));
+    $|        reinterpret_cast<unsigned*>(hx_e4+(long long)(r*12+2*j+b)*H+blockIdx.x*128)[i]=q;
+    $|      }
+    $|      __syncthreads();
+    $|    }
+    $|  }
+    $|}
+    $|// Fused SwiGLU + WHT + linear FP8 E4M3 for 6 routed slots (Down) + FP16/E4M3 for shared slot 6.
+    $|OP swiglu_transform_e4(const char* base,const Matrix* m,const int* ids,const B* gu,unsigned char* hx_e4,uint2* sh_e4,const Pair* pair){
+    $|  __shared__ float tmp[128];
+    $|  __shared__ __align__(16) __half h[128];
+    $|  int i=threadIdx.x, r=blockIdx.y, s=blockIdx.z, c=128*blockIdx.x+i;
+    $|  int shift=int(pair->rank)*1152;
+    $|  int e=(s==6)?384:ids[r*6+s];
+    $|  if(e<0)return;
+    $|  const B* g=gu+(long long)(r*14+2*s)*2304+shift;
+    $|  const B* u=gu+(long long)(r*14+2*s+1)*2304+shift;
+    $|  float gv=float(__ldg(g+c)), uv=float(__ldg(u+c));
+    $|  float sw=(gv/(1.f+expf(-gv)))*uv;
+    $|  float v=sw*float(__ldg(((const __half*)(base+m[3*e+2].su))+c));
+    $|  h[i]=__float2half_rn(wht(v,tmp));
+    $|  __syncthreads();
+    $|  if(s==6){
+    $|    if(i<16){
+    $|      int t=i/4, j=t*32+(i%4)*4;
+    $|      int off=(((r/8)*(1152/32)+blockIdx.x*4+t)*32)+(r%8)*4+i%4;
+    $|      sh_e4[off]=make_uint2(e4_quad(*(const uint2*)(h+j)),e4_quad(*(const uint2*)(h+j+16)));
+    $|    }
+    $|  }else if(i<32){
+    $|    unsigned q=e4_quad(*(const uint2*)(h+i*4));
+    $|    reinterpret_cast<unsigned*>(hx_e4+(long long)(r*6+s)*1152+blockIdx.x*128)[i]=q;
+    $|  }
+    $|}
     $|#endif
   code
 }
