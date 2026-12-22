@@ -18,159 +18,6 @@ fn index_layer(l : Int32) -> Bool {
 }
 
 ///|
-fn GPU::project(
-  g : GPU,
-  w : String,
-  x : String,
-  y : String,
-  k : Int32,
-  n : Int32,
-  slots~ : Int32 = 1,
-) -> Unit raise {
-  let group = if g.tp >= 0 && g.rows >= 17 && (slots == 1 || slots == 8) {
-    32
-  } else if g.tp >= 0 && g.rows >= 7 && (slots == 1 || slots == 8) {
-    8
-  } else if g.tp < 0 && g.rows == CHUNK && (slots == 1 || slots == 8) {
-    4
-  } else {
-    1
-  }
-  g.run(
-    if g.tp >= 0 {
-      "transform_h"
-    } else {
-      "transform"
-    },
-    k / 128,
-    [g.shard, w, "ids", x, "hx", "token"],
-    slots~,
-  )
-  if g.split_k && g.rows <= 6 && n != 129280 {
-    let width = if slots == 14 || n == 32768 { n / 2 } else { n }
-    let parts = if slots == 8 || (slots == 1 && n <= 5120) { 16 } else { 4 }
-    let reuse = if g.rows >= 2 && g.rows <= 6 && (slots == 1 || slots == 8) {
-      g.rows
-    } else {
-      1
-    }
-    let sym = if slots == 1 || slots == 8 {
-      let hb = g.bits.get(w).unwrap_or(10)
-      "mat_split_\{reuse}_hb\{hb}"
-    } else {
-      "mat_split"
-    }
-    g.rows *= parts
-    g.run(
-      sym,
-      if slots == 1 || slots == 8 {
-        width / 128
-      } else {
-        (width + 255) / 256
-      },
-      [g.shard, w, "ids", "hx", "split", "link"],
-      slots~,
-      reuse~,
-    )
-    g.rows /= parts
-    g.run(
-      "mat_merge",
-      width / 128,
-      [g.shard, w, "ids", "split", if k == 8192 { "oa_sum" } else { y }, "link"],
-      slots~,
-    )
-    if k == 8192 {
-      g.exchange("tp_sum", "oa_sum")
-      g.run("mat_finish_scatter", 40, [g.shard, w, "oa_sum", "x", "mix"])
-    }
-    return
-  }
-  if g.tp >= 0 && k == 8192 {
-    let hb = g.bits.get(w).unwrap_or(10)
-    let wo = if group == 32 {
-      "mat_wo32_hb\{hb}"
-    } else if group == 8 {
-      "mat_wo8_hb\{hb}"
-    } else {
-      "mat_wo"
-    }
-    g.run(
-      wo,
-      if group >= 8 {
-        40
-      } else {
-        20
-      },
-      [g.shard, w, "hx", "oa_sum", "link"],
-      reuse=group,
-    )
-    g.exchange("tp_sum", "oa_sum")
-    g.run("mat_finish_scatter", 40, [g.shard, w, "oa_sum", "x", "mix"])
-    return
-  }
-  let weight_tile = if g.pf.fp8 && g.rows >= 128 { "32_e4" } else { "32" }
-  if g.tp >= 0 && (slots > 1 || n == 32768) {
-    let is_mma = group >= 8
-    let hb = g.bits.get(w).unwrap_or(10)
-    g.run(
-      if group == 1 {
-        "mat_tp"
-      } else if group == 32 {
-        "mat_tp_\{weight_tile}_hb\{hb}"
-      } else if group == 8 {
-        "mat_tp_eight"
-      } else {
-        "mat_tp_four"
-      },
-      if slots == 8 || slots == 7 {
-        if is_mma {
-          n / 128
-        } else {
-          n / 256
-        }
-      } else if is_mma {
-        n / 2 / 128
-      } else {
-        (n / 2 + 255) / 256
-      },
-      [g.shard, w, "ids", "hx", y, "link"],
-      slots~,
-      reuse=group,
-    )
-    return
-  }
-  let head_reuse = if g.rows >= 2 && g.rows <= 6 && slots == 1 {
-    g.rows
-  } else {
-    group
-  }
-  let is_mma_s = g.tp >= 0 && group >= 8
-  let hb = g.bits.get(w).unwrap_or(10)
-  let head_sym = if head_reuse == 1 {
-    "mat_single"
-  } else if is_mma_s && group == 32 {
-    "mat_\{weight_tile}_hb\{hb}"
-  } else if is_mma_s {
-    "mat_eight"
-  } else if group == 4 && g.rows == CHUNK {
-    "mat_four"
-  } else {
-    "mat_single_\{head_reuse}"
-  }
-  g.run(
-    head_sym,
-    if is_mma_s {
-      n / 128
-    } else {
-      n / 256
-    },
-    [g.shard, w, "ids", "hx", y],
-    slots~,
-    reuse=head_reuse,
-  )
-}
-
-///|
 fn GPU::exchange(g : GPU, symbol : String, key : String) -> Unit raise {
   if g.tp >= 0 {
     if symbol == "tp_sum" && g.rows > 6 {
@@ -310,7 +157,18 @@ fn GPU::plan(
         "token",
       ])
     }
-    if l == depth {
+    if l == 20 && (depth == REPLAY_BODY || depth == REPLAY_END) {
+      // Keep mix intact for the decoder. The global compressor needs only
+      // the normalized residual, not the next layer's mixing coefficients.
+      g.run("collapse", 1, ["x", "mix", p + "attn_norm.weight", "in"])
+      g.compress(l, l, p + "attn.")
+      if depth == REPLAY_BODY {
+        break
+      }
+      g.rows = KEEP
+      g.run("replay_compact", 1, ["token0", "token1", "x", "mix"])
+    }
+    if cone_stop(l, depth) {
       // Layers at or beyond this depth have no live outputs. The global KV and
       // index compressor see exactly the same normalized layer-20 input.
       if l == 20 {
@@ -322,18 +180,35 @@ fn GPU::plan(
       }
       break
     }
-    g.attention(l, p, sparse, direct, if fault { Some(key) } else { None })
+    g.attention(
+      l,
+      p,
+      sparse,
+      direct,
+      if fault {
+        Some(key)
+      } else {
+        None
+      },
+      replay_decoder(l, depth),
+    )
     g.experts(p)
     if g.tp >= 0 && l >= 37 {
       g.run("capture_mean_\{l - 37}", 20, ["x", "cap"])
     }
   }
-  if g.tp >= 0 && depth == 40 {
+  if g.tp >= 0 && (depth == 40 || depth == REPLAY_END) {
     g.shard = "shard39"
     g.run("transform_h", 15360 / 128, [
       "shard39", "mtp.0.main_proj", "ids", "cap", "mtp_hx", "token",
     ])
-    let main_rows = if rows >= 17 { 32 } else if rows >= 7 { 8 } else { rows }
+    let main_rows = if g.rows >= 17 {
+      32
+    } else if g.rows >= 7 {
+      8
+    } else {
+      g.rows
+    }
     g.run(
       "mat_main_proj_\{main_rows}",
       40,
@@ -441,13 +316,7 @@ fn GPU::submit(
   let rows = ids.length()
   let packed = g.batch.second >= 0
   guard (if depth < 40 {
-    g.pf.cone &&
-    !packed &&
-    !head &&
-    (rows == CHUNK || rows == g.pf.width) &&
-    pos >= 0 &&
-    pos % CHUNK == 0 &&
-    pos <= CAPACITY - rows
+    !packed && !head && g.pf.valid_cut(pos, rows, depth)
   } else if packed {
     rows == PACKED_ROWS &&
     !head &&

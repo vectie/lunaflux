@@ -11,6 +11,7 @@ pub fn source() -> Bytes {
       experts(),
       projection(),
       mma(),
+      packed_prefill(),
       split(),
       grouped_moe(),
       dspark(),

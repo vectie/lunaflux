@@ -83,7 +83,11 @@ fn GPU::attention(
   sparse : Bool,
   direct : Bool,
   boundary : String?,
+  replay : Bool,
 ) -> Unit raise {
+  guard !replay || (g.rows == KEEP && l >= 20) else {
+    fail("invalid decoder replay extent")
+  }
   g.branch(p, "attn")
   let a = p + "attn."
   g.project(a + "wq_a", "in", "qa", 5120, 1280)
@@ -113,7 +117,9 @@ fn GPU::attention(
     2
   }
   let cache = "cache\{src}"
-  g.compress(l, src, a)
+  if !replay {
+    g.compress(l, src, a)
+  }
   if sparse && index_layer(l) {
     g.project(a + "indexer.wq_b", "qa", "iq", 1280, 4096)
     g.run("index_rotate", 32, ["token", "iq"])
@@ -194,7 +200,9 @@ fn GPU::attention(
   }
   let paired = g.tp >= 0 && g.rows >= 128
   g.run(
-    if paired {
+    if replay {
+      "attend_replay"
+    } else if paired {
       if g.pf.heads == 4 {
         "attend_prefill_quad"
       } else {

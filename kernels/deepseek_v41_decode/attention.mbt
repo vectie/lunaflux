@@ -55,13 +55,22 @@ fn attention() -> String {
     $|  __syncthreads();
     $|  if(threadIdx.x<32)rotate_pair(dest,threadIdx.x,pooled?row*ratio:pos,ratio>0);
     $|}
-    $|OP attend(const int* t,B* q,const B* window,const B* pooled,const float* sink,const int* sel,B* out){
+    $|// The strip planner guarantees >=254 rows. Read the extent from
+    $|// immutable ratio-0 metadata, never from the in-place destination.
+    $|OP replay_compact(const int* header,int4* t,uint4* x,float* mix){
+    $|  int r=blockIdx.y,src=header[3]-int(gridDim.y)+r;
+    $|  FOR(j,4*H/8)x[r*(4*H/8)+j]=x[src*(4*H/8)+j];
+    $|  if(threadIdx.x<25)mix[r*25+threadIdx.x]=mix[src*25+threadIdx.x];
+    $|  if(!threadIdx.x){int4 v=t[src];v.w=gridDim.y;t[r]=v;}
+    $|}
+    $|template<bool Replay>
+    $|__device__ __forceinline__ void attend_local(const int* t,B* q,const B* window,const B* pooled,const float* sink,const int* sel,B* out){
     $|  t+=blockIdx.y*4;q+=blockIdx.y*32768;out+=blockIdx.y*32768;sel+=blockIdx.y*512;
     $|  const int pos=t[1],ratio=t[2],h=blockIdx.x,tid=threadIdx.x;
     $|  if((t[0]>>20) && h/32!=(t[0]>>20)-1)return;
-    $|  const int nw=min(pos+1,128),nc=ratio?(pos+1)/ratio:0,n=nw+min(nc,512);
+    $|  const int nw=Replay?int(blockIdx.y)+1:min(pos+1,128),nc=ratio?(pos+1)/ratio:0,n=nw+min(nc,512);
     $|  __shared__ int offsets[640];
-    $|  FOR(j,n)offsets[j]=512*(j<nw?((j+128*((pos-j)/128))&1023):nc>512?sel[j-nw]:j-nw);
+    $|  FOR(j,n)offsets[j]=512*(j<nw?((Replay?pos-int(blockIdx.y)+j:j+128*((pos-j)/128))&1023):nc>512?sel[j-nw]:j-nw);
     $|  __shared__ float weights[640];
     $|  __shared__ float query[512];
     $|  B* x=q+512*h;
@@ -110,6 +119,12 @@ fn attention() -> String {
     $|  y[tid+256]=B(z1);
     $|  __syncthreads();
     $|  if(tid<32)rotate_pair(y,tid,-pos,ratio>0);
+    $|}
+    $|OP attend(const int* t,B* q,const B* w,const B* p,const float* s,const int* i,B* y){
+    $|  attend_local<false>(t,q,w,p,s,i,y);
+    $|}
+    $|OP attend_replay(const int* t,B* q,const B* w,const B* p,const float* s,const int* i,B* y){
+    $|  attend_local<true>(t,q,w,p,s,i,y);
     $|}
   code
 }

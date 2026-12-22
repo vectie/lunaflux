@@ -1,7 +1,14 @@
 ///|
 test "cone keeps every live decoder ancestor before the seal and the head" {
   for width in [512, 2048, 4096] {
-    let pf : PrefillPlan = { cone: true, width, heads: 2, fp8: false, }
+    let pf : PrefillPlan = {
+      cone: true,
+      width,
+      heads: 2,
+      fp8: false,
+      pack: false,
+      replay: false,
+    }
     for end in [1, 511, 512, 513, 2667, 3180, 4608, 8193, 16434, 74869, 524288] {
       for seal in [0, (end - 1) / CHUNK * CHUNK] {
         let mut pos = 0
@@ -41,8 +48,71 @@ test "cone keeps every live decoder ancestor before the seal and the head" {
 }
 
 ///|
+test "the final replay strip must still populate every encoder key and head" {
+  for layer in 0..<40 {
+    for cut in [REPLAY_BODY, 20, 24, 28, 32, 36, 40] {
+      assert_false(replay_decoder(layer, cut))
+    }
+    assert_eq(replay_decoder(layer, REPLAY_END), layer >= 20)
+  }
+  // The failing prompt has 1,184 prefill rows and a separate head.
+  let pf : PrefillPlan = {
+    cone: true,
+    width: 2048,
+    heads: 4,
+    fp8: true,
+    pack: true,
+    replay: true,
+  }
+  assert_eq(pf.replay_strip(1185, false), (512, REPLAY_BODY))
+  assert_eq(pf.replay_strip(673, false), (418, REPLAY_BODY))
+  assert_eq(pf.replay_strip(255, false), (254, REPLAY_END))
+  for row in 0..<254 {
+    let window_rows = if replay_decoder(14, REPLAY_END) {
+      row + 1
+    } else {
+      (931 + row).min(128)
+    }
+    assert_true(window_rows + ((931 + row) / 2).min(512) <= 640)
+  }
+}
+
+///|
+test "replay wire codes cannot truncate the encoder or bypass its decoder tail" {
+  for layer in 0..<40 {
+    for cut in [REPLAY_BODY, REPLAY_END, 40] {
+      assert_false(cone_stop(layer, cut))
+    }
+    for cut in [20, 24, 28, 32, 36] {
+      assert_eq(cone_stop(layer, cut), layer == cut)
+    }
+  }
+}
+
+///|
+test "packed GEMM holds only rank-local planes, never the head or split reduction" {
+  let mut bytes = 0L
+  for l in 0..<40 {
+    for (_, k, n, planes) in packed_shapes(l) {
+      assert_eq(k % 128, 0)
+      assert_eq(n % 128, 0)
+      assert_true(k * planes <= 16384)
+      bytes += (k * n * planes).to_int64()
+    }
+  }
+  assert_eq(bytes, 1918894080L)
+}
+
+///|
 test "each possible suffix keeps the live window on the first omitted layer" {
-  let pf : PrefillPlan = { cone: true, width: 2048, heads: 4, fp8: false, }
+  let pf : PrefillPlan = {
+    cone: true,
+    width: 2048,
+    heads: 4,
+    fp8: false,
+    pack: false,
+    replay: false,
+  }
   let full = { ..pf, cone: false, }
   for gap in 0..<=CONE_ROWS {
     let end = CHUNK + gap + 1
@@ -74,5 +144,42 @@ test "TP prefill flags cannot alias the draft bit or another resident" {
     assert_eq(w & 0x1fff, 4096)
     assert_eq(read_lane(w, 8), lane)
     assert_eq(w & 0x30000, 0)
+  }
+}
+
+///|
+test "bounded replay covers every input once, reserves a disjoint tail and one head" {
+  for width in [512, 2048, 4096] {
+    let pf : PrefillPlan = {
+      cone: true,
+      width,
+      heads: 4,
+      fp8: true,
+      pack: true,
+      replay: true,
+    }
+    for end in 513..<=8650 {
+      let mut pos = 0
+      let mut tails = 0
+      while pos < end {
+        let (n, cut) = pf.replay_strip(end - pos, pos % 3 == 1)
+        if cut == 40 {
+          assert_eq(n, 1)
+          assert_eq(pos, end - 1)
+        } else {
+          assert_true(pf.valid_cut(pos, n, cut))
+          assert_true(n >= KEEP * 2)
+          if cut == REPLAY_END {
+            tails += 1
+            assert_eq(pos + n, end - 1)
+            assert_true(n <= CHUNK)
+          }
+        }
+        pos += n
+      }
+      assert_eq(tails, 1)
+    }
+    assert_false(pf.valid_cut(0, 253, REPLAY_END))
+    assert_false(pf.valid_cut(0, 511, REPLAY_BODY))
   }
 }

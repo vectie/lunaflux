@@ -92,14 +92,131 @@ void compare(Job jobs[2],P dst,size_t bytes,P query=0,P original=0,int stripe=0,
     jobs[0].name,jobs[0].x,jobs[0].y,jobs[0].z,ms[0][repeats/2],ms[1][repeats/2],bytes,stripe);
   CHECK(cuEventDestroy(start));CHECK(cuEventDestroy(end));
 }
+// Time both full projection chains. Packing belongs to startup, and
+// the untimed BF16 output must match even on a partial last CTA.
+void packed_projection(int rows,int k,int n,int planes,int rank,int hb){
+  int width=n==32768?n/2:n,active=planes==8?4:1;
+  int size=k*n*hb/16, pitch=size+(k+n)*2;
+  P w=alloc(pitch*planes), m=alloc(32*planes), pair=alloc(32),t=alloc(16);
+  randomize(w,planes*pitch,~0u,0);
+  std::vector<long long> desc;
+  for(int z=0;z<planes;z++){
+    int start=z*pitch;
+    desc.insert(desc.end(),{start,start+size,start+size+2*k,hb});
+    CHECK(cuMemsetD32(w+start+size,0x38003800,(k+n)/2));
+  }
+  put(m,desc);put(t,std::vector<int>{(rank+1)<<20,0,1,rows});
+  put(pair,std::vector<long long>{0,0,0,rank});
+  int padded=((rows+31)/32)*32;
+  P x=alloc(padded*k*planes*2),hx=alloc(padded*k*planes*2);
+  int bytes=padded*n*planes*2;
+  P y=alloc(bytes),a=alloc(k*width*active),b=alloc(padded*k*active);
+  randomize(x,padded*k*planes*2,0x807f807f,0x3f003f00);
+  auto name=std::string("prefill_pack_")+std::to_string(hb);
+  auto orig=std::string(n==32768||planes==8?"mat_tp_32_e4_hb":"mat_32_e4_hb")+std::to_string(hb);
+  Job pack={name.c_str(),width/128,k/32,active,256,{w,m,a,pair}};
+  Job quant[2]={{"transform_h",k/128,rows,planes,128,{w,m,t,x,hx,t}},
+                {"transform_e4",k/128,rows,active,128,{w,m,x,b,pair}}};
+  Job gemm[2]={{orig.c_str(),width/128,padded/32,planes,128,{w,m,t,hx,y,pair}},
+               {"prefill_gemm",width/128,(rows+127)/128,active,256,{w,m,a,b,y,pair,t}}};
+  if(planes==1 && n!=32768)gemm[0].args.pop_back();
+  CUfunction pre,f[2],g[2];CUevent start,end;
+  CHECK(cuEventCreate(&start,0));CHECK(cuEventCreate(&end,0));
+  CHECK(cuModuleGetFunction(&pre,image[1],pack.name));
+  pack.run(pre);
+  for(int i=0;i<2;i++){
+    CHECK(cuModuleGetFunction(&f[i],image[i],quant[i].name));
+    CHECK(cuModuleGetFunction(&g[i],image[i],gemm[i].name));
+  }
+  std::vector<unsigned> ref(rows*n*planes/2),result(ref.size());
+  float ms[2]={};
+  for(int it=0;it<=repeats;it++)for(int j=0;j<2;j++){
+    int i=(it+j)%2;
+    CHECK(cuMemsetD32(y,0xa5a5a5a5,bytes/4));
+    CHECK(cuEventRecord(start,nullptr));
+    quant[i].run(f[i]);gemm[i].run(g[i]);
+    CHECK(cuEventRecord(end,nullptr));CHECK(cuEventSynchronize(end));
+    float dt;CHECK(cuEventElapsedTime(&dt,start,end));
+    if(it)ms[i]+=dt;
+    auto &out=(!it && !i)?ref:result;
+    CHECK(cuMemcpyDtoH(out.data(),y,ref.size()*4));
+    if(out!=ref){
+      auto ix=std::mismatch(ref.begin(),ref.end(),out.begin()).first-ref.begin();
+      fprintf(stderr,"packed mismatch at %zu: %08x vs %08x\n",size_t(ix),ref[ix],out[ix]);exit(9);
+    }
+  }
+  printf("packed M%d K%d N%d planes%d rank%d HB%d %.5f -> %.5f ms exact %zu bytes\n",
+         rows,k,n,planes,rank,hb,ms[0]/repeats,ms[1]/repeats,ref.size()*4);
+  CHECK(cuEventDestroy(start));CHECK(cuEventDestroy(end));
+}
+// Poison every stale ring slot. Uniform attention should see only
+// the visible suffix (value one), 512 global keys (two) and one sink.
+void replay_check(int rows,int end){
+  constexpr int keep=127;
+  P h=alloc(16),tok=alloc(rows*16),x=alloc(rows*40960),mix=alloc(rows*100);
+  std::vector<unsigned> meta(rows*4),residual(rows*10240),state(rows*25);
+  for(auto &v:residual)v=random_word();
+  for(auto &v:state)v=random_word();
+  for(int r=0;r<rows;r++){
+    meta[4*r]=(2<<20)+r;meta[4*r+1]=end-rows+r;meta[4*r+2]=1;meta[4*r+3]=rows;
+  }
+  put(h,std::vector<int>{0,0,0,rows});put(tok,meta);put(x,residual);put(mix,state);
+  auto launch=[](Job j){
+    CUfunction f;CHECK(cuModuleGetFunction(&f,image[1],j.name));j.run(f);
+  };
+  launch({"replay_compact",1,keep,1,256,{h,tok,x,mix}});
+  for(int r=rows-keep;r<rows;r++)meta[4*r+3]=keep;
+  auto check=[&](P ptr,const std::vector<unsigned>& src,int stride){
+    std::vector<unsigned> got(keep*stride);
+    CHECK(cuMemcpyDtoH(got.data(),ptr,got.size()*4));
+    if(!std::equal(got.begin(),got.end(),src.end()-got.size()))exit(10);
+  };
+  check(tok,meta,4);check(x,residual,10240);check(mix,state,25);
+  P window=alloc(1024*1024,0x447a447a),cache=alloc(512*1024,0x40004000);
+  P q=alloc(keep*65536),sink=alloc(64*4),sel=alloc(keep*512*4),y=alloc(keep*65536);
+  for(int i=end-keep;i<end;i++)CHECK(cuMemsetD32(window+(i&1023)*1024,0x3f803f80,256));
+  std::vector<int> ids(keep*512);
+  for(size_t i=0;i<ids.size();i++)ids[i]=i%512;
+  put(sel,ids);
+  launch({"attend_replay",64,keep,1,256,{tok,q,window,cache,sink,sel,y}});
+  std::vector<unsigned short> output(keep*32768);
+  CHECK(cuMemcpyDtoH(output.data(),y,output.size()*2));
+  for(int r=0;r<keep;r++)for(int head=0;head<64;head++)for(int i=0;i<448;i++){
+    unsigned bits=unsigned(output[(r*64+head)*512+i])<<16;
+    float value;std::memcpy(&value,&bits,4);
+    float want=head<32?0.f:float(r+1+1024)/float(r+1+513);
+    if(!std::isfinite(value)||fabsf(value-want)>0.0041f)exit(11);
+  }
+  printf("replay rows=%d end=%d tail=127 compact exact, poisoned ring passed\n",rows,end);
+}
 int main(int argc,char** argv){
   bool sparse=argc==5 && std::string(argv[4])=="sparse";
   bool quad=argc==5 && std::string(argv[4])=="quad";
-  if(argc!=4 && !sparse && !quad)return 1;
+  bool packed=argc==5 && std::string(argv[4])=="packed";
+  bool replay=argc==5 && std::string(argv[4])=="replay";
+  if(argc!=4 && !sparse && !quad && !packed && !replay)return 1;
   repeats=atoi(argv[3]);if(repeats<1)return 1;
   CHECK(cuInit(0));CUdevice dev;CHECK(cuDeviceGet(&dev,0));CUcontext ctx;
   CHECK(cuDevicePrimaryCtxRetain(&ctx,dev));CHECK(cuCtxSetCurrent(ctx));
   for(int i=0;i<2;i++)CHECK(cuModuleLoad(&image[i],argv[1+i]));
+  if(replay){
+    replay_check(254,1050);
+    replay_check(511,8191);
+    for(auto p:pool)CHECK(cuMemFree(p));
+    for(auto mod:image)CHECK(cuModuleUnload(mod));
+    CHECK(cuDevicePrimaryCtxRelease(dev));return 0;
+  }
+  if(packed){
+    packed_projection(512,1280,32768,1,0,10);
+    packed_projection(257,1280,32768,1,1,12);
+    packed_projection(512,4096,1024,8,1,10);
+    packed_projection(129,5120,1280,1,0,12);
+    packed_projection(128,1280,4096,1,1,10);
+    packed_projection(128,5120,512,1,0,10);
+    for(auto p:pool)CHECK(cuMemFree(p));
+    for(auto mod:image)CHECK(cuModuleUnload(mod));
+    CHECK(cuDevicePrimaryCtxRelease(dev));return 0;
+  }
   if(sparse){
     constexpr int rows=32,cap=540672;
     P tok=alloc(rows*16),q=alloc(rows*8192),iw=alloc(rows*64,0x3f003f00);

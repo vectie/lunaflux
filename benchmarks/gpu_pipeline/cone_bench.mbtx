@@ -138,6 +138,20 @@ fn ledger(rows : Int32) -> String {
 }
 
 ///|
+/// Put the lookup rule before the distractors and its operand late in
+/// the prompt, with a stale value in between. Keep test oracles literal.
+fn evidence(rows : Int32, first : String, last : String, ask : String) -> String {
+  let b = StringBuilder()
+  b.write_string(first + "\n")
+  for i in 0..<rows {
+    if i == rows * 4 / 5 { b.write_string(last + "\n") }
+    b.write_string("站点\{i+1} 登记号 \{10000+i*11}。\n")
+  }
+  b.write_string(ask)
+  b.to_string()
+}
+
+///|
 async fn main {
   let mode = @env.args().last().unwrap()
   if mode == "quality" {
@@ -165,6 +179,20 @@ async fn main {
       (
         "只输出数字：字符串 banana 中字母 a 出现了几次？", 8, "3",
       ),
+      ("只输出数字。Python 表达式 sum(i*i for i in range(5) if i%2==0) 的结果？", 12, "20"),
+      ("Only the result, no punctuation. Python: 'astronomy'[1:6:2]", 12, "srn"),
+      ("只输出数值。JavaScript 中 [2, 4, 6].reduce((a,x)=>a+x, 3) 等于多少？", 12, "15"),
+      ("只输出十进制整数。0x3F & 0x15 的结果？", 12, "21"),
+      ("小白排在小青之后，小黄排在小青之前。只输出第二名的姓名。", 12, "小青"),
+      ("只回答数字。夜里23点45分发车，次日0点17分到达，行驶几分钟？", 12, "32"),
+      ("只输出大写字母。A.0.09 B.0.8 C.0.70，哪项最大？", 12, "B"),
+      ("Only a number. If 3x + 7 = 40, what is x?", 12, "11"),
+      (evidence(67,"海棠的仓位是丙。","甲仓=510，乙仓=304，丙仓=827。","海棠对应哪个号码？只输出数字。"), 12, "827"),
+      (evidence(127,"北门原有 47 个箱子。","北门转出 9 个箱子，南门转出 12 个。","北门剩余多少箱？只输出数字。"), 12, "38"),
+      (evidence(203,"旧版本的密码是 167，更新记录优先。","更新记录：新密码为 539。","当前密码是什么？只输出数字。"), 12, "539"),
+      (evidence(265,"The active route is IX. Route IV is closed.","Route IV: Osaka. Route IX: Lima.","Name the active destination. Output only the city."), 12, "Lima"),
+      (evidence(393,"Python 函数定义：def f(x): return 3*x - 2","调用记录：a = f(9)，b = f(6)","只输出 a 的值。"), 12, "25"),
+      (evidence(530,"三月有效票据编号为 760234。","四月有效票据编号为 634791。","只输出三月有效票据编号。"), 12, "760234"),
     ]
     for i, item in questions {
       measure("q\{i}", 0, item.0, item.2, item.1, false)
@@ -175,8 +203,8 @@ async fn main {
       measure("cache", run, ledger(740), "6724,8159", 24, true, checkpoint~)
     }
   } else {
-    guard mode == "warm" || mode == "timed" else {
-      fail("expected quality, warm, timed or cache")
+    guard mode == "warm" || mode == "timed" || mode == "once" else {
+      fail("expected quality, warm, timed, once or cache")
     }
     let repeat = if mode == "timed" { 3 } else { 1 }
     for run in 1..<=repeat {

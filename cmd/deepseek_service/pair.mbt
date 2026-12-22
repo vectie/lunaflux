@@ -29,7 +29,7 @@ async fn open_peer(
           continue
         }
       }
-      guard marker == b"LFV7" else {
+      guard marker == b"LFV8" else {
         link.close()
         fail("TP protocol")
       }
@@ -39,7 +39,7 @@ async fn open_peer(
   }
   errdefer c.close()
   if g.tp == 1 {
-    c.write(b"LFV7")
+    c.write(b"LFV8")
   }
   let width = @buffer.Buffer()
   width.write_int_le(g.lanes.length())
@@ -48,6 +48,8 @@ async fn open_peer(
   width.write_int_le(g.pf.width)
   width.write_int_le(g.pf.heads)
   width.write_int_le(if g.pf.fp8 { 1 } else { 0 })
+  width.write_int_le(if g.pf.pack { 1 } else { 0 })
+  width.write_int_le(if g.pf.replay { 1 } else { 0 })
   c.write(width.to_bytes())
   guard le(c.read_exactly(4), 0) == g.lanes.length() else {
     fail("TP lane mismatch")
@@ -58,7 +60,7 @@ async fn open_peer(
   guard le(c.read_exactly(4), 0) == (if g.batch.enabled { 1 } else { 0 }) else {
     fail("TP pack mode mismatch")
   }
-  guard c.read_exactly(12) == width.to_bytes()[12:].to_owned() else {
+  guard c.read_exactly(20) == width.to_bytes()[12:].to_owned() else {
     fail("TP prefill plan mismatch")
   }
   c.write(pair.hello)
@@ -195,7 +197,8 @@ async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
     let head = (raw_n & 0x10000) != 0
     let depth = if (raw_n & CONE_FLAG) != 0 {
       let limit = le(c.read_exactly(4), 0)
-      guard limit >= 20 && limit < 40 && limit % 4 == 0 else {
+      guard (limit >= 20 && limit < 40 && limit % 4 == 0) ||
+        (g.pf.replay && (limit == REPLAY_BODY || limit == REPLAY_END)) else {
         fail("TP cone depth")
       }
       limit
@@ -234,7 +237,8 @@ async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
       stage_local(g, t, history, ids, false, b"", other=Some(histories[second]))
       continue
     }
-    guard valid_tp(pos, n) || (depth == 20 && n == g.pf.width && !head) else {
+    guard valid_tp(pos, n) ||
+      (depth < 40 && !head && g.pf.valid_cut(pos, n, depth)) else {
       fail("invalid TP batch")
     }
     rewind(history, pos)
@@ -288,7 +292,7 @@ async fn verify_rows(
 ) -> Array[Int32] {
   let n = ids.length()
   guard valid_tp(history.length(), n) ||
-    (depth == 20 && n == g.pf.width && !head) else {
+    (depth < 40 && !head && g.pf.valid_cut(history.length(), n, depth)) else {
     fail("invalid TP batch")
   }
   let msg = @buffer.Buffer()

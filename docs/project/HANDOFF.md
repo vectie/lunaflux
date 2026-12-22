@@ -1,5 +1,13 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-22 · [Packed prefill and 127-row replay](../DEEPSEEK_1214_REPLAY.md)
+
+- LFV8 peers must agree on packed weights and replay. A mixed pair cannot interpret the new strip codes. Keep the original EXL3 weights for short steps. Provision the extra packed allocation on both ranks before enabling it.
+- Codes 18 and 19 describe replay messages. Comparing them directly with a layer number stopped the encoder early, returned stale content and then failed the next request. Only real cone cuts at or above 20 can terminate the layer loop. Test two different long prompts consecutively.
+- On the last strip apply replay masking only after layer 19. Applying it to the encoder skipped key writes, mixed 8-block and 64-block head dispatch, and could exceed the 640 attention entries. Exercise a partially filled final strip after at least one earlier strip.
+- The layer-20 compressor needs only collapse, and the tail still needs the prior mixing coefficients. Running the whole branch here overwrites them. A replay row must see only its causal local predecessors inside the replay, while global keys retain absolute positions.
+- Keep full-mode prefix seals, paged turns, images and paired lanes on their ordinary path. Use the benchmark client's `once` mode for one AB pair. Its `timed` mode intentionally still performs the legacy three rounds.
+
 ## 2026-12-22 · [DeepSeek 1214 cold prefill](../DEEPSEEK_1214_CONE.md)
 
 - Upgrade the executable and cubin on both TP ranks together. LFV7 carries the active decoder depth. Size the RoCE startup test from the entire allocated row capacity. Filling a single 512-row stripe and checking a wider allocation produces a false expert-stripe mismatch.

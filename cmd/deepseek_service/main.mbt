@@ -89,7 +89,9 @@ async fn main {
         book: None,
         recovery: recovery_domain(
           files,
-          if pf.fp8 {
+          if pf.pack {
+            digest + "/packed-e4"
+          } else if pf.fp8 {
             digest + "/e4"
           } else {
             digest
@@ -150,6 +152,7 @@ async fn main {
         defer peer.close()
         probe_wire(gpu)
         gpu.load(root, files, rank)
+        gpu.pack_prefill()
         peer.write(b"OK")
         guard peer.read_exactly(2) == b"OK" else { fail("TP load failed") }
         gpu.resume_prefixes(peer)

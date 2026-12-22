@@ -141,7 +141,15 @@ async fn generate(
   let mut owns_turn = false
   let mut interrupted = false
   let mut queued = false
-  let eligible = g.batch.enabled &&
+  // Never export an approximate local window or reuse a full-mode seal.
+  let replay = g.pf.replay &&
+    !g.large[lane] &&
+    reused == 0 &&
+    spans.is_empty() &&
+    !chat.cache_prompt.unwrap_or(false) &&
+    ids.length() > CHUNK
+  let eligible = !replay &&
+    g.batch.enabled &&
     spans.is_empty() &&
     reused == 0 &&
     ids.length() > 2 * CHUNK
@@ -179,7 +187,12 @@ async fn generate(
     }
     // A turn ahead of us may have advanced this history.
     let pos = history.length()
-    let (n, depth) = if g.tp >= 0 {
+    let (n, depth) = if replay {
+      g.pf.replay_strip(
+        ids.length() - pos,
+        g.prefill.pending_priority() || g.share.active > 0,
+      )
+    } else if g.tp >= 0 {
       g.pf.strip(
         pos,
         ids.length(),
