@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-23 · [DeepSeek 1214 expert prefill repair](../DEEPSEEK_1214_EXPERT_FIX.md)
+
+- W2 trellises are split along K, while SU retains all 2,304 channels. Index Gate, Up and SU with the same rank offset. Keep SwiGLU clipping and BF16 rounding before the SU scale. A rank-zero fixture or identical scales on both halves masks the regression.
+- Use the untimed `verify` mode with the pre-fusion and candidate cubins. Upgrade both ranks and their cubins together. The paired K32 activation layout requires the corresponding reader. A single 1,024-row replay strip has a depth code and no second-lane header.
+- The repaired build reproduces the 28 scored answers of `035c29296`. The 2,500 input tokens/s goal remains open. Keep client first-content time and actual answers together.
+
 ## 2026-12-22 · [Packed prefill and 127-row replay](../DEEPSEEK_1214_REPLAY.md)
 
 - LFV8 peers must agree on packed weights and replay. A mixed pair cannot interpret the new strip codes. Keep the original EXL3 weights for short steps. Provision the extra packed allocation on both ranks before enabling it.

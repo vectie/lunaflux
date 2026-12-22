@@ -39,7 +39,9 @@ test "pack only complete cold chunks and leave the checkpoint to its owner" {
 ///|
 test "batch dispatch keeps state private and shares projections" {
   for
-    k in ["save_kv", "pool2", "index_key", "attend_prefill_pair", "mtp_save_kv"] {
+    k in [
+      "save_kv", "pool2", "index_key", "attend_prefill_pair", "attend_tc32", "mtp_save_kv",
+    ] {
     assert_true(separate_state(k))
   }
   for

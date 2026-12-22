@@ -25,6 +25,7 @@ fn attention() -> String {
     $|}
     $|OP window_end(const int* t,const B* linear,B* ring){
     $|  int j=t[3]-1024+blockIdx.y;
+    $|  if(j<0)return;
     $|  FOR(i,512)ring[((t[1]+j)&1023)*512+i]=linear[(j+128)*512+i];
     $|}
     $|OP window_clear_tail(const int* t,B* ring){

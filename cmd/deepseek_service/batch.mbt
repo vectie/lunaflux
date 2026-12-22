@@ -101,6 +101,7 @@ fn separate_state(symbol : String) -> Bool {
     | "index_key"
     | "attend_prefill_pair"
     | "attend_prefill_quad"
+    | "attend_tc32"
     | "mtp_save_kv" => true
     _ => false
   }

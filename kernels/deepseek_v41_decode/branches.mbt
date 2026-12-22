@@ -21,6 +21,13 @@ fn branches() -> String {
     $|  return r;
     $|}
     $|__device__ float sig(float x){ return 1.f/(1.f+expf(-x)); }
+    $|// W2 trellises are sharded along K. SU retains both 1152-channel halves.
+    $|// Clip before SwiGLU, round the product to BF16 before the SU scale.
+    $|__device__ __forceinline__ float down_input(B gate,B up,__half su){
+    $|  float g=fminf(10.f,float(gate));
+    $|  float u=fminf(10.f,fmaxf(-10.f,float(up)));
+    $|  return float(B(g*sig(g)*u))*float(su);
+    $|}
     $|__device__ bool visual_row(const int* t){return (t[4*blockIdx.y]&0xfffff)==129280;}
     $|OP embed(const int* t,const B* emb,B* x,float* prior,const B* visual){
     $|  bool image=visual_row(t);

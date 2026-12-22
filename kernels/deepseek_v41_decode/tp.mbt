@@ -37,6 +37,26 @@ fn tp() -> String {
     $|}
     $|OP tp_act(const Pair* p,const int* t,B* x){stripes<1152,7,128>(p,t,x);}
     $|OP tp_eng(const Pair* p,const int* t,B* x){stripes<3072,1,256>(p,t,x);}
+    $|// Pack/receive have one CTA per row. The middle kernel obtains the
+    $|// exact tail extent from the same launch height, with a single publisher.
+    $|template<int Width,bool Receive>
+    $|__device__ __forceinline__ void eng_copy(const Pair* p,uint4* x){
+    $|  int row=blockIdx.y, side=int(p->rank)^int(Receive);
+    $|  x+=(2*row+side)*Width;
+    $|  if constexpr(Receive){
+    $|    const uint4* src=p->rx+(p->db[4]&1)*524288+row*Width;
+    $|    FOR(i,Width)x[i]=src[i];
+    $|  }else{
+    $|    uint4* dst=p->tx+row*Width;
+    $|    FOR(i,Width)dst[i]=x[i];
+    $|  }
+    $|}
+    $|OP tp_eng_pack(const Pair* p,uint4* x){eng_copy<384,false>(p,x);}
+    $|OP tp_eng_exchange(const Pair* p){if(!blockIdx.y)exchange_pair(p,gridDim.y*384);}
+    $|OP tp_eng_receive(const Pair* p,uint4* x){eng_copy<384,true>(p,x);}
+    $|OP tp_eng_out_pack(const Pair* p,uint4* x){eng_copy<1600,false>(p,x);}
+    $|OP tp_eng_out_exchange(const Pair* p){if(!blockIdx.y)exchange_pair(p,gridDim.y*1600);}
+    $|OP tp_eng_out_receive(const Pair* p,uint4* x){eng_copy<1600,true>(p,x);}
     $|OP f16mv_tp_eng(const B* x,const __half* w,B* y,const Pair* p,const int* tok){
     $|  int total_rows=tok[3];
     $|  int m=blockIdx.x*8+threadIdx.x/32;

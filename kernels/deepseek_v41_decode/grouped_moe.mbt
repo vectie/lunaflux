@@ -403,10 +403,7 @@ fn grouped_moe() -> String {
     $|  int i=blockIdx.x*128+threadIdx.x;
     $|  int gi=side>=0?(side*1152+i):i;
     $|  gate+=slot*4608;const B* up=gate+2304;
-    $|  float g=fminf(10.f,float(gate[gi]));
-    $|  float a=float(B(g*sig(g)*fminf(10.f,fmaxf(-10.f,float(up[gi])))));
-    $|  int su_off=side>=0?(side*1152):0;
-    $|  float v=a*float(((const __half*)(base+d.su))[su_off+i]);
+    $|  float v=down_input(gate[gi],up[gi],((const __half*)(base+d.su))[gi]);
     $|  hx[slot*(gridDim.x*128)+i]=wht(v,tmp);
     $|}
     $|OP swiglu_transform_h(const char* base,const Matrix* m,const int* ids,const B* gate,__half* hx,const int* t){
@@ -418,10 +415,7 @@ fn grouped_moe() -> String {
     $|  int i=blockIdx.x*128+threadIdx.x;
     $|  int gi=side>=0?(side*1152+i):i;
     $|  gate+=(long long)slot*4608;const B* up=gate+2304;
-    $|  float g=fminf(10.f,float(gate[gi]));
-    $|  float a=float(B(g*sig(g)*fminf(10.f,fmaxf(-10.f,float(up[gi])))));
-    $|  int su_off=side>=0?(side*1152):0;
-    $|  float v=a*float(((const __half*)(base+d.su))[su_off+i]);
+    $|  float v=down_input(gate[gi],up[gi],((const __half*)(base+d.su))[gi]);
     $|  hx[(long long)slot*(gridDim.x*128)+i]=__float2half_rn(wht(v,tmp));
     $|}
   code

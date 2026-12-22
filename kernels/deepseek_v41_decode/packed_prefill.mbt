@@ -321,54 +321,64 @@ fn packed_prefill() -> String {
     $|    }
     $|  }
     $|}
-    $|// Row-batched FP8 E4M3 transform for 12 routed MoE slots: reads x[r, c] ONCE (12x fewer CTAs & x reads!).
-    $|OP transform_e4_moe(const char* base,const Matrix* m,const int* ids,const B* x,unsigned char* hx_e4){
-    $|  __shared__ float tmp[128];
-    $|  __shared__ __align__(16) __half h[128];
-    $|  int i=threadIdx.x, r=blockIdx.y, c=128*blockIdx.x+i;
-    $|  float xv=float(__ldg(x+(long long)r*H+c));
+    $|// One warp owns 128 contiguous channels. The first two butterflies
+    $|// are local, the next five shuffle registers. Same order as wht().
+    $|__device__ __forceinline__ unsigned warp_wht_e4(float (&v)[4]){
+    $|  int lane=threadIdx.x&31;
+    $|  float a=v[0]+v[1],b=v[0]-v[1],c=v[2]+v[3],d=v[2]-v[3];
+    $|  float x[4]={a+c,b+d,a-c,b-d};
     $|  #pragma unroll
-    $|  for(int j=0;j<6;j++){
-    $|    int e=ids[r*6+j];
-    $|    if(e<0)continue;
+    $|  for(int step=1;step<32;step*=2){
     $|    #pragma unroll
-    $|    for(int b=0;b<2;b++){
-    $|      Matrix d=m[3*e+b];
-    $|      float v=xv*float(__ldg(((const __half*)(base+d.su))+c));
-    $|      h[i]=__float2half_rn(wht(v,tmp));
-    $|      __syncthreads();
-    $|      if(i<32){
-    $|        unsigned q=e4_quad(*(const uint2*)(h+i*4));
-    $|        reinterpret_cast<unsigned*>(hx_e4+(long long)(r*12+2*j+b)*H+blockIdx.x*128)[i]=q;
-    $|      }
-    $|      __syncthreads();
+    $|    for(int j=0;j<4;j++){
+    $|      float peer=__shfl_xor_sync(0xffffffffu,x[j],step);
+    $|      x[j]=(lane&step)?peer-x[j]:x[j]+peer;
     $|    }
     $|  }
+    $|  __half2 lo=__floats2half2_rn(x[0],x[1]),hi=__floats2half2_rn(x[2],x[3]);
+    $|  return e4_quad(make_uint2(__half_as_ushort(lo.x)|(unsigned(__half_as_ushort(lo.y))<<16),
+    $|                            __half_as_ushort(hi.x)|(unsigned(__half_as_ushort(hi.y))<<16)));
     $|}
-    $|// Fused SwiGLU + WHT + linear FP8 E4M3 for 6 routed slots (Down) + FP16/E4M3 for shared slot 6.
-    $|OP swiglu_transform_e4(const char* base,const Matrix* m,const int* ids,const B* gu,unsigned char* hx_e4,uint2* sh_e4,const Pair* pair){
-    $|  __shared__ float tmp[128];
-    $|  __shared__ __align__(16) __half h[128];
-    $|  int i=threadIdx.x, r=blockIdx.y, s=blockIdx.z, c=128*blockIdx.x+i;
-    $|  int shift=int(pair->rank)*1152;
-    $|  int e=(s==6)?384:ids[r*6+s];
+    $|// Each MMA lane needs K[4*i..4*i+3] and K[4*i+16..4*i+19].
+    $|// Place those four-byte groups together for one aligned uint2 load.
+    $|__device__ __forceinline__ int moe_word(int lane){
+    $|  return (lane&24)+2*(lane&3)+((lane>>2)&1);
+    $|}
+    $|OP transform_e4_moe(const char* base,const Matrix* m,const int* ids,const B* x,unsigned* hx){
+    $|  int lane=threadIdx.x&31,r=blockIdx.y,c=128*blockIdx.x+4*lane;
+    $|  uint2 input=__ldg((const uint2*)(x+(long long)r*H+c));
+    $|  #pragma unroll
+    $|  for(int slot=threadIdx.x/32;slot<12;slot+=4){
+    $|    int e=ids[r*6+slot/2];
+    $|    if(e<0)continue;
+    $|    auto su=(const __half*)(base+m[3*e+slot%2].su);
+    $|    uint2 scale=__ldg((const uint2*)(su+c));
+    $|    float v[4];
+    $|    #pragma unroll
+    $|    for(int j=0;j<4;j++)v[j]=float(((const B*)&input)[j])*float(((const __half*)&scale)[j]);
+    $|    hx[(long long)(r*12+slot)*(H/4)+blockIdx.x*32+moe_word(lane)]=warp_wht_e4(v);
+    $|  }
+    $|}
+    $|OP swiglu_transform_e4(const char* base,const Matrix* m,const int* ids,const B* gu,unsigned* hx,unsigned* sh,const Pair* pair){
+    $|  int lane=threadIdx.x&31,r=blockIdx.y,s=blockIdx.z*4+threadIdx.x/32;
+    $|  if(s>=7)return;
+    $|  int e=s==6?384:ids[r*6+s];
     $|  if(e<0)return;
-    $|  const B* g=gu+(long long)(r*14+2*s)*2304+shift;
-    $|  const B* u=gu+(long long)(r*14+2*s+1)*2304+shift;
-    $|  float gv=float(__ldg(g+c)), uv=float(__ldg(u+c));
-    $|  float sw=(gv/(1.f+expf(-gv)))*uv;
-    $|  float v=sw*float(__ldg(((const __half*)(base+m[3*e+2].su))+c));
-    $|  h[i]=__float2half_rn(wht(v,tmp));
-    $|  __syncthreads();
+    $|  int gi=int(pair->rank)*1152+128*blockIdx.x+4*lane;
+    $|  const B* g=gu+(long long)(r*7+s)*4608+gi;
+    $|  auto su=(const __half*)(base+m[3*e+2].su);
+    $|  uint2 gate=__ldg((const uint2*)g),up=__ldg((const uint2*)(g+2304));
+    $|  uint2 scale=__ldg((const uint2*)(su+gi));
+    $|  float v[4];
+    $|  #pragma unroll
+    $|  for(int j=0;j<4;j++)
+    $|    v[j]=down_input(((const B*)&gate)[j],((const B*)&up)[j],((const __half*)&scale)[j]);
+    $|  unsigned q=warp_wht_e4(v);
     $|  if(s==6){
-    $|    if(i<16){
-    $|      int t=i/4, j=t*32+(i%4)*4;
-    $|      int off=(((r/8)*(1152/32)+blockIdx.x*4+t)*32)+(r%8)*4+i%4;
-    $|      sh_e4[off]=make_uint2(e4_quad(*(const uint2*)(h+j)),e4_quad(*(const uint2*)(h+j+16)));
-    $|    }
-    $|  }else if(i<32){
-    $|    unsigned q=e4_quad(*(const uint2*)(h+i*4));
-    $|    reinterpret_cast<unsigned*>(hx_e4+(long long)(r*6+s)*1152+blockIdx.x*128)[i]=q;
+    $|    int off=((r/8)*(1152/32)+blockIdx.x*4+lane/8)*32+(r%8)*4+lane%4;
+    $|    sh[2*off+((lane>>2)&1)]=q;
+    $|  }else{
+    $|    hx[(long long)(r*6+s)*(1152/4)+blockIdx.x*32+moe_word(lane)]=q;
     $|  }
     $|}
     $|#endif

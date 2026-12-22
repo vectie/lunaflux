@@ -79,6 +79,16 @@ fn GPU::exchange(g : GPU, symbol : String, key : String) -> Unit raise {
         }
       }
       g.rows = saved
+    } else if g.rows >= KEEP && (symbol == "tp_eng" || symbol == "tp_eng_out") {
+      // Pack and receive in parallel. Only the exchange publishes to RoCE.
+      let step = eng_span(key)
+      for start = 0; start < g.rows; start = start + step {
+        let n = step.min(g.rows - start)
+        let args = ["link", "\{key}/\{start}"]
+        g.emit(symbol + "_pack", 1, args, n, 1, false)
+        g.emit(symbol + "_exchange", 1, ["link"], n, 1, false)
+        g.emit(symbol + "_receive", 1, args, n, 1, false)
+      }
     } else {
       g.run(symbol, 1, ["link", "token", key], reuse=g.rows)
     }
@@ -117,7 +127,7 @@ fn GPU::plan(
     rows != 32 &&
     rows != 8
   let tag = if is_dyn { "dyn:" } else { "" }
-  let direct = rows == PACKED_ROWS || pos + rows <= DIRECT_KEYS
+  let direct = g.batch.second >= 0 || pos + rows <= DIRECT_KEYS
   let key = "\{tag}\{depth}/\{direct}/\{g.lane}/\{g.batch.second}/\{rows}/\{sparse}/\{head}/\{g.large[g.lane]}/\{fault}"
   if g.graphs.get(key) is Some(q) {
     if fault {

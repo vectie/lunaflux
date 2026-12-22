@@ -149,6 +149,22 @@ test "TP prefill flags cannot alias the draft bit or another resident" {
 }
 
 ///|
+test "direct score stripes and Engram transfers fit their physical buffers" {
+  assert_true(CHUNK * DIRECT_KEYS <= CAPACITY * 32)
+  for (key, bytes) in [("eng1", 6144), ("eng14", 6144), ("eng_out", 25600)] {
+    let step = eng_span(key)
+    assert_true(step * bytes <= 8 * 1024 * 1024)
+    for rows in [127, 256, 512, 637, 1024, 2048, 4096] {
+      let mut total = 0
+      for start = 0; start < rows; start = start + step {
+        total += step.min(rows - start)
+      }
+      assert_eq(total, rows)
+    }
+  }
+}
+
+///|
 test "bounded replay covers every input once, reserves a disjoint tail and one head" {
   for width in [512, 2048, 4096] {
     let pf : PrefillPlan = {

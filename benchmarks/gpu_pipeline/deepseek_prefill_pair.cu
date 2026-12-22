@@ -189,16 +189,111 @@ void replay_check(int rows,int end){
   }
   printf("replay rows=%d end=%d tail=127 compact exact, poisoned ring passed\n",rows,end);
 }
+// Untimed device regression. Pass the pre-fusion reference cubin first.
+// Exercise both TP halves, every expert slot, saturation and a partial tile.
+static void execute(int revision, Job job){
+  CUfunction f;
+  CHECK(cuModuleGetFunction(&f,image[revision],job.name));
+  job.run(f);
+}
+static void exact(const char* what,P a,P b,int size){
+  std::vector<unsigned> x(size/4),y(size/4);
+  CHECK(cuMemcpyDtoH(x.data(),a,size));
+  CHECK(cuMemcpyDtoH(y.data(),b,size));
+  auto it=std::mismatch(x.begin(),x.end(),y.begin()).first;
+  if(it!=x.end()){
+    size_t i=it-x.begin();
+    fprintf(stderr,"%s word %zu: %08x != %08x\n",what,i,x[i],y[i]);exit(15);
+  }
+}
+static void moe_equivalence(){
+  constexpr int rows=19,H=5120,half=1152,gu_bytes=rows*14*2304*2;
+  constexpr int tr=H*half*6/16, stride=tr+4*H, sh_bytes=24*half;
+  P w=alloc(stride*3),m=alloc(385*3*32),pair=alloc(32),tok=alloc(16);
+  std::vector<long long> desc;
+  for(int expert=0;expert<385;expert++)for(int b=0;b<3;b++){
+    int base=b*stride;
+    desc.insert(desc.end(),{base,base+tr,base+tr+2*H,6});
+  }
+  put(m,desc);
+  for(int b=0;b<3;b++){
+    randomize(w+b*stride,tr,~0u,0);
+    // Nonuniform scales with opposite signs on each half of Down SU.
+    std::vector<unsigned short> scales(2*H);
+    for(int i=0;i<2*H;i++)scales[i]=0x2400+(random_word()&1023);
+    if(b==2)for(int i=half;i<2*half;i++)scales[i]|=0x8000;
+    put(w+b*stride+tr,scales);
+  }
+  P ids=alloc(rows*6*4),eid=alloc(24),meta=alloc(24),slots=alloc(rows*6*4);
+  std::vector<int> route(rows*6),members,experts,counts;
+  for(int e=0;e<6;e++){
+    experts.push_back(e);counts.push_back((e*rows<<6)|rows);
+    for(int r=0;r<rows;r++){
+      int pick=r*6+(e+r)%6;route[pick]=e;members.push_back(pick);
+    }
+  }
+  put(ids,route);put(eid,experts);put(meta,counts);put(slots,members);
+  P x=alloc(rows*H*2),gu=alloc(gu_bytes);
+  randomize(x,rows*H*2,0x807f807fu,0x3f003f00u);
+  randomize(gu,gu_bytes,0x81ff81ffu,0x40004000u);
+  P old=alloc(rows*14*H*2),packed=alloc(rows*12*H);
+  P y[2]={alloc(rows*7*H*2),alloc(rows*7*H*2)};
+  P sh0=alloc(sh_bytes),sh1=alloc(sh_bytes);
+  for(int rank:{0,1}){
+    put(pair,std::vector<long long>{0,0,0,rank});
+    put(tok,std::vector<int>{(rank+1)<<20,0,1,rows});
+    execute(0,{"transform_h",40,rows,14,128,{w,m,ids,x,old,tok}});
+    execute(1,{"transform_e4_moe",40,rows,1,128,{w,m,ids,x,packed}});
+    auto project=[&](int blocks,int planes){
+      execute(0,{"mat_moe_prefill_e4_hb6",blocks,6,planes,128,{w,m,eid,meta,slots,old,y[0],pair}});
+      execute(1,{"mat_moe_prefill_u8_hb6",blocks,6,planes,128,{w,m,eid,meta,slots,packed,y[1],pair}});
+      exact(planes==2?"Gate/Up":"Down",y[0],y[1],planes==2?gu_bytes:rows*7*H*2);
+    };
+    project(9,2);
+    execute(0,{"swiglu_transform_h",9,rows,7,128,{w,m,ids,gu,old,tok}});
+    execute(0,{"pack_hx_e4_sh_down",9,rows,1,128,{old,sh0}});
+    execute(1,{"swiglu_transform_e4",9,rows,2,128,{w,m,ids,gu,packed,sh1,pair}});
+    exact("shared Down",sh0,sh1,sh_bytes);
+    project(40,1);
+    printf("rank %d routed Gate/Up and Down, shared Down exact\n",rank);
+  }
+}
+static void direct_equivalence(){
+  constexpr int rows=32,n=16384;
+  P tok=alloc(rows*16),q=alloc(rows*8192),iw=alloc(rows*64),keys=alloc(n*256);
+  P score=alloc(rows*540672*4),compact=alloc(rows*n*4),list=alloc(rows*2048*4);
+  P sel0=alloc(rows*2048),sel1=alloc(rows*2048);
+  std::vector<int> tokens;
+  for(int i=0;i<rows;i++)tokens.insert(tokens.end(),{0,i<16?510+i:n-rows+i,1,rows});
+  put(tok,tokens);
+  randomize(q,rows*8192,0x807f807fu,0x3f003f00u);
+  randomize(keys,n*256,0x807f807fu,0x3f003f00u);
+  randomize(iw,rows*64,0x807f807fu,0x3f003f00u);
+  execute(0,{"index_score_mma",256,rows,1,256,{tok,q,iw,keys,list,score}});
+  execute(0,{"pick_keys",1,rows,1,256,{tok,score,list,sel0}});
+  execute(1,{"index_score_direct",16,rows,1,256,{tok,q,iw,keys,list,compact}});
+  execute(1,{"pick_direct",1,rows,1,256,{tok,compact,sel1}});
+  exact("direct shortlist",sel0,sel1,rows*2048);
+  puts("direct shortlist exact through 16384");
+}
 int main(int argc,char** argv){
+  bool verify=argc==4 && std::string(argv[3])=="verify";
   bool sparse=argc==5 && std::string(argv[4])=="sparse";
   bool quad=argc==5 && std::string(argv[4])=="quad";
   bool packed=argc==5 && std::string(argv[4])=="packed";
   bool replay=argc==5 && std::string(argv[4])=="replay";
   if(argc!=4 && !sparse && !quad && !packed && !replay)return 1;
-  repeats=atoi(argv[3]);if(repeats<1)return 1;
+  repeats=atoi(argv[3]);if(!verify && repeats<1)return 1;
   CHECK(cuInit(0));CUdevice dev;CHECK(cuDeviceGet(&dev,0));CUcontext ctx;
   CHECK(cuDevicePrimaryCtxRetain(&ctx,dev));CHECK(cuCtxSetCurrent(ctx));
   for(int i=0;i<2;i++)CHECK(cuModuleLoad(&image[i],argv[1+i]));
+  if(verify){
+    moe_equivalence();
+    direct_equivalence();
+    for(auto p:pool)CHECK(cuMemFree(p));
+    for(auto mod:image)CHECK(cuModuleUnload(mod));
+    CHECK(cuDevicePrimaryCtxRelease(dev));return 0;
+  }
   if(replay){
     replay_check(254,1050);
     replay_check(511,8191);

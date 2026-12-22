@@ -210,7 +210,7 @@ async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
       g.control_peer(c, pos, history)
       continue
     }
-    if n == PACKED_ROWS {
+    if n == PACKED_ROWS && depth == 40 {
       let ext = c.read_exactly(8)
       let second = le(ext, 0)
       let offset = le(ext, 4)

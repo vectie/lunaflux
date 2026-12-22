@@ -257,7 +257,7 @@ fn prefill_pair() -> String {
     $|  __shared__ float row_m[32], row_l[32], row_alpha[32];
     $|  B* qrow=q+(long long)blockIdx.y*32768+h0*512;
     $|  FOR(j,n){
-    $|    int off=j<nw?(Replay?((pos-int(blockIdx.y)+j)&1023):(t[3]>1024?(128+int(blockIdx.y)+j+128*((pos-j)/128)-pos):((j+128*((pos-j)/128))&1023))):(nc>512?sel[j-nw]:j-nw);
+    $|    int off=j<nw?(Replay?((pos-int(blockIdx.y)+j)&1023):(gridDim.y+127>1024?(128+int(blockIdx.y)+j+128*((pos-j)/128)-pos):((j+128*((pos-j)/128))&1023))):(nc>512?sel[j-nw]:j-nw);
     $|    offsets[j]=512*off;
     $|  }
     $|  #pragma unroll
@@ -289,10 +289,11 @@ fn prefill_pair() -> String {
     $|    #pragma unroll
     $|    for(int kk=0;kk<128;kk+=16){
     $|      int kc=k_start+kk;
-    $|      unsigned a0=__ldg(reinterpret_cast<const unsigned*>(qa0+kc+2*tig));
-    $|      unsigned a1=__ldg(reinterpret_cast<const unsigned*>(qa1+kc+2*tig));
-    $|      unsigned a2=__ldg(reinterpret_cast<const unsigned*>(qa0+kc+2*tig+8));
-    $|      unsigned a3=__ldg(reinterpret_cast<const unsigned*>(qa1+kc+2*tig+8));
+    $|      // Q was rotated in this CTA. Use coherent reads after the barrier.
+    $|      unsigned a0=*reinterpret_cast<const unsigned*>(qa0+kc+2*tig);
+    $|      unsigned a1=*reinterpret_cast<const unsigned*>(qa1+kc+2*tig);
+    $|      unsigned a2=*reinterpret_cast<const unsigned*>(qa0+kc+2*tig+8);
+    $|      unsigned a3=*reinterpret_cast<const unsigned*>(qa1+kc+2*tig+8);
     $|      unsigned b00=*reinterpret_cast<const unsigned*>(&kv_s[gid][kc+2*tig]);
     $|      unsigned b01=*reinterpret_cast<const unsigned*>(&kv_s[gid][kc+2*tig+8]);
     $|      asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};"
@@ -419,7 +420,8 @@ fn prefill_pair() -> String {
     $|  }
     $|}
     $|// Tensor Core BF16 m16n8k16 sparse index scorer: each of 8 warps scores 8 keys/iter (64 keys/CTA/iter).
-    $|OP index_score_mma(const int* t,const B* q,const B* iw,const B* keys,const int* list,float* score){
+    $|template<int Pitch>
+    $|__device__ __forceinline__ void score_mma(const int* t,const B* q,const B* iw,const B* keys,const int* list,float* score){
     $|  const int r=blockIdx.y,n=visible(t,r),tid=threadIdx.x,warp=tid>>5,lane=tid&31;
     $|  const int gid=lane>>2,tig=lane&3;
     $|  const bool refine=gridDim.z==2 && n>8*shortlist;
@@ -467,10 +469,22 @@ fn prefill_pair() -> String {
     $|    s_odd +=__shfl_xor_sync(0xffffffff,s_odd,16);
     $|    if(!gid){
     $|      int k0=base+2*tig, k1=k0+1;
-    $|      score[(long long)r*capacity+j+2*tig]=(k0<n)?s_even:-INFINITY;
-    $|      score[(long long)r*capacity+j+2*tig+1]=(k1<n)?s_odd:-INFINITY;
+    $|      score[(long long)r*Pitch+j+2*tig]=(k0<n)?s_even:-INFINITY;
+    $|      score[(long long)r*Pitch+j+2*tig+1]=(k1<n)?s_odd:-INFINITY;
     $|    }
     $|  }
+    $|}
+    $|OP index_score_mma(const int* t,const B* q,const B* iw,const B* keys,const int* list,float* score){
+    $|  score_mma<capacity>(t,q,iw,keys,list,score);
+    $|}
+    $|// With all keys directly addressable, 512 query rows fit the existing
+    $|// scratch. Preserve the full row stride for the two-stage long path.
+    $|OP index_score_direct(const int* t,const B* q,const B* iw,const B* keys,const int* list,float* score){
+    $|  score_mma<8*shortlist>(t,q,iw,keys,list,score);
+    $|}
+    $|OP pick_direct(const int* t,const float* score,int* sel){
+    $|  int r=blockIdx.y,n=visible(t,r);
+    $|  if(n>top)select_keys<top>(score+r*(8*shortlist),n,sel+r*top,nullptr);
     $|}
   code
 }

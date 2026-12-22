@@ -96,7 +96,9 @@ fn GPU::attention(
   g.project(a + "wkv", "in", "kv", 5120, 512)
   let slot = if g.tp >= 0 { l } else { l % 20 }
   let win = "window\{slot}"
-  let wide = g.rows > PACKED_ROWS
+  // A single strip still needs the previous 127 keys when writing KV.
+  // Paired requests have two independent CHUNK-sized windows.
+  let wide = g.batch.second < 0 && g.rows + KEEP > RING_BYTES / 1024
   if wide {
     g.emit("window_begin", 1, ["token", win, "linear_kv"], 128, 1, false)
   }
@@ -156,6 +158,27 @@ fn GPU::attention(
         g.run("pick_blocks", 1, ["token", "maxima", "list"])
       }
       g.run("pick_keys", 1, ["token", "score", "list", "sel"], slots=stages)
+    } else if direct && g.rows >= KEEP && g.batch.second < 0 {
+      // One score plane holds CHUNK * DIRECT_KEYS floats without increasing
+      // scratch. Each CTA reuses the query across its grid-stride key loop.
+      let rows = g.rows
+      let tok = g.token
+      for start = 0; start < rows; start = start + CHUNK {
+        let s = start / 32
+        g.rows = (rows - start).min(CHUNK)
+        g.token = tok + "_s\{s}"
+        g.run("index_score_direct", 16, [
+          "token",
+          "iq_s\{s}",
+          "iw_s\{s}",
+          "keys\{src}",
+          "list_s\{s}",
+          "score",
+        ])
+        g.run("pick_direct", 1, ["token", "score", "sel_s\{s}"])
+      }
+      g.token = tok
+      g.rows = rows
     } else {
       let saved_rows = g.rows
       let saved_tok = g.token
@@ -342,7 +365,7 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
     let sh_packed = g.pf.pack && saved >= KEEP && g.batch.second < 0
     let moe_jobs = (saved * 6).min(384 + saved * 6 / 32)
     if moe_e4 && sh_packed {
-      // Row-batched linear FP8 E4M3 transform on 12 routed slots (reads x once, 126 MB vs 294 MB).
+      // Four warps pack the twelve Gate/Up inputs into paired K32 fragments.
       g.run("transform_e4_moe", 5120 / 128, [g.shard, f, "ids", "in", "hx"])
       g.rows = moe_jobs
       g.run(
@@ -371,7 +394,7 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
         "swiglu_transform_e4",
         9,
         [g.shard, f, "ids", "gu", "hx", "x_e4", "link"],
-        slots=7,
+        slots=2, // Four independent slots per block, last warp inactive.
       )
       g.rows = moe_jobs
       g.run(

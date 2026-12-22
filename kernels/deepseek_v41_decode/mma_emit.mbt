@@ -254,7 +254,7 @@ fn mma_emit() -> String {
     $|  flush(16,cnt-16,f00,f01,f02,f03,f10,f11,f12,f13);
     $|  flush(24,cnt-24,g00,g01,g02,g03,g10,g11,g12,g13);
     $|}
-    $|// Fast linear-FP8-input 32-row grouped MoE GU (reads 126 MB FP8 hx_e4 instead of 294 MB FP16 hx, zero B shuffles!).
+    $|// K32 B fragments are already paired by the activation transform.
     $|#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 1200
     $|template<int HB>
     $|__device__ __forceinline__ void dot_mma_grouped_32_e4_u8(
@@ -300,11 +300,11 @@ fn mma_emit() -> String {
     $|      unsigned loL=e4_fragment(fl[0],fl[1]),hiL=e4_fragment(fl[2],fl[3]);
     $|      unsigned loR=e4_fragment(fr[0],fr[1]),hiR=e4_fragment(fr[2],fr[3]);
     $|      if(!z){paL0=loL;paL1=hiL;paR0=loR;paR1=hiR;continue;}
-    $|      unsigned b00=0u,b01=0u,b10=0u,b11=0u,b20=0u,b21=0u,b30=0u,b31=0u;
-    $|      if(hxp0){b00=__ldg(reinterpret_cast<const unsigned*>(hxp0+q+4*tig));b01=__ldg(reinterpret_cast<const unsigned*>(hxp0+q+4*tig+16));}
-    $|      if(hxp1){b10=__ldg(reinterpret_cast<const unsigned*>(hxp1+q+4*tig));b11=__ldg(reinterpret_cast<const unsigned*>(hxp1+q+4*tig+16));}
-    $|      if(hxp2){b20=__ldg(reinterpret_cast<const unsigned*>(hxp2+q+4*tig));b21=__ldg(reinterpret_cast<const unsigned*>(hxp2+q+4*tig+16));}
-    $|      if(hxp3){b30=__ldg(reinterpret_cast<const unsigned*>(hxp3+q+4*tig));b31=__ldg(reinterpret_cast<const unsigned*>(hxp3+q+4*tig+16));}
+    $|      auto read_pair=[&](const unsigned char* row){
+    $|        return row?__ldg(reinterpret_cast<const uint2*>(row+q)+tig):make_uint2(0,0);
+    $|      };
+    $|      uint2 v0=read_pair(hxp0),v1=read_pair(hxp1),v2=read_pair(hxp2),v3=read_pair(hxp3);
+    $|      unsigned b00=v0.x,b01=v0.y,b10=v1.x,b11=v1.y,b20=v2.x,b21=v2.y,b30=v3.x,b31=v3.y;
     $|      asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(d00),"+f"(d01),"+f"(d02),"+f"(d03):"r"(paL0),"r"(paL1),"r"(loL),"r"(hiL),"r"(b00),"r"(b01));
     $|      asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(e00),"+f"(e01),"+f"(e02),"+f"(e03):"r"(paL0),"r"(paL1),"r"(loL),"r"(hiL),"r"(b10),"r"(b11));
     $|      asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(f00),"+f"(f01),"+f"(f02),"+f"(f03):"r"(paL0),"r"(paL1),"r"(loL),"r"(hiL),"r"(b20),"r"(b21));

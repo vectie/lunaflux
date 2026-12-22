@@ -225,6 +225,17 @@ fn GPU::scratch_rows(g : GPU) -> Int32 {
 }
 
 ///|
+/// Each peer owns half of a 6144- or 25600-element BF16 row. One stripe
+/// must fit in one of the two 8 MiB RoCE receive slots.
+fn eng_span(key : String) -> Int32 {
+  if key == "eng_out" {
+    256
+  } else {
+    1024
+  }
+}
+
+///|
 fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
   let width = g.scratch_rows()
   for
@@ -261,6 +272,20 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
       ("list", 2048 * 4),
     ] {
     g.buffer(name, bytes * width)
+  }
+  if g.tp >= 0 {
+    for key in ["eng1", "eng14", "eng_out"] {
+      let step = eng_span(key)
+      let stride = if key == "eng_out" { 51200 } else { 12288 }
+      for start = 0; start < width; start = start + step {
+        g.view_slice(
+          "\{key}/\{start}",
+          key,
+          start * stride,
+          step.min(width - start) * stride,
+        )
+      }
+    }
   }
   g.buffer("score", CAPACITY * 4 * 32)
   g.buffer("maxima", CAPACITY / 8 * 4 * 32)
