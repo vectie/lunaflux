@@ -11,9 +11,11 @@ pub struct Book {
 }
 pub fn Book::advance(Self, String, Array[Int32], Int32, Array[(Int32, Bytes)], UInt64) -> (String, Int32)? raise
 pub fn Book::expire(Self, UInt64, reserve? : Bool) -> Array[Int32]
+pub fn Book::longest(Self, String, Array[Int32], Array[(Int32, Bytes)], UInt64) -> (String, Int32, Int32)?
 pub fn Book::lookup(Self, String, Array[Int32], Array[(Int32, Bytes)], UInt64) -> (Int32, Int32)
-pub fn Book::new(Int32, UInt64) -> Self
-pub fn Book::publish(Self, Array[Int32], Int32, Array[(Int32, Bytes)], UInt64) -> (String, Int32) raise
+pub fn Book::new(Int32, UInt64, weight? : (Int32) -> Int32) -> Self
+pub fn Book::publish(Self, Array[Int32], Int32, Array[(Int32, Bytes)], UInt64, scope? : String?) -> (String, Int32) raise
+pub fn Book::reserve(Self, Int32, replacing? : Int32) -> Array[Int32]?
 
 // Type aliases
 

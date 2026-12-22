@@ -43,3 +43,44 @@ test "advancing a full book rotates one lease and binds the new rows and images"
   assert_eq(b.expire(102UL), [second])
   assert_eq(b.expire(104UL), [id])
 }
+
+///|
+test "automatic matching keeps separate owners and image histories private" {
+  let book = @lease.Book::new(9, 100UL)
+  for i in 0..<9 {
+    let (internal, _) = book.publish(
+      [i, 2, 3],
+      2,
+      [(1, b"image")],
+      1UL,
+      scope=Some("owner"),
+    )
+    assert_eq(book.lookup(internal, [i, 2, 3], [(1, b"image")], 2UL), (0, 0))
+  }
+  for i in 0..<9 {
+    let ids = [i, 2, 3, 4]
+    assert_true(book.longest("other", ids, [(1, b"image")], 3UL) is None)
+    assert_true(book.longest("owner", ids, [(1, b"changed")], 3UL) is None)
+    let (key, _, rows) = book
+      .longest("owner", ids, [(1, b"image")], 3UL)
+      .unwrap()
+    assert_eq(rows, 2)
+    ignore(book.advance(key, ids, 3, [(1, b"image")], 4UL).unwrap())
+    assert_true(
+      book.longest("owner", ids, [(1, b"image")], 5UL) is Some((_, _, 3)),
+    )
+    assert_true(book.longest("owner", ids, [(1, b"image")], 104UL) is None)
+  }
+}
+
+///|
+test "weighted reservations preserve the longest match and reject oversized snapshots" {
+  let book = @lease.Book::new(5, 100UL, weight=rows => rows)
+  let ids = [1, 2, 3, 4, 5, 6]
+  let (_, old) = book.publish(ids, 2, [], 1UL, scope=Some("a"))
+  let (_, latest) = book.publish(ids, 3, [], 2UL, scope=Some("a"))
+  assert_true(book.reserve(6) is None)
+  assert_true(book.longest("a", ids, [], 3UL) is Some((_, _, 3)))
+  assert_true(book.longest("a", [1, 2, 9, 4], [], 4UL) is Some((_, _, 2)))
+  assert_eq(book.reserve(5, replacing=latest).unwrap(), [old])
+}
