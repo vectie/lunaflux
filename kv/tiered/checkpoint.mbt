@@ -1,4 +1,16 @@
 ///|
+/// Charge the occupied plane pages plus all recurrent state, rounded up
+/// once per retained volume. Private active tails have a separate lifetime.
+pub fn Pool::checkpoint_mib(self : Pool, rows : Int32) -> Int32 {
+  let mut pages = self.side_pages
+  for p in self.planes {
+    pages += (rows + p.tokens - 1) / p.tokens
+  }
+  let per_mib = 1024 * 1024 / PAGE
+  (pages + per_mib - 1) / per_mib
+}
+
+///|
 /// Only the directory and the current lane may hold a reference. An
 /// evicted archive can still have two readers, so check membership too.
 pub fn Pool::can_extend(self : Pool, lane : Int32, id : Int32) -> Bool {

@@ -103,6 +103,24 @@ async fn serve(
             reply(c, 400, { "error": "images require TP2" })
             return
           }
+          // Only the authenticated relay can supply an automatic namespace.
+          // A public JSON field or an unauthenticated loopback request cannot.
+          let scope = if credential is Some(_) && g.tier is Some(_) {
+            req.headers.get("X-LunaFlux-Cache-Scope").filter(s => !s.is_empty())
+          } else {
+            None
+          }
+          let chat = if scope is Some(_) {
+            {
+              ..chat,
+              cache_prompt: Some(
+                chat.cache_prompt.unwrap_or(true) && ids.length() > CHUNK,
+              ),
+              prompt_cache_key: None,
+            }
+          } else {
+            chat
+          }
           guard slots.acquire(
               ids.length() + chat.budget(),
               compact=g.tier is Some(_) && !chat.large(ids.length(), width),
@@ -117,7 +135,7 @@ async fn serve(
           let final_frame = try {
             defer slots.release(lane)
             println("admit lane=\{lane} active=\{slots.in_use()}")
-            generate(g, t, spec, c, chat, port, ids, images, plan, lane)
+            generate(g, t, spec, c, chat, port, ids, images, plan, lane, scope)
           } catch {
             e => {
               println("generation failed: \{e}")

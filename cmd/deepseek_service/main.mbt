@@ -84,7 +84,7 @@ async fn main {
         lanes: [Map([])],
         tier: None,
         large: FixedArray::make(width, false),
-        book: @lease.Book::new(width, 3600000UL),
+        book: None,
         lane: 0,
         step: @async.Mutex(),
         prefill: PrefillTurns::new(width),

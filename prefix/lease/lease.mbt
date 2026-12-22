@@ -1,9 +1,12 @@
 ///|
-/// One book per loaded (model, tokenizer, layout, TP generation). A fresh
-/// capability is required in addition to exact token and image equality.
+/// One book per loaded (model, tokenizer, layout, TP generation). Scoped
+/// entries belong to the authenticated serving principal. Unscoped entries
+/// retain the direct runtime's explicit capability protocol.
 priv struct Record {
   id : Int32
   rows : Int32
+  scope : String?
+  last : Int32
   digest : FixedArray[Byte]
   expires : UInt64
   mut used : UInt64
@@ -13,13 +16,18 @@ priv struct Record {
 pub struct Book {
   priv records : Map[String, Record]
   priv limit : Int32
+  priv weight : (Int32) -> Int32
   priv ttl_ms : UInt64
   priv mut next : Int32
 }
 
 ///|
-pub fn Book::new(limit : Int32, ttl_ms : UInt64) -> Book {
-  { records: Map([]), limit, ttl_ms, next: 0, }
+pub fn Book::new(
+  limit : Int32,
+  ttl_ms : UInt64,
+  weight~ : (Int32) -> Int32 = _ => 1,
+) -> Book {
+  { records: Map([]), limit, weight, ttl_ms, next: 0, }
 }
 
 ///|
@@ -56,6 +64,7 @@ pub fn Book::lookup(
   now : UInt64,
 ) -> (Int32, Int32) {
   guard self.records.get(ticket) is Some(record) &&
+    record.scope is None &&
     record.expires > now &&
     record.rows < ids.length() &&
     identity(ids, record.rows, spans) == record.digest else {
@@ -66,34 +75,102 @@ pub fn Book::lookup(
 }
 
 ///|
-/// Expired and displaced ids leave the directory first. Workers keep
-/// already borrowed pages pinned until their own final release.
+/// Return only a complete, restorable checkpoint. A partial match cannot
+/// reconstruct the local attention rings at an arbitrary shorter boundary.
+pub fn Book::longest(
+  self : Book,
+  scope : String,
+  ids : Array[Int32],
+  spans : Array[(Int32, Bytes)],
+  now : UInt64,
+) -> (String, Int32, Int32)? {
+  let candidates = []
+  for key, record in self.records {
+    if record.scope == Some(scope) &&
+      record.expires > now &&
+      record.rows < ids.length() &&
+      record.last == ids[record.rows - 1] {
+      candidates.push((key, record))
+    }
+  }
+  candidates.sort_by((a, b) => b.1.rows.compare(a.1.rows))
+  let mut boundary = 0
+  let mut digest : FixedArray[Byte] = []
+  for pair in candidates {
+    let (key, record) = pair
+    if record.rows != boundary {
+      boundary = record.rows
+      digest = identity(ids, boundary, spans)
+    }
+    if digest == record.digest {
+      record.used = now
+      return Some((key, record.id, boundary))
+    }
+  }
+  None
+}
+
+///|
+fn Book::available(self : Book, replacing : Int32) -> Int32 {
+  let mut free = self.limit
+  for _, record in self.records {
+    if record.id != replacing {
+      free -= (self.weight)(record.rows)
+    }
+  }
+  free
+}
+
+///|
+/// Reserve a whole checkpoint or replace its existing charge. An oversize
+/// snapshot must not flush the working set. Pinned readers keep their pages.
+pub fn Book::reserve(
+  self : Book,
+  rows : Int32,
+  replacing~ : Int32 = 0,
+) -> Array[Int32]? {
+  let cost = (self.weight)(rows)
+  guard cost > 0 && cost <= self.limit else { return None }
+  let mut free = self.available(replacing)
+  if free >= cost {
+    return Some([])
+  }
+  let entries = self.records.iter().filter(p => p.1.id != replacing).to_array()
+  entries.sort_by((a, b) => a.1.used.compare(b.1.used))
+  let removed = []
+  for entry in entries {
+    let (key, record) = entry
+    self.records.remove(key)
+    removed.push(record.id)
+    free += (self.weight)(record.rows)
+    if free >= cost {
+      break
+    }
+  }
+  Some(removed)
+}
+
+///|
 pub fn Book::expire(
   self : Book,
   now : UInt64,
   reserve~ : Bool = false,
 ) -> Array[Int32] {
-  let remove = []
-  let mut oldest = ""
-  let mut age = now
+  let keys = []
   for key, r in self.records {
     if r.expires <= now {
-      remove.push(key)
-    } else if r.used <= age {
-      oldest = key
-      age = r.used
+      keys.push(key)
     }
   }
-  if reserve &&
-    self.records.length() - remove.length() >= self.limit &&
-    oldest != "" {
-    remove.push(oldest)
-  }
-  remove.map(fn(key) {
+  let removed = keys.map(key => {
     let id = self.records[key].id
     self.records.remove(key)
     id
   })
+  if reserve && self.reserve(0) is Some(ids) {
+    removed.append(ids)
+  }
+  removed
 }
 
 ///|
@@ -103,18 +180,25 @@ pub fn Book::publish(
   rows : Int32,
   spans : Array[(Int32, Bytes)],
   now : UInt64,
+  scope~ : String? = None,
 ) -> (String, Int32) raise {
   guard rows > 0 &&
     rows < ids.length() &&
-    self.records.length() < self.limit &&
+    (self.weight)(rows) <= self.available(0) &&
     self.next < 2147483647 else {
     fail("invalid prefix publication")
   }
-  let key = "lc1-" + @crypto.bytes_to_hex_string(@store.ticket())
   self.next += 1
+  let key = if scope is Some(_) {
+    "internal-\{self.next}"
+  } else {
+    "lc1-" + @crypto.bytes_to_hex_string(@store.ticket())
+  }
   self.records[key] = {
     id: self.next,
     rows,
+    scope,
+    last: ids[rows - 1],
     digest: identity(ids, rows, spans),
     expires: now + self.ttl_ms,
     used: now,
@@ -123,7 +207,7 @@ pub fn Book::publish(
 }
 
 ///|
-/// Rotate one private capability without reserving a second directory entry.
+/// Keep internal identifiers private and rotate direct client capabilities.
 /// The caller owns the matching archive exclusively through the peer commit.
 pub fn Book::advance(
   self : Book,
@@ -133,13 +217,26 @@ pub fn Book::advance(
   spans : Array[(Int32, Bytes)],
   now : UInt64,
 ) -> (String, Int32)? raise {
-  let (id, previous) = self.lookup(ticket, ids, spans, now)
-  guard id > 0 && rows > previous && rows < ids.length() else { return None }
-  let key = "lc1-" + @crypto.bytes_to_hex_string(@store.ticket())
+  guard self.records.get(ticket) is Some(previous) &&
+    previous.expires > now &&
+    rows > previous.rows &&
+    rows < ids.length() &&
+    (self.weight)(rows) <= self.available(previous.id) &&
+    identity(ids, previous.rows, spans) == previous.digest else {
+    return None
+  }
+  let id = previous.id
+  let key = if previous.scope is Some(_) {
+    ticket
+  } else {
+    "lc1-" + @crypto.bytes_to_hex_string(@store.ticket())
+  }
   self.records.remove(ticket)
   self.records[key] = {
     id,
     rows,
+    scope: previous.scope,
+    last: ids[rows - 1],
     digest: identity(ids, rows, spans),
     expires: now + self.ttl_ms,
     used: now,

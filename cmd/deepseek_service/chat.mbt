@@ -75,6 +75,7 @@ async fn generate(
   images : Array[VisionInput],
   plan : ToolPlan,
   lane : Int32,
+  scope : String?,
 ) -> Json {
   let spans = []
   for img in images {
@@ -117,7 +118,9 @@ async fn generate(
   let tools = !plan.definitions.is_empty()
   let mut held = !plan.prefix.is_empty()
   let mut sent = 0
-  let (restored, reused) = g.begin_request(lane, chat, ids, spans)
+  let (parent, restored, reused) = g.begin_request(
+    lane, chat, ids, spans, scope,
+  )
   defer @async.protect_from_cancel(() => g.release_request(lane))
   let history = Array::makei(reused, i => ids[i])
   let save_at = if g.large[lane] && chat.cache_prompt.unwrap_or(false) {
@@ -206,13 +209,7 @@ async fn generate(
         )
       }
       if save_at == history.length() {
-        ticket = g.checkpoint(
-          ids,
-          save_at,
-          spans,
-          restored,
-          chat.prompt_cache_key,
-        )
+        ticket = g.checkpoint(ids, save_at, spans, restored, parent, scope)
       }
       let spent = @env.now() - begin
       service_ms += spent
@@ -391,7 +388,7 @@ async fn generate(
       "rejected_prediction_tokens": proposed - accepted,
     },
   }
-  if ticket is Some(key) && usage is Object(fields) {
+  if scope is None && ticket is Some(key) && usage is Object(fields) {
     fields["prompt_cache_key"] = Json(key)
   }
   if g.tier is Some(pool) && g.large[lane] {

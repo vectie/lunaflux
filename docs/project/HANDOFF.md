@@ -1,5 +1,15 @@
 # LunaFlux Engineering Handoff
 
+## Automatic prefix reuse · source change
+
+Separate execution width from the retained KV budget. The TP leader charges
+each rank's plane pages and recurrent rings against `LUNAFLUX_PREFIX_CACHE_MIB`.
+Active tails and detached readers still need disk headroom. Keep the restored
+archive pinned during eviction and append only under exclusive ownership.
+Use the longest *complete* matching checkpoint within the trusted relay scope.
+A matching token fragment does not reconstruct an earlier ring state.
+See [paging and scope](../DEEPSEEK_1214_PAGING.md#private-reuse).
+
 ## 2026-12-22 · [Paired prefill and incremental leases](../DEEPSEEK_1214_INCREMENTAL.md)
 
 - A ninth arrival can reuse lane zero after the first short hit. The wide lane must then run in the first half of the graph. A compact turn owner can take the second physical half without giving away its scheduler ticket. Check both paired and borrowed counts in real traffic.

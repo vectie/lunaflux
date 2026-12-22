@@ -1,7 +1,7 @@
 ///|
 /// LFV3 control records have zero rows. Both ranks receive exactly the
 /// same lane, checkpoint and eviction decisions. Only the leader knows
-/// the client capability. Peer history remains necessary for Engram.
+/// the prefix directory. Peer history remains necessary for Engram.
 const RELEASE = 0
 
 ///|
@@ -99,8 +99,8 @@ async fn GPU::control_peer(
 }
 
 ///|
-async fn GPU::evict(g : GPU, reserve : Bool) -> Unit {
-  for id in g.book.expire(@env.now(), reserve~) {
+async fn GPU::evict(g : GPU) -> Unit {
+  for id in g.book.unwrap().expire(@env.now()) {
     g.control(FORGET, id, 0)
   }
 }
@@ -111,7 +111,7 @@ async fn GPU::expire_loop(g : GPU) -> Unit {
     @async.sleep(30000)
     g.step.acquire()
     defer g.step.release()
-    g.evict(false)
+    g.evict()
   }
 }
 
@@ -129,20 +129,31 @@ async fn GPU::begin_request(
   chat : Chat,
   ids : Array[Int32],
   spans : Array[(Int32, Bytes)],
-) -> (Int32, Int32) {
+  scope : String?,
+) -> (String?, Int32, Int32) {
   if g.tier is None ||
     (lane != 0 && !chat.large(ids.length(), g.lanes.length())) {
-    return (0, 0)
+    return (None, 0, 0)
   }
   g.enter(lane)
   defer g.step.release()
-  g.evict(false)
-  let (id, rows) = match chat.prompt_cache_key {
-    Some(key) => g.book.lookup(key, ids, spans, @env.now())
-    None => (0, 0)
+  g.evict()
+  let book = g.book.unwrap()
+  let now = @env.now()
+  let (parent, id, rows) = match (scope, chat.prompt_cache_key) {
+    (Some(owner), _) if chat.cache_prompt == Some(true) =>
+      match book.longest(owner, ids, spans, now) {
+        Some((key, id, rows)) => (Some(key), id, rows)
+        None => (None, 0, 0)
+      }
+    (None, Some(key)) => {
+      let (id, rows) = book.lookup(key, ids, spans, now)
+      (Some(key), id, rows)
+    }
+    _ => (None, 0, 0)
   }
   g.control(START, id, rows, ids~)
-  (id, rows)
+  (parent, id, rows)
 }
 
 ///|
@@ -162,20 +173,30 @@ async fn GPU::checkpoint(
   spans : Array[(Int32, Bytes)],
   restored : Int32,
   parent : String?,
+  scope : String?,
 ) -> String? {
+  let book = g.book.unwrap()
+  g.evict()
+  if restored > 0 && !g.tier.unwrap().can_extend(g.lane, restored) {
+    return None
+  }
+  guard book.reserve(rows, replacing=restored) is Some(evicted) else {
+    return None
+  }
+  for id in evicted {
+    g.control(FORGET, id, 0)
+  }
   if restored > 0 {
     // The generation step holds the peer mutex until both snapshots agree.
     // Concurrent descendants keep reading the old immutable checkpoint.
     guard parent is Some(key) &&
-      g.tier.unwrap().can_extend(g.lane, restored) &&
-      g.book.advance(key, ids, rows, spans, @env.now()) is Some((ticket, id)) else {
+      book.advance(key, ids, rows, spans, @env.now()) is Some((ticket, id)) else {
       return None
     }
     g.control(SEAL, id, rows)
     return Some(ticket)
   }
-  g.evict(true)
-  let (ticket, id) = g.book.publish(ids, rows, spans, @env.now())
+  let (ticket, id) = book.publish(ids, rows, spans, @env.now(), scope~)
   g.control(SEAL, id, rows)
   Some(ticket)
 }

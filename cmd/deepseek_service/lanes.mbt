@@ -99,7 +99,21 @@ fn GPU::init_lanes(g : GPU, width : Int32, paged~ : Bool) -> Unit raise {
         )
       }
     }
-    g.tier = Some(@tier.Pool::new(g.ctx, planes, sides))
+    let pool = @tier.Pool::new(g.ctx, planes, sides)
+    g.tier = Some(pool)
+    if g.tp == 0 {
+      // Per-rank retained NVMe budget. No allocation at startup and no
+      // relationship to the number of simultaneous generation lanes.
+      let mib = @string.parse_int(
+        @env.get_env_var("LUNAFLUX_PREFIX_CACHE_MIB").unwrap_or("32768"),
+      )
+      guard mib > 0 else { fail("Invalid LUNAFLUX_PREFIX_CACHE_MIB") }
+      g.book = Some(
+        @lease.Book::new(mib, 3600000UL, weight=rows => {
+          pool.checkpoint_mib(rows)
+        }),
+      )
+    }
   }
 }
 

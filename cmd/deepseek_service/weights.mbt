@@ -5,7 +5,7 @@ priv struct GPU {
   lanes : Array[Map[String, @device.KernelArgument]]
   mut tier : @tier.Pool?
   large : FixedArray[Bool]
-  book : @lease.Book
+  mut book : @lease.Book?
   step : @async.Mutex
   prefill : PrefillTurns
   batch : Batch

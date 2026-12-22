@@ -15,13 +15,23 @@ The leader schedules at prompt-chunk and verifier boundaries. A single rank cann
 
 ## Private reuse
 
+With the updated authenticated relay, the worker receives a private
+`X-LunaFlux-Cache-Scope` on the authenticated runtime connection. Ordinary
+clients submit complete messages. The leader selects the longest retained
+checkpoint matching the scope, token IDs and image embeddings. It can extend
+an exclusively held prefix on both ranks. A scoped reply reports
+`usage.prompt_tokens_details.cached_tokens` and omits the internal identifier.
+Set `cache_prompt: false` to skip both lookup and publication. Only the
+trusted relay supplies the scope. Never forward this header from a public
+request. Unscoped direct calls retain the following explicit protocol.
+
 Set `cache_prompt: true` on a trusted direct runtime request to retain its completed aligned prompt prefix. The server returns an opaque `usage.prompt_cache_key` with the final usage. Treat this capability as private. On the next request, pass it as `prompt_cache_key` alongside the complete input. Invalid, mismatched or expired references recompute. The token ids and all image embeddings crossing the saved prefix must match. The last chunk is always evaluated to generate logits. Check `usage.prompt_tokens_details.cached_tokens` for the reused count. No prompt or handle is emitted to the service log.
 
-The directory retains at most one checkpoint per configured slot in total. Entries expire after one hour, with a sweep every thirty seconds. Active readers keep their own references. Volumes are encrypted anonymous files with in-memory seals and keys. Restart discards them. This interface is an extension of the worker endpoint. A front end that whitelists OpenAI fields must explicitly support and protect the handle before offering reuse. Ordinary clients need no extension to use the larger capacity.
+The leader reads `LUNAFLUX_PREFIX_CACHE_MIB` at startup. The default is 32,768 MiB per rank, independent of execution width. Each archive costs the sum of occupied plane pages and saved rings, rounded up to MiB. An extension replaces the prior charge. An oversized snapshot skips publication. Space pressure evicts the least recently used archives first. Entries expire one hour after publication or extension. Active readers keep their own references. Volumes are encrypted anonymous files with in-memory seals and keys. A worker restart discards them.
 
 ## Activation and rollback
 
-Set `LUNAFLUX_PARALLEL=8`, `LUNAFLUX_NVME=1`, `LUNACAKE_KV_PROVIDER` (absolute path to the verified shared object) and `LUNACAKE_KV_DIRECTORY` (worker-owned local directory, mode 0700) on both TP ranks. Keep the v21 cubin. Allow capacity for eight active volumes, eight retained snapshots and borrowed generations that await release. Do not use a public or shared directory.
+Set `LUNAFLUX_PARALLEL=8`, `LUNAFLUX_NVME=1`, `LUNACAKE_KV_PROVIDER` (absolute path to the verified shared object) and `LUNACAKE_KV_DIRECTORY` (worker-owned local directory, mode 0700) on both TP ranks. Keep the v21 cubin. Allow capacity for active volumes, the configured retention budget and borrowed generations that await release. Do not use a public or shared directory.
 
 Verify `nvme_paging`, `shared_sequence_tokens` and `max_concurrent_requests` at the private model endpoint. Track both machines' available memory and process swap separately. Drain the leader before replacing the two user service drop-ins together. Disable paging on both ranks to restore the compact layout and exclusive long mode. To roll the binary back, restore the saved v23 drop-ins on both machines, reload user systemd, restart the peer first and verify an actual completion on the leader.
 
