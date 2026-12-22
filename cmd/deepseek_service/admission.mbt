@@ -1,0 +1,155 @@
+///|
+async fn reply(
+  c : @http.ServerConnection,
+  status : Int32,
+  value : Json,
+) -> Unit {
+  c.send_response(status, if status == 200 { "OK" } else { "Error" }, extra_headers={
+    "Content-Type": "application/json",
+  })
+  c.write(value.stringify())
+  c.end_response()
+}
+
+///|
+async fn serve(
+  g : GPU,
+  t : Tables,
+  spec : @tokenizer.TokenizerSpec,
+  addr : String,
+  port : String,
+) -> Unit {
+  let credential = @env.get_env_var("LUNAFLUX_RUNTIME_TOKEN")
+  guard addr.has_prefix("127.0.0.1:") &&
+    credential.map_or(true, s => s.length() >= 32) else {
+    fail("require loopback and a valid runtime credential")
+  }
+  let server = @http.Server(@socket.Addr::parse(addr))
+  defer server.close()
+  let width = g.lanes.length()
+  let limit = if g.tier is Some(_) { CAPACITY } else { shared_tokens(width) }
+  let slots = @slots.Slots::new(width, limit)
+  println("first-stage ready parallel=\{width} shared_tokens=\{limit}")
+  server.run_forever(
+    async fn(req, body, c) {
+      if credential is Some(token) {
+        guard req.headers.get("Authorization") is Some(bearer) &&
+          authorized(bearer, token) else {
+          reply(c, 401, { "error": "unauthorized" })
+          return
+        }
+      }
+      match (req.meth, req.path) {
+        (Get, "/health" | "/healthz") => reply(c, 200, { "status": "ok" })
+        (Get, "/v1/models") =>
+          reply(c, 200, {
+            "object": "list",
+            "data": [
+              {
+                "id": MODEL,
+                "object": "model",
+                "owned_by": "lunaflux",
+                "input_modalities": if g.tp == 0 {
+                  ["text", "image"]
+                } else {
+                  ["text"]
+                },
+                "supports_tool_calls": true,
+                "max_concurrent_requests": width,
+                "shared_sequence_tokens": limit,
+                "nvme_paging": g.tier is Some(_),
+                "max_model_len": CAPACITY,
+                "max_input_tokens": INPUT_LIMIT,
+                "max_output_tokens": OUTPUT_LIMIT,
+              },
+            ],
+          })
+        (Post, "/v1/chat/completions") => {
+          let b = @buffer.Buffer()
+          while body.read_some(max_len=8192) is Some(part) {
+            if b.length() + part.length() > BODY_LIMIT {
+              reply(c, 413, { "error": "request too large" })
+              return
+            }
+            b.write_bytesview(part)
+          }
+          let chat = parse_chat(@json.parse(@utf8.decode(b.to_bytes()))) catch {
+            _ => {
+              reply(c, 400, { "error": "invalid chat request" })
+              return
+            }
+          }
+          if chat.model != MODEL {
+            reply(c, 404, { "error": "unknown model" })
+            return
+          }
+          if !chat.valid_budget() {
+            reply(c, 400, { "error": "invalid max_tokens" })
+            return
+          }
+          let images = []
+          let (ids, plan) = try {
+            let plan = tool_plan(chat)
+            (encode(spec, chat.messages, images~, plan~), plan)
+          } catch {
+            _ => {
+              reply(c, 400, {
+                "error": "invalid message, tools or inline image, or input exceeds 524288 tokens",
+              })
+              return
+            }
+          }
+          if !images.is_empty() && g.tp < 0 {
+            reply(c, 400, { "error": "images require TP2" })
+            return
+          }
+          guard slots.acquire(
+              ids.length() + chat.budget(),
+              compact=g.tier is Some(_) && !chat.large(ids.length(), width),
+            )
+            is Some(lane) else {
+            reply(c, 503, { "error": "busy" })
+            return
+          }
+          // Clients submit the next turn as soon as [DONE] arrives. Wait
+          // for both ranks to retire the KV view and free the host slot
+          // before publishing completion. Keep deltas streaming meanwhile.
+          let final_frame = try {
+            defer slots.release(lane)
+            println("admit lane=\{lane} active=\{slots.in_use()}")
+            generate(g, t, spec, c, chat, port, ids, images, plan, lane)
+          } catch {
+            e => {
+              println("generation failed: \{e}")
+              if chat.stream.unwrap_or(false) {
+                c.close()
+              } else {
+                reply(c, 502, { "error": "inference failed" })
+              }
+              return
+            }
+          }
+          if chat.stream.unwrap_or(false) {
+            c.write("data: " + final_frame.stringify() + "\n\ndata: [DONE]\n\n")
+            c.end_response()
+          } else {
+            reply(c, 200, final_frame)
+          }
+        }
+        _ => reply(c, 404, { "error": "unknown endpoint" })
+      }
+    },
+    allow_failure=true,
+  )
+}
+
+///|
+fn authorized(bearer : String, token : String) -> Bool {
+  let expected = "Bearer " + token
+  guard bearer.length() == expected.length() else { return false }
+  let mut d = 0
+  for i in 0..<expected.length() {
+    d = d | (expected[i].to_int() ^ bearer[i].to_int())
+  }
+  d == 0
+}

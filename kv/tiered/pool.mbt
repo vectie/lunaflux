@@ -245,16 +245,25 @@ fn Pool::flush(self : Pool, lane : Int32) -> Unit raise {
   if s.dirty >= s.end_pos {
     return
   }
-  let a = s.tail.unwrap()
+  self.write_range(s.tail.unwrap(), s.dirty, s.end_pos)
+  s.dirty = s.end_pos
+}
+
+///|
+fn Pool::write_range(
+  self : Pool,
+  a : Archive,
+  start : Int32,
+  end : Int32,
+) -> Unit raise {
   for p in self.planes {
-    let first = s.dirty / p.tokens
-    let stop = (s.end_pos + p.tokens - 1) / p.tokens
+    let first = start / p.tokens
+    let stop = (end + p.tokens - 1) / p.tokens
     self.transfer(a, p.buf, p.base, first, stop, true)
     for i in first..<stop {
       p.owners[i] = a.id
     }
   }
-  s.dirty = s.end_pos
 }
 
 ///|
@@ -288,31 +297,6 @@ pub fn Pool::append_compact(
   }
   s.dirty = stop
   s.end_pos = stop
-}
-
-///|
-pub fn Pool::seal(
-  self : Pool,
-  lane : Int32,
-  id : Int32,
-  rows : Int32,
-) -> Unit raise {
-  let s = self.slots[lane]
-  guard self.active == lane &&
-    s.prefix is None &&
-    rows == s.end_pos &&
-    rows % 512 == 0 &&
-    !self.saved.contains(id) else {
-    fail("invalid KV checkpoint")
-  }
-  self.flush(lane)
-  let a = s.tail.unwrap()
-  self.rings(lane, a, true)
-  s.tail = Some(self.allocate())
-  a.refs += 1
-  s.prefix = Some(a)
-  self.saved[id] = a
-  s.split = rows
 }
 
 ///|

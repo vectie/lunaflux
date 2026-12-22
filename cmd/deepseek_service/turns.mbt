@@ -84,6 +84,18 @@ fn PrefillTurns::take(q : PrefillTurns, lane : Int32) -> Bool {
 }
 
 ///|
+/// Even when the oldest turn is owed a step, don't extend it to do
+/// extra cold work while a verified short follow-up waits.
+fn PrefillTurns::pending_hit(q : PrefillTurns) -> Bool {
+  for lane, ticket in q.ticket {
+    if ticket != 0UL && q.hit[lane] {
+      return true
+    }
+  }
+  false
+}
+
+///|
 async fn PrefillTurns::wait(q : PrefillTurns, lane : Int32) -> Unit {
   while !q.take(lane) {
     q.changed.wait()

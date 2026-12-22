@@ -129,10 +129,10 @@ async fn GPU::begin_request(
   chat : Chat,
   ids : Array[Int32],
   spans : Array[(Int32, Bytes)],
-) -> Int32 {
+) -> (Int32, Int32) {
   if g.tier is None ||
     (lane != 0 && !chat.large(ids.length(), g.lanes.length())) {
-    return 0
+    return (0, 0)
   }
   g.enter(lane)
   defer g.step.release()
@@ -142,7 +142,7 @@ async fn GPU::begin_request(
     None => (0, 0)
   }
   g.control(START, id, rows, ids~)
-  rows
+  (id, rows)
 }
 
 ///|
@@ -160,9 +160,22 @@ async fn GPU::checkpoint(
   ids : Array[Int32],
   rows : Int32,
   spans : Array[(Int32, Bytes)],
-) -> String {
+  restored : Int32,
+  parent : String?,
+) -> String? {
+  if restored > 0 {
+    // The generation step holds the peer mutex until both snapshots agree.
+    // Concurrent descendants keep reading the old immutable checkpoint.
+    guard parent is Some(key) &&
+      g.tier.unwrap().can_extend(g.lane, restored) &&
+      g.book.advance(key, ids, rows, spans, @env.now()) is Some((ticket, id)) else {
+      return None
+    }
+    g.control(SEAL, id, rows)
+    return Some(ticket)
+  }
   g.evict(true)
   let (ticket, id) = g.book.publish(ids, rows, spans, @env.now())
   g.control(SEAL, id, rows)
-  ticket
+  Some(ticket)
 }

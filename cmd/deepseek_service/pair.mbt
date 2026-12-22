@@ -134,7 +134,9 @@ fn stage_local(
   }
   let t1 = if prof { @env.now() } else { 0UL }
   finish(g.submit(g.tp, ids, pos, head))
-  if other is Some(_) {
+  // Compact followers already own these device planes. Only paged
+  // followers need to export the extra block to a private volume.
+  if other is Some(_) && g.large[g.batch.second] {
     let i = g.batch.second
     g.tier
     .unwrap()
@@ -188,15 +190,18 @@ async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
         second > 0 &&
         second < histories.length() &&
         second != g.lane &&
-        g.large[second] &&
-        history.length() == pos &&
-        histories[second].length() == offset &&
+        valid_pair_cursor(history.length(), pos, g.large[g.lane]) &&
+        valid_pair_cursor(histories[second].length(), offset, g.large[second]) &&
         pos % CHUNK == 0 &&
         offset % CHUNK == 0 else {
         fail("invalid TP pair")
       }
       let data = c.read_exactly(n * 4)
       let ids = Array::makei(n, i => le(data, 4 * i))
+      // Compact requests do not send START/RELEASE control records.
+      // Reset both Engram histories on slot reuse, as for one stream.
+      rewind(history, pos)
+      rewind(histories[second], offset)
       g.batch.second = second
       g.batch.offset = offset
       defer g.batch.clear()

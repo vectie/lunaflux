@@ -10,7 +10,7 @@ import {
 
 ///|
 /// Replay private OpenAI request bodies. Never log prompts, capabilities or
-/// replies. Only the seeded responses may contain a new capability.
+/// replies. A follow-up uses a frozen tool transcript and the last returned lease.
 async fn request(
   body : Json,
   actor : String,
@@ -89,7 +89,7 @@ async fn request(
     fail("truncated response")
   }
   if !output.is_empty() {
-    guard key.is_empty() && first > 0UL && finish != "length" else {
+    guard first > 0UL && finish != "length" else {
       fail("\{actor} incomplete output \{finish} (tokens=\{generated})")
     }
     let canonical : Json = {
@@ -124,6 +124,45 @@ async fn request(
 }
 
 ///|
+async fn wave(
+  root : String,
+  label : String,
+  requests : Array[(String, Json, Bool)],
+  keys : Map[String, String],
+) -> Unit {
+  let dest = "\{root}/\{label}"
+  @fs.mkdir(dest, permission=0o700)
+  println("start \{label}")
+  let start = @env.now()
+  let mut finished = 0
+  let next = @async.CondVar::Cond()
+  @async.with_task_group(group => {
+    for i, item in requests {
+      if i == 8 {
+        while finished == 0 {
+          next.wait()
+        }
+      } else if i > 0 {
+        @async.sleep(300)
+      }
+      group.spawn_bg(() => {
+        let (name, body, warm) = item
+        if warm && body is Object(fields) {
+          fields["prompt_cache_key"] = Json(keys[name])
+        }
+        let key = request(body, name, start, dest)
+        if !key.is_empty() {
+          keys[name] = key
+        }
+        finished += 1
+        next.signal()
+      })
+    }
+  })
+  println("end \{label} \{@env.now()-start}")
+}
+
+///|
 async fn main {
   guard @env.args() is [.., root, runs] else {
     fail("input directory and run labels")
@@ -134,45 +173,34 @@ async fn main {
   guard packets.length() == 9 else {
     fail("nine independent residents required")
   }
-  let requests : Array[(String, Json, Bool)] = []
-  for p in packets {
-    guard p is { "agent": String(name), "body": body, .. } &&
-      body is Object(fields) else {
-      fail("bad packet")
-    }
-    let seed = if p is { "seed": seed, .. } {
-      let ticket = request(seed, name, @env.now(), "")
-      fields["prompt_cache_key"] = Json(ticket)
-      true
-    } else {
-      false
-    }
-    requests.push((name, body, seed))
-  }
+  let keys : Map[String, String] = Map([])
+  let follow : Array[(String, Json, Bool)] = []
+  let chained = packets.any(p => p is { "follow": _, .. })
   for label in runs.split(",") {
-    let dest = "\{root}/\{label}"
-    @fs.mkdir(dest, permission=0o700)
-    println("start \{label}")
-    let start = @env.now()
-    let mut finished = 0
-    let next = @async.CondVar::Cond()
-    @async.with_task_group(group => {
-      for i, item in requests {
-        if i == 8 {
-          while finished == 0 {
-            next.wait()
-          }
-        } else if i > 0 {
-          @async.sleep(300)
-        }
-        group.spawn_bg(() => {
-          let (name, body, _) = item
-          ignore(request(body, name, start, dest))
-          finished += 1
-          next.signal()
-        })
+    let requests : Array[(String, Json, Bool)] = []
+    follow.clear()
+    for p in packets {
+      guard p is { "agent": String(name), "body": body, .. } &&
+        body is Object(fields) else {
+        fail("bad packet")
       }
-    })
-    println("end \{label} \{@env.now()-start}")
+      let seed = if p is { "seed": seed, .. } {
+        if chained || !keys.contains(name) {
+          keys[name] = request(seed, name, @env.now(), "")
+        }
+        if p is { "follow": next, .. } {
+          fields["cache_prompt"] = true
+          follow.push((name, next, true))
+        }
+        true
+      } else {
+        false
+      }
+      requests.push((name, body, seed))
+    }
+    wave(root, label.to_owned(), requests, keys)
+    if !follow.is_empty() {
+      wave(root, label.to_owned() + "next", follow, keys)
+    }
   }
 }

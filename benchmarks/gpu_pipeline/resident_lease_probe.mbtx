@@ -1,0 +1,80 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/http",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+async fn probe(
+  text : String,
+  parent : String,
+  save : Bool,
+) -> (String, Int32, String) {
+  let client = @http.Client("http://127.0.0.1:18910", headers={
+    "Content-Type": "application/json",
+    "Authorization": "Bearer " +
+    @env.get_env_var("LUNAFLUX_RUNTIME_TOKEN").unwrap(),
+  })
+  defer client.close()
+  let body : Json = {
+    "model": "deepseek-v4.1-flash-1214",
+    "messages": [{ "role": "user", "content": text }],
+    "max_tokens": 1,
+    "cache_prompt": save,
+    "stream": false,
+  }
+  if parent != "" && body is Object(fields) {
+    fields["prompt_cache_key"] = Json(parent)
+  }
+  let response = client.post("/v1/chat/completions", body.stringify())
+  guard response.code == 200 else { fail("http \{response.code}") }
+  let result = @json.parse(client.read_all().text())
+  guard result
+    is { "choices": [{ "message": message, .. }], "usage": usage, .. } &&
+    usage
+    is { "prompt_tokens_details": { "cached_tokens": Number(n, ..), .. }, .. } else {
+    fail("structure")
+  }
+  let key = if usage is { "prompt_cache_key": String(x), .. } { x } else { "" }
+  println("restore \{n.to_int()} publish \{!key.is_empty()}")
+  (key, n.to_int(), message.stringify())
+}
+
+///|
+async fn main {
+  let root = Array::make(630, " data").join("")
+  let (old, cold, _) = probe(root, "", true)
+  guard !old.is_empty() && cold == 0 else { fail("seed") }
+  let branches = [
+    root + Array::make(1220, " alpha").join(""),
+    root + Array::make(1220, " beta").join(""),
+  ]
+  let answers = Array::make(2, ("", 0, ""))
+  @async.with_task_group(group => {
+    for i, v in branches {
+      group.spawn_bg(() => answers[i] = probe(v, old, true))
+    }
+  })
+  guard answers[0].1 == 512 && answers[1].1 == 512 else { fail("shared read") }
+  // Admission order is allowed to vary. Only the last reader can write.
+  guard answers[0].0.is_empty() || answers[1].0.is_empty() else {
+    fail("both readers promoted")
+  }
+  let last = if answers[0].0.is_empty() { 1 } else { 0 }
+  let next = if answers[last].0.is_empty() {
+    probe(branches[last], old, true).0
+  } else {
+    answers[last].0
+  }
+  guard !next.is_empty() && next != old else { fail("advance") }
+  let hit = probe(branches[last] + " more", next, false)
+  let miss = probe(branches[last] + " more", old, false)
+  let other = probe(branches[1 - last] + " more", next, false)
+  guard hit.1 > 512 && miss.1 == 0 && other.1 == 0 && hit.2 == miss.2 else {
+    fail("fork or retired lease")
+  }
+  println("fork probe passed")
+}

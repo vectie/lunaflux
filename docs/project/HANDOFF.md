@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-22 · [Paired prefill and incremental leases](../DEEPSEEK_1214_INCREMENTAL.md)
+
+- A ninth arrival can reuse lane zero after the first short hit. The wide lane must then run in the first half of the graph. A compact turn owner can take the second physical half without giving away its scheduler ticket. Check both paired and borrowed counts in real traffic.
+- On a hit, appending only dirty pages loses suffix pages that spilled during a turn switch. Commit the complete range after the saved split at a full-block boundary. Confirm directory membership as well as the reference count before updating an archive. Two references can also be two readers of an evicted snapshot.
+- A successful follow-up can still reuse only the original seed. Check the cached row count on a subsequent request with additional tool evidence. Compare client output digests, verify the exact admission count and exclude interleaved public work. Keep the initial five seed costs separate from warm throughput.
+
 ## 2026-12-22 · [Cached follow-up scheduling](../DEEPSEEK_1214_TURNS.md)
 
 - A restored prefix does not by itself skip a multi-block FIFO queue. Rank the actual remaining positions only after the validated two-rank restore. Charge bypass work across arrivals. Preserve the interrupted ticket, turn time and row credit. A borrowed chunk also changes the queued remaining length.

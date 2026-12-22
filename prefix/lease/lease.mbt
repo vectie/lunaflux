@@ -121,3 +121,28 @@ pub fn Book::publish(
   }
   (key, self.next)
 }
+
+///|
+/// Rotate one private capability without reserving a second directory entry.
+/// The caller owns the matching archive exclusively through the peer commit.
+pub fn Book::advance(
+  self : Book,
+  ticket : String,
+  ids : Array[Int32],
+  rows : Int32,
+  spans : Array[(Int32, Bytes)],
+  now : UInt64,
+) -> (String, Int32)? raise {
+  let (id, previous) = self.lookup(ticket, ids, spans, now)
+  guard id > 0 && rows > previous && rows < ids.length() else { return None }
+  let key = "lc1-" + @crypto.bytes_to_hex_string(@store.ticket())
+  self.records.remove(ticket)
+  self.records[key] = {
+    id,
+    rows,
+    digest: identity(ids, rows, spans),
+    expires: now + self.ttl_ms,
+    used: now,
+  }
+  Some((key, id))
+}
