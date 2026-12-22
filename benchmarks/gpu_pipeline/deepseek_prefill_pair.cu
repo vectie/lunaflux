@@ -276,20 +276,22 @@ static void direct_equivalence(){
   exact("direct shortlist",sel0,sel1,rows*2048);
   puts("direct shortlist exact through 16384");
 }
+#include "deepseek_reduce_check.cuh"
 int main(int argc,char** argv){
   bool verify=argc==4 && std::string(argv[3])=="verify";
+  bool reduce=argc==4 && std::string(argv[3])=="verify-reduce";
   bool sparse=argc==5 && std::string(argv[4])=="sparse";
   bool quad=argc==5 && std::string(argv[4])=="quad";
   bool packed=argc==5 && std::string(argv[4])=="packed";
   bool replay=argc==5 && std::string(argv[4])=="replay";
   if(argc!=4 && !sparse && !quad && !packed && !replay)return 1;
-  repeats=atoi(argv[3]);if(!verify && repeats<1)return 1;
+  repeats=atoi(argv[3]);if(!verify && !reduce && repeats<1)return 1;
   CHECK(cuInit(0));CUdevice dev;CHECK(cuDeviceGet(&dev,0));CUcontext ctx;
   CHECK(cuDevicePrimaryCtxRetain(&ctx,dev));CHECK(cuCtxSetCurrent(ctx));
   for(int i=0;i<2;i++)CHECK(cuModuleLoad(&image[i],argv[1+i]));
-  if(verify){
-    moe_equivalence();
-    direct_equivalence();
+  if(verify || reduce){
+    if(reduce)reduce_equivalence();
+    else {moe_equivalence();direct_equivalence();}
     for(auto p:pool)CHECK(cuMemFree(p));
     for(auto mod:image)CHECK(cuModuleUnload(mod));
     CHECK(cuDevicePrimaryCtxRelease(dev));return 0;

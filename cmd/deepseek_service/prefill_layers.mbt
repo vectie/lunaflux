@@ -412,9 +412,7 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
         reuse=128,
       )
       g.rows = saved
-      g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
-      g.exchange("tp_sum", "oa_sum")
-      g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
+      g.reduce_scatter(None)
       return
     }
     g.run(

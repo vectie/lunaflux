@@ -21,6 +21,15 @@ fn tp() -> String {
     $|  const uint4* other=p->rx+(db[4]&1)*524288;
     $|  return other;
     $|}
+    $|// The launch height is the exact live extent, including a partial
+    $|// tail after full stripes. Only CTA zero may advance the doorbell.
+    $|OP tp_publish_bf16(const Pair* p){
+    $|  if(!blockIdx.y)exchange_pair(p,gridDim.y*(H/8));
+    $|}
+    $|__device__ __forceinline__ float peer_bf16(const Pair* p,int j){
+    $|  const uint4* slot=p->rx+(p->db[4]&1)*524288;
+    $|  return float(reinterpret_cast<const B*>(slot)[j]);
+    $|}
     $|template<int Half, int Slots, int StepRows=8>
     $|__device__ void stripes(const Pair* p,const int* t,B* data){
     $|  constexpr int width=Half/8;

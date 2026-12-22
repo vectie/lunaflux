@@ -42,3 +42,31 @@ The warning-denied native check and all 48 focused tests passed. The full native
 OCI packaging passed. The repository boundary check failed on telemetry, evidence checks and other modules, and the host's ripgrep lacked PCRE2. The CUDA ABI gate reported the same three oversized C files as before. Neither log identified a changed DeepSeek file. These failures prevent a clean repository-wide validation.
 
 No production rollout or additional reference-engine run was performed. Both original services recovered all 31 cached entries per rank.
+
+## Untimed follow-up on packed reductions
+
+The 1,389.63 result belongs to `127a1a8ee`. The following candidate has **no end-to-end speed or answer measurement**. The single timed pass was already used.
+
+In [the original exchange](../cmd/deepseek_service/forward.mbt), strips above 512 rows use fixed 512-row metadata even for a partial final transfer. The pack and add kernels only visit the live rows. The publisher can therefore transfer stale padding. For example, a 762-row strip sent 1,024 rows per reduction.
+
+The [candidate schedule](../cmd/deepseek_service/prefill_reduce.mbt) uses the launch height for the final transfer and fits 819 BF16 rows of 5,120 channels into each alternating 8 MiB receive slot. It combines expert summation with wire packing and consumes both contributions directly in the residual update. Attention still applies its Hadamard transform after summation. The expert path holds a local BF16 copy in existing output scratch and preserves expert order and both ranks' rounding.
+
+For a future controlled comparison, set `LUNAFLUX_PREFILL_FP8=1` and `LUNAFLUX_PREFILL_PACK=reduce` on both matched ranks. Both sides check packed mode 2 before the first collective. Mode `1` retains the measured schedule. Paired prompts and decode keep their existing paths. The candidate is disabled by default.
+
+### Work counted from the schedule
+
+These counts cover only attention and expert reductions per rank for the two cold inputs above. The [plan test](../cmd/deepseek_service/prefill_reduce_wbtest.mbt) reconstructs the two encoder tails (762 and 1,307 rows) and the two 127-row decoder replays. It excludes both one-token heads, Engram and unrelated traffic.
+
+| Operation | Previous | Candidate |
+|---|---:|---:|
+| Peer publications | 1,240 | 920 |
+| Payload bytes sent | 6,185,779,200 | 5,984,665,600 |
+| Kernel launches for reduction, combine and residual update | 4,320 | 2,760 |
+
+Each of the ten strip or replay regions visits 20 layers. The previous plan used three launches per publication plus attention finish, expert combine and expert scatter once per layer per region. The candidate uses three launches per publication. A lower launch count alone cannot predict elapsed time.
+
+### Device check
+
+The [untimed driver](../benchmarks/gpu_pipeline/deepseek_reduce_check.cuh) runs through `deepseek_prefill_pair reference.cubin candidate.cubin verify-reduce`. On .191, CUDA 13.1 compiled the applicable source through the projection kernels for an RTX 2080. The fixture supplied a completed peer with different contents in the two RX slots. For 127, 762, 820, 1,307 and 2,048 rows, both branches matched the legacy wire bytes and residuals exactly. Publication sequence, byte count and the word following each payload were checked. Compute Sanitizer memcheck reported zero errors and zero leaked bytes. The full native check and 57 focused tests passed.
+
+The full Spark AOT image compiled for `sm_121a` with SHA-256 `a924952b65532c39c2b7c943ba17c97e171ed971d32ce318e595a41ed7572aca`. The four new kernels compiled without register spills. The fixture cannot establish RoCE synchronization under load, Spark throughput or full-model accuracy. No service configuration was changed.

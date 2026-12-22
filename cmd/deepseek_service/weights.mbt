@@ -153,7 +153,9 @@ fn GPU::emit(
     grid_x=blocks,
     grid_y=height,
     grid_z=slots,
-    block_x=if symbol.has_prefix("transform") ||
+    block_x=if symbol == "tp_publish_bf16" {
+      32
+    } else if symbol.has_prefix("transform") ||
       symbol.has_prefix("swiglu_transform") ||
       symbol == "pack_hx_e4_sh_down" ||
       symbol == "combine_tp_shared" ||
@@ -305,6 +307,9 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
     g.buffer("mix_tmp", 2 * 6 * 25 * 4)
   }
   g.buffer("oa_sum", 20480 * width)
+  if g.pf.fused_reduce {
+    g.reduce_views()
+  }
   g.buffer("link", 32)
   g.buffer("chosen", if g.tp >= 0 { 6 * 4 } else { 4 })
   g.buffer("best_val", 6 * 4)

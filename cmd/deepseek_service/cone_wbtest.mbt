@@ -7,6 +7,7 @@ test "cone keeps every live decoder ancestor before the seal and the head" {
       heads: 2,
       fp8: false,
       pack: false,
+      fused_reduce: false,
       replay: false,
     }
     for end in [1, 511, 512, 513, 2667, 3180, 4608, 8193, 16434, 74869, 524288] {
@@ -62,6 +63,7 @@ test "the final replay strip must still populate every encoder key and head" {
     heads: 4,
     fp8: true,
     pack: true,
+    fused_reduce: false,
     replay: true,
   }
   assert_eq(pf.replay_strip(1185, false), (1184, REPLAY_END))
@@ -112,6 +114,7 @@ test "each possible suffix keeps the live window on the first omitted layer" {
     heads: 4,
     fp8: false,
     pack: false,
+    fused_reduce: false,
     replay: false,
   }
   let full = { ..pf, cone: false, }
@@ -173,6 +176,7 @@ test "bounded replay covers every input once, reserves a disjoint tail and one h
       heads: 4,
       fp8: true,
       pack: true,
+      fused_reduce: false,
       replay: true,
     }
     for end in 513..<=8650 {

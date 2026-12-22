@@ -187,17 +187,22 @@ fn branches() -> String {
     $|    x[j*H+i]=B(t);
     $|  }
     $|}
-    $|OP scatter_f32(B* x,const float* p,const float* y){
-    $|  x+=blockIdx.y*4*H;p+=blockIdx.y*25;y+=blockIdx.y*H;
-    $|  int i=blockIdx.x*256+threadIdx.x;if(i>=H)return;
+    $|__device__ __forceinline__ void scatter_column(B* x,const float* p,int i,float yi){
+    $|  x+=blockIdx.y*4*H;p+=blockIdx.y*25;
     $|  float a[4];
+    $|  #pragma unroll
     $|  for(int j=0;j<4;j++)a[j]=float(x[j*H+i]);
-    $|  float yi=y[i];
+    $|  #pragma unroll
     $|  for(int j=0;j<4;j++){
     $|    float t=p[4+j]*yi;
+    $|    #pragma unroll
     $|    for(int k=0;k<4;k++) t+=p[8+4*k+j]*a[k];
     $|    x[j*H+i]=B(t);
     $|  }
+    $|}
+    $|OP scatter_f32(B* x,const float* p,const float* y){
+    $|  int i=blockIdx.x*256+threadIdx.x;if(i>=H)return;
+    $|  scatter_column(x,p,i,y[blockIdx.y*H+i]);
     $|}
     $|  OP f16mv(const B* x,const __half* w,B* y){
     $|  int m=blockIdx.x*8+threadIdx.x/32,k=gridDim.x==3200||gridDim.x==1600?6144:gridDim.x==16?512:H;

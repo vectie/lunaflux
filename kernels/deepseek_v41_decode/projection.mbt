@@ -170,23 +170,19 @@ fn projection() -> String {
     $|  out[j]=B((v*(1.f/128.f))*float(reinterpret_cast<const __half*>(b+m->sv)[i]));
     $|}
     $|// Bit-exact fusion of mat_finish + scatter (eliminates out DRAM round-trip & 40 launches/step).
-    $|OP mat_finish_scatter(const char* b,const Matrix* m,const float* sum,B* x,const float* p){
+    $|__device__ __forceinline__ void finish_column(const char* b,const Matrix* m,float sum,B* x,const float* p,int i){
     $|  __shared__ float tmp[128];
-    $|  int i=blockIdx.x*128+threadIdx.x, row=blockIdx.y;
-    $|  float v=wht(sum[(long long)row*H+i],tmp);
+    $|  float v=wht(sum,tmp);
     $|  float yi=float(B((v*(1.f/128.f))*float(reinterpret_cast<const __half*>(b+m->sv)[i])));
-    $|  x+=(long long)row*4*H;
-    $|  p+=(long long)row*25;
-    $|  float a[4];
-    $|  #pragma unroll
-    $|  for(int j=0;j<4;j++)a[j]=float(x[j*H+i]);
-    $|  #pragma unroll
-    $|  for(int j=0;j<4;j++){
-    $|    float t=p[4+j]*yi;
-    $|    #pragma unroll
-    $|    for(int k=0;k<4;k++)t+=p[8+4*k+j]*a[k];
-    $|    x[j*H+i]=B(t);
-    $|  }
+    $|  scatter_column(x,p,i,yi);
+    $|}
+    $|OP mat_finish_scatter(const char* b,const Matrix* m,const float* sum,B* x,const float* p){
+    $|  int i=blockIdx.x*128+threadIdx.x;
+    $|  finish_column(b,m,sum[blockIdx.y*H+i],x,p,i);
+    $|}
+    $|OP mat_reduce_scatter(const Pair* link,const char* b,const Matrix* m,const float* sum,B* x,const float* p){
+    $|  int i=blockIdx.x*128+threadIdx.x,j=blockIdx.y*H+i;
+    $|  finish_column(b,m,float(B(sum[j]))+peer_bf16(link,j),x,p,i);
     $|}
   code
 }

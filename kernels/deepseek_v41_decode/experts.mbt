@@ -53,12 +53,27 @@ fn experts() -> String {
     $|  for(int j=0;j<6;j++)v+=weights[j]*float(partial[j*H+i]);
     $|  y[i]=B(v);
     $|}
-    $|OP combine_tp(const B* partial,const float* weights,float* y){
-    $|  partial+=blockIdx.y*7*H;weights+=blockIdx.y*6;y+=blockIdx.y*H;
-    $|  int i=blockIdx.x*256+threadIdx.x;
+    $|__device__ __forceinline__ float expert_column(const B* partial,const float* weights,int i){
+    $|  partial+=blockIdx.y*7*H;weights+=blockIdx.y*6;
     $|  float v=float(partial[6*H+i]);
     $|  for(int j=0;j<6;j++)if(weights[j]!=0.f)v+=weights[j]*float(partial[j*H+i]);
-    $|  y[i]=v;
+    $|  return v;
+    $|}
+    $|OP combine_tp(const B* partial,const float* weights,float* y){
+    $|  int i=blockIdx.x*256+threadIdx.x;
+    $|  y[blockIdx.y*H+i]=expert_column(partial,weights,i);
+    $|}
+    $|// Keep the same FP32 expert order and the same single BF16 rounding
+    $|// on each rank. The local copy avoids reading back host-mapped TX.
+    $|OP tp_expert_pack(const Pair* link,const B* partial,const float* weights,B* local){
+    $|  int i=blockIdx.x*256+threadIdx.x,j=blockIdx.y*H+i;
+    $|  B v=B(expert_column(partial,weights,i));
+    $|  local[j]=v;
+    $|  reinterpret_cast<B*>(link->tx)[j]=v;
+    $|}
+    $|OP tp_expert_scatter(const Pair* link,const B* local,B* x,const float* mix){
+    $|  int i=blockIdx.x*256+threadIdx.x,j=blockIdx.y*H+i;
+    $|  scatter_column(x,mix,i,float(local[j])+peer_bf16(link,j));
     $|}
   code
 }

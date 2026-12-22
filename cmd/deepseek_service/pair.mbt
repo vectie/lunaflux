@@ -48,7 +48,7 @@ async fn open_peer(
   width.write_int_le(g.pf.width)
   width.write_int_le(g.pf.heads)
   width.write_int_le(if g.pf.fp8 { 1 } else { 0 })
-  width.write_int_le(if g.pf.pack { 1 } else { 0 })
+  width.write_int_le(g.pf.pack_code())
   width.write_int_le(if g.pf.replay { 1 } else { 0 })
   c.write(width.to_bytes())
   guard le(c.read_exactly(4), 0) == g.lanes.length() else {

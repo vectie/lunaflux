@@ -115,8 +115,7 @@ fn GPU::packed_project(
       [packed, "x_e4", "oa_sum", "token"],
       reuse=128,
     )
-    g.exchange("tp_sum", "oa_sum")
-    g.run("mat_finish_scatter", 40, [g.shard, w, "oa_sum", "x", "mix"])
+    g.reduce_scatter(Some(w))
     return true
   }
   let planes = if slots == 8 { 4 } else { 1 }

@@ -1,5 +1,10 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-23 · [Exact prefill reductions](../DEEPSEEK_1214_EXPERT_FIX.md#untimed-follow-up-on-packed-reductions)
+
+- The 512-row metadata describes a full tile even when the final pack grid is shorter. For the opt-in fused path derive the published byte count from the live grid height. The 16 MiB RX allocation contains two alternating slots, so only 8 MiB belongs to one transfer.
+- Keep packed mode 1 as the measured baseline. Mode 2 (`LUNAFLUX_PREFILL_PACK=reduce`) passed the untimed GPU fixture with a simulated peer. It has no Spark service measurement. Never attribute the earlier 1,389.63 result to this path.
+
 ## 2026-12-23 · [DeepSeek 1214 expert prefill repair](../DEEPSEEK_1214_EXPERT_FIX.md)
 
 - W2 trellises are split along K, while SU retains all 2,304 channels. Index Gate, Up and SU with the same rank offset. Keep SwiGLU clipping and BF16 rounding before the SU scale. A rank-zero fixture or identical scales on both halves masks the regression.
