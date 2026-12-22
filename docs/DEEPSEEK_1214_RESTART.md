@@ -100,3 +100,20 @@ also passed in isolated directories on both Sparks. LunaFlux passed
 5,722 of 5,732 previously. The same ten GLM packed-expert tests failed
 in both logs. See [paging](DEEPSEEK_1214_PAGING.md) for restart boundaries
 and rollback.
+
+## Live traffic after resuming the resident launcher
+
+From 20:31:30 through 20:39:40 CST on the leader, nine residents were
+running their own sessions with up to eight requests admitted together.
+Of 18 prefix decisions, 14 reused a nonzero prefix. The service reused
+162,304 of 617,175 input tokens (26.30%). Thirteen responses completed
+within the window. The counts cover admissions, including work that was
+still running, and are not a matched latency experiment. There were no
+logged checkpoint publication or peer transaction failures in this window.
+
+The restarted service still had to fill cold histories, including 83,078
+and 188,504 tokens. A request with 26,633 tokens restored 5,632 and spent
+67.289 s in prefill work plus 404.048 s waiting, for 471.337 s to the first
+model token. Its 30,447-token continuation restored 26,624 tokens. Queueing
+remains a separate bottleneck. The controlled 98.62% reuse ratio should
+not be used to predict a changing resident workload.
