@@ -105,21 +105,26 @@ fn prefill_pair() -> String {
     $|  __syncthreads();
     $|  if(tid<64)rotate_pair(y+512*(tid>>5),lane,-pos,ratio>0);
     $|}
-    $|// Direct prefill stripes score four keys per warp. Broadcast the same
+    $|// Full prefill stripes score four keys per warp. Broadcast the same
     $|// query to each group without changing the per-head addition tree.
-    $|OP index_score_four(const int* t,const B* q,const B* iw,const B* keys,const int*,float* score){
+    $|OP index_score_four(const int* t,const B* q,const B* iw,const B* keys,const int* list,float* score){
     $|  const int r=blockIdx.y,n=visible(t,r),tid=threadIdx.x,lane=tid%32;
-    $|  if(n<=top || blockIdx.x*32>=n)return;
+    $|  const bool refine=gridDim.z==2 && n>8*shortlist;
+    $|  const int span=refine?8*shortlist:n;
+    $|  if(blockIdx.z || n<=top || blockIdx.x*32>=span)return;
     $|  __shared__ float query[4096];
     $|  FOR(i,4096)query[i]=float(q[r*4096+i]);
     $|  __syncthreads();
-    $|  for(int j=blockIdx.x*32+(tid/32)*4;j<((n+7)&~7);j+=gridDim.x*32){
+    $|  for(int j=blockIdx.x*32+(tid/32)*4;j<((span+7)&~7);j+=gridDim.x*32){
+    $|    // Four consecutive candidates always belong to one block of eight.
+    $|    // Score in shortlist order. Only the gather uses original key IDs.
+    $|    int base=refine?8*list[r*shortlist+j/8]+(j&7):j;
     $|    float k[4][4]={}, a[4]={};
     $|    #pragma unroll
     $|    for(int b=0;b<4;b++){
-    $|      if(j+b<n){
+    $|      if(base+b<n){
     $|        #pragma unroll
-    $|        for(int i=0;i<4;i++)k[b][i]=float(keys[(j+b)*128+lane+i*32]);
+    $|        for(int i=0;i<4;i++)k[b][i]=float(keys[(base+b)*128+lane+i*32]);
     $|      }
     $|    }
     $|    #pragma unroll 2
@@ -141,7 +146,7 @@ fn prefill_pair() -> String {
     $|    }
     $|    if(!lane){
     $|      #pragma unroll
-    $|      for(int b=0;b<4;b++)score[r*capacity+j+b]=j+b<n?a[b]:-INFINITY;
+    $|      for(int b=0;b<4;b++)score[r*capacity+j+b]=base+b<n?a[b]:-INFINITY;
     $|    }
     $|  }
     $|}

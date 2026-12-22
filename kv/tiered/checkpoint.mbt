@@ -58,3 +58,32 @@ pub fn Pool::seal(
   self.saved[id] = a
   s.split = rows
 }
+
+///|
+/// Publish just the sealed prefix, never a lane's mutable tail.
+pub fn Pool::retain(self : Pool, id : Int32, grant : Bytes) -> Bool {
+  if self.saved[id].store.save(id, grant) {
+    return true
+  }
+  discard(id)
+  false
+}
+
+///|
+pub fn discard(id : Int32) -> Unit {
+  @store.discard(id)
+}
+
+///|
+/// A fresh owner serial is essential. Page residency tags are local to
+/// this process and must never be reconstructed from a prefix ticket.
+pub fn Pool::recover(self : Pool, id : Int32, maximum : Int32) -> Bytes? {
+  guard !self.saved.contains(id) else { return None }
+  let a = self.allocate() catch { _ => return None }
+  guard a.store.restore(id, maximum) is Some(grant) else {
+    a.release()
+    return None
+  }
+  self.saved[id] = a
+  Some(grant)
+}

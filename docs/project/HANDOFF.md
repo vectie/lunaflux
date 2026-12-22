@@ -1,5 +1,19 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-22 · Cold prefill and same-host service restarts
+
+Heartbeat comments arrive throughout prefill. They are not output tokens.
+Compare server first_ms with prepare_ms and wait_ms separately. Keep cold
+replay cache_prompt=false on both versions. Use the same full input with
+cache_prompt=true to measure recovery, including the final unsealed chunk.
+
+Upgrade LFV5 ranks together. A restart can reuse only scoped grants from
+matching model, kernel and layout generations on both ranks. The two local
+domains differ by rank, so compare the common grant after removing the
+rank-specific domain. A local application ticket remains process-local.
+In long sparse prefill the physical key index and compact score index
+diverge. Direct-only tests do not exercise that distinction.
+
 ## 2026-12-22 · Large request admission and closing tool calls
 
 Each successful native socket read can yield to the GPU worker. An 8 KiB

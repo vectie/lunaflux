@@ -44,3 +44,20 @@ MOONBIT_FFI_EXPORT int lf_kv_ticket(unsigned char *data) {
   if (Moonbit_array_length(data) != 32) return -1;
   return getrandom(data, 32, 0) == 32 ? 0 : -1;
 }
+
+MOONBIT_FFI_EXPORT int lf_kv_checkpoint(Pager *p, int op, int id, unsigned char *data) {
+  if (!p->volume) return -1;
+  int (*checkpoint)(void *,int,int,unsigned char *,int) = dlsym(p->so, "lc_kv2_checkpoint");
+  return checkpoint ? checkpoint(p->volume,op,id,data,(int)Moonbit_array_length(data)) : -1;
+}
+
+MOONBIT_FFI_EXPORT int lf_kv_drop(int id) {
+  const char *path = getenv("LUNACAKE_KV_PROVIDER");
+  if (!path || *path != '/') return -1;
+  void *so = dlopen(path, RTLD_NOW | RTLD_LOCAL);
+  if (!so) return -1;
+  int (*drop)(int) = dlsym(so,"lc_kv2_drop");
+  int rc = drop ? drop(id) : -1;
+  dlclose(so);
+  return rc;
+}

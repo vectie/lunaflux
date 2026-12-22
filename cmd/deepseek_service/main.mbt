@@ -85,6 +85,7 @@ async fn main {
         tier: None,
         large: FixedArray::make(width, false),
         book: None,
+        recovery: recovery_domain(files, digest, width, rank),
         lane: 0,
         step: @async.Mutex(),
         ingress: { pending: false, },
@@ -140,6 +141,7 @@ async fn main {
         gpu.load(root, files, rank)
         peer.write(b"OK")
         guard peer.read_exactly(2) == b"OK" else { fail("TP load failed") }
+        gpu.resume_prefixes(peer)
         if text is Some(spec) {
           gpu.channel = Some(peer)
           @async.with_task_group(group => {

@@ -71,11 +71,47 @@ void compare(Job jobs[2],P dst,size_t bytes,P query=0,P original=0,int stripe=0)
   CHECK(cuEventDestroy(start));CHECK(cuEventDestroy(end));
 }
 int main(int argc,char** argv){
-  if(argc!=4)return 1;
+  bool sparse=argc==5 && std::string(argv[4])=="sparse";
+  if(argc!=4 && !sparse)return 1;
   repeats=atoi(argv[3]);if(repeats<1)return 1;
   CHECK(cuInit(0));CUdevice dev;CHECK(cuDeviceGet(&dev,0));CUcontext ctx;
   CHECK(cuDevicePrimaryCtxRetain(&ctx,dev));CHECK(cuCtxSetCurrent(ctx));
   for(int i=0;i<2;i++)CHECK(cuModuleLoad(&image[i],argv[1+i]));
+  if(sparse){
+    constexpr int rows=32,cap=540672;
+    P tok=alloc(rows*16),q=alloc(rows*8192),iw=alloc(rows*64,0x3f003f00);
+    P keys=alloc(76800*256),score=alloc(rows*cap*4),out=alloc(rows*2048);
+    P list=alloc(rows*8192),maxima=alloc(rows*(cap/8)*4);
+    randomize(q,rows*8192,0x81ff81ff,0x3e003e00);
+    randomize(keys,76800*256,0x81ff81ff,0x3e003e00);
+    std::vector<int> t(4*rows),blocks(rows*2048);
+    for(int i=0;i<rows*2048;++i)blocks[i]=2047-i%2048;
+    for(int pos:{512,16377,32763,74836}){
+      for(int r=0;r<rows;r++){t[4*r+1]=pos+r;t[4*r+2]=1;}
+      put(tok,t);
+      for(int z:{1,2}){
+        put(list,blocks);
+        Job a={"index_score",1024,rows,z,256,{tok,q,iw,keys,list,score}};
+        Job scores[]={a,a};
+        scores[1].name="index_score_four"; scores[1].x=256;
+        compare(scores,score,rows*cap*4,0,0,pos);
+        Job b={"pick_keys",1,rows,z,256,{tok,score,list,out}};
+        Job picks[]={b,b};
+        compare(picks,out,rows*2048,0,0,pos);
+        CHECK(cuMemsetD32(score,0,rows*cap));
+        compare(picks,out,rows*2048,0,0,pos);
+      }
+      if(pos>16384){
+        randomize(maxima,rows*(cap/8)*4,0x8000000f,0x3f000000);
+        Job c={"pick_blocks",1,rows,1,256,{tok,maxima,list}};
+        Job selection[]={c,c};compare(selection,list,rows*8192,0,0,pos);
+      }
+    }
+    for(auto p:pool)CHECK(cuMemFree(p));
+    for(auto mod:image)CHECK(cuModuleUnload(mod));
+    CHECK(cuDevicePrimaryCtxRelease(dev));
+    return 0;
+  }
   constexpr int R=512;
   P tok=alloc(R*16),x=alloc(R*65536),q=alloc(R*65536),y=alloc(R*65536);
   P win=alloc(1024*1024),cache=alloc(9216*1024),sel=alloc(R*2048),sink=alloc(256);

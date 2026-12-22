@@ -333,7 +333,7 @@ fn GPU::attention(
     let stages = if l > 20 && !direct { 2 } else { 1 }
     // index_score uses a grid-stride loop. Keep full occupancy across
     // prefill stripes without launching the inactive second z plane.
-    let blocks = if direct && g.rows >= 128 { 256 } else { 1024 }
+    let blocks = if g.rows >= 128 { 256 } else { 1024 }
     if g.rows <= 32 {
       g.run(
         "index_score",
@@ -354,7 +354,7 @@ fn GPU::attention(
         g.rows = (saved_rows - s * 32).min(32)
         g.token = saved_tok + "_s\{s}"
         g.run(
-          if direct && g.rows == 32 && saved_rows >= 128 {
+          if g.rows == 32 && saved_rows >= 128 {
             "index_score_four"
           } else {
             "index_score"

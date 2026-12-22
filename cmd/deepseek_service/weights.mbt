@@ -6,6 +6,7 @@ priv struct GPU {
   mut tier : @tier.Pool?
   large : FixedArray[Bool]
   mut book : @lease.Book?
+  recovery : Bytes
   step : @async.Mutex
   ingress : Ingress
   prefill : PrefillTurns

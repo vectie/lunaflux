@@ -25,6 +25,16 @@ int main(void) {
   assert(!lf_kv_run(p,1,0,1,data));
   data[65535]=0;
   assert(!lf_kv_run(p,0,0,1,data) && data[65535]==95);
+  if (getenv("LUNACAKE_KV_RUNTIME")) {
+    assert(lf_kv_checkpoint(p,1,9,ticket)==32);
+    lf_kv_close(p);
+    drop(p);
+    p = lf_kv_open(8);
+    assert(lf_kv_checkpoint(p,0,9,ticket)==32);
+    data[65535]=0;
+    assert(!lf_kv_run(p,0,0,1,data) && data[65535]==95);
+    assert(!lf_kv_drop(9));
+  }
   lf_kv_close(p);
   assert(lf_kv_run(p,0,0,1,data));
   lf_kv_close(p);

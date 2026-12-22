@@ -84,3 +84,36 @@ test "weighted reservations preserve the longest match and reject oversized snap
   assert_true(book.longest("a", [1, 2, 9, 4], [], 4UL) is Some((_, _, 2)))
   assert_eq(book.reserve(5, replacing=latest).unwrap(), [old])
 }
+
+///|
+test "restart preserves prefix identity, expiry and serial high water mark" {
+  let old = @lease.Book::new(2, 500UL)
+  let ids = [1, 2, 3, 4, 5]
+  let (_, direct) = old.publish(ids, 4, [], 1UL)
+  let (_, id) = old.publish(ids, 4, [(1, b"pic")], 2UL, scope=Some("owner"))
+  let data = old.grant(id)
+  assert_true(old.grant(direct).is_empty())
+  let fresh = @lease.Book::new(2, 500UL)
+  assert_false(fresh.recover(id, b"partial", 10, 2, 5UL))
+  assert_false(fresh.recover(id + 1, data, 10, 2, 5UL))
+  assert_false(fresh.recover(id, data, 10, 3, 5UL))
+  assert_false(fresh.recover(id, data, 10, 2, 502UL))
+  assert_true(fresh.recover(id, data, 10, 2, 5UL))
+  assert_false(fresh.recover(id, data, 10, 2, 6UL))
+  assert_true(fresh.longest("other", ids, [(1, b"pic")], 7UL) is None)
+  assert_true(fresh.longest("owner", ids, [], 7UL) is None)
+  assert_true(
+    fresh.longest("owner", ids, [(1, b"pic")], 7UL) is Some((_, 2, 4)),
+  )
+  let (_, next) = fresh.publish(ids, 2, [], 10UL, scope=Some("other"))
+  assert_eq(next, 3)
+  assert_eq(fresh.expire(502UL), [2])
+}
+
+///|
+test "a recovered catalog cannot exceed the new capacity" {
+  let old = @lease.Book::new(2, 500UL)
+  let (_, id) = old.publish([1, 2, 3], 2, [], 1UL, scope=Some("x"))
+  let fresh = @lease.Book::new(1, 500UL, weight=rows => rows)
+  assert_false(fresh.recover(id, old.grant(id), 10, 2, 5UL))
+}

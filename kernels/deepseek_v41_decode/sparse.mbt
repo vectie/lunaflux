@@ -63,10 +63,10 @@ fn sparse() -> String {
     $|// Find the kth value with four radix passes, then compact in input order.
     $|// Equal scores break by key position, also when an entire page ties.
     $|template<int K> __device__ void select_keys(const float* s,int n,int* out,const int* blocks){
-    $|  __shared__ int count[256],prefix[8],used,left;
+    $|  __shared__ int count[256],prefix[8],left;
     $|  __shared__ unsigned cutoff;
     $|  int tid=threadIdx.x,lane=tid%32,warp=tid/32;
-    $|  if(!tid){cutoff=0;left=K;used=0;}
+    $|  if(!tid){cutoff=0;left=K;}
     $|  __syncthreads();
     $|  unsigned mask=0;
     $|  for(int shift=24;shift>=0;shift-=8){
@@ -76,36 +76,57 @@ fn sparse() -> String {
     $|      if((v&mask)==cutoff)atomicAdd(count+((v>>shift)&255),1);
     $|    }
     $|    __syncthreads();
-    $|    if(!tid){
-    $|      for(int i=255;i>=0;--i){
-    $|        if(left>count[i])left-=count[i];
-    $|        else{cutoff|=unsigned(i)<<shift;break;}
+    $|    // One warp scans 32 groups of eight digits in descending order.
+    $|    // Only the lane containing the kth element refines the cutoff.
+    $|    if(!warp){
+    $|      int rank=left,first=255-8*lane,sum=0;
+    $|      #pragma unroll
+    $|      for(int j=0;j<8;j++)sum+=count[first-j];
+    $|      int inclusive=sum;
+    $|      for(int step=1;step<32;step*=2){
+    $|        int prior=__shfl_up_sync(0xffffffff,inclusive,step);
+    $|        if(lane>=step)inclusive+=prior;
+    $|      }
+    $|      rank-=inclusive-sum;
+    $|      if(rank>0 && rank<=sum){
+    $|        for(int j=0;j<8;j++){
+    $|          int digit=first-j;
+    $|          if(rank>count[digit])rank-=count[digit];
+    $|          else{cutoff|=unsigned(digit)<<shift;left=rank;break;}
+    $|        }
     $|      }
     $|    }
     $|    mask|=255u<<shift;__syncthreads();
     $|  }
+    $|  // Carry counts in registers. Pack greater and equal separately
+    $|  // so the first remaining ties are retained in exact input order.
+    $|  int used=0,remain=left;
     $|  for(int base=0;base<n;base+=256){
     $|    int j=base+tid;
     $|    unsigned v=j<n?ordered(s[j]):0;
     $|    unsigned ties=__ballot_sync(0xffffffff,j<n&&v==cutoff);
-    $|    if(!lane)prefix[warp]=__popc(ties);
+    $|    unsigned greater=__ballot_sync(0xffffffff,j<n&&v>cutoff);
+    $|    if(!lane)prefix[warp]=(__popc(ties)<<16)+__popc(greater);
     $|    __syncthreads();
-    $|    int idx=__popc(ties&((1u<<lane)-1));
-    $|    for(int w=0;w<warp;w++)idx+=prefix[w];
-    $|    unsigned take=__ballot_sync(0xffffffff,j<n&&(v>cutoff||(v==cutoff&&idx<left)));
-    $|    __syncthreads();
-    $|    if(!tid)for(int w=0;w<8;w++)left-=prefix[w];
-    $|    __syncthreads();
-    $|    if(!lane)prefix[warp]=__popc(take);
-    $|    __syncthreads();
-    $|    if(take&(1u<<lane)){
-    $|      int dest=used+__popc(take&((1u<<lane)-1));
-    $|      for(int w=0;w<warp;w++)dest+=prefix[w];
-    $|      out[dest]=blocks?blocks[j/8]*8+(j%8):j;
+    $|    int before=0,total=0;
+    $|    #pragma unroll
+    $|    for(int w=0;w<8;w++){
+    $|      int pair=prefix[w];
+    $|      if(w<warp)before+=pair;
+    $|      total+=pair;
     $|    }
     $|    __syncthreads();
-    $|    if(!tid)for(int w=0;w<8;w++)used+=prefix[w];
-    $|    __syncthreads();
+    $|    if(j<n){
+    $|      unsigned prior=(1u<<lane)-1;
+    $|      int tie_index=(before>>16)+__popc(ties&prior);
+    $|      if(v>cutoff || (v==cutoff && tie_index<remain)){
+    $|        int dest=used+(before&65535)+__popc(greater&prior)+min(remain,tie_index);
+    $|        out[dest]=blocks?blocks[j/8]*8+(j%8):j;
+    $|      }
+    $|    }
+    $|    int take=min(remain,total>>16);
+    $|    used+=(total&65535)+take;
+    $|    remain-=take;
     $|    if(used==K)break;
     $|  }
     $|}

@@ -68,3 +68,40 @@ pub fn Volume::hint(self : Volume, offset : Int32, n : Int32) -> Unit {
 pub fn Volume::close(self : Volume) -> Unit {
   close_handle(self.handle)
 }
+
+///|
+#borrow(handle, data)
+extern "c" fn checkpoint(
+  handle : Handle,
+  op : Int32,
+  id : Int32,
+  data : FixedArray[Byte],
+) -> Int32 = "lf_kv_checkpoint"
+
+///|
+extern "c" fn drop(id : Int32) -> Int32 = "lf_kv_drop"
+
+///|
+pub fn discard(id : Int32) -> Unit {
+  if drop(id) != 0 {
+    println("LunaCake checkpoint removal failed")
+  }
+}
+
+///|
+pub fn Volume::save(self : Volume, id : Int32, grant : Bytes) -> Bool {
+  let data = FixedArray::make(grant.length(), b'\x00')
+  data.blit_from_bytes(0, grant, 0, grant.length())
+  checkpoint(self.handle, 1, id, data) == data.length()
+}
+
+///|
+pub fn Volume::restore(self : Volume, id : Int32, maximum : Int32) -> Bytes? {
+  let data = FixedArray::make(maximum, b'\x00')
+  let n = checkpoint(self.handle, 0, id, data)
+  if n > 0 && n <= maximum {
+    Some(Bytes::from_array(data[:n]))
+  } else {
+    None
+  }
+}

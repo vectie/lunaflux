@@ -58,7 +58,7 @@ fn GPU::apply_control(
       g.large[lane] = true
     }
     SEAL => pool.seal(lane, id, rows)
-    FORGET => pool.forget(id)
+    FORGET => g.forget(id)
     _ => fail("invalid paging record")
   }
 }
@@ -77,6 +77,18 @@ async fn GPU::control(
   msg.write_int_le(lane_word(0, g.lane))
   msg.write_int_le(id)
   msg.write_int_le(rows)
+  let grant = if op == SEAL && !g.recovery.is_empty() {
+    g.book.unwrap().grant(id)
+  } else {
+    b""
+  }
+  if op == SEAL {
+    guard grant.length() <= GRANT_PAGE - g.recovery.length() else {
+      fail("KV grant size")
+    }
+    msg.write_int_le(grant.length())
+    msg.write_bytesview(grant)
+  }
   if op == START {
     for i in 0..<rows {
       msg.write_int_le(ids[i])
@@ -85,6 +97,9 @@ async fn GPU::control(
   try {
     c.write(msg.to_bytes())
     g.apply_control(op, id, rows)
+    if op == SEAL {
+      g.retain(id, grant)
+    }
     guard c.read_exactly(2) == b"OK" else { fail("KV peer mismatch") }
   } catch {
     e => {
@@ -121,6 +136,15 @@ async fn GPU::control_peer(
     history.clear()
   }
   g.apply_control(op, id, rows)
+  if op == SEAL {
+    let n = le(c.read_exactly(4), 0)
+    guard n >= 0 && n <= GRANT_PAGE - g.recovery.length() else {
+      fail("KV grant size")
+    }
+    if n > 0 {
+      g.retain(id, c.read_exactly(n))
+    }
+  }
   c.write(b"OK")
 }
 

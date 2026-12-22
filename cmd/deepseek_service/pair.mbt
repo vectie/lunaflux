@@ -29,7 +29,7 @@ async fn open_peer(
           continue
         }
       }
-      guard marker == b"LFV4" else {
+      guard marker == b"LFV5" else {
         link.close()
         fail("TP protocol")
       }
@@ -39,7 +39,7 @@ async fn open_peer(
   }
   errdefer c.close()
   if g.tp == 1 {
-    c.write(b"LFV4")
+    c.write(b"LFV5")
   }
   let width = @buffer.Buffer()
   width.write_int_le(g.lanes.length())

@@ -34,7 +34,7 @@ request. Unscoped direct calls retain the following explicit protocol.
 
 Set `cache_prompt: true` on a trusted direct runtime request to retain its completed aligned prompt prefix. The server returns an opaque `usage.prompt_cache_key` with the final usage. Treat this capability as private. On the next request, pass it as `prompt_cache_key` alongside the complete input. Invalid, mismatched or expired references recompute. The token ids and all image embeddings crossing the saved prefix must match. The last chunk is always evaluated to generate logits. Check `usage.prompt_tokens_details.cached_tokens` for the reused count. No prompt or handle is emitted to the service log.
 
-The leader reads `LUNAFLUX_PREFIX_CACHE_MIB` at startup. The default is 32,768 MiB per rank, independent of execution width. Each archive costs the sum of occupied plane pages and saved rings, rounded up to MiB. An extension replaces the prior charge. An oversized snapshot skips publication. Space pressure evicts the least recently used archives first. Entries expire 24 hours after publication or successful extension. Lookup updates LRU order only. Active readers keep their own references. Volumes are encrypted anonymous files with in-memory seals and keys. A worker restart discards them.
+The leader reads `LUNAFLUX_PREFIX_CACHE_MIB` at startup. The default is 32,768 MiB per rank, independent of execution width. Each archive costs the sum of occupied plane pages and saved rings, rounded up to MiB. An extension replaces the prior charge. An oversized snapshot skips publication. Space pressure evicts the least recently used archives first. Entries expire 24 hours after publication or successful extension. Lookup updates LRU order only. Active readers keep their own references. By default volumes remain anonymous and expire at worker exit. The opt-in restart path below preserves only scoped checkpoints.
 
 ## Activation and rollback
 
@@ -59,3 +59,35 @@ Run `moon run benchmarks/gpu_pipeline/kv_paging_replay.mbtx DIRECTORY MODE` on t
 Client first text was observed on unbuffered curl output via file notification, timed from immediately before client startup on the leader. Server decode rate is (completion count minus one) divided by (total minus first) per request, using the median of the eight rates. The counters measure accepted generation only. The first-text measurements include request submission overhead. Both devices reported 121.69 GiB system memory. Use MemAvailable on these unified-memory machines. At the end of all probes, worker VmSwap was 0 and 238,960 KiB respectively. Neither service restarted. The cumulative worker KV read/write counters include the Linux page cache and must not be reported as physical SSD traffic.
 
 See the [measured model card](DEEPSEEK_1214_MODEL_CARD.md) for timings. The one cold full-length prefill was interrupted on request before any output. No eight-way maximum-length run followed. Do not extrapolate the counting throughput, capacity under eight unrelated full histories, or general model accuracy from these samples.
+
+## Service restart with LFV5 and LCKV2
+
+Upgrade the two ranks and the AOT image together. Configure the LCKV2
+provider with a private per-rank tmpfs directory in `LUNACAKE_KV_RUNTIME`
+in addition to the existing NVMe directory. In a systemd user unit use
+`RuntimeDirectoryPreserve=yes` for that private directory. Grant exclusive
+access to one worker. Rotate both directories on a change of deployment
+owner. Keep the relay authorization scope stable during a worker restart.
+
+At SEAL, the leader sends the peer the digest of the completed prefix,
+the authenticated scope and the original lease metadata. No prompt or
+bearer capability is saved. Each rank binds its grant to the local rank,
+sorted model manifest, tokenizer, lane geometry, protocol and cubin digest.
+LunaCake retains encrypted extents and publishes a tmpfs record. An
+extension invalidates its old record before changing the volume.
+
+At startup each rank verifies stored pages and its own domain. The leader
+offers the peer one fingerprint per candidate. Both sides discard missing
+or mismatched halves. Only the leader can admit an unexpired grant within
+the current storage budget. Recovered records preserve their publication
+or extension expiry and last sealed LRU stamp. Read-only hits update LRU
+in memory. Restart invalidates the residency tags, so first use still has
+to copy bytes and compute the prompt tail. A machine reboot, lost runtime
+directory, protocol change or incompatible AOT image gives a cold start.
+
+Measure `KV restart` separately from model startup and per-request
+`first_ms`. Monitor `restored` on both ranks and `reused` on the next
+real request. Roll back the service, image and provider together after
+draining the leader. The default anonymous ABI remains supported.
+
+[Two-rank cold and restart measurements](DEEPSEEK_1214_RESTART.md)
