@@ -179,7 +179,16 @@ async fn generate(
     }
     // A turn ahead of us may have advanced this history.
     let pos = history.length()
-    let n = prefill_rows(ids.length() - pos, g.tp >= 0)
+    let (n, depth) = if g.tp >= 0 {
+      g.pf.strip(
+        pos,
+        ids.length(),
+        save_at,
+        g.prefill.pending_priority() || g.share.active > 0 || !spans.is_empty(),
+      )
+    } else {
+      (prefill_rows(ids.length() - pos, false), 40)
+    }
     token = {
       g.enter(lane)
       defer g.step.release()
@@ -210,6 +219,15 @@ async fn generate(
           Array::makei(n, fn(j) { ids[pos + j] }),
           pos + n == ids.length(),
           visual=image_chunk(spans, pos, n),
+          depth~,
+          spill=save_at > pos && reused == 0 && pos > 0,
+          ahead=if n >= CHUNK && g.tp >= 0 {
+            Array::makei((ids.length() - pos - n).min(g.pf.width), j => {
+              ids[pos + n + j]
+            })
+          } else {
+            []
+          },
         )
       }
       if save_at == history.length() {
@@ -219,7 +237,7 @@ async fn generate(
       service_ms += spent
       if owns_turn {
         g.prefill.step(lane, n, ids.length() - history.length(), spent)
-        if n == CHUNK {
+        if n >= CHUNK {
           g.share.credit_ms = spent.min(15000UL).to_int()
         }
       }

@@ -108,6 +108,7 @@ fn GPU::project(
     g.run("mat_finish_scatter", 40, [g.shard, w, "oa_sum", "x", "mix"])
     return
   }
+  let weight_tile = if g.pf.fp8 && g.rows >= 128 { "32_e4" } else { "32" }
   if g.tp >= 0 && (slots > 1 || n == 32768) {
     let is_mma = group >= 8
     let hb = g.bits.get(w).unwrap_or(10)
@@ -115,7 +116,7 @@ fn GPU::project(
       if group == 1 {
         "mat_tp"
       } else if group == 32 {
-        "mat_tp_32_hb\{hb}"
+        "mat_tp_\{weight_tile}_hb\{hb}"
       } else if group == 8 {
         "mat_tp_eight"
       } else {
@@ -148,7 +149,7 @@ fn GPU::project(
   let head_sym = if head_reuse == 1 {
     "mat_single"
   } else if is_mma_s && group == 32 {
-    "mat_32_hb\{hb}"
+    "mat_\{weight_tile}_hb\{hb}"
   } else if is_mma_s {
     "mat_eight"
   } else if group == 4 && g.rows == CHUNK {
@@ -174,19 +175,30 @@ fn GPU::exchange(g : GPU, symbol : String, key : String) -> Unit raise {
   if g.tp >= 0 {
     if symbol == "tp_sum" && g.rows > 6 {
       let saved = g.rows
-      let packed = saved == PACKED_ROWS
+      let packed = saved >= PACKED_ROWS
       let height = if packed { CHUNK } else { saved }
       let meta = if packed { "half_rows" } else { "token" }
       let stripes = (height + 101) / 102
-      for part in 0..<(if packed { 2 } else { 1 }) {
+      for part in 0..<(if packed { saved / CHUNK } else { 1 }) {
+        let plane = if saved > PACKED_ROWS { "stripe\{part}" } else { key }
         for s in 0..<stripes {
           let n = (height - s * 102).min(102)
           g.rows = n
-          g.run("tp_sum_pack_\{s}", 10, ["link", meta, key], back=part == 1)
+          g.run(
+            "tp_sum_pack_\{s}",
+            10,
+            ["link", meta, plane],
+            back=saved == PACKED_ROWS && part == 1,
+          )
           g.rows = 1
           g.run("tp_sum_xchg_\{s}", 1, ["link", meta])
           g.rows = n
-          g.run("tp_sum_add_\{s}", 10, ["link", meta, key], back=part == 1)
+          g.run(
+            "tp_sum_add_\{s}",
+            10,
+            ["link", meta, plane],
+            back=saved == PACKED_ROWS && part == 1,
+          )
         }
       }
       g.rows = saved
@@ -211,371 +223,6 @@ fn GPU::branch(g : GPU, p : String, which : String) -> Unit raise {
 }
 
 ///|
-fn GPU::attention(
-  g : GPU,
-  l : Int32,
-  p : String,
-  sparse : Bool,
-  direct : Bool,
-  boundary : String?,
-) -> Unit raise {
-  g.branch(p, "attn")
-  let a = p + "attn."
-  g.project(a + "wq_a", "in", "qa", 5120, 1280)
-  g.run("q_norm", 1, ["qa", a + "q_norm.weight"])
-  g.project(a + "wq_b", "qa", "q", 1280, 32768)
-  g.project(a + "wkv", "in", "kv", 5120, 512)
-  let slot = if g.tp >= 0 { l } else { l % 20 }
-  let win = "window\{slot}"
-  g.run("save_kv", 1, ["token", "kv", a + "kv_norm.weight", win])
-  let src = if l >= 20 {
-    20
-  } else if l >= 14 {
-    14
-  } else if l >= 8 {
-    8
-  } else {
-    2
-  }
-  let cache = "cache\{src}"
-  if l == src {
-    let c = a + "compressor."
-    if g.tp >= 0 && g.rows >= 128 {
-      g.run(
-        "f16mv_mma32",
-        8,
-        ["in", c + "wkv.weight", "pooled", "token"],
-        reuse=32,
-      )
-    } else if g.rows > 1 {
-      g.run(
-        "f16mv_n",
-        64,
-        ["in", c + "wkv.weight", "pooled", "token"],
-        reuse=g.rows,
-      )
-    } else {
-      g.run("f16mv", 64, ["in", c + "wkv.weight", "pooled"])
-    }
-    if l != 20 {
-      if g.tp >= 0 && g.rows >= 128 {
-        g.run(
-          "f16mv_mma32",
-          8,
-          ["in", c + "wgate.weight", "scores", "token"],
-          reuse=32,
-        )
-      } else if g.rows > 1 {
-        g.run(
-          "f16mv_n",
-          64,
-          ["in", c + "wgate.weight", "scores", "token"],
-          reuse=g.rows,
-        )
-      } else {
-        g.run("f16mv", 64, ["in", c + "wgate.weight", "scores"])
-      }
-      g.run("pool2", 2, [
-        "token",
-        "pooled",
-        "scores",
-        c + "ape",
-        "carry\{l}",
-        "pooled",
-      ])
-    }
-    g.run("save_kv", 2, ["token", "pooled", c + "norm.weight", cache])
-    // Populate the key index even while every row fits in the shortlist.
-    if g.tp >= 0 && g.rows >= 128 {
-      g.run(
-        "f16mv_mma32",
-        2,
-        ["pooled", a + "indexer.wk.weight", "ik", "token"],
-        reuse=32,
-      )
-    } else if g.rows > 1 {
-      g.run(
-        "f16mv_n",
-        16,
-        ["pooled", a + "indexer.wk.weight", "ik", "token"],
-        reuse=g.rows,
-      )
-    } else {
-      g.run("f16mv", 16, ["pooled", a + "indexer.wk.weight", "ik"])
-    }
-    g.run("index_key", 1, [
-      "token",
-      "ik",
-      a + "indexer.k_norm.weight",
-      "keys\{src}",
-    ])
-  }
-  if sparse && index_layer(l) {
-    g.project(a + "indexer.wq_b", "qa", "iq", 1280, 4096)
-    g.run("index_rotate", 32, ["token", "iq"])
-    if g.tp >= 0 && g.rows >= 128 {
-      g.run(
-        "f16mv_mma32",
-        1,
-        ["in", a + "indexer.weights_proj.weight", "iw", "token"],
-        reuse=32,
-      )
-    } else if g.rows > 1 {
-      g.run(
-        "f16mv_n",
-        4,
-        ["in", a + "indexer.weights_proj.weight", "iw", "token"],
-        reuse=g.rows,
-      )
-    } else {
-      g.run("f16mv", 4, ["in", a + "indexer.weights_proj.weight", "iw"])
-    }
-    let stages = if l > 20 && !direct { 2 } else { 1 }
-    // index_score uses a grid-stride loop. Keep full occupancy across
-    // prefill stripes without launching the inactive second z plane.
-    let blocks = if g.rows >= 128 { 256 } else { 1024 }
-    if g.rows <= 32 {
-      g.run(
-        "index_score",
-        blocks,
-        ["token", "iq", "iw", "keys\{src}", "list", "score"],
-        slots=stages,
-      )
-      if l == 20 && !direct {
-        g.run("block_max", 128, ["token", "score", "maxima"])
-        g.run("pick_blocks", 1, ["token", "maxima", "list"])
-      }
-      g.run("pick_keys", 1, ["token", "score", "list", "sel"], slots=stages)
-    } else {
-      let saved_rows = g.rows
-      let saved_tok = g.token
-      let stripes = (saved_rows + 31) / 32
-      for s in 0..<stripes {
-        g.rows = (saved_rows - s * 32).min(32)
-        g.token = saved_tok + "_s\{s}"
-        g.run(
-          if g.rows == 32 && saved_rows >= 128 {
-            "index_score_four"
-          } else {
-            "index_score"
-          },
-          blocks,
-          ["token", "iq_s\{s}", "iw_s\{s}", "keys\{src}", "list_s\{s}", "score"],
-          slots=stages,
-          back=s * 32 >= CHUNK,
-        )
-        if l == 20 && !direct {
-          g.run("block_max", 128, ["token", "score", "maxima"])
-          g.run("pick_blocks", 1, ["token", "maxima", "list_s\{s}"])
-        }
-        g.run(
-          "pick_keys",
-          1,
-          ["token", "score", "list_s\{s}", "sel_s\{s}"],
-          slots=stages,
-        )
-      }
-      g.token = saved_tok
-      g.rows = saved_rows
-    }
-  }
-  if boundary is Some(key) && index_layer(l) {
-    let stage = g.ctx.create_ordered_kernel_executor(
-      g.stream,
-      g.launches[:],
-      policy=OrderedKernelCaptureRequired,
-    )
-    g.graphs["\{key}/index\{l}"] = stage
-    g.launches.clear()
-  }
-  let paired = g.tp >= 0 && g.rows >= 128
-  g.run(
-    if paired {
-      "attend_prefill_pair"
-    } else {
-      "attend"
-    },
-    if paired {
-      16
-    } else {
-      64
-    },
-    ["token", "q", win, cache, a + "attn_sink", "sel", "attention"],
-  )
-  g.project(a + "wo_a", "attention", "oa", 4096, 1024, slots=8)
-  g.project(a + "wo_b", "oa", "out", 8192, 5120)
-  if g.tp < 0 {
-    g.run("scatter", 20, ["x", "mix", "out"])
-  }
-}
-
-///|
-fn GPU::experts(g : GPU, p : String) -> Unit raise {
-  g.branch(p, "ffn")
-  let f = p + "ffn."
-  // Keep the logits in FP32 through selection. Rounding a near tie to
-  // BF16 before adding the correction bias changes the expert set.
-  if g.tp >= 0 && g.rows >= 128 {
-    g.run(
-      "f16mv_router_mma32",
-      6,
-      ["in", f + "gate.weight", "router", "token"],
-      reuse=32,
-    )
-  } else if g.tp >= 0 && g.rows <= 6 {
-    g.run(
-      "f16mv_router_96",
-      96,
-      ["in", f + "gate.weight", "router", "token"],
-      reuse=g.rows,
-    )
-  } else {
-    g.run(
-      "f16mv_router_n",
-      48,
-      ["in", f + "gate.weight", "router", "token"],
-      reuse=g.rows,
-    )
-  }
-  g.run("select6", 1, [
-    "router",
-    f + "gate.bias",
-    "ids",
-    "prob",
-    f + "gate.bias_vl",
-    "token",
-  ])
-  if g.tp >= 0 {
-    g.run(
-      if g.rows <= 6 {
-        "group_experts"
-      } else {
-        "group_experts_prefill"
-      },
-      1,
-      ["ids", "u_eid", "u_count", "u_slots", "token"],
-      reuse=g.rows,
-    )
-  }
-  if g.tp >= 0 && g.rows <= 6 {
-    let saved = g.rows
-    g.run(
-      "transform_h",
-      5120 / 128,
-      [g.shard, f, "ids", "in", "hx", "token"],
-      slots=14,
-    )
-    let rhb = g.bits.get(f).unwrap_or(6)
-    g.rows = saved * 6 * 4
-    g.run(
-      "mat_moe_gu_hb\{rhb}",
-      9,
-      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "split"],
-      slots=2,
-    )
-    g.rows = 16
-    g.run(
-      "mat_shared_\{saved}_hb10",
-      9,
-      [g.shard, f, "hx", "shared_split", "link"],
-      slots=2,
-    )
-    g.rows = saved
-    g.run(
-      "mat_gu_merge_swiglu_transform",
-      9,
-      [g.shard, f, "ids", "split", "shared_split", "hx", "link"],
-      slots=7,
-    )
-    g.rows = saved * 6
-    g.run(
-      "mat_moe_hb\{rhb}",
-      40,
-      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "partial", "link"],
-      slots=1,
-    )
-    g.rows = 4
-    g.run(
-      "mat_shared_\{saved}_hb10",
-      40,
-      [g.shard, f, "hx", "split", "link"],
-      slots=1,
-    )
-    g.rows = saved
-    g.run("combine_tp_shared", 40, [
-      g.shard,
-      f,
-      "split",
-      "partial",
-      "prob",
-      "oa_sum",
-    ])
-    g.exchange("tp_sum", "oa_sum")
-    g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
-    return
-  }
-  if g.tp >= 0 && g.rows >= 7 {
-    let saved = g.rows
-    let rhb = g.bits.get(f).unwrap_or(6)
-    let sh_sym = if saved >= 17 {
-      "mat_shared_prefill32_hb10"
-    } else {
-      "mat_shared_prefill_hb10"
-    }
-    let sh_blks = if saved >= 17 { (saved + 31) / 32 } else { (saved + 7) / 8 }
-    let moe_jobs = (saved * 6).min(384 + saved * 6 / 32)
-    g.run(
-      "transform_h",
-      5120 / 128,
-      [g.shard, f, "ids", "in", "hx", "token"],
-      slots=14,
-    )
-    g.rows = moe_jobs
-    g.run(
-      "mat_moe_prefill_hb\{rhb}",
-      9,
-      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "gu", "link"],
-      slots=2,
-    )
-    g.rows = sh_blks
-    g.run(sh_sym, 9, [g.shard, f, "hx", "gu", "link"], slots=2)
-    g.rows = saved
-    g.run(
-      "swiglu_transform_h",
-      9,
-      [g.shard, f, "ids", "gu", "hx", "token"],
-      slots=7,
-    )
-    g.rows = moe_jobs
-    g.run(
-      "mat_moe_prefill_hb\{rhb}",
-      40,
-      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "partial", "link"],
-      slots=1,
-    )
-    g.rows = sh_blks
-    g.run(sh_sym, 40, [g.shard, f, "hx", "partial", "link"], slots=1)
-    g.rows = saved
-    g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
-    g.exchange("tp_sum", "oa_sum")
-    g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
-    return
-  }
-  g.project(f, "in", "gu", 5120, 2304, slots=14)
-  g.run("swiglu", 9, ["gu", "act", "token"], slots=7)
-  if g.tp >= 0 {
-    g.project(f, "act", "partial", 1152, 5120, slots=7)
-    g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
-    g.exchange("tp_sum", "oa_sum")
-    g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
-  } else {
-    g.project(f, "act", "partial", 2304, 5120, slots=7)
-    g.run("combine", 20, ["partial", "prob", "out", "token"])
-    g.run("scatter", 20, ["x", "mix", "out"])
-  }
-}
-
-///|
 fn GPU::plan(
   g : GPU,
   rank : Int32,
@@ -584,15 +231,17 @@ fn GPU::plan(
   head : Bool,
   fault : Bool,
   pos : Int32,
+  depth : Int32,
 ) -> @device.OrderedKernelExecutor raise {
   let is_dyn = rows >= 7 &&
     rows != CHUNK &&
+    rows != g.pf.width &&
     rows != 128 &&
     rows != 32 &&
     rows != 8
   let tag = if is_dyn { "dyn:" } else { "" }
   let direct = rows == PACKED_ROWS || pos + rows <= DIRECT_KEYS
-  let key = "\{tag}\{direct}/\{g.lane}/\{g.batch.second}/\{rows}/\{sparse}/\{head}/\{g.large[g.lane]}/\{fault}"
+  let key = "\{tag}\{depth}/\{direct}/\{g.lane}/\{g.batch.second}/\{rows}/\{sparse}/\{head}/\{g.large[g.lane]}/\{fault}"
   if g.graphs.get(key) is Some(q) {
     if fault {
       g.run_shortlists(key, rows, pos)
@@ -661,13 +310,25 @@ fn GPU::plan(
         "token",
       ])
     }
+    if l == depth {
+      // Layers at or beyond this depth have no live outputs. The global KV and
+      // index compressor see exactly the same normalized layer-20 input.
+      if l == 20 {
+        g.branch(p, "attn")
+        g.compress(20, 20, p + "attn.")
+      }
+      for j in l..<40 {
+        g.run("window_clear_tail", 1, ["token", "window\{j}"], reuse=rows / 128)
+      }
+      break
+    }
     g.attention(l, p, sparse, direct, if fault { Some(key) } else { None })
     g.experts(p)
     if g.tp >= 0 && l >= 37 {
       g.run("capture_mean_\{l - 37}", 20, ["x", "cap"])
     }
   }
-  if g.tp >= 0 {
+  if g.tp >= 0 && depth == 40 {
     g.shard = "shard39"
     g.run("transform_h", 15360 / 128, [
       "shard39", "mtp.0.main_proj", "ids", "cap", "mtp_hx", "token",
@@ -775,10 +436,19 @@ fn GPU::submit(
   ids : Array[Int32],
   pos : Int32,
   head : Bool,
+  depth~ : Int32 = 40,
 ) -> @device.OrderedKernelExecutor raise {
   let rows = ids.length()
   let packed = g.batch.second >= 0
-  guard (if packed {
+  guard (if depth < 40 {
+    g.pf.cone &&
+    !packed &&
+    !head &&
+    (rows == CHUNK || rows == g.pf.width) &&
+    pos >= 0 &&
+    pos % CHUNK == 0 &&
+    pos <= CAPACITY - rows
+  } else if packed {
     rows == PACKED_ROWS &&
     !head &&
     g.tp >= 0 &&
@@ -816,155 +486,7 @@ fn GPU::submit(
   let need_index = (last + count) / (if g.tp < 0 && rank == 0 { 2 } else { 1 }) >
     512
   let fault = g.large[g.lane] && g.tier.unwrap().prepare(g.lane, pos, count)
-  let q = g.plan(rank, rows, need_index, head, fault, pos)
-  q.launch_captured()
-  q.record_completion()
-  q
-}
-
-///|
-fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
-  let key = "dspark/\{g.lane}"
-  if g.graphs.get(key) is Some(q) {
-    return q
-  }
-  g.launches.clear()
-  g.rows = 5
-  g.token = "mtp_token"
-  g.run("embed", 80, ["token", "embed.weight", "x", "mix", "visual"])
-  for m in 0..<3 {
-    g.shard = if m == 0 { "shard39" } else { "shard40" }
-    let p = "mtp.\{m}."
-    let a = p + "attn."
-    let f = p + "ffn."
-    g.branch(p, "attn")
-    g.project(a + "wq_a", "in", "qa", 5120, 1280)
-    g.run("q_norm", 1, ["qa", a + "q_norm.weight"])
-    g.project(a + "wq_b", "qa", "q", 1280, 32768)
-    g.project(a + "wkv", "in", "kv", 5120, 512)
-    g.run("mtp_norm_dkv", 1, ["token", "kv", a + "kv_norm.weight", "mtp_dkv"])
-    g.run("mtp_attend", 64, [
-      "token",
-      "q",
-      "mtp_ring\{m}",
-      "mtp_dkv",
-      a + "attn_sink",
-      "attention",
-    ])
-    g.project(a + "wo_a", "attention", "oa", 4096, 1024, slots=8)
-    g.project(a + "wo_b", "oa", "out", 8192, 5120)
-    g.branch(p, "ffn")
-    g.run("f16mv_mtp_gate", 16, ["in", f + "gate.weight", "router"])
-    g.run("select3_128", 1, ["router", f + "gate.bias", "ids", "prob"])
-    g.run(
-      "group_experts",
-      1,
-      ["ids", "u_eid", "u_count", "u_slots", "token"],
-      reuse=5,
-    )
-    g.run(
-      "transform_h",
-      5120 / 128,
-      [g.shard, f, "ids", "in", "hx", "token"],
-      slots=14,
-    )
-    g.rows = 15 * 4
-    g.run(
-      "mat_moe_gu_hb8",
-      9,
-      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "split"],
-      slots=2,
-    )
-    g.rows = 16
-    g.run(
-      "mat_shared_5_hb8",
-      9,
-      [g.shard, f, "hx", "shared_split", "link"],
-      slots=2,
-    )
-    g.rows = 5
-    g.run(
-      "mat_gu_merge_swiglu_transform",
-      9,
-      [g.shard, f, "ids", "split", "shared_split", "hx", "link"],
-      slots=7,
-    )
-    g.rows = 15
-    g.run(
-      "mat_moe_hb8",
-      40,
-      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "partial", "link"],
-      slots=1,
-    )
-    g.rows = 4
-    g.run("mat_shared_5_hb8", 40, [g.shard, f, "hx", "split", "link"], slots=1)
-    g.rows = 5
-    g.run("combine_tp_shared", 40, [
-      g.shard,
-      f,
-      "split",
-      "partial",
-      "prob",
-      "oa_sum",
-    ])
-    g.exchange("tp_sum", "oa_sum")
-    g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
-  }
-  g.shard = "shard39"
-  g.run("collapse", 1, ["x", "mix", "mtp.2.norm.weight", "in"])
-  g.run("transform_h", 5120 / 128, [
-    "shard39", "head", "ids", "in", "hx", "token",
-  ])
-  g.run(
-    "mat_head_tp_5",
-    64640 / 128,
-    ["shard39", "head", "hx", "head_out", "link"],
-    reuse=5,
-  )
-  for r in 0..<5 {
-    g.run(
-      "markov_bias_\{r}",
-      (64640 + 255) / 256,
-      [
-        "mtp_ids", "mtp.2.markov_head.markov_w1.weight", "mtp.2.markov_head.markov_w2.weight",
-        "head_out",
-      ],
-      reuse=5,
-    )
-    g.run("markov_pick_\{r}", 1, ["link", "head_out", "mtp_ids"], reuse=5)
-  }
-  let q = g.ctx.create_ordered_kernel_executor(
-    g.stream,
-    g.launches[:],
-    policy=OrderedKernelCaptureRequired,
-  )
-  g.graphs[key] = q
-  g.launches.clear()
-  q
-}
-
-///|
-fn GPU::dspark_submit(
-  g : GPU,
-  seed : Int32,
-  pos : Int32,
-) -> @device.OrderedKernelExecutor raise {
-  let b = @buffer.Buffer()
-  for j in 0..<5 {
-    let tok = if j == 0 { seed } else { 128799 }
-    b.write_int_le(tok | ((g.tp + 1) << 20))
-    b.write_int_le(pos + j)
-    b.write_int_le(0)
-    b.write_int_le(5)
-  }
-  g.put("mtp_token", b.to_bytes())
-  let ids = @buffer.Buffer()
-  ids.write_int_le(seed)
-  for _ in 0..<10 {
-    ids.write_int_le(0)
-  }
-  g.put("mtp_ids", ids.to_bytes())
-  let q = g.dspark_plan()
+  let q = g.plan(rank, rows, need_index, head, fault, pos, depth)
   q.launch_captured()
   q.record_completion()
   q

@@ -1,0 +1,548 @@
+{
+  "model": "DeepSeek V4.1 Flash 1214 EXL3",
+  "date": "2026-12-22",
+  "devices": [
+    "GB10 .178",
+    "GB10 .179"
+  ],
+  "tp": 2,
+  "transport": "RoCE",
+  "context_tokens": 32768,
+  "parallel": 1,
+  "temperature": 0,
+  "thinking": false,
+  "routed_experts": 6,
+  "timed_tokens_per_variant": 43077,
+  "metric": "prompt tokens / client seconds to first nonempty content, summed over ledger480 and ledger940, three rounds",
+  "iteration_order": [
+    "base",
+    "tf2",
+    "wide",
+    "new",
+    "tfr",
+    "fp8",
+    "pages2",
+    "tff"
+  ],
+  "artifacts": {
+    "baseline": "a1271eaeeab087170babae70212fcb53a9bc8817",
+    "candidate_program": "LFV7",
+    "source_review": "TensorFold 83b5b7f186570f74066f31454b43f499d54a8628",
+    "checksums_sha256": {
+      "lf_before_exe": "457f2dd60de864186dacc0be74720905470e098ccb9d40ebe0246486096a72cd",
+      "lf_before_sm121a": "5682b3dd67938de6d37026c8bb051b2882cf9021e9355fd6025267770bb385b9",
+      "lf_intermediate_exe": "cfb5e533d24282a47ec7173ddae67a3d8c48d7053da8a474fe5f6260e7fd407f",
+      "lf_intermediate_sm121a": "54a67d6d0e7e4b32af5ddbd52f77e749abcbf041c76c66ac50f09190a117efaa",
+      "lf_final_exe": "d47da3803f32927cecda3bc517432a12e792cd6ccb1df994a0caf70808bc0097",
+      "lf_final_sm121a": "6c97aef5eb418004cb1bf0f6627176f6bb6cadb53a8ccea4b7a3751c1de26447",
+      "tf_rank0": "a3dde1a13a1956b58f58f252bebf962e07be6afce61a3e41949493c935362b02",
+      "tf_rank1": "8e4ea134f006b21b1fa260748ffabb06558444e750b77277db9c53f29e2d7ab2",
+      "client_cold": "ba876f33500dccf5c03d620aa0a0759c97c1e32132fd580b800d7e427363acc5",
+      "client_warm": "03164c2724056043435bff6e1ca8da8d39041eb089eede6032c07c0308d7bf62"
+    }
+  },
+  "profiles": {
+    "base": {
+      "v": "base",
+      "profiles": [
+        {
+          "prompt": 4859,
+          "vs": [
+            12632,
+            12702,
+            12601
+          ],
+          "median_ms": 12632,
+          "median_tps": 384.66
+        },
+        {
+          "prompt": 9500,
+          "vs": [
+            25427,
+            25374,
+            25293
+          ],
+          "median_ms": 25374,
+          "median_tps": 374.4
+        }
+      ],
+      "correct": 19,
+      "total": 19,
+      "matches_baseline": 19,
+      "requests": [
+        {"case":"q0","round":0,"prompt":17,"cached":0,"generated":1,"first_ms":192,"total_ms":241,"stop":"stop","answer":"413","ok":true,"server_first_ms":184,"accepted":"0"},
+        {"case":"q1","round":0,"prompt":13,"cached":0,"generated":1,"first_ms":140,"total_ms":183,"stop":"stop","answer":"Water","ok":true,"server_first_ms":139,"accepted":"0"},
+        {"case":"q2","round":0,"prompt":19,"cached":0,"generated":1,"first_ms":176,"total_ms":220,"stop":"stop","answer":"36","ok":true,"server_first_ms":176,"accepted":"0"},
+        {"case":"q3","round":0,"prompt":25,"cached":0,"generated":1,"first_ms":200,"total_ms":244,"stop":"stop","answer":"B","ok":true,"server_first_ms":200,"accepted":"0"},
+        {"case":"q4","round":0,"prompt":15,"cached":0,"generated":2,"first_ms":150,"total_ms":206,"stop":"stop","answer":"1000","ok":true,"server_first_ms":150,"accepted":"1"},
+        {"case":"q5","round":0,"prompt":14,"cached":0,"generated":1,"first_ms":144,"total_ms":189,"stop":"stop","answer":"北京","ok":true,"server_first_ms":144,"accepted":"0"},
+        {"case":"q6","round":0,"prompt":15,"cached":0,"generated":3,"first_ms":143,"total_ms":204,"stop":"stop","answer":"edcba","ok":true,"server_first_ms":142,"accepted":"2"},
+        {"case":"q7","round":0,"prompt":20,"cached":0,"generated":1,"first_ms":179,"total_ms":221,"stop":"stop","answer":"是","ok":true,"server_first_ms":178,"accepted":"0"},
+        {"case":"q8","round":0,"prompt":23,"cached":0,"generated":1,"first_ms":187,"total_ms":232,"stop":"stop","answer":"4","ok":true,"server_first_ms":187,"accepted":"0"},
+        {"case":"q9","round":0,"prompt":17,"cached":0,"generated":1,"first_ms":158,"total_ms":202,"stop":"stop","answer":"cats","ok":true,"server_first_ms":158,"accepted":"0"},
+        {"case":"q10","round":0,"prompt":34,"cached":0,"generated":1,"first_ms":224,"total_ms":268,"stop":"stop","answer":"9","ok":true,"server_first_ms":224,"accepted":"0"},
+        {"case":"q11","round":0,"prompt":18,"cached":0,"generated":1,"first_ms":171,"total_ms":213,"stop":"stop","answer":"3","ok":true,"server_first_ms":170,"accepted":"0"},
+        {"case":"ledger300","round":1,"prompt":3059,"cached":0,"generated":5,"first_ms":7933,"total_ms":8064,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":7892,"accepted":"3"},
+        {"case":"ledger480","round":1,"prompt":4859,"cached":0,"generated":5,"first_ms":12632,"total_ms":12747,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":12552,"accepted":"3"},
+        {"case":"ledger940","round":1,"prompt":9500,"cached":0,"generated":5,"first_ms":25427,"total_ms":25541,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":25223,"accepted":"3"},
+        {"case":"ledger940","round":2,"prompt":9500,"cached":0,"generated":5,"first_ms":25374,"total_ms":25490,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":25170,"accepted":"3"},
+        {"case":"ledger480","round":2,"prompt":4859,"cached":0,"generated":5,"first_ms":12702,"total_ms":12816,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":12622,"accepted":"3"},
+        {"case":"ledger480","round":3,"prompt":4859,"cached":0,"generated":5,"first_ms":12601,"total_ms":12716,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":12522,"accepted":"3"},
+        {"case":"ledger940","round":3,"prompt":9500,"cached":0,"generated":5,"first_ms":25293,"total_ms":25408,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":25090,"accepted":"3"}
+      ],
+      "name": "LunaFlux baseline",
+      "aggregate_input_tps": 377.77
+    },
+    "wide": {
+      "v": "wide",
+      "profiles": [
+        {
+          "prompt": 4859,
+          "vs": [
+            9577,
+            9619,
+            9600
+          ],
+          "median_ms": 9600,
+          "median_tps": 506.15
+        },
+        {
+          "prompt": 9500,
+          "vs": [
+            15608,
+            15658,
+            15578
+          ],
+          "median_ms": 15608,
+          "median_tps": 608.66
+        }
+      ],
+      "correct": 19,
+      "total": 19,
+      "matches_baseline": 19,
+      "requests": [
+        {"case":"q0","round":0,"prompt":17,"cached":0,"generated":1,"first_ms":191,"total_ms":241,"stop":"stop","answer":"413","ok":true,"server_first_ms":186,"accepted":"0"},
+        {"case":"q1","round":0,"prompt":13,"cached":0,"generated":1,"first_ms":143,"total_ms":187,"stop":"stop","answer":"Water","ok":true,"server_first_ms":143,"accepted":"0"},
+        {"case":"q2","round":0,"prompt":19,"cached":0,"generated":1,"first_ms":179,"total_ms":221,"stop":"stop","answer":"36","ok":true,"server_first_ms":178,"accepted":"0"},
+        {"case":"q3","round":0,"prompt":25,"cached":0,"generated":1,"first_ms":204,"total_ms":246,"stop":"stop","answer":"B","ok":true,"server_first_ms":204,"accepted":"0"},
+        {"case":"q4","round":0,"prompt":15,"cached":0,"generated":2,"first_ms":151,"total_ms":208,"stop":"stop","answer":"1000","ok":true,"server_first_ms":150,"accepted":"1"},
+        {"case":"q5","round":0,"prompt":14,"cached":0,"generated":1,"first_ms":150,"total_ms":195,"stop":"stop","answer":"北京","ok":true,"server_first_ms":150,"accepted":"0"},
+        {"case":"q6","round":0,"prompt":15,"cached":0,"generated":3,"first_ms":145,"total_ms":209,"stop":"stop","answer":"edcba","ok":true,"server_first_ms":144,"accepted":"2"},
+        {"case":"q7","round":0,"prompt":20,"cached":0,"generated":1,"first_ms":184,"total_ms":227,"stop":"stop","answer":"是","ok":true,"server_first_ms":184,"accepted":"0"},
+        {"case":"q8","round":0,"prompt":23,"cached":0,"generated":1,"first_ms":187,"total_ms":232,"stop":"stop","answer":"4","ok":true,"server_first_ms":186,"accepted":"0"},
+        {"case":"q9","round":0,"prompt":17,"cached":0,"generated":1,"first_ms":164,"total_ms":206,"stop":"stop","answer":"cats","ok":true,"server_first_ms":164,"accepted":"0"},
+        {"case":"q10","round":0,"prompt":34,"cached":0,"generated":1,"first_ms":227,"total_ms":271,"stop":"stop","answer":"9","ok":true,"server_first_ms":227,"accepted":"0"},
+        {"case":"q11","round":0,"prompt":18,"cached":0,"generated":1,"first_ms":179,"total_ms":222,"stop":"stop","answer":"3","ok":true,"server_first_ms":178,"accepted":"0"},
+        {"case":"ledger300","round":1,"prompt":3059,"cached":0,"generated":5,"first_ms":7550,"total_ms":7679,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":7509,"accepted":"3"},
+        {"case":"ledger480","round":1,"prompt":4859,"cached":0,"generated":5,"first_ms":9577,"total_ms":9687,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":9498,"accepted":"3"},
+        {"case":"ledger940","round":1,"prompt":9500,"cached":0,"generated":5,"first_ms":15608,"total_ms":15719,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":15408,"accepted":"3"},
+        {"case":"ledger940","round":2,"prompt":9500,"cached":0,"generated":5,"first_ms":15658,"total_ms":15772,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":15458,"accepted":"3"},
+        {"case":"ledger480","round":2,"prompt":4859,"cached":0,"generated":5,"first_ms":9619,"total_ms":9731,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":9542,"accepted":"3"},
+        {"case":"ledger480","round":3,"prompt":4859,"cached":0,"generated":5,"first_ms":9600,"total_ms":9715,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":9521,"accepted":"3"},
+        {"case":"ledger940","round":3,"prompt":9500,"cached":0,"generated":5,"first_ms":15578,"total_ms":15691,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":15377,"accepted":"3"}
+      ],
+      "name": "LunaFlux intermediate · single cut, 64-member wide tiles",
+      "aggregate_input_tps": 569.5
+    },
+    "new": {
+      "v": "new",
+      "profiles": [
+        {
+          "prompt": 4859,
+          "vs": [
+            8163,
+            8180,
+            8128
+          ],
+          "median_ms": 8163,
+          "median_tps": 595.25
+        },
+        {
+          "prompt": 9500,
+          "vs": [
+            13934,
+            13885,
+            13884
+          ],
+          "median_ms": 13885,
+          "median_tps": 684.19
+        }
+      ],
+      "correct": 19,
+      "total": 19,
+      "matches_baseline": 19,
+      "requests": [
+        {"case":"q0","round":0,"prompt":17,"cached":0,"generated":1,"first_ms":193,"total_ms":244,"stop":"stop","answer":"413","ok":true,"server_first_ms":182,"accepted":"0"},
+        {"case":"q1","round":0,"prompt":13,"cached":0,"generated":1,"first_ms":142,"total_ms":185,"stop":"stop","answer":"Water","ok":true,"server_first_ms":141,"accepted":"0"},
+        {"case":"q2","round":0,"prompt":19,"cached":0,"generated":1,"first_ms":175,"total_ms":218,"stop":"stop","answer":"36","ok":true,"server_first_ms":174,"accepted":"0"},
+        {"case":"q3","round":0,"prompt":25,"cached":0,"generated":1,"first_ms":201,"total_ms":246,"stop":"stop","answer":"B","ok":true,"server_first_ms":201,"accepted":"0"},
+        {"case":"q4","round":0,"prompt":15,"cached":0,"generated":2,"first_ms":149,"total_ms":206,"stop":"stop","answer":"1000","ok":true,"server_first_ms":148,"accepted":"1"},
+        {"case":"q5","round":0,"prompt":14,"cached":0,"generated":1,"first_ms":144,"total_ms":187,"stop":"stop","answer":"北京","ok":true,"server_first_ms":144,"accepted":"0"},
+        {"case":"q6","round":0,"prompt":15,"cached":0,"generated":3,"first_ms":140,"total_ms":203,"stop":"stop","answer":"edcba","ok":true,"server_first_ms":140,"accepted":"2"},
+        {"case":"q7","round":0,"prompt":20,"cached":0,"generated":1,"first_ms":180,"total_ms":223,"stop":"stop","answer":"是","ok":true,"server_first_ms":179,"accepted":"0"},
+        {"case":"q8","round":0,"prompt":23,"cached":0,"generated":1,"first_ms":187,"total_ms":230,"stop":"stop","answer":"4","ok":true,"server_first_ms":186,"accepted":"0"},
+        {"case":"q9","round":0,"prompt":17,"cached":0,"generated":1,"first_ms":160,"total_ms":204,"stop":"stop","answer":"cats","ok":true,"server_first_ms":160,"accepted":"0"},
+        {"case":"q10","round":0,"prompt":34,"cached":0,"generated":1,"first_ms":229,"total_ms":273,"stop":"stop","answer":"9","ok":true,"server_first_ms":227,"accepted":"0"},
+        {"case":"q11","round":0,"prompt":18,"cached":0,"generated":1,"first_ms":174,"total_ms":218,"stop":"stop","answer":"3","ok":true,"server_first_ms":174,"accepted":"0"},
+        {"case":"ledger300","round":1,"prompt":3059,"cached":0,"generated":5,"first_ms":6411,"total_ms":6542,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":6370,"accepted":"3"},
+        {"case":"ledger480","round":1,"prompt":4859,"cached":0,"generated":5,"first_ms":8163,"total_ms":8277,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":8084,"accepted":"3"},
+        {"case":"ledger940","round":1,"prompt":9500,"cached":0,"generated":5,"first_ms":13934,"total_ms":14047,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":13729,"accepted":"3"},
+        {"case":"ledger940","round":2,"prompt":9500,"cached":0,"generated":5,"first_ms":13885,"total_ms":14000,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":13682,"accepted":"3"},
+        {"case":"ledger480","round":2,"prompt":4859,"cached":0,"generated":5,"first_ms":8180,"total_ms":8292,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":8102,"accepted":"3"},
+        {"case":"ledger480","round":3,"prompt":4859,"cached":0,"generated":5,"first_ms":8128,"total_ms":8242,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":8049,"accepted":"3"},
+        {"case":"ledger940","round":3,"prompt":9500,"cached":0,"generated":5,"first_ms":13884,"total_ms":14000,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":13681,"accepted":"3"}
+      ],
+      "name": "LunaFlux layered cone · FP8 off",
+      "aggregate_input_tps": 650.97
+    },
+    "fp8": {
+      "v": "fp8",
+      "profiles": [
+        {
+          "prompt": 4859,
+          "vs": [
+            8061,
+            8137,
+            8045
+          ],
+          "median_ms": 8061,
+          "median_tps": 602.78
+        },
+        {
+          "prompt": 9500,
+          "vs": [
+            13731,
+            13763,
+            13780
+          ],
+          "median_ms": 13763,
+          "median_tps": 690.26
+        }
+      ],
+      "correct": 19,
+      "total": 19,
+      "matches_baseline": 19,
+      "requests": [
+        {"case":"q0","round":0,"prompt":17,"cached":0,"generated":1,"first_ms":186,"total_ms":237,"stop":"stop","answer":"413","ok":true,"server_first_ms":178,"accepted":"0"},
+        {"case":"q1","round":0,"prompt":13,"cached":0,"generated":1,"first_ms":142,"total_ms":185,"stop":"stop","answer":"Water","ok":true,"server_first_ms":142,"accepted":"0"},
+        {"case":"q2","round":0,"prompt":19,"cached":0,"generated":1,"first_ms":173,"total_ms":213,"stop":"stop","answer":"36","ok":true,"server_first_ms":173,"accepted":"0"},
+        {"case":"q3","round":0,"prompt":25,"cached":0,"generated":1,"first_ms":200,"total_ms":243,"stop":"stop","answer":"B","ok":true,"server_first_ms":199,"accepted":"0"},
+        {"case":"q4","round":0,"prompt":15,"cached":0,"generated":2,"first_ms":147,"total_ms":204,"stop":"stop","answer":"1000","ok":true,"server_first_ms":147,"accepted":"1"},
+        {"case":"q5","round":0,"prompt":14,"cached":0,"generated":1,"first_ms":144,"total_ms":188,"stop":"stop","answer":"北京","ok":true,"server_first_ms":144,"accepted":"0"},
+        {"case":"q6","round":0,"prompt":15,"cached":0,"generated":3,"first_ms":143,"total_ms":209,"stop":"stop","answer":"edcba","ok":true,"server_first_ms":143,"accepted":"2"},
+        {"case":"q7","round":0,"prompt":20,"cached":0,"generated":1,"first_ms":180,"total_ms":223,"stop":"stop","answer":"是","ok":true,"server_first_ms":180,"accepted":"0"},
+        {"case":"q8","round":0,"prompt":23,"cached":0,"generated":1,"first_ms":184,"total_ms":227,"stop":"stop","answer":"4","ok":true,"server_first_ms":183,"accepted":"0"},
+        {"case":"q9","round":0,"prompt":17,"cached":0,"generated":1,"first_ms":159,"total_ms":202,"stop":"stop","answer":"cats","ok":true,"server_first_ms":157,"accepted":"0"},
+        {"case":"q10","round":0,"prompt":34,"cached":0,"generated":1,"first_ms":222,"total_ms":267,"stop":"stop","answer":"9","ok":true,"server_first_ms":222,"accepted":"0"},
+        {"case":"q11","round":0,"prompt":18,"cached":0,"generated":1,"first_ms":169,"total_ms":213,"stop":"stop","answer":"3","ok":true,"server_first_ms":169,"accepted":"0"},
+        {"case":"ledger300","round":1,"prompt":3059,"cached":0,"generated":5,"first_ms":6326,"total_ms":6458,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":6285,"accepted":"3"},
+        {"case":"ledger480","round":1,"prompt":4859,"cached":0,"generated":5,"first_ms":8061,"total_ms":8176,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":7983,"accepted":"3"},
+        {"case":"ledger940","round":1,"prompt":9500,"cached":0,"generated":5,"first_ms":13731,"total_ms":13872,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":13527,"accepted":"3"},
+        {"case":"ledger940","round":2,"prompt":9500,"cached":0,"generated":5,"first_ms":13763,"total_ms":13885,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":13559,"accepted":"3"},
+        {"case":"ledger480","round":2,"prompt":4859,"cached":0,"generated":5,"first_ms":8137,"total_ms":8253,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":8059,"accepted":"3"},
+        {"case":"ledger480","round":3,"prompt":4859,"cached":0,"generated":5,"first_ms":8045,"total_ms":8159,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":7967,"accepted":"3"},
+        {"case":"ledger940","round":3,"prompt":9500,"cached":0,"generated":5,"first_ms":13780,"total_ms":13904,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":13576,"accepted":"3"}
+      ],
+      "name": "LunaFlux layered cone · FP8 on",
+      "aggregate_input_tps": 657.49
+    },
+    "tf2": {
+      "v": "tf2",
+      "profiles": [
+        {
+          "prompt": 4859,
+          "vs": [
+            5173,
+            4345,
+            4363
+          ],
+          "median_ms": 4363,
+          "median_tps": 1113.68
+        },
+        {
+          "prompt": 9500,
+          "vs": [
+            8592,
+            8447,
+            8583
+          ],
+          "median_ms": 8583,
+          "median_tps": 1106.84
+        }
+      ],
+      "correct": 19,
+      "total": 19,
+      "matches_baseline": 19,
+      "requests": [
+        {"case":"q0","round":0,"prompt":17,"cached":0,"generated":2,"first_ms":353,"total_ms":401,"stop":"stop","answer":"413","ok":true,"server_first_ms":350,"accepted":"1/5","queue_ms":0},
+        {"case":"q1","round":0,"prompt":13,"cached":0,"generated":2,"first_ms":139,"total_ms":204,"stop":"stop","answer":"Water","ok":true,"server_first_ms":139,"accepted":"1/4","queue_ms":0},
+        {"case":"q2","round":0,"prompt":19,"cached":0,"generated":2,"first_ms":155,"total_ms":202,"stop":"stop","answer":"36","ok":true,"server_first_ms":155,"accepted":"1/2","queue_ms":0},
+        {"case":"q3","round":0,"prompt":25,"cached":0,"generated":2,"first_ms":171,"total_ms":225,"stop":"stop","answer":"B","ok":true,"server_first_ms":170,"accepted":"1/1","queue_ms":0},
+        {"case":"q4","round":0,"prompt":15,"cached":0,"generated":3,"first_ms":150,"total_ms":187,"stop":"stop","answer":"1000","ok":true,"server_first_ms":149,"accepted":"2/2","queue_ms":0},
+        {"case":"q5","round":0,"prompt":14,"cached":0,"generated":2,"first_ms":144,"total_ms":179,"stop":"stop","answer":"北京","ok":true,"server_first_ms":144,"accepted":"1/2","queue_ms":0},
+        {"case":"q6","round":0,"prompt":15,"cached":0,"generated":4,"first_ms":146,"total_ms":193,"stop":"stop","answer":"edcba","ok":true,"server_first_ms":146,"accepted":"3/5","queue_ms":1},
+        {"case":"q7","round":0,"prompt":20,"cached":0,"generated":2,"first_ms":156,"total_ms":194,"stop":"stop","answer":"是","ok":true,"server_first_ms":155,"accepted":"1/2","queue_ms":0},
+        {"case":"q8","round":0,"prompt":23,"cached":0,"generated":2,"first_ms":155,"total_ms":215,"stop":"stop","answer":"4","ok":true,"server_first_ms":155,"accepted":"1/3","queue_ms":0},
+        {"case":"q9","round":0,"prompt":17,"cached":0,"generated":2,"first_ms":147,"total_ms":186,"stop":"stop","answer":"cats","ok":true,"server_first_ms":146,"accepted":"1/2","queue_ms":0},
+        {"case":"q10","round":0,"prompt":34,"cached":0,"generated":2,"first_ms":186,"total_ms":222,"stop":"stop","answer":"9","ok":true,"server_first_ms":186,"accepted":"1/2","queue_ms":0},
+        {"case":"q11","round":0,"prompt":18,"cached":0,"generated":2,"first_ms":178,"total_ms":227,"stop":"stop","answer":"3","ok":true,"server_first_ms":178,"accepted":"1/1","queue_ms":0},
+        {"case":"ledger300","round":1,"prompt":3059,"cached":0,"generated":6,"first_ms":2838,"total_ms":2940,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":2837,"accepted":"4/5","queue_ms":0},
+        {"case":"ledger480","round":1,"prompt":4859,"cached":0,"generated":6,"first_ms":5173,"total_ms":5361,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":5173,"accepted":"4/5","queue_ms":0},
+        {"case":"ledger940","round":1,"prompt":9500,"cached":0,"generated":6,"first_ms":8592,"total_ms":8692,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":8591,"accepted":"4/6","queue_ms":0},
+        {"case":"ledger940","round":2,"prompt":9500,"cached":0,"generated":6,"first_ms":8447,"total_ms":8531,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":8446,"accepted":"4/6","queue_ms":0},
+        {"case":"ledger480","round":2,"prompt":4859,"cached":0,"generated":6,"first_ms":4345,"total_ms":4429,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":4345,"accepted":"4/6","queue_ms":0},
+        {"case":"ledger480","round":3,"prompt":4859,"cached":0,"generated":6,"first_ms":4363,"total_ms":4447,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":4362,"accepted":"4/6","queue_ms":0},
+        {"case":"ledger940","round":3,"prompt":9500,"cached":0,"generated":6,"first_ms":8583,"total_ms":8669,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":8583,"accepted":"4/6","queue_ms":0}
+      ],
+      "name": "TensorFold full · FP8 off",
+      "aggregate_input_tps": 1090.47
+    },
+    "tff": {
+      "v": "tff",
+      "profiles": [
+        {
+          "prompt": 4859,
+          "vs": [
+            4149,
+            4072,
+            4338
+          ],
+          "median_ms": 4149,
+          "median_tps": 1171.13
+        },
+        {
+          "prompt": 9500,
+          "vs": [
+            8280,
+            8140,
+            8114
+          ],
+          "median_ms": 8140,
+          "median_tps": 1167.08
+        }
+      ],
+      "correct": 19,
+      "total": 19,
+      "matches_baseline": 19,
+      "requests": [
+        {"case":"q0","round":0,"prompt":17,"cached":0,"generated":2,"first_ms":351,"total_ms":399,"stop":"stop","answer":"413","ok":true,"server_first_ms":347,"accepted":"1/5","queue_ms":0},
+        {"case":"q1","round":0,"prompt":13,"cached":0,"generated":2,"first_ms":138,"total_ms":201,"stop":"stop","answer":"Water","ok":true,"server_first_ms":138,"accepted":"1/4","queue_ms":0},
+        {"case":"q2","round":0,"prompt":19,"cached":0,"generated":2,"first_ms":155,"total_ms":201,"stop":"stop","answer":"36","ok":true,"server_first_ms":154,"accepted":"1/2","queue_ms":0},
+        {"case":"q3","round":0,"prompt":25,"cached":0,"generated":2,"first_ms":169,"total_ms":211,"stop":"stop","answer":"B","ok":true,"server_first_ms":168,"accepted":"1/1","queue_ms":0},
+        {"case":"q4","round":0,"prompt":15,"cached":0,"generated":3,"first_ms":145,"total_ms":182,"stop":"stop","answer":"1000","ok":true,"server_first_ms":144,"accepted":"2/2","queue_ms":0},
+        {"case":"q5","round":0,"prompt":14,"cached":0,"generated":2,"first_ms":144,"total_ms":178,"stop":"stop","answer":"北京","ok":true,"server_first_ms":143,"accepted":"1/2","queue_ms":0},
+        {"case":"q6","round":0,"prompt":15,"cached":0,"generated":4,"first_ms":151,"total_ms":217,"stop":"stop","answer":"edcba","ok":true,"server_first_ms":151,"accepted":"3/5","queue_ms":0},
+        {"case":"q7","round":0,"prompt":20,"cached":0,"generated":2,"first_ms":159,"total_ms":197,"stop":"stop","answer":"是","ok":true,"server_first_ms":158,"accepted":"1/2","queue_ms":0},
+        {"case":"q8","round":0,"prompt":23,"cached":0,"generated":2,"first_ms":155,"total_ms":203,"stop":"stop","answer":"4","ok":true,"server_first_ms":156,"accepted":"1/3","queue_ms":0},
+        {"case":"q9","round":0,"prompt":17,"cached":0,"generated":2,"first_ms":146,"total_ms":184,"stop":"stop","answer":"cats","ok":true,"server_first_ms":145,"accepted":"1/2","queue_ms":0},
+        {"case":"q10","round":0,"prompt":34,"cached":0,"generated":2,"first_ms":184,"total_ms":218,"stop":"stop","answer":"9","ok":true,"server_first_ms":184,"accepted":"1/2","queue_ms":0},
+        {"case":"q11","round":0,"prompt":18,"cached":0,"generated":2,"first_ms":179,"total_ms":223,"stop":"stop","answer":"3","ok":true,"server_first_ms":179,"accepted":"1/1","queue_ms":0},
+        {"case":"ledger300","round":1,"prompt":3059,"cached":0,"generated":6,"first_ms":2756,"total_ms":2848,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":2755,"accepted":"5/5","queue_ms":0},
+        {"case":"ledger480","round":1,"prompt":4859,"cached":0,"generated":6,"first_ms":4149,"total_ms":4244,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":4148,"accepted":"4/5","queue_ms":0},
+        {"case":"ledger940","round":1,"prompt":9500,"cached":0,"generated":6,"first_ms":8280,"total_ms":8370,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":8279,"accepted":"5/6","queue_ms":0},
+        {"case":"ledger940","round":2,"prompt":9500,"cached":0,"generated":6,"first_ms":8140,"total_ms":8221,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":8140,"accepted":"5/6","queue_ms":0},
+        {"case":"ledger480","round":2,"prompt":4859,"cached":0,"generated":6,"first_ms":4072,"total_ms":4152,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":4072,"accepted":"4/5","queue_ms":0},
+        {"case":"ledger480","round":3,"prompt":4859,"cached":0,"generated":6,"first_ms":4338,"total_ms":4417,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":4338,"accepted":"4/5","queue_ms":0},
+        {"case":"ledger940","round":3,"prompt":9500,"cached":0,"generated":6,"first_ms":8114,"total_ms":8195,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":8113,"accepted":"5/6","queue_ms":0}
+      ],
+      "name": "TensorFold full · FP8 on",
+      "aggregate_input_tps": 1161.32
+    },
+    "tfr": {
+      "v": "tfr",
+      "profiles": [
+        {
+          "prompt": 4859,
+          "vs": [
+            2073,
+            2012,
+            2007
+          ],
+          "median_ms": 2012,
+          "median_tps": 2415.01
+        },
+        {
+          "prompt": 9500,
+          "vs": [
+            3846,
+            3672,
+            3671
+          ],
+          "median_ms": 3672,
+          "median_tps": 2587.15
+        }
+      ],
+      "correct": 19,
+      "total": 19,
+      "matches_baseline": 19,
+      "requests": [
+        {"case":"q0","round":0,"prompt":17,"cached":0,"generated":2,"first_ms":363,"total_ms":413,"stop":"stop","answer":"413","ok":true,"server_first_ms":350,"accepted":"1/5","queue_ms":0},
+        {"case":"q1","round":0,"prompt":13,"cached":0,"generated":2,"first_ms":136,"total_ms":187,"stop":"stop","answer":"Water","ok":true,"server_first_ms":135,"accepted":"1/4","queue_ms":0},
+        {"case":"q2","round":0,"prompt":19,"cached":0,"generated":2,"first_ms":156,"total_ms":202,"stop":"stop","answer":"36","ok":true,"server_first_ms":156,"accepted":"1/2","queue_ms":0},
+        {"case":"q3","round":0,"prompt":25,"cached":0,"generated":2,"first_ms":168,"total_ms":212,"stop":"stop","answer":"B","ok":true,"server_first_ms":169,"accepted":"1/1","queue_ms":0},
+        {"case":"q4","round":0,"prompt":15,"cached":0,"generated":3,"first_ms":146,"total_ms":184,"stop":"stop","answer":"1000","ok":true,"server_first_ms":146,"accepted":"2/2","queue_ms":0},
+        {"case":"q5","round":0,"prompt":14,"cached":0,"generated":2,"first_ms":139,"total_ms":174,"stop":"stop","answer":"北京","ok":true,"server_first_ms":138,"accepted":"1/2","queue_ms":0},
+        {"case":"q6","round":0,"prompt":15,"cached":0,"generated":4,"first_ms":164,"total_ms":225,"stop":"stop","answer":"edcba","ok":true,"server_first_ms":164,"accepted":"3/5","queue_ms":0},
+        {"case":"q7","round":0,"prompt":20,"cached":0,"generated":2,"first_ms":155,"total_ms":192,"stop":"stop","answer":"是","ok":true,"server_first_ms":155,"accepted":"1/2","queue_ms":0},
+        {"case":"q8","round":0,"prompt":23,"cached":0,"generated":2,"first_ms":157,"total_ms":205,"stop":"stop","answer":"4","ok":true,"server_first_ms":156,"accepted":"1/3","queue_ms":0},
+        {"case":"q9","round":0,"prompt":17,"cached":0,"generated":2,"first_ms":147,"total_ms":186,"stop":"stop","answer":"cats","ok":true,"server_first_ms":146,"accepted":"1/2","queue_ms":0},
+        {"case":"q10","round":0,"prompt":34,"cached":0,"generated":2,"first_ms":182,"total_ms":216,"stop":"stop","answer":"9","ok":true,"server_first_ms":181,"accepted":"1/2","queue_ms":0},
+        {"case":"q11","round":0,"prompt":18,"cached":0,"generated":2,"first_ms":153,"total_ms":187,"stop":"stop","answer":"3","ok":true,"server_first_ms":153,"accepted":"1/1","queue_ms":0},
+        {"case":"ledger300","round":1,"prompt":3059,"cached":0,"generated":6,"first_ms":1480,"total_ms":1574,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":1480,"accepted":"5/5","queue_ms":0},
+        {"case":"ledger480","round":1,"prompt":4859,"cached":0,"generated":6,"first_ms":2073,"total_ms":2176,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":2072,"accepted":"4/5","queue_ms":0},
+        {"case":"ledger940","round":1,"prompt":9500,"cached":0,"generated":6,"first_ms":3846,"total_ms":3934,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":3845,"accepted":"5/6","queue_ms":0},
+        {"case":"ledger940","round":2,"prompt":9500,"cached":0,"generated":6,"first_ms":3672,"total_ms":3757,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":3672,"accepted":"5/6","queue_ms":0},
+        {"case":"ledger480","round":2,"prompt":4859,"cached":0,"generated":6,"first_ms":2012,"total_ms":2094,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":2012,"accepted":"4/5","queue_ms":0},
+        {"case":"ledger480","round":3,"prompt":4859,"cached":0,"generated":6,"first_ms":2007,"total_ms":2089,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":2006,"accepted":"4/5","queue_ms":0},
+        {"case":"ledger940","round":3,"prompt":9500,"cached":0,"generated":6,"first_ms":3671,"total_ms":3753,"stop":"stop","answer":"6724,8159","ok":true,"server_first_ms":3671,"accepted":"5/6","queue_ms":0}
+      ],
+      "name": "TensorFold replay · FP8 on",
+      "aggregate_input_tps": 2492.74
+    }
+  },
+  "cache_smoke": {
+    "width": 4096,
+    "provider": "LunaCake",
+    "new_process": false,
+    "requests": [
+      {"case":"cache","round":1,"prompt":7459,"cached":0,"generated":5,"first_ms":12411,"total_ms":12543,"stop":"stop","answer":"6724,8159","ok":true},
+      {"case":"cache","round":2,"prompt":7459,"cached":7168,"generated":5,"first_ms":1008,"total_ms":1122,"stop":"stop","answer":"6724,8159","ok":true}
+    ]
+  },
+  "methods": [
+    {
+      "end": 3059,
+      "w": 2048,
+      "seq": [
+        [512,24],
+        [512,28],
+        [512,32],
+        [512,36],
+        [512,40],
+        [499,40]
+      ],
+      "layer_rows": 101880,
+      "full": 122360,
+      "skipped_pct": 16.74,
+      "mtp_skipped": 2048
+    },
+    {
+      "end": 4859,
+      "w": 2048,
+      "seq": [
+        [2048,20],
+        [512,24],
+        [512,28],
+        [512,32],
+        [512,36],
+        [512,40],
+        [251,40]
+      ],
+      "layer_rows": 132920,
+      "full": 194360,
+      "skipped_pct": 31.61,
+      "mtp_skipped": 4096
+    },
+    {
+      "end": 9500,
+      "w": 2048,
+      "seq": [
+        [2048,20],
+        [2048,20],
+        [2048,20],
+        [512,20],
+        [512,24],
+        [512,28],
+        [512,32],
+        [512,36],
+        [512,40],
+        [284,40]
+      ],
+      "layer_rows": 226400,
+      "full": 380000,
+      "skipped_pct": 40.42,
+      "mtp_skipped": 8704
+    }
+  ],
+  "gpu_probe": {
+    "repetitions": 7,
+    "units": "ms",
+    "fixtures": [
+      "random, same seed, no checkpoint weights",
+      "1-64 expert occupancy sweep for rejected 64-slot variant"
+    ],
+    "exact": [
+      "attend_prefill_pair 16x512x1 2.71565 -> 1.86070 ms exact 33554432 bytes stripe=0",
+      "attend_prefill_pair 16x512x1 4.67661 -> 3.09834 ms exact 33554432 bytes stripe=512",
+      "attend_prefill_pair 16x512x1 4.73046 -> 3.09248 ms exact 33554432 bytes stripe=4096",
+      "attend_prefill_pair 16x512x1 4.72781 -> 3.13053 ms exact 33554432 bytes stripe=8192",
+      "index_score_four 256x32x1 0.14003 -> 0.14003 ms exact 69206016 bytes stripe=1024",
+      "pick_keys 1x32x1 0.00806 -> 0.00800 ms exact 65536 bytes stripe=0",
+      "index_score_four 256x32x1 0.49331 -> 0.49331 ms exact 69206016 bytes stripe=4096",
+      "pick_keys 1x32x1 0.01418 -> 0.01421 ms exact 65536 bytes stripe=0",
+      "index_score_four 256x32x1 0.96554 -> 0.96538 ms exact 69206016 bytes stripe=8192",
+      "pick_keys 1x32x1 0.02250 -> 0.02240 ms exact 65536 bytes stripe=0",
+      "mat_tp_32_hb10 128x16x1 0.65814 -> 0.65917 ms exact 33554432 bytes stripe=0",
+      "mat_moe_prefill_hb6 9x480x2 1.92070 -> 1.92288 ms exact 36700160 bytes stripe=0",
+      "mat_moe_prefill_hb6 40x480x1 0.94790 -> 0.94589 ms exact 36700160 bytes stripe=0",
+      "group_experts_prefill 1x1x1 0.02438 -> 0.00570 ms exact 168 bytes stripe=7",
+      "group_experts_prefill 1x1x1 0.04170 -> 0.00701 ms exact 1920 bytes stripe=512",
+      "group_experts_prefill 1x1x1 0.04378 -> 0.01098 ms exact 2304 bytes stripe=1024",
+      "group_experts_prefill 1x1x1 0.05264 -> 0.01789 ms exact 3072 bytes stripe=2048",
+      "group_experts_prefill 1x1x1 0.06573 -> 0.03203 ms exact 4608 bytes stripe=4096",
+      "========= LEAK SUMMARY: 0 bytes leaked in 0 allocations",
+      "========= ERROR SUMMARY: 0 errors"
+    ],
+    "extra_fp8": [
+      "attend_prefill_pair 16x512x1 2.86493 -> 1.86330 ms exact 33554432 bytes stripe=0",
+      "attend_prefill_pair 16x512x1 4.68787 -> 3.09555 ms exact 33554432 bytes stripe=512",
+      "attend_prefill_pair 16x512x1 4.62029 -> 3.14022 ms exact 33554432 bytes stripe=4096",
+      "attend_prefill_pair 16x512x1 4.74406 -> 3.08627 ms exact 33554432 bytes stripe=8192",
+      "index_score_four 256x32x1 0.13901 -> 0.14093 ms exact 69206016 bytes stripe=1024",
+      "pick_keys 1x32x1 0.00810 -> 0.00806 ms exact 65536 bytes stripe=0",
+      "index_score_four 256x32x1 0.49021 -> 0.49014 ms exact 69206016 bytes stripe=4096",
+      "pick_keys 1x32x1 0.01424 -> 0.01424 ms exact 65536 bytes stripe=0",
+      "index_score_four 256x32x1 0.96538 -> 0.96534 ms exact 69206016 bytes stripe=8192",
+      "pick_keys 1x32x1 0.02336 -> 0.02346 ms exact 65536 bytes stripe=0",
+      "mat_tp_32_hb10 128x16x1 0.66230 -> 0.66000 ms exact 33554432 bytes stripe=0",
+      "mat_tp_32_hb10 -> mat_tp_32_e4_hb10 0.66224 -> 0.74518 ms relative_l2=0.0356181 cosine=0.9993655",
+      "mat_moe_prefill_hb6 9x480x2 1.92282 -> 1.92074 ms exact 36700160 bytes stripe=0",
+      "mat_moe_prefill_hb6 40x480x1 0.94589 -> 0.94589 ms exact 36700160 bytes stripe=0",
+      "group_experts_prefill 1x1x1 0.02384 -> 0.00560 ms exact 168 bytes stripe=7",
+      "group_experts_prefill 1x1x1 0.04250 -> 0.00774 ms exact 1920 bytes stripe=512",
+      "group_experts_prefill 1x1x1 0.04845 -> 0.01037 ms exact 2304 bytes stripe=1024",
+      "group_experts_prefill 1x1x1 0.05194 -> 0.01917 ms exact 3072 bytes stripe=2048",
+      "group_experts_prefill 1x1x1 0.06544 -> 0.03267 ms exact 4608 bytes stripe=4096",
+      "========= LEAK SUMMARY: 0 bytes leaked in 0 allocations",
+      "========= ERROR SUMMARY: 0 errors"
+    ],
+    "rejected_64": {
+      "gate_up": [
+        1.6033,
+        2.90992
+      ],
+      "down": [
+        0.72061,
+        1.292
+      ]
+    }
+  },
+  "tests": {
+    "focused": [43,43],
+    "native": [5727,5737],
+    "preexisting_glm_failures": 10,
+    "check": "moon check --target native --deny-warn passed",
+    "boundaries": "failed",
+    "cuda_abi": "failed",
+    "oci_packaging": "passed"
+  },
+  "settings": {
+    "wide": "intermediate, 2048, heads=4, 64-member tiles for wide strips only, FP8 off",
+    "new": "2048, heads=4, LFV7 layered cone, 32-member tiles, FP8 off",
+    "fp8": "same as new with LUNAFLUX_PREFILL_FP8=1",
+    "tf2": "2048, TF_DSV41_PREFILL=full TF_DSV41_PF_DENSE_FP8=0",
+    "tff": "2048, TF_DSV41_PREFILL=full TF_DSV41_PF_DENSE_FP8=1",
+    "tfr": "2048, TF_DSV41_PREFILL=replay TF_DSV41_PF_DENSE_FP8=1",
+    "base": "512 rows, two heads, full, original cubin"
+  }
+}

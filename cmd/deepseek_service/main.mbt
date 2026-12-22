@@ -80,12 +80,23 @@ async fn main {
       guard width > 0 && width <= MAX_LANES else {
         fail("Invalid LUNAFLUX_PARALLEL")
       }
+      let pf = prefill_plan(mode == "serve-tp")
       let gpu : GPU = {
         lanes: [Map([])],
+        pf,
         tier: None,
         large: FixedArray::make(width, false),
         book: None,
-        recovery: recovery_domain(files, digest, width, rank),
+        recovery: recovery_domain(
+          files,
+          if pf.fp8 {
+            digest + "/e4"
+          } else {
+            digest
+          },
+          width,
+          rank,
+        ),
         lane: 0,
         step: @async.Mutex(),
         ingress: { pending: false, },

@@ -96,8 +96,12 @@ fn Batch::find(
 /// address two independent 512-row views. Index scoring is already striped.
 fn separate_state(symbol : String) -> Bool {
   match symbol {
-    "save_kv" | "pool2" | "index_key" | "attend_prefill_pair" | "mtp_save_kv" =>
-      true
+    "save_kv"
+    | "pool2"
+    | "index_key"
+    | "attend_prefill_pair"
+    | "attend_prefill_quad"
+    | "mtp_save_kv" => true
     _ => false
   }
 }

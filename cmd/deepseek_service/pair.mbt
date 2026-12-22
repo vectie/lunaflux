@@ -29,7 +29,7 @@ async fn open_peer(
           continue
         }
       }
-      guard marker == b"LFV5" else {
+      guard marker == b"LFV7" else {
         link.close()
         fail("TP protocol")
       }
@@ -39,12 +39,15 @@ async fn open_peer(
   }
   errdefer c.close()
   if g.tp == 1 {
-    c.write(b"LFV5")
+    c.write(b"LFV7")
   }
   let width = @buffer.Buffer()
   width.write_int_le(g.lanes.length())
   width.write_int_le(if g.tier is Some(_) { 1 } else { 0 })
   width.write_int_le(if g.batch.enabled { 1 } else { 0 })
+  width.write_int_le(g.pf.width)
+  width.write_int_le(g.pf.heads)
+  width.write_int_le(if g.pf.fp8 { 1 } else { 0 })
   c.write(width.to_bytes())
   guard le(c.read_exactly(4), 0) == g.lanes.length() else {
     fail("TP lane mismatch")
@@ -54,6 +57,9 @@ async fn open_peer(
   }
   guard le(c.read_exactly(4), 0) == (if g.batch.enabled { 1 } else { 0 }) else {
     fail("TP pack mode mismatch")
+  }
+  guard c.read_exactly(12) == width.to_bytes()[12:].to_owned() else {
+    fail("TP prefill plan mismatch")
   }
   c.write(pair.hello)
   let data = pair.connect(c.read_exactly(64))
@@ -90,6 +96,9 @@ fn stage_local(
   ids : Array[Int32],
   head : Bool,
   visual : Bytes,
+  depth~ : Int32 = 40,
+  ahead~ : Array[Int32] = [],
+  spill~ : Bool = false,
   other~ : Array[Int32]? = None,
 ) -> Unit raise {
   let prof = @env.get_env_var("LUNAFLUX_PROFILE") == Some("1")
@@ -104,7 +113,7 @@ fn stage_local(
   let mut consumed = 0
   for i, id in ids {
     guard id >= 0 && id <= VISUAL_ROW else { fail("invalid TP token") }
-    let current = if i >= CHUNK { other.unwrap() } else { history }
+    let current = if i >= CHUNK && other is Some(back) { back } else { history }
     current.push(id)
     if id == VISUAL_ROW {
       guard consumed + ROW_BYTES <= visual.length() else {
@@ -133,7 +142,15 @@ fn stage_local(
     g.put("eng\{l}", Bytes::from_array(buf[:]))
   }
   let t1 = if prof { @env.now() } else { 0UL }
-  finish(g.submit(g.tp, ids, pos, head))
+  if spill && g.large[g.lane] {
+    g.tier.unwrap().stage(g.lane, pos)
+  }
+  let graph = g.submit(g.tp, ids, pos, head, depth~)
+  t.lookahead(history, ahead)
+  if g.large[g.lane] {
+    g.tier.unwrap().pipeline(g.lane, pos)
+  }
+  finish(graph)
   // Compact followers already own these device planes. Only paged
   // followers need to export the extra block to a private volume.
   if other is Some(_) && g.large[g.batch.second] {
@@ -176,7 +193,16 @@ async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
       continue
     }
     let head = (raw_n & 0x10000) != 0
-    let n = raw_n & 0xffff
+    let depth = if (raw_n & CONE_FLAG) != 0 {
+      let limit = le(c.read_exactly(4), 0)
+      guard limit >= 20 && limit < 40 && limit % 4 == 0 else {
+        fail("TP cone depth")
+      }
+      limit
+    } else {
+      40
+    }
+    let n = raw_n & 0x1fff
     if n == 0 {
       g.control_peer(c, pos, history)
       continue
@@ -208,7 +234,9 @@ async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
       stage_local(g, t, history, ids, false, b"", other=Some(histories[second]))
       continue
     }
-    guard valid_tp(pos, n) else { fail("invalid TP batch") }
+    guard valid_tp(pos, n) || (depth == 20 && n == g.pf.width && !head) else {
+      fail("invalid TP batch")
+    }
     rewind(history, pos)
     let data = c.read_exactly(n * 4)
     let ids = Array::makei(n, fn(i) { le(data, i * 4) })
@@ -223,7 +251,25 @@ async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
     } else {
       c.read_exactly(count * ROW_BYTES)
     }
-    stage_local(g, t, history, ids, head, visual)
+    let ahead = if (raw_n & AHEAD_FLAG) != 0 {
+      let k = le(c.read_exactly(4), 0)
+      guard k > 0 && k <= g.pf.width else { fail("TP prefetch length") }
+      let buf = c.read_exactly(k * 4)
+      Array::makei(k, j => le(buf, j * 4))
+    } else {
+      []
+    }
+    stage_local(
+      g,
+      t,
+      history,
+      ids,
+      head,
+      visual,
+      depth~,
+      ahead~,
+      spill=(raw_n & SPILL_FLAG) != 0,
+    )
   }
 }
 
@@ -236,12 +282,25 @@ async fn verify_rows(
   ids : Array[Int32],
   head : Bool,
   visual~ : Bytes = b"",
+  depth~ : Int32 = 40,
+  ahead~ : Array[Int32] = [],
+  spill~ : Bool = false,
 ) -> Array[Int32] {
   let n = ids.length()
-  guard valid_tp(history.length(), n) else { fail("invalid TP batch") }
+  guard valid_tp(history.length(), n) ||
+    (depth == 20 && n == g.pf.width && !head) else {
+    fail("invalid TP batch")
+  }
   let msg = @buffer.Buffer()
   msg.write_int_le(history.length())
-  msg.write_int_le(lane_word(if head { n | 0x10000 } else { n }, g.lane))
+  let flags = (if spill { SPILL_FLAG } else { 0 }) |
+    (if head { 0x10000 } else { 0 }) |
+    (if depth < 40 { CONE_FLAG } else { 0 }) |
+    (if ahead.is_empty() { 0 } else { AHEAD_FLAG })
+  msg.write_int_le(lane_word(n | flags, g.lane))
+  if depth < 40 {
+    msg.write_int_le(depth)
+  }
   for id in ids {
     msg.write_int_le(id)
   }
@@ -253,7 +312,15 @@ async fn verify_rows(
     if visual.length() != 0 {
       c.write(visual)
     }
-    stage_local(g, t, history, ids, head, visual)
+    if !ahead.is_empty() {
+      let extra = @buffer.Buffer()
+      extra.write_int_le(ahead.length())
+      for id in ahead {
+        extra.write_int_le(id)
+      }
+      c.write(extra.to_bytes())
+    }
+    stage_local(g, t, history, ids, head, visual, depth~, ahead~, spill~)
   } catch {
     e => {
       println("TP rank step failed: \{e}")
@@ -345,7 +412,7 @@ async fn dspark_draft(
 /// Exercise a full prompt stripe and two back-to-back FP32 reductions
 /// before either rank spends minutes loading the checkpoint.
 fn probe_wire(g : GPU) -> Unit raise {
-  let rows = if g.batch.enabled { PACKED_ROWS } else { CHUNK }
+  let rows = g.scratch_rows()
   let meta = @buffer.Buffer()
   for v in [0, 0, 0, rows] {
     meta.write_int_le(v)

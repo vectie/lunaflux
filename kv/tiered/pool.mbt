@@ -43,6 +43,7 @@ priv struct Slot {
 
 ///|
 pub struct Pool {
+  priv spill : Spill
   priv ctx : @device.Context
   priv planes : Array[Plane]
   priv side : Array[Array[@device.Allocation]]
@@ -100,6 +101,7 @@ pub fn Pool::new(
     missing: false,
   })
   {
+    spill: Spill::new(),
     ctx,
     planes,
     side,

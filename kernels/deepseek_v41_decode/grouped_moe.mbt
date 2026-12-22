@@ -65,7 +65,7 @@ fn grouped_moe() -> String {
     $|OP group_experts(const int* ids,int* eid,int* count,int* members,const int* tok){
     $|  make_jobs(ids,eid,count,members,tok[3]);
     $|}
-    $|// Compact histogram + 32-row job emitter for arbitrarily wide prefill (up to CHUNK=512).
+    $|// Compact histogram + 32-row job emitter for prefill strips through 4096 rows.
     $|// Splits hot experts into balanced 32-row jobs (cuts 512-row MoE EXL3 reads in half).
     $|// Encodes job_eid[job], job_meta[job] = (base << 6) | cnt (in count_out), and flat members[rows*6].
     $|OP group_experts_prefill(const int* ids,int* job_eid,int* job_meta,int* members,const int* tok){
@@ -80,16 +80,33 @@ fn grouped_moe() -> String {
     $|    if(e>=0)atomicAdd(hist+e,1);
     $|  }
     $|  __syncthreads();
-    $|  if(!tid){
-    $|    int sum=0, job=0;
-    $|    for(int e=0;e<384;e++){
+    $|  // Exclusive scan of (jobs, members). Six warps handle 384 experts.
+    $|  // Even 4096*6 members fit in the lower half without a carry.
+    $|  __shared__ int sums[6];
+    $|  int warp=tid>>5, lane=tid&31;
+    $|  if(warp<6){
+    $|    int a=hist[2*tid], b=hist[2*tid+1];
+    $|    int pair=(a+b)+((((a+31)>>5)+((b+31)>>5))<<16);
+    $|    int prefix=pair;
+    $|    #pragma unroll
+    $|    for(int d=1;d<32;d*=2){
+    $|      int prev=__shfl_up_sync(0xffffffffu,prefix,d);
+    $|      if(lane>=d)prefix+=prev;
+    $|    }
+    $|    if(lane==31)sums[warp]=prefix;
+    $|    off[2*tid]=prefix-pair;
+    $|  }
+    $|  __syncthreads();
+    $|  if(warp<6){
+    $|    int v=off[2*tid];
+    $|    for(int w=0;w<warp;w++)v+=sums[w];
+    $|    int sum=v&65535, job=v>>16;
+    $|    for(int e=2*tid;e<2*tid+2;e++){
     $|      int c=hist[e];
     $|      off[e]=sum;
-    $|      for(int m0=0;m0<c;m0+=32){
-    $|        int cnt=min(32,c-m0);
+    $|      for(int j=0;j<c;j+=32){
     $|        job_eid[job]=e;
-    $|        job_meta[job]=((sum+m0)<<6)|cnt;
-    $|        job++;
+    $|        job_meta[job++]=((sum+j)<<6)|min(32,c-j);
     $|      }
     $|      sum+=c;
     $|    }

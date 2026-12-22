@@ -204,10 +204,24 @@ async fn advance(
   ids : Array[Int32],
   head : Bool,
   visual~ : Bytes = b"",
+  spill~ : Bool = false,
+  depth~ : Int32 = 40,
+  ahead~ : Array[Int32] = [],
 ) -> Int32 {
   let n = ids.length()
   if g.tp >= 0 {
-    let result = verify_rows(g, t, c, history, ids, head, visual~)
+    let result = verify_rows(
+      g,
+      t,
+      c,
+      history,
+      ids,
+      head,
+      visual~,
+      depth~,
+      ahead~,
+      spill~,
+    )
     return if head { result[result.length() - 1] } else { -1 }
   }
   let pos = history.length()

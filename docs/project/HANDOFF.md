@@ -1,5 +1,12 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-22 · [DeepSeek 1214 cold prefill](../DEEPSEEK_1214_CONE.md)
+
+- Upgrade the executable and cubin on both TP ranks together. LFV7 carries the active decoder depth. Size the RoCE startup test from the entire allocated row capacity. Filling a single 512-row stripe and checking a wider allocation produces a false expert-stripe mismatch.
+- Compute the cone from the earliest seal. All rows still need layer-20 global keys. Preserve 127 additional rows for DSpark. A 2,048-row prompt strip and a 32-member expert tile control different kinds of work.
+- On this TensorFold revision only rank zero uses `tensorfold-dsv41 serve`. Other ranks need `tf-dsv41 follow PACK ASSETS`. Launching serve twice can load both models before the follower exits with NotRankZero. Set both the context and the pool on both ranks.
+- Compare the original EXL3 arithmetic separately from E4M3. Keep the 512-row serving allocation until a wider scratch budget is qualified at full concurrency. Distinguish cold input throughput from cache reuse and generated tokens.
+
 ## 2026-12-22 · Cold prefill and same-host service restarts
 
 Heartbeat comments arrive throughout prefill. They are not output tokens.
