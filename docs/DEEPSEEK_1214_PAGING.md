@@ -15,6 +15,13 @@ The leader schedules at prompt-chunk and verifier boundaries. A single rank cann
 
 ## Private reuse
 
+For an authenticated, exclusively assigned deployment with a single private
+grant, set `LUNAFLUX_DEDICATED_PREFIX=1` on the leader to allow automatic
+matching when the relay omits its namespace. Leave this unset for shared
+services. An explicit relay namespace takes precedence. No request field
+can enable this mode. The prefix log counts restored rows, total prompt
+rows and the final user segment separately. A tool reply has zero user rows.
+
 With the updated authenticated relay, the worker receives a private
 `X-LunaFlux-Cache-Scope` on the authenticated runtime connection. Ordinary
 clients submit complete messages. The leader selects the longest retained
@@ -27,7 +34,7 @@ request. Unscoped direct calls retain the following explicit protocol.
 
 Set `cache_prompt: true` on a trusted direct runtime request to retain its completed aligned prompt prefix. The server returns an opaque `usage.prompt_cache_key` with the final usage. Treat this capability as private. On the next request, pass it as `prompt_cache_key` alongside the complete input. Invalid, mismatched or expired references recompute. The token ids and all image embeddings crossing the saved prefix must match. The last chunk is always evaluated to generate logits. Check `usage.prompt_tokens_details.cached_tokens` for the reused count. No prompt or handle is emitted to the service log.
 
-The leader reads `LUNAFLUX_PREFIX_CACHE_MIB` at startup. The default is 32,768 MiB per rank, independent of execution width. Each archive costs the sum of occupied plane pages and saved rings, rounded up to MiB. An extension replaces the prior charge. An oversized snapshot skips publication. Space pressure evicts the least recently used archives first. Entries expire one hour after publication or extension. Active readers keep their own references. Volumes are encrypted anonymous files with in-memory seals and keys. A worker restart discards them.
+The leader reads `LUNAFLUX_PREFIX_CACHE_MIB` at startup. The default is 32,768 MiB per rank, independent of execution width. Each archive costs the sum of occupied plane pages and saved rings, rounded up to MiB. An extension replaces the prior charge. An oversized snapshot skips publication. Space pressure evicts the least recently used archives first. Entries expire 24 hours after publication or successful extension. Lookup updates LRU order only. Active readers keep their own references. Volumes are encrypted anonymous files with in-memory seals and keys. A worker restart discards them.
 
 ## Activation and rollback
 

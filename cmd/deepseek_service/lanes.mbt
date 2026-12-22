@@ -15,6 +15,10 @@ const SIDE_BYTES : Int32 = 43 * RING_BYTES + 4 * CARRY_BYTES
 const MAX_LANES = 8
 
 ///|
+// Measured from publication or successful extension, never from a lookup.
+const PREFIX_TTL_MS : UInt64 = 24UL * 60UL * 60UL * 1000UL
+
+///|
 fn shared_tokens(width : Int32) -> Int32 {
   (CAPACITY - (width - 1) * (SIDE_BYTES / 1024)) / width / CHUNK * CHUNK
 }
@@ -109,7 +113,7 @@ fn GPU::init_lanes(g : GPU, width : Int32, paged~ : Bool) -> Unit raise {
       )
       guard mib > 0 else { fail("Invalid LUNAFLUX_PREFIX_CACHE_MIB") }
       g.book = Some(
-        @lease.Book::new(mib, 3600000UL, weight=rows => {
+        @lease.Book::new(mib, PREFIX_TTL_MS, weight=rows => {
           pool.checkpoint_mib(rows)
         }),
       )

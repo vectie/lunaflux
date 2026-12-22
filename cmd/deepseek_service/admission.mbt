@@ -20,6 +20,7 @@ async fn serve(
   port : String,
 ) -> Unit {
   let credential = @env.get_env_var("LUNAFLUX_RUNTIME_TOKEN")
+  let dedicated = @env.get_env_var("LUNAFLUX_DEDICATED_PREFIX") == Some("1")
   guard addr.has_prefix("127.0.0.1:") &&
     credential.map_or(true, s => s.length() >= 32) else {
     fail("require loopback and a valid runtime credential")
@@ -103,10 +104,8 @@ async fn serve(
             reply(c, 400, { "error": "images require TP2" })
             return
           }
-          // Only the authenticated relay can supply an automatic namespace.
-          // A public JSON field or an unauthenticated loopback request cannot.
           let scope = if credential is Some(_) && g.tier is Some(_) {
-            req.headers.get("X-LunaFlux-Cache-Scope").filter(s => !s.is_empty())
+            prefix_scope(req.headers.get("X-LunaFlux-Cache-Scope"), dedicated)
           } else {
             None
           }

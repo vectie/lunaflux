@@ -14,6 +14,32 @@ const SEAL = 2
 const FORGET = 3
 
 ///|
+// A dedicated relay serves a single deployment. A more specific relay
+// namespace always wins, even during a rolling upgrade.
+fn prefix_scope(header : String?, dedicated : Bool) -> String? {
+  match header {
+    Some(s) if !s.is_empty() => Some("relay/" + s)
+    None if dedicated => Some("dedicated")
+    _ => None
+  }
+}
+
+///|
+// Count only the final user segment. DSML output prefixes after the
+// assistant delimiter and tool responses are not new user input.
+fn last_user_rows(ids : Array[Int32]) -> Int32 {
+  let mut end = -1
+  for i = ids.length() - 1; i >= 0; i = i - 1 {
+    if ids[i] == 128804 {
+      end = i
+    } else if ids[i] == 128803 && end > i {
+      return end - i - 1
+    }
+  }
+  0
+}
+
+///|
 fn GPU::apply_control(
   g : GPU,
   op : Int32,
@@ -153,6 +179,16 @@ async fn GPU::begin_request(
     _ => (None, 0, 0)
   }
   g.control(START, id, rows, ids~)
+  if scope is Some(_) {
+    let user = if chat.messages.last() is Some({ role: "user", .. }) {
+      last_user_rows(ids)
+    } else {
+      0
+    }
+    println(
+      "prefix lane=\{lane} prompt=\{ids.length()} reused=\{rows} user=\{user} messages=\{chat.messages.length()}",
+    )
+  }
   (parent, id, rows)
 }
 
