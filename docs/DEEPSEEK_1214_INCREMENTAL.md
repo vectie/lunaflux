@@ -66,6 +66,12 @@ Seconds per trial. The seeded total is measured from the first seed admission to
 | new28c2 | 107.743 | 48.479 | 156.222 | 265.376 | 2048 |
 | new28c3 | 107.513 | 48.576 | 156.089 | 265.010 | 2048 |
 
+## Live research after resuming dispatch
+
+All nine resident processes resumed. The leader admitted eight concurrent requests and the first completed gateway response was HTTP 200 after 943.390 seconds. The corresponding worker window had one completion. Its 34,600 input positions had zero restored positions. The leader reported 512 paired rows, 114.394 seconds of owned prefill work, 810.654 seconds waiting, 925.048 seconds to first token and 939.625 seconds to finish 267 tokens. These timings are a separate observation outside the controlled trial. The gateway logged zero local wait. The worker accounted for 87.6% of first-token time as waiting.
+
+The longest scored prompt was 13,703 positions. A cold request beyond the 16,384-position direct span competes for multiple turns, and a later block using the sparse shortlist cannot take the paired direct path. The next measurement should compare simultaneous long cold arrivals with long incremental continuations, including time to the first completed action and the slowest lane. Separate missing handles from changed transcripts before attributing cold starts to the scheduler. No production speedup estimate follows from a single live completion.
+
 ## What changed
 
 The [previous scheduler](DEEPSEEK_1214_TURNS.md) advanced a short request on a verified hit. It only published snapshots on cold requests. The next use of a hit with `cache_prompt=true` still started from the original boundary. The old pairing rule also excluded compact lanes even though they already held their own KV planes.
