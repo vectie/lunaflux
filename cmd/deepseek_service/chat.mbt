@@ -88,7 +88,7 @@ async fn generate(
   images : Array[VisionInput],
   plan : ToolPlan,
   lane : Int32,
-) -> Unit {
+) -> Json {
   let spans = []
   for img in images {
     g.enter(lane)
@@ -147,6 +147,7 @@ async fn generate(
   let mut turn_rows = 0
   let mut turn_start = start
   let mut owns_turn = false
+  let mut interrupted = false
   let mut queued = false
   let eligible = g.batch.enabled &&
     spans.is_empty() &&
@@ -155,19 +156,32 @@ async fn generate(
     ids.length() > 2 * CHUNK
   let offered = { ids, history, packed: 0, }
   let mut co_rows = 0
-  defer (if owns_turn { g.prefill.release() })
+  // Registered before waiting so a disconnected stream drops either its
+  // queued ticket or the grant acquired just before cancellation.
+  defer g.prefill.leave(lane)
   while history.length() < ids.length() {
     if !owns_turn &&
       g.lanes.length() > 1 &&
-      ids.length() - history.length() > CHUNK {
-      if eligible {
+      (interrupted || ids.length() - history.length() > CHUNK) {
+      let before = @env.now()
+      if !interrupted {
+        g.prefill.join(lane, ids.length() - history.length(), reused)
+      }
+      if eligible && !interrupted {
         g.batch.waiting[lane] = Some(offered)
       }
       defer (if eligible { g.batch.waiting[lane] = None })
-      queued = wait_prefill(g.prefill, c, stream)
+      let waited = wait_prefill(g.prefill, lane, c, stream)
       owns_turn = true
-      turn_start = @env.now()
-      turn_rows = 0
+      if interrupted {
+        // A pause preserves the original turn and pairing allowance.
+        turn_start += @env.now() - before
+        interrupted = false
+      } else {
+        queued = waited
+        turn_start = @env.now()
+        turn_rows = 0
+      }
     }
     if owns_turn {
       g.share.yield_decode()
@@ -211,8 +225,11 @@ async fn generate(
       }
       let spent = @env.now() - begin
       service_ms += spent
-      if owns_turn && n == CHUNK {
-        g.share.credit_ms = spent.min(15000UL).to_int()
+      if owns_turn {
+        g.prefill.step(lane, n, ids.length() - history.length(), spent)
+        if n == CHUNK {
+          g.share.credit_ms = spent.min(15000UL).to_int()
+        }
       }
       answer
     }
@@ -224,7 +241,10 @@ async fn generate(
         ids.length() - history.length(),
       ) {
       owns_turn = false
-      g.prefill.release()
+      g.prefill.leave(lane)
+    } else if owns_turn && g.prefill.interrupt(lane) {
+      owns_turn = false
+      interrupted = true
     }
     // SSE comments keep intermediaries alive during long prefills. A
     // disconnected peer also releases its sequence slot before decode.
@@ -400,7 +420,7 @@ async fn generate(
       let deltas = calls.mapi((i, call) => call.openai(Some(i)))
       send_delta({ "role": "assistant", "tool_calls": deltas })
     }
-    let data : Json = {
+    {
       "id": req,
       "created": created,
       "object": "chat.completion.chunk",
@@ -408,8 +428,6 @@ async fn generate(
       "choices": [{ "index": 0, "delta": {}, "finish_reason": reason }],
       "usage": usage,
     }
-    c.write("data: " + data.stringify() + "\n\ndata: [DONE]\n\n")
-    c.end_response()
   } else {
     let message : Json = if calls.is_empty() {
       { "role": "assistant", "content": text }
@@ -424,14 +442,14 @@ async fn generate(
         "tool_calls": calls.map(call => call.openai(None)),
       }
     }
-    reply(c, 200, {
+    {
       "id": req,
       "created": created,
       "object": "chat.completion",
       "model": chat.model,
       "choices": [{ "index": 0, "message": message, "finish_reason": reason }],
       "usage": usage,
-    })
+    }
   }
 }
 
@@ -535,9 +553,14 @@ async fn serve(
             reply(c, 503, { "error": "busy" })
             return
           }
-          defer slots.release(lane)
-          println("admit lane=\{lane} active=\{slots.in_use()}")
-          generate(g, t, spec, c, chat, port, ids, images, plan, lane) catch {
+          // Clients submit the next turn as soon as [DONE] arrives. Wait
+          // for both ranks to retire the KV view and free the host slot
+          // before publishing completion. Keep deltas streaming meanwhile.
+          let final_frame = try {
+            defer slots.release(lane)
+            println("admit lane=\{lane} active=\{slots.in_use()}")
+            generate(g, t, spec, c, chat, port, ids, images, plan, lane)
+          } catch {
             e => {
               println("generation failed: \{e}")
               if chat.stream.unwrap_or(false) {
@@ -545,7 +568,14 @@ async fn serve(
               } else {
                 reply(c, 502, { "error": "inference failed" })
               }
+              return
             }
+          }
+          if chat.stream.unwrap_or(false) {
+            c.write("data: " + final_frame.stringify() + "\n\ndata: [DONE]\n\n")
+            c.end_response()
+          } else {
+            reply(c, 200, final_frame)
           }
         }
         _ => reply(c, 404, { "error": "unknown endpoint" })

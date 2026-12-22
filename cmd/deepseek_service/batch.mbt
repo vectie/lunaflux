@@ -167,6 +167,7 @@ async fn packed_step(
     defer g.batch.clear()
     stage_local(g, t, history, all, false, b"", other=Some(p.history))
     p.packed += CHUNK
+    g.prefill.remaining[second] = p.ids.length() - p.history.length()
   } catch {
     e => {
       println("TP paired step failed: \{e}")

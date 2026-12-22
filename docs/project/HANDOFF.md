@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-22 · [Cached follow-up scheduling](../DEEPSEEK_1214_TURNS.md)
+
+- A restored prefix does not by itself skip a multi-block FIFO queue. Rank the actual remaining positions only after the validated two-rank restore. Charge bypass work across arrivals. Preserve the interrupted ticket, turn time and row credit. A borrowed chunk also changes the queued remaining length.
+- Measure first usable events separately from first generated tokens. Tool deltas wait for complete parsing. Preserve the ninth request's client-side wait in burst completion statistics when testing an eight-slot service. Empty MoonGate connections do not prove the worker has drained.
+- In a full burst, publishing the terminal SSE marker before the asynchronous peer release caused immediate slot reuse to fail with 503. Send completion outside the scope owning the slot and both KV views. Test by immediately submitting the next request, with no retry or artificial delay.
+
 ## 2026-12-21 · [TP2 prefill work sharing](../DEEPSEEK_1214_BATCH.md)
 
 - Compare the end of the last response as well as the first, median and last text. A larger matrix can delay the first stream. Require zero reused positions for cold comparisons and replay each independent saved prefix.

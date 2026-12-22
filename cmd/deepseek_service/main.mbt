@@ -87,7 +87,7 @@ async fn main {
         book: @lease.Book::new(width, 3600000UL),
         lane: 0,
         step: @async.Mutex(),
-        prefill: @async.Mutex(),
+        prefill: PrefillTurns::new(width),
         share: DecodeShare::new(),
         batch: Batch::new(
           width,

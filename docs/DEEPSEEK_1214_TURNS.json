@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-22",
+  "base": "bba60a57863b85a1570c4a0d07789ddd8fd549aa",
+  "worker": "DeepSeek V4.1 Flash 1214 on 2 x GB10 TP2 RoCE, EXL3 v3, NVMe, 8 lanes, speculative, PREFILL_PAIR=1",
+  "sha256": {
+    "v26d": "0e659e15b8e71c79d44bf3f097024f646a207777ed527b79d9e87d254f059a75",
+    "rejected_v27": "f56d8c1c7e448ea277719d7c2109de16f12cebb007431d315a9d21394366f0c7",
+    "v27b": "b55e7f682d4a1d46bce1b56400eacfab8fd5887a51c8cc2c193900980f4111ed",
+    "cuda": "3b12e6029035e581988b7ec9a48138ca078692e5a494cf85aaa7fdc117def101",
+    "cake": "d3576380bd92f476a9076b97904e86d7bf8a93ffeeac1b214d977758f0fa4624",
+    "private_packet": "6dea58fae87a1ba280cbdaef31d3872455d7b4a8b3deb3d47202c872cb9adb7c",
+    "client": "e48b4c70e15995753bbaa0020fe61826c62c998480634962e00cdafc8f96624d"
+  },
+  "private_input": "One frozen model step each. Four uncached questions and five follow-ups using saved evidence tool results. No MoonGate, ledger write, actual tool execution or notification during replay.",
+  "attempts": [
+    "v26d base1",
+    "v27 failed F HTTP 503 after I completed, excluded",
+    "v27b hit1,hit2",
+    "v26d base2,base3",
+    "v27b hit3"
+  ],
+  "schedule": "B C E I D G A H every 300 ms then F on first completion. Seed I D G A H after restart. 1024 output cap.",
+  "units": "Times in ms. sent and done relative to burst start. first and total relative to client submission. engine_first and engine_total relative to worker start. wait_ms is engine_first less work_ms. reuse, prompt, tokens, paired, borrowed and steps are counts. sha is SHA-256 of private normalized answer.",
+  "trials": [
+    {
+      "run": "base1",
+      "matched_control": 9,
+      "complete_in_first_minute": 2,
+      "burst_ms": 110491,
+      "followup_first_median_ms": 74371,
+      "followup_wait_median_ms": 53736,
+      "rows": [
+        {"agent":"B","sent":0,"first":8558,"total":43990,"done":43990,"prompt":2950,"reuse":0,"tokens":373,"finish":"stop","lane":2,"work_ms":8425,"wait_ms":1,"paired":0,"borrowed":0,"engine_first":8426,"engine_total":43858,"accepted":201,"proposed":468,"steps":172,"sha":"664a2a5730dbc5c307127dbea4581d2fe303149a8c380bf2b3f521328d466f33"},
+        {"agent":"E","sent":601,"first":26286,"total":53084,"done":53685,"prompt":2949,"reuse":0,"tokens":449,"finish":"stop","lane":1,"work_ms":8371,"wait_ms":9829,"paired":0,"borrowed":0,"engine_first":18200,"engine_total":44998,"accepted":310,"proposed":484,"steps":139,"sha":"71a361373411976cf5049a65fccded689b7f33221d56a3d598205bbfca1759fe"},
+        {"agent":"I","sent":902,"first":62180,"total":62180,"done":63082,"prompt":3548,"reuse":2560,"tokens":22,"finish":"tool_calls","lane":0,"work_ms":2922,"wait_ms":47926,"paired":0,"borrowed":0,"engine_first":50848,"engine_total":52836,"accepted":17,"proposed":25,"steps":5,"sha":"88593d7e5f14e6cae8cd43489768529e5f8a52c77cf24b780621e6720aadcf45"},
+        {"agent":"D","sent":1201,"first":66516,"total":66516,"done":67717,"prompt":9920,"reuse":8704,"tokens":40,"finish":"tool_calls","lane":4,"work_ms":3909,"wait_ms":49815,"paired":0,"borrowed":0,"engine_first":53724,"engine_total":56021,"accepted":31,"proposed":45,"steps":9,"sha":"7268f0daedb83a2e23266ed61f8856f32af6aef56ac1f5def115023d7ece7066"},
+        {"agent":"H","sent":2104,"first":74371,"total":74371,"done":76475,"prompt":9906,"reuse":7680,"tokens":102,"finish":"tool_calls","lane":5,"work_ms":6993,"wait_ms":53736,"paired":0,"borrowed":0,"engine_first":60729,"engine_total":64072,"accepted":79,"proposed":115,"steps":23,"sha":"0ee6e7b61737ef3173137424ecac9f1f13d3061a6f358ea64c9e20be773aace3"},
+        {"agent":"G","sent":1502,"first":80165,"total":80165,"done":81667,"prompt":10488,"reuse":9216,"tokens":71,"finish":"tool_calls","lane":6,"work_ms":4034,"wait_ms":61810,"paired":0,"borrowed":0,"engine_first":65844,"engine_total":68583,"accepted":56,"proposed":75,"steps":15,"sha":"675e5d8a5a05fd458b26adeea38e6096ad48d6b8f07c841b7f8e36d44783817c"},
+        {"agent":"A","sent":1803,"first":88980,"total":88980,"done":90783,"prompt":10484,"reuse":7680,"tokens":40,"finish":"tool_calls","lane":7,"work_ms":8684,"wait_ms":66330,"paired":0,"borrowed":0,"engine_first":75014,"engine_total":77022,"accepted":32,"proposed":40,"steps":8,"sha":"7268f0daedb83a2e23266ed61f8856f32af6aef56ac1f5def115023d7ece7066"},
+        {"agent":"C","sent":300,"first":108876,"total":108876,"done":109176,"prompt":8083,"reuse":0,"tokens":21,"finish":"tool_calls","lane":3,"work_ms":23350,"wait_ms":74313,"paired":0,"borrowed":0,"engine_first":97663,"engine_total":98192,"accepted":16,"proposed":19,"steps":5,"sha":"f74ba8cb82c29ee7d45185057677335cdedf492be1d5dcb058461643ce83ded1"},
+        {"agent":"F","sent":43995,"first":53719,"total":66496,"done":110491,"prompt":2903,"reuse":0,"tokens":292,"finish":"stop","lane":2,"work_ms":8313,"wait_ms":45151,"paired":0,"borrowed":0,"engine_first":53464,"engine_total":66241,"accepted":193,"proposed":324,"steps":99,"sha":"43e48f77cd9fb7188abe3829d22a14741f14c27b152f3cba768adc272ad848b7"}
+      ]
+    },
+    {
+      "run": "hit1",
+      "matched_control": 9,
+      "complete_in_first_minute": 4,
+      "burst_ms": 110383,
+      "followup_first_median_ms": 37661,
+      "followup_wait_median_ms": 18950,
+      "rows": [
+        {"agent":"I","sent":902,"first":22298,"total":22370,"done":23272,"prompt":3548,"reuse":2560,"tokens":22,"finish":"tool_calls","lane":0,"work_ms":2873,"wait_ms":7994,"paired":0,"borrowed":0,"engine_first":10867,"engine_total":13026,"accepted":17,"proposed":25,"steps":5,"sha":"88593d7e5f14e6cae8cd43489768529e5f8a52c77cf24b780621e6720aadcf45"},
+        {"agent":"D","sent":1201,"first":29902,"total":29982,"done":31183,"prompt":9920,"reuse":8704,"tokens":40,"finish":"tool_calls","lane":4,"work_ms":3879,"wait_ms":12935,"paired":0,"borrowed":0,"engine_first":16814,"engine_total":19458,"accepted":31,"proposed":45,"steps":9,"sha":"7268f0daedb83a2e23266ed61f8856f32af6aef56ac1f5def115023d7ece7066"},
+        {"agent":"G","sent":1502,"first":37661,"total":37751,"done":39253,"prompt":10488,"reuse":9216,"tokens":71,"finish":"tool_calls","lane":6,"work_ms":4027,"wait_ms":18950,"paired":0,"borrowed":0,"engine_first":22977,"engine_total":26110,"accepted":56,"proposed":75,"steps":15,"sha":"675e5d8a5a05fd458b26adeea38e6096ad48d6b8f07c841b7f8e36d44783817c"},
+        {"agent":"B","sent":0,"first":8496,"total":41854,"done":41854,"prompt":2950,"reuse":0,"tokens":373,"finish":"stop","lane":1,"work_ms":8366,"wait_ms":0,"paired":0,"borrowed":0,"engine_first":8366,"engine_total":41725,"accepted":201,"proposed":468,"steps":172,"sha":"664a2a5730dbc5c307127dbea4581d2fe303149a8c380bf2b3f521328d466f33"},
+        {"agent":"H","sent":2104,"first":61660,"total":61661,"done":63765,"prompt":9906,"reuse":7680,"tokens":102,"finish":"tool_calls","lane":5,"work_ms":6892,"wait_ms":38716,"paired":0,"borrowed":0,"engine_first":45608,"engine_total":51409,"accepted":79,"proposed":115,"steps":23,"sha":"0ee6e7b61737ef3173137424ecac9f1f13d3061a6f358ea64c9e20be773aace3"},
+        {"agent":"E","sent":601,"first":43951,"total":66655,"done":67256,"prompt":2949,"reuse":0,"tokens":449,"finish":"stop","lane":2,"work_ms":8368,"wait_ms":27560,"paired":0,"borrowed":0,"engine_first":35928,"engine_total":58633,"accepted":310,"proposed":484,"steps":139,"sha":"71a361373411976cf5049a65fccded689b7f33221d56a3d598205bbfca1759fe"},
+        {"agent":"A","sent":1803,"first":71434,"total":71437,"done":73240,"prompt":10484,"reuse":7680,"tokens":40,"finish":"tool_calls","lane":7,"work_ms":8702,"wait_ms":48785,"paired":0,"borrowed":0,"engine_first":57487,"engine_total":59490,"accepted":32,"proposed":40,"steps":8,"sha":"7268f0daedb83a2e23266ed61f8856f32af6aef56ac1f5def115023d7ece7066"},
+        {"agent":"C","sent":300,"first":96745,"total":96745,"done":97045,"prompt":8083,"reuse":0,"tokens":21,"finish":"tool_calls","lane":3,"work_ms":23415,"wait_ms":60941,"paired":0,"borrowed":0,"engine_first":84356,"engine_total":86125,"accepted":16,"proposed":19,"steps":5,"sha":"f74ba8cb82c29ee7d45185057677335cdedf492be1d5dcb058461643ce83ded1"},
+        {"agent":"F","sent":23277,"first":80606,"total":87106,"done":110383,"prompt":2903,"reuse":0,"tokens":292,"finish":"stop","lane":0,"work_ms":8193,"wait_ms":72127,"paired":0,"borrowed":0,"engine_first":80320,"engine_total":86818,"accepted":193,"proposed":324,"steps":99,"sha":"43e48f77cd9fb7188abe3829d22a14741f14c27b152f3cba768adc272ad848b7"}
+      ]
+    },
+    {
+      "run": "hit2",
+      "matched_control": 9,
+      "complete_in_first_minute": 4,
+      "burst_ms": 110476,
+      "followup_first_median_ms": 38529,
+      "followup_wait_median_ms": 19518,
+      "rows": [
+        {"agent":"I","sent":901,"first":22949,"total":23015,"done":23916,"prompt":3548,"reuse":2560,"tokens":22,"finish":"tool_calls","lane":0,"work_ms":2919,"wait_ms":8550,"paired":0,"borrowed":0,"engine_first":11469,"engine_total":13786,"accepted":17,"proposed":25,"steps":5,"sha":"88593d7e5f14e6cae8cd43489768529e5f8a52c77cf24b780621e6720aadcf45"},
+        {"agent":"D","sent":1202,"first":30577,"total":30578,"done":31780,"prompt":9920,"reuse":8704,"tokens":40,"finish":"tool_calls","lane":4,"work_ms":3968,"wait_ms":13389,"paired":0,"borrowed":0,"engine_first":17357,"engine_total":20091,"accepted":31,"proposed":45,"steps":9,"sha":"7268f0daedb83a2e23266ed61f8856f32af6aef56ac1f5def115023d7ece7066"},
+        {"agent":"G","sent":1502,"first":38529,"total":38609,"done":40111,"prompt":10488,"reuse":9216,"tokens":71,"finish":"tool_calls","lane":6,"work_ms":4113,"wait_ms":19518,"paired":0,"borrowed":0,"engine_first":23631,"engine_total":26818,"accepted":56,"proposed":75,"steps":15,"sha":"675e5d8a5a05fd458b26adeea38e6096ad48d6b8f07c841b7f8e36d44783817c"},
+        {"agent":"B","sent":0,"first":8411,"total":42220,"done":42220,"prompt":2950,"reuse":0,"tokens":373,"finish":"stop","lane":1,"work_ms":8281,"wait_ms":0,"paired":0,"borrowed":0,"engine_first":8281,"engine_total":42090,"accepted":201,"proposed":468,"steps":172,"sha":"664a2a5730dbc5c307127dbea4581d2fe303149a8c380bf2b3f521328d466f33"},
+        {"agent":"H","sent":2102,"first":61980,"total":61982,"done":64084,"prompt":9906,"reuse":7680,"tokens":102,"finish":"tool_calls","lane":5,"work_ms":6924,"wait_ms":39082,"paired":0,"borrowed":0,"engine_first":46006,"engine_total":51683,"accepted":79,"proposed":115,"steps":23,"sha":"0ee6e7b61737ef3173137424ecac9f1f13d3061a6f358ea64c9e20be773aace3"},
+        {"agent":"E","sent":600,"first":44307,"total":67015,"done":67615,"prompt":2949,"reuse":0,"tokens":449,"finish":"stop","lane":2,"work_ms":8313,"wait_ms":28053,"paired":0,"borrowed":0,"engine_first":36366,"engine_total":59074,"accepted":310,"proposed":484,"steps":139,"sha":"71a361373411976cf5049a65fccded689b7f33221d56a3d598205bbfca1759fe"},
+        {"agent":"A","sent":1802,"first":71772,"total":71775,"done":73577,"prompt":10484,"reuse":7680,"tokens":40,"finish":"tool_calls","lane":7,"work_ms":8628,"wait_ms":49048,"paired":0,"borrowed":0,"engine_first":57676,"engine_total":59665,"accepted":32,"proposed":40,"steps":8,"sha":"7268f0daedb83a2e23266ed61f8856f32af6aef56ac1f5def115023d7ece7066"},
+        {"agent":"C","sent":300,"first":96909,"total":96909,"done":97209,"prompt":8083,"reuse":0,"tokens":21,"finish":"tool_calls","lane":3,"work_ms":23285,"wait_ms":61267,"paired":0,"borrowed":0,"engine_first":84552,"engine_total":86260,"accepted":16,"proposed":19,"steps":5,"sha":"f74ba8cb82c29ee7d45185057677335cdedf492be1d5dcb058461643ce83ded1"},
+        {"agent":"F","sent":23923,"first":80116,"total":86553,"done":110476,"prompt":2903,"reuse":0,"tokens":292,"finish":"stop","lane":0,"work_ms":8178,"wait_ms":71669,"paired":0,"borrowed":0,"engine_first":79847,"engine_total":86283,"accepted":193,"proposed":324,"steps":99,"sha":"43e48f77cd9fb7188abe3829d22a14741f14c27b152f3cba768adc272ad848b7"}
+      ]
+    },
+    {
+      "run": "base2",
+      "matched_control": 9,
+      "complete_in_first_minute": 2,
+      "burst_ms": 110219,
+      "followup_first_median_ms": 74220,
+      "followup_wait_median_ms": 53609,
+      "rows": [
+        {"agent":"B","sent":0,"first":8496,"total":44027,"done":44027,"prompt":2950,"reuse":0,"tokens":373,"finish":"stop","lane":1,"work_ms":8365,"wait_ms":1,"paired":0,"borrowed":0,"engine_first":8366,"engine_total":43897,"accepted":201,"proposed":468,"steps":172,"sha":"664a2a5730dbc5c307127dbea4581d2fe303149a8c380bf2b3f521328d466f33"},
+        {"agent":"E","sent":602,"first":26154,"total":52933,"done":53535,"prompt":2949,"reuse":0,"tokens":449,"finish":"stop","lane":2,"work_ms":8316,"wait_ms":9815,"paired":0,"borrowed":0,"engine_first":18131,"engine_total":44909,"accepted":310,"proposed":484,"steps":139,"sha":"71a361373411976cf5049a65fccded689b7f33221d56a3d598205bbfca1759fe"},
+        {"agent":"I","sent":902,"first":61987,"total":61987,"done":62889,"prompt":3548,"reuse":2560,"tokens":22,"finish":"tool_calls","lane":0,"work_ms":2900,"wait_ms":47834,"paired":0,"borrowed":0,"engine_first":50734,"engine_total":52712,"accepted":17,"proposed":25,"steps":5,"sha":"88593d7e5f14e6cae8cd43489768529e5f8a52c77cf24b780621e6720aadcf45"},
+        {"agent":"D","sent":1203,"first":66336,"total":66336,"done":67539,"prompt":9920,"reuse":8704,"tokens":40,"finish":"tool_calls","lane":4,"work_ms":3869,"wait_ms":49698,"paired":0,"borrowed":0,"engine_first":53567,"engine_total":55912,"accepted":31,"proposed":45,"steps":9,"sha":"7268f0daedb83a2e23266ed61f8856f32af6aef56ac1f5def115023d7ece7066"},
+        {"agent":"H","sent":2105,"first":74220,"total":74220,"done":76325,"prompt":9906,"reuse":7680,"tokens":102,"finish":"tool_calls","lane":5,"work_ms":6994,"wait_ms":53609,"paired":0,"borrowed":0,"engine_first":60603,"engine_total":63997,"accepted":79,"proposed":115,"steps":23,"sha":"0ee6e7b61737ef3173137424ecac9f1f13d3061a6f358ea64c9e20be773aace3"},
+        {"agent":"G","sent":1504,"first":80018,"total":80018,"done":81522,"prompt":10488,"reuse":9216,"tokens":71,"finish":"tool_calls","lane":6,"work_ms":4090,"wait_ms":61684,"paired":0,"borrowed":0,"engine_first":65774,"engine_total":68510,"accepted":56,"proposed":75,"steps":15,"sha":"675e5d8a5a05fd458b26adeea38e6096ad48d6b8f07c841b7f8e36d44783817c"},
+        {"agent":"A","sent":1804,"first":88799,"total":88799,"done":90603,"prompt":10484,"reuse":7680,"tokens":40,"finish":"tool_calls","lane":7,"work_ms":8667,"wait_ms":66262,"paired":0,"borrowed":0,"engine_first":74929,"engine_total":76911,"accepted":32,"proposed":40,"steps":8,"sha":"7268f0daedb83a2e23266ed61f8856f32af6aef56ac1f5def115023d7ece7066"},
+        {"agent":"C","sent":301,"first":108467,"total":108467,"done":108768,"prompt":8083,"reuse":0,"tokens":21,"finish":"tool_calls","lane":3,"work_ms":23206,"wait_ms":74053,"paired":0,"borrowed":0,"engine_first":97259,"engine_total":97853,"accepted":16,"proposed":19,"steps":5,"sha":"f74ba8cb82c29ee7d45185057677335cdedf492be1d5dcb058461643ce83ded1"},
+        {"agent":"F","sent":44033,"first":53493,"total":66186,"done":110219,"prompt":2903,"reuse":0,"tokens":292,"finish":"stop","lane":1,"work_ms":8295,"wait_ms":44937,"paired":0,"borrowed":0,"engine_first":53232,"engine_total":65924,"accepted":193,"proposed":324,"steps":99,"sha":"43e48f77cd9fb7188abe3829d22a14741f14c27b152f3cba768adc272ad848b7"}
+      ]
+    },
+    {
+      "run": "base3",
+      "matched_control": 9,
+      "complete_in_first_minute": 2,
+      "burst_ms": 110068,
+      "followup_first_median_ms": 74191,
+      "followup_wait_median_ms": 53790,
+      "rows": [
+        {"agent":"B","sent":0,"first":8461,"total":44095,"done":44095,"prompt":2950,"reuse":0,"tokens":373,"finish":"stop","lane":1,"work_ms":8330,"wait_ms":1,"paired":0,"borrowed":0,"engine_first":8331,"engine_total":43965,"accepted":201,"proposed":468,"steps":172,"sha":"664a2a5730dbc5c307127dbea4581d2fe303149a8c380bf2b3f521328d466f33"},
+        {"agent":"E","sent":600,"first":26161,"total":53043,"done":53643,"prompt":2949,"reuse":0,"tokens":449,"finish":"stop","lane":2,"work_ms":8282,"wait_ms":9890,"paired":0,"borrowed":0,"engine_first":18172,"engine_total":45053,"accepted":310,"proposed":484,"steps":139,"sha":"71a361373411976cf5049a65fccded689b7f33221d56a3d598205bbfca1759fe"},
+        {"agent":"I","sent":901,"first":62132,"total":62132,"done":63033,"prompt":3548,"reuse":2560,"tokens":22,"finish":"tool_calls","lane":0,"work_ms":2923,"wait_ms":48019,"paired":0,"borrowed":0,"engine_first":50942,"engine_total":52916,"accepted":17,"proposed":25,"steps":5,"sha":"88593d7e5f14e6cae8cd43489768529e5f8a52c77cf24b780621e6720aadcf45"},
+        {"agent":"D","sent":1202,"first":66386,"total":66386,"done":67588,"prompt":9920,"reuse":8704,"tokens":40,"finish":"tool_calls","lane":4,"work_ms":3887,"wait_ms":49911,"paired":0,"borrowed":0,"engine_first":53798,"engine_total":56039,"accepted":31,"proposed":45,"steps":9,"sha":"7268f0daedb83a2e23266ed61f8856f32af6aef56ac1f5def115023d7ece7066"},
+        {"agent":"H","sent":2105,"first":74191,"total":74191,"done":76296,"prompt":9906,"reuse":7680,"tokens":102,"finish":"tool_calls","lane":5,"work_ms":6943,"wait_ms":53790,"paired":0,"borrowed":0,"engine_first":60733,"engine_total":64051,"accepted":79,"proposed":115,"steps":23,"sha":"0ee6e7b61737ef3173137424ecac9f1f13d3061a6f358ea64c9e20be773aace3"},
+        {"agent":"G","sent":1503,"first":79936,"total":79936,"done":81439,"prompt":10488,"reuse":9216,"tokens":71,"finish":"tool_calls","lane":6,"work_ms":4030,"wait_ms":61803,"paired":0,"borrowed":0,"engine_first":65833,"engine_total":68514,"accepted":56,"proposed":75,"steps":15,"sha":"675e5d8a5a05fd458b26adeea38e6096ad48d6b8f07c841b7f8e36d44783817c"},
+        {"agent":"A","sent":1804,"first":88698,"total":88698,"done":90502,"prompt":10484,"reuse":7680,"tokens":40,"finish":"tool_calls","lane":7,"work_ms":8659,"wait_ms":66268,"paired":0,"borrowed":0,"engine_first":74927,"engine_total":76894,"accepted":32,"proposed":40,"steps":8,"sha":"7268f0daedb83a2e23266ed61f8856f32af6aef56ac1f5def115023d7ece7066"},
+        {"agent":"C","sent":300,"first":108313,"total":108313,"done":108613,"prompt":8083,"reuse":0,"tokens":21,"finish":"tool_calls","lane":3,"work_ms":23226,"wait_ms":73979,"paired":0,"borrowed":0,"engine_first":97205,"engine_total":97767,"accepted":16,"proposed":19,"steps":5,"sha":"f74ba8cb82c29ee7d45185057677335cdedf492be1d5dcb058461643ce83ded1"},
+        {"agent":"F","sent":44110,"first":53281,"total":65958,"done":110068,"prompt":2903,"reuse":0,"tokens":292,"finish":"stop","lane":1,"work_ms":8248,"wait_ms":44782,"paired":0,"borrowed":0,"engine_first":53030,"engine_total":65707,"accepted":193,"proposed":324,"steps":99,"sha":"43e48f77cd9fb7188abe3829d22a14741f14c27b152f3cba768adc272ad848b7"}
+      ]
+    },
+    {
+      "run": "hit3",
+      "matched_control": 9,
+      "complete_in_first_minute": 4,
+      "burst_ms": 110613,
+      "followup_first_median_ms": 37893,
+      "followup_wait_median_ms": 19137,
+      "rows": [
+        {"agent":"I","sent":901,"first":22412,"total":22485,"done":23386,"prompt":3548,"reuse":2560,"tokens":22,"finish":"tool_calls","lane":0,"work_ms":2918,"wait_ms":8001,"paired":0,"borrowed":0,"engine_first":10919,"engine_total":13068,"accepted":17,"proposed":25,"steps":5,"sha":"88593d7e5f14e6cae8cd43489768529e5f8a52c77cf24b780621e6720aadcf45"},
+        {"agent":"D","sent":1202,"first":30117,"total":30197,"done":31399,"prompt":9920,"reuse":8704,"tokens":40,"finish":"tool_calls","lane":4,"work_ms":3891,"wait_ms":13045,"paired":0,"borrowed":0,"engine_first":16936,"engine_total":19601,"accepted":31,"proposed":45,"steps":9,"sha":"7268f0daedb83a2e23266ed61f8856f32af6aef56ac1f5def115023d7ece7066"},
+        {"agent":"G","sent":1502,"first":37893,"total":37967,"done":39469,"prompt":10488,"reuse":9216,"tokens":71,"finish":"tool_calls","lane":6,"work_ms":4035,"wait_ms":19137,"paired":0,"borrowed":0,"engine_first":23172,"engine_total":26272,"accepted":56,"proposed":75,"steps":15,"sha":"675e5d8a5a05fd458b26adeea38e6096ad48d6b8f07c841b7f8e36d44783817c"},
+        {"agent":"B","sent":0,"first":8555,"total":41995,"done":41995,"prompt":2950,"reuse":0,"tokens":373,"finish":"stop","lane":1,"work_ms":8424,"wait_ms":1,"paired":0,"borrowed":0,"engine_first":8425,"engine_total":41865,"accepted":201,"proposed":468,"steps":172,"sha":"664a2a5730dbc5c307127dbea4581d2fe303149a8c380bf2b3f521328d466f33"},
+        {"agent":"H","sent":2104,"first":61877,"total":61879,"done":63983,"prompt":9906,"reuse":7680,"tokens":102,"finish":"tool_calls","lane":5,"work_ms":6957,"wait_ms":38847,"paired":0,"borrowed":0,"engine_first":45804,"engine_total":51552,"accepted":79,"proposed":115,"steps":23,"sha":"0ee6e7b61737ef3173137424ecac9f1f13d3061a6f358ea64c9e20be773aace3"},
+        {"agent":"E","sent":602,"first":44087,"total":66878,"done":67480,"prompt":2949,"reuse":0,"tokens":449,"finish":"stop","lane":2,"work_ms":8390,"wait_ms":27616,"paired":0,"borrowed":0,"engine_first":36006,"engine_total":58797,"accepted":310,"proposed":484,"steps":139,"sha":"71a361373411976cf5049a65fccded689b7f33221d56a3d598205bbfca1759fe"},
+        {"agent":"A","sent":1803,"first":71677,"total":71679,"done":73482,"prompt":10484,"reuse":7680,"tokens":40,"finish":"tool_calls","lane":7,"work_ms":8711,"wait_ms":48953,"paired":0,"borrowed":0,"engine_first":57664,"engine_total":59664,"accepted":32,"proposed":40,"steps":8,"sha":"7268f0daedb83a2e23266ed61f8856f32af6aef56ac1f5def115023d7ece7066"},
+        {"agent":"C","sent":301,"first":96961,"total":96961,"done":97262,"prompt":8083,"reuse":0,"tokens":21,"finish":"tool_calls","lane":3,"work_ms":23415,"wait_ms":61112,"paired":0,"borrowed":0,"engine_first":84527,"engine_total":86266,"accepted":16,"proposed":19,"steps":5,"sha":"f74ba8cb82c29ee7d45185057677335cdedf492be1d5dcb058461643ce83ded1"},
+        {"agent":"F","sent":23392,"first":80754,"total":87221,"done":110613,"prompt":2903,"reuse":0,"tokens":292,"finish":"stop","lane":0,"work_ms":8241,"wait_ms":72218,"paired":0,"borrowed":0,"engine_first":80459,"engine_total":86924,"accepted":193,"proposed":324,"steps":99,"sha":"43e48f77cd9fb7188abe3829d22a14741f14c27b152f3cba768adc272ad848b7"}
+      ]
+    }
+  ]
+}

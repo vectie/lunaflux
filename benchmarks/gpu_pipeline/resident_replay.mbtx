@@ -1,0 +1,178 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/http",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Replay private OpenAI request bodies. Never log prompts, capabilities or
+/// replies. Only the seeded responses may contain a new capability.
+async fn request(
+  body : Json,
+  actor : String,
+  start : UInt64,
+  output : String,
+) -> String {
+  let client = @http.Client("http://127.0.0.1:18910", headers={
+    "Content-Type": "application/json",
+    "Authorization": "Bearer " +
+    @env.get_env_var("LUNAFLUX_RUNTIME_TOKEN").unwrap(),
+  })
+  defer client.close()
+  let sent = @env.now()
+  let response = client.post("/v1/chat/completions", body.stringify())
+  guard response.code == 200 else { fail("\{actor} HTTP \{response.code}") }
+  let mut first = 0UL
+  let mut finish = ""
+  let mut prompt = 0
+  let mut reuse = 0
+  let mut generated = 0
+  let mut key = ""
+  let mut id = ""
+  let text = StringBuilder()
+  let tools : Array[Json] = []
+  let mut done = false
+  while client.read_until("\n") is Some(line) {
+    guard line.has_prefix("data: ") else { continue }
+    let data = line[6:].trim()
+    if data == "[DONE]" {
+      done = true
+      break
+    }
+    let part = @json.parse(data.to_owned())
+    guard part is { "id": String(request_id), "choices": [choice], .. } else {
+      fail("invalid chunk")
+    }
+    id = request_id
+    if choice is { "delta": { "content": String(s), .. }, .. } && !s.is_empty() {
+      text.write_string(s)
+      if first == 0UL {
+        first = @env.now()
+      }
+    }
+    if choice is { "delta": { "tool_calls": Array(calls), .. }, .. } {
+      for call in calls {
+        guard call is { "function": f, .. } else { fail("invalid call") }
+        tools.push(f)
+        if first == 0UL {
+          first = @env.now()
+        }
+      }
+    }
+    if choice is { "finish_reason": String(reason), .. } {
+      finish = reason
+    }
+    if part is { "usage": u, .. } {
+      guard u
+        is {
+          "prompt_tokens": Number(p, ..),
+          "completion_tokens": Number(n, ..),
+          "prompt_tokens_details": { "cached_tokens": Number(k, ..), .. },
+          ..
+        } else {
+        fail("missing counts")
+      }
+      prompt = p.to_int()
+      reuse = k.to_int()
+      generated = n.to_int()
+      if u is { "prompt_cache_key": String(handle), .. } {
+        key = handle
+      }
+    }
+  }
+  let end = @env.now()
+  guard done && prompt > 0 && !finish.is_empty() else {
+    fail("truncated response")
+  }
+  if !output.is_empty() {
+    guard key.is_empty() && first > 0UL && finish != "length" else {
+      fail("\{actor} incomplete output \{finish} (tokens=\{generated})")
+    }
+    let canonical : Json = {
+      "text": text.to_string(),
+      "calls": tools,
+      "finish": finish,
+      "tokens": generated,
+    }
+    @fs.write_file(
+      "\{output}/\{actor}.answer",
+      canonical.stringify(),
+      permission=0o600,
+    )
+    let clocks : Json = {
+      "agent": actor,
+      "request": id,
+      "sent": (sent - start).to_int(),
+      "first": (first - sent).to_int(),
+      "total": (end - sent).to_int(),
+      "done": (end - start).to_int(),
+      "prompt": prompt,
+      "reuse": reuse,
+      "tokens": generated,
+      "finish": finish,
+    }
+    println(clocks.stringify())
+  } else {
+    guard !key.is_empty() && reuse == 0 else { fail("invalid seed") }
+    println("seed \{actor} \{prompt}")
+  }
+  key
+}
+
+///|
+async fn main {
+  guard @env.args() is [.., root, runs] else {
+    fail("input directory and run labels")
+  }
+  let packets : Array[Json] = @json.from_json(
+    @json.parse(@fs.read_file("\{root}/inputs.json").text()),
+  )
+  guard packets.length() == 9 else {
+    fail("nine independent residents required")
+  }
+  let requests : Array[(String, Json, Bool)] = []
+  for p in packets {
+    guard p is { "agent": String(name), "body": body, .. } &&
+      body is Object(fields) else {
+      fail("bad packet")
+    }
+    let seed = if p is { "seed": seed, .. } {
+      let ticket = request(seed, name, @env.now(), "")
+      fields["prompt_cache_key"] = Json(ticket)
+      true
+    } else {
+      false
+    }
+    requests.push((name, body, seed))
+  }
+  for label in runs.split(",") {
+    let dest = "\{root}/\{label}"
+    @fs.mkdir(dest, permission=0o700)
+    println("start \{label}")
+    let start = @env.now()
+    let mut finished = 0
+    let next = @async.CondVar::Cond()
+    @async.with_task_group(group => {
+      for i, item in requests {
+        if i == 8 {
+          while finished == 0 {
+            next.wait()
+          }
+        } else if i > 0 {
+          @async.sleep(300)
+        }
+        group.spawn_bg(() => {
+          let (name, body, _) = item
+          ignore(request(body, name, start, dest))
+          finished += 1
+          next.signal()
+        })
+      }
+    })
+    println("end \{label} \{@env.now()-start}")
+  }
+}
