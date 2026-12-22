@@ -1,24 +1,51 @@
 ///|
-test "only a verified shorter suffix interrupts and preserves the old ticket" {
+test "cold and restored prompts compete by remaining work and preserve interrupted tickets" {
   let q = PrefillTurns::new(5)
   q.join(0, 40 * CHUNK, 0)
   assert_true(q.take(0))
   let original = q.ticket[0]
   q.join(1, 2 * CHUNK, 0)
-  q.join(2, DIRECT_KEYS + 1, INPUT_LIMIT - DIRECT_KEYS - 1)
+  q.join(2, INTERACTIVE_ROWS + 1, INPUT_LIMIT - INTERACTIVE_ROWS - 1)
   q.join(3, 2 * CHUNK, CHUNK)
-  assert_false(q.interrupt(0))
+  assert_true(q.pending_priority())
   q.join(4, 3 * CHUNK, 7 * CHUNK)
   assert_false(q.take(4))
   q.step(0, CHUNK, 39 * CHUNK, 1200UL)
   assert_true(q.interrupt(0))
+  assert_true(q.take(1))
+  q.step(1, CHUNK, CHUNK, 500UL)
+  q.leave(1)
+  assert_true(q.take(3))
+  q.leave(3)
   assert_true(q.take(4))
-  q.step(4, CHUNK, 2 * CHUNK, 500UL)
   q.leave(4)
   assert_true(q.take(0))
   assert_eq(q.ticket[0], original)
   q.leave(0)
-  assert_true(q.take(1))
+  assert_true(q.take(2))
+}
+
+///|
+test "a cold tool prompt skips a long queue without starving its head" {
+  let q = PrefillTurns::new(8)
+  for lane in 0..<6 {
+    q.join(lane, 90000, 0)
+  }
+  assert_true(q.take(0))
+  q.join(6, 24000, 0)
+  q.join(7, 3329, 0)
+  q.step(0, CHUNK, 90000 - CHUNK, 3000UL)
+  assert_true(q.interrupt(0))
+  assert_true(q.take(7))
+  q.step(7, CHUNK, 3329 - CHUNK, 1000UL)
+  q.leave(7)
+  assert_true(q.take(6))
+  q.step(6, CHUNK, 24000 - CHUNK, 7000UL)
+  assert_true(q.interrupt(6))
+  assert_true(q.take(0))
+  q.step(0, CHUNK, 90000 - 2 * CHUNK, 5000UL)
+  assert_true(q.interrupt(0))
+  assert_true(q.take(6))
 }
 
 ///|

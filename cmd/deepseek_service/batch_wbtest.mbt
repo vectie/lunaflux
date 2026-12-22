@@ -80,9 +80,9 @@ test "a waiting hit blocks cold work sharing until it leaves" {
   let q = PrefillTurns::new(3)
   q.join(0, 8 * CHUNK, 0)
   q.join(1, 7 * CHUNK, 0)
-  assert_false(q.pending_hit())
+  assert_false(q.pending_priority())
   q.join(2, 2 * CHUNK, 4 * CHUNK)
-  assert_true(q.pending_hit())
+  assert_true(q.pending_priority())
   q.leave(2)
-  assert_false(q.pending_hit())
+  assert_false(q.pending_priority())
 }

@@ -93,9 +93,19 @@ async fn serve(
             let plan = tool_plan(chat)
             (encode(spec, chat.messages, images~, plan~), plan)
           } catch {
+            PromptError::InvalidTurn => {
+              reply(c, 400, {
+                "error": "invalid message order or incomplete tool results",
+              })
+              return
+            }
+            PromptError::InputTooLong => {
+              reply(c, 400, { "error": "input exceeds \{INPUT_LIMIT} tokens" })
+              return
+            }
             _ => {
               reply(c, 400, {
-                "error": "invalid message, tools or inline image, or input exceeds 524288 tokens",
+                "error": "invalid message, tools or inline image",
               })
               return
             }

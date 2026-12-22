@@ -27,8 +27,7 @@ fn PrefillTurns::new(width : Int32) -> PrefillTurns {
 }
 
 ///|
-/// A handle alone is never a priority signal. Only rows restored by both
-/// ranks count, and a long continuation must wait its ordinary FIFO turn.
+/// Only rows actually restored by both ranks reduce the remaining work.
 fn PrefillTurns::join(
   q : PrefillTurns,
   lane : Int32,
@@ -43,9 +42,13 @@ fn PrefillTurns::join(
 }
 
 ///|
-/// FIFO at equal cost. The head can be overtaken only by a verified
-/// shorter suffix. Together all overtakes get at most one normal turn
-/// before the oldest lane is entitled to make progress again.
+/// Two direct spans cover a tool-rich first turn as well as short cache
+/// continuations. Rank by measured work, never by client or cache handle.
+/// Long prompts still rotate FIFO. Short arrivals collectively owe the
+/// oldest ticket a step after eight chunks or eight seconds of device work.
+const INTERACTIVE_ROWS : Int32 = 2 * DIRECT_KEYS
+
+///|
 fn PrefillTurns::choose(q : PrefillTurns) -> Int32 {
   let mut head = -1
   let mut fast = -1
@@ -56,7 +59,7 @@ fn PrefillTurns::choose(q : PrefillTurns) -> Int32 {
     if head < 0 || id < q.ticket[head] {
       head = i
     }
-    if q.hit[i] &&
+    if q.remaining[i] <= INTERACTIVE_ROWS &&
       (
         fast < 0 ||
         q.remaining[i] < q.remaining[fast] ||
@@ -67,7 +70,8 @@ fn PrefillTurns::choose(q : PrefillTurns) -> Int32 {
   }
   if fast >= 0 &&
     q.remaining[fast] < q.remaining[head] &&
-    !turn_exhausted(q.bypass_rows, q.bypass_ms) {
+    q.bypass_rows < 8 * CHUNK &&
+    q.bypass_ms < 8000UL {
     fast
   } else {
     head
@@ -85,10 +89,18 @@ fn PrefillTurns::take(q : PrefillTurns, lane : Int32) -> Bool {
 
 ///|
 /// Even when the oldest turn is owed a step, don't extend it to do
-/// extra cold work while a verified short follow-up waits.
-fn PrefillTurns::pending_hit(q : PrefillTurns) -> Bool {
+/// extra cold work while a shorter interactive prompt waits.
+fn PrefillTurns::pending_priority(q : PrefillTurns) -> Bool {
   for lane, ticket in q.ticket {
-    if ticket != 0UL && q.hit[lane] {
+    if ticket != 0UL &&
+      (
+        q.hit[lane] ||
+        (
+          q.owner >= 0 &&
+          q.remaining[lane] <= INTERACTIVE_ROWS &&
+          q.remaining[lane] < q.remaining[q.owner]
+        )
+      ) {
       return true
     }
   }

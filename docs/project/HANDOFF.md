@@ -1,5 +1,46 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-22 · Chat message boundaries and interactive prefill
+
+Some clients send tool context, workspace context and a question as separate
+user messages. Encode adjacent user parts in order within one turn, retaining
+part validation. Never collapse a tool or assistant boundary. Test with a
+complete tool exchange and an incomplete one. The old admission catch-all
+made short malformed histories appear to exceed the context window.
+
+An uncached first request used to wait for every older long prefill turn.
+Use the actual remaining rows after restoration. At chunk boundaries, allow
+shorter work up to two direct spans to interrupt. Keep the interrupted ticket
+and charge all overtakes to one shared budget. After eight chunks or eight
+seconds of measured work, give the oldest ticket a step. This is a scheduling
+budget, not an end-to-end latency guarantee. Device steps, decode sharing,
+admission and queued work are still observable. Check contention with a cold
+client and verify that the long request also finishes.
+
+### Deployment evidence · 2026-12-22 · China time
+
+- Based the two ranks on KV24 revision `daf0c7b5e`. After traffic drained,
+  replaced only the executable in the active KV24 drop-in at 18:32. Both
+  ranks ran the same build `8e347f340225` without automatic restarts.
+  Preserve the preceding KV24 binary and drop-in for rollback. Retention
+  and the dedicated prefix scope were unchanged. Restarting loses warm KV.
+- A cold 36,631-token SSE request completed correctly in 136.88 s. During
+  that request a cold 2,508-token WorkBuddy prompt returned the correct
+  answer first. Server prefill measured 7,204 ms of work and 3,756 ms of
+  waiting. The client took 22.23 s. The earlier 176 s wait had a different
+  concurrency level, so these measurements cannot establish a speed ratio.
+- Two identical 1,814-token public requests gave 0 and 1,536 cached tokens,
+  respectively, in 4.42 s and 0.85 s. A Kimi Code tool continuation reused
+  19,968 of 20,531 tokens and reached first token in 2.22 s. Its cold
+  20,427-token first turn took 63.48 s to first token, with only 3 ms wait.
+  Evaluate cold prefill and queue delay independently.
+- Adjacent user messages, ordered images and tool replies passed through
+  the public API. WorkBuddy, DeepSeek Harness and Kimi Code completed real
+  file reads without client-side rewriting. Native check and 43 focused
+  tests passed. Full native run passed 5,720 of 5,730. The ten failures
+  matched the earlier GLM packed expert transport and packed MoE capacity
+  fixtures. No new failing cases were observed.
+
 ## Automatic prefix reuse · source change
 
 Separate execution width from the retained KV budget. The TP leader charges

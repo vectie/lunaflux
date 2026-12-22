@@ -191,6 +191,23 @@ test "the encoder orders parallel tool results by invocation ID and rejects brok
   })
   let plan = call_plan("auto")
   let forward = encode(spec, [user, ask, a, b], plan~)
+  let context : Message = @json.from_json({
+    "role": "user",
+    "content": [{ "type": "text", "text": "context" }],
+  })
+  let combined : Message = @json.from_json({
+    "role": "user",
+    "content": "check\n\ncontext\n\ncheck",
+  })
+  assert_eq(
+    encode(spec, [user, context, user], plan~),
+    encode(spec, [combined], plan~),
+  )
+  assert_eq(
+    encode(spec, [user, context, user, ask, a, b], plan~),
+    encode(spec, [combined, ask, a, b], plan~),
+  )
+  let invalid = { ..user, tool_call_id: Some("unexpected"), }
   assert_eq(forward, encode(spec, [user, ask, b, a], plan~))
   assert_true(forward.contains(128825))
   assert_eq(forward[1], 128799)
@@ -201,6 +218,8 @@ test "the encoder orders parallel tool results by invocation ID and rejects brok
       [user, ask, a, a],
       [user, a],
       [user, ask, a, user],
+      [user, invalid],
+      [user, ask, a, b, user],
     ] {
     assert_true((Some(encode(spec, broken, plan~)) catch { _ => None }) is None)
   }

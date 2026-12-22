@@ -185,7 +185,7 @@ async fn generate(
         n == CHUNK &&
         pos + CHUNK < ids.length() &&
         pos + CHUNK <= DIRECT_KEYS &&
-        !g.prefill.pending_hit() &&
+        !g.prefill.pending_priority() &&
         can_share_turn(
           queued,
           offered.packed,

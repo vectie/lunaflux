@@ -30,6 +30,12 @@ fn parse_chat(raw : Json) -> Chat raise {
 }
 
 ///|
+priv suberror PromptError {
+  InvalidTurn
+  InputTooLong
+}
+
+///|
 fn encode(
   spec : @tokenizer.TokenizerSpec,
   messages : Array[Message],
@@ -48,7 +54,7 @@ fn encode(
       truncation=RejectOverflow,
     )
     guard ids.length() + result.token_ids.length() <= INPUT_LIMIT else {
-      fail("input too long")
+      raise InputTooLong
     }
     for t in result.token_ids {
       ids.push(t)
@@ -112,6 +118,10 @@ fn encode(
     }
     match msg.role {
       "system" if i == 0 => if enabled { continue }
+      // A client may send workspace context, instructions and the question
+      // as separate user messages. Keep all parts in one model turn. Never
+      // cross an assistant or tool boundary, or skip per-message validation.
+      "user" if i > 0 && messages[i - 1].role == "user" => add_text("\n\n")
       "user" if !answer => {
         ids.push(128803)
         answer = true
@@ -121,7 +131,7 @@ fn encode(
         ids.push(128822)
         answer = false
       }
-      _ => fail("unsupported role or turn order")
+      _ => raise InvalidTurn
     }
     if calls.is_empty() || !(msg.content is Null) {
       for part in content_parts(msg) {
@@ -130,7 +140,7 @@ fn encode(
           Inline(data) => {
             let image = prepare_image(data, ids.length(), images)
             guard ids.length() + image.grid.slots() <= INPUT_LIMIT else {
-              fail("input too long")
+              raise InputTooLong
             }
             images.push(image)
             for _ in 0..<image.grid.slots() {
@@ -156,12 +166,10 @@ fn encode(
       ids.push(1)
     }
   }
-  guard answer && pending.is_empty() else {
-    fail("expected user or complete tool results")
-  }
+  guard answer && pending.is_empty() else { raise InvalidTurn }
   ids.push(128804)
   ids.push(128822)
   add_markup(plan.prefix)
-  guard ids.length() <= INPUT_LIMIT else { fail("prompt exceeds input limit") }
+  guard ids.length() <= INPUT_LIMIT else { raise InputTooLong }
   ids
 }
