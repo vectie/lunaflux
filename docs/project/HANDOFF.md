@@ -1,9 +1,10 @@
 # LunaFlux Engineering Handoff
 
-## 2026-12-23 · [Exact prefill reductions](../DEEPSEEK_1214_EXPERT_FIX.md#untimed-follow-up-on-packed-reductions)
+## 2026-12-23 · [Exact prefill reductions](../DEEPSEEK_1214_EXPERT_FIX.md#packed-reductions-on-two-sparks)
 
 - The 512-row metadata describes a full tile even when the final pack grid is shorter. For the opt-in fused path derive the published byte count from the live grid height. The 16 MiB RX allocation contains two alternating slots, so only 8 MiB belongs to one transfer.
-- Keep packed mode 1 as the measured baseline. Mode 2 (`LUNAFLUX_PREFILL_PACK=reduce`) passed the untimed GPU fixture with a simulated peer. It has no Spark service measurement. Never attribute the earlier 1,389.63 result to this path.
+- Mode 1 measured 1,389.63 input tokens/s. The first mode 2 (`LUNAFLUX_PREFILL_PACK=reduce`) fell to 462.15. Its two residual kernels read the volatile CPU doorbell once per channel. Capture the completed RX address once in the publisher, then read it from device memory. Check both scatter kernels for `LD.E.STRONG.SYS` in the SM121a disassembly. The revised mode 2 reached 1,973.20 with all 29 answers unchanged, one pass each.
+- Match the service and cubin when deploying. The publisher now receives an eight-byte device allocation as a second argument and both scatter kernels use that address slot. The GPU fixture deliberately flips doorbell parity after the reference add to catch stale slot selection.
 
 ## 2026-12-23 · [DeepSeek 1214 expert prefill repair](../DEEPSEEK_1214_EXPERT_FIX.md)
 

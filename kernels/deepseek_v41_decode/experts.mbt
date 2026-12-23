@@ -71,9 +71,9 @@ fn experts() -> String {
     $|  local[j]=v;
     $|  reinterpret_cast<B*>(link->tx)[j]=v;
     $|}
-    $|OP tp_expert_scatter(const Pair* link,const B* local,B* x,const float* mix){
+    $|OP tp_expert_scatter(const uint4* const* received,const B* local,B* x,const float* mix){
     $|  int i=blockIdx.x*256+threadIdx.x,j=blockIdx.y*H+i;
-    $|  scatter_column(x,mix,i,float(local[j])+peer_bf16(link,j));
+    $|  scatter_column(x,mix,i,float(local[j])+peer_bf16(received,j));
     $|}
   code
 }

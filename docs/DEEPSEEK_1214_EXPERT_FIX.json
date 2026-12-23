@@ -2100,6 +2100,1333 @@
           "2026-12-23T02:57:12+08:00 prefill lane=0 work_ms=6517 wait_ms=0 paired=0 borrowed=0 shared_ms=0"
         ]
       }
+    },
+    "reduce": {
+      "build": {
+        "revision": "d3204b271a97a92b4590e1f403dd464d0dd13a54",
+        "pack": "reduce",
+        "trial": "bd056abec918fe9fb693ff23e647450cc29b2d7d7eced6006a0bbfb20aa80ffd",
+        "cubin": "a924952b65532c39c2b7c943ba17c97e171ed971d32ce318e595a41ed7572aca"
+      },
+      "archived": false,
+      "summary": {
+        "name": "reduce",
+        "correct": 23,
+        "short": 16,
+        "long": 7,
+        "failures": [
+          "q12",
+          "q13",
+          "q15",
+          "q16",
+          "q21"
+        ],
+        "deltas": [],
+        "ttft_ms": [
+          10592,
+          20478
+        ],
+        "input_tps": 462.1499839073061,
+        "client_remaining_ms": [
+          114,
+          132
+        ],
+        "output_tokens": [
+          5,
+          5
+        ],
+        "incomplete": []
+      },
+      "client": [
+        {
+          "case": "q0",
+          "round": 0,
+          "prompt": 17,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 169,
+          "total_ms": 263,
+          "stop": "stop",
+          "answer": "413",
+          "ok": true
+        },
+        {
+          "case": "q1",
+          "round": 0,
+          "prompt": 13,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 141,
+          "total_ms": 182,
+          "stop": "stop",
+          "answer": "Water",
+          "ok": true
+        },
+        {
+          "case": "q2",
+          "round": 0,
+          "prompt": 19,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 257,
+          "total_ms": 303,
+          "stop": "stop",
+          "answer": "36",
+          "ok": true
+        },
+        {
+          "case": "q3",
+          "round": 0,
+          "prompt": 25,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 202,
+          "total_ms": 241,
+          "stop": "stop",
+          "answer": "B",
+          "ok": true
+        },
+        {
+          "case": "q4",
+          "round": 0,
+          "prompt": 15,
+          "cached": 0,
+          "generated": 2,
+          "first_ms": 148,
+          "total_ms": 205,
+          "stop": "stop",
+          "answer": "1000",
+          "ok": true
+        },
+        {
+          "case": "q5",
+          "round": 0,
+          "prompt": 14,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 152,
+          "total_ms": 194,
+          "stop": "stop",
+          "answer": "北京",
+          "ok": true
+        },
+        {
+          "case": "q6",
+          "round": 0,
+          "prompt": 15,
+          "cached": 0,
+          "generated": 3,
+          "first_ms": 139,
+          "total_ms": 197,
+          "stop": "stop",
+          "answer": "edcba",
+          "ok": true
+        },
+        {
+          "case": "q7",
+          "round": 0,
+          "prompt": 20,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 179,
+          "total_ms": 223,
+          "stop": "stop",
+          "answer": "是",
+          "ok": true
+        },
+        {
+          "case": "q8",
+          "round": 0,
+          "prompt": 23,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 183,
+          "total_ms": 226,
+          "stop": "stop",
+          "answer": "4",
+          "ok": true
+        },
+        {
+          "case": "q9",
+          "round": 0,
+          "prompt": 17,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 160,
+          "total_ms": 204,
+          "stop": "stop",
+          "answer": "cats",
+          "ok": true
+        },
+        {
+          "case": "q10",
+          "round": 0,
+          "prompt": 34,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 231,
+          "total_ms": 275,
+          "stop": "stop",
+          "answer": "9",
+          "ok": true
+        },
+        {
+          "case": "q11",
+          "round": 0,
+          "prompt": 18,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 183,
+          "total_ms": 227,
+          "stop": "stop",
+          "answer": "3",
+          "ok": true
+        },
+        {
+          "case": "q12",
+          "round": 0,
+          "prompt": 31,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 222,
+          "total_ms": 266,
+          "stop": "stop",
+          "answer": "10",
+          "ok": false
+        },
+        {
+          "case": "q13",
+          "round": 0,
+          "prompt": 24,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 205,
+          "total_ms": 250,
+          "stop": "stop",
+          "answer": "t",
+          "ok": false
+        },
+        {
+          "case": "q14",
+          "round": 0,
+          "prompt": 35,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 239,
+          "total_ms": 283,
+          "stop": "stop",
+          "answer": "15",
+          "ok": true
+        },
+        {
+          "case": "q15",
+          "round": 0,
+          "prompt": 21,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 183,
+          "total_ms": 226,
+          "stop": "stop",
+          "answer": "5",
+          "ok": false
+        },
+        {
+          "case": "q16",
+          "round": 0,
+          "prompt": 23,
+          "cached": 0,
+          "generated": 2,
+          "first_ms": 186,
+          "total_ms": 238,
+          "stop": "stop",
+          "answer": "小黄",
+          "ok": false
+        },
+        {
+          "case": "q17",
+          "round": 0,
+          "prompt": 25,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 183,
+          "total_ms": 227,
+          "stop": "stop",
+          "answer": "32",
+          "ok": true
+        },
+        {
+          "case": "q18",
+          "round": 0,
+          "prompt": 29,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 216,
+          "total_ms": 259,
+          "stop": "stop",
+          "answer": "B",
+          "ok": true
+        },
+        {
+          "case": "q19",
+          "round": 0,
+          "prompt": 23,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 185,
+          "total_ms": 228,
+          "stop": "stop",
+          "answer": "11",
+          "ok": true
+        },
+        {
+          "case": "q20",
+          "round": 0,
+          "prompt": 637,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 1874,
+          "total_ms": 1919,
+          "stop": "stop",
+          "answer": "827",
+          "ok": true
+        },
+        {
+          "case": "q21",
+          "round": 0,
+          "prompt": 1185,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 2908,
+          "total_ms": 2955,
+          "stop": "stop",
+          "answer": "36",
+          "ok": false
+        },
+        {
+          "case": "q22",
+          "round": 0,
+          "prompt": 1859,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 4227,
+          "total_ms": 4274,
+          "stop": "stop",
+          "answer": "539",
+          "ok": true
+        },
+        {
+          "case": "q23",
+          "round": 0,
+          "prompt": 2420,
+          "cached": 0,
+          "generated": 2,
+          "first_ms": 5510,
+          "total_ms": 5572,
+          "stop": "stop",
+          "answer": "Lima",
+          "ok": true
+        },
+        {
+          "case": "q24",
+          "round": 0,
+          "prompt": 3579,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 7872,
+          "total_ms": 7919,
+          "stop": "stop",
+          "answer": "25",
+          "ok": true
+        },
+        {
+          "case": "q25",
+          "round": 0,
+          "prompt": 4799,
+          "cached": 0,
+          "generated": 2,
+          "first_ms": 10456,
+          "total_ms": 10511,
+          "stop": "stop",
+          "answer": "760234",
+          "ok": true
+        },
+        {
+          "case": "ledger300",
+          "round": 1,
+          "prompt": 3059,
+          "cached": 0,
+          "generated": 5,
+          "first_ms": 6993,
+          "total_ms": 7113,
+          "stop": "stop",
+          "answer": "6724,8159",
+          "ok": true
+        },
+        {
+          "case": "ledger480",
+          "round": 1,
+          "prompt": 4859,
+          "cached": 0,
+          "generated": 5,
+          "first_ms": 10592,
+          "total_ms": 10706,
+          "stop": "stop",
+          "answer": "6724,8159",
+          "ok": true
+        },
+        {
+          "case": "ledger940",
+          "round": 1,
+          "prompt": 9500,
+          "cached": 0,
+          "generated": 5,
+          "first_ms": 20478,
+          "total_ms": 20610,
+          "stop": "stop",
+          "answer": "6724,8159",
+          "ok": true
+        }
+      ],
+      "server": {
+        "boot": [
+          "2026-12-23T10:21:57+08:00 prefill cone=true width=2048 heads=4 fp8=true packed=true replay=true fused_reduce=true",
+          "2026-12-23T10:21:59+08:00 TP2 RoCE ready rank=0",
+          "2026-12-23T10:21:59+08:00 RoCE transport verified",
+          "2026-12-23T10:25:01+08:00 prefill_pack matrices=288 bytes=3465543680",
+          "2026-12-23T10:25:01+08:00 first-stage ready parallel=1 shared_tokens=32768"
+        ],
+        "rows": [
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 17,
+            "completion": 1,
+            "first_ms": 168,
+            "total_ms": 262
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 13,
+            "completion": 1,
+            "first_ms": 140,
+            "total_ms": 181
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 19,
+            "completion": 1,
+            "first_ms": 257,
+            "total_ms": 302
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 25,
+            "completion": 1,
+            "first_ms": 201,
+            "total_ms": 240
+          },
+          {
+            "steps": 1,
+            "proposed": 1,
+            "accepted": 1,
+            "prompt": 15,
+            "completion": 2,
+            "first_ms": 148,
+            "total_ms": 205
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 14,
+            "completion": 1,
+            "first_ms": 152,
+            "total_ms": 194
+          },
+          {
+            "steps": 1,
+            "proposed": 2,
+            "accepted": 2,
+            "prompt": 15,
+            "completion": 3,
+            "first_ms": 139,
+            "total_ms": 196
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 20,
+            "completion": 1,
+            "first_ms": 178,
+            "total_ms": 223
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 23,
+            "completion": 1,
+            "first_ms": 182,
+            "total_ms": 226
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 17,
+            "completion": 1,
+            "first_ms": 160,
+            "total_ms": 204
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 34,
+            "completion": 1,
+            "first_ms": 230,
+            "total_ms": 274
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 18,
+            "completion": 1,
+            "first_ms": 183,
+            "total_ms": 226
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 31,
+            "completion": 1,
+            "first_ms": 221,
+            "total_ms": 265
+          },
+          {
+            "steps": 1,
+            "proposed": 1,
+            "accepted": 0,
+            "prompt": 24,
+            "completion": 1,
+            "first_ms": 205,
+            "total_ms": 250
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 35,
+            "completion": 1,
+            "first_ms": 238,
+            "total_ms": 283
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 21,
+            "completion": 1,
+            "first_ms": 182,
+            "total_ms": 226
+          },
+          {
+            "steps": 1,
+            "proposed": 1,
+            "accepted": 1,
+            "prompt": 23,
+            "completion": 2,
+            "first_ms": 186,
+            "total_ms": 238
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 25,
+            "completion": 1,
+            "first_ms": 183,
+            "total_ms": 226
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 29,
+            "completion": 1,
+            "first_ms": 216,
+            "total_ms": 259
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 23,
+            "completion": 1,
+            "first_ms": 184,
+            "total_ms": 228
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 637,
+            "completion": 1,
+            "first_ms": 1871,
+            "total_ms": 1917
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 1185,
+            "completion": 1,
+            "first_ms": 2902,
+            "total_ms": 2949
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 1859,
+            "completion": 1,
+            "first_ms": 4215,
+            "total_ms": 4262
+          },
+          {
+            "steps": 1,
+            "proposed": 1,
+            "accepted": 1,
+            "prompt": 2420,
+            "completion": 2,
+            "first_ms": 5491,
+            "total_ms": 5553
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 3579,
+            "completion": 1,
+            "first_ms": 7837,
+            "total_ms": 7884
+          },
+          {
+            "steps": 1,
+            "proposed": 1,
+            "accepted": 1,
+            "prompt": 4799,
+            "completion": 2,
+            "first_ms": 10402,
+            "total_ms": 10457
+          },
+          {
+            "steps": 2,
+            "proposed": 4,
+            "accepted": 3,
+            "prompt": 3059,
+            "completion": 5,
+            "first_ms": 6955,
+            "total_ms": 7075
+          },
+          {
+            "steps": 2,
+            "proposed": 3,
+            "accepted": 3,
+            "prompt": 4859,
+            "completion": 5,
+            "first_ms": 10519,
+            "total_ms": 10633
+          },
+          {
+            "steps": 2,
+            "proposed": 5,
+            "accepted": 3,
+            "prompt": 9500,
+            "completion": 5,
+            "first_ms": 20289,
+            "total_ms": 20420
+          }
+        ],
+        "profile": [
+          "2026-12-23T10:25:57+08:00 prefill lane=0 work_ms=10519 wait_ms=0 paired=0 borrowed=0 shared_ms=0",
+          "2026-12-23T10:26:17+08:00 prefill lane=0 work_ms=20289 wait_ms=0 paired=0 borrowed=0 shared_ms=0"
+        ]
+      }
+    },
+    "rxslot": {
+      "build": {
+        "base_revision": "d3204b271a97a92b4590e1f403dd464d0dd13a54",
+        "pack": "reduce",
+        "trial": "9b7ef56ab2978b9dcd618db096be2b23ebeccfe697becc8c7ccbafda4cb61d04",
+        "cubin": "93a07880219272d6b13b9be3eb7361f91b9391a1e21188f42565b4c13e8d38e0",
+        "cuda_source": "cf7dd1916a21cbc8c2f2ad6d81b483cf433ff8141b249b3f415a9ed5a7a67de0"
+      },
+      "archived": false,
+      "summary": {
+        "name": "rxslot",
+        "correct": 23,
+        "short": 16,
+        "long": 7,
+        "failures": [
+          "q12",
+          "q13",
+          "q15",
+          "q16",
+          "q21"
+        ],
+        "deltas": [],
+        "ttft_ms": [
+          2512,
+          4765
+        ],
+        "input_tps": 1973.203243094682,
+        "client_remaining_ms": [
+          114,
+          133
+        ],
+        "output_tokens": [
+          5,
+          5
+        ],
+        "incomplete": []
+      },
+      "client": [
+        {
+          "case": "q0",
+          "round": 0,
+          "prompt": 17,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 179,
+          "total_ms": 266,
+          "stop": "stop",
+          "answer": "413",
+          "ok": true
+        },
+        {
+          "case": "q1",
+          "round": 0,
+          "prompt": 13,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 268,
+          "total_ms": 310,
+          "stop": "stop",
+          "answer": "Water",
+          "ok": true
+        },
+        {
+          "case": "q2",
+          "round": 0,
+          "prompt": 19,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 193,
+          "total_ms": 236,
+          "stop": "stop",
+          "answer": "36",
+          "ok": true
+        },
+        {
+          "case": "q3",
+          "round": 0,
+          "prompt": 25,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 207,
+          "total_ms": 251,
+          "stop": "stop",
+          "answer": "B",
+          "ok": true
+        },
+        {
+          "case": "q4",
+          "round": 0,
+          "prompt": 15,
+          "cached": 0,
+          "generated": 2,
+          "first_ms": 153,
+          "total_ms": 212,
+          "stop": "stop",
+          "answer": "1000",
+          "ok": true
+        },
+        {
+          "case": "q5",
+          "round": 0,
+          "prompt": 14,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 151,
+          "total_ms": 194,
+          "stop": "stop",
+          "answer": "北京",
+          "ok": true
+        },
+        {
+          "case": "q6",
+          "round": 0,
+          "prompt": 15,
+          "cached": 0,
+          "generated": 3,
+          "first_ms": 143,
+          "total_ms": 297,
+          "stop": "stop",
+          "answer": "edcba",
+          "ok": true
+        },
+        {
+          "case": "q7",
+          "round": 0,
+          "prompt": 20,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 190,
+          "total_ms": 233,
+          "stop": "stop",
+          "answer": "是",
+          "ok": true
+        },
+        {
+          "case": "q8",
+          "round": 0,
+          "prompt": 23,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 187,
+          "total_ms": 227,
+          "stop": "stop",
+          "answer": "4",
+          "ok": true
+        },
+        {
+          "case": "q9",
+          "round": 0,
+          "prompt": 17,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 160,
+          "total_ms": 204,
+          "stop": "stop",
+          "answer": "cats",
+          "ok": true
+        },
+        {
+          "case": "q10",
+          "round": 0,
+          "prompt": 34,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 230,
+          "total_ms": 275,
+          "stop": "stop",
+          "answer": "9",
+          "ok": true
+        },
+        {
+          "case": "q11",
+          "round": 0,
+          "prompt": 18,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 172,
+          "total_ms": 216,
+          "stop": "stop",
+          "answer": "3",
+          "ok": true
+        },
+        {
+          "case": "q12",
+          "round": 0,
+          "prompt": 31,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 221,
+          "total_ms": 266,
+          "stop": "stop",
+          "answer": "10",
+          "ok": false
+        },
+        {
+          "case": "q13",
+          "round": 0,
+          "prompt": 24,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 207,
+          "total_ms": 257,
+          "stop": "stop",
+          "answer": "t",
+          "ok": false
+        },
+        {
+          "case": "q14",
+          "round": 0,
+          "prompt": 35,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 251,
+          "total_ms": 292,
+          "stop": "stop",
+          "answer": "15",
+          "ok": true
+        },
+        {
+          "case": "q15",
+          "round": 0,
+          "prompt": 21,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 185,
+          "total_ms": 230,
+          "stop": "stop",
+          "answer": "5",
+          "ok": false
+        },
+        {
+          "case": "q16",
+          "round": 0,
+          "prompt": 23,
+          "cached": 0,
+          "generated": 2,
+          "first_ms": 193,
+          "total_ms": 245,
+          "stop": "stop",
+          "answer": "小黄",
+          "ok": false
+        },
+        {
+          "case": "q17",
+          "round": 0,
+          "prompt": 25,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 188,
+          "total_ms": 231,
+          "stop": "stop",
+          "answer": "32",
+          "ok": true
+        },
+        {
+          "case": "q18",
+          "round": 0,
+          "prompt": 29,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 211,
+          "total_ms": 252,
+          "stop": "stop",
+          "answer": "B",
+          "ok": true
+        },
+        {
+          "case": "q19",
+          "round": 0,
+          "prompt": 23,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 196,
+          "total_ms": 239,
+          "stop": "stop",
+          "answer": "11",
+          "ok": true
+        },
+        {
+          "case": "q20",
+          "round": 0,
+          "prompt": 637,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 627,
+          "total_ms": 674,
+          "stop": "stop",
+          "answer": "827",
+          "ok": true
+        },
+        {
+          "case": "q21",
+          "round": 0,
+          "prompt": 1185,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 784,
+          "total_ms": 832,
+          "stop": "stop",
+          "answer": "36",
+          "ok": false
+        },
+        {
+          "case": "q22",
+          "round": 0,
+          "prompt": 1859,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 1056,
+          "total_ms": 1104,
+          "stop": "stop",
+          "answer": "539",
+          "ok": true
+        },
+        {
+          "case": "q23",
+          "round": 0,
+          "prompt": 2420,
+          "cached": 0,
+          "generated": 2,
+          "first_ms": 1372,
+          "total_ms": 1433,
+          "stop": "stop",
+          "answer": "Lima",
+          "ok": true
+        },
+        {
+          "case": "q24",
+          "round": 0,
+          "prompt": 3579,
+          "cached": 0,
+          "generated": 1,
+          "first_ms": 1838,
+          "total_ms": 1886,
+          "stop": "stop",
+          "answer": "25",
+          "ok": true
+        },
+        {
+          "case": "q25",
+          "round": 0,
+          "prompt": 4799,
+          "cached": 0,
+          "generated": 2,
+          "first_ms": 2431,
+          "total_ms": 2485,
+          "stop": "stop",
+          "answer": "760234",
+          "ok": true
+        },
+        {
+          "case": "ledger300",
+          "round": 1,
+          "prompt": 3059,
+          "cached": 0,
+          "generated": 5,
+          "first_ms": 1775,
+          "total_ms": 1898,
+          "stop": "stop",
+          "answer": "6724,8159",
+          "ok": true
+        },
+        {
+          "case": "ledger480",
+          "round": 1,
+          "prompt": 4859,
+          "cached": 0,
+          "generated": 5,
+          "first_ms": 2512,
+          "total_ms": 2626,
+          "stop": "stop",
+          "answer": "6724,8159",
+          "ok": true
+        },
+        {
+          "case": "ledger940",
+          "round": 1,
+          "prompt": 9500,
+          "cached": 0,
+          "generated": 5,
+          "first_ms": 4765,
+          "total_ms": 4898,
+          "stop": "stop",
+          "answer": "6724,8159",
+          "ok": true
+        }
+      ],
+      "server": {
+        "boot": [
+          "2026-12-23T10:33:47+08:00 prefill cone=true width=2048 heads=4 fp8=true packed=true replay=true fused_reduce=true",
+          "2026-12-23T10:33:48+08:00 TP2 RoCE ready rank=0",
+          "2026-12-23T10:33:49+08:00 RoCE transport verified",
+          "2026-12-23T10:36:55+08:00 prefill_pack matrices=288 bytes=3465543680",
+          "2026-12-23T10:36:55+08:00 first-stage ready parallel=1 shared_tokens=32768"
+        ],
+        "rows": [
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 17,
+            "completion": 1,
+            "first_ms": 177,
+            "total_ms": 263
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 13,
+            "completion": 1,
+            "first_ms": 267,
+            "total_ms": 310
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 19,
+            "completion": 1,
+            "first_ms": 193,
+            "total_ms": 236
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 25,
+            "completion": 1,
+            "first_ms": 207,
+            "total_ms": 251
+          },
+          {
+            "steps": 1,
+            "proposed": 1,
+            "accepted": 1,
+            "prompt": 15,
+            "completion": 2,
+            "first_ms": 153,
+            "total_ms": 212
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 14,
+            "completion": 1,
+            "first_ms": 151,
+            "total_ms": 193
+          },
+          {
+            "steps": 1,
+            "proposed": 2,
+            "accepted": 2,
+            "prompt": 15,
+            "completion": 3,
+            "first_ms": 143,
+            "total_ms": 297
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 20,
+            "completion": 1,
+            "first_ms": 190,
+            "total_ms": 233
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 23,
+            "completion": 1,
+            "first_ms": 186,
+            "total_ms": 226
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 17,
+            "completion": 1,
+            "first_ms": 160,
+            "total_ms": 204
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 34,
+            "completion": 1,
+            "first_ms": 230,
+            "total_ms": 274
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 18,
+            "completion": 1,
+            "first_ms": 172,
+            "total_ms": 216
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 31,
+            "completion": 1,
+            "first_ms": 221,
+            "total_ms": 266
+          },
+          {
+            "steps": 1,
+            "proposed": 1,
+            "accepted": 0,
+            "prompt": 24,
+            "completion": 1,
+            "first_ms": 206,
+            "total_ms": 255
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 35,
+            "completion": 1,
+            "first_ms": 250,
+            "total_ms": 292
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 21,
+            "completion": 1,
+            "first_ms": 185,
+            "total_ms": 229
+          },
+          {
+            "steps": 1,
+            "proposed": 1,
+            "accepted": 1,
+            "prompt": 23,
+            "completion": 2,
+            "first_ms": 193,
+            "total_ms": 245
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 25,
+            "completion": 1,
+            "first_ms": 187,
+            "total_ms": 231
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 29,
+            "completion": 1,
+            "first_ms": 211,
+            "total_ms": 252
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 23,
+            "completion": 1,
+            "first_ms": 194,
+            "total_ms": 238
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 637,
+            "completion": 1,
+            "first_ms": 624,
+            "total_ms": 671
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 1185,
+            "completion": 1,
+            "first_ms": 778,
+            "total_ms": 826
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 1859,
+            "completion": 1,
+            "first_ms": 1044,
+            "total_ms": 1092
+          },
+          {
+            "steps": 1,
+            "proposed": 1,
+            "accepted": 1,
+            "prompt": 2420,
+            "completion": 2,
+            "first_ms": 1353,
+            "total_ms": 1414
+          },
+          {
+            "steps": 1,
+            "proposed": 0,
+            "accepted": 0,
+            "prompt": 3579,
+            "completion": 1,
+            "first_ms": 1803,
+            "total_ms": 1851
+          },
+          {
+            "steps": 1,
+            "proposed": 1,
+            "accepted": 1,
+            "prompt": 4799,
+            "completion": 2,
+            "first_ms": 2375,
+            "total_ms": 2430
+          },
+          {
+            "steps": 2,
+            "proposed": 4,
+            "accepted": 3,
+            "prompt": 3059,
+            "completion": 5,
+            "first_ms": 1737,
+            "total_ms": 1860
+          },
+          {
+            "steps": 2,
+            "proposed": 3,
+            "accepted": 3,
+            "prompt": 4859,
+            "completion": 5,
+            "first_ms": 2438,
+            "total_ms": 2552
+          },
+          {
+            "steps": 2,
+            "proposed": 5,
+            "accepted": 3,
+            "prompt": 9500,
+            "completion": 5,
+            "first_ms": 4578,
+            "total_ms": 4711
+          }
+        ],
+        "profile": [
+          "2026-12-23T10:37:13+08:00 prefill lane=0 work_ms=2438 wait_ms=0 paired=0 borrowed=0 shared_ms=0",
+          "2026-12-23T10:37:18+08:00 prefill lane=0 work_ms=4577 wait_ms=1 paired=0 borrowed=0 shared_ms=0"
+        ]
+      }
     }
   }
 }

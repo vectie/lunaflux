@@ -19,6 +19,9 @@ fn reduce_stripes(rows : Int32) -> Array[(Int32, Int32)] {
 /// Bind slices at startup. The expert path reuses the first half of
 /// each FP32 output slice for the rounded local contributions.
 fn GPU::reduce_views(g : GPU) -> Unit raise {
+  // One device pointer per ordered TP stream. The scatter consumes it
+  // before the next publisher can advance either alternating RX slot.
+  g.buffer("tp_rx", 8)
   for (base, n) in reduce_stripes(g.pf.width) {
     for
       (key, stride) in [
@@ -66,18 +69,18 @@ fn GPU::reduce_scatter(g : GPU, wo : String?) -> Unit raise {
         false,
       )
     }
-    g.emit("tp_publish_bf16", 1, ["link"], n, 1, false)
+    g.emit("tp_publish_bf16", 1, ["link", "tp_rx"], n, 1, false)
     if wo is Some(w) {
       g.emit(
         "mat_reduce_scatter",
         40,
-        ["link", g.shard, w, sum, x, mix],
+        ["tp_rx", g.shard, w, sum, x, mix],
         n,
         1,
         false,
       )
     } else {
-      g.emit("tp_expert_scatter", 20, ["link", sum, x, mix], n, 1, false)
+      g.emit("tp_expert_scatter", 20, ["tp_rx", sum, x, mix], n, 1, false)
     }
   }
 }

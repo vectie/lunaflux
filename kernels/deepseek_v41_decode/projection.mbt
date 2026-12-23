@@ -180,9 +180,9 @@ fn projection() -> String {
     $|  int i=blockIdx.x*128+threadIdx.x;
     $|  finish_column(b,m,sum[blockIdx.y*H+i],x,p,i);
     $|}
-    $|OP mat_reduce_scatter(const Pair* link,const char* b,const Matrix* m,const float* sum,B* x,const float* p){
+    $|OP mat_reduce_scatter(const uint4* const* received,const char* b,const Matrix* m,const float* sum,B* x,const float* p){
     $|  int i=blockIdx.x*128+threadIdx.x,j=blockIdx.y*H+i;
-    $|  finish_column(b,m,float(B(sum[j]))+peer_bf16(link,j),x,p,i);
+    $|  finish_column(b,m,float(B(sum[j]))+peer_bf16(received,j),x,p,i);
     $|}
   code
 }
