@@ -8,7 +8,8 @@ Saving the receive address once per transfer reached **1,973.20 input tokens/s**
 | 4935b6c7e · archived | 3.549 s | 6.799 s | 1,387.61 | 16/20 | 0/8 | 16/28 |
 | 127a1a8ee · repaired experts | 3.612 s | 6.721 s | 1,389.63 | 16/20 | 7/8 | 23/28 |
 | d3204b271 · fused reduction | 10.592 s | 20.478 s | 462.15 | 16/20 | 7/8 | 23/28 |
-| Saved RX slot · fused reduction | 2.512 s | 4.765 s | 1,973.20 | 16/20 | 7/8 | 23/28 |
+| 143feb315 · saved RX slot | 2.512 s | 4.765 s | 1,973.20 | 16/20 | 7/8 | 23/28 |
+| 64-row expert trial | 2.525 s | 4.771 s | 1,968.06 | 16/20 | 7/8 | 23/28 |
 
 Revision `4935b6c7e` hit the output limit on every long case. The expert repair in `127a1a8ee` recovered the seven lost answers. Both later builds returned `6724,8159` on both timed prompts and stopped normally on all 29 requests. The new tests used LunaFlux exclusively, one pass per revision.
 
@@ -84,3 +85,33 @@ Each of the ten strip or replay regions visits 20 layers. The previous plan used
 The [untimed driver](../benchmarks/gpu_pipeline/deepseek_reduce_check.cuh) runs through `deepseek_prefill_pair reference.cubin candidate.cubin verify-reduce`. On .191, CUDA 13.1 compiled the applicable source through the projection kernels for an RTX 2080. The fixture supplied a completed peer with different contents in the two RX slots. For 127, 762, 820, 1,307 and 2,048 rows, both branches matched the legacy wire bytes and residuals exactly. Publication sequence, byte count and the word following each payload were checked. Compute Sanitizer memcheck reported zero errors and zero leaked bytes. The full native check and 57 focused tests passed.
 
 The initial fused Spark AOT image compiled for `sm_121a` with SHA-256 `a924952b65532c39c2b7c943ba17c97e171ed971d32ce318e595a41ed7572aca`. The four new kernels compiled without register spills. For the two real peer runs, see `runs.reduce` and `runs.rxslot` in the JSON. Both used temporary loopback services. No production configuration was changed.
+
+## Weight reuse in routed experts
+
+The 32-row schedule reads and decodes an expert's EXL3 weights twice for 33–64 picks. The [wide schedule](../cmd/deepseek_service/expert_tile.mbt) groups up to 64 picks per expert, using seven bits for the count. Its [projection](../kernels/deepseek_v41_decode/mma_emit.mbt) uses four groups of eight when the count fits 32 and eight groups above that. Each group sees the same decoded K32 weights in the same accumulation order. Each slot retains its original destination. The expert set, routing scores, rank offsets and reduction order stay fixed.
+
+Both ranks must agree on mode 3 (`LUNAFLUX_PREFILL_PACK=wide` with FP8 enabled). It includes the saved receive slot. Decode, paired lanes and strips below 127 rows retain their previous schedules. The 2,048-row encoder strip is unchanged. At six picks per row the upper bound on jobs in its launch grid drops from 768 to 576. These are grid limits, not active job counts. The SM121a compiler reports 128 registers per thread for the wide kernel and 80 for the original. Both versions avoid spills.
+
+The untimed [driver check](../benchmarks/gpu_pipeline/deepseek_expert_check.cuh) runs `deepseek_prefill_pair reference.cubin candidate.cubin verify-wide`. The fixture sends 129 rows with six picks each to twelve experts. Six receive 1, 32, 33, 63, 64 and 65 picks, the others receive the respective complements. All 774 picks occurred exactly once. The fixture required 30 jobs with the original kernels and 18 with the new kernels. Both TP ranks and both HB5 and HB6 Gate/Up and Down outputs matched byte for byte on a GB10. Compute Sanitizer memcheck found no errors or leaks. The synthetic job counts do not describe routing on the real prompts.
+
+### Single pass on the Spark pair
+
+The [wide trial](DEEPSEEK_1214_EXPERT_FIX.json) used the same client binary and the same `quality`, `warm`, `once` sequence as the saved-slot reference. The service reported `wide_experts=true` on both ranks. Both passed the RoCE check. Startup on rank zero took 182 s. The 29 uncached responses matched the reference including all stop reasons. Twenty-eight were scored.
+
+| Prompt | First content delta | Server work | Queue | Remaining four tokens with stream close |
+|---:|---:|---:|---:|---:|
+| 4,859 | +13 ms | 2,449 ms | 0 ms | 118 ms |
+| 9,500 | +6 ms | 4,579 ms | 0 ms | 129 ms |
+
+The 7,296 ms sum gives 1,968.06 input tokens/s, down 0.26% in one observation. The eight tokens after first content took 247 ms in total, identical to the earlier 32-row trial. This is too short to characterize sustained generation. Keep the saved-slot mode as the preferred path. The wider grouping stays diagnostic. The higher register footprint is a possible cost. Attribution requires a per-kernel timeline.
+
+### Profiling within one pass
+
+Use a named Nsight Systems session for the private service on each rank. Keep the existing model arguments, working directory and service limits. Prefix the executable with `nsys launch --session-new=<rank-session> --trace=cuda --cuda-graph-trace=node --wait=primary`. Keep profiling off for startup and the quality requests.
+
+1. Start both sessions with `nsys start --session=<rank-session> --sample=none --cpuctxsw=none --output=<absolute-report-path>`.
+2. Send the existing `warm` request once from rank zero. It has 3,059 prompt tokens and is excluded from the score and throughput.
+3. Run `nsys stop --session=<rank-session>` on each rank and wait for both reports to finish writing. Check that the service is still healthy. Run the existing `once` pair with collection stopped. Preserve the profiling setup in the run metadata because the launcher can still affect performance.
+4. After restoring the normal service, inspect each report with `nsys stats --report cuda_gpu_kern_sum --format csv`. Separate routed projections, attention, dense projections, transfer waits and remaining kernels. Compare rank durations within the same strip. Summing both ranks double counts concurrent work.
+
+Only the start/stop lifecycle was checked on the build host in this iteration. Neither of the timings above includes an active profiler. No hardware breakdown is claimed here.

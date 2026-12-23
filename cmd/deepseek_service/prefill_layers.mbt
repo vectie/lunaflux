@@ -283,13 +283,10 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
     f + "gate.bias_vl",
     "token",
   ])
+  let tile = g.pf.expert_tile(g.rows, g.batch.second >= 0)
   if g.tp >= 0 {
     g.run(
-      if g.rows <= 6 {
-        "group_experts"
-      } else {
-        "group_experts_prefill"
-      },
+      expert_group_symbol(g.rows, tile),
       1,
       ["ids", "u_eid", "u_count", "u_slots", "token"],
       reuse=g.rows,
@@ -363,13 +360,14 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
     let sh_blks = if saved >= 17 { (saved + 31) / 32 } else { (saved + 7) / 8 }
     let moe_e4 = g.pf.fp8 && saved >= KEEP
     let sh_packed = g.pf.pack && saved >= KEEP && g.batch.second < 0
-    let moe_jobs = (saved * 6).min(384 + saved * 6 / 32)
+    let moe_jobs = (saved * 6).min(384 + saved * 6 / tile)
     if moe_e4 && sh_packed {
+      let routed = expert_project_symbol(tile, rhb)
       // Four warps pack the twelve Gate/Up inputs into paired K32 fragments.
       g.run("transform_e4_moe", 5120 / 128, [g.shard, f, "ids", "in", "hx"])
       g.rows = moe_jobs
       g.run(
-        "mat_moe_prefill_u8_hb\{rhb}",
+        routed,
         9,
         [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "gu", "link"],
         slots=2,
@@ -398,7 +396,7 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
       )
       g.rows = moe_jobs
       g.run(
-        "mat_moe_prefill_u8_hb\{rhb}",
+        routed,
         40,
         [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "partial", "link"],
         slots=1,

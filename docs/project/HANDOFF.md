@@ -1,5 +1,10 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-23 · [DeepSeek 64-row expert jobs](../DEEPSEEK_1214_EXPERT_FIX.md#weight-reuse-in-routed-experts)
+
+- Keep `LUNAFLUX_PREFILL_PACK=reduce` as the speed reference. One `wide` pass scored 23/28 with the same answers, at 1,968.06 versus 1,973.20 input tokens/s. A smaller histogram grid alone does not establish a faster projection.
+- Use seven bits for the member count when a full job holds 64. Verify both ranks and weight widths with `verify-wide`. Use the binary from the 32-row run as the reference. Its member list can differ in order, so compare coverage and final destinations.
+
 ## 2026-12-23 · [Exact prefill reductions](../DEEPSEEK_1214_EXPERT_FIX.md#packed-reductions-on-two-sparks)
 
 - The 512-row metadata describes a full tile even when the final pack grid is shorter. For the opt-in fused path derive the published byte count from the live grid height. The 16 MiB RX allocation contains two alternating slots, so only 8 MiB belongs to one transfer.

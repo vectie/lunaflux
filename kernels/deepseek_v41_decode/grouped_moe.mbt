@@ -65,13 +65,15 @@ fn grouped_moe() -> String {
     $|OP group_experts(const int* ids,int* eid,int* count,int* members,const int* tok){
     $|  make_jobs(ids,eid,count,members,tok[3]);
     $|}
-    $|// Compact histogram + 32-row job emitter for prefill strips through 4096 rows.
-    $|// Splits hot experts into balanced 32-row jobs (cuts 512-row MoE EXL3 reads in half).
-    $|// Encodes job_eid[job], job_meta[job] = (base << 6) | cnt (in count_out), and flat members[rows*6].
-    $|OP group_experts_prefill(const int* ids,int* job_eid,int* job_meta,int* members,const int* tok){
+    $|// A full 64-row job needs seven count bits. Reserve the same number
+    $|// in the producer and in both of its projection consumers.
+    $|template<int Tile>
+    $|__device__ __forceinline__ void group_rows(const int* ids,int* job_eid,int* job_meta,int* members,const int* tok){
+    $|  static_assert(Tile==32 || Tile==64);
+    $|  constexpr int count_bits=Tile==64?7:6;
     $|  __shared__ int hist[384], off[384];
     $|  int tid=threadIdx.x, rows=tok[3], size=rows*6;
-    $|  int max_jobs=min(size,384+size/32);
+    $|  int max_jobs=min(size,384+size/Tile);
     $|  for(int e=tid;e<384;e+=256)hist[e]=0;
     $|  for(int j=tid;j<max_jobs;j+=256)job_eid[j]=-1;
     $|  __syncthreads();
@@ -86,7 +88,7 @@ fn grouped_moe() -> String {
     $|  int warp=tid>>5, lane=tid&31;
     $|  if(warp<6){
     $|    int a=hist[2*tid], b=hist[2*tid+1];
-    $|    int pair=(a+b)+((((a+31)>>5)+((b+31)>>5))<<16);
+    $|    int pair=(a+b)+(((a+Tile-1)/Tile+(b+Tile-1)/Tile)<<16);
     $|    int prefix=pair;
     $|    #pragma unroll
     $|    for(int d=1;d<32;d*=2){
@@ -104,9 +106,9 @@ fn grouped_moe() -> String {
     $|    for(int e=2*tid;e<2*tid+2;e++){
     $|      int c=hist[e];
     $|      off[e]=sum;
-    $|      for(int j=0;j<c;j+=32){
+    $|      for(int j=0;j<c;j+=Tile){
     $|        job_eid[job]=e;
-    $|        job_meta[job++]=((sum+j)<<6)|min(32,c-j);
+    $|        job_meta[job++]=((sum+j)<<count_bits)|min(Tile,c-j);
     $|      }
     $|      sum+=c;
     $|    }
@@ -120,6 +122,8 @@ fn grouped_moe() -> String {
     $|    }
     $|  }
     $|}
+    $|OP group_experts_prefill(const int* ids,int* e,int* m,int* s,const int* t){group_rows<32>(ids,e,m,s,t);}
+    $|OP group_experts_prefill64(const int* ids,int* e,int* m,int* s,const int* t){group_rows<64>(ids,e,m,s,t);}
     $|// Job metadata is shared by the four warps in the projection block.
     $|__device__ __forceinline__ int load_members(const int* count,const int* members,int job,int branch,int* ri,int* ds,int* hs){
     $|  int m=threadIdx.x, n=count[job];
@@ -245,7 +249,7 @@ fn grouped_moe() -> String {
     $|OP mat_moe_prefill_e4_comb_hb5(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,const float* prob,float* oa_sum,const Pair* p){mat_moe_prefill_e4_impl<5,true>(b,m,ue,um,us,hx,nullptr,p,prob,oa_sum);}
     $|OP mat_moe_prefill_e4_comb_hb6(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,const float* prob,float* oa_sum,const Pair* p){mat_moe_prefill_e4_impl<6,true>(b,m,ue,um,us,hx,nullptr,p,prob,oa_sum);}
     $|#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 1200
-    $|template<int HB>
+    $|template<int HB,int Tile=32>
     $|__device__ __forceinline__ void mat_moe_prefill_u8_impl(
     $|    const char* b,const Matrix* m,const int* job_eid,const int* job_meta,
     $|    const int* u_slots,const unsigned char* hx_e4,B* y,const Pair* p){
@@ -257,20 +261,29 @@ fn grouped_moe() -> String {
     $|  Matrix d=m[3*e+branch];
     $|  if(d.bits!=HB)return;
     $|  int meta=job_meta[job];
-    $|  int base=meta>>6, cnt=meta&63;
+    $|  constexpr int count_bits=Tile==64?7:6;
+    $|  int base=meta>>count_bits, cnt=meta&((1<<count_bits)-1);
     $|  int k=is_gu?H:1152, n=is_gu?1152:H, full=is_gu?2304:H;
     $|  int shift=is_gu?(int(p->rank)*1152):0, os=is_gu?14:7;
     $|  const auto tr=(const unsigned*)(b+d.tr);
     $|  const auto sv=(const __half*)(b+d.sv);
-    $|  __shared__ int s_ri[32], s_ds[32], s_hs[32];
+    $|  __shared__ int s_ri[Tile], s_ds[Tile], s_hs[Tile];
     $|  if(threadIdx.x<cnt){
     $|    int pick=u_slots[base+threadIdx.x], r=pick/6, j=pick%6;
     $|    int slot=is_gu?(2*j+branch):j;
     $|    s_ri[threadIdx.x]=r;s_ds[threadIdx.x]=slot;s_hs[threadIdx.x]=r*(is_gu?12:6)+slot;
     $|  }
     $|  __syncthreads();
-    $|  dot_mma_grouped_32_e4_u8<HB>(tr,hx_e4,sv,y,k,n,full,shift,os,cnt,s_ri,s_ds,s_hs);
+    $|  if constexpr(Tile==64){
+    $|    if(cnt>32){
+    $|      dot_mma_grouped_e4_u8<HB,8>(tr,hx_e4,sv,y,k,n,full,shift,os,cnt,s_ri,s_ds,s_hs);
+    $|      return;
+    $|    }
+    $|  }
+    $|  dot_mma_grouped_e4_u8<HB,4>(tr,hx_e4,sv,y,k,n,full,shift,os,cnt,s_ri,s_ds,s_hs);
     $|}
+    $|OP mat_moe_prefill64_u8_hb5(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const unsigned char* hx_e4,B* y,const Pair* p){mat_moe_prefill_u8_impl<5,64>(b,m,ue,um,us,hx_e4,y,p);}
+    $|OP mat_moe_prefill64_u8_hb6(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const unsigned char* hx_e4,B* y,const Pair* p){mat_moe_prefill_u8_impl<6,64>(b,m,ue,um,us,hx_e4,y,p);}
     $|OP mat_moe_prefill_u8_hb5(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const unsigned char* hx_e4,B* y,const Pair* p){mat_moe_prefill_u8_impl<5>(b,m,ue,um,us,hx_e4,y,p);}
     $|OP mat_moe_prefill_u8_hb6(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const unsigned char* hx_e4,B* y,const Pair* p){mat_moe_prefill_u8_impl<6>(b,m,ue,um,us,hx_e4,y,p);}
     $|#endif

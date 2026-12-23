@@ -2,7 +2,7 @@
 test "exact reduction covers every row once without crossing a receive slot" {
   let slot = 8 * 1024 * 1024
   assert_true((REDUCE_ROWS + 1) * REDUCE_ROW_BYTES > slot)
-  for rows in KEEP..=4096 {
+  for rows in KEEP..<=4096 {
     let mut next = 0
     for (base, n) in reduce_stripes(rows) {
       assert_eq(base, next)
@@ -22,12 +22,20 @@ test "packed peer plan distinguishes fused and legacy publications" {
     fp8: true,
     pack: true,
     fused_reduce: true,
+    wide_experts: false,
     replay: true,
   }
-  let legacy = { ..pf, fused_reduce: false }
+  let legacy = { ..pf, fused_reduce: false, }
+  let wide = { ..pf, wide_experts: true, }
+  assert_eq(wide.pack_code(), 3)
+  assert_eq(wide.expert_tile(2048, false), 64)
+  assert_eq(wide.expert_tile(KEEP, false), 64)
+  assert_eq(wide.expert_tile(KEEP - 1, false), 32)
+  assert_eq(wide.expert_tile(1024, true), 32)
+  assert_eq(pf.expert_tile(2048, false), 32)
   assert_eq(pf.pack_code(), 2)
   assert_eq(legacy.pack_code(), 1)
-  assert_eq({ ..legacy, pack: false }.pack_code(), 0)
+  assert_eq({ ..legacy, pack: false, }.pack_code(), 0)
   // Count the two long cold prompts in the one-pass fixture. The head
   // uses the normal decode path. Each half of the backbone runs 20 layers.
   let mut old_publications = 0

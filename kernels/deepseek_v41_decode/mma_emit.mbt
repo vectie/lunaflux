@@ -256,8 +256,8 @@ fn mma_emit() -> String {
     $|}
     $|// K32 B fragments are already paired by the activation transform.
     $|#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 1200
-    $|template<int HB>
-    $|__device__ __forceinline__ void dot_mma_grouped_32_e4_u8(
+    $|template<int HB,int Groups>
+    $|__device__ __forceinline__ void dot_mma_grouped_e4_u8(
     $|    const unsigned* __restrict__ tr,const unsigned char* __restrict__ hx_e4,
     $|    const __half* sv,B* y,int k,int n,int full,int shift,int os,
     $|    int cnt,const int* s_ri,const int* s_ds,const int* s_hs){
@@ -270,14 +270,15 @@ fn mma_emit() -> String {
     $|  const int base_tile=blockIdx.x*8+warp*2;
     $|  const int nt=n/16;
     $|  const unsigned* first=tr+base_tile*words;
-    $|  float d00=0.f,d01=0.f,d02=0.f,d03=0.f,d10=0.f,d11=0.f,d12=0.f,d13=0.f;
-    $|  float e00=0.f,e01=0.f,e02=0.f,e03=0.f,e10=0.f,e11=0.f,e12=0.f,e13=0.f;
-    $|  float f00=0.f,f01=0.f,f02=0.f,f03=0.f,f10=0.f,f11=0.f,f12=0.f,f13=0.f;
-    $|  float g00=0.f,g01=0.f,g02=0.f,g03=0.f,g10=0.f,g11=0.f,g12=0.f,g13=0.f;
-    $|  const unsigned char* hxp0=(gid<cnt)?(hx_e4+(long long)s_hs[gid]*k):nullptr;
-    $|  const unsigned char* hxp1=(gid+8<cnt)?(hx_e4+(long long)s_hs[gid+8]*k):nullptr;
-    $|  const unsigned char* hxp2=(gid+16<cnt)?(hx_e4+(long long)s_hs[gid+16]*k):nullptr;
-    $|  const unsigned char* hxp3=(gid+24<cnt)?(hx_e4+(long long)s_hs[gid+24]*k):nullptr;
+    $|  // Each warp owns 32 channels. Keep one accumulator for every
+    $|  // group of eight members and walk K in the original order.
+    $|  float d[Groups][2][4]={};
+    $|  int offsets[Groups];
+    $|  #pragma unroll
+    $|  for(int g=0;g<Groups;g++){
+    $|    int m=g*8+gid;
+    $|    offsets[g]=m<cnt?s_hs[m]*k:-1;
+    $|  }
     $|  uint4 ring[depth];
     $|  #pragma unroll
     $|  for(int z=0;z<depth;z++){
@@ -300,19 +301,20 @@ fn mma_emit() -> String {
     $|      unsigned loL=e4_fragment(fl[0],fl[1]),hiL=e4_fragment(fl[2],fl[3]);
     $|      unsigned loR=e4_fragment(fr[0],fr[1]),hiR=e4_fragment(fr[2],fr[3]);
     $|      if(!z){paL0=loL;paL1=hiL;paR0=loR;paR1=hiR;continue;}
-    $|      auto read_pair=[&](const unsigned char* row){
-    $|        return row?__ldg(reinterpret_cast<const uint2*>(row+q)+tig):make_uint2(0,0);
-    $|      };
-    $|      uint2 v0=read_pair(hxp0),v1=read_pair(hxp1),v2=read_pair(hxp2),v3=read_pair(hxp3);
-    $|      unsigned b00=v0.x,b01=v0.y,b10=v1.x,b11=v1.y,b20=v2.x,b21=v2.y,b30=v3.x,b31=v3.y;
-    $|      asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(d00),"+f"(d01),"+f"(d02),"+f"(d03):"r"(paL0),"r"(paL1),"r"(loL),"r"(hiL),"r"(b00),"r"(b01));
-    $|      asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(e00),"+f"(e01),"+f"(e02),"+f"(e03):"r"(paL0),"r"(paL1),"r"(loL),"r"(hiL),"r"(b10),"r"(b11));
-    $|      asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(f00),"+f"(f01),"+f"(f02),"+f"(f03):"r"(paL0),"r"(paL1),"r"(loL),"r"(hiL),"r"(b20),"r"(b21));
-    $|      asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(g00),"+f"(g01),"+f"(g02),"+f"(g03):"r"(paL0),"r"(paL1),"r"(loL),"r"(hiL),"r"(b30),"r"(b31));
-    $|      asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(d10),"+f"(d11),"+f"(d12),"+f"(d13):"r"(paR0),"r"(paR1),"r"(loR),"r"(hiR),"r"(b00),"r"(b01));
-    $|      asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(e10),"+f"(e11),"+f"(e12),"+f"(e13):"r"(paR0),"r"(paR1),"r"(loR),"r"(hiR),"r"(b10),"r"(b11));
-    $|      asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(f10),"+f"(f11),"+f"(f12),"+f"(f13):"r"(paR0),"r"(paR1),"r"(loR),"r"(hiR),"r"(b20),"r"(b21));
-    $|      asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};":"+f"(g10),"+f"(g11),"+f"(g12),"+f"(g13):"r"(paR0),"r"(paR1),"r"(loR),"r"(hiR),"r"(b30),"r"(b31));
+    $|      #pragma unroll
+    $|      for(int g=0;g<Groups;g++){
+    $|        uint2 v=offsets[g]<0?make_uint2(0,0):
+    $|          __ldg(reinterpret_cast<const uint2*>(hx_e4+offsets[g]+q)+tig);
+    $|        auto &a=d[g][0], &b=d[g][1];
+    $|        asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 "
+    $|          "{%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};"
+    $|          :"+f"(a[0]),"+f"(a[1]),"+f"(a[2]),"+f"(a[3])
+    $|          :"r"(paL0),"r"(paL1),"r"(loL),"r"(hiL),"r"(v.x),"r"(v.y));
+    $|        asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 "
+    $|          "{%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};"
+    $|          :"+f"(b[0]),"+f"(b[1]),"+f"(b[2]),"+f"(b[3])
+    $|          :"r"(paR0),"r"(paR1),"r"(loR),"r"(hiR),"r"(v.x),"r"(v.y));
+    $|      }
     $|    }
     $|  }
     $|  int r0=2*tig, r1=r0+1, c=blockIdx.x*128;
@@ -329,10 +331,11 @@ fn mma_emit() -> String {
     $|      store_wht128(out_s[m],sv+shift+c,dst);
     $|    }
     $|  };
-    $|  flush(0,cnt,d00,d01,d02,d03,d10,d11,d12,d13);
-    $|  flush(8,cnt-8,e00,e01,e02,e03,e10,e11,e12,e13);
-    $|  flush(16,cnt-16,f00,f01,f02,f03,f10,f11,f12,f13);
-    $|  flush(24,cnt-24,g00,g01,g02,g03,g10,g11,g12,g13);
+    $|  #pragma unroll
+    $|  for(int g=0;g<Groups;g++){
+    $|    auto &a=d[g][0], &b=d[g][1];
+    $|    flush(g*8,cnt-g*8,a[0],a[1],a[2],a[3],b[0],b[1],b[2],b[3]);
+    $|  }
     $|}
     $|#endif
     $|// In prefill consecutive rows are 8192 apart, each rank consumes 4096.
