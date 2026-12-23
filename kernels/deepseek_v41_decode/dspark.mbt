@@ -113,6 +113,101 @@ fn dspark() -> String {
     $|  __syncthreads();
     $|  if(tid<32)rotate_pair(y,tid,-pos,false);
     $|}
+    $|// Bit-exact 4-head-per-CTA DSpark attention (grid_x=8, grid_y=5, 4x fewer KV reads,
+    $|// zero idle rank CTAs, identical serial FP32 V accumulation order as mtp_attend).
+    $|OP mtp_attend_quad(const int* t,B* q,const B* ring,const B* dkv,const float* sink,B* out){
+    $|  const int row=blockIdx.y, tid=threadIdx.x, lane=tid&31;
+    $|  const int* tr=t+row*4;
+    $|  const int h0=4*blockIdx.x+32*((tr[0]>>20)-1);
+    $|  const int pos=tr[1], pos0=t[1];
+    $|  const int nw=min(pos0,128), n=nw+5;
+    $|  __shared__ int offsets[144];
+    $|  __shared__ float weights[4][144], partial[4][8], den[4];
+    $|  __shared__ float query[4][512];
+    $|  FOR(j,n)offsets[j]=j<nw?(((pos0-nw+j)&1023)*512):((j-nw)*512);
+    $|  B* x=q+(long long)row*32768+h0*512;
+    $|  if(tid<128)rotate_pair(x+512*(tid>>5),lane,pos,false);
+    $|  __syncthreads();
+    $|  #pragma unroll
+    $|  for(int a=0;a<4;a++){
+    $|    FOR(i,512)query[a][i]=float(x[a*512+i]);
+    $|  }
+    $|  __syncthreads();
+    $|  for(int j=tid>>5;j<n;j+=8){
+    $|    const uint4* key4=reinterpret_cast<const uint4*>((j<nw?ring:dkv)+offsets[j]);
+    $|    uint4 kv0=__ldg(key4+lane), kv1=__ldg(key4+lane+32);
+    $|    const B* kp0=reinterpret_cast<const B*>(&kv0);
+    $|    const B* kp1=reinterpret_cast<const B*>(&kv1);
+    $|    int b0=lane*8, b1=(lane+32)*8;
+    $|    float d0=0.f,d1=0.f,d2=0.f,d3=0.f;
+    $|    #pragma unroll
+    $|    for(int c=0;c<8;c++){
+    $|      float k0=float(kp0[c]), k1=float(kp1[c]);
+    $|      d0=fmaf(query[0][b0+c],k0,d0); d0=fmaf(query[0][b1+c],k1,d0);
+    $|      d1=fmaf(query[1][b0+c],k0,d1); d1=fmaf(query[1][b1+c],k1,d1);
+    $|      d2=fmaf(query[2][b0+c],k0,d2); d2=fmaf(query[2][b1+c],k1,d2);
+    $|      d3=fmaf(query[3][b0+c],k0,d3); d3=fmaf(query[3][b1+c],k1,d3);
+    $|    }
+    $|    for(int s=16;s;s>>=1){
+    $|      d0+=__shfl_xor_sync(0xffffffff,d0,s);
+    $|      d1+=__shfl_xor_sync(0xffffffff,d1,s);
+    $|      d2+=__shfl_xor_sync(0xffffffff,d2,s);
+    $|      d3+=__shfl_xor_sync(0xffffffff,d3,s);
+    $|    }
+    $|    if(!lane){
+    $|      weights[0][j]=d0*0.044194173824f;
+    $|      weights[1][j]=d1*0.044194173824f;
+    $|      weights[2][j]=d2*0.044194173824f;
+    $|      weights[3][j]=d3*0.044194173824f;
+    $|    }
+    $|  }
+    $|  __syncthreads();
+    $|  #pragma unroll
+    $|  for(int a=0;a<4;a++){
+    $|    float peak=sink[h0+a];FOR(j,n)peak=fmaxf(peak,weights[a][j]);
+    $|    for(int s=16;s;s>>=1)peak=fmaxf(peak,__shfl_xor_sync(0xffffffff,peak,s));
+    $|    if(!lane)partial[a][tid>>5]=peak;
+    $|  }
+    $|  __syncthreads();
+    $|  #pragma unroll
+    $|  for(int a=0;a<4;a++){
+    $|    float peak=partial[a][tid&7];
+    $|    for(int s=4;s;s>>=1)peak=fmaxf(peak,__shfl_xor_sync(0xffffffff,peak,s));
+    $|    FOR(j,n)weights[a][j]=expf(weights[a][j]-peak);
+    $|    if(tid==a)den[a]=expf(sink[h0+a]-peak);
+    $|  }
+    $|  __syncthreads();
+    $|  if(tid<4){
+    $|    float sum=den[tid];
+    $|    for(int j=0;j<n;j++)sum+=weights[tid][j];
+    $|    den[tid]=sum;
+    $|  }
+    $|  __syncthreads();
+    $|  FOR(j,n){
+    $|    weights[0][j]/=den[0]; weights[1][j]/=den[1];
+    $|    weights[2][j]/=den[2]; weights[3][j]/=den[3];
+    $|  }
+    $|  __syncthreads();
+    $|  B* y=out+(long long)row*32768+h0*512;
+    $|  float z00=0.f,z01=0.f,z02=0.f,z03=0.f;
+    $|  float z10=0.f,z11=0.f,z12=0.f,z13=0.f;
+    $|  #pragma unroll 4
+    $|  for(int j=0;j<n;j++){
+    $|    const B* kv=(j<nw?ring:dkv)+offsets[j];
+    $|    float k0=float(__ldg(kv+tid)), k1=float(__ldg(kv+tid+256));
+    $|    float w0=weights[0][j],w1=weights[1][j],w2=weights[2][j],w3=weights[3][j];
+    $|    z00=fmaf(w0,k0,z00); z10=fmaf(w0,k1,z10);
+    $|    z01=fmaf(w1,k0,z01); z11=fmaf(w1,k1,z11);
+    $|    z02=fmaf(w2,k0,z02); z12=fmaf(w2,k1,z12);
+    $|    z03=fmaf(w3,k0,z03); z13=fmaf(w3,k1,z13);
+    $|  }
+    $|  y[0*512+tid]=B(z00); y[0*512+tid+256]=B(z10);
+    $|  y[1*512+tid]=B(z01); y[1*512+tid+256]=B(z11);
+    $|  y[2*512+tid]=B(z02); y[2*512+tid+256]=B(z12);
+    $|  y[3*512+tid]=B(z03); y[3*512+tid+256]=B(z13);
+    $|  __syncthreads();
+    $|  if(tid<128)rotate_pair(y+512*(tid>>5),lane,-pos,false);
+    $|}
     $|// MTP 128-expert router projection (5120 -> 128, vectorized uint4).
     $|OP f16mv_mtp_gate(const B* x,const __half* w,B* y){
     $|  int m=blockIdx.x*8+threadIdx.x/32;

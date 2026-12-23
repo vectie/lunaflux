@@ -11,51 +11,53 @@ fn mma_emit() -> String {
     $|  const int warp=threadIdx.x>>5, wtid=threadIdx.x&31;
     $|  const int gid=wtid>>2, tig=wtid&3;
     $|  __shared__ float out_s[8][128];
-    $|  __shared__ float tmp[128];
     $|  float d[2][4]={};
     $|  const int base_tile=blockIdx.x*8+warp*2;
-    $|  const int nt=n/16;
+    $|  const int nt=n/16, kt=k>>4;
     $|  const __half* hxp=(gid<cnt)?(hx+(long long)s_hs[gid]*k_full+ks):nullptr;
-    $|  // Neighbouring lanes share EXL3 words. Fetch each aligned uint4 once
-    $|  // per warp, then let lanes read their overlapping windows locally.
-    $|  // Target HB<=6 routed Gate/Up and all Down/prefill use 4-stage prefetching (k % 64 == 0).
-    $|  constexpr int depth=(Partial && HB>6)?2:4;
-    $|  static_assert(words/2<=32 && H%(16*depth)==0 && 1152%(16*depth)==0);
-    $|  __shared__ __align__(16) unsigned stage[4][2][2*words];
+    $|  // 3-stage cp.async.cg pipeline: frees 16 live ring registers/thread and overlaps
+    $|  // global->shared EXL3 weight fetches with register dequant + m16n8k16 MMA.
+    $|  static_assert(words/2<=32);
+    $|  __shared__ __align__(16) unsigned stage[4][3][2*words];
     $|  const unsigned* first=tr+base_tile*words;
-    $|  uint4 ring[depth];
-    $|  #pragma unroll
-    $|  for(int z=0;z<depth;z++){
-    $|    if(wtid<words/2)ring[z]=__ldg((const uint4*)(first+nt*words*z)+wtid);
-    $|  }
-    $|  for(int q=0;q<k;q+=16*depth){
+    $|  const long long k_stride=(long long)nt*words;
+    $|  auto load=[&](int slot,int t){
+    $|    if(wtid<words/2 && t<kt){
+    $|      unsigned sm=__cvta_generic_to_shared(stage[warp][slot]+4*wtid);
+    $|      const unsigned* gm=first+k_stride*t+4*wtid;
+    $|      asm volatile("cp.async.cg.shared.global [%0],[%1],16;"::"r"(sm),"l"(gm):"memory");
+    $|    }
+    $|    asm volatile("cp.async.commit_group;":::"memory");
+    $|  };
+    $|  load(0,0);
+    $|  load(1,1);
+    $|  #pragma unroll 1
+    $|  for(int t=0;t<kt;t++){
+    $|    int slot=t%3;
+    $|    load((t+2)%3,t+2);
+    $|    asm volatile("cp.async.wait_group 2;":::"memory");
+    $|    __syncwarp();
+    $|    const unsigned* st=stage[warp][slot];
+    $|    Packet<HB> left(st,wtid),right(st+words,wtid);
+    $|    __syncwarp();
+    $|    int i=t<<4;
+    $|    unsigned b0=0u, b1=0u;
+    $|    if(hxp){
+    $|      b0=__ldg(reinterpret_cast<const unsigned*>(hxp+i+2*tig));
+    $|      b1=__ldg(reinterpret_cast<const unsigned*>(hxp+i+2*tig+8));
+    $|    }
     $|    #pragma unroll
-    $|    for(int z=0;z<depth;z++){
-    $|      int i=q+16*z;
-    $|      unsigned* st=stage[warp][z&1];
-    $|      if(wtid<words/2){
-    $|        ((uint4*)st)[wtid]=ring[z];
-    $|        if(i+16*depth<k)ring[z]=__ldg((const uint4*)(first+nt*words*(i/16+depth))+wtid);
-    $|      }
-    $|      __syncwarp();
-    $|      Packet<HB> left(st,wtid),right(st+words,wtid);
-    $|      unsigned b0=0u, b1=0u;
-    $|      if(hxp){
-    $|        b0=__ldg(reinterpret_cast<const unsigned*>(hxp+i+2*tig));
-    $|        b1=__ldg(reinterpret_cast<const unsigned*>(hxp+i+2*tig+8));
-    $|      }
-    $|      #pragma unroll
-    $|      for(int ti=0;ti<2;ti++){
-    $|        unsigned frag[4];
-    $|        (ti?right:left).fragments(frag);
-    $|        asm volatile(
-    $|          "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 "
-    $|          "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};"
-    $|          : "+f"(d[ti][0]), "+f"(d[ti][1]), "+f"(d[ti][2]), "+f"(d[ti][3])
-    $|          : "r"(frag[0]), "r"(frag[2]), "r"(frag[1]), "r"(frag[3]), "r"(b0), "r"(b1));
-    $|      }
+    $|    for(int ti=0;ti<2;ti++){
+    $|      unsigned frag[4];
+    $|      (ti?right:left).fragments(frag);
+    $|      asm volatile(
+    $|        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 "
+    $|        "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};"
+    $|        : "+f"(d[ti][0]), "+f"(d[ti][1]), "+f"(d[ti][2]), "+f"(d[ti][3])
+    $|        : "r"(frag[0]), "r"(frag[2]), "r"(frag[1]), "r"(frag[3]), "r"(b0), "r"(b1));
     $|    }
     $|  }
+    $|  asm volatile("cp.async.wait_group 0;":::"memory");
     $|  int r0=2*tig, r1=r0+1;
     $|  #pragma unroll
     $|  for(int ti=0;ti<2;ti++){
@@ -64,13 +66,15 @@ fn mma_emit() -> String {
     $|    if(r1<cnt){out_s[r1][c0]=d[ti][1];out_s[r1][c0+8]=d[ti][3];}
     $|  }
     $|  __syncthreads();
-    $|  int c=blockIdx.x*128+threadIdx.x;
-    $|  for(int m=0;m<cnt;m++){
-    $|    if constexpr(Partial){
+    $|  if constexpr(Partial){
+    $|    int c=blockIdx.x*128+threadIdx.x;
+    $|    for(int m=0;m<cnt;m++){
     $|      pbuf[(long long)((s_ri[m]*14+s_ds[m])*4+part)*1152+c]=out_s[m][threadIdx.x];
-    $|    }else{
-    $|      float v=wht(out_s[m][threadIdx.x],tmp);
-    $|      y[(long long)(s_ri[m]*os+s_ds[m])*full+shift+c]=B((v*(1.f/128.f))*float(__ldg(sv+shift+c)));
+    $|    }
+    $|  }else{
+    $|    int base=blockIdx.x*128;
+    $|    for(int m=warp;m<cnt;m+=4){
+    $|      store_wht128(out_s[m],sv+shift+base,y+(long long)(s_ri[m]*os+s_ds[m])*full+shift+base);
     $|    }
     $|  }
     $|}

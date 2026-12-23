@@ -19,14 +19,11 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
     g.project(a + "wq_b", "qa", "q", 1280, 32768)
     g.project(a + "wkv", "in", "kv", 5120, 512)
     g.run("mtp_norm_dkv", 1, ["token", "kv", a + "kv_norm.weight", "mtp_dkv"])
-    g.run("mtp_attend", 64, [
-      "token",
-      "q",
-      "mtp_ring\{m}",
-      "mtp_dkv",
-      a + "attn_sink",
-      "attention",
-    ])
+    g.run(
+      if g.tp >= 0 { "mtp_attend_quad" } else { "mtp_attend" },
+      if g.tp >= 0 { 8 } else { 64 },
+      ["token", "q", "mtp_ring\{m}", "mtp_dkv", a + "attn_sink", "attention"],
+    )
     g.project(a + "wo_a", "attention", "oa", 4096, 1024, slots=8)
     g.project(a + "wo_b", "oa", "out", 8192, 5120)
     g.branch(p, "ffn")

@@ -34,11 +34,12 @@ fn mma() -> String {
     $|      // mantissa of half(1024). Construct both operands without int->float.
     $|      code[j]=__dp4a((word>>16)*0x83DCD12Du,0x01010101u,0x6400u);
     $|    }
+    $|    unsigned scale=__half_as_ushort(__float2half_rn(0.00676727294921875f))*0x10001u;
+    $|    unsigned bias=__half_as_ushort(__float2half_rn(-10.3828125f))*0x10001u;
     $|    #pragma unroll
     $|    for(int j=0;j<4;j++){
-    $|      __half2 pair=__halves2half2(__ushort_as_half(code[2*j]),__ushort_as_half(code[2*j+1]));
-    $|      __half2 w=__hfma2(pair,__float2half2_rn(0.00676727294921875f),__float2half2_rn(-10.3828125f));
-    $|      f[j]=__half_as_ushort(w.x)|(unsigned(__half_as_ushort(w.y))<<16);
+    $|      unsigned pair=__byte_perm(code[2*j],code[2*j+1],0x5410);
+    $|      asm("fma.rn.f16x2 %0,%1,%2,%3;":"=r"(f[j]):"r"(pair),"r"(scale),"r"(bias));
     $|    }
     $|  }
     $|};
@@ -48,50 +49,54 @@ fn mma() -> String {
     $|    const unsigned* __restrict__ tr,const __half* __restrict__ hx,
     $|    const __half* sv,B* y,int k,int n,int stride,int offset=0,int full=0,int width=H){
     $|  constexpr int words=HB*4;
-    $|  constexpr int depth=Depth;
     $|  const int warp=threadIdx.x>>5, wtid=threadIdx.x&31;
     $|  const int gid=wtid>>2, tig=wtid&3;
     $|  __shared__ float out_s[R][128];
-    $|  __shared__ __align__(16) unsigned stage[4][2][2*words];
+    $|  __shared__ __align__(16) unsigned stage[4][3][2*words];
     $|  float d[2][4]={};
     $|  const int base_tile=blockIdx.x*8+offset/16+warp*2;
-    $|  const int nt=n/16;
+    $|  const int nt=n/16, kt=k>>4;
     $|  const __half* hxr=(gid<R)?(hx+(long long)gid*stride*k):nullptr;
     $|  const unsigned* first=tr+base_tile*words;
-    $|  uint4 ring[depth];
-    $|  #pragma unroll
-    $|  for(int z=0;z<depth;z++){
-    $|    if(wtid<words/2 && base_tile<nt)ring[z]=__ldg((const uint4*)(first+(long long)nt*words*z)+wtid);
-    $|  }
-    $|  for(int q=0;q<k;q+=16*depth){
+    $|  const long long k_stride=(long long)nt*words;
+    $|  auto load=[&](int slot,int t){
+    $|    if(wtid<words/2 && base_tile<nt && t<kt){
+    $|      unsigned sm=__cvta_generic_to_shared(stage[warp][slot]+4*wtid);
+    $|      const unsigned* gm=first+k_stride*t+4*wtid;
+    $|      asm volatile("cp.async.cg.shared.global [%0],[%1],16;"::"r"(sm),"l"(gm):"memory");
+    $|    }
+    $|    asm volatile("cp.async.commit_group;":::"memory");
+    $|  };
+    $|  load(0,0);
+    $|  load(1,1);
+    $|  #pragma unroll 1
+    $|  for(int t=0;t<kt;t++){
+    $|    int slot=t%3;
+    $|    load((t+2)%3,t+2);
+    $|    asm volatile("cp.async.wait_group 2;":::"memory");
+    $|    __syncwarp();
+    $|    const unsigned* st=stage[warp][slot];
+    $|    Packet<HB> left(st,wtid),right(st+words,wtid);
+    $|    __syncwarp();
+    $|    int i=t<<4;
+    $|    unsigned b0=0u, b1=0u;
+    $|    if(hxr){
+    $|      b0=__ldg(reinterpret_cast<const unsigned*>(hxr+i+2*tig));
+    $|      b1=__ldg(reinterpret_cast<const unsigned*>(hxr+i+2*tig+8));
+    $|    }
     $|    #pragma unroll
-    $|    for(int z=0;z<depth;z++){
-    $|      int i=q+16*z;
-    $|      unsigned* st=stage[warp][z&1];
-    $|      if(wtid<words/2 && base_tile<nt){
-    $|        ((uint4*)st)[wtid]=ring[z];
-    $|        if(i+16*depth<k)ring[z]=__ldg((const uint4*)(first+(long long)nt*words*(i/16+depth))+wtid);
-    $|      }
-    $|      __syncwarp();
-    $|      Packet<HB> left(st,wtid),right(st+words,wtid);
-    $|      unsigned b0=0u, b1=0u;
-    $|      if(hxr){
-    $|        b0=__ldg(reinterpret_cast<const unsigned*>(hxr+i+2*tig));
-    $|        b1=__ldg(reinterpret_cast<const unsigned*>(hxr+i+2*tig+8));
-    $|      }
-    $|      #pragma unroll
-    $|      for(int ti=0;ti<2;ti++){
-    $|        if(base_tile+ti>=nt)continue;
-    $|        unsigned frag[4];
-    $|        (ti?right:left).fragments(frag);
-    $|        asm volatile(
-    $|          "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 "
-    $|          "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};"
-    $|          : "+f"(d[ti][0]), "+f"(d[ti][1]), "+f"(d[ti][2]), "+f"(d[ti][3])
-    $|          : "r"(frag[0]), "r"(frag[2]), "r"(frag[1]), "r"(frag[3]), "r"(b0), "r"(b1));
-    $|      }
+    $|    for(int ti=0;ti<2;ti++){
+    $|      if(base_tile+ti>=nt)continue;
+    $|      unsigned frag[4];
+    $|      (ti?right:left).fragments(frag);
+    $|      asm volatile(
+    $|        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 "
+    $|        "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};"
+    $|        : "+f"(d[ti][0]), "+f"(d[ti][1]), "+f"(d[ti][2]), "+f"(d[ti][3])
+    $|        : "r"(frag[0]), "r"(frag[2]), "r"(frag[1]), "r"(frag[3]), "r"(b0), "r"(b1));
     $|    }
     $|  }
+    $|  asm volatile("cp.async.wait_group 0;":::"memory");
     $|  int r0=2*tig, r1=r0+1;
     $|  #pragma unroll
     $|  for(int ti=0;ti<2;ti++){

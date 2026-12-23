@@ -15,18 +15,18 @@ fn projection() -> String {
     $|  return table[s];
     $|}
     $|__device__ __forceinline__ float wht(float v,float* s){
-    $|  int i=threadIdx.x;
+    $|  int i=threadIdx.x, lane=i&31, w=i>>5;
     $|  #pragma unroll
     $|  for(int d=1;d<32;d*=2){
     $|    float peer=__shfl_xor_sync(0xffffffffu,v,d);
     $|    v=(i&d)?peer-v:v+peer;
     $|  }
-    $|  #pragma unroll
-    $|  for(int d=32;d<128;d*=2){
-    $|    __syncthreads();s[i]=v;__syncthreads();
-    $|    float peer=s[i^d];v=(i&d)?peer-v:v+peer;
-    $|  }
-    $|  __syncthreads();return v;
+    $|  s[i]=v;
+    $|  __syncthreads();
+    $|  float q0=s[lane], q1=s[32+lane], q2=s[64+lane], q3=s[96+lane];
+    $|  __syncthreads();
+    $|  float a=q0+q1, b=q0-q1, c=q2+q3, d=q2-q3;
+    $|  return (w==0)?(a+c):(w==1)?(b+d):(w==2)?(a-c):(b-d);
     $|}
     $|OP transform(const char* base,const Matrix* m,const int* ids,const B* x,float* hx,const int* token){
     $|  __shared__ float tmp[128];
@@ -41,7 +41,7 @@ fn projection() -> String {
     $|  Matrix d=matrix(m,ids,blockIdx.y);
     $|  if(d.tr<0)return;
     $|  int su_off=(gridDim.z==7 && (token[0]>>20)>0)?((token[0]>>20)-1)*1152:0;
-    $|  float v=float(x[(gridDim.z==14?blockIdx.y:slot)*k+i])*float(((const __half*)(base+d.su))[su_off+i]);
+    $|  float v=float(__ldg(x+(gridDim.z==14?blockIdx.y:slot)*k+i))*float(__ldg(((const __half*)(base+d.su))+su_off+i));
     $|  hx[slot*k+i]=wht(v,tmp);
     $|}
     $|// FP16-output WHT transform for TP2 Tensor Core MMA (bit-exact with in-loop float->half).
@@ -56,7 +56,7 @@ fn projection() -> String {
     $|  Matrix d=matrix(m,ids,blockIdx.y);
     $|  if(d.tr<0)return;
     $|  int su_off=(gridDim.z==7 && (token[0]>>20)>0)?((token[0]>>20)-1)*1152:0;
-    $|  float v=float(x[(gridDim.z==14?blockIdx.y:slot)*k+i])*float(((const __half*)(base+d.su))[su_off+i]);
+    $|  float v=float(__ldg(x+(gridDim.z==14?blockIdx.y:slot)*k+i))*float(__ldg(((const __half*)(base+d.su))+su_off+i));
     $|  hx[(long long)slot*k+i]=__float2half_rn(wht(v,tmp));
     $|}
     $|// Each lane owns two columns sharing a consecutive 32-code packet.
