@@ -40,6 +40,7 @@ fn encode(
   spec : @tokenizer.TokenizerSpec,
   messages : Array[Message],
   images~ : Array[VisionInput] = [],
+  user_start~ : Ref[Int32] = Ref(0),
   plan~ : ToolPlan = {
     definitions: {},
     parallel: true,
@@ -128,6 +129,9 @@ fn encode(
       // cross an assistant or tool boundary, or skip per-message validation.
       "user" if i > 0 && messages[i - 1].role == "user" => add_text("\n\n")
       "user" if !answer => {
+        // A tool-result group uses the same delimiter. Only a real user
+        // turn moves the shared checkpoint, including on later tool calls.
+        user_start.val = ids.length()
         ids.push(128803)
         answer = true
       }

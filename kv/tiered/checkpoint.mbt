@@ -37,7 +37,7 @@ pub fn Pool::seal(
     rows % 512 == 0 else {
     fail("invalid KV checkpoint")
   }
-  if s.prefix is Some(prefix) {
+  if s.prefix is Some(prefix) && self.saved.contains(id) {
     guard self.can_extend(lane, id) else { fail("shared KV checkpoint") }
     // A full prefill block restored all planes, including any suffix pages
     // spilled to the private tail during a turn switch. Only append the
@@ -49,6 +49,15 @@ pub fn Pool::seal(
     return
   }
   guard !self.saved.contains(id) else { fail("duplicate KV checkpoint") }
+  if s.prefix is Some(prefix) {
+    // The prefix belongs to an independent seal. At a full block boundary
+    // every plane is resident. Copy only its pages into our private tail,
+    // preserving the old directory entry and all concurrent readers.
+    guard !s.missing else { fail("incomplete KV fork") }
+    self.write_range(s.tail.unwrap(), 0, s.split)
+    prefix.release()
+    s.prefix = None
+  }
   self.flush(lane)
   let a = s.tail.unwrap()
   self.rings(lane, a, true)

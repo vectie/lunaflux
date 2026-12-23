@@ -40,6 +40,34 @@ fn last_user_rows(ids : Array[Int32]) -> Int32 {
 }
 
 ///|
+/// A single aligned seal already covers both positions for short turns.
+fn shared_boundary(user_start : Int32, final_rows : Int32) -> Int32 {
+  let boundary = user_start / CHUNK * CHUNK
+  if boundary < final_rows {
+    boundary
+  } else {
+    0
+  }
+}
+
+///|
+/// Never publish a temporary closing instruction. When a tool extends a
+/// short user turn, keep the common seal and grow a private suffix.
+fn seal_plan(
+  enabled : Bool,
+  length : Int32,
+  user_start : Int32,
+  reused : Int32,
+  restored : Int32,
+) -> (Int32, Int32, Int32) {
+  guard enabled else { return (0, 0, 0) }
+  let last = (length - 1) / CHUNK * CHUNK
+  let shared = shared_boundary(user_start, last)
+  let parent_id = if shared > 0 && reused <= shared { 0 } else { restored }
+  (last, shared, parent_id)
+}
+
+///|
 fn GPU::apply_control(
   g : GPU,
   op : Int32,

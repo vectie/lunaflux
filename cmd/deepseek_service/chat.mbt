@@ -76,9 +76,11 @@ async fn generate(
   plan : ToolPlan,
   lane : Int32,
   scope : String?,
+  user_start : Int32,
 ) -> Json {
   let spans = []
   for img in images {
+    g.prefill.check_client(lane)
     g.enter(lane)
     defer g.step.release()
     spans.push((img.start, g.encode_image(img)))
@@ -99,6 +101,7 @@ async fn generate(
   let limit = chat.budget()
   if stream {
     c.send_response(200, "OK", extra_headers={
+      "Connection": "close",
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",
     })
@@ -123,15 +126,17 @@ async fn generate(
   )
   defer @async.protect_from_cancel(() => g.release_request(lane))
   let history = Array::makei(reused, i => ids[i])
-  // The temporary closing instruction will not appear in the next turn.
-  // Restore the shared checkpoint but never replace it with that suffix.
-  let save_at = if g.large[lane] &&
-    chat.cache_prompt.unwrap_or(false) &&
-    !plan.closed {
-    (ids.length() - 1) / CHUNK * CHUNK
-  } else {
-    0
-  }
+  let (final_rows, shared, parent_id) = seal_plan(
+    g.large[lane] && chat.cache_prompt.unwrap_or(false) && !plan.closed,
+    ids.length(),
+    if scope is Some(_) {
+      user_start
+    } else {
+      0
+    },
+    reused,
+    restored,
+  )
   let mut ticket : String? = None
   let mut token = 0
   let mut heartbeat = start
@@ -153,12 +158,13 @@ async fn generate(
     spans.is_empty() &&
     reused == 0 &&
     ids.length() > 2 * CHUNK
-  let offered = { ids, history, packed: 0, shared_ms: 0UL, }
+  let offered = { ids, history, packed: 0, shared_ms: 0UL, shared, }
   let mut co_rows = 0
   // Registered before waiting so a disconnected stream drops either its
   // queued ticket or the grant acquired just before cancellation.
   defer g.prefill.leave(lane)
   while history.length() < ids.length() {
+    g.prefill.check_client(lane)
     if !owns_turn &&
       g.lanes.length() > 1 &&
       (interrupted || ids.length() - history.length() > CHUNK) {
@@ -187,6 +193,7 @@ async fn generate(
     }
     // A turn ahead of us may have advanced this history.
     let pos = history.length()
+    let save_at = if shared > pos { shared } else { final_rows }
     let (n, depth) = if replay {
       g.pf.replay_strip(
         ids.length() - pos,
@@ -205,6 +212,7 @@ async fn generate(
     token = {
       g.enter(lane)
       defer g.step.release()
+      g.prefill.check_client(lane)
       let begin = @env.now()
       let answer = if eligible &&
         owns_turn &&
@@ -233,7 +241,10 @@ async fn generate(
           pos + n == ids.length(),
           visual=image_chunk(spans, pos, n),
           depth~,
-          spill=save_at > pos && reused == 0 && pos > 0,
+          spill=save_at > pos &&
+            reused == 0 &&
+            pos > 0 &&
+            (shared == 0 || pos < shared),
           ahead=if n >= CHUNK && g.tp >= 0 {
             Array::makei((ids.length() - pos - n).min(g.pf.width), j => {
               ids[pos + n + j]
@@ -243,8 +254,8 @@ async fn generate(
           },
         )
       }
-      if save_at == history.length() {
-        ticket = g.checkpoint(ids, save_at, spans, restored, parent, scope)
+      if save_at > reused && save_at == history.length() {
+        ticket = g.checkpoint(ids, save_at, spans, parent_id, parent, scope)
       }
       let spent = @env.now() - begin
       service_ms += spent
@@ -257,21 +268,28 @@ async fn generate(
       answer
     }
     turn_rows += n
-    if owns_turn &&
-      turn_finished(
-        turn_rows,
-        @env.now() - turn_start,
-        ids.length() - history.length(),
-      ) {
+    if owns_turn && history.length() == ids.length() {
       owns_turn = false
       g.prefill.leave(lane)
-    } else if owns_turn && g.prefill.interrupt(lane) {
-      owns_turn = false
-      interrupted = true
+    } else if owns_turn {
+      // Reset the pairing allowance without rejoining behind newer work.
+      if turn_finished(
+          turn_rows,
+          @env.now() - turn_start,
+          ids.length() - history.length(),
+        ) {
+        turn_rows = 0
+        turn_start = @env.now()
+        queued = false
+      }
+      if g.prefill.interrupt(lane) {
+        owns_turn = false
+        interrupted = true
+      }
     }
     // SSE comments keep intermediaries alive during long prefills. A
     // disconnected peer also releases its sequence slot before decode.
-    if stream && @env.now() - heartbeat >= 15000UL {
+    if stream && @env.now() - heartbeat >= KEEPALIVE_MS {
       c.write(": prefill\n\n")
       c.flush()
       heartbeat = @env.now()
@@ -301,6 +319,7 @@ async fn generate(
   let mut accepted = 0
   let mut steps = 0
   while output.length() < limit {
+    g.prefill.check_client(lane)
     if token == 1 {
       reason = "stop"
       break
@@ -325,7 +344,7 @@ async fn generate(
         }
       }
     }
-    if stream && held && @env.now() - heartbeat >= 15000UL {
+    if stream && held && @env.now() - heartbeat >= KEEPALIVE_MS {
       c.write(": decoding\n\n")
       c.flush()
       heartbeat = @env.now()

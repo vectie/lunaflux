@@ -1,5 +1,39 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-23 · DeepSeek 1214 prefill fairness and cancellation
+
+A long input used to lose its FIFO ticket every 30 seconds or 16,384 rows.
+A burst of 24K cold prompts also counted as interactive. Keep the ticket
+through rotation and reset only the pairing budget. Only up to 2,048
+remaining rows qualify for priority. After eight chunks or eight seconds
+of bypass work, the oldest lane gets a step. Measure work separately from
+time spent waiting for other lanes.
+
+For scoped cached requests with a user turn, seal the aligned prefix
+before the user delimiter and the aligned prompt tail when they differ.
+Do not advance the shared archive over a variable suffix. A fork writes the
+common pages into the lane's private tail, so two seals can cost more I/O
+and cache capacity. The existing lease budget and expiry still apply. Record
+the boundary during encoding. Tool results also use 128803, and extending a
+short user seal in place on tool return loses the next session's prefix.
+
+One inference request owns its socket. Observe peer EOF after reading its
+body, wake waiters and leave at a safe chunk or decode boundary. Interrupting
+a paired forward pass can desynchronize the two ranks. SSE comments have a
+three-second target and are independent of cancellation. Authenticated
+loopback GET `/status` reports occupied and queued lanes, outstanding prefill
+tokens and an approximate FIFO wait in milliseconds. A cold rate is null.
+It excludes future arrivals, decoding and HTTP latency.
+
+The two-rank 1214 service retained eight lanes, full cached attention,
+paired prefill, 2,048-row strips and four heads with FP8 prefill. Leave
+resident weight packing off under memory pressure. Validate with the same
+real tool return. On 24,370 new tokens out of 29,490, work time fell from
+73.497 to 23.195 seconds. Queue waits were 20 and 17 ms respectively.
+This is about 1,051 new input tokens/s, not a decode benchmark. A fresh
+session after a tool return reused 5,120 tokens. Two simultaneous 31.6K
+requests, one queued and one computing, both released on client abort.
+
 ## 2026-12-23 · [Direct routed expert packets](../DEEPSEEK_1214_EXPERT_FIX.md#direct-routed-expert-packets)
 
 - Rebuild the SM121a cubin on both ranks. Plan code 5 and the pack count remain unchanged. The grouped FP8 kernel now reads adjacent producer bits directly and stages a full K32 tile per warp. The last window needs a clamped third word even though the excess bits are unused. Commit an empty group for the final asynchronous wait.

@@ -74,6 +74,7 @@ async fn serve(
       }
       match (req.meth, req.path) {
         (Get, "/health" | "/healthz") => reply(c, 200, { "status": "ok" })
+        (Get, "/status") => reply(c, 200, g.prefill.status(slots.in_use()))
         (Get, "/v1/models") =>
           reply(c, 200, {
             "object": "list",
@@ -128,9 +129,10 @@ async fn serve(
             return
           }
           let images = []
+          let user_start = Ref(0)
           let (ids, plan) = try {
             let plan = tool_plan(chat)
-            (encode(spec, chat.messages, images~, plan~), plan)
+            (encode(spec, chat.messages, images~, plan~, user_start~), plan)
           } catch {
             PromptError::InvalidTurn => {
               reply(c, 400, {
@@ -185,11 +187,17 @@ async fn serve(
             println(
               "admit lane=\{lane} active=\{slots.in_use()} bytes=\{b.length()} reads=\{reads} receive_ms=\{received - started} prepare_ms=\{@env.now() - received}",
             )
-            generate(g, t, spec, c, chat, port, ids, images, plan, lane, scope)
+            g.prefill.disconnected[lane] = false
+            @async.with_task_group(group => {
+              group.spawn_bg(() => g.prefill.watch(lane, c), no_wait=true)
+              generate(
+                g, t, spec, c, chat, port, ids, images, plan, lane, scope, user_start.val,
+              )
+            })
           } catch {
             e => {
               println("generation failed: \{e}")
-              if chat.stream.unwrap_or(false) {
+              if chat.stream.unwrap_or(false) || g.prefill.disconnected[lane] {
                 c.close()
               } else {
                 reply(c, 502, { "error": "inference failed" })

@@ -1,15 +1,18 @@
 ///|
 /// One record per admitted lane. A ticket stays live while its owner is
-/// interrupted. Only a completed, rotated or cancelled turn loses its place.
+/// interrupted or reaches a time boundary. Only completion or cancellation
+/// relinquishes the original FIFO position.
 priv struct PrefillTurns {
   ticket : FixedArray[UInt64]
   remaining : FixedArray[Int32]
   hit : FixedArray[Bool]
+  disconnected : FixedArray[Bool]
   changed : @async.CondVar
   mut serial : UInt64
   mut owner : Int32
   mut bypass_rows : Int32
   mut bypass_ms : UInt64
+  mut us_per_row : UInt64
 }
 
 ///|
@@ -18,11 +21,13 @@ fn PrefillTurns::new(width : Int32) -> PrefillTurns {
     ticket: FixedArray::make(width, 0UL),
     remaining: FixedArray::make(width, 0),
     hit: FixedArray::make(width, false),
+    disconnected: FixedArray::make(width, false),
     changed: @async.CondVar::Cond(),
     serial: 0UL,
     owner: -1,
     bypass_rows: 0,
     bypass_ms: 0UL,
+    us_per_row: 0UL,
   }
 }
 
@@ -38,22 +43,21 @@ fn PrefillTurns::join(
   q.serial += 1UL
   q.ticket[lane] = q.serial
   q.remaining[lane] = left
-  q.hit[lane] = restored > left && left <= DIRECT_KEYS
+  q.hit[lane] = restored > left && left <= INTERACTIVE_ROWS
 }
 
 ///|
-/// Two direct spans cover a tool-rich first turn as well as short cache
-/// continuations. Rank by measured work, never by client or cache handle.
-/// Long prompts still rotate FIFO. Short arrivals collectively owe the
+/// Only short suffixes can interrupt the oldest outstanding input.
+/// Cold harness prompts stay FIFO. Short arrivals collectively owe the
 /// oldest ticket a step after eight chunks or eight seconds of device work.
-const INTERACTIVE_ROWS : Int32 = 2 * DIRECT_KEYS
+const INTERACTIVE_ROWS : Int32 = 2048
 
 ///|
 fn PrefillTurns::choose(q : PrefillTurns) -> Int32 {
   let mut head = -1
   let mut fast = -1
   for i, id in q.ticket {
-    if id == 0UL {
+    if id == 0UL || q.disconnected[i] {
       continue
     }
     if head < 0 || id < q.ticket[head] {
@@ -93,6 +97,7 @@ fn PrefillTurns::take(q : PrefillTurns, lane : Int32) -> Bool {
 fn PrefillTurns::pending_priority(q : PrefillTurns) -> Bool {
   for lane, ticket in q.ticket {
     if ticket != 0UL &&
+      !q.disconnected[lane] &&
       (
         q.hit[lane] ||
         (
@@ -109,7 +114,11 @@ fn PrefillTurns::pending_priority(q : PrefillTurns) -> Bool {
 
 ///|
 async fn PrefillTurns::wait(q : PrefillTurns, lane : Int32) -> Unit {
-  while !q.take(lane) {
+  while true {
+    q.check_client(lane)
+    if q.take(lane) {
+      break
+    }
     q.changed.wait()
   }
 }
@@ -126,6 +135,14 @@ fn PrefillTurns::step(
 ) -> Unit {
   guard! q.owner == lane
   q.remaining[lane] = left
+  if rows > 0 && elapsed > 0UL {
+    let sample = elapsed * 1000UL / rows.to_uint64()
+    q.us_per_row = if q.us_per_row == 0UL {
+      sample
+    } else {
+      (7UL * q.us_per_row + sample) / 8UL
+    }
+  }
   for id in q.ticket {
     if id != 0UL && id < q.ticket[lane] {
       q.bypass_rows += rows
@@ -151,6 +168,8 @@ fn PrefillTurns::interrupt(q : PrefillTurns, lane : Int32) -> Bool {
 fn PrefillTurns::leave(q : PrefillTurns, lane : Int32) -> Unit {
   if q.ticket[lane] != 0UL {
     q.ticket[lane] = 0UL
+    q.remaining[lane] = 0
+    q.hit[lane] = false
     if q.owner == lane {
       q.owner = -1
     }

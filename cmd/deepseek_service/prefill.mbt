@@ -7,6 +7,9 @@ const DIRECT_KEYS : Int32 = 8 * 2048
 const PREFILL_TURN_MS : UInt64 = 30000UL
 
 ///|
+const KEEPALIVE_MS : UInt64 = 3000UL
+
+///|
 /// One turn covers up to the direct attention span. Keep a wall-time
 /// bound too, since a late window can take much longer than an early one.
 /// A single prompt chunk never queues behind a multi-chunk turn.
@@ -39,7 +42,7 @@ async fn wait_prefill(
     group.spawn_bg(
       () => {
         while true {
-          @async.sleep(15000)
+          @async.sleep(KEEPALIVE_MS.to_int())
           c.write(": queued\n\n")
           c.flush()
         }

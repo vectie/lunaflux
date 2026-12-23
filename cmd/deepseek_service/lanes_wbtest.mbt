@@ -48,3 +48,33 @@ test "dedicated reuse is opt in and relay namespaces take precedence" {
     2,
   )
 }
+
+///|
+test "changed user input can reuse the shared block without reusing a private suffix" {
+  let ids = Array::make(CHUNK * 5 + 4, 11)
+  ids[2 * CHUNK + 11] = 128803
+  ids[ids.length() - 2] = 128804
+  let last = 5 * CHUNK
+  let common = shared_boundary(2 * CHUNK + 11, last)
+  assert_eq(common, 2 * CHUNK)
+  assert_eq(shared_boundary(2 * CHUNK + 11, common), 0)
+  let b = @lease.Book::new(10000, PREFIX_TTL_MS, weight=x => x)
+  ignore(b.publish(ids, common, [], 1UL, scope=Some("team")))
+  ignore(b.publish(ids, last, [], 2UL, scope=Some("team")))
+  assert_eq(b.longest("team", ids, [], 3UL).unwrap().2, last)
+  ids[2 * CHUNK + 12] = 33
+  assert_eq(b.longest("team", ids, [], 4UL).unwrap().2, common)
+  assert_true(b.longest("other", ids, [], 4UL) is None)
+  ids[1] = 42
+  assert_true(b.longest("team", ids, [], 4UL) is None)
+}
+
+///|
+test "tool results fork a short shared seal and then extend only the suffix" {
+  let start = 5120 + 100
+  assert_eq(seal_plan(true, 5534, start, 0, 0), (5120, 0, 0))
+  assert_eq(seal_plan(true, 29490, start, 5120, 4), (29184, 5120, 0))
+  assert_eq(seal_plan(true, 30000, start, 29184, 5), (29696, 5120, 5))
+  assert_eq(seal_plan(false, 30000, start, 29184, 5), (0, 0, 0))
+  assert_eq(seal_plan(true, 30000, 0, 5120, 4), (29696, 0, 4))
+}

@@ -190,7 +190,13 @@ test "the encoder orders parallel tool results by invocation ID and rejects brok
     "content": "second",
   })
   let plan = call_plan("auto")
-  let forward = encode(spec, [user, ask, a, b], plan~)
+  let user_start = Ref(0)
+  let forward = encode(spec, [user, ask, a, b], plan~, user_start~)
+  let before = Ref(0)
+  ignore(encode(spec, [user], plan~, user_start=before))
+  assert_true(before.val > 0)
+  assert_eq(user_start.val, before.val)
+  assert_eq(forward[user_start.val], 128803)
   let closed_plan = tool_plan({
     ..parse_chat({
       "model": MODEL,

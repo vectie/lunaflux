@@ -26,25 +26,26 @@ test "cold and restored prompts compete by remaining work and preserve interrupt
 }
 
 ///|
-test "a cold tool prompt skips a long queue without starving its head" {
+test "cold tool prompts keep arrival order while short suffixes can interrupt" {
   let q = PrefillTurns::new(8)
   for lane in 0..<6 {
     q.join(lane, 90000, 0)
   }
   assert_true(q.take(0))
   q.join(6, 24000, 0)
-  q.join(7, 3329, 0)
+  q.join(7, INTERACTIVE_ROWS, 0)
   q.step(0, CHUNK, 90000 - CHUNK, 3000UL)
   assert_true(q.interrupt(0))
   assert_true(q.take(7))
-  q.step(7, CHUNK, 3329 - CHUNK, 1000UL)
+  q.step(7, CHUNK, INTERACTIVE_ROWS - CHUNK, 1000UL)
   q.leave(7)
-  assert_true(q.take(6))
-  q.step(6, CHUNK, 24000 - CHUNK, 7000UL)
-  assert_true(q.interrupt(6))
   assert_true(q.take(0))
-  q.step(0, CHUNK, 90000 - 2 * CHUNK, 5000UL)
-  assert_true(q.interrupt(0))
+  q.step(0, CHUNK, 90000 - 2 * CHUNK, PREFILL_TURN_MS)
+  assert_false(q.interrupt(0))
+  for i in 0..<6 {
+    assert_eq(q.choose(), i)
+    q.leave(i)
+  }
   assert_true(q.take(6))
 }
 
@@ -68,7 +69,7 @@ test "prefer the shortest suffix, stable ties, and respect an almost done owner"
 test "a sustained stream of hits must return a chunk to the oldest lane" {
   let q = PrefillTurns::new(3)
   q.join(0, INPUT_LIMIT, 0)
-  q.join(1, DIRECT_KEYS, 2 * DIRECT_KEYS)
+  q.join(1, INTERACTIVE_ROWS, 2 * DIRECT_KEYS)
   q.join(2, 2 * CHUNK, DIRECT_KEYS)
   assert_true(q.take(2))
   q.step(2, CHUNK, CHUNK, PREFILL_TURN_MS)
@@ -80,8 +81,8 @@ test "a sustained stream of hits must return a chunk to the oldest lane" {
   q.step(2, CHUNK, 0, 1UL)
   q.leave(2)
   assert_true(q.take(1))
-  for i in 1..<=(DIRECT_KEYS / CHUNK) {
-    q.step(1, CHUNK, DIRECT_KEYS - i * CHUNK, 1UL)
+  for i in 1..<=(INTERACTIVE_ROWS / CHUNK) {
+    q.step(1, CHUNK, INTERACTIVE_ROWS - i * CHUNK, 2500UL)
   }
   q.leave(1)
   q.join(1, 2 * CHUNK, DIRECT_KEYS)

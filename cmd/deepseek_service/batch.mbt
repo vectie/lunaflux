@@ -2,6 +2,7 @@
 /// Only the holder of the prefill turn may borrow a queued request. The
 /// follower retains its own KV, Engram history, HTTP stream and checkpoint.
 priv struct WaitingPrompt {
+  shared : Int32
   ids : Array[Int32]
   history : Array[Int32]
   mut packed : Int32
@@ -44,6 +45,7 @@ fn Batch::new(width : Int32, enabled : Bool) -> Batch {
 fn WaitingPrompt::available(self : WaitingPrompt) -> Bool {
   let pos = self.history.length()
   pos == self.packed &&
+  (self.shared == 0 || pos + CHUNK < self.shared) &&
   pos + CHUNK <= DIRECT_KEYS &&
   self.ids.length() - pos > 2 * CHUNK
 }

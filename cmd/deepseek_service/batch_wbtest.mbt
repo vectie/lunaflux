@@ -2,18 +2,21 @@
 test "pack only complete cold chunks and leave the checkpoint to its owner" {
   let b = Batch::new(4, true)
   let small : WaitingPrompt = {
+    shared: 0,
     ids: Array::make(2 * CHUNK, 1),
     history: [],
     packed: 0,
     shared_ms: 0UL,
   }
   let p : WaitingPrompt = {
+    shared: 0,
     ids: Array::make(3 * CHUNK + 1, 1),
     history: [],
     packed: 0,
     shared_ms: 0UL,
   }
   b.waiting[0] = Some(p)
+  assert_false(({ ..p, shared: CHUNK, } : WaitingPrompt).available())
   b.waiting[1] = Some(small)
   b.waiting[2] = Some(p)
   assert_true(b.find(1) is Some((2, _)))
