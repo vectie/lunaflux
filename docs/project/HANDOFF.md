@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-23 · [DeepSeek prefill timeline](../DEEPSEEK_1214_EXPERT_FIX.md#query-reuse-in-tc32-attention)
+
+- Keep the 32-row `reduce` path as reference. `resident` opts both ranks into the TC32 query-reuse trial with plan code 4. It scored 23/28 but reached only 1,861.90 input tokens/s. The new symbols require a matching cubin. The peer compares the full prefill plan before the first exchange.
+- Profile the unscored warmup only. On both Sparks `nsys stop` finished the report and left the service live. The launcher may affect the first request after stopping. Use relative times within each trace. The machines' wall clocks differed by about nine seconds.
+- On the 3,059-token trace, routed Gate/Up and Down used 498–516 ms per rank. TC32 including replay used 63 ms. Before treating a long publisher as slow RoCE, match its ordinal across both traces and check the previous GPU idle interval. At publication 121 the two waits differed by 18.11 ms following an 18.17 ms difference in host gaps.
+
 ## 2026-12-23 · [DeepSeek 64-row expert jobs](../DEEPSEEK_1214_EXPERT_FIX.md#weight-reuse-in-routed-experts)
 
 - Keep `LUNAFLUX_PREFILL_PACK=reduce` as the speed reference. One `wide` pass scored 23/28 with the same answers, at 1,968.06 versus 1,973.20 input tokens/s. A smaller histogram grid alone does not establish a faster projection.

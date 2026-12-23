@@ -18,6 +18,7 @@ pub fn source() -> Bytes {
       sparse(),
       prefill_tc(),
       prefill_pair(),
+      attention_tc32(),
       vision(),
     ] {
     b.write_bytesview(@utf8.encode(part + "\n"))

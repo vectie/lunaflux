@@ -278,7 +278,9 @@ static void direct_equivalence(){
 }
 #include "deepseek_reduce_check.cuh"
 #include "deepseek_expert_check.cuh"
+#include "deepseek_attention_check.cuh"
 int main(int argc,char** argv){
+  bool attention=argc==4 && std::string(argv[3])=="verify-attention";
   bool verify=argc==4 && std::string(argv[3])=="verify";
   bool wide=argc==4 && std::string(argv[3])=="verify-wide";
   bool reduce=argc==4 && std::string(argv[3])=="verify-reduce";
@@ -287,12 +289,13 @@ int main(int argc,char** argv){
   bool packed=argc==5 && std::string(argv[4])=="packed";
   bool replay=argc==5 && std::string(argv[4])=="replay";
   if(argc!=4 && !sparse && !quad && !packed && !replay)return 1;
-  repeats=atoi(argv[3]);if(!verify && !reduce && !wide && repeats<1)return 1;
+  repeats=atoi(argv[3]);if(!verify && !reduce && !wide && !attention && repeats<1)return 1;
   CHECK(cuInit(0));CUdevice dev;CHECK(cuDeviceGet(&dev,0));CUcontext ctx;
   CHECK(cuDevicePrimaryCtxRetain(&ctx,dev));CHECK(cuCtxSetCurrent(ctx));
   for(int i=0;i<2;i++)CHECK(cuModuleLoad(&image[i],argv[1+i]));
-  if(verify || reduce || wide){
-    if(wide)wide_equivalence();
+  if(verify || reduce || wide || attention){
+    if(attention)attention_equivalence();
+    else if(wide)wide_equivalence();
     else if(reduce)reduce_equivalence();
     else {moe_equivalence();direct_equivalence();}
     for(auto p:pool)CHECK(cuMemFree(p));

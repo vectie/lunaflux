@@ -96,8 +96,7 @@ fn GPU::attention(
   g.project(a + "wkv", "in", "kv", 5120, 512)
   let slot = if g.tp >= 0 { l } else { l % 20 }
   let win = "window\{slot}"
-  // A single strip still needs the previous 127 keys when writing KV.
-  // Paired requests have two independent CHUNK-sized windows.
+  // Keep 127 prior keys for one strip, or two CHUNK windows for paired requests.
   let wide = g.batch.second < 0 && g.rows + KEEP > RING_BYTES / 1024
   if wide {
     g.emit("window_begin", 1, ["token", win, "linear_kv"], 128, 1, false)
@@ -143,8 +142,7 @@ fn GPU::attention(
       g.run("f16mv", 4, ["in", a + "indexer.weights_proj.weight", "iw"])
     }
     let stages = if l > 20 && !direct { 2 } else { 1 }
-    // index_score uses a grid-stride loop. Keep full occupancy across
-    // prefill stripes without launching the inactive second z plane.
+    // The grid-stride scorer fills the SMs without an inactive second z plane.
     let blocks = if g.rows >= KEEP { 256 } else { 1024 }
     if g.rows <= 32 {
       g.run(
@@ -223,7 +221,13 @@ fn GPU::attention(
   }
   let tc_attn = g.tp >= 0 && g.rows >= KEEP
   g.run(
-    if replay {
+    if tc_attn && g.pf.resident_attention && g.batch.second < 0 {
+      if replay {
+        "attend_replay_resident"
+      } else {
+        "attend_resident"
+      }
+    } else if replay {
       "attend_replay_tc32"
     } else if tc_attn {
       "attend_tc32"

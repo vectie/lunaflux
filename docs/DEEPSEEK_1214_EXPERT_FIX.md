@@ -10,6 +10,7 @@ Saving the receive address once per transfer reached **1,973.20 input tokens/s**
 | d3204b271 · fused reduction | 10.592 s | 20.478 s | 462.15 | 16/20 | 7/8 | 23/28 |
 | 143feb315 · saved RX slot | 2.512 s | 4.765 s | 1,973.20 | 16/20 | 7/8 | 23/28 |
 | 64-row expert trial | 2.525 s | 4.771 s | 1,968.06 | 16/20 | 7/8 | 23/28 |
+| 32-row resident Q trial | 2.930 s | 4.782 s | 1,861.90 | 16/20 | 7/8 | 23/28 |
 
 Revision `4935b6c7e` hit the output limit on every long case. The expert repair in `127a1a8ee` recovered the seven lost answers. Both later builds returned `6724,8159` on both timed prompts and stopped normally on all 29 requests. The new tests used LunaFlux exclusively, one pass per revision.
 
@@ -114,4 +115,38 @@ Use a named Nsight Systems session for the private service on each rank. Keep th
 3. Run `nsys stop --session=<rank-session>` on each rank and wait for both reports to finish writing. Check that the service is still healthy. Run the existing `once` pair with collection stopped. Preserve the profiling setup in the run metadata because the launcher can still affect performance.
 4. After restoring the normal service, inspect each report with `nsys stats --report cuda_gpu_kern_sum --format csv`. Separate routed projections, attention, dense projections, transfer waits and remaining kernels. Compare rank durations within the same strip. Summing both ranks double counts concurrent work.
 
-Only the start/stop lifecycle was checked on the build host in this iteration. Neither of the timings above includes an active profiler. No hardware breakdown is claimed here.
+## Query reuse in TC32 attention
+
+The [32-head attention kernel](../kernels/deepseek_v41_decode/attention_tc32.mbt) rotates Q in place. The query cannot be read until all eight warps finish that write. From this barrier onward each warp uses the same eight query fragments for every tile of 16 keys. Load the fragments once. Fill the two MMA operands directly from the same 16-byte aligned shared rows using `ldmatrix.x4` for K and `ldmatrix.x2.trans` for V. Keep the accumulation order, masks, online softmax and BF16 boundaries.
+
+In the SM121a candidate the legacy loop from 0x3bb0 to 0x5790 contains 32 scalar query loads. The new loop from 0x3af0 to 0x52b0 contains zero. All 32 precede its first iteration. The resident kernel uses 24 LDSM instructions, 124 registers, 28,800 bytes of shared memory and no register spills. This confirms the instruction change. Global loads can hit cache, so these counts cannot measure the reduction in DRAM traffic.
+
+The untimed [attention check](../benchmarks/gpu_pipeline/deepseek_attention_check.cuh) runs `deepseek_prefill_pair reference.cubin candidate.cubin verify-attention`. Both rank offsets on GB10 gave identical bytes for the rotated queries and outputs, including the inactive heads. The fixture covers 127 rows without pooled keys, 129 rows with pooling, a 1,024-row linear KV window and a 127-row replay crossing the ring boundary. Compute Sanitizer reported zero memory errors and zero leaked bytes.
+
+### Result and selection
+
+One LunaFlux pass on the same pair of GB10s used the same client and requests. Rank zero reached readiness in 186 s. Both ranks verified RoCE. The test binary routed single-request packed reductions to resident TC32. In the final selector this experiment requires `LUNAFLUX_PREFILL_PACK=resident` with FP8 enabled on both ranks. Peer code 4 distinguishes it from `reduce` (code 2), which retains the prior attention path. Paired requests retain their original kernels.
+
+All 29 uncached answers and stops matched the saved-slot build. The same five cases failed. Combined first-content latency increased from 7,277 to 7,712 ms, a throughput change of −5.64%. The 4,859-token prompt accounted for 418 of the 435 extra milliseconds. On that request server work went from 2,438 to 2,855 ms. On the 9,500-token request it went from 4,578 to 4,591 ms. Both reported zero queue time. The eight tokens after first content took 252 ms including stream close. A single observation with the profiler launcher attached cannot separate a kernel regression from a transient or tracing overhead. Leave the candidate opt-in.
+
+### Warmup timing by rank
+
+Both reports were captured during the unscored 3,059-token warmup. Nsight Systems 2025.3.2 stopped collection on both ranks before the timed pair. The table includes 2,779 GPU kernels per rank from the first kernel through the last prefill `tp_expert_scatter`. This covers 2,048 and 1,010 input rows plus 127 replay rows. Final-token processing and generation follow this interval. Per-rank times overlap. [Recorded sums and trace hashes](DEEPSEEK_1214_EXPERT_FIX.json) are under `runs.qtile.build.traces`.
+
+| Stage | Rank 0 ms | Rank 1 ms |
+|---|---:|---:|
+| Routed Gate/Up, grid X = 9 | 329.510 | 344.225 |
+| Routed Down, grid X = 40 | 168.175 | 171.734 |
+| Packed GEMMs | 182.290 | 181.898 |
+| BF16 publication including peer wait | 181.690 | 127.712 |
+| Engram projection | 148.983 | 145.495 |
+| Mix logits | 128.331 | 128.386 |
+| TC32 with replay | 63.149 | 63.028 |
+| Other kernels | 299.099 | 303.152 |
+| **Elapsed including gaps** | **1,566.061** | **1,548.571** |
+
+The four Engram calls use [a 32-row FP16 to BF16 loop](../kernels/deepseek_v41_decode/prefill_tc.mbt). Two calls with 64 row tiles consumed 98.523 ms on rank zero and two calls with 32 tiles consumed 50.460 ms. Routed experts account for 31.8% and 33.3% of elapsed time. Query reuse alone addresses roughly 4% of this measured interval.
+
+At the second strip, kernel 1,105 (`embed`) followed a 64.905 ms gap on rank zero and an 83.072 ms gap on rank one. Relative to the previous kernel's end, the first new CUDA API call started at +54.554 and +62.504 ms. Both ranks captured 1,688 launches. Ending graph capture took 0.027 and 10.185 ms respectively. At kernel 1,125, publication 121 took 18.804 and 0.690 ms. This is consistent with the earlier rank waiting for the later one. The API trace does not identify the CPU work before the first call. These measurements describe the warmup only.
+
+The full native run passed 5,734/5,744 tests with the same ten prior GLM failures. After isolating the experiment behind the plan selector, the warning-denied check and all 50 focused tests passed. OCI checks passed. Seven existing MoonBit file-length violations and three CUDA ABI file-length violations remain outside the edited files. Both original eight-lane service ranks returned to active status and restored 129 of 129 KV entries each.

@@ -23,6 +23,7 @@ priv struct PrefillPlan {
   pack : Bool
   fused_reduce : Bool
   wide_experts : Bool
+  resident_attention : Bool
   replay : Bool
 }
 
@@ -30,7 +31,9 @@ priv struct PrefillPlan {
 /// The packed field on LFV8 was a boolean. Code 2 changes the number of
 /// rendezvous, so both ranks must agree before publishing any payload.
 fn PrefillPlan::pack_code(self : PrefillPlan) -> Int32 {
-  if self.wide_experts {
+  if self.resident_attention {
+    4
+  } else if self.wide_experts {
     3
   } else if self.fused_reduce {
     2
@@ -58,7 +61,10 @@ fn prefill_plan(tp : Bool) -> PrefillPlan raise {
   let fp8 = tp && @env.get_env_var("LUNAFLUX_PREFILL_FP8") == Some("1")
   let mode = @env.get_env_var("LUNAFLUX_PREFILL_PACK")
   let wide_experts = fp8 && mode == Some("wide")
-  let fused_reduce = wide_experts || (fp8 && mode == Some("reduce"))
+  let resident_attention = fp8 && mode == Some("resident")
+  let fused_reduce = wide_experts ||
+    resident_attention ||
+    (fp8 && mode == Some("reduce"))
   let pack = fused_reduce || (fp8 && mode == Some("1"))
   let replay = cone && @env.get_env_var("LUNAFLUX_CED") == Some("replay")
   let plan = {
@@ -73,11 +79,12 @@ fn prefill_plan(tp : Bool) -> PrefillPlan raise {
     pack,
     fused_reduce,
     wide_experts,
+    resident_attention,
     replay,
   }
   if tp {
     println(
-      "prefill cone=\{cone} width=\{plan.width} heads=\{heads} fp8=\{fp8} packed=\{pack} replay=\{replay} fused_reduce=\{fused_reduce} wide_experts=\{wide_experts}",
+      "prefill cone=\{cone} width=\{plan.width} heads=\{heads} fp8=\{fp8} packed=\{pack} replay=\{replay} fused_reduce=\{fused_reduce} wide_experts=\{wide_experts} resident_attention=\{resident_attention}",
     )
   }
   plan
