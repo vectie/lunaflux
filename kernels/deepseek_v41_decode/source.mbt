@@ -17,6 +17,7 @@ pub fn source() -> Bytes {
       dspark(),
       sparse(),
       prefill_tc(),
+      dense_prefill(),
       prefill_pair(),
       attention_tc32(),
       vision(),

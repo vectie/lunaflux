@@ -1,6 +1,6 @@
 # DeepSeek 1214 · TP2 prefill correctness
 
-Saving the receive address once per transfer reached **1,973.20 input tokens/s** on two GB10 Sparks. That is 42.0% faster than the repaired expert baseline. The 2,500 target remains open. All 29 answers matched that baseline, including the same five errors. [Client responses, server records, checks and artifact identities](DEEPSEEK_1214_EXPERT_FIX.json)
+The dense prefill plan reached **2,033.56 input tokens/s** in one pass on two GB10 Sparks. This improves on the saved-slot result by 3.06%. All 29 answers matched that baseline, including the same five errors. Reaching 2,500 requires saving another 1,317.4 ms across the two timed inputs. [Client responses, server records, checks and artifact identities](DEEPSEEK_1214_EXPERT_FIX.json)
 
 | LunaFlux build | 4,859 first content | 9,500 first content | Effective input tokens/s | Short | Long | Total |
 |---|---:|---:|---:|---:|---:|---:|
@@ -11,6 +11,7 @@ Saving the receive address once per transfer reached **1,973.20 input tokens/s**
 | 143feb315 · saved RX slot | 2.512 s | 4.765 s | 1,973.20 | 16/20 | 7/8 | 23/28 |
 | 64-row expert trial | 2.525 s | 4.771 s | 1,968.06 | 16/20 | 7/8 | 23/28 |
 | 32-row resident Q trial | 2.930 s | 4.782 s | 1,861.90 | 16/20 | 7/8 | 23/28 |
+| 128-row Engram and packed HC | 2.430 s | 4.631 s | **2,033.56** | 16/20 | 7/8 | 23/28 |
 
 Revision `4935b6c7e` hit the output limit on every long case. The expert repair in `127a1a8ee` recovered the seven lost answers. Both later builds returned `6724,8159` on both timed prompts and stopped normally on all 29 requests. The new tests used LunaFlux exclusively, one pass per revision.
 
@@ -150,3 +151,31 @@ The four Engram calls use [a 32-row FP16 to BF16 loop](../kernels/deepseek_v41_d
 At the second strip, kernel 1,105 (`embed`) followed a 64.905 ms gap on rank zero and an 83.072 ms gap on rank one. Relative to the previous kernel's end, the first new CUDA API call started at +54.554 and +62.504 ms. Both ranks captured 1,688 launches. Ending graph capture took 0.027 and 10.185 ms respectively. At kernel 1,125, publication 121 took 18.804 and 0.690 ms. This is consistent with the earlier rank waiting for the later one. The API trace does not identify the CPU work before the first call. These measurements describe the warmup only.
 
 The full native run passed 5,734/5,744 tests with the same ten prior GLM failures. After isolating the experiment behind the plan selector, the warning-denied check and all 50 focused tests passed. OCI checks passed. Seven existing MoonBit file-length violations and three CUDA ABI file-length violations remain outside the edited files. Both original eight-lane service ranks returned to active status and restored 129 of 129 KV entries each.
+
+## Engram and branch mixing
+
+On the prior warmup, Engram projection and mix logits took 277.314 ms on rank zero and 273.881 ms on rank one. The [dense prefill plan](../cmd/deepseek_service/cone.mbt) retains the saved receive pointer, 32-row routed experts and original TC32 kernels. Select `LUNAFLUX_PREFILL_PACK=dense` with TP2 and FP8 on both ranks. The peer checks plan code 5. Use a cubin containing all three new symbols.
+
+- [Engram](../kernels/deepseek_v41_decode/dense_prefill.mbt) projects 128 input rows and 128 output channels per CTA. Two shared tiles stage FP16 weights and BF16 inputs with asynchronous copies. Eight warps read the tiles with matrix loads. Invalid input rows receive zeros and never store. Each rank still writes its own 12,800 channels with a 25,600-channel stride. FP16 conversion, K16 accumulation order and BF16 output rounding match the old projection. The SM121a kernel uses 94 registers and 40 KiB of shared memory without spills.
+- [Branch mixing](../cmd/deepseek_service/packed_prefill.mbt) converts the two 24 × 20,480 FP32 matrices per backbone layer into three BF16 planes of eight channels at startup. This uses 78,643,200 extra bytes per rank (75 MiB). The original matrices remain available for decode. The [prefill kernel](../kernels/deepseek_v41_decode/prefill_tc.mbt) preserves the FP32 squared norm tree and fills channels 24–31 of the second MMA tile with zeros. In the candidate cubin, the unpacked and packed versions have eight static HMMA instructions each. The counts of LDG.E instructions are 81 and 33, and F2FP counts are 32 and zero. These static counts do not establish an equivalent reduction in memory traffic.
+
+The [untimed check](../benchmarks/gpu_pipeline/deepseek_dense_check.cuh) uses `deepseek_prefill_pair reference.cubin candidate.cubin verify-dense`. The reference was the previous cubin's original `f16mv_tp_eng_mma32` and `mix_logits_mma16` symbols. All 25 mixing values per row matched for 127, 128, 129, 1,010 and 2,048 rows. Engram matched for both rank offsets across all 12,800 local channels at the three boundary lengths and the first 512 channels at the two longer lengths. The untouched peer half and one extra guard row were included. Compute Sanitizer memcheck on GB10 reported zero errors or leaked bytes.
+
+### Dense trial on the two Sparks
+
+The unprofiled run used the same client and 32,768-token test pool as the saved-slot reference. A single uncached sequence covered 26 quality cases, one excluded warmup and the two timed prompts. Each rank reported `dense_tiles=true`, `resident_attention=false`, `wide_experts=false` and 368 packed matrices occupying 3,544,186,880 bytes. Rank zero became ready after 185 s versus 188 s previously. The public service configuration stayed unchanged.
+
+| Input tokens | First content before → after | Server work before → after | Queue | Remaining four tokens and close |
+|---:|---:|---:|---:|---:|
+| 4,859 | 2,512 → 2,430 ms | 2,438 → 2,354 ms | 0 ms | 113 ms |
+| 9,500 | 4,765 → 4,631 ms | 4,578 → 4,441 ms | 0 ms | 122 ms |
+
+The two first-content latencies sum to 7,061 ms. Backend work fell by 221 ms and the client sum fell by 216 ms. The remaining eight generated tokens took 235 ms including stream close, too short to estimate sustained decode throughput. Both prompts returned `6724,8159` with the same speculative acceptance counts and normal stops. All six other long cases also saw lower first-content latency.
+
+On the 20 short prompts (13–35 tokens), median first content went from 191.5 to 190 ms, mean from 194.25 to 211.30 ms, and maximum from 268 to 380 ms. Eight were slower, including q15 at +195 ms. These sizes do not dispatch either new projection. This one pass cannot establish a cause or a repeatable tail-latency change. Keep `dense` as the opt-in reference for the next long-input experiment.
+
+The warning-denied native check, all 50 focused tests and OCI packaging passed. The full native run passed 5,734 of 5,744 tests. The ten GLM failure records matched the prior run after sorting. The debt and CUDA ABI checks reported the same seven MoonBit and three native file-length violations. The original service resumed with eight lanes, and both ranks restored 132 of 132 cache entries.
+
+### Remaining work
+
+The measured end-to-end gap is 18.66% of the current first-content time. The earlier warmup places routed expert weights first for investigation. The [packet decoder](../kernels/deepseek_v41_decode/mma.mbt) rebuilds both halves after the packed FMA. In the dense SM121a cubin, the HB6 K32 body (offsets 0x0870 through 0x20a0) includes 65 PRMT, 71 SHF, 32 IDP, 16 HFMA2, 16 F2FP and eight QMMA instructions. Check whether retaining packed pairs removes redundant permutations while preserving the eight FP8 operand bytes per lane. These are static instruction counts. This run did not profile individual kernels or time another engine.

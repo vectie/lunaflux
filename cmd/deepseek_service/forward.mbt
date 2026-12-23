@@ -100,7 +100,12 @@ fn GPU::branch(g : GPU, p : String, which : String) -> Unit raise {
   let key = p + "hc_" + which
   g.run("collapse", 1, ["x", "mix", p + which + "_norm.weight", "in"])
   if g.tp >= 0 && g.rows >= KEEP {
-    g.run("mix_logits_mma16", 1, ["x", key + "_fn", "mix", "token"], reuse=16)
+    let packed = "bf16/" + key + "_fn"
+    if g.pf.dense_tiles && g.regions.get(packed) is Some(_) {
+      g.run("mix_bf16_mma16", 1, ["x", packed, "mix", "token"], reuse=16)
+    } else {
+      g.run("mix_logits_mma16", 1, ["x", key + "_fn", "mix", "token"], reuse=16)
+    }
   } else if g.tp >= 0 || g.rows > 1 {
     g.run("mix_logits_n", 25, ["x", key + "_fn", "mix", "token"], reuse=g.rows)
   } else {
@@ -170,7 +175,14 @@ fn GPU::plan(
       g.exchange("tp_eng", "eng\{l}")
       let en = p + "engram."
       if g.tp >= 0 {
-        if g.rows >= KEEP {
+        if g.rows >= KEEP && g.pf.dense_tiles {
+          g.run(
+            "prefill_eng_bf16",
+            100,
+            ["eng\{l}", en + "wkv.weight", "eng_out", "link", "token"],
+            reuse=128,
+          )
+        } else if g.rows >= KEEP {
           g.run(
             "f16mv_tp_eng_mma32",
             200,

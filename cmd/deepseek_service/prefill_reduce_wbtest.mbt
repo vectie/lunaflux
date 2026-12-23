@@ -24,11 +24,15 @@ test "packed peer plan distinguishes fused and legacy publications" {
     fused_reduce: true,
     wide_experts: false,
     resident_attention: false,
+    dense_tiles: false,
     replay: true,
   }
   let legacy = { ..pf, fused_reduce: false, }
   let wide = { ..pf, wide_experts: true, }
   let resident = { ..pf, resident_attention: true, }
+  let dense = { ..pf, dense_tiles: true, }
+  assert_eq(dense.pack_code(), 5)
+  assert_eq(dense.expert_tile(2048, false), 32)
   assert_eq(resident.pack_code(), 4)
   assert_eq(resident.expert_tile(2048, false), 32)
   assert_eq(wide.pack_code(), 3)

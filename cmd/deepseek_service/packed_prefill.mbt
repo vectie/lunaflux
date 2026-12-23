@@ -24,6 +24,16 @@ fn GPU::pack_prefill(g : GPU) -> Unit raise {
   let mut bytes = 0L
   g.buffer("x_e4", g.scratch_rows() * 4 * 4096)
   for layer in 0..<40 {
+    if g.pf.dense_tiles {
+      for which in ["attn", "ffn"] {
+        let key = "layers.\{layer}.hc_\{which}_fn"
+        let dst = "bf16/" + key
+        let size = 24 * 4 * 5120 * 2
+        g.buffer(dst, size)
+        bytes += size.to_int64()
+        g.emit("pack_mix_bf16", 3, [key, dst], 4 * 5120 / 128, 1, false)
+      }
+    }
     for (name, k, n, planes) in packed_shapes(layer) {
       let w = "layers.\{layer}.attn." + name
       let hb = g.bits[w]

@@ -84,7 +84,8 @@ fn prefill_tc() -> String {
     $|}
     $|// Tensor Core 16-row mix_logits: 4 warps = 2 M-tiles (0..15, 16..23) x 2 N-groups (0..7, 8..15).
     $|// Computes exact FP32 squared norm p[row*25+24] in the same pass with zero extra x reads.
-    $|OP mix_logits_mma16(const B* __restrict__ x,const float* __restrict__ fn,float* p,const int* tok){
+    $|template<bool Packed>
+    $|__device__ __forceinline__ void mix_tc16(const B* __restrict__ x,const float* fn,const uint2* packed,float* p,const int* tok){
     $|  const int warp=threadIdx.x>>5, lane=threadIdx.x&31;
     $|  const int gid=lane>>2, tig=lane&3;
     $|  const int mw=warp&1, nw=warp>>1;
@@ -92,23 +93,33 @@ fn prefill_tc() -> String {
     $|  const int total_rows=tok[3];
     $|  if(r0>=total_rows)return;
     $|  float d0=0.f,d1=0.f,d2=0.f,d3=0.f, sq=0.f;
-    $|  const float* f0=(m0+gid<24)?(fn+(long long)(m0+gid)*(4*H)):nullptr;
-    $|  const float* f1=(m0+gid+8<24)?(fn+(long long)(m0+gid+8)*(4*H)):nullptr;
+    $|  const float* f0=(!Packed && m0+gid<24)?(fn+(long long)(m0+gid)*(4*H)):nullptr;
+    $|  const float* f1=(!Packed && m0+gid+8<24)?(fn+(long long)(m0+gid+8)*(4*H)):nullptr;
     $|  const B* xr=(r0+gid<total_rows)?(x+(long long)(r0+gid)*(4*H)):nullptr;
-    $|  #pragma unroll 2
+    $|  #pragma unroll 8
     $|  for(int i=0;i<4*H;i+=16){
     $|    unsigned a0=0u,a1=0u,a2=0u,a3=0u;
-    $|    if(f0){
-    $|      __nv_bfloat162 h0=__float22bfloat162_rn(make_float2(__ldg(f0+i+2*tig),__ldg(f0+i+2*tig+1)));
-    $|      __nv_bfloat162 h2=__float22bfloat162_rn(make_float2(__ldg(f0+i+2*tig+8),__ldg(f0+i+2*tig+9)));
-    $|      a0=*reinterpret_cast<unsigned*>(&h0);
-    $|      a2=*reinterpret_cast<unsigned*>(&h2);
-    $|    }
-    $|    if(f1){
-    $|      __nv_bfloat162 h1=__float22bfloat162_rn(make_float2(__ldg(f1+i+2*tig),__ldg(f1+i+2*tig+1)));
-    $|      __nv_bfloat162 h3=__float22bfloat162_rn(make_float2(__ldg(f1+i+2*tig+8),__ldg(f1+i+2*tig+9)));
-    $|      a1=*reinterpret_cast<unsigned*>(&h1);
-    $|      a3=*reinterpret_cast<unsigned*>(&h3);
+    $|    if constexpr(Packed){
+    $|      const uint2* q=packed+((2*mw)*(4*H/16)+i/16)*32+lane;
+    $|      uint2 lo=__ldg(q);
+    $|      a0=lo.x;a2=lo.y;
+    $|      if(!mw){
+    $|        uint2 hi=__ldg(q+(4*H/16)*32);
+    $|        a1=hi.x;a3=hi.y;
+    $|      }
+    $|    }else{
+    $|      if(f0){
+    $|        __nv_bfloat162 h0=__float22bfloat162_rn(make_float2(__ldg(f0+i+2*tig),__ldg(f0+i+2*tig+1)));
+    $|        __nv_bfloat162 h2=__float22bfloat162_rn(make_float2(__ldg(f0+i+2*tig+8),__ldg(f0+i+2*tig+9)));
+    $|        a0=*reinterpret_cast<unsigned*>(&h0);
+    $|        a2=*reinterpret_cast<unsigned*>(&h2);
+    $|      }
+    $|      if(f1){
+    $|        __nv_bfloat162 h1=__float22bfloat162_rn(make_float2(__ldg(f1+i+2*tig),__ldg(f1+i+2*tig+1)));
+    $|        __nv_bfloat162 h3=__float22bfloat162_rn(make_float2(__ldg(f1+i+2*tig+8),__ldg(f1+i+2*tig+9)));
+    $|        a1=*reinterpret_cast<unsigned*>(&h1);
+    $|        a3=*reinterpret_cast<unsigned*>(&h3);
+    $|      }
     $|    }
     $|    unsigned b0=0u,b1=0u;
     $|    if(xr){
@@ -133,6 +144,12 @@ fn prefill_tc() -> String {
     $|    sq+=__shfl_xor_sync(0xffffffff,sq,2);
     $|    if(tig==0 && r0+gid<total_rows)p[(r0+gid)*25+24]=sq;
     $|  }
+    $|}
+    $|OP mix_logits_mma16(const B* __restrict__ x,const float* __restrict__ fn,float* p,const int* tok){
+    $|  mix_tc16<false>(x,fn,nullptr,p,tok);
+    $|}
+    $|OP mix_bf16_mma16(const B* x,const uint2* fn,float* p,const int* tok){
+    $|  mix_tc16<true>(x,nullptr,fn,p,tok);
     $|}
     $|// Vectorized uint4 prefill attention (rows >= 32 only; decode keeps exact serial attend).
     $|OP attend_prefill_u4(const int* t,B* q,const B* window,const B* pooled,const float* sink,const int* sel,B* out){

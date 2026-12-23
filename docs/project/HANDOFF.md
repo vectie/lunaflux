@@ -1,5 +1,11 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-23 · [DeepSeek dense projections](../DEEPSEEK_1214_EXPERT_FIX.md#engram-and-branch-mixing)
+
+- The fastest single pass is now `LUNAFLUX_PREFILL_PACK=dense` with FP8 and replay, 2,033.56 input tokens/s. Use peer code 5 on both ranks. Look for 368 startup packs and 3,544,186,880 bytes per rank. The extra 80 planes use 75 MiB. Keep decode weights available for the smaller shapes. The former 32-row `reduce` reference measured 1,973.20.
+- `verify-dense` checks the mixing norm alongside its logits and checks both rank offsets for Engram. A partial last tile must zero unused inputs and preserve the adjacent output row and the other rank's channels. For a 128-row CTA keep the 25,600-channel physical stride.
+- 29 answers and stops matched the reference in the only timed pass. The mean over 20 short cases rose even though the median changed by less than two milliseconds. Neither new projection executes on these cases. A single pass gives no estimate of run-to-run variance.
+
 ## 2026-12-23 · [DeepSeek prefill timeline](../DEEPSEEK_1214_EXPERT_FIX.md#query-reuse-in-tc32-attention)
 
 - Keep the 32-row `reduce` path as reference. `resident` opts both ranks into the TC32 query-reuse trial with plan code 4. It scored 23/28 but reached only 1,861.90 input tokens/s. The new symbols require a matching cubin. The peer compares the full prefill plan before the first exchange.
