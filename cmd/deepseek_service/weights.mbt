@@ -153,12 +153,16 @@ fn GPU::emit(
     grid_x=blocks,
     grid_y=height,
     grid_z=slots,
-    block_x=if symbol == "tp_publish_bf16" {
+    block_x=if symbol == "tp_publish_bf16" ||
+      symbol == "tp_publish_f32" ||
+      symbol == "mix_bf16_dec_split16" ||
+      symbol == "mix_split16" {
       32
     } else if symbol.has_prefix("transform") ||
       symbol.has_prefix("swiglu_transform") ||
       symbol == "pack_hx_e4_sh_down" ||
       symbol == "combine_tp_shared" ||
+      symbol == "tp_sum_dec_add" ||
       symbol.has_prefix("tp_sum_pack_") ||
       symbol.has_prefix("tp_sum_add_") ||
       symbol.has_prefix("tp_sum_bf16_pack_") ||
@@ -167,6 +171,7 @@ fn GPU::emit(
       symbol.has_suffix("_mma16") ||
       symbol.has_prefix("dequant_") ||
       symbol == "f16mv_router_96" ||
+      symbol == "f16mv_mtp_gate_5" ||
       symbol.has_prefix("mat_") {
       128
     } else {
@@ -304,7 +309,7 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
   if g.tp >= 0 {
     g.buffer("split", 6 * 7 * 4 * 5120 * 4)
     g.view_slice("shared_split", "split", 1548288, 1892352)
-    g.buffer("mix_tmp", 2 * 6 * 25 * 4)
+    g.buffer("mix_tmp", 16 * 6 * 25 * 4)
   }
   g.buffer("oa_sum", 20480 * width)
   if g.pf.fused_reduce {
@@ -323,6 +328,7 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
     g.buffer("mtp_dkv", 5 * 512 * 2)
     g.buffer("mtp_token", 5 * 4 * 4)
     g.buffer("mtp_ids", (6 + 5) * 4)
+    g.buffer("tp_rx", 8)
     for m in 0..<3 {
       g.buffer("mtp_ring\{m}", RING_BYTES)
     }

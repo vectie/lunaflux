@@ -31,6 +31,18 @@ fn GPU::project(
     slots~,
   )
   if g.split_k && g.rows <= 6 && n != 129280 {
+    // wq_b (k=1280, n=32768, 16384/rank -> 128 CTAs = 2.67 waves on 48 SMs):
+    // run directly without Split-K or mat_merge (unified across widths 1..6).
+    if g.tp >= 0 && slots == 1 && k == 1280 && n == 32768 {
+      let hb = g.bits.get(w).unwrap_or(10)
+      g.run(
+        "mat_wqb_tp_\{g.rows}_hb\{hb}",
+        128,
+        [g.shard, w, "hx", y, "link"],
+        reuse=g.rows,
+      )
+      return
+    }
     let width = if slots == 14 || n == 32768 { n / 2 } else { n }
     let parts = if slots == 8 || (slots == 1 && n <= 5120) { 16 } else { 4 }
     let reuse = if g.rows >= 2 && g.rows <= 6 && (slots == 1 || slots == 8) {

@@ -30,6 +30,19 @@ fn tp() -> String {
     $|  const uint4* slot=exchange_pair(p,gridDim.y*(H/8));
     $|  if(!threadIdx.x)*received=slot;
     $|}
+    $|// Multi-CTA FP32 decode reduction publisher + saved-slot adder (no per-channel LD.E.STRONG.SYS).
+    $|OP tp_publish_f32(const Pair* p,const uint4** received){
+    $|  if(blockIdx.y)return;
+    $|  const uint4* slot=exchange_pair(p,gridDim.y*(H/4));
+    $|  if(!threadIdx.x)*received=slot;
+    $|}
+    $|OP tp_sum_dec_add(const uint4* const* received,float* x){
+    $|  int row=blockIdx.y, col=blockIdx.x*128+threadIdx.x;
+    $|  const float4* peer=reinterpret_cast<const float4*>(*received)+(long long)row*(H/4);
+    $|  float4* dst=reinterpret_cast<float4*>(x+(long long)row*H);
+    $|  float4 a=dst[col], b=peer[col];
+    $|  dst[col]=make_float4(a.x+b.x,a.y+b.y,a.z+b.z,a.w+b.w);
+    $|}
     $|__device__ __forceinline__ float peer_bf16(const uint4* const* received,int j){
     $|  return float(reinterpret_cast<const B*>(*received)[j]);
     $|}

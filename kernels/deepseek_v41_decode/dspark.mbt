@@ -130,6 +130,31 @@ fn dspark() -> String {
     $|  for(int j=16;j;j>>=1)v+=__shfl_xor_sync(0xffffffff,v,j);
     $|  if(!(threadIdx.x&31))y[m]=B(v);
     $|}
+    $|// Batched 5-row DSpark gate projection (grid_x=32, block_x=128 = 4 outputs/CTA, reads w once!).
+    $|OP f16mv_mtp_gate_5(const B* x,const __half* w,B* y){
+    $|  int m=blockIdx.x*4+(threadIdx.x>>5);
+    $|  const uint4* wv=reinterpret_cast<const uint4*>(w+(long long)m*H);
+    $|  float v0=0.f,v1=0.f,v2=0.f,v3=0.f,v4=0.f;
+    $|  for(int i=threadIdx.x&31;i<H/8;i+=32){
+    $|    uint4 wb=__ldg(wv+i);
+    $|    const __half* wp=reinterpret_cast<const __half*>(&wb);
+    $|    float wf[8];
+    $|    #pragma unroll
+    $|    for(int q=0;q<8;q++)wf[q]=float(wp[q]);
+    $|    auto acc=[&](int r,float& v){
+    $|      uint4 xb=__ldg(reinterpret_cast<const uint4*>(x+(long long)r*H)+i);
+    $|      const B* xp=reinterpret_cast<const B*>(&xb);
+    $|      #pragma unroll
+    $|      for(int q=0;q<8;q++)v=fmaf(float(xp[q]),wf[q],v);
+    $|    };
+    $|    acc(0,v0); acc(1,v1); acc(2,v2); acc(3,v3); acc(4,v4);
+    $|  }
+    $|  auto put=[&](int r,float v){
+    $|    for(int j=16;j;j>>=1)v+=__shfl_xor_sync(0xffffffff,v,j);
+    $|    if(!(threadIdx.x&31))y[r*128+m]=B(v);
+    $|  };
+    $|  put(0,v0); put(1,v1); put(2,v2); put(3,v3); put(4,v4);
+    $|}
     $|// Top-3 router over 128 MTP experts; pads slots 3..5 with -1 / 0.f for grouped MoE reuse.
     $|OP select3_128(const B* logits,const __half* bias,int* ids,float* weight){
     $|  logits+=blockIdx.y*128;ids+=blockIdx.y*6;weight+=blockIdx.y*6;

@@ -231,11 +231,15 @@ fn GPU::attention(
       "attend_replay_tc32"
     } else if tc_attn {
       "attend_tc32"
+    } else if g.tp >= 0 && g.rows <= 6 {
+      "attend_decode_quad"
     } else {
       "attend"
     },
     if replay || tc_attn {
       1
+    } else if g.tp >= 0 && g.rows <= 6 {
+      8
     } else {
       64
     },

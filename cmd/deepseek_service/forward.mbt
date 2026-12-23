@@ -89,6 +89,11 @@ fn GPU::exchange(g : GPU, symbol : String, key : String) -> Unit raise {
         g.emit(symbol + "_exchange", 1, ["link"], n, 1, false)
         g.emit(symbol + "_receive", 1, args, n, 1, false)
       }
+    } else if symbol == "tp_sum" {
+      // Multi-CTA parallel pack + saved-slot RoCE publisher + parallel FP32 add for decode (1..6 rows).
+      g.run("tp_sum_pack_0", 10, ["link", "token", key])
+      g.emit("tp_publish_f32", 1, ["link", "tp_rx"], g.rows, 1, false)
+      g.run("tp_sum_dec_add", 10, ["tp_rx", key])
     } else {
       g.run(symbol, 1, ["link", "token", key], reuse=g.rows)
     }
@@ -99,19 +104,27 @@ fn GPU::exchange(g : GPU, symbol : String, key : String) -> Unit raise {
 fn GPU::branch(g : GPU, p : String, which : String) -> Unit raise {
   let key = p + "hc_" + which
   g.run("collapse", 1, ["x", "mix", p + which + "_norm.weight", "in"])
+  let packed = "bf16/" + key + "_fn"
   if g.tp >= 0 && g.rows >= KEEP {
-    let packed = "bf16/" + key + "_fn"
     if g.pf.dense_tiles && g.regions.get(packed) is Some(_) {
       g.run("mix_bf16_mma16", 1, ["x", packed, "mix", "token"], reuse=16)
     } else {
       g.run("mix_logits_mma16", 1, ["x", key + "_fn", "mix", "token"], reuse=16)
     }
+    g.run("mix", 1, [key + "_base", key + "_scale", "mix"])
+  } else if g.tp >= 0 &&
+    g.rows <= 6 &&
+    g.pf.dense_tiles &&
+    g.regions.get(packed) is Some(_) {
+    g.emit("mix_bf16_dec_split16", 3, ["x", packed, "mix_tmp", "token"], 16, 1, false)
+    g.run("mix_split16", 1, [key + "_base", key + "_scale", "mix_tmp", "mix"])
   } else if g.tp >= 0 || g.rows > 1 {
     g.run("mix_logits_n", 25, ["x", key + "_fn", "mix", "token"], reuse=g.rows)
+    g.run("mix", 1, [key + "_base", key + "_scale", "mix"])
   } else {
     g.run("mix_logits", 25, ["x", key + "_fn", "mix"])
+    g.run("mix", 1, [key + "_base", key + "_scale", "mix"])
   }
-  g.run("mix", 1, [key + "_base", key + "_scale", "mix"])
 }
 
 ///|

@@ -30,7 +30,7 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
     g.project(a + "wo_a", "attention", "oa", 4096, 1024, slots=8)
     g.project(a + "wo_b", "oa", "out", 8192, 5120)
     g.branch(p, "ffn")
-    g.run("f16mv_mtp_gate", 16, ["in", f + "gate.weight", "router"])
+    g.run("f16mv_mtp_gate_5", 32, ["in", f + "gate.weight", "router"], reuse=5)
     g.run("select3_128", 1, ["router", f + "gate.bias", "ids", "prob"])
     g.run(
       "group_experts",

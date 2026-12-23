@@ -38,15 +38,41 @@ fn branches() -> String {
     $|}
     $|// The pre coefficients for the collapse belong to the preceding site.
     $|OP collapse(const B* x,const float* prior,const B* norm,B* y){
-    $|  x+=blockIdx.y*4*H;prior+=blockIdx.y*25;y+=blockIdx.y*H;
-    $|  float s=0;
-    $|  FOR(i,H){
-    $|    float t=0;
-    $|    for(int j=0;j<4;j++) t+=prior[j]*float(x[j*H+i]);
-    $|    y[i]=B(t);t=float(y[i]);s+=t*t;
+    $|  x+=(long long)blockIdx.y*4*H;prior+=blockIdx.y*25;y+=(long long)blockIdx.y*H;
+    $|  float p0=prior[0],p1=prior[1],p2=prior[2],p3=prior[3];
+    $|  float s=0.f;
+    $|  const uint4* x0=reinterpret_cast<const uint4*>(x);
+    $|  const uint4* x1=reinterpret_cast<const uint4*>(x+H);
+    $|  const uint4* x2=reinterpret_cast<const uint4*>(x+2*H);
+    $|  const uint4* x3=reinterpret_cast<const uint4*>(x+3*H);
+    $|  uint4* yv=reinterpret_cast<uint4*>(y);
+    $|  for(int i=threadIdx.x;i<H/8;i+=blockDim.x){
+    $|    uint4 a0=__ldg(x0+i),a1=__ldg(x1+i),a2=__ldg(x2+i),a3=__ldg(x3+i);
+    $|    const B* b0=reinterpret_cast<const B*>(&a0);
+    $|    const B* b1=reinterpret_cast<const B*>(&a1);
+    $|    const B* b2=reinterpret_cast<const B*>(&a2);
+    $|    const B* b3=reinterpret_cast<const B*>(&a3);
+    $|    uint4 out;
+    $|    B* ob=reinterpret_cast<B*>(&out);
+    $|    #pragma unroll
+    $|    for(int q=0;q<8;q++){
+    $|      float t=p0*float(b0[q])+p1*float(b1[q])+p2*float(b2[q])+p3*float(b3[q]);
+    $|      ob[q]=B(t);
+    $|      float u=float(ob[q]);
+    $|      s+=u*u;
+    $|    }
+    $|    yv[i]=out;
     $|  }
     $|  float inv=rsqrtf(sum256(s)/H+1.e-20f);
-    $|  FOR(i,H)y[i]=B(float(y[i])*inv*float(norm[i]));
+    $|  const uint4* nv=reinterpret_cast<const uint4*>(norm);
+    $|  for(int i=threadIdx.x;i<H/8;i+=blockDim.x){
+    $|    uint4 cur=yv[i], nw=__ldg(nv+i);
+    $|    B* cb=reinterpret_cast<B*>(&cur);
+    $|    const B* nb=reinterpret_cast<const B*>(&nw);
+    $|    #pragma unroll
+    $|    for(int q=0;q<8;q++)cb[q]=B(float(cb[q])*inv*float(nb[q]));
+    $|    yv[i]=cur;
+    $|  }
     $|}
     $|OP mix_logits(const B* x,const float* fn,float* p){
     $|  x+=blockIdx.y*4*H;p+=blockIdx.y*25;

@@ -151,6 +151,80 @@ fn prefill_tc() -> String {
     $|OP mix_bf16_mma16(const B* x,const uint2* fn,float* p,const int* tok){
     $|  mix_tc16<true>(x,nullptr,fn,p,tok);
     $|}
+    $|// 48-CTA (3 groups x 16 K-splits, 1 warp/CTA) BF16 Tensor Core decode mix_logits (rows <= 6).
+    $|OP mix_bf16_dec_split16(const B* __restrict__ x,const uint2* __restrict__ packed,float* p_tmp,const int* tok){
+    $|  const int lane=threadIdx.x&31, gid=lane>>2, tig=lane&3;
+    $|  const int grp=blockIdx.x, part=blockIdx.y;
+    $|  const int total_rows=tok[3];
+    $|  const int k_start=part*80, k_end=k_start+80;
+    $|  float d0=0.f,d1=0.f,d2=0.f,d3=0.f,sq=0.f;
+    $|  const B* xr=(gid<total_rows)?(x+(long long)gid*(4*H)):nullptr;
+    $|  const uint2* qp=packed+grp*(4*H/16)*32+lane;
+    $|  #pragma unroll 4
+    $|  for(int kt=k_start;kt<k_end;kt++){
+    $|    uint2 lo=__ldg(qp+kt*32);
+    $|    unsigned b0=0u,b1=0u;
+    $|    if(xr){
+    $|      int i=kt*16;
+    $|      b0=__ldg(reinterpret_cast<const unsigned*>(xr+i+2*tig));
+    $|      b1=__ldg(reinterpret_cast<const unsigned*>(xr+i+2*tig+8));
+    $|      if(grp==0){
+    $|        const B* p0=reinterpret_cast<const B*>(&b0);
+    $|        const B* p1=reinterpret_cast<const B*>(&b1);
+    $|        float x0=float(p0[0]),x1=float(p0[1]),x2=float(p1[0]),x3=float(p1[1]);
+    $|        sq+=x0*x0+x1*x1+x2*x2+x3*x3;
+    $|      }
+    $|    }
+    $|    asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};"
+    $|      :"+f"(d0),"+f"(d1),"+f"(d2),"+f"(d3):"r"(lo.x),"r"(0u),"r"(lo.y),"r"(0u),"r"(b0),"r"(b1));
+    $|  }
+    $|  float* dst=p_tmp+part*(6*25);
+    $|  int ra=2*tig, rb=ra+1;
+    $|  if(ra<total_rows)dst[ra*25+grp*8+gid]=d0;
+    $|  if(rb<total_rows)dst[rb*25+grp*8+gid]=d1;
+    $|  if(grp==0){
+    $|    sq+=__shfl_xor_sync(0xffffffff,sq,1);
+    $|    sq+=__shfl_xor_sync(0xffffffff,sq,2);
+    $|    if(tig==0 && gid<total_rows)dst[gid*25+24]=sq;
+    $|  }
+    $|}
+    $|OP mix_split16(const float* base,const float* scale,const float* p_tmp,float* p){
+    $|  int r=blockIdx.y;
+    $|  p+=r*25;
+    $|  int lane=threadIdx.x;
+    $|  if(lane<25){
+    $|    float s=0.f;
+    $|    #pragma unroll
+    $|    for(int k=0;k<16;k++)s+=p_tmp[(k*6+r)*25+lane];
+    $|    p[lane]=s;
+    $|  }
+    $|  __syncwarp();
+    $|  float inv=rsqrtf(p[24]/(4*H)+1.e-20f);
+    $|  if(lane<24){
+    $|    int j=lane;
+    $|    float z=p[j]*inv*scale[j<4?0:j<8?1:2]+base[j];
+    $|    p[j]=j<4?sig(z)+1.e-6f:j<8?2*sig(z):z;
+    $|  }
+    $|  __syncwarp();
+    $|  if(lane>=16)return;
+    $|  int row=lane&12, col=lane&3;
+    $|  float v=p[8+lane],peak=-INFINITY;
+    $|  #pragma unroll
+    $|  for(int j=0;j<4;j++)peak=fmaxf(peak,__shfl_sync(65535,v,row+j));
+    $|  v=expf(v-peak);
+    $|  float sum=0.f;
+    $|  #pragma unroll
+    $|  for(int j=0;j<4;j++)sum+=__shfl_sync(65535,v,row+j);
+    $|  v=v/sum+1.e-6f;
+    $|  #pragma unroll 2
+    $|  for(int k=0;k<39;k++){
+    $|    float den=1.e-6f;
+    $|    #pragma unroll
+    $|    for(int j=0;j<4;j++)den+=__shfl_sync(65535,v,(k&1)?row+j:col+4*j);
+    $|    v/=den;
+    $|  }
+    $|  p[8+lane]=v;
+    $|}
     $|// Vectorized uint4 prefill attention (rows >= 32 only; decode keeps exact serial attend).
     $|OP attend_prefill_u4(const int* t,B* q,const B* window,const B* pooled,const float* sink,const int* sel,B* out){
     $|  t+=blockIdx.y*4;q+=(long long)blockIdx.y*32768;out+=(long long)blockIdx.y*32768;sel+=blockIdx.y*512;

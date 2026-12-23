@@ -70,6 +70,26 @@ fn split() -> String {
       )
     }
   }
+  let wqb_head =
+    $|// Non-split wq_b for decode widths 1..6: grid_x=128 already saturates 48 SMs (2.67 waves),
+    $|// eliminating 4x Split-K partial DRAM writes and 43 mat_merge launches per decode step.
+    $|template<int R,int HB>
+    $|__device__ __forceinline__ void mat_wqb_tp_hb(const char* b,const Matrix* m,const __half* hx,B* y,const Pair* p){
+    $|  int shift=int(p->rank)*16384;
+    $|  Matrix d=m[0];
+    $|  const auto tr=reinterpret_cast<const unsigned*>(b+d.tr);
+    $|  const auto sv=reinterpret_cast<const __half*>(b+d.sv)+shift;
+    $|  dot_mma<HB,R,false,4>(tr,hx,sv,y+shift,1280,32768,1,shift,32768);
+    $|}
+    $|
+  sb.write_string(wqb_head)
+  for r in [1, 2, 3, 4, 5, 6] {
+    for hb in [5, 6, 8, 10, 12] {
+      sb.write_string(
+        "OP mat_wqb_tp_\{r}_hb\{hb}(const char* b,const Matrix* m,const __half* hx,B* y,const Pair* p){mat_wqb_tp_hb<\{r},\{hb}>(b,m,hx,y,p);}\n",
+      )
+    }
+  }
   let tail =
     $|OP mat_merge(const char* b,const Matrix* m,const int* ids,const float* tmp,B* out,const Pair* p){
     $|  int rank=p->rank,z=gridDim.z;

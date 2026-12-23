@@ -21,7 +21,9 @@ fn reduce_stripes(rows : Int32) -> Array[(Int32, Int32)] {
 fn GPU::reduce_views(g : GPU) -> Unit raise {
   // One device pointer per ordered TP stream. The scatter consumes it
   // before the next publisher can advance either alternating RX slot.
-  g.buffer("tp_rx", 8)
+  if g.regions.get("tp_rx") is None {
+    g.buffer("tp_rx", 8)
+  }
   for (base, n) in reduce_stripes(g.pf.width) {
     for
       (key, stride) in [

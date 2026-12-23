@@ -42,6 +42,7 @@ fn mma() -> String {
     $|    }
     $|  }
     $|};
+    $|__device__ __forceinline__ void store_wht128(const float* row,const __half* sv,B* y);
     $|template<int HB,int R,bool Partial=false,int Depth=2>
     $|__device__ __forceinline__ void dot_mma(
     $|    const unsigned* __restrict__ tr,const __half* __restrict__ hx,
@@ -51,7 +52,6 @@ fn mma() -> String {
     $|  const int warp=threadIdx.x>>5, wtid=threadIdx.x&31;
     $|  const int gid=wtid>>2, tig=wtid&3;
     $|  __shared__ float out_s[R][128];
-    $|  __shared__ float tmp[128];
     $|  __shared__ __align__(16) unsigned stage[4][2][2*words];
     $|  float d[2][4]={};
     $|  const int base_tile=blockIdx.x*8+offset/16+warp*2;
@@ -100,15 +100,17 @@ fn mma() -> String {
     $|    if(r1<R){out_s[r1][c0]=d[ti][1];out_s[r1][c0+8]=d[ti][3];}
     $|  }
     $|  __syncthreads();
-    $|  #pragma unroll
-    $|  for(int r=0;r<R;r++){
+    $|  if constexpr(Partial){
     $|    int c=blockIdx.x*128+threadIdx.x;
-    $|    if constexpr(Partial){
+    $|    #pragma unroll
+    $|    for(int r=0;r<R;r++){
     $|      if(c<width)reinterpret_cast<float*>(y)[(long long)r*(full?full:width)+c]=out_s[r][threadIdx.x];
-    $|    }else{
-    $|      if(c+offset<n){
-    $|        float v=wht(out_s[r][threadIdx.x],tmp);
-    $|        y[(long long)r*stride*(full?full:n)+c]=B((v*(1.f/128.f))*float(__ldg(sv+c)));
+    $|    }
+    $|  }else{
+    $|    int base=blockIdx.x*128;
+    $|    if(base+offset<n){
+    $|      for(int r=warp;r<R;r+=4){
+    $|        store_wht128(out_s[r],sv+base,y+(long long)r*stride*(full?full:n)+base);
     $|      }
     $|    }
     $|  }
