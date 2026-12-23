@@ -1,5 +1,10 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-23 · [Direct routed expert packets](../DEEPSEEK_1214_EXPERT_FIX.md#direct-routed-expert-packets)
+
+- Rebuild the SM121a cubin on both ranks. Plan code 5 and the pack count remain unchanged. The grouped FP8 kernel now reads adjacent producer bits directly and stages a full K32 tile per warp. The last window needs a clamped third word even though the excess bits are unused. Commit an empty group for the final asynchronous wait.
+- Use `verify-packets` for a like-size comparison across cubins. `verify-wide` changes the tile size as well. HB5 and HB6 matched byte for byte for both rank offsets and both tile sizes. One uncached `dense` pass measured 2,146.66 input tokens/s with the same 29 answers and stop reasons as dceb0bd45. The two server work intervals account for 370 of 372 ms saved. Another 945.4 ms is needed for 2,500.
+
 ## 2026-12-23 · [DeepSeek dense projections](../DEEPSEEK_1214_EXPERT_FIX.md#engram-and-branch-mixing)
 
 - The fastest single pass is now `LUNAFLUX_PREFILL_PACK=dense` with FP8 and replay, 2,033.56 input tokens/s. Use peer code 5 on both ranks. Look for 368 startup packs and 3,544,186,880 bytes per rank. The extra 80 planes use 75 MiB. Keep decode weights available for the smaller shapes. The former 32-row `reduce` reference measured 1,973.20.

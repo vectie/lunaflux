@@ -1,6 +1,6 @@
 # DeepSeek 1214 · TP2 prefill correctness
 
-The dense prefill plan reached **2,033.56 input tokens/s** in one pass on two GB10 Sparks. This improves on the saved-slot result by 3.06%. All 29 answers matched that baseline, including the same five errors. Reaching 2,500 requires saving another 1,317.4 ms across the two timed inputs. [Client responses, server records, checks and artifact identities](DEEPSEEK_1214_EXPERT_FIX.json)
+Direct routed expert packets with dense prefill reached **2,146.66 input tokens/s** in one pass on two GB10 Sparks, up 5.56% from the previous dense build. All 29 answers and stop reasons matched, including the same five errors. Reaching 2,500 requires saving another 945.4 ms across the two timed inputs. [Client responses, server records, checks and artifact identities](DEEPSEEK_1214_EXPERT_FIX.json)
 
 | LunaFlux build | 4,859 first content | 9,500 first content | Effective input tokens/s | Short | Long | Total |
 |---|---:|---:|---:|---:|---:|---:|
@@ -11,7 +11,8 @@ The dense prefill plan reached **2,033.56 input tokens/s** in one pass on two GB
 | 143feb315 · saved RX slot | 2.512 s | 4.765 s | 1,973.20 | 16/20 | 7/8 | 23/28 |
 | 64-row expert trial | 2.525 s | 4.771 s | 1,968.06 | 16/20 | 7/8 | 23/28 |
 | 32-row resident Q trial | 2.930 s | 4.782 s | 1,861.90 | 16/20 | 7/8 | 23/28 |
-| 128-row Engram and packed HC | 2.430 s | 4.631 s | **2,033.56** | 16/20 | 7/8 | 23/28 |
+| 128-row Engram and packed HC | 2.430 s | 4.631 s | 2,033.56 | 16/20 | 7/8 | 23/28 |
+| Direct routed expert packets | 2.308 s | 4.381 s | **2,146.66** | 16/20 | 7/8 | 23/28 |
 
 Revision `4935b6c7e` hit the output limit on every long case. The expert repair in `127a1a8ee` recovered the seven lost answers. Both later builds returned `6724,8159` on both timed prompts and stopped normally on all 29 requests. The new tests used LunaFlux exclusively, one pass per revision.
 
@@ -179,3 +180,45 @@ The warning-denied native check, all 50 focused tests and OCI packaging passed. 
 ### Remaining work
 
 The measured end-to-end gap is 18.66% of the current first-content time. The earlier warmup places routed expert weights first for investigation. The [packet decoder](../kernels/deepseek_v41_decode/mma.mbt) rebuilds both halves after the packed FMA. In the dense SM121a cubin, the HB6 K32 body (offsets 0x0870 through 0x20a0) includes 65 PRMT, 71 SHF, 32 IDP, 16 HFMA2, 16 F2FP and eight QMMA instructions. Check whether retaining packed pairs removes redundant permutations while preserving the eight FP8 operand bytes per lane. These are static instruction counts. This run did not profile individual kernels or time another engine.
+
+## Direct routed expert packets
+
+The [grouped FP8 kernel](../kernels/deepseek_v41_decode/mma_emit.mbt) originally decoded four adjacent pairs per lane and exchanged them within a group of four lanes. The new reader starts at the two producing lanes instead. Consumers 0 and 2 read producers 0 and 1. Consumers 1 and 3 read producers 2 and 3. The second pair of consumers advances by HB bits, corresponding to two values. Two funnel shifts assemble a 64-bit window from the circular stream. For HB6 the final 16-bit code starts at bit 39. Clamp the unused last read to keep it inside the packet.
+
+The byte sum, half-precision fused multiply-add and saturating FP8 conversion retain the original rounding. A packed half pair goes straight from FMA to FP8 conversion. Each warp asynchronously stages both K16 halves of the next K32 tile while consuming the current tile. An empty final group drains the last load. The projection grid, FP32 accumulation order, activation layout and on-disk weights are unchanged.
+
+### SM121a disassembly
+
+These counts cover the 32-row kernels from their K32 loop target through the back edge, inclusive. Old offsets were 0x0870–0x20a0 and new offsets were 0x0a10–0x1ce0. They describe the static code, including predicates. They do not measure cycles or memory transactions.
+
+| Per loop or launch | Dense reference | HB5 direct | HB6 direct |
+|---|---:|---:|---:|
+| Instructions in loop | 388 | 302 | 302 |
+| Byte permutations | 65 | 24 | 24 |
+| Lane shuffles | 16 | 0 | 0 |
+| Funnel shifts | 71 | 65 | 61 |
+| Shared reads | 8 | 15 | 15 |
+| FP8 tensor instructions | 8 | 8 | 8 |
+| Registers per thread | 80 | 72 | 72 |
+| Shared bytes per CTA | 5,120 / 5,248 | 7,040 | 7,552 |
+
+All four compiled projections (two tile sizes and two weight widths) had zero spill loads or stores. The 64-row variants used 128 registers each.
+
+The [driver fixture](../benchmarks/gpu_pipeline/deepseek_expert_check.cuh) now accepts matching or different tile sizes. Run `deepseek_prefill_pair reference.cubin candidate.cubin verify-packets` to compare like sizes across revisions. `verify-wide` retains the 32-to-64 comparison. The untimed GB10 run accounted for each of 774 picks exactly once across 30 jobs at width 32 and 18 at width 64. Gate/Up and Down matched byte for byte at both rank offsets, both widths and both tile sizes. Compute Sanitizer memcheck reported zero errors and zero leaked bytes.
+
+### One uncached pass on .178 and .179
+
+The trial used the same `dense` plan as dceb0bd45. Both ranks reported 368 prepacked matrices, 3,544,186,880 bytes and verified TP2 RoCE. The client used the same inputs and ordering. No profiler ran in the timed pass. Each answer matched the previous build, including the warmup excluded from the score. All requests stopped normally. The two timed responses each generated five tokens with three accepted proposals.
+
+| Prompt | Client first text before → after | Server work before → after | Queue | Time from first text to close |
+|---:|---:|---:|---:|---:|
+| 4,859 | 2,430 → 2,308 ms | 2,354 → 2,234 ms | 0 ms | 154 ms |
+| 9,500 | 4,631 → 4,381 ms | 4,441 → 4,191 ms | 0 ms | 130 ms |
+
+Of the 372 ms saved to first text, 370 ms came from the server work intervals. The two tails took 284 ms combined, up from 235 ms. Eight remaining tokens cannot establish decode speed. Four of the other six long cases improved. The 637- and 3,579-token cases took 45 and 53 ms longer respectively. Median first text over 20 short cases went from 190 to 183 ms, mean from 211.30 to 192.25 ms and maximum from 380 to 284 ms. Eight short cases took longer. These lengths bypass the changed kernels.
+
+The target allows 5,743.6 ms for 14,359 tokens. From 6,689 ms, another 14.13% must come out of the elapsed time. Even eliminating all 264 ms outside the server work intervals would leave 681.4 ms to save. The current evidence establishes the combined result. It cannot separate the effects of direct packet reads and asynchronous staging.
+
+The native warning-denied check, 50 focused tests and OCI checks passed. The full native run passed 5,734 of 5,744 tests. All ten GLM failures matched the previous log after sorting. The file-length gates still flag seven MoonBit and three native files outside this change. The trial used temporary services and left the installed binaries unchanged.
+
+The original eight-lane service passed its health check after the trial. Both ranks restored 135 of 135 KV entries.

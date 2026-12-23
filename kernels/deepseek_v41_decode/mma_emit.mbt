@@ -256,17 +256,69 @@ fn mma_emit() -> String {
     $|}
     $|// K32 B fragments are already paired by the activation transform.
     $|#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 1200
+    $|// The FP8 MMA consumes two values from each of two neighboring EXL3 lanes.
+    $|// Read the producing pair directly. Within each group of four consumers,
+    $|// lanes 0/2 read pair 0,1 and lanes 1/3 read pair 2,3. Lanes 2/3 select
+    $|// values 2,3 and 6,7 instead of 0,1 and 4,5.
+    $|template<int HB>
+    $|struct RoutedPacket {
+    $|  static_assert(HB==5 || HB==6);
+    $|  int w0,w1,w2;
+    $|  unsigned skip;
+    $|
+    $|  __device__ __forceinline__ RoutedPacket(int lane){
+    $|    int src=(lane&~3)+2*(lane&1);
+    $|    int bit=src*4*HB+HB/2-16+((lane&2)?HB:0);
+    $|    int word=bit>>5;
+    $|    w0=word<0?4*HB-1:word;
+    $|    w1=word+1;
+    $|    // A window ending on the last bit never consumes the next word.
+    $|    w2=min(word+2,4*HB-1);
+    $|    skip=bit&31;
+    $|  }
+    $|
+    $|  template<int Shift>
+    $|  __device__ __forceinline__ static unsigned code(unsigned a,unsigned b){
+    $|    static_assert(Shift+16<=64);
+    $|    unsigned state;
+    $|    if constexpr(Shift<32)state=__funnelshift_l(b,a,Shift)>>16;
+    $|    else state=(b<<(Shift-32))>>16;
+    $|    return __dp4a(state*0x83DCD12Du,0x01010101u,0x6400u);
+    $|  }
+    $|
+    $|  template<int Shift>
+    $|  __device__ __forceinline__ static unsigned short pair(unsigned a,unsigned b){
+    $|    constexpr int delta=(HB+1)/2;
+    $|    unsigned codes=__byte_perm(code<Shift>(a,b),code<Shift+delta>(a,b),0x5410);
+    $|    // Keep the packed register intact between FMA and FP8 conversion.
+    $|    unsigned scale=__half_as_ushort(__float2half_rn(0.00676727294921875f))*0x10001u;
+    $|    unsigned bias=__half_as_ushort(__float2half_rn(-10.3828125f))*0x10001u;
+    $|    unsigned f;
+    $|    unsigned short e4;
+    $|    asm("fma.rn.f16x2 %0,%1,%2,%3;":"=r"(f):"r"(codes),"r"(scale),"r"(bias));
+    $|    asm("cvt.rn.satfinite.e4m3x2.f16x2 %0,%1;":"=h"(e4):"r"(f));
+    $|    return e4;
+    $|  }
+    $|
+    $|  __device__ __forceinline__ uint2 read(const unsigned* p) const {
+    $|    unsigned a=__funnelshift_l(p[w1],p[w0],skip);
+    $|    unsigned b=__funnelshift_l(p[w2],p[w1],skip);
+    $|    // Four codes advance 2*HB bits. The next producer starts 4*HB
+    $|    // bits later. The widest window is 39 + 16 bits for HB6.
+    $|    return make_uint2(__byte_perm(pair<0>(a,b),pair<4*HB>(a,b),0x5410),
+    $|                      __byte_perm(pair<2*HB>(a,b),pair<6*HB>(a,b),0x5410));
+    $|  }
+    $|};
     $|template<int HB,int Groups>
     $|__device__ __forceinline__ void dot_mma_grouped_e4_u8(
     $|    const unsigned* __restrict__ tr,const unsigned char* __restrict__ hx_e4,
     $|    const __half* sv,B* y,int k,int n,int full,int shift,int os,
     $|    int cnt,const int* s_ri,const int* s_ds,const int* s_hs){
     $|  constexpr int words=HB*4;
-    $|  constexpr int depth=2;
     $|  const int warp=threadIdx.x>>5, wtid=threadIdx.x&31;
     $|  const int gid=wtid>>2, tig=wtid&3;
     $|  __shared__ float out_s[8][128];
-    $|  __shared__ __align__(16) unsigned stage[4][2*words];
+    $|  __shared__ __align__(16) unsigned stage[4][2][4*words];
     $|  const int base_tile=blockIdx.x*8+warp*2;
     $|  const int nt=n/16;
     $|  const unsigned* first=tr+base_tile*words;
@@ -279,42 +331,44 @@ fn mma_emit() -> String {
     $|    int m=g*8+gid;
     $|    offsets[g]=m<cnt?s_hs[m]*k:-1;
     $|  }
-    $|  uint4 ring[depth];
-    $|  #pragma unroll
-    $|  for(int z=0;z<depth;z++){
-    $|    if(wtid<words/2)ring[z]=__ldg((const uint4*)(first+(long long)nt*words*z)+wtid);
-    $|  }
+    $|  // One warp stages two adjacent output tiles for both K16 halves.
+    $|  // Each lane copies at most 16 bytes. The two stages never alias.
+    $|  RoutedPacket<HB> packet(wtid);
+    $|  const int stride=nt*words;
+    $|  const int half_k=wtid>=words/2;
+    $|  const int src=half_k*stride+4*(wtid-half_k*(words/2));
+    $|  auto load=[&](int slot,int q){
+    $|    if(wtid<words && q<k){
+    $|      unsigned sm=__cvta_generic_to_shared(stage[warp][slot]+4*wtid);
+    $|      const unsigned* gm=first+src+(q/16)*stride;
+    $|      asm volatile("cp.async.cg.shared.global [%0],[%1],16;"::"r"(sm),"l"(gm):"memory");
+    $|    }
+    $|    asm volatile("cp.async.commit_group;":::"memory");
+    $|  };
+    $|  load(0,0);
+    $|  #pragma unroll 1
     $|  for(int q=0;q<k;q+=32){
-    $|    unsigned paL0=0u,paL1=0u,paR0=0u,paR1=0u;
+    $|    int slot=(q/32)&1;
+    $|    load(1-slot,q+32);
+    $|    asm volatile("cp.async.wait_group 1;":::"memory");
+    $|    __syncwarp();
+    $|    const unsigned* t=stage[warp][slot];
+    $|    uint2 l0=packet.read(t),r0=packet.read(t+words);
+    $|    uint2 l1=packet.read(t+2*words),r1=packet.read(t+3*words);
+    $|    __syncwarp();
     $|    #pragma unroll
-    $|    for(int z=0;z<2;z++){
-    $|      int i=q+16*z;
-    $|      __syncwarp();
-    $|      if(wtid<words/2){
-    $|        ((uint4*)stage[warp])[wtid]=ring[z];
-    $|        if(i+32<k)ring[z]=__ldg((const uint4*)(first+(long long)nt*words*(i/16+2))+wtid);
-    $|      }
-    $|      __syncwarp();
-    $|      Packet<HB> left(stage[warp],wtid),right(stage[warp]+words,wtid);
-    $|      unsigned fl[4], fr[4];
-    $|      left.fragments(fl); right.fragments(fr);
-    $|      unsigned loL=e4_fragment(fl[0],fl[1]),hiL=e4_fragment(fl[2],fl[3]);
-    $|      unsigned loR=e4_fragment(fr[0],fr[1]),hiR=e4_fragment(fr[2],fr[3]);
-    $|      if(!z){paL0=loL;paL1=hiL;paR0=loR;paR1=hiR;continue;}
-    $|      #pragma unroll
-    $|      for(int g=0;g<Groups;g++){
-    $|        uint2 v=offsets[g]<0?make_uint2(0,0):
-    $|          __ldg(reinterpret_cast<const uint2*>(hx_e4+offsets[g]+q)+tig);
-    $|        auto &a=d[g][0], &b=d[g][1];
-    $|        asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 "
-    $|          "{%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};"
-    $|          :"+f"(a[0]),"+f"(a[1]),"+f"(a[2]),"+f"(a[3])
-    $|          :"r"(paL0),"r"(paL1),"r"(loL),"r"(hiL),"r"(v.x),"r"(v.y));
-    $|        asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 "
-    $|          "{%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};"
-    $|          :"+f"(b[0]),"+f"(b[1]),"+f"(b[2]),"+f"(b[3])
-    $|          :"r"(paR0),"r"(paR1),"r"(loR),"r"(hiR),"r"(v.x),"r"(v.y));
-    $|      }
+    $|    for(int g=0;g<Groups;g++){
+    $|      uint2 v=offsets[g]<0?make_uint2(0,0):
+    $|        __ldg(reinterpret_cast<const uint2*>(hx_e4+offsets[g]+q)+tig);
+    $|      auto &a=d[g][0], &b=d[g][1];
+    $|      asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 "
+    $|        "{%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};"
+    $|        :"+f"(a[0]),"+f"(a[1]),"+f"(a[2]),"+f"(a[3])
+    $|        :"r"(l0.x),"r"(l0.y),"r"(l1.x),"r"(l1.y),"r"(v.x),"r"(v.y));
+    $|      asm volatile("mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 "
+    $|        "{%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};"
+    $|        :"+f"(b[0]),"+f"(b[1]),"+f"(b[2]),"+f"(b[3])
+    $|        :"r"(r0.x),"r"(r0.y),"r"(r1.x),"r"(r1.y),"r"(v.x),"r"(v.y));
     $|    }
     $|  }
     $|  int r0=2*tig, r1=r0+1, c=blockIdx.x*128;

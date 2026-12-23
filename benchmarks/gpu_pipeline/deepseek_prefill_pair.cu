@@ -285,13 +285,14 @@ int main(int argc,char** argv){
   bool attention=argc==4 && std::string(argv[3])=="verify-attention";
   bool verify=argc==4 && std::string(argv[3])=="verify";
   bool wide=argc==4 && std::string(argv[3])=="verify-wide";
+  bool packets=argc==4 && std::string(argv[3])=="verify-packets";
   bool reduce=argc==4 && std::string(argv[3])=="verify-reduce";
   bool sparse=argc==5 && std::string(argv[4])=="sparse";
   bool quad=argc==5 && std::string(argv[4])=="quad";
   bool packed=argc==5 && std::string(argv[4])=="packed";
   bool replay=argc==5 && std::string(argv[4])=="replay";
   if(argc!=4 && !sparse && !quad && !packed && !replay)return 1;
-  bool checking=verify || reduce || wide || attention || dense_check;
+  bool checking=verify || reduce || wide || attention || dense_check || packets;
   repeats=atoi(argv[3]);if(!checking && repeats<1)return 1;
   CHECK(cuInit(0));CUdevice dev;CHECK(cuDeviceGet(&dev,0));CUcontext ctx;
   CHECK(cuDevicePrimaryCtxRetain(&ctx,dev));CHECK(cuCtxSetCurrent(ctx));
@@ -299,7 +300,11 @@ int main(int argc,char** argv){
   if(checking){
     if(dense_check)dense_equivalence();
     else if(attention)attention_equivalence();
-    else if(wide)wide_equivalence();
+    else if(wide)expert_equivalence(32,64);
+    else if(packets){
+      expert_equivalence(32,32);
+      expert_equivalence(64,64);
+    }
     else if(reduce)reduce_equivalence();
     else {moe_equivalence();direct_equivalence();}
     for(auto p:pool)CHECK(cuMemFree(p));
