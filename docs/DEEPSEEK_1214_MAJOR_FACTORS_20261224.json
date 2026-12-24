@@ -1,0 +1,244 @@
+{
+  "case_id": "1214-step-20261224-six-row",
+  "sample": "32 six-row steps x 40 layers per rank, paired N=1280. Excludes three-row tail and draft. Device durations, not wall-time savings.",
+  "time": "ms per six-row step unless stated",
+  "quartile_order": [
+    "lead_to_first_consumer_us",
+    "target_kernel_us",
+    "same_step_layer_lf_kernel_us",
+    "tf_prefetch_start_to_second_consumer_end_us",
+    "sum_two_tf_consumers_us"
+  ],
+  "sites": {
+    "X": "Q-A + KV then Q-B; compare Q-B, omit layer 0",
+    "O": "O-A then O-B; compare O-A",
+    "F": "Gate/Up then Down; compare Gate/Up"
+  },
+  "sha256": {
+    "lf_cubin": "b32ba1d1a1dde02588416dd567c21612e8743a4c18636aba8ea8869c7794f79d",
+    "tf_dense3": "85c1f01c5bc1bdece716d31fc48cad599904e6d201778aa5885610a6a9d35aae",
+    "tf_x3ld_epi": "fd08c747347532fec2e25afc78b23decc4c866ba5149ce9eb33762ba679161d0",
+    "lf0": "4e5ffc2adaee5a36a4c5a17e3bc610a8ed8f5697a08b3d1bd15d7747af214224",
+    "lf1": "1b89fcfa5a2dc1715ace82d43c803f5811efce6ce3c11f9aceb4004da570d5c6",
+    "tf0": "8b57d21b3a17b562e0b66d3e3a77fa00841524d0e9a83792f63bd49917eb6ec8",
+    "tf1": "f24358df3379981c73aa09d3730efc4496fd56323b4104d5e5595399e83932ff"
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "lf_ms": {
+        "qa_plus_kv": 1.643403,
+        "qb": 3.582352,
+        "oa": 2.439575,
+        "ob": 2.459433,
+        "gu_full": 18.155596,
+        "down_full": 8.90208,
+        "gu_routed": 16.302263,
+        "gu_shared": 1.680579,
+        "gu_merge": 0.172754,
+        "down_routed": 7.896662
+      },
+      "tf_ms": {
+        "qa_plus_kv": 0.751761,
+        "qb": 1.980977,
+        "oa": 2.160483,
+        "ob": 1.548811,
+        "gu_full": 14.331176,
+        "down_full": 8.130025
+      },
+      "lf_routed_only_slower": {
+        "gu": 1193,
+        "down": 480
+      },
+      "prefetch": {
+        "X": {
+          "sites": 1248,
+          "raw_ms": 4.444998,
+          "overlap_ms": 4.28951,
+          "uncovered_ms": 0.155488,
+          "overlap_pct": 96.502,
+          "per_quartile": 312,
+          "short_lead_us": [
+            40.733,
+            56.637,
+            89.889,
+            122.009,
+            75.296
+          ],
+          "long_lead_us": [
+            101.996,
+            40.123,
+            89.66,
+            167.291,
+            59.134
+          ],
+          "tf_layers_faster": 37,
+          "lf_paired_layers_faster": 21
+        },
+        "O": {
+          "sites": 1280,
+          "raw_ms": 3.395894,
+          "overlap_ms": 3.326702,
+          "uncovered_ms": 0.069192,
+          "overlap_pct": 97.962,
+          "per_quartile": 320,
+          "short_lead_us": [
+            29.512,
+            61.383,
+            61.116,
+            129.869,
+            99.803
+          ],
+          "long_lead_us": [
+            45.216,
+            46.753,
+            60.737,
+            132.898,
+            87.034
+          ],
+          "tf_layers_faster": 38,
+          "lf_paired_layers_faster": 21
+        },
+        "F": {
+          "sites": 1280,
+          "raw_ms": 3.354557,
+          "overlap_ms": 3.248619,
+          "uncovered_ms": 0.105938,
+          "overlap_pct": 96.842,
+          "per_quartile": 320,
+          "short_lead_us": [
+            73.818,
+            357.807,
+            451.915,
+            637.822,
+            563.465
+          ],
+          "long_lead_us": [
+            120.857,
+            365.927,
+            457.467,
+            691.583,
+            570.199
+          ],
+          "tf_layers_faster": 16,
+          "lf_paired_layers_faster": 17
+        },
+        "total": {
+          "sites": 3808,
+          "raw_ms": 11.195449,
+          "overlap_ms": 10.864831,
+          "uncovered_ms": 0.330618,
+          "overlap_pct": 97.047
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "lf_ms": {
+        "qa_plus_kv": 1.659291,
+        "qb": 3.585876,
+        "oa": 2.47525,
+        "ob": 2.529836,
+        "gu_full": 18.086948,
+        "down_full": 8.902772,
+        "gu_routed": 16.229713,
+        "gu_shared": 1.686744,
+        "gu_merge": 0.170492,
+        "down_routed": 7.911496
+      },
+      "tf_ms": {
+        "qa_plus_kv": 0.776643,
+        "qb": 2.102594,
+        "oa": 2.251587,
+        "ob": 1.550839,
+        "gu_full": 14.393078,
+        "down_full": 8.146336
+      },
+      "lf_routed_only_slower": {
+        "gu": 1182,
+        "down": 439
+      },
+      "prefetch": {
+        "X": {
+          "sites": 1248,
+          "raw_ms": 4.440025,
+          "overlap_ms": 4.275841,
+          "uncovered_ms": 0.164185,
+          "overlap_pct": 96.302,
+          "per_quartile": 312,
+          "short_lead_us": [
+            37.947,
+            58.223,
+            89.888,
+            121.458,
+            77.647
+          ],
+          "long_lead_us": [
+            102.361,
+            41.539,
+            90.515,
+            169.217,
+            60.741
+          ],
+          "tf_layers_faster": 36,
+          "lf_paired_layers_faster": 20
+        },
+        "O": {
+          "sites": 1280,
+          "raw_ms": 3.365273,
+          "overlap_ms": 3.295072,
+          "uncovered_ms": 0.070201,
+          "overlap_pct": 97.914,
+          "per_quartile": 320,
+          "short_lead_us": [
+            27.074,
+            63.592,
+            62.198,
+            129.791,
+            102.141
+          ],
+          "long_lead_us": [
+            41.698,
+            47.661,
+            61.575,
+            130.347,
+            87.996
+          ],
+          "tf_layers_faster": 39,
+          "lf_paired_layers_faster": 31
+        },
+        "F": {
+          "sites": 1280,
+          "raw_ms": 3.362012,
+          "overlap_ms": 3.247297,
+          "uncovered_ms": 0.114715,
+          "overlap_pct": 96.588,
+          "per_quartile": 320,
+          "short_lead_us": [
+            74.053,
+            357.163,
+            449.586,
+            634.179,
+            559.622
+          ],
+          "long_lead_us": [
+            123.792,
+            364.01,
+            452.078,
+            692.096,
+            567.753
+          ],
+          "tf_layers_faster": 16,
+          "lf_paired_layers_faster": 18
+        },
+        "total": {
+          "sites": 3808,
+          "raw_ms": 11.16731,
+          "overlap_ms": 10.818209,
+          "uncovered_ms": 0.349101,
+          "overlap_pct": 96.874
+        }
+      }
+    }
+  ]
+}

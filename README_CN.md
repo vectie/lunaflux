@@ -1,6 +1,8 @@
+<img align="right" src="assets/lunaflux.svg" width="88" height="88" alt="LunaFlux" />
+
 # LunaFlux
 
-[English](README.md)
+[English](README.md) · [线上版本与源码](docs/PRODUCTION_SOURCE.md)
 
 LunaFlux 是基于 MoonBit 构建的高吞吐语言模型推理引擎。它将已批准的模型制品与本地加速器封装为有界流式推理服务，核心机制涵盖前缀感知调度、确定性分页 KV 内存、连续批处理以及面向分块的精简算子层，整个主路径完全脱离 Python 运行时与历史兼容包袱。
 

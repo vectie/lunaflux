@@ -1,0 +1,320 @@
+--- a/cmd/deepseek_service/abc.mbt
++++ b/cmd/deepseek_service/abc.mbt
+@@ -17,6 +17,13 @@
+ fn GPU::abc_init(g : GPU) -> Unit raise {
+   g.buffer("abc_tmp", 4 * 1024 * 1024)
+   g.buffer("abc_diff",16)
++  g.buffer("tri_ticket",333*4)
++  g.buffer("tri_down",6*7*1152*2)
++  g.buffer("tri_msg",32)
++  g.buffer("tri_dummy",16)
++  g.buffer("tri_scores",64640*8*2)
++  g.buffer("tri_pairs",32)
++  g.buffer("tri_rx",8)
+   g.buffer("quad_dense", 6*2*16*1152*4)
+   g.buffer("quad_ids",4040*4*4)
+   g.buffer("quad_counter",4)
+@@ -30,13 +37,21 @@
+     g.emit("abc_repack",128,["shard\{l}",qb,"link",packed],20,1,false)
+   }
+   g.abc_exec()
+-  for category in 0..<4 {
++  for category in 0..<5 {
+     g.emit("abc_seed",1680,["hx","u_eid","u_count","u_slots","abc_diff"],1,1,false)
+     for l in 0..<40 {
+       let s="shard\{l}"
+       let a="layers.\{l}.attn."
+       let f="layers.\{l}.ffn."
+-      if category==3 {
++      if category==4 {
++        let h=g.bits.get(f).unwrap_or(6)
++        if l==0 {g.emit("tri_zero",2,["tri_ticket","ids"],1,1,false)}
++        g.emit("abc_seed",1680,["hx","u_eid","u_count","u_slots","tri_dummy"],1,1,false)
++        g.emit("tri_gate_\{h}",9,[s,f,"u_eid","u_count","u_slots","hx","split","shared_split","link","tri_ticket","tri_down"],52,2,false)
++        g.emit("quad_gate_\{h}",9,[s,f,"u_eid","u_count","u_slots","hx","split","shared_split"],52,2,false)
++        g.emit("mat_gu_merge_swiglu_transform",9,[s,f,"ids","split","shared_split","hx","link"],6,7,false)
++        g.emit("tri_diff",189,["hx","tri_down","abc_diff"],1,1,false)
++      } else if category==3 {
+         let h=g.bits.get(f).unwrap_or(6)
+         g.emit("abc_gu_\{h}",9,[s,f,"u_eid","u_count","u_slots","hx","split"],36,2,false)
+         g.emit("mat_shared_6_hb10",9,[s,f,"hx","shared_split","link"],16,2,false)
+--- a/cmd/deepseek_service/chat.mbt
++++ b/cmd/deepseek_service/chat.mbt
+@@ -306,6 +306,14 @@
+   let verification = Verification::new()
+   let mut accepted = 0
+   let mut steps = 0
++  let direct_decode = (g.abc & 128) != 0 && speculative
++  if direct_decode {
++    let packet = @buffer.Buffer()
++    packet.write_int_le(0)
++    packet.write_int_le(0x33000000)
++    peer.write(packet.to_bytes())
++    g.abc = g.abc | 1024
++  }
+   while output.length() < limit {
+     g.prefill.check_client(lane)
+     if token == 1 {
+@@ -371,6 +379,10 @@
+       }
+     }
+   }
++  if direct_decode {
++    ignore(g.tri_descriptor(b""))
++    g.abc = g.abc & 1023
++  }
+   let raw = if tools || !stream {
+     @utf8.decode_lossy(
+       spec.decode_bytes(
+--- a/cmd/deepseek_service/pair.mbt
++++ b/cmd/deepseek_service/pair.mbt
+@@ -177,14 +177,24 @@
+ ///|
+ async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
+   let histories : Array[Array[Int32]] = Array::makei(g.lanes.length(), _ => [])
++  let mut direct=false
+   while true {
+-    let msg = c.read_exactly(8)
++    let msg = if direct { g.tri_descriptor(b"") } else { c.read_exactly(8) }
+     let pos = le(msg, 0)
+     let raw_n = le(msg, 4)
++    if !direct && raw_n == 0x33000000 {
++      guard (g.abc & 128) != 0 else { fail("pair mode mismatch") }
++      direct=true
++      continue
++    }
++    if direct && raw_n == 0 {
++      direct=false
++      continue
++    }
+     g.lane = read_lane(raw_n, g.lanes.length())
+     let history = histories[g.lane]
+     if (raw_n & 0x20000) != 0 {
+-      let seed = le(c.read_exactly(4), 0)
++      let seed = if direct { le(msg,8) } else { le(c.read_exactly(4), 0) }
+       if pos <= history.length() {
+         rewind(history, pos)
+         history.push(seed)
+@@ -242,7 +252,10 @@
+       fail("invalid TP batch")
+     }
+     rewind(history, pos)
+-    let data = c.read_exactly(n * 4)
++    let data = if direct {
++      guard n<=6 else { fail("decode rows") }
++      msg[8:8+n*4].to_owned()
++    } else { c.read_exactly(n * 4) }
+     let ids = Array::makei(n, fn(i) { le(data, i * 4) })
+     let mut count = 0
+     for id in ids {
+@@ -312,7 +325,12 @@
+   // failed step cannot be retried on the same pair. Keep HTTP disconnects
+   // outside this scope so cancelling a stream does not restart the service.
+   try {
+-    c.write(msg.to_bytes())
++    if (g.abc & 1024) != 0 {
++      guard n<=6 && depth==40 && visual.length()==0 && ahead.is_empty() else { fail("decode mode only") }
++      ignore(g.tri_descriptor(msg.to_bytes()))
++    } else {
++      c.write(msg.to_bytes())
++    }
+     if visual.length() != 0 {
+       c.write(visual)
+     }
+@@ -393,7 +411,11 @@
+   let prof = @env.get_env_var("LUNAFLUX_PROFILE") == Some("1")
+   let t0 = if prof { @env.now() } else { 0UL }
+   try {
+-    c.write(msg.to_bytes())
++    if (g.abc & 1024) != 0 {
++      ignore(g.tri_descriptor(msg.to_bytes()))
++    } else {
++      c.write(msg.to_bytes())
++    }
+     finish(g.dspark_submit(seed, pos))
+   } catch {
+     e => {
+@@ -455,3 +477,29 @@
+   }
+   println("RoCE transport verified")
+ }
++
++///|
++/// Isolated single-stream benchmark. Do not enter while other lanes can send.
++fn GPU::tri_descriptor(g : GPU, payload : Bytes) -> Bytes raise {
++  if g.tp == 0 {
++    guard payload.length() <= 32 else { fail("oversized decode descriptor") }
++    let buf = FixedArray::make(32,b'\x00')
++    buf.blit_from_bytes(0,payload,0,payload.length())
++    g.put("tri_msg",Bytes::from_array(buf[:]))
++  }
++  let plan = if g.graphs.get("tri/control") is Some(cached) {
++    cached
++  } else {
++    g.launches.clear()
++    g.emit("tri_control",1,["link","tri_msg"],1,1,false)
++    let captured = g.ctx.create_ordered_kernel_executor(g.stream,g.launches[:],policy=OrderedKernelCaptureRequired)
++    g.graphs["tri/control"] = captured
++    g.launches.clear()
++    captured
++  }
++  plan.launch_captured()
++  plan.record_completion()
++  finish(plan)
++  if g.tp == 1 { g.get("tri_msg") } else { b"" }
++}
++
+--- a/cmd/deepseek_service/load_shard.mbt
++++ b/cmd/deepseek_service/load_shard.mbt
+@@ -84,6 +84,16 @@
+           fail("invalid Markov projection size")
+         }
+         let half = len / 2
++        if markov {
++          g.buffer("tri_remote",half)
++          let other=start+off+((1-g.tp)*half).to_int64()
++          for i=0; i<half; i=i+block.length() {
++            let take=(half-i).min(block.length())
++            file.read_exactly_at(block,destination_offset=0,byte_count=take,position=other+i.to_int64())
++            pack_markov_rows(block,take)
++            g.ctx.copy_from_fixed_host(g.buffers["tri_remote"],block,0L,i.to_int64(),take.to_int64())
++          }
++        }
+         let base_off = start + off + (g.tp * half).to_int64()
+         let mut consumed = 0
+         while consumed < half {
+--- a/cmd/deepseek_service/draft_graph.mbt
++++ b/cmd/deepseek_service/draft_graph.mbt
+@@ -106,21 +106,34 @@
+   if narrow {
+     g.emit("quad_nominate",253,["head_out","quad_ids"],4,1,false)
+   }
+-  for r in 0..<5 {
+-    if narrow && r > 0 {
+-      g.emit("quad_tail_\{r}",64,["mtp_ids","mtp.2.markov_head.markov_w1.weight","mtp.2.markov_head.markov_w2.weight","head_out","quad_ids"],1,1,false)
+-    } else {
+-      g.run(
+-        "markov_tiled_bias_\{r}",
+-        (64640 + 255) / 256,
+-        [
+-          "mtp_ids", "mtp.2.markov_head.markov_w1.weight", "mtp.2.markov_head.markov_w2.weight",
+-          "head_out",
+-        ],
+-        reuse=5,
+-      )
++  if (g.abc & 512) != 0 {
++    let w1="mtp.2.markov_head.markov_w1.weight"
++    let w2="mtp.2.markov_head.markov_w2.weight"
++    g.emit("markov_tiled_bias_0",253,["mtp_ids",w1,w2,"head_out"],1,1,false)
++    g.emit("tri_pack",2020,["link","head_out","quad_ids","tri_scores"],1,1,false)
++    g.emit("tri_anchor",1,["link","head_out","mtp_ids","tri_rx"],1,1,false)
++    for r in 1..<5 {
++      g.emit("tri_tail_\{r}",64,["link","tri_rx","mtp_ids",w1,w2,"tri_remote","tri_scores"],2,1,false)
++      g.emit("tri_local_\{r}",1,["tri_scores","tri_pairs"],2,1,false)
++      g.emit("tri_decide_\{r}",1,["tri_pairs","mtp_ids"],1,1,false)
++    }
++  } else {
++    for r in 0..<5 {
++      if narrow && r > 0 {
++        g.emit("quad_tail_\{r}",64,["mtp_ids","mtp.2.markov_head.markov_w1.weight","mtp.2.markov_head.markov_w2.weight","head_out","quad_ids"],1,1,false)
++      } else {
++        g.run(
++          "markov_tiled_bias_\{r}",
++          (64640 + 255) / 256,
++          [
++            "mtp_ids", "mtp.2.markov_head.markov_w1.weight", "mtp.2.markov_head.markov_w2.weight",
++            "head_out",
++          ],
++          reuse=5,
++        )
++      }
++      g.run("markov_pick_\{r}", 1, ["link", "head_out", "mtp_ids"], reuse=5)
+     }
+-    g.run("markov_pick_\{r}", 1, ["link", "head_out", "mtp_ids"], reuse=5)
+   }
+   let q = g.ctx.create_ordered_kernel_executor(
+     g.stream,
+--- a/cmd/deepseek_service/forward.mbt
++++ b/cmd/deepseek_service/forward.mbt
+@@ -398,11 +398,11 @@
+ ) -> @device.OrderedKernelExecutor raise {
+   if pos == 0 && g.tp >= 0 {
+     let mode = abc_choice()
+-    guard mode >= 0 && mode <= 5 else { fail("invalid experiment") }
++    guard mode >= 0 && mode <= 4 else { fail("invalid experiment") }
+     g.abc = match mode {
+-      0 => 7
+-      5 => 127
+-      _ => 7 | (4 << mode)
++      0 => 63
++      4 => 959
++      _ => 63 | (64 << mode)
+     }
+     println("abc_choice=\{mode} rows=\{ids.length()}")
+   }
+--- a/cmd/deepseek_service/prefill_layers.mbt
++++ b/cmd/deepseek_service/prefill_layers.mbt
+@@ -298,7 +298,10 @@
+     )
+     let rhb = g.bits.get(f).unwrap_or(6)
+     let compact = saved == 6 && (g.abc & 1) != 0 && (rhb == 5 || rhb == 6)
+-    if compact && (g.abc & 8) != 0 {
++    let integrated = compact && (g.abc & 256) != 0
++    if integrated {
++      g.emit("tri_gate_\{rhb}",9,[g.shard,f,"u_eid","u_count","u_slots","hx","split","shared_split","link","tri_ticket","tri_down"],52,2,false)
++    } else if compact && (g.abc & 8) != 0 {
+       g.emit("quad_gate_\{rhb}",9,[g.shard,f,"u_eid","u_count","u_slots","hx","split","shared_split"],52,2,false)
+     } else {
+       g.rows = saved * 6 * (if compact { 1 } else { 4 })
+@@ -316,25 +319,28 @@
+         slots=2,
+       )
+     }
+-    g.rows = saved
+-    g.run(
+-      "mat_gu_merge_swiglu_transform",
+-      9,
+-      [g.shard, f, "ids", "split", "shared_split", "hx", "link"],
+-      slots=7,
+-    )
++    if !integrated {
++      g.rows = saved
++      g.run(
++        "mat_gu_merge_swiglu_transform",
++        9,
++        [g.shard, f, "ids", "split", "shared_split", "hx", "link"],
++        slots=7,
++      )
++    }
++    let down_input = if integrated { "tri_down" } else { "hx" }
+     g.rows = saved * 6
+     g.run(
+       "mat_moe_hb\{rhb}",
+       40,
+-      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "partial", "link"],
++      [g.shard, f, "u_eid", "u_count", "u_slots", down_input, "partial", "link"],
+       slots=1,
+     )
+     g.rows = 4
+     g.run(
+       "mat_shared_\{saved}_hb10",
+       40,
+-      [g.shard, f, "hx", "split", "link"],
++      [g.shard, f, down_input, "split", "link"],
+       slots=1,
+     )
+     g.rows = saved
+--- a/cmd/deepseek_service/weights.mbt
++++ b/cmd/deepseek_service/weights.mbt
+@@ -159,9 +159,9 @@
+       160
+     } else if symbol == "quad_join" {
+       192
+-    } else if symbol.has_prefix("quad_tail_") {
++    } else if symbol.has_prefix("quad_tail_") || symbol.has_prefix("tri_tail_") {
+       64
+-    } else if symbol.has_prefix("quad_gate_") {
++    } else if symbol.has_prefix("quad_gate_") || symbol.has_prefix("tri_gate_") || symbol=="tri_diff" {
+       128
+     } else if symbol.has_prefix("abc_pf_") {
+       96

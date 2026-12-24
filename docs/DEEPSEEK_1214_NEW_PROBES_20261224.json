@@ -1,0 +1,699 @@
+{
+  "date": "2026-12-24",
+  "units": "ms unless noted, per-rank, no cross-clock subtraction",
+  "scope": "one diagnostic request, release restored, all probe outputs discarded",
+  "build": {
+    "production_sha256": "133ed3e0bf3b352fd0b8272e351cd2e8204008afa8842d5fd2eb733d0c64a170",
+    "aot_source_sha256": "b63532e136ac86253b6681f4ca53a026ab6813c4a5f5e14609ddf7ca005491ae",
+    "host_sha256": "196d5de42693fc36ae237bd708c6d453cab468687310367891d06671aa78f989",
+    "gpu_sha256": "387e82eaf68890dc3717b688f608fe44ace748a3adb7e1d4fed8c787e3697046"
+  },
+  "test": {
+    "requests": 1,
+    "prompt_tokens": 26,
+    "completion_tokens": 196,
+    "output_chars": 285,
+    "ordered": true,
+    "stream_done": true,
+    "accepted": 162,
+    "proposed": 162,
+    "steps": 33,
+    "http": 200,
+    "activities": [
+      62909,
+      62842
+    ],
+    "lost": [
+      0,
+      0
+    ],
+    "wall_ms": 2440
+  },
+  "sample": {
+    "wait": "four interleaved steps per arm for each phase, positions 44..110",
+    "stats": "sum across paired spans. H3.2, H3.3, H7.1 have two full heads or chains; divide by two for one step. Other sums represent all sampled layers of one step.",
+    "host": "25 warm six-row positions, excludes first, last and 134..164, excludes injected sleep itself",
+    "graphs_and_rest": "13 warm positions, also exclude both injection arms and their interleaved controls",
+    "bins": "short-context V, attention kernel durations only, includes injected steps in the first bin; no artificial sleep counted",
+    "host_codes": {
+      "1": "stage local",
+      "2": "prefetch submitted",
+      "3": "read rows returned",
+      "4": "host assemble and put done",
+      "5": "before plan",
+      "6": "probe plan returned, before launch",
+      "7": "launch returned",
+      "8": "verification completed",
+      "9": "choice read",
+      "10": "send draft work",
+      "11": "sent draft work",
+      "12": "draft submit",
+      "15": "draft planning",
+      "16": "before draft launch",
+      "17": "draft launch returned",
+      "18": "draft completed",
+      "19": "draft ids read",
+      "20": "send verification",
+      "21": "sent verification",
+      "25": "plan returned"
+    }
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "stats": {
+        "H1.1": {
+          "pairs": 40,
+          "wins": 37,
+          "base_ms": 15.890912,
+          "probe_ms": 14.773472,
+          "saving_per_pair_ms": 0.027936,
+          "base_first_mean_ms": 0.030699,
+          "probe_first_mean_ms": 0.022198
+        },
+        "H1.2dn": {
+          "pairs": 40,
+          "wins": 25,
+          "base_ms": 8.167424,
+          "probe_ms": 7.798848,
+          "saving_per_pair_ms": 0.009214,
+          "base_first_mean_ms": 0.023014,
+          "probe_first_mean_ms": -0.004586
+        },
+        "H1.2gu": {
+          "pairs": 40,
+          "wins": 13,
+          "base_ms": 16.819488,
+          "probe_ms": 16.93936,
+          "saving_per_pair_ms": -0.002997,
+          "base_first_mean_ms": 0.054779,
+          "probe_first_mean_ms": -0.034107
+        },
+        "H1.3": {
+          "pairs": 40,
+          "wins": 39,
+          "base_ms": 0.120928,
+          "probe_ms": 0.07952,
+          "saving_per_pair_ms": 0.001035,
+          "base_first_mean_ms": 0.001029,
+          "probe_first_mean_ms": 0.001042
+        },
+        "H2.1": {
+          "pairs": 40,
+          "wins": 40,
+          "base_ms": 2.641664,
+          "probe_ms": 1.412959,
+          "saving_per_pair_ms": 0.030718,
+          "base_first_mean_ms": 0.030986,
+          "probe_first_mean_ms": 0.03045
+        },
+        "H2.2": {
+          "pairs": 40,
+          "wins": 20,
+          "base_ms": 0.204416,
+          "probe_ms": 0.159648,
+          "saving_per_pair_ms": 0.001119,
+          "base_first_mean_ms": 0.005978,
+          "probe_first_mean_ms": -0.003739
+        },
+        "H2.3": {
+          "pairs": 40,
+          "wins": 39,
+          "base_ms": 0.187904,
+          "probe_ms": 0.1184,
+          "saving_per_pair_ms": 0.001738,
+          "base_first_mean_ms": 0.003221,
+          "probe_first_mean_ms": 0.000254
+        },
+        "H3.2": {
+          "pairs": 2,
+          "wins": 2,
+          "base_ms": 1.429696,
+          "probe_ms": 1.2624,
+          "saving_per_pair_ms": 0.083648,
+          "base_first_mean_ms": 0.100288,
+          "probe_first_mean_ms": 0.067008
+        },
+        "H3.3": {
+          "pairs": 2,
+          "wins": 0,
+          "base_ms": 2.733791,
+          "probe_ms": 2.920704,
+          "saving_per_pair_ms": -0.093456,
+          "base_first_mean_ms": -0.126273,
+          "probe_first_mean_ms": -0.06064
+        },
+        "H4.2+5.3": {
+          "pairs": 78,
+          "wins": 76,
+          "base_ms": 1.661248,
+          "probe_ms": 1.378272,
+          "saving_per_pair_ms": 0.003628,
+          "base_first_mean_ms": 0.004705,
+          "probe_first_mean_ms": 0.002605
+        },
+        "H4.3": {
+          "pairs": 80,
+          "wins": 77,
+          "base_ms": 1.53392,
+          "probe_ms": 1.054048,
+          "saving_per_pair_ms": 0.005998,
+          "base_first_mean_ms": 0.004019,
+          "probe_first_mean_ms": 0.007978
+        },
+        "H5.1": {
+          "pairs": 80,
+          "wins": 71,
+          "base_ms": 0.263968,
+          "probe_ms": 0.16608,
+          "saving_per_pair_ms": 0.001224,
+          "base_first_mean_ms": 0.001903,
+          "probe_first_mean_ms": 0.000544
+        },
+        "H5.2": {
+          "pairs": 80,
+          "wins": 2,
+          "base_ms": 2.358464,
+          "probe_ms": 4.00384,
+          "saving_per_pair_ms": -0.020567,
+          "base_first_mean_ms": -0.005307,
+          "probe_first_mean_ms": -0.035827
+        },
+        "H7.1": {
+          "pairs": 2,
+          "wins": 0,
+          "base_ms": 2.710592,
+          "probe_ms": 2.947072,
+          "saving_per_pair_ms": -0.11824,
+          "base_first_mean_ms": -0.104096,
+          "probe_first_mean_ms": -0.132384
+        }
+      },
+      "wait": {
+        "D": {
+          "delay_leader": {
+            "n": 4,
+            "delay": 1.659008,
+            "first_publish": 0.015048,
+            "submit_to_first_kernel": 0.098162,
+            "span": 4.404808
+          },
+          "delay_peer": {
+            "n": 4,
+            "delay": 0.000068,
+            "first_publish": 1.363984,
+            "submit_to_first_kernel": 0.288782,
+            "span": 5.83824
+          },
+          "normal": {
+            "n": 4,
+            "delay": 0.000028,
+            "first_publish": 0.604392,
+            "submit_to_first_kernel": 0.271954,
+            "span": 5.064
+          }
+        },
+        "V": {
+          "delay_leader": {
+            "n": 4,
+            "delay": 1.657268,
+            "first_publish": 0.093824,
+            "submit_to_first_kernel": 0.86915,
+            "span": 52.066024
+          },
+          "delay_peer": {
+            "n": 4,
+            "delay": 0.000032,
+            "first_publish": 1.581696,
+            "submit_to_first_kernel": 0.71475,
+            "span": 54.257336
+          },
+          "normal": {
+            "n": 4,
+            "delay": 0.000024,
+            "first_publish": 0.815784,
+            "submit_to_first_kernel": 0.839349,
+            "span": 53.870736
+          }
+        }
+      },
+      "host": {
+        "9-10": 0.140053,
+        "10-11": 0.007204,
+        "11-12": 0.000173,
+        "12-15": 0.010335,
+        "15-16": 0.000701,
+        "16-17": 0.202018,
+        "17-18": 5.203367,
+        "18-19": 0.010492,
+        "19-20": 0.004397,
+        "20-21": 0.010105,
+        "21-1": 0.000625,
+        "1-2": 0.287124,
+        "2-3": 0.196204,
+        "3-4": 0.033156,
+        "4-5": 0.012792,
+        "5-25": 0.001073,
+        "25-6": 0.000423,
+        "6-7": 0.922488,
+        "7-8": 53.769802,
+        "8-9": 0.020538
+      },
+      "cold": {
+        "26": {
+          "5-25": 9.846704,
+          "25-6": 0.003888,
+          "15-16": 1.188976
+        },
+        "218": {
+          "5-25": 14.19712,
+          "25-6": 0.005712,
+          "15-16": 0.000464
+        }
+      },
+      "cleanN": 13,
+      "rest": {
+        "mat_head_tp_6": 1.361492,
+        "argmax_tp": 0.044788,
+        "tp_argmax": 0.088682,
+        "tp_eng": 0.050567,
+        "tp_eng_out": 0.21187,
+        "f16mv_tp_eng": 1.713708,
+        "engram": 0.016273,
+        "attend_decode_quad": 1.67902,
+        "q_norm": 0.14434,
+        "save_kv": 0.163402,
+        "index_key": 0.011943,
+        "pool2": 0.009211,
+        "mat_head_tp_5": 1.39997,
+        "markov_tiled_bias_": 0.73681,
+        "markov_pick_": 0.107695
+      },
+      "eng": {
+        "1": {
+          "tp_eng": 0.023673,
+          "tp_eng_out": 0.08066,
+          "f16mv_tp_eng": 0.886693,
+          "engram": 0.008121
+        },
+        "14": {
+          "tp_eng": 0.026895,
+          "tp_eng_out": 0.13121,
+          "f16mv_tp_eng": 0.827015,
+          "engram": 0.008153
+        }
+      },
+      "bins": {
+        "32-104": {
+          "attend_decode_quad": 1.064758,
+          "q_norm": 0.134393,
+          "save_kv": 0.160261,
+          "index_key": 0.010619,
+          "pool2": 0.008638
+        },
+        "170-212": {
+          "attend_decode_quad": 1.945268,
+          "q_norm": 0.15128,
+          "save_kv": 0.165512,
+          "index_key": 0.01252,
+          "pool2": 0.009248
+        }
+      },
+      "graphs": {
+        "D": {
+          "submit_to_first_kernel": 0.196812,
+          "gap_since_last_kernel": 0.36878,
+          "span": 5.279729,
+          "first_publish": 0.742166
+        },
+        "V": {
+          "submit_to_first_kernel": 0.83728,
+          "gap_since_last_kernel": 1.375562,
+          "span": 54.297549,
+          "first_publish": 1.055052
+        }
+      },
+      "shadow_order": {
+        "mat_moe_gu_hb5": {
+          "layers": 8,
+          "first_baseline_sum_ms": 2.758432,
+          "probe_sum_ms": 2.665376,
+          "final_baseline_sum_ms": 2.744128,
+          "probe_wins_vs_first": 6,
+          "probe_wins_vs_final": 6
+        },
+        "mat_moe_gu_hb6": {
+          "layers": 32,
+          "first_baseline_sum_ms": 13.13248,
+          "probe_sum_ms": 12.108096,
+          "final_baseline_sum_ms": 12.882752,
+          "probe_wins_vs_first": 31,
+          "probe_wins_vs_final": 29
+        },
+        "mat_wqb_tp_6_hb10": {
+          "layers": 40,
+          "first_baseline_sum_ms": 2.641664,
+          "probe_sum_ms": 1.412959,
+          "final_baseline_sum_ms": 1.66448,
+          "probe_wins_vs_first": 40,
+          "probe_wins_vs_final": 26
+        }
+      },
+      "tile_packing_40_layers_ms": 4.955936,
+      "coefficient_slack_us": {
+        "attention": {
+          "n": 520,
+          "ready_to_pack_end": 338.295,
+          "ready_to_use": 403.875,
+          "pack_end_to_use": 65.581
+        },
+        "experts": {
+          "n": 520,
+          "ready_to_pack_end": 729.146,
+          "ready_to_use": 771.118,
+          "pack_end_to_use": 41.972
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "stats": {
+        "H1.1": {
+          "pairs": 40,
+          "wins": 34,
+          "base_ms": 16.023757,
+          "probe_ms": 15.02006,
+          "saving_per_pair_ms": 0.025092,
+          "base_first_mean_ms": 0.02827,
+          "probe_first_mean_ms": 0.018494
+        },
+        "H1.2dn": {
+          "pairs": 40,
+          "wins": 21,
+          "base_ms": 8.190455,
+          "probe_ms": 7.848537,
+          "saving_per_pair_ms": 0.008548,
+          "base_first_mean_ms": 0.024138,
+          "probe_first_mean_ms": -0.007042
+        },
+        "H1.2gu": {
+          "pairs": 40,
+          "wins": 16,
+          "base_ms": 16.954458,
+          "probe_ms": 16.823164,
+          "saving_per_pair_ms": 0.003282,
+          "base_first_mean_ms": 0.052549,
+          "probe_first_mean_ms": -0.023246
+        },
+        "H1.3": {
+          "pairs": 40,
+          "wins": 40,
+          "base_ms": 0.122529,
+          "probe_ms": 0.073344,
+          "saving_per_pair_ms": 0.00123,
+          "base_first_mean_ms": 0.001125,
+          "probe_first_mean_ms": 0.001334
+        },
+        "H2.1": {
+          "pairs": 40,
+          "wins": 40,
+          "base_ms": 2.803017,
+          "probe_ms": 1.491478,
+          "saving_per_pair_ms": 0.032788,
+          "base_first_mean_ms": 0.033882,
+          "probe_first_mean_ms": 0.031695
+        },
+        "H2.2": {
+          "pairs": 40,
+          "wins": 20,
+          "base_ms": 0.199587,
+          "probe_ms": 0.146596,
+          "saving_per_pair_ms": 0.001325,
+          "base_first_mean_ms": 0.005602,
+          "probe_first_mean_ms": -0.002952
+        },
+        "H2.3": {
+          "pairs": 40,
+          "wins": 40,
+          "base_ms": 0.188355,
+          "probe_ms": 0.102754,
+          "saving_per_pair_ms": 0.00214,
+          "base_first_mean_ms": 0.002741,
+          "probe_first_mean_ms": 0.001539
+        },
+        "H3.2": {
+          "pairs": 2,
+          "wins": 2,
+          "base_ms": 1.412085,
+          "probe_ms": 1.270867,
+          "saving_per_pair_ms": 0.070609,
+          "base_first_mean_ms": 0.089794,
+          "probe_first_mean_ms": 0.051424
+        },
+        "H3.3": {
+          "pairs": 2,
+          "wins": 0,
+          "base_ms": 2.793385,
+          "probe_ms": 2.9619,
+          "saving_per_pair_ms": -0.084257,
+          "base_first_mean_ms": -0.022784,
+          "probe_first_mean_ms": -0.145731
+        },
+        "H4.2+5.3": {
+          "pairs": 78,
+          "wins": 76,
+          "base_ms": 1.705721,
+          "probe_ms": 1.35692,
+          "saving_per_pair_ms": 0.004472,
+          "base_first_mean_ms": 0.005449,
+          "probe_first_mean_ms": 0.003543
+        },
+        "H4.3": {
+          "pairs": 80,
+          "wins": 77,
+          "base_ms": 1.538295,
+          "probe_ms": 1.095087,
+          "saving_per_pair_ms": 0.00554,
+          "base_first_mean_ms": 0.005645,
+          "probe_first_mean_ms": 0.005435
+        },
+        "H5.1": {
+          "pairs": 80,
+          "wins": 77,
+          "base_ms": 0.286018,
+          "probe_ms": 0.172641,
+          "saving_per_pair_ms": 0.001417,
+          "base_first_mean_ms": 0.001984,
+          "probe_first_mean_ms": 0.00085
+        },
+        "H5.2": {
+          "pairs": 80,
+          "wins": 1,
+          "base_ms": 2.339198,
+          "probe_ms": 3.992256,
+          "saving_per_pair_ms": -0.020663,
+          "base_first_mean_ms": -0.00651,
+          "probe_first_mean_ms": -0.034816
+        },
+        "H7.1": {
+          "pairs": 2,
+          "wins": 0,
+          "base_ms": 2.794346,
+          "probe_ms": 2.927947,
+          "saving_per_pair_ms": -0.0668,
+          "base_first_mean_ms": -0.102401,
+          "probe_first_mean_ms": -0.0312
+        }
+      },
+      "wait": {
+        "D": {
+          "delay_leader": {
+            "n": 4,
+            "delay": 0.000044,
+            "first_publish": 0.922462,
+            "submit_to_first_kernel": 0.178738,
+            "span": 5.305223
+          },
+          "delay_peer": {
+            "n": 4,
+            "delay": 0.827653,
+            "first_publish": 0.016168,
+            "submit_to_first_kernel": 0.274164,
+            "span": 4.495826
+          },
+          "normal": {
+            "n": 4,
+            "delay": 0.000044,
+            "first_publish": 0.0148,
+            "submit_to_first_kernel": 0.257228,
+            "span": 4.460482
+          }
+        },
+        "V": {
+          "delay_leader": {
+            "n": 4,
+            "delay": 0.00004,
+            "first_publish": 0.677146,
+            "submit_to_first_kernel": 1.155218,
+            "span": 52.651427
+          },
+          "delay_peer": {
+            "n": 4,
+            "delay": 0.805868,
+            "first_publish": 0.09729,
+            "submit_to_first_kernel": 0.83362,
+            "span": 52.774982
+          },
+          "normal": {
+            "n": 4,
+            "delay": 0.000036,
+            "first_publish": 0.049305,
+            "submit_to_first_kernel": 0.984854,
+            "span": 53.096234
+          }
+        }
+      },
+      "host": {
+        "8-12": 0.814321,
+        "12-15": 0.032656,
+        "15-16": 0.001445,
+        "16-17": 0.220986,
+        "17-1": 5.223932,
+        "1-2": 0.388699,
+        "2-3": 0.257125,
+        "3-4": 0.051167,
+        "4-5": 0.014245,
+        "5-25": 0.001303,
+        "25-6": 0.000497,
+        "6-7": 1.180148,
+        "7-8": 52.91827
+      },
+      "cold": {
+        "26": {
+          "5-25": 6.720867,
+          "25-6": 0.004736,
+          "15-16": 1.171505
+        },
+        "218": {
+          "5-25": 15.182991,
+          "25-6": 0.005025,
+          "15-16": 0.001824
+        }
+      },
+      "cleanN": 13,
+      "rest": {
+        "mat_head_tp_6": 1.345105,
+        "argmax_tp": 0.045281,
+        "tp_argmax": 0.080331,
+        "tp_eng": 0.054378,
+        "tp_eng_out": 0.196436,
+        "f16mv_tp_eng": 1.724853,
+        "engram": 0.016143,
+        "attend_decode_quad": 1.736732,
+        "q_norm": 0.138587,
+        "save_kv": 0.162582,
+        "index_key": 0.009036,
+        "pool2": 0.006159,
+        "mat_head_tp_5": 1.386096,
+        "markov_tiled_bias_": 0.730081,
+        "markov_pick_": 0.128187
+      },
+      "eng": {
+        "1": {
+          "tp_eng": 0.02355,
+          "tp_eng_out": 0.122261,
+          "f16mv_tp_eng": 0.845349,
+          "engram": 0.007926
+        },
+        "14": {
+          "tp_eng": 0.030829,
+          "tp_eng_out": 0.074175,
+          "f16mv_tp_eng": 0.879504,
+          "engram": 0.008217
+        }
+      },
+      "bins": {
+        "32-104": {
+          "attend_decode_quad": 1.065756,
+          "q_norm": 0.134874,
+          "save_kv": 0.153749,
+          "index_key": 0.009388,
+          "pool2": 0.004655
+        },
+        "170-212": {
+          "attend_decode_quad": 2.020335,
+          "q_norm": 0.139258,
+          "save_kv": 0.16377,
+          "index_key": 0.00948,
+          "pool2": 0.007456
+        }
+      },
+      "graphs": {
+        "D": {
+          "submit_to_first_kernel": 0.215277,
+          "gap_since_last_kernel": 1.107142,
+          "span": 4.541431,
+          "first_publish": 0.016434
+        },
+        "V": {
+          "submit_to_first_kernel": 1.044842,
+          "gap_since_last_kernel": 2.380215,
+          "span": 53.293507,
+          "first_publish": 0.058807
+        }
+      },
+      "shadow_order": {
+        "mat_moe_gu_hb5": {
+          "layers": 8,
+          "first_baseline_sum_ms": 2.776105,
+          "probe_sum_ms": 2.667496,
+          "final_baseline_sum_ms": 2.737258,
+          "probe_wins_vs_first": 6,
+          "probe_wins_vs_final": 5
+        },
+        "mat_moe_gu_hb6": {
+          "layers": 32,
+          "first_baseline_sum_ms": 13.247652,
+          "probe_sum_ms": 12.352564,
+          "final_baseline_sum_ms": 13.032256,
+          "probe_wins_vs_first": 28,
+          "probe_wins_vs_final": 29
+        },
+        "mat_wqb_tp_6_hb10": {
+          "layers": 40,
+          "first_baseline_sum_ms": 2.803017,
+          "probe_sum_ms": 1.491478,
+          "final_baseline_sum_ms": 1.776697,
+          "probe_wins_vs_first": 40,
+          "probe_wins_vs_final": 22
+        }
+      },
+      "tile_packing_40_layers_ms": 5.098318,
+      "coefficient_slack_us": {
+        "attention": {
+          "n": 520,
+          "ready_to_pack_end": 346.207,
+          "ready_to_use": 377.883,
+          "pack_end_to_use": 31.676
+        },
+        "experts": {
+          "n": 520,
+          "ready_to_pack_end": 734.691,
+          "ready_to_use": 768.413,
+          "pack_end_to_use": 33.722
+        }
+      }
+    }
+  ],
+  "restore": {
+    "leader_clock": "2026-12-24 +08",
+    "stopped": "10:57:39",
+    "ready": "11:04:25",
+    "elapsed_seconds": 406,
+    "original_host_and_cubin": true,
+    "status": 200,
+    "max_lanes": 8,
+    "input_limit": 524288,
+    "temporary_port_closed": true
+  }
+}

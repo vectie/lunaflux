@@ -1,4 +1,9 @@
 ///|
+/// The fused step keeps the three histories but eliminates three BF16
+/// convolution outputs of 4 rows × 8 channels each (1936 - 3 × 64).
+const FUSED_BLOCK_WORKSPACE : Int64 = 1744L
+
+///|
 fn block_fixture() -> @recurrent.RecurrentDeltaProgram raise {
   let delta = @precision.RecurrentDeltaPrecision::new(
     head_count=2,
@@ -70,8 +75,9 @@ test "complete recurrent branch executes all projections without a host handoff"
   let program = block_fixture()
   defer (program.abort() catch { _ => () })
   assert_eq(program.state_bytes(), 1088L)
-  assert_eq(program.workspace_bytes(), 1936L)
+  assert_eq(program.workspace_bytes(), FUSED_BLOCK_WORKSPACE)
   let text = @utf8.decode(program.source_bytes())
+  assert_true(text.contains("void complete_recurrent_fused_kda("))
   for stage in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15] {
     assert_true(
       text.contains("void complete_recurrent_" + stage.to_string() + "("),
@@ -84,7 +90,7 @@ test "complete recurrent branch executes all projections without a host handoff"
     stream,
     fixture_block_weights(operand),
     maximum_state_bytes=1088L,
-    maximum_workspace_bytes=1936L,
+    maximum_workspace_bytes=FUSED_BLOCK_WORKSPACE,
     counts=operand,
     sequence_offsets=operand,
     sequence_slots=operand,
@@ -102,7 +108,7 @@ test "complete recurrent branch executes all projections without a host handoff"
     }
   }
   assert_eq(end_allocations(), 0UL)
-  assert_eq(enqueues() - before, 512UL)
+  assert_eq(enqueues() - before, 32UL * 13UL)
   assert_eq(blocking_syncs(), waits)
   program.submit(live_rows=1)
   program.abort()
@@ -134,7 +140,7 @@ test "complete branch has an exact startup workspace budget" {
       stream,
       fixture_block_weights(operand),
       maximum_state_bytes=1088L,
-      maximum_workspace_bytes=1935L,
+      maximum_workspace_bytes=FUSED_BLOCK_WORKSPACE - 1L,
       counts=operand,
       sequence_offsets=operand,
       sequence_slots=operand,
@@ -182,7 +188,7 @@ test "two recurrent decoder frames execute on one model queue" {
       aot,
       fixture_block_weights(weights),
       maximum_state_bytes=1088L,
-      maximum_workspace_bytes=1936L,
+      maximum_workspace_bytes=FUSED_BLOCK_WORKSPACE,
       counts=weights,
       sequence_offsets=weights,
       sequence_slots=weights,
@@ -192,7 +198,7 @@ test "two recurrent decoder frames execute on one model queue" {
     )
     launches.append(frame.launches())
   }
-  assert_eq(launches.length(), 32)
+  assert_eq(launches.length(), 2 * 13)
   let queue = context.create_ordered_kernel_executor(stream, launches)
   defer (queue.abort() catch { _ => () })
   defer (queue.close() catch { _ => () })
@@ -210,7 +216,7 @@ test "two recurrent decoder frames execute on one model queue" {
     queue.reset()
   }
   assert_eq(end_allocations(), 0UL)
-  assert_eq(enqueues() - before, 1024UL)
+  assert_eq(enqueues() - before, 32UL * 2UL * 13UL)
   assert_eq(blocking_syncs(), waits)
   // Cancel the model queue before releasing its two request-state owners.
   for stage in 0..<launches.length() {

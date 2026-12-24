@@ -96,8 +96,7 @@ pub fn recurrent_block_source(
   let (fused_step, initial_source) = match
     fused_kda_step_plan_source(plan, symbol=fused_symbol, retain_first~) {
     Some(fused_bytes) => (Some(fused_symbol), fused_bytes)
-    None =>
-      (None, convolution.source_bytes() + b"\n" + delta.source_bytes())
+    None => (None, convolution.source_bytes() + b"\n" + delta.source_bytes())
   }
   let mut source = initial_source
   for index, (input_width, output_width) in shapes {

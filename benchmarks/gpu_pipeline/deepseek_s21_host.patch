@@ -1,0 +1,468 @@
+--- a/cmd/deepseek_service/draft_graph.mbt
++++ b/cmd/deepseek_service/draft_graph.mbt
+@@ -1,6 +1,6 @@
+ ///|
+ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
+-  let key = "dspark/\{g.lane}"
++  let key = "dspark/\{g.probe}/\{g.lane}"
+   if g.graphs.get(key) is Some(q) {
+     return q
+   }
+@@ -96,6 +96,12 @@
+   g.run("transform_h", 5120 / 128, [
+     "shard39", "head", "ids", "in", "hx", "token",
+   ])
++  if g.probe >= 5 {
++    for j in 0..<2 {
++      let op = if (g.probe+j)%2 == 0 { "mat_head_tp_5" } else { "mat_s21_head_5" }
++      g.emit(op,505,[g.shard,"head","hx","probe_a","link"],1,1,false)
++    }
++  }
+   g.run(
+     "mat_head_tp_5",
+     64640 / 128,
+@@ -114,6 +120,18 @@
+     )
+     g.run("markov_pick_\{r}", 1, ["link", "head_out", "mtp_ids"], reuse=5)
+   }
++  if g.probe >= 5 {
++    let a = ["mtp_ids","mtp.2.markov_head.markov_w1.weight","mtp.2.markov_head.markov_w2.weight","probe_a"]
++    for j in 0..<2 {
++      if (g.probe+j)%2 == 0 {
++        for r in 0..<5 {
++          g.emit("markov_tiled_bias_\{r}",253,a,1,1,false)
++        }
++      } else {
++        g.emit("s21_markov_oracle",253,a,5,1,false)
++      }
++    }
++  }
+   let q = g.ctx.create_ordered_kernel_executor(
+     g.stream,
+     g.launches[:],
+@@ -130,6 +148,7 @@
+   seed : Int32,
+   pos : Int32,
+ ) -> @device.OrderedKernelExecutor raise {
++  s21_note(12, pos, g.tp)
+   let b = @buffer.Buffer()
+   for j in 0..<5 {
+     let tok = if j == 0 { seed } else { 128799 }
+@@ -145,8 +164,13 @@
+     ids.write_int_le(0)
+   }
+   g.put("mtp_ids", ids.to_bytes())
++  g.probe = if pos >= 158 && pos < 170 { 5 + (pos-158)/6 } else { 0 }
++  s21_note(15, pos, g.tp)
+   let q = g.dspark_plan()
++  g.probe = 0
++  s21_note(16, pos, g.tp)
+   q.launch_captured()
++  s21_note(17, pos, g.tp)
+   q.record_completion()
+   q
+ }
+--- a/cmd/deepseek_service/forward.mbt
++++ b/cmd/deepseek_service/forward.mbt
+@@ -92,7 +92,25 @@
+     } else if symbol == "tp_sum" {
+       // Multi-CTA parallel pack + saved-slot RoCE publisher + parallel FP32 add for decode (1..6 rows).
+       g.run("tp_sum_pack_0", 10, ["link", "token", key])
++      if g.probe == 4 {
++        g.emit("tp_publish_f32",1,["link","tp_rx"],6,1,false)
++        for j in 0..<2 {
++          let op = if (g.layer_id+j)%2 == 0 { "tp_publish_f32" } else { "tp_publish_bf16" }
++          g.emit(op,1,["link","tp_rx"],6,1,false)
++        }
++        g.run("tp_sum_pack_0",10,["link","token",key])
++      }
+       g.emit("tp_publish_f32", 1, ["link", "tp_rx"], g.rows, 1, false)
++      if g.probe == 3 && key == "oa_sum" {
++        for j in 0..<2 {
++          if (g.layer_id+j)%2 == 0 {
++            g.run("mat_s21_add",10,["tp_rx",key,"probe_a"])
++            g.run("s21_scatter",20,["x","mix","probe_a","probe_b"])
++          } else {
++            g.run("s21_add_scatter",20,["x","mix",key,"probe_b","tp_rx"])
++          }
++        }
++      }
+       g.run("tp_sum_dec_add", 10, ["tp_rx", key])
+     } else {
+       g.run(symbol, 1, ["link", "token", key], reuse=g.rows)
+@@ -116,7 +134,33 @@
+     g.rows <= 6 &&
+     g.pf.dense_tiles &&
+     g.regions.get(packed) is Some(_) {
+-    g.emit("mix_bf16_dec_split16", 3, ["x", packed, "mix_tmp", "token"], 16, 1, false)
++    if g.probe == 3 {
++      for j in 0..<2 {
++        let half = (g.layer_id+j)%2 == 1
++        let n = if half { 8 } else { 16 }
++        g.emit("mix_bf16_dec_split\{n}",3,["x",packed,"probe_a","token"],n,1,false)
++        g.run("mix_split\{n}",1,[key+"_base",key+"_scale","probe_a","probe_b"])
++      }
++    }
++    g.emit(
++      "mix_bf16_dec_split16",
++      3,
++      ["x", packed, "mix_tmp", "token"],
++      16,
++      1,
++      false,
++    )
++    if g.probe == 4 && g.layer_id > 0 {
++      g.emit("tp_publish_f32",1,["link","tp_rx"],6,1,false)
++      for j in 0..<2 {
++        if (g.layer_id+j)%2 == 0 {
++          g.emit("tp_publish_f32",1,["link","tp_rx"],6,1,false)
++          g.run("mix_split16",1,[key+"_base",key+"_scale","mix_tmp","probe_b"])
++        } else {
++          g.emit("s21_overlap",1,["link",key+"_base",key+"_scale","mix_tmp","probe_b"],7,1,false)
++        }
++      }
++    }
+     g.run("mix_split16", 1, [key + "_base", key + "_scale", "mix_tmp", "mix"])
+   } else if g.tp >= 0 || g.rows > 1 {
+     g.run("mix_logits_n", 25, ["x", key + "_fn", "mix", "token"], reuse=g.rows)
+@@ -146,7 +190,7 @@
+     rows != 8
+   let tag = if is_dyn { "dyn:" } else { "" }
+   let direct = g.batch.second >= 0 || pos + rows <= DIRECT_KEYS
+-  let key = "\{tag}\{depth}/\{direct}/\{g.lane}/\{g.batch.second}/\{rows}/\{sparse}/\{head}/\{g.large[g.lane]}/\{fault}"
++  let key = "\{tag}\{g.probe}::\{depth}/\{direct}/\{g.lane}/\{g.batch.second}/\{rows}/\{sparse}/\{head}/\{g.large[g.lane]}/\{fault}"
+   if g.graphs.get(key) is Some(q) {
+     if fault {
+       g.run_shortlists(key, rows, pos)
+@@ -179,6 +223,7 @@
+       rank * 20 + 20
+     }) {
+     g.token = attention_metadata(l)
++    g.layer_id = l
+     g.shard = "shard\{l}"
+     let p = "layers.\{l}."
+     if l == 0 {
+@@ -310,6 +355,12 @@
+         "hx",
+         "token",
+       ])
++      if (g.probe == 1 || g.probe == 2) && head_rows == 6 {
++        for j in 0..<2 {
++          let op = if (g.probe+j)%2 == 0 { "mat_head_tp_6" } else { "mat_s21_head_6" }
++          g.emit(op,505,[g.shard,"head","hx","probe_a","link"],1,1,false)
++        }
++      }
+       g.run(
+         "mat_head_tp_\{head_rows}",
+         64640 / 128,
+@@ -420,8 +471,17 @@
+   let need_index = (last + count) / (if g.tp < 0 && rank == 0 { 2 } else { 1 }) >
+     512
+   let fault = g.large[g.lane] && g.tier.unwrap().prepare(g.lane, pos, count)
++  g.probe = if rows == 6 && pos >= 134 && pos < 158 { 1 + (pos - 134) / 6 } else { 0 }
++  s21_note(5, pos, rank)
+   let q = g.plan(rank, rows, need_index, head, fault, pos, depth)
++  s21_note(25, pos, rank)
++  if !fault {
++    ignore(g.plan(rank, rows, need_index, head, fault, pos, depth))
++  }
++  g.probe = 0
++  s21_note(6, pos, rank)
+   q.launch_captured()
++  s21_note(7, pos, rank)
+   q.record_completion()
+   q
+ }
+--- a/cmd/deepseek_service/main.mbt
++++ b/cmd/deepseek_service/main.mbt
+@@ -129,7 +129,7 @@
+         graphs: Map([]),
+         rows: 1,
+         token: "",
+-        shard: "",
++        shard: "", probe: 0, layer_id: 0,
+         regions: Map([]),
+         functions: Map([]),
+       }
+--- a/cmd/deepseek_service/moon.pkg
++++ b/cmd/deepseek_service/moon.pkg
+@@ -27,3 +27,5 @@
+ pkgtype(kind: "executable")
+
+ supported_targets = "native"
++
++options("native-stub": ["s21.c"])
+--- a/cmd/deepseek_service/pair.mbt
++++ b/cmd/deepseek_service/pair.mbt
+@@ -106,6 +106,7 @@
+   let prof = @env.get_env_var("LUNAFLUX_PROFILE") == Some("1")
+   let t0 = if prof { @env.now() } else { 0UL }
+   let pos = history.length()
++  s21_note(1, pos, g.tp)
+   let lookups = []
+   let dense = if visual.length() > 0 {
+     FixedArray::make(ids.length() * ROW_BYTES, b'\x00')
+@@ -127,6 +128,7 @@
+       lookups.push((i, t.prefetch(current)))
+     }
+   }
++  s21_note(2, pos, g.tp)
+   guard consumed == visual.length() else { fail("visual row mismatch") }
+   if consumed > 0 {
+     g.put("visual", Bytes::from_array(dense[:]))
+@@ -135,6 +137,7 @@
+   for item in lookups {
+     rows.push((item.0, t.read_rows(item.1)))
+   }
++  s21_note(3, pos, g.tp)
+   for j, l in [1, 14] {
+     let buf = FixedArray::make(ids.length() * 12288, b'\x00')
+     for row in rows {
+@@ -147,12 +150,14 @@
+   if spill && g.large[g.lane] {
+     g.tier.unwrap().stage(g.lane, pos)
+   }
++  s21_note(4, pos, g.tp)
+   let graph = g.submit(g.tp, ids, pos, head, depth~)
+   t.lookahead(history, ahead)
+   if g.large[g.lane] {
+     g.tier.unwrap().pipeline(g.lane, pos)
+   }
+   finish(graph)
++  s21_note(8, pos, g.tp)
+   // Compact followers already own these device planes. Only paged
+   // followers need to export the extra block to a private volume.
+   if other is Some(_) && g.large[g.batch.second] {
+@@ -312,7 +317,9 @@
+   // failed step cannot be retried on the same pair. Keep HTTP disconnects
+   // outside this scope so cancelling a stream does not restart the service.
+   try {
++    s21_note(20, history.length(), g.tp)
+     c.write(msg.to_bytes())
++    s21_note(21, history.length(), g.tp)
+     if visual.length() != 0 {
+       c.write(visual)
+     }
+@@ -335,6 +342,7 @@
+     return []
+   }
+   let bytes = g.get("chosen")
++  s21_note(9, history.length() - n, g.tp)
+   let result = Array::makei(if n > 6 { 1 } else { n }, fn(i) {
+     le(bytes, i * 4)
+   })
+@@ -393,8 +401,11 @@
+   let prof = @env.get_env_var("LUNAFLUX_PROFILE") == Some("1")
+   let t0 = if prof { @env.now() } else { 0UL }
+   try {
++    s21_note(10, pos, g.tp)
+     c.write(msg.to_bytes())
++    s21_note(11, pos, g.tp)
+     finish(g.dspark_submit(seed, pos))
++    s21_note(18, pos, g.tp)
+   } catch {
+     e => {
+       println("TP dspark step failed: \{e}")
+@@ -402,6 +413,7 @@
+     }
+   }
+   let bytes = g.get("mtp_ids")
++  s21_note(19, pos, g.tp)
+   let out = Array::makei(draft_depth(bytes), fn(i) { le(bytes, (i + 1) * 4) })
+   if prof {
+     println("prof dspark pos=\{pos} depth=\{out.length()} ms=\{@env.now()-t0}")
+--- a/cmd/deepseek_service/prefill_layers.mbt
++++ b/cmd/deepseek_service/prefill_layers.mbt
+@@ -90,6 +90,16 @@
+   }
+   g.branch(p, "attn")
+   let a = p + "attn."
++  if g.probe == 2 {
++    for j in 0..<2 {
++      if (g.layer_id+j)%2 == 0 {
++        g.run("transform_h",40,[g.shard,a+"wq_a","ids","in","probe_a","token"])
++        g.run("transform_h",40,[g.shard,a+"wkv","ids","in","probe_b","token"])
++      } else {
++        g.run("transform_s21_twin",40,[g.shard,a+"wq_a",a+"wkv","in","probe_c"])
++      }
++    }
++  }
+   g.project(a + "wq_a", "in", "qa", 5120, 1280)
+   g.run("q_norm", 1, ["qa", a + "q_norm.weight"])
+   g.project(a + "wq_b", "qa", "q", 1280, 32768)
+@@ -294,6 +304,22 @@
+       slots=14,
+     )
+     let rhb = g.bits.get(f).unwrap_or(6)
++    if g.probe == 1 {
++      for j in 0..<3 {
++        let mode = (g.layer_id + j) % 3
++        let a = [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "probe_a"]
++        if mode == 0 {
++          g.emit("mat_moe_gu_hb\{rhb}", 9, a, 144, 2, false)
++          g.emit("mat_shared_6_hb10", 9, [g.shard, f, "hx", "probe_b", "link"], 16, 2, false)
++        } else if mode == 1 {
++          g.emit("study_gu_\{rhb}", 9, a, 36, 2, false)
++        } else {
++          a.push("probe_b")
++          a.push("link")
++          g.emit("study_joint_gu_\{rhb}_6", 9, a, 160, 2, false)
++        }
++      }
++    }
+     g.rows = saved * 6 * 4
+     g.run(
+       "mat_moe_gu_hb\{rhb}",
+@@ -315,6 +341,20 @@
+       [g.shard, f, "ids", "split", "shared_split", "hx", "link"],
+       slots=7,
+     )
++    if g.probe == 1 {
++      for j in 0..<2 {
++        let a = [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "probe_a"]
++        if (g.layer_id+j)%2 == 0 {
++          a.push("link")
++          g.emit("mat_moe_hb\{rhb}", 40, a, 36, 1, false)
++          g.emit("mat_shared_6_hb10", 40, [g.shard, f, "hx", "probe_b", "link"], 4, 1, false)
++        } else {
++          a.push("probe_b")
++          a.push("link")
++          g.emit("study_joint_dn_\{rhb}_6", 40, a, 40, 1, false)
++        }
++      }
++    }
+     g.rows = saved * 6
+     g.run(
+       "mat_moe_hb\{rhb}",
+@@ -330,6 +370,18 @@
+       slots=1,
+     )
+     g.rows = saved
++    if g.probe == 1 {
++      for j in 0..<2 {
++        let a = [g.shard, f, "split", "partial", "prob", "probe_a"]
++        if (g.layer_id+j)%2 == 0 {
++          g.run("combine_tp_shared",40,a)
++          g.run("tp_sum_pack_0",10,["link","token","probe_a"])
++        } else {
++          a.push("link")
++          g.run("mat_s21_combine_pack",40,a)
++        }
++      }
++    }
+     g.run("combine_tp_shared", 40, [
+       g.shard,
+       f,
+--- a/cmd/deepseek_service/project.mbt
++++ b/cmd/deepseek_service/project.mbt
+@@ -35,6 +35,16 @@
+     // run directly without Split-K or mat_merge (unified across widths 1..6).
+     if g.tp >= 0 && slots == 1 && k == 1280 && n == 32768 {
+       let hb = g.bits.get(w).unwrap_or(10)
++      if g.probe == 2 {
++        g.emit("mat_s21_tile_\{hb}",512,[g.shard,w,"probe_w","link"],1,1,false)
++        for j in 0..<2 {
++          if (g.layer_id+j)%2 == 0 {
++            g.emit("mat_wqb_tp_6_hb\{hb}",128,[g.shard,w,"hx","probe_a","link"],1,1,false)
++          } else {
++            g.emit("mat_s21_qb_\{hb}",128,[g.shard,w,"hx","probe_b","link","probe_w"],1,1,false)
++          }
++        }
++      }
+       g.run(
+         "mat_wqb_tp_\{g.rows}_hb\{hb}",
+         128,
+@@ -69,6 +79,17 @@
+       reuse~,
+     )
+     g.rows /= parts
++    if g.probe == 2 && slots == 8 {
++      let next = "layers.\{g.layer_id}.attn.wo_b"
++      for j in 0..<2 {
++        if (g.layer_id+j)%2 == 0 {
++          g.run("mat_merge",8,[g.shard,w,"ids","split","probe_a","link"],slots=8)
++          g.run("transform_h",64,[g.shard,next,"ids","probe_a","probe_b","token"])
++        } else {
++          g.run("mat_s21_oa",8,[g.shard,w,next,"split","probe_b","link"],slots=8)
++        }
++      }
++    }
+     g.run(
+       "mat_merge",
+       width / 128,
+--- a/cmd/deepseek_service/s21.c
++++ b/cmd/deepseek_service/s21.c
+@@ -0,0 +1,31 @@
++#include <time.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <unistd.h>
++#include <stdint.h>
++// Numeric trace for one private diagnostic request. Only the engine thread submits.
++static long long stamp(void){
++  struct timespec t;
++  clock_gettime(CLOCK_REALTIME,&t);
++  return (long long)t.tv_sec*1000000000LL+t.tv_nsec;
++}
++void s21_note(int kind,int pos,int rank){
++  static FILE *f;
++  if(!f){
++    char path[4096];const char *dir=getenv("LF_STEP_TRACE_DIR");
++    if(!dir)return;
++    snprintf(path,sizeof path,"%s/host.dat",dir);
++    f=fopen(path,"a");
++    if(!f)return;
++  }
++  long long t=stamp();
++  int delay=0;
++  if((kind==6 || kind==16) && pos>=44 && pos<116){
++    int i=(pos-44)/6;
++    if(i%3==rank)delay=rank?750:1600;
++  }
++  if(delay)usleep(delay);
++  long long end=stamp();
++  fprintf(f,"%lld %d %d %d %lld\n",t,kind,pos,delay,end);
++  if(kind==8||kind==9||kind==19)fflush(f);
++}
+--- a/cmd/deepseek_service/s21.mbt
++++ b/cmd/deepseek_service/s21.mbt
+@@ -0,0 +1,2 @@
++///|
++extern "C" fn s21_note(kind : Int, pos : Int, rank : Int) -> Unit = "s21_note"
+--- a/cmd/deepseek_service/weights.mbt
++++ b/cmd/deepseek_service/weights.mbt
+@@ -28,6 +28,8 @@
+   mut rows : Int32
+   mut token : String
+   mut shard : String
++  mut probe : Int
++  mut layer_id : Int
+   buffers : Map[String, @device.Allocation]
+   bits : Map[String, Int32]
+ }
+@@ -153,12 +155,12 @@
+     grid_x=blocks,
+     grid_y=height,
+     grid_z=slots,
+-    block_x=if symbol == "tp_publish_bf16" ||
++    block_x=if symbol == "mix_bf16_dec_split8" || symbol == "mix_split8" || symbol == "s21_overlap" || symbol == "tp_publish_bf16" ||
+       symbol == "tp_publish_f32" ||
+       symbol == "mix_bf16_dec_split16" ||
+       symbol == "mix_split16" {
+       32
+-    } else if symbol.has_prefix("transform") ||
++    } else if symbol.has_prefix("study_") || symbol.has_prefix("transform") ||
+       symbol.has_prefix("swiglu_transform") ||
+       symbol == "pack_hx_e4_sh_down" ||
+       symbol == "combine_tp_shared" ||
+@@ -318,6 +320,10 @@
+   g.buffer("link", 32)
+   g.buffer("chosen", if g.tp >= 0 { 6 * 4 } else { 4 })
+   g.buffer("best_val", 6 * 4)
++  g.buffer("probe_a", 4 * 1024 * 1024)
++  g.buffer("probe_b", 4 * 1024 * 1024)
++  g.buffer("probe_c", 4 * 1024 * 1024)
++  g.buffer("probe_w", 32 * 1024 * 1024)
+   g.buffer("u_eid", (width * 6 + 1) * 4)
+   g.buffer("u_count", (width * 6 + 1) * 4)
+   g.buffer("u_slots", (width * 6 + 1) * 32)

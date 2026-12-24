@@ -1,5 +1,12 @@
 # LunaFlux architecture
 
+The DeepSeek 1214 worker implements the [private capacity protocol](INFERENCE_CAPACITY_V1.md).
+An authenticated relay can estimate a turn, observe progress and request
+immediate admission. The engine owns physical lanes, paired KV updates and
+chunk scheduling. The relay owns key fairness. Keep the legacy bounded gate
+for direct callers that omit immediate admission. A cache lookup for an
+estimate never refreshes a lease or changes eviction order.
+
 This document defines the target architecture. Implemented evidence and open
 gates are recorded in [STATUS.md](STATUS.md). Present-tense topology below does
 not by itself claim physical-CUDA readiness or release performance.

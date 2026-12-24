@@ -1,0 +1,203 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+/// Modify the generated reference in isolation. Fail on any ambiguous edit.
+fn once(s : String, old : String, new : String) -> String raise {
+  guard s.split(old).count() == 2 else {
+    fail("expected exactly one anchor: " + old)
+  }
+  s.replace(old~, new~)
+}
+
+///|
+/// Each HB5/6 tile fits in one word per lane. Fetch the two words for
+/// each circular window directly across the warp. Keep the reference
+/// packet decoder and FP32 fold. Only the grouped kernel is edited.
+fn registers(s : String) -> String raise {
+  let anchor = "__device__ __forceinline__ void dot_mma_grouped("
+  guard s.split(anchor).to_array() is [prefix, body] else { fail("grouped") }
+  let ctor =
+    #|int skip;
+    #|  __device__ __forceinline__ Packet(unsigned chunk,int lane){
+    #|    int bit=lane*(4*HB)+(HB/2)-16;
+    #|    skip=bit&31;
+    #|    int word=bit>>5;
+    #|    first=__shfl_sync(0xffffffffu,chunk,word<0?4*HB-1:word);
+    #|    second=__shfl_sync(0xffffffffu,chunk,word+1);
+    #|    third=0;
+    #|  }
+    #|  __device__ __forceinline__ Packet
+  let head = once(
+    prefix.to_owned(),
+    "int skip;\n  __device__ __forceinline__ Packet",
+    ctor,
+  )
+  let mut b = body.to_owned()
+  let start = "  // Retain the exact per-column FP32 fold."
+  let stop = "  int r0=2*tig, r1=r0+1;"
+  guard b.split(start).to_array() is [left, tail] else { fail("dot prologue") }
+  guard tail.split(stop).to_array() is [dot, right] else {
+    fail("dot epilogue")
+  }
+  let mut d = dot.to_owned()
+  d = once(
+    d, "__shared__ __align__(16) unsigned tile[4][2*words];", "static_assert(words<=32);",
+  )
+  d = once(d, "uint4 vec[pd];", "unsigned v0[pd],v1[pd];")
+  guard d.split("    if(wtid<words/2){").to_array() is [a, rest] else {
+    fail("vector")
+  }
+  guard rest.split("    in0[slot]=in1[slot]=0;").to_array() is [_, z] else {
+    fail("activation")
+  }
+  let loads =
+    #|    v0[slot]=v1[slot]=0;
+    #|    if(wtid<words){
+    #|      const unsigned *src=ptr+(long long)t*nt*words+wtid;
+    #|      asm volatile("ld.global.nc.L1::no_allocate.L2::cache_hint.u32 %0,[%1],%2;":"=r"(v0[slot]):"l"(src),"l"(cold));
+    #|      asm volatile("ld.global.nc.L1::no_allocate.L2::cache_hint.u32 %0,[%1],%2;":"=r"(v1[slot]):"l"(src+words),"l"(cold));
+    #|    }
+    #|    in0[slot]=in1[slot]=0;
+  d = a.to_owned() + loads + z.to_owned()
+  d = once(
+    d, "      __syncwarp();\n      if(wtid<words/2)reinterpret_cast<uint4*>(tile[warp])[wtid]=vec[z];",
+    "      unsigned x=v0[z],y=v1[z];",
+  )
+  d = once(
+    d, "      __syncwarp();\n      Packet<HB> left(tile[warp],wtid),right(tile[warp]+words,wtid);",
+    "      Packet<HB> left(x,wtid),right(y,wtid);",
+  )
+  b = left.to_owned() + start + d + stop + right.to_owned()
+  head + anchor + b
+}
+
+///|
+/// Keep the four reference K intervals in the same CTA. Each warp
+/// owns one interval and writes the same [row,slot,part,col] FP32 layout.
+fn split_warps(s : String) -> String {
+  let extra =
+    #|template<int HB>
+    #|__device__ __forceinline__ void study_gu(
+    #|    const char* b,const Matrix* m,const int* ue,const int* count,
+    #|    const int* members,const __half* hx,float* out){
+    #|  int job=blockIdx.y, e=ue[job], branch=blockIdx.z;
+    #|  if(e<0)return;
+    #|  Matrix mat=m[3*e+branch];
+    #|  if(mat.bits!=HB)return;
+    #|  int warp=threadIdx.x/32,lane=threadIdx.x%32,g=lane/4,t=lane%4;
+    #|  __shared__ int rows[8],slots[8],offset[8];
+    #|  int n=load_members(count,members,job,branch,rows,slots,offset);
+    #|  constexpr int words=HB*4, vectors=8*words/4, lines=(vectors+31)/32;
+    #|  constexpr int pitch=1152/16*words;
+    #|  const auto tr=(const unsigned*)(b+mat.tr)+warp*80*pitch+blockIdx.x*(8*words);
+    #|  const auto x=g<n?hx+(long long)offset[g]*H+1280*warp+2*t:nullptr;
+    #|  __shared__ __align__(16) unsigned stage[4][8*words];
+    #|  unsigned long long cold,hot;
+    #|  asm("createpolicy.fractional.L2::evict_first.b64 %0, 1.0;":"=l"(cold));
+    #|  asm("createpolicy.fractional.L2::evict_last.b64 %0, 1.0;":"=l"(hot));
+    #|  uint4 cache[2][lines];
+    #|  unsigned a[2],c[2];
+    #|  auto issue=[&](int z,int k){
+    #|    #pragma unroll
+    #|    for(int i=0;i<lines;i++)if(32*i+lane<vectors){
+    #|      auto &v=cache[z][i];
+    #|      asm volatile("ld.global.nc.L1::no_allocate.L2::cache_hint.v4.u32 {%0,%1,%2,%3},[%4],%5;"
+    #|         :"=r"(v.x),"=r"(v.y),"=r"(v.z),"=r"(v.w):"l"(tr+k*pitch+4*(i*32+lane)),"l"(cold));
+    #|    }
+    #|    a[z]=c[z]=0;
+    #|    if(x){
+    #|      asm volatile("ld.global.L2::cache_hint.u32 %0,[%1],%2;":"=r"(a[z]):"l"(x+16*k),"l"(hot));
+    #|      asm volatile("ld.global.L2::cache_hint.u32 %0,[%1],%2;":"=r"(c[z]):"l"(x+16*k+8),"l"(hot));
+    #|    }
+    #|  };
+    #|  float acc[8][4]={};
+    #|  issue(0,0);issue(1,1);
+    #|  #pragma unroll 1
+    #|  for(int step=0;step<80;step+=2){
+    #|    #pragma unroll
+    #|    for(int z=0;z<2;z++){
+    #|      __syncwarp();
+    #|      #pragma unroll
+    #|      for(int i=0;i<lines;i++)if(32*i+lane<vectors)
+    #|        reinterpret_cast<uint4*>(stage[warp])[32*i+lane]=cache[z][i];
+    #|      unsigned v=a[z],w=c[z];
+    #|      if(step+2<80)issue(z,step+z+2);
+    #|      __syncwarp();
+    #|      #pragma unroll
+    #|      for(int j=0;j<8;j++){
+    #|        unsigned f[4];Packet<HB>(stage[warp]+words*j,lane).fragments(f);
+    #|        asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 "
+    #|           "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};"
+    #|           :"+f"(acc[j][0]),"+f"(acc[j][1]),"+f"(acc[j][2]),"+f"(acc[j][3])
+    #|           :"r"(f[0]),"r"(f[2]),"r"(f[1]),"r"(f[3]),"r"(v),"r"(w));
+    #|      }
+    #|    }
+    #|  }
+    #|  #pragma unroll
+    #|  for(int r=0;r<2;r++)if(2*t+r<n){
+    #|    int base=((rows[2*t+r]*14+slots[2*t+r])*4+warp)*1152+blockIdx.x*128+g;
+    #|    #pragma unroll
+    #|    for(int j=0;j<8;j++){
+    #|      out[base+j*16]=acc[j][r];out[base+j*16+8]=acc[j][r+2];
+    #|    }
+    #|  }
+    #|}
+    #|#define GU_STUDY(HB) OP study_gu_##HB(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,float* dst){study_gu<HB>(b,m,ue,um,us,hx,dst);}
+    #|GU_STUDY(5)
+    #|GU_STUDY(6)
+  s + "\n" + extra + "\n"
+}
+
+///|
+/// Put shared expert CTAs in the same grid. Preserve the old split
+/// count, scratch layout and post-projection order on both paths.
+fn mixed(s : String) -> String raise {
+  let anchor = "__device__ __forceinline__ void mat_shared_split_impl("
+  guard s.split(anchor).to_array() is [_, rest] else { fail("shared") }
+  guard rest.split("OP mat_shared_merge(").to_array() is [body, _] else {
+    fail("merge")
+  }
+  let a = once(
+    body.to_owned(),
+    "int s=gridDim.y, part=blockIdx.y;",
+    "int s=is_gu?16:4, part=int(blockIdx.y)-R*(is_gu?24:6);",
+  )
+  let extra =
+    #|#define JOINT(HB,R) \
+    #|OP study_joint_gu_##HB##_##R(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,float* routed,float* sh,const Pair* p){ \
+    #|  if(blockIdx.y<R*24)mat_moe_gu_split_impl<HB>(b,m,ue,um,us,hx,routed); \
+    #|  else study_shared<R,10>(b,m,hx,sh,p); \
+    #|} \
+    #|OP study_joint_dn_##HB##_##R(const char* b,const Matrix* m,const int* ue,const int* um,const int* us,const __half* hx,B* routed,float* sh,const Pair* p){ \
+    #|  if(blockIdx.y<R*6)mat_moe_hb_impl<HB>(b,m,ue,um,us,hx,routed,p); \
+    #|  else study_shared<R,10>(b,m,hx,sh,p); \
+    #|}
+    #|#define JOINT_ROWS(HB) JOINT(HB,1) JOINT(HB,2) JOINT(HB,3) JOINT(HB,4) JOINT(HB,5) JOINT(HB,6)
+    #|JOINT_ROWS(5)
+    #|JOINT_ROWS(6)
+  s +
+  "\ntemplate<int R,int HB>\n__device__ __forceinline__ void study_shared(" +
+  a +
+  extra +
+  "\n"
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, mode, frozen, path] else {
+    fail("mode frozen.cu output.cu")
+  }
+  let src = @fs.read_file(frozen).text()
+  let result = match mode {
+    "reg" => registers(src)
+    "joint" => mixed(src)
+    "warp" => split_warps(src)
+    _ => fail("unknown mode")
+  }
+  @fs.write_file(path, result, create_mode=CreateNew)
+}

@@ -34,7 +34,11 @@ fn verification_policy(value : Json?) -> VerificationPolicy? raise {
     fail("pooled depth needs conditional MTP")
   }
   if conditional_depth &&
-    !(dynamic && retain_first && maximum_rows >= 3 && maximum_rows <= 8 && strategy == "mtp") {
+    !(dynamic &&
+    retain_first &&
+    maximum_rows >= 3 &&
+    maximum_rows <= 8 &&
+    strategy == "mtp") {
     fail("conditional depth needs adaptive multi-row MTP")
   }
   guard (

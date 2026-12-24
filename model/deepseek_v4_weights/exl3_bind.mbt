@@ -26,7 +26,7 @@ pub fn Exl3LinearBinding::new(
   output_dim~ : Int32,
   trellis_words_u16~ : Int32,
 ) -> Exl3LinearBinding {
-  { stem, input_dim, output_dim, trellis_words_u16 }
+  { stem, input_dim, output_dim, trellis_words_u16, }
 }
 
 ///|
@@ -82,14 +82,56 @@ pub fn exl3_layer_expert_bindings(
   let expert_words = if layer_index < 21 { 48 } else { 40 }
   for e = start; e < end; e = e + 1 {
     let ep = prefix + "experts.\{e}."
-    out.push(Exl3LinearBinding::new(stem=ep + "w1", input_dim=h, output_dim=m, trellis_words_u16=expert_words))
-    out.push(Exl3LinearBinding::new(stem=ep + "w3", input_dim=h, output_dim=m, trellis_words_u16=expert_words))
-    out.push(Exl3LinearBinding::new(stem=ep + "w2", input_dim=m, output_dim=h, trellis_words_u16=expert_words))
+    out.push(
+      Exl3LinearBinding::new(
+        stem=ep + "w1",
+        input_dim=h,
+        output_dim=m,
+        trellis_words_u16=expert_words,
+      ),
+    )
+    out.push(
+      Exl3LinearBinding::new(
+        stem=ep + "w3",
+        input_dim=h,
+        output_dim=m,
+        trellis_words_u16=expert_words,
+      ),
+    )
+    out.push(
+      Exl3LinearBinding::new(
+        stem=ep + "w2",
+        input_dim=m,
+        output_dim=h,
+        trellis_words_u16=expert_words,
+      ),
+    )
   }
   let sp = prefix + "shared_experts."
-  out.push(Exl3LinearBinding::new(stem=sp + "w1", input_dim=h, output_dim=m, trellis_words_u16=80))
-  out.push(Exl3LinearBinding::new(stem=sp + "w3", input_dim=h, output_dim=m, trellis_words_u16=80))
-  out.push(Exl3LinearBinding::new(stem=sp + "w2", input_dim=m, output_dim=h, trellis_words_u16=80))
+  out.push(
+    Exl3LinearBinding::new(
+      stem=sp + "w1",
+      input_dim=h,
+      output_dim=m,
+      trellis_words_u16=80,
+    ),
+  )
+  out.push(
+    Exl3LinearBinding::new(
+      stem=sp + "w3",
+      input_dim=h,
+      output_dim=m,
+      trellis_words_u16=80,
+    ),
+  )
+  out.push(
+    Exl3LinearBinding::new(
+      stem=sp + "w2",
+      input_dim=m,
+      output_dim=h,
+      trellis_words_u16=80,
+    ),
+  )
   out
 }
 
@@ -108,16 +150,36 @@ pub fn exl3_layer_attention_bindings(
   let o_rank = spec.o_lora_rank()
   let o_groups = spec.output_group_count()
   let out : Array[Exl3LinearBinding] = [
-    Exl3LinearBinding::new(stem=prefix + "wq_a", input_dim=h, output_dim=q_rank, trellis_words_u16=80),
-    Exl3LinearBinding::new(stem=prefix + "wq_b", input_dim=q_rank, output_dim=heads * head_dim, trellis_words_u16=80),
-    Exl3LinearBinding::new(stem=prefix + "wkv", input_dim=h, output_dim=head_dim, trellis_words_u16=80),
-    Exl3LinearBinding::new(stem=prefix + "wo_b", input_dim=o_groups * o_rank, output_dim=h, trellis_words_u16=80),
+    Exl3LinearBinding::new(
+      stem=prefix + "wq_a",
+      input_dim=h,
+      output_dim=q_rank,
+      trellis_words_u16=80,
+    ),
+    Exl3LinearBinding::new(
+      stem=prefix + "wq_b",
+      input_dim=q_rank,
+      output_dim=heads * head_dim,
+      trellis_words_u16=80,
+    ),
+    Exl3LinearBinding::new(
+      stem=prefix + "wkv",
+      input_dim=h,
+      output_dim=head_dim,
+      trellis_words_u16=80,
+    ),
+    Exl3LinearBinding::new(
+      stem=prefix + "wo_b",
+      input_dim=o_groups * o_rank,
+      output_dim=h,
+      trellis_words_u16=80,
+    ),
   ]
   for s = 0; s < o_groups; s = s + 1 {
     out.push(
       Exl3LinearBinding::new(
         stem=prefix + "wo_a.slice.\{s}",
-        input_dim=(heads / o_groups) * head_dim,
+        input_dim=heads / o_groups * head_dim,
         output_dim=o_rank,
         trellis_words_u16=80,
       ),

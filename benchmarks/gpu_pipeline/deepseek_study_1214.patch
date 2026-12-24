@@ -1,0 +1,380 @@
+diff --git a/cmd/deepseek_service/chat.mbt b/cmd/deepseek_service/chat.mbt
+index 29d69b5..7013187 100644
+--- a/cmd/deepseek_service/chat.mbt
++++ b/cmd/deepseek_service/chat.mbt
+@@ -305,4 +305,18 @@ async fn generate(
+     @env.get_env_var("LUNAFLUX_SPECULATIVE") != Some("0")
+   let verification = Verification::new()
++  let study_width = if @env.get_env_var("HOME") is Some(home) {
++    let narrow = try
++      @fs.read_file(home + "/.config/lf1214-draft-width").binary() == b"3"
++    catch {
++      _ => false
++    }
++    if narrow {
++      3
++    } else {
++      5
++    }
++  } else {
++    5
++  }
+   let mut accepted = 0
+   let mut steps = 0
+@@ -361,4 +375,5 @@ async fn generate(
+           limit - output.length(),
+           ready,
++          study_width,
+         )
+         steps += 1
+@@ -414,4 +429,5 @@ async fn generate(
+   }
+   if speculative && steps >= 8 {
++    println("width_mode=\{study_width}")
+     verification.report()
+   }
+diff --git a/cmd/deepseek_service/draft_graph.mbt b/cmd/deepseek_service/draft_graph.mbt
+index 2d1fd07..c6ad6c4 100644
+--- a/cmd/deepseek_service/draft_graph.mbt
++++ b/cmd/deepseek_service/draft_graph.mbt
+@@ -1,10 +1,14 @@
+ ///|
+-fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
+-  let key = "dspark/\{g.lane}"
++fn GPU::dspark_plan(
++  g : GPU,
++  width : Int32,
++) -> @device.OrderedKernelExecutor raise {
++  guard width == 3 || width == 5 else { fail("draft graph width") }
++  let key = "dspark/\{g.lane}/\{width}"
+   if g.graphs.get(key) is Some(q) {
+     return q
+   }
+   g.launches.clear()
+-  g.rows = 5
++  g.rows = width
+   g.token = "mtp_token"
+   g.run("embed", 80, ["token", "embed.weight", "x", "mix", "visual"])
+@@ -36,5 +40,10 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
+     g.project(a + "wo_b", "oa", "out", 8192, 5120)
+     g.branch(p, "ffn")
+-    g.run("f16mv_mtp_gate_5", 32, ["in", f + "gate.weight", "router"], reuse=5)
++    g.run(
++      "f16mv_mtp_gate_\{width}",
++      32,
++      ["in", f + "gate.weight", "router"],
++      reuse=width,
++    )
+     g.run("select3_128", 1, ["router", f + "gate.bias", "ids", "prob"])
+     g.run(
+@@ -42,5 +51,5 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
+       1,
+       ["ids", "u_eid", "u_count", "u_slots", "token"],
+-      reuse=5,
++      reuse=width,
+     )
+     g.run(
+@@ -50,5 +59,5 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
+       slots=14,
+     )
+-    g.rows = 15 * 4
++    g.rows = width * 3 * 4
+     g.run(
+       "mat_moe_gu_hb8",
+@@ -59,10 +68,10 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
+     g.rows = 16
+     g.run(
+-      "mat_shared_5_hb8",
++      "mat_shared_\{width}_hb8",
+       9,
+       [g.shard, f, "hx", "shared_split", "link"],
+       slots=2,
+     )
+-    g.rows = 5
++    g.rows = width
+     g.run(
+       "mat_gu_merge_swiglu_transform",
+@@ -71,5 +80,5 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
+       slots=7,
+     )
+-    g.rows = 15
++    g.rows = width * 3
+     g.run(
+       "mat_moe_hb8",
+@@ -79,6 +88,11 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
+     )
+     g.rows = 4
+-    g.run("mat_shared_5_hb8", 40, [g.shard, f, "hx", "split", "link"], slots=1)
+-    g.rows = 5
++    g.run(
++      "mat_shared_\{width}_hb8",
++      40,
++      [g.shard, f, "hx", "split", "link"],
++      slots=1,
++    )
++    g.rows = width
+     g.run("combine_tp_shared", 40, [
+       g.shard,
+@@ -98,10 +112,10 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
+   ])
+   g.run(
+-    "mat_head_tp_5",
++    "mat_head_tp_\{width}",
+     64640 / 128,
+     ["shard39", "head", "hx", "head_out", "link"],
+-    reuse=5,
++    reuse=width,
+   )
+-  for r in 0..<5 {
++  for r in 0..<width {
+     g.run(
+       "markov_tiled_bias_\{r}",
+@@ -111,7 +125,7 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
+         "head_out",
+       ],
+-      reuse=5,
++      reuse=width,
+     )
+-    g.run("markov_pick_\{r}", 1, ["link", "head_out", "mtp_ids"], reuse=5)
++    g.run("markov_pick_\{r}", 1, ["link", "head_out", "mtp_ids"], reuse=width)
+   }
+   let q = g.ctx.create_ordered_kernel_executor(
+@@ -130,12 +144,13 @@ fn GPU::dspark_submit(
+   seed : Int32,
+   pos : Int32,
++  width : Int32,
+ ) -> @device.OrderedKernelExecutor raise {
+   let b = @buffer.Buffer()
+-  for j in 0..<5 {
++  for j in 0..<width {
+     let tok = if j == 0 { seed } else { 128799 }
+     b.write_int_le(tok | ((g.tp + 1) << 20))
+     b.write_int_le(pos + j)
+     b.write_int_le(0)
+-    b.write_int_le(5)
++    b.write_int_le(width)
+   }
+   g.put("mtp_token", b.to_bytes())
+@@ -146,5 +161,5 @@ fn GPU::dspark_submit(
+   }
+   g.put("mtp_ids", ids.to_bytes())
+-  let q = g.dspark_plan()
++  let q = g.dspark_plan(width)
+   q.launch_captured()
+   q.record_completion()
+diff --git a/cmd/deepseek_service/forward.mbt b/cmd/deepseek_service/forward.mbt
+index 725aea1..123aa9a 100644
+--- a/cmd/deepseek_service/forward.mbt
++++ b/cmd/deepseek_service/forward.mbt
+@@ -93,5 +93,5 @@ fn GPU::exchange(g : GPU, symbol : String, key : String) -> Unit raise {
+       // Multi-CTA parallel pack + saved-slot RoCE publisher + parallel FP32 add for decode (1..6 rows).
+       g.run("tp_sum_pack_0", 10, ["link", "token", key])
+-      g.emit("tp_publish_f32", 1, ["link", "tp_rx"], g.rows, 1, false)
++      g.emit("tp_publish_f32", 1, ["link", "tp_rx", "study"], g.rows, 1, false)
+       g.run("tp_sum_dec_add", 10, ["tp_rx", key])
+     } else {
+@@ -117,5 +117,12 @@ fn GPU::branch(g : GPU, p : String, which : String) -> Unit raise {
+     g.pf.dense_tiles &&
+     g.regions.get(packed) is Some(_) {
+-    g.emit("mix_bf16_dec_split16", 3, ["x", packed, "mix_tmp", "token"], 16, 1, false)
++    g.emit(
++      "mix_bf16_dec_split16",
++      3,
++      ["x", packed, "mix_tmp", "token"],
++      16,
++      1,
++      false,
++    )
+     g.run("mix_split16", 1, [key + "_base", key + "_scale", "mix_tmp", "mix"])
+   } else if g.tp >= 0 || g.rows > 1 {
+diff --git a/cmd/deepseek_service/pair.mbt b/cmd/deepseek_service/pair.mbt
+index 0d8cbe7..9156438 100644
+--- a/cmd/deepseek_service/pair.mbt
++++ b/cmd/deepseek_service/pair.mbt
+@@ -154,4 +154,16 @@ fn stage_local(
+   }
+   finish(graph)
++  // Both diagnostic widths include any synchronous sample in elapsed time.
++  if head && depth == 40 && ids.length() <= 6 && pos % 8 == 0 {
++    let log = g.get("study")
++    let cursor = le(log, 0)
++    let b = StringBuilder()
++    b.write_string("barrier \{g.tp} \{ids.length()}")
++    for i in 0..<80 {
++      let off = 4 + (cursor + i) % 80 * 12
++      b.write_string(" \{le(log,off)}/\{le(log,off+4)}/\{le(log,off+8)}")
++    }
++    println(b.to_string())
++  }
+   // Compact followers already own these device planes. Only paged
+   // followers need to export the extra block to a private volume.
+@@ -192,5 +204,7 @@ async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
+         ignore(history.pop())
+       }
+-      finish(g.dspark_submit(seed, pos))
++      finish(
++        g.dspark_submit(seed, pos, if (raw_n & 0xff) == 3 { 3 } else { 5 }),
++      )
+       continue
+     }
+@@ -351,5 +365,5 @@ async fn verify_rows(
+ /// Compare expected tokens per unit time, including the seed, at each
+ /// possible depth. A proposal never supplies a target logit.
+-fn draft_depth(bytes : Bytes) -> Int32 {
++fn draft_depth(bytes : Bytes, cap~ : Int32 = 5) -> Int32 {
+   let seed_ms = 40.0F
+   let row_ms = 4.2F
+@@ -359,5 +373,5 @@ fn draft_depth(bytes : Bytes) -> Int32 {
+   let mut expected = 1.0F
+   let mut cost = seed_ms
+-  for j in 0..<5 {
++  for j in 0..<cap {
+     // Verifying the preceding row already scores the end marker.
+     if le(bytes, 4 * (j + 1)) == 1 {
+@@ -386,8 +400,9 @@ async fn dspark_draft(
+   seed : Int32,
+   pos : Int32,
++  width : Int32,
+ ) -> Array[Int32] {
+   let msg = @buffer.Buffer()
+   msg.write_int_le(pos)
+-  msg.write_int_le(lane_word(0x20000, g.lane))
++  msg.write_int_le(lane_word(0x20000 | width, g.lane))
+   msg.write_int_le(seed)
+   let prof = @env.get_env_var("LUNAFLUX_PROFILE") == Some("1")
+@@ -395,5 +410,5 @@ async fn dspark_draft(
+   try {
+     c.write(msg.to_bytes())
+-    finish(g.dspark_submit(seed, pos))
++    finish(g.dspark_submit(seed, pos, width))
+   } catch {
+     e => {
+@@ -403,5 +418,7 @@ async fn dspark_draft(
+   }
+   let bytes = g.get("mtp_ids")
+-  let out = Array::makei(draft_depth(bytes), fn(i) { le(bytes, (i + 1) * 4) })
++  let out = Array::makei(draft_depth(bytes, cap=width), fn(i) {
++    le(bytes, (i + 1) * 4)
++  })
+   if prof {
+     println("prof dspark pos=\{pos} depth=\{out.length()} ms=\{@env.now()-t0}")
+diff --git a/cmd/deepseek_service/verify_profile.mbt b/cmd/deepseek_service/verify_profile.mbt
+index 0e61824..762dc64 100644
+--- a/cmd/deepseek_service/verify_profile.mbt
++++ b/cmd/deepseek_service/verify_profile.mbt
+@@ -82,4 +82,5 @@ async fn Verification::next(
+   left : Int32,
+   ready : Array[Int32],
++  width : Int32,
+ ) -> Unit {
+   let base = history.length()
+@@ -93,5 +94,5 @@ async fn Verification::next(
+     ignore(t.prefetch(history))
+     let begin = @env.now()
+-    let tokens = dspark_draft(g, peer, token, base)
++    let tokens = dspark_draft(g, peer, token, base, width)
+     self.dspark_ms += @env.now() - begin
+     self.dspark_calls += 1
+diff --git a/cmd/deepseek_service/weights.mbt b/cmd/deepseek_service/weights.mbt
+index cb04b55..c4d4158 100644
+--- a/cmd/deepseek_service/weights.mbt
++++ b/cmd/deepseek_service/weights.mbt
+@@ -172,4 +172,5 @@ fn GPU::emit(
+       symbol.has_prefix("dequant_") ||
+       symbol == "f16mv_router_96" ||
++      symbol == "f16mv_mtp_gate_3" ||
+       symbol == "f16mv_mtp_gate_5" ||
+       symbol.has_prefix("mat_") {
+@@ -330,4 +331,6 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
+     g.buffer("mtp_ids", (6 + 5) * 4)
+     g.buffer("tp_rx", 8)
++    g.buffer("study", 964)
++    g.put("study", Bytes::make(964, 0))
+     for m in 0..<3 {
+       g.buffer("mtp_ring\{m}", RING_BYTES)
+diff --git a/kernels/deepseek_v41_decode/dspark.mbt b/kernels/deepseek_v41_decode/dspark.mbt
+index 88d0c4b..e48f19d 100644
+--- a/kernels/deepseek_v41_decode/dspark.mbt
++++ b/kernels/deepseek_v41_decode/dspark.mbt
+@@ -69,5 +69,5 @@ fn dspark() -> String {
+     $|  if((tr[0]>>20) && h/32!=(tr[0]>>20)-1)return;
+     $|  const int pos=tr[1], pos0=t[1];
+-    $|  const int nw=min(pos0,128), n=nw+5;
++    $|  const int nw=min(pos0,128), n=nw+int(gridDim.y);
+     $|  __shared__ int offsets[144];
+     $|  FOR(j,n)offsets[j]=j<nw?(((pos0-nw+j)&1023)*512):((j-nw)*512);
+@@ -121,5 +121,5 @@ fn dspark() -> String {
+     $|  const int h0=4*blockIdx.x+32*((tr[0]>>20)-1);
+     $|  const int pos=tr[1], pos0=t[1];
+-    $|  const int nw=min(pos0,128), n=nw+5;
++    $|  const int nw=min(pos0,128), n=nw+int(gridDim.y);
+     $|  __shared__ int offsets[144];
+     $|  __shared__ float weights[4][144], partial[4][8], den[4];
+@@ -251,4 +251,28 @@ fn dspark() -> String {
+     $|  put(0,v0); put(1,v1); put(2,v2); put(3,v3); put(4,v4);
+     $|}
++    $|OP f16mv_mtp_gate_3(const B* x,const __half* w,B* y){
++    $|  int m=blockIdx.x*4+(threadIdx.x>>5);
++    $|  const uint4* wv=reinterpret_cast<const uint4*>(w+(long long)m*H);
++    $|  float v0=0.f,v1=0.f,v2=0.f;
++    $|  for(int i=threadIdx.x&31;i<H/8;i+=32){
++    $|    uint4 wb=__ldg(wv+i);
++    $|    const __half* wp=reinterpret_cast<const __half*>(&wb);
++    $|    float wf[8];
++    $|    #pragma unroll
++    $|    for(int q=0;q<8;q++)wf[q]=float(wp[q]);
++    $|    auto acc=[&](int r,float& v){
++    $|      uint4 xb=__ldg(reinterpret_cast<const uint4*>(x+(long long)r*H)+i);
++    $|      const B* xp=reinterpret_cast<const B*>(&xb);
++    $|      #pragma unroll
++    $|      for(int q=0;q<8;q++)v=fmaf(float(xp[q]),wf[q],v);
++    $|    };
++    $|    acc(0,v0); acc(1,v1); acc(2,v2);
++    $|  }
++    $|  auto put=[&](int r,float v){
++    $|    for(int j=16;j;j>>=1)v+=__shfl_xor_sync(0xffffffff,v,j);
++    $|    if(!(threadIdx.x&31))y[r*128+m]=B(v);
++    $|  };
++    $|  put(0,v0); put(1,v1); put(2,v2);
++    $|}
+     $|// Top-3 router over 128 MTP experts; pads slots 3..5 with -1 / 0.f for grouped MoE reuse.
+     $|OP select3_128(const B* logits,const __half* bias,int* ids,float* weight){
+diff --git a/kernels/deepseek_v41_decode/grouped_moe.mbt b/kernels/deepseek_v41_decode/grouped_moe.mbt
+index 4fc6bdc..0b40599 100644
+--- a/kernels/deepseek_v41_decode/grouped_moe.mbt
++++ b/kernels/deepseek_v41_decode/grouped_moe.mbt
+@@ -363,4 +363,5 @@ fn grouped_moe() -> String {
+     $|OP mat_shared_6_hb10(const char* b,const Matrix* m,const __half* hx,float* tmp,const Pair* p){mat_shared_split_impl<6,10>(b,m,hx,tmp,p);}
+     $|OP mat_shared_5_hb8(const char* b,const Matrix* m,const __half* hx,float* tmp,const Pair* p){mat_shared_split_impl<5,8>(b,m,hx,tmp,p);}
++    $|OP mat_shared_3_hb8(const char* b,const Matrix* m,const __half* hx,float* tmp,const Pair* p){mat_shared_split_impl<3,8>(b,m,hx,tmp,p);}
+     $|// Fused shared Down Split-K=4 merge + combine_tp (eliminates 40 launches/step & partial[6] DRAM traffic).
+     $|OP combine_tp_shared(const char* b,const Matrix* m,const float* sh_tmp,const B* partial,const float* weights,float* y){
+diff --git a/kernels/deepseek_v41_decode/tp.mbt b/kernels/deepseek_v41_decode/tp.mbt
+index 90247a5..78ff03c 100644
+--- a/kernels/deepseek_v41_decode/tp.mbt
++++ b/kernels/deepseek_v41_decode/tp.mbt
+@@ -32,8 +32,22 @@ fn tp() -> String {
+     $|}
+     $|// Multi-CTA FP32 decode reduction publisher + saved-slot adder (no per-channel LD.E.STRONG.SYS).
+-    $|OP tp_publish_f32(const Pair* p,const uint4** received){
++    $|__device__ __forceinline__ unsigned read_time_lo(){
++    $|  unsigned long long t;
++    $|  asm volatile("mov.u64 %0, %%globaltimer;":"=l"(t)::"memory");
++    $|  return (unsigned)t;
++    $|}
++    $|OP tp_publish_f32(const Pair* p,const uint4** received,unsigned* trace){
+     $|  if(blockIdx.y)return;
++    $|  unsigned t0=read_time_lo();
+     $|  const uint4* slot=exchange_pair(p,gridDim.y*(H/4));
+-    $|  if(!threadIdx.x)*received=slot;
++    $|  if(!threadIdx.x){
++    $|    unsigned t1=read_time_lo();
++    $|    *received=slot;
++    $|    unsigned i=trace[0]%80;
++    $|    trace[1+i*3]=p->db[4];
++    $|    trace[2+i*3]=t0;
++    $|    trace[3+i*3]=t1-t0;
++    $|    trace[0]=(i+1)%80;
++    $|  }
+     $|}
+     $|OP tp_sum_dec_add(const uint4* const* received,float* x){

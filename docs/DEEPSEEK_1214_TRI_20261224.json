@@ -1,0 +1,1982 @@
+{
+  "date": "2026-12-24",
+  "model": "deepseek-v4.1-flash-1214",
+  "order": [
+    "A–F",
+    "A–F + H",
+    "A–F + I",
+    "A–F + J",
+    "A–F + H + I + J"
+  ],
+  "method": "One greedy streamed request per configuration, same synthetic counting task, CUPTI activity 130001, loopback first text to DONE, rank 0 interval union, nanoseconds unless noted. TensorFold from DEEPSEEK_1214_STEP_ACCOUNT_20261224.json. No warm-up or retries. Nominal 8 lanes and 524288 input limit in LunaFlux, single stream only. TF pool 32768, one lane.",
+  "categories": {
+    "gate_up": [
+      "gate",
+      "shared_gu",
+      "merge_gu"
+    ],
+    "down": [
+      "down",
+      "shared_down",
+      "merge_down"
+    ],
+    "route": [
+      "route"
+    ],
+    "projection": [
+      "wqa_kv",
+      "wqb",
+      "woa",
+      "wob",
+      "projection"
+    ],
+    "attention": [
+      "attention"
+    ],
+    "draft": [
+      "draft_body",
+      "draft_vocab",
+      "draft_selection",
+      "draft_transport",
+      "draft_prefetch"
+    ],
+    "transport": [
+      "transport"
+    ],
+    "residual": [
+      "residual"
+    ],
+    "aux": [
+      "aux"
+    ],
+    "head": [
+      "head"
+    ],
+    "exposed_prefetch": [
+      "prefetch"
+    ],
+    "copy_other": [
+      "copy",
+      "other"
+    ],
+    "uncovered": [
+      "gap"
+    ],
+    "total": [
+      "total"
+    ]
+  },
+  "sha256": {
+    "build": {
+      "tri.cu": "78869d5b2dc5a611521f5ce68df803eca0a64b9d8267f4befdc27f284237ba7f",
+      "all3.cu": "a07c3de020bbeee0745d1bae45795f36c3a503f02921eee9e9693cb244712832",
+      "complete.cu": "2a140cf597bf61b306e6c84ab2ff9ba0aac6cebbdb830bd46e90fa4efc9b665a",
+      "deepseek_tri_1214.mbtx": "ff66c049ce169b872309aef96c5b07802517a2fc5d2afe9567c70569003d130c",
+      "deepseek_tri_1214.patch": "5940c3a7661c33fa1db05b0fdb2562d1c3692aecf09818475301bf3a3b3dd7b5",
+      "deepseek_step_account.mbtx": "a783ac04cb0dd98fbf97a6b9f8391c34276c63660cfcd7bfa06b9ce68a9e330f",
+      "tri-serve": "b23e331f8adfe7b7fe5e7928448691f31c4ee1a23a147cd793fc8e36dc328779",
+      "tri.cubin": "febdc2e01ce8c4adc4c23dd6406523d7f9d21331b9dbc79d25554fe351a982d1",
+      "step_trace.so": "788c7d4206f32e2d199fece867280349c02158dc39f3cabe619938f5eb13472c"
+    },
+    "files": {
+      "deepseek_abc_1214.cu": "f122dd9183950ef77646d6ff21ac4c466008dc368086965fdc87f3c126928407",
+      "deepseek_abc_1214.patch": "4c51c83a0a59692a88484ef0b0a1047741957c26bb83adc99366e2c6f50cd266",
+      "deepseek_four_1214.cu": "cb3bd5aa95602a58d0d1259e8f488bde686b121bda23ab3bfe2c92497e122b50",
+      "deepseek_four_1214.patch": "c226f2bf21652ced9047b2370e5f6fa581cd591d3615ed41d3438013d7b42b63",
+      "deepseek_tri_1214.cu": "78869d5b2dc5a611521f5ce68df803eca0a64b9d8267f4befdc27f284237ba7f",
+      "deepseek_tri_1214.patch": "5940c3a7661c33fa1db05b0fdb2562d1c3692aecf09818475301bf3a3b3dd7b5",
+      "deepseek_tri_1214.mbtx": "ff66c049ce169b872309aef96c5b07802517a2fc5d2afe9567c70569003d130c",
+      "deepseek_step_account.mbtx": "a783ac04cb0dd98fbf97a6b9f8391c34276c63660cfcd7bfa06b9ce68a9e330f"
+    },
+    "tensorfold": {
+      "zig/src/families/deepseek_v41/dspark_emit.zig": "87f32b60e48368aeac4bc2c6fac1d2f41a4cbad1c38d127c36a61a5fe2074c87",
+      "zig/src/families/deepseek_v41/dspark_gpu_device.zig": "30842b94822a1ef3e120fd3ad1b8a1f585c616c98f6e2a5e2cb174e1281c1427",
+      "zig/src/families/deepseek_v41/block_moe.zig": "644d053a704d2c98d8d12c77012194af0fcdf20f8163112ff2285ce75d2ccee6",
+      "zig/src/families/deepseek_v41/dspark_dev.zig": "f1bc4ef812989b55f87672e5a52f115f74652c261a772013b724d6be362db622",
+      "zig/kernels/cuda/exl3_block/x3ld_epi.cu": "aa3c6bbbec03d4aeec04bb951c9dde2ece029bf35327923ed3741ac73a51842c",
+      "zig/src/fabric/tp/mailbox_ce.cuh": "8c7e85d805e3d1102593fb6108d431bdef1b33cb9aae9d165390a2841511ee06",
+      "zig/src/fabric/tp/roce.zig": "a2f2e56bebd26d872d5e86a7afdaf71eb4de4f3d224cb3d5219026185118ced8",
+      "zig/kernels/cuda/deepseek_v41/glue.cu": "ad2f35a3c33fd0ac16f0afbeb4abd8b2e0f6f18f5c17a213e911071bdd62b539",
+      "zig/kernels/cuda/exl3_block/x3ld.cu": "d5c5cfa7847d980f096ac215a17e679303090f4d274268b5e2c91888f52c0fab"
+    },
+    "traces": [
+      "36bc183762c61ebfa61b23fb4e9d2b4f360d7cc310ec47d828daa2b1b9efdd7f",
+      "709fec2bd0280c337ebc8549fd3323f370751e2326018def7da8f24286481494"
+    ],
+    "tf_traces": [
+      "8b57d21b3a17b562e0b66d3e3a77fa00841524d0e9a83792f63bd49917eb6ec8",
+      "f24358df3379981c73aa09d3730efc4496fd56323b4104d5e5595399e83932ff"
+    ]
+  },
+  "checks": {
+    "native_service_passed": 69,
+    "activation_words_per_rank": [
+      967680,
+      967680
+    ],
+    "activation_mismatch": [
+      0,
+      0
+    ],
+    "activation_nonfinite": [
+      0,
+      0
+    ],
+    "events_per_rank": [
+      302728,
+      302393
+    ],
+    "events_dropped": [
+      0,
+      0
+    ]
+  },
+  "measurements": [
+    {
+      "name": "A–F",
+      "mode": 0,
+      "first_text_us": 215644,
+      "input_tokens": 26,
+      "completion_tokens": 196,
+      "accepted": 162,
+      "proposed": 162,
+      "ordered": true,
+      "http": 200,
+      "sse_done": true,
+      "chars": 285,
+      "steps": 33,
+      "decode_ns": 1966124000,
+      "decode_tok_per_s": 99.17990930378755,
+      "ms_per_step": 59.579515151515146,
+      "first_31_full_intervals_ms_avg": 56.716307838709675,
+      "rank0_target_starts_since_first_text_ns": [
+        57878140,
+        112691451,
+        166163354,
+        218571482,
+        273887161,
+        330677784,
+        385792567,
+        441584534,
+        494968502,
+        549482005,
+        606976212,
+        671100211,
+        730715987,
+        788949842,
+        843047249,
+        898716112,
+        955999343,
+        1010787502,
+        1070834445,
+        1130942796,
+        1189715052,
+        1246391468,
+        1301913995,
+        1359748394,
+        1416855113,
+        1470142120,
+        1524873799,
+        1584307654,
+        1639479749,
+        1694664453,
+        1753612804,
+        1816083683,
+        1913635760
+      ],
+      "rank0_activity_counts": {
+        "gate": 1320,
+        "down": 1320,
+        "shared_gu": 40,
+        "shared_down": 1320,
+        "merge_gu": 1320,
+        "merge_down": 1320,
+        "route": 3960,
+        "wqa_kv": 2640,
+        "wqb": 1320,
+        "woa": 1320,
+        "wob": 1320,
+        "projection": 10963,
+        "attention": 4224,
+        "head": 165,
+        "aux": 264,
+        "residual": 10560,
+        "draft_vocab": 33,
+        "draft_selection": 363,
+        "draft_body": 4158,
+        "draft_transport": 594,
+        "draft_prefetch": 0,
+        "other": 132,
+        "transport": 7920,
+        "copy": 295,
+        "prefetch": 2528,
+        "gap": 0
+      },
+      "rank0_exclusive_ns": {
+        "gate": 565828605,
+        "down": 259796571,
+        "shared_gu": 1888288,
+        "shared_down": 31350785,
+        "merge_gu": 6743616,
+        "merge_down": 2732096,
+        "route": 69857760,
+        "wqa_kv": 48403295,
+        "wqb": 66306494,
+        "woa": 29623680,
+        "wob": 78576190,
+        "projection": 39230528,
+        "attention": 93765404,
+        "head": 49619967,
+        "aux": 62999934,
+        "residual": 50378846,
+        "draft_vocab": 44946656,
+        "draft_selection": 11741152,
+        "draft_body": 86086912,
+        "draft_transport": 51358238,
+        "draft_prefetch": 0,
+        "other": 457792,
+        "transport": 154094507,
+        "copy": 590016,
+        "prefetch": 973600,
+        "gap": 158773068
+      },
+      "rank0_sum_activity_ns": {
+        "gate": 565828605,
+        "down": 259796571,
+        "shared_gu": 1888288,
+        "shared_down": 31351297,
+        "merge_gu": 6747296,
+        "merge_down": 2732096,
+        "route": 69858176,
+        "wqa_kv": 48403295,
+        "wqb": 66306494,
+        "woa": 29623680,
+        "wob": 78576190,
+        "projection": 39263584,
+        "attention": 93768828,
+        "head": 49629663,
+        "aux": 63018686,
+        "residual": 132806685,
+        "draft_vocab": 44946656,
+        "draft_selection": 11760608,
+        "draft_body": 86103072,
+        "draft_transport": 51358366,
+        "draft_prefetch": 0,
+        "other": 457856,
+        "transport": 154539935,
+        "copy": 590016,
+        "prefetch": 174902653,
+        "gap": 0
+      },
+      "rank0_stage_ms_per_step": {
+        "gate_up": 17.40789421212121,
+        "down": 8.90543793939394,
+        "route": 2.116901818181818,
+        "projection": 7.94364203030303,
+        "attention": 2.841375878787879,
+        "draft": 5.882816909090909,
+        "transport": 4.669530515151515,
+        "residual": 1.526631696969697,
+        "aux": 1.9090889090909091,
+        "head": 1.5036353636363635,
+        "exposed_prefetch": 0.029503030303030305,
+        "copy_other": 0.03175175757575758,
+        "uncovered": 4.811305090909091,
+        "total": 59.579515151515146
+      }
+    },
+    {
+      "name": "A–F + H",
+      "mode": 1,
+      "first_text_us": 224386,
+      "input_tokens": 26,
+      "completion_tokens": 196,
+      "accepted": 162,
+      "proposed": 162,
+      "ordered": true,
+      "http": 200,
+      "sse_done": true,
+      "chars": 285,
+      "steps": 33,
+      "decode_ns": 1859184000,
+      "decode_tok_per_s": 104.88472362068521,
+      "ms_per_step": 56.33890909090909,
+      "first_31_full_intervals_ms_avg": 54.15955093548387,
+      "rank0_target_starts_since_first_text_ns": [
+        74697853,
+        137581085,
+        187988317,
+        238522396,
+        294071388,
+        346154940,
+        397758460,
+        448094140,
+        500510332,
+        553970876,
+        611369564,
+        665325372,
+        719450715,
+        774402651,
+        826312443,
+        878795355,
+        932168347,
+        986777019,
+        1041415227,
+        1094398075,
+        1154755451,
+        1206856026,
+        1260096698,
+        1315787834,
+        1368818778,
+        1422981050,
+        1475714842,
+        1530710778,
+        1586111354,
+        1643518874,
+        1697493567,
+        1753643932,
+        1813208056
+      ],
+      "rank0_activity_counts": {
+        "gate": 1320,
+        "down": 1320,
+        "shared_gu": 40,
+        "shared_down": 1320,
+        "merge_gu": 1320,
+        "merge_down": 1320,
+        "route": 3960,
+        "wqa_kv": 2640,
+        "wqb": 1320,
+        "woa": 1320,
+        "wob": 1320,
+        "projection": 10963,
+        "attention": 4224,
+        "head": 165,
+        "aux": 264,
+        "residual": 10560,
+        "draft_vocab": 33,
+        "draft_selection": 363,
+        "draft_body": 4158,
+        "draft_transport": 594,
+        "draft_prefetch": 0,
+        "other": 132,
+        "transport": 7987,
+        "copy": 363,
+        "prefetch": 2528,
+        "gap": 0
+      },
+      "rank0_exclusive_ns": {
+        "gate": 562866233,
+        "down": 257383934,
+        "shared_gu": 1763040,
+        "shared_down": 30914592,
+        "merge_gu": 6050048,
+        "merge_down": 2554688,
+        "route": 69714688,
+        "wqa_kv": 47713664,
+        "wqb": 65853632,
+        "woa": 28937184,
+        "wob": 78039327,
+        "projection": 38119424,
+        "attention": 92593344,
+        "head": 49581920,
+        "aux": 64974176,
+        "residual": 49457087,
+        "draft_vocab": 45382719,
+        "draft_selection": 11986464,
+        "draft_body": 88121343,
+        "draft_transport": 6012576,
+        "draft_prefetch": 0,
+        "other": 471872,
+        "transport": 105555004,
+        "copy": 758688,
+        "prefetch": 970176,
+        "gap": 153408177
+      },
+      "rank0_sum_activity_ns": {
+        "gate": 562866233,
+        "down": 257383934,
+        "shared_gu": 1763040,
+        "shared_down": 30914784,
+        "merge_gu": 6052480,
+        "merge_down": 2554688,
+        "route": 69720160,
+        "wqa_kv": 47713664,
+        "wqb": 65853632,
+        "woa": 28937184,
+        "wob": 78039327,
+        "projection": 38151840,
+        "attention": 92594944,
+        "head": 49592288,
+        "aux": 64992864,
+        "residual": 132450911,
+        "draft_vocab": 45382719,
+        "draft_selection": 12006496,
+        "draft_body": 88134047,
+        "draft_transport": 6013376,
+        "draft_prefetch": 0,
+        "other": 471872,
+        "transport": 106011996,
+        "copy": 758688,
+        "prefetch": 174888735,
+        "gap": 0
+      },
+      "rank0_stage_ms_per_step": {
+        "gate_up": 17.29331275757576,
+        "down": 8.813733757575758,
+        "route": 2.1125663030303032,
+        "projection": 7.838279727272727,
+        "attention": 2.805858909090909,
+        "draft": 4.591003090909091,
+        "transport": 3.198636484848485,
+        "residual": 1.498699606060606,
+        "aux": 1.9689144242424244,
+        "head": 1.5024824242424244,
+        "exposed_prefetch": 0.02939927272727273,
+        "copy_other": 0.037289696969696966,
+        "uncovered": 4.648732636363636,
+        "total": 56.33890909090909
+      }
+    },
+    {
+      "name": "A–F + I",
+      "mode": 2,
+      "first_text_us": 198930,
+      "input_tokens": 26,
+      "completion_tokens": 196,
+      "accepted": 162,
+      "proposed": 162,
+      "ordered": true,
+      "http": 200,
+      "sse_done": true,
+      "chars": 285,
+      "steps": 33,
+      "decode_ns": 1797154000,
+      "decode_tok_per_s": 108.50489162308851,
+      "ms_per_step": 54.459212121212126,
+      "first_31_full_intervals_ms_avg": 53.80381322580645,
+      "rank0_target_starts_since_first_text_ns": [
+        20511143,
+        77964554,
+        130635053,
+        184608304,
+        238364851,
+        292878934,
+        347147097,
+        398915803,
+        452956958,
+        505079266,
+        556415333,
+        612107720,
+        665387883,
+        720569134,
+        771417424,
+        825912147,
+        878106742,
+        932587513,
+        985621149,
+        1036998272,
+        1093127747,
+        1144174470,
+        1197187208,
+        1249558699,
+        1306756238,
+        1358706673,
+        1411368692,
+        1468567064,
+        1521097787,
+        1577594471,
+        1634170664,
+        1688429353,
+        1750018186
+      ],
+      "rank0_activity_counts": {
+        "gate": 1320,
+        "down": 1320,
+        "shared_gu": 40,
+        "shared_down": 1320,
+        "merge_gu": 40,
+        "merge_down": 1320,
+        "route": 3960,
+        "wqa_kv": 2640,
+        "wqb": 1320,
+        "woa": 1320,
+        "wob": 1320,
+        "projection": 10963,
+        "attention": 4224,
+        "head": 165,
+        "aux": 264,
+        "residual": 10560,
+        "draft_vocab": 33,
+        "draft_selection": 363,
+        "draft_body": 4158,
+        "draft_transport": 594,
+        "draft_prefetch": 0,
+        "other": 132,
+        "transport": 7920,
+        "copy": 295,
+        "prefetch": 2528,
+        "gap": 0
+      },
+      "rank0_exclusive_ns": {
+        "gate": 559309634,
+        "down": 256235214,
+        "shared_gu": 1729088,
+        "shared_down": 30510657,
+        "merge_gu": 154656,
+        "merge_down": 2385920,
+        "route": 68300834,
+        "wqa_kv": 45748002,
+        "wqb": 61859361,
+        "woa": 28597344,
+        "wob": 76863173,
+        "projection": 36876544,
+        "attention": 92355685,
+        "head": 50511235,
+        "aux": 61113764,
+        "residual": 47921635,
+        "draft_vocab": 45366338,
+        "draft_selection": 11879872,
+        "draft_body": 85270981,
+        "draft_transport": 34322274,
+        "draft_prefetch": 0,
+        "other": 462432,
+        "transport": 139484552,
+        "copy": 463584,
+        "prefetch": 974592,
+        "gap": 58456629
+      },
+      "rank0_sum_activity_ns": {
+        "gate": 559309634,
+        "down": 256235246,
+        "shared_gu": 1729088,
+        "shared_down": 30510657,
+        "merge_gu": 154656,
+        "merge_down": 2385920,
+        "route": 68300834,
+        "wqa_kv": 45748002,
+        "wqb": 61859361,
+        "woa": 28597344,
+        "wob": 76863173,
+        "projection": 36895840,
+        "attention": 92356709,
+        "head": 50520739,
+        "aux": 61132356,
+        "residual": 128102373,
+        "draft_vocab": 45366338,
+        "draft_selection": 11897344,
+        "draft_body": 85286981,
+        "draft_transport": 34322434,
+        "draft_prefetch": 0,
+        "other": 462432,
+        "transport": 139903624,
+        "copy": 463584,
+        "prefetch": 173808619,
+        "gap": 0
+      },
+      "rank0_stage_ms_per_step": {
+        "gate_up": 17.005859939393936,
+        "down": 8.761569424242424,
+        "route": 2.0697222424242425,
+        "projection": 7.574073454545454,
+        "attention": 2.798657121212121,
+        "draft": 5.358771666666667,
+        "transport": 4.226804606060607,
+        "residual": 1.4521707575757576,
+        "aux": 1.8519322424242424,
+        "head": 1.530643484848485,
+        "exposed_prefetch": 0.029533090909090908,
+        "copy_other": 0.028061090909090907,
+        "uncovered": 1.771413,
+        "total": 54.459212121212126
+      }
+    },
+    {
+      "name": "A–F + J",
+      "mode": 3,
+      "first_text_us": 195351,
+      "input_tokens": 26,
+      "completion_tokens": 196,
+      "accepted": 162,
+      "proposed": 162,
+      "ordered": true,
+      "http": 200,
+      "sse_done": true,
+      "chars": 285,
+      "steps": 33,
+      "decode_ns": 1808249000,
+      "decode_tok_per_s": 107.83913056221793,
+      "ms_per_step": 54.79542424242424,
+      "first_31_full_intervals_ms_avg": 54.245145709677416,
+      "rank0_target_starts_since_first_text_ns": [
+        14981534,
+        71772125,
+        122334108,
+        175271323,
+        228703770,
+        282804313,
+        336453560,
+        387876631,
+        442973398,
+        495764052,
+        548518771,
+        604357490,
+        660018545,
+        717174224,
+        770469039,
+        823092910,
+        877678221,
+        930401740,
+        985378987,
+        1039238634,
+        1094584904,
+        1150353959,
+        1203703238,
+        1258379941,
+        1315476100,
+        1368006179,
+        1420167266,
+        1476214369,
+        1529048601,
+        1585715066,
+        1641060826,
+        1696581051,
+        1760060060
+      ],
+      "rank0_activity_counts": {
+        "gate": 1320,
+        "down": 1320,
+        "shared_gu": 40,
+        "shared_down": 1320,
+        "merge_gu": 1320,
+        "merge_down": 1320,
+        "route": 3960,
+        "wqa_kv": 2640,
+        "wqb": 1320,
+        "woa": 1320,
+        "wob": 1320,
+        "projection": 10963,
+        "attention": 4224,
+        "head": 165,
+        "aux": 264,
+        "residual": 10560,
+        "draft_vocab": 33,
+        "draft_selection": 528,
+        "draft_body": 4158,
+        "draft_transport": 594,
+        "draft_prefetch": 0,
+        "other": 132,
+        "transport": 7920,
+        "copy": 295,
+        "prefetch": 2528,
+        "gap": 0
+      },
+      "rank0_exclusive_ns": {
+        "gate": 562230490,
+        "down": 257923960,
+        "shared_gu": 1776992,
+        "shared_down": 30777505,
+        "merge_gu": 5799488,
+        "merge_down": 2429632,
+        "route": 68660830,
+        "wqa_kv": 47240064,
+        "wqb": 65312191,
+        "woa": 28588768,
+        "wob": 77666592,
+        "projection": 37241472,
+        "attention": 92774973,
+        "head": 49958047,
+        "aux": 63944800,
+        "residual": 48885568,
+        "draft_vocab": 45548127,
+        "draft_selection": 18662847,
+        "draft_body": 85887360,
+        "draft_transport": 32855968,
+        "draft_prefetch": 0,
+        "other": 454976,
+        "transport": 130054397,
+        "copy": 448192,
+        "prefetch": 990944,
+        "gap": 52134817
+      },
+      "rank0_sum_activity_ns": {
+        "gate": 562230490,
+        "down": 257923960,
+        "shared_gu": 1776992,
+        "shared_down": 30777633,
+        "merge_gu": 5799520,
+        "merge_down": 2429824,
+        "route": 68672894,
+        "wqa_kv": 47240064,
+        "wqb": 65312191,
+        "woa": 28588768,
+        "wob": 77666592,
+        "projection": 37269152,
+        "attention": 92775325,
+        "head": 49967871,
+        "aux": 63977888,
+        "residual": 131009086,
+        "draft_vocab": 45548127,
+        "draft_selection": 18726399,
+        "draft_body": 85899936,
+        "draft_transport": 32856320,
+        "draft_prefetch": 0,
+        "other": 454976,
+        "transport": 130516605,
+        "copy": 448192,
+        "prefetch": 174140701,
+        "gap": 0
+      },
+      "rank0_stage_ms_per_step": {
+        "gate_up": 17.266877878787877,
+        "down": 8.822154454545455,
+        "route": 2.080631212121212,
+        "projection": 7.759063242424242,
+        "attention": 2.811362818181818,
+        "draft": 5.544069757575758,
+        "transport": 3.9410423333333333,
+        "residual": 1.4813808484848483,
+        "aux": 1.9377212121212122,
+        "head": 1.5138802121212123,
+        "exposed_prefetch": 0.03002860606060606,
+        "copy_other": 0.027368727272727274,
+        "uncovered": 1.5798429393939395,
+        "total": 54.79542424242424
+      }
+    },
+    {
+      "name": "A–F + H + I + J",
+      "mode": 4,
+      "first_text_us": 201151,
+      "input_tokens": 26,
+      "completion_tokens": 196,
+      "accepted": 162,
+      "proposed": 162,
+      "ordered": true,
+      "http": 200,
+      "sse_done": true,
+      "chars": 285,
+      "steps": 33,
+      "decode_ns": 1730975000,
+      "decode_tok_per_s": 112.6532734441572,
+      "ms_per_step": 52.45378787878788,
+      "first_31_full_intervals_ms_avg": 51.87293296774194,
+      "rank0_target_starts_since_first_text_ns": [
+        15899251,
+        68712755,
+        117283443,
+        167806387,
+        216105459,
+        271520754,
+        321483122,
+        373449042,
+        423040082,
+        475797458,
+        528368561,
+        580275089,
+        633998865,
+        687365745,
+        737479472,
+        786717904,
+        839358576,
+        891266128,
+        944132816,
+        994622703,
+        1048415951,
+        1098924431,
+        1150740655,
+        1202363759,
+        1257115086,
+        1307083246,
+        1358784430,
+        1412680142,
+        1464941198,
+        1517977869,
+        1571537389,
+        1623960173,
+        1683307725
+      ],
+      "rank0_activity_counts": {
+        "gate": 1320,
+        "down": 1320,
+        "shared_gu": 40,
+        "shared_down": 1320,
+        "merge_gu": 40,
+        "merge_down": 1320,
+        "route": 3960,
+        "wqa_kv": 2640,
+        "wqb": 1320,
+        "woa": 1320,
+        "wob": 1320,
+        "projection": 10963,
+        "attention": 4224,
+        "head": 165,
+        "aux": 264,
+        "residual": 10560,
+        "draft_vocab": 33,
+        "draft_selection": 528,
+        "draft_body": 4158,
+        "draft_transport": 594,
+        "draft_prefetch": 0,
+        "other": 132,
+        "transport": 7987,
+        "copy": 363,
+        "prefetch": 2528,
+        "gap": 0
+      },
+      "rank0_exclusive_ns": {
+        "gate": 557746783,
+        "down": 256252960,
+        "shared_gu": 1732992,
+        "shared_down": 30760096,
+        "merge_gu": 136448,
+        "merge_down": 2450208,
+        "route": 68231680,
+        "wqa_kv": 46214240,
+        "wqb": 62116862,
+        "woa": 28322400,
+        "wob": 77842494,
+        "projection": 37215296,
+        "attention": 92424704,
+        "head": 49388928,
+        "aux": 61288735,
+        "residual": 49164767,
+        "draft_vocab": 45056032,
+        "draft_selection": 18750752,
+        "draft_body": 85005600,
+        "draft_transport": 7082784,
+        "draft_prefetch": 0,
+        "other": 479072,
+        "transport": 96693203,
+        "copy": 539872,
+        "prefetch": 1005344,
+        "gap": 55072748
+      },
+      "rank0_sum_activity_ns": {
+        "gate": 557746783,
+        "down": 256252960,
+        "shared_gu": 1732992,
+        "shared_down": 30760256,
+        "merge_gu": 136544,
+        "merge_down": 2450208,
+        "route": 68244032,
+        "wqa_kv": 46214240,
+        "wqb": 62116862,
+        "woa": 28322400,
+        "wob": 77842494,
+        "projection": 37221632,
+        "attention": 92425184,
+        "head": 49398432,
+        "aux": 61308479,
+        "residual": 130514847,
+        "draft_vocab": 45056032,
+        "draft_selection": 18824000,
+        "draft_body": 85015552,
+        "draft_transport": 7082784,
+        "draft_prefetch": 0,
+        "other": 479072,
+        "transport": 97071827,
+        "copy": 539872,
+        "prefetch": 173945920,
+        "gap": 0
+      },
+      "rank0_stage_ms_per_step": {
+        "gate_up": 16.958067363636363,
+        "down": 8.77161406060606,
+        "route": 2.067626666666667,
+        "projection": 7.62761490909091,
+        "attention": 2.800748606060606,
+        "draft": 4.724096,
+        "transport": 2.9300970606060606,
+        "residual": 1.4898414242424243,
+        "aux": 1.857234393939394,
+        "head": 1.4966341818181819,
+        "exposed_prefetch": 0.030464969696969695,
+        "copy_other": 0.03087709090909091,
+        "uncovered": 1.6688711515151515,
+        "total": 52.45378787878788
+      }
+    },
+    {
+      "name": "TensorFold (archived)",
+      "mode": "TF",
+      "first_text_us": 385176,
+      "input_tokens": 26,
+      "completion_tokens": 196,
+      "accepted": 162,
+      "proposed": 162,
+      "ordered": true,
+      "steps": 33,
+      "decode_ns": 1450604000,
+      "decode_tok_per_s": 134.4267629208247,
+      "ms_per_step": 43.95769696969697,
+      "first_31_full_intervals_ms_avg": 43.79071335483871,
+      "rank0_target_starts_since_first_text_ns": [
+        1501048,
+        54018776,
+        96566904,
+        139653272,
+        183094680,
+        227320216,
+        271607224,
+        315995608,
+        359247577,
+        403786969,
+        446380537,
+        491356729,
+        536511065,
+        578904185,
+        624120153,
+        665665337,
+        709967705,
+        753528761,
+        797274777,
+        840589082,
+        885002394,
+        926877722,
+        969011642,
+        1011228794,
+        1055699898,
+        1096643930,
+        1139002906,
+        1184044716,
+        1226700492,
+        1271359852,
+        1314760940,
+        1359013162,
+        1405045322
+      ],
+      "rank0_activity_counts": {
+        "gate": 1320,
+        "down": 1320,
+        "shared_gu": 0,
+        "shared_down": 0,
+        "merge_gu": 0,
+        "merge_down": 0,
+        "route": 2640,
+        "wqa_kv": 1320,
+        "wqb": 1320,
+        "woa": 1320,
+        "wob": 1320,
+        "projection": 3234,
+        "attention": 2772,
+        "head": 165,
+        "aux": 330,
+        "residual": 5379,
+        "draft_vocab": 66,
+        "draft_selection": 92,
+        "draft_body": 2204,
+        "draft_transport": 231,
+        "draft_prefetch": 297,
+        "other": 723,
+        "transport": 2906,
+        "copy": 286,
+        "prefetch": 3960,
+        "gap": 0
+      },
+      "rank0_exclusive_ns": {
+        "gate": 468554430,
+        "down": 266044768,
+        "shared_gu": 0,
+        "shared_down": 0,
+        "merge_gu": 0,
+        "merge_down": 0,
+        "route": 60163968,
+        "wqa_kv": 24737856,
+        "wqb": 65289728,
+        "woa": 71397824,
+        "wob": 51037952,
+        "projection": 11938496,
+        "attention": 46905504,
+        "head": 34771872,
+        "aux": 54739905,
+        "residual": 60034112,
+        "draft_vocab": 33823968,
+        "draft_selection": 5019488,
+        "draft_body": 61330784,
+        "draft_transport": 7260896,
+        "draft_prefetch": 3035200,
+        "other": 728992,
+        "transport": 74446112,
+        "copy": 731104,
+        "prefetch": 10941523,
+        "gap": 37669518
+      },
+      "rank0_sum_activity_ns": {
+        "gate": 468554430,
+        "down": 266044768,
+        "shared_gu": 0,
+        "shared_down": 0,
+        "merge_gu": 0,
+        "merge_down": 0,
+        "route": 60163968,
+        "wqa_kv": 24737856,
+        "wqb": 65289728,
+        "woa": 71397824,
+        "wob": 51037952,
+        "projection": 13479424,
+        "attention": 51990272,
+        "head": 34771872,
+        "aux": 54739905,
+        "residual": 61466464,
+        "draft_vocab": 33823968,
+        "draft_selection": 5019488,
+        "draft_body": 62730016,
+        "draft_transport": 7260896,
+        "draft_prefetch": 27875072,
+        "other": 2267584,
+        "transport": 113825952,
+        "copy": 731104,
+        "prefetch": 373518368,
+        "gap": 0
+      },
+      "rank0_stage_ms_per_step": {
+        "gate_up": 14.198619090909093,
+        "down": 8.061962666666666,
+        "route": 1.8231505454545454,
+        "projection": 6.800056242424242,
+        "attention": 1.4213789090909092,
+        "draft": 3.3475859393939396,
+        "transport": 2.255942787878788,
+        "residual": 1.819215515151515,
+        "aux": 1.658785,
+        "head": 1.053693090909091,
+        "exposed_prefetch": 0.331561303030303,
+        "copy_other": 0.04424533333333334,
+        "uncovered": 1.1415005454545455,
+        "total": 43.95769696969697
+      }
+    }
+  ],
+  "rank_columns": [
+    "mode",
+    "full_verifications",
+    "drafts",
+    "controls",
+    "integrated_gate_launches",
+    "candidate_exchange_launches",
+    "tail_decisions",
+    "controls_ns",
+    "first_verify_publish_ns",
+    "remaining_verify_publish_ns",
+    "first_draft_publish_ns",
+    "remaining_draft_publish_ns",
+    "gate_ns",
+    "nomination_to_picked_ns",
+    "verification_ns",
+    "draft_ns"
+  ],
+  "rank_times": [
+    [
+      [
+        0,
+        32,
+        33,
+        0,
+        0,
+        0,
+        0,
+        0,
+        49616639,
+        92098240,
+        44453758,
+        6376704,
+        559715357,
+        11770496,
+        1582591734,
+        177192446
+      ],
+      [
+        1,
+        32,
+        33,
+        67,
+        0,
+        0,
+        0,
+        1475072,
+        728928,
+        91432128,
+        875808,
+        4611520,
+        557309435,
+        12017184,
+        1529466423,
+        133788222
+      ],
+      [
+        2,
+        32,
+        33,
+        0,
+        1280,
+        0,
+        0,
+        0,
+        30189729,
+        96296518,
+        29016897,
+        4776513,
+        547796577,
+        11909248,
+        1534564851,
+        161293511
+      ],
+      [
+        3,
+        32,
+        33,
+        0,
+        0,
+        33,
+        132,
+        0,
+        26754687,
+        88877983,
+        27314944,
+        4990368,
+        556389562,
+        18682879,
+        1545594753,
+        166751997
+      ],
+      [
+        4,
+        32,
+        33,
+        67,
+        1280,
+        33,
+        132,
+        1809888,
+        4691904,
+        77305632,
+        1396480,
+        5177216,
+        546256671,
+        18770240,
+        1490999610,
+        140456928
+      ]
+    ],
+    [
+      [
+        0,
+        32,
+        33,
+        0,
+        0,
+        0,
+        0,
+        0,
+        33986041,
+        85329440,
+        883822,
+        3376181,
+        557458005,
+        11772396,
+        1566896425,
+        133560368
+      ],
+      [
+        1,
+        32,
+        33,
+        67,
+        0,
+        0,
+        0,
+        16197581,
+        82128625,
+        78199537,
+        3191312,
+        4472610,
+        557785694,
+        12541816,
+        1610862563,
+        136034926
+      ],
+      [
+        2,
+        32,
+        33,
+        0,
+        1280,
+        0,
+        0,
+        0,
+        3085452,
+        65907893,
+        564044,
+        3751995,
+        551128652,
+        12187507,
+        1507414220,
+        132458624
+      ],
+      [
+        3,
+        32,
+        33,
+        0,
+        0,
+        33,
+        132,
+        0,
+        757479,
+        74663173,
+        528299,
+        4020316,
+        556044870,
+        19665188,
+        1519156467,
+        139846896
+      ],
+      [
+        4,
+        32,
+        33,
+        67,
+        1280,
+        33,
+        132,
+        3773080,
+        2446913,
+        68575186,
+        1553364,
+        4028257,
+        546548461,
+        18977466,
+        1488304226,
+        140720218
+      ]
+    ]
+  ],
+  "first_publish_columns": [
+    "count",
+    "first_ns",
+    "upper_median_ns",
+    "max_ns",
+    "sum_ns"
+  ],
+  "first_publish_by_rank_mode_and_embedding_rows": [
+    [
+      {
+        "5": [
+          33,
+          1095392,
+          1529760,
+          2332064,
+          44453758
+        ],
+        "6": [
+          32,
+          135616,
+          1686368,
+          2651776,
+          49616639
+        ]
+      },
+      {
+        "5": [
+          33,
+          14720,
+          14848,
+          148448,
+          875808
+        ],
+        "6": [
+          32,
+          159712,
+          16608,
+          159712,
+          728928
+        ]
+      },
+      {
+        "5": [
+          33,
+          1619104,
+          756448,
+          1619104,
+          29016897
+        ],
+        "6": [
+          32,
+          156544,
+          788544,
+          1735872,
+          30189729
+        ]
+      },
+      {
+        "5": [
+          33,
+          1262496,
+          800096,
+          1262496,
+          27314944
+        ],
+        "6": [
+          32,
+          2292064,
+          814816,
+          2292064,
+          26754687
+        ]
+      },
+      {
+        "5": [
+          33,
+          14720,
+          27328,
+          220864,
+          1396480
+        ],
+        "6": [
+          32,
+          383232,
+          16864,
+          3129984,
+          4691904
+        ]
+      }
+    ],
+    [
+      {
+        "5": [
+          33,
+          47553,
+          14849,
+          157058,
+          883822
+        ],
+        "6": [
+          32,
+          31239724,
+          99938,
+          31239724,
+          33986041
+        ]
+      },
+      {
+        "5": [
+          33,
+          75554,
+          72705,
+          399846,
+          3191312
+        ],
+        "6": [
+          32,
+          57661933,
+          835820,
+          57661933,
+          82128625
+        ]
+      },
+      {
+        "5": [
+          33,
+          66977,
+          14977,
+          66977,
+          564044
+        ],
+        "6": [
+          32,
+          2045566,
+          16992,
+          2045566,
+          3085452
+        ]
+      },
+      {
+        "5": [
+          33,
+          47969,
+          15072,
+          47969,
+          528299
+        ],
+        "6": [
+          32,
+          141410,
+          16704,
+          141410,
+          757479
+        ]
+      },
+      {
+        "5": [
+          33,
+          67105,
+          15456,
+          388901,
+          1553364
+        ],
+        "6": [
+          32,
+          41345,
+          63713,
+          243267,
+          2446913
+        ]
+      }
+    ]
+  ],
+  "selection_sample_columns": [
+    "mode",
+    "kernel_family",
+    "gross_ns",
+    "count"
+  ],
+  "selection_sample_by_rank": [
+    [
+      [
+        0,
+        "markov_pick",
+        3903232,
+        165
+      ],
+      [
+        0,
+        "quad_nominate",
+        154688,
+        33
+      ],
+      [
+        0,
+        "quad_tail",
+        2494336,
+        132
+      ],
+      [
+        1,
+        "markov_pick",
+        3862048,
+        165
+      ],
+      [
+        1,
+        "quad_nominate",
+        185216,
+        33
+      ],
+      [
+        1,
+        "quad_tail",
+        2728000,
+        132
+      ],
+      [
+        2,
+        "markov_pick",
+        3519648,
+        165
+      ],
+      [
+        2,
+        "quad_nominate",
+        157728,
+        33
+      ],
+      [
+        2,
+        "quad_tail",
+        2991360,
+        132
+      ],
+      [
+        3,
+        "quad_nominate",
+        157088,
+        33
+      ],
+      [
+        3,
+        "tri_anchor",
+        1172031,
+        33
+      ],
+      [
+        3,
+        "tri_decide",
+        138816,
+        132
+      ],
+      [
+        3,
+        "tri_local",
+        1777792,
+        132
+      ],
+      [
+        3,
+        "tri_pack",
+        159616,
+        33
+      ],
+      [
+        3,
+        "tri_tail",
+        10071424,
+        132
+      ],
+      [
+        4,
+        "quad_nominate",
+        160096,
+        33
+      ],
+      [
+        4,
+        "tri_anchor",
+        1310464,
+        33
+      ],
+      [
+        4,
+        "tri_decide",
+        153312,
+        132
+      ],
+      [
+        4,
+        "tri_local",
+        1786592,
+        132
+      ],
+      [
+        4,
+        "tri_pack",
+        148480,
+        33
+      ],
+      [
+        4,
+        "tri_tail",
+        10015616,
+        132
+      ]
+    ],
+    [
+      [
+        0,
+        "markov_pick",
+        3636628,
+        165
+      ],
+      [
+        0,
+        "quad_nominate",
+        118146,
+        33
+      ],
+      [
+        0,
+        "quad_tail",
+        2796717,
+        132
+      ],
+      [
+        1,
+        "markov_pick",
+        4349344,
+        165
+      ],
+      [
+        1,
+        "quad_nominate",
+        114848,
+        33
+      ],
+      [
+        1,
+        "quad_tail",
+        2828297,
+        132
+      ],
+      [
+        2,
+        "markov_pick",
+        4162873,
+        165
+      ],
+      [
+        2,
+        "quad_nominate",
+        131812,
+        33
+      ],
+      [
+        2,
+        "quad_tail",
+        2674986,
+        132
+      ],
+      [
+        3,
+        "quad_nominate",
+        112226,
+        33
+      ],
+      [
+        3,
+        "tri_anchor",
+        2181695,
+        33
+      ],
+      [
+        3,
+        "tri_decide",
+        137221,
+        132
+      ],
+      [
+        3,
+        "tri_local",
+        1823672,
+        132
+      ],
+      [
+        3,
+        "tri_pack",
+        184197,
+        33
+      ],
+      [
+        3,
+        "tri_tail",
+        10131861,
+        132
+      ],
+      [
+        4,
+        "quad_nominate",
+        110818,
+        33
+      ],
+      [
+        4,
+        "tri_anchor",
+        1519511,
+        33
+      ],
+      [
+        4,
+        "tri_decide",
+        135585,
+        132
+      ],
+      [
+        4,
+        "tri_local",
+        1799133,
+        132
+      ],
+      [
+        4,
+        "tri_pack",
+        185506,
+        33
+      ],
+      [
+        4,
+        "tri_tail",
+        10102546,
+        132
+      ]
+    ]
+  ],
+  "rank0_gaps_over_1ms_columns": [
+    "mode",
+    "since_first_text_ns",
+    "duration_ns",
+    "previous",
+    "next"
+  ],
+  "rank0_gaps_over_1ms": [
+    [
+      0,
+      6193788,
+      3735904,
+      "memcpy",
+      "memcpy"
+    ],
+    [
+      0,
+      9978876,
+      47899264,
+      "memcpy",
+      "embed"
+    ],
+    [
+      0,
+      111583803,
+      1107648,
+      "memcpy",
+      "embed"
+    ],
+    [
+      0,
+      272867257,
+      1019904,
+      "memcpy",
+      "embed"
+    ],
+    [
+      0,
+      384428439,
+      1364128,
+      "memcpy",
+      "embed"
+    ],
+    [
+      0,
+      786702866,
+      1180224,
+      "memcpy",
+      "memcpy"
+    ],
+    [
+      0,
+      787927410,
+      1022432,
+      "memcpy",
+      "embed"
+    ],
+    [
+      0,
+      1188658444,
+      1056608,
+      "memcpy",
+      "embed"
+    ],
+    [
+      0,
+      1577566438,
+      1114656,
+      "memcpy",
+      "embed"
+    ],
+    [
+      0,
+      1871881807,
+      41753953,
+      "memcpy",
+      "embed"
+    ],
+    [
+      1,
+      5062525,
+      4060992,
+      "tri_control",
+      "memcpy"
+    ],
+    [
+      1,
+      9168605,
+      65529248,
+      "memcpy",
+      "embed"
+    ],
+    [
+      1,
+      121991549,
+      9690016,
+      "tp_argmax",
+      "memcpy"
+    ],
+    [
+      1,
+      136531229,
+      1049856,
+      "memcpy",
+      "embed"
+    ],
+    [
+      1,
+      237299836,
+      1222560,
+      "memcpy",
+      "embed"
+    ],
+    [
+      1,
+      773379483,
+      1023168,
+      "memcpy",
+      "embed"
+    ],
+    [
+      1,
+      877792987,
+      1002368,
+      "memcpy",
+      "embed"
+    ],
+    [
+      1,
+      1092400027,
+      1016096,
+      "tri_control",
+      "memcpy"
+    ],
+    [
+      1,
+      1314774906,
+      1012928,
+      "memcpy",
+      "embed"
+    ],
+    [
+      1,
+      1696302265,
+      1191302,
+      "memcpy",
+      "embed"
+    ],
+    [
+      1,
+      1805254008,
+      7954048,
+      "memcpy",
+      "embed"
+    ],
+    [
+      2,
+      7013510,
+      2671616,
+      "memcpy",
+      "memcpy"
+    ],
+    [
+      2,
+      9730950,
+      10780193,
+      "memcpy",
+      "embed"
+    ],
+    [
+      2,
+      76700586,
+      1263968,
+      "memcpy",
+      "embed"
+    ],
+    [
+      2,
+      1742159626,
+      7858560,
+      "memcpy",
+      "embed"
+    ],
+    [
+      3,
+      6073566,
+      8907968,
+      "memcpy",
+      "embed"
+    ],
+    [
+      3,
+      70717437,
+      1054688,
+      "memcpy",
+      "embed"
+    ],
+    [
+      3,
+      1752438012,
+      7622048,
+      "memcpy",
+      "embed"
+    ],
+    [
+      4,
+      743475,
+      1138848,
+      "memcpy",
+      "embed"
+    ],
+    [
+      4,
+      6215251,
+      9684000,
+      "memcpy",
+      "embed"
+    ],
+    [
+      4,
+      1675084269,
+      8223456,
+      "memcpy",
+      "embed"
+    ],
+    [
+      4,
+      1729872550,
+      1102450,
+      "tri_control",
+      "end"
+    ]
+  ],
+  "tf_first_exchange_by_rank_columns": [
+    "full_verifications",
+    "first_verify_exchange_ns",
+    "drafts",
+    "first_draft_exchange_ns"
+  ],
+  "tf_first_exchange_by_rank": [
+    [
+      32,
+      5019936,
+      33,
+      2987072
+    ],
+    [
+      32,
+      276133,
+      33,
+      919217
+    ]
+  ],
+  "tf_kernel_columns": [
+    "kernel",
+    "count",
+    "gross_ns"
+  ],
+  "tf_gate_and_candidate_kernels": [
+    [
+      "gate",
+      1320,
+      468554430
+    ],
+    [
+      "dsv41_ds_cands_merge",
+      7,
+      48704
+    ],
+    [
+      "dsv41_ds_cands_merge_markov",
+      26,
+      202944
+    ],
+    [
+      "dsv41_ds_cands_part",
+      7,
+      124512
+    ],
+    [
+      "dsv41_ds_cands_part_anchor",
+      26,
+      478720
+    ],
+    [
+      "dsv41_ds_markov_anchor_scores",
+      26,
+      4164608
+    ]
+  ]
+}

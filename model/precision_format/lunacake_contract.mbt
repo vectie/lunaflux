@@ -78,7 +78,8 @@ pub fn PackedArtifactContract::new(
   }
   match map_policy {
     UnifiedZeroCopyMmap(alignment_bytes~) =>
-      if alignment_bytes < 4096L || (alignment_bytes & (alignment_bytes - 1L)) != 0L {
+      if alignment_bytes < 4096L ||
+        (alignment_bytes & (alignment_bytes - 1L)) != 0L {
         raise InvalidPadding
       }
     StreamedUpload => ()
@@ -91,16 +92,20 @@ pub fn PackedArtifactContract::new(
     Some(_) => raise PayloadMismatch
     None => ()
   }
-  { weight_format, dense_format, kv_cache, map_policy, companion_drafter }
+  { weight_format, dense_format, kv_cache, map_policy, companion_drafter, }
 }
 
 ///|
-pub fn PackedArtifactContract::weight_format(self : Self) -> PackedArtifactFormat {
+pub fn PackedArtifactContract::weight_format(
+  self : Self,
+) -> PackedArtifactFormat {
   self.weight_format
 }
 
 ///|
-pub fn PackedArtifactContract::dense_format(self : Self) -> PackedArtifactFormat {
+pub fn PackedArtifactContract::dense_format(
+  self : Self,
+) -> PackedArtifactFormat {
   self.dense_format
 }
 

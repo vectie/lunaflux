@@ -1,0 +1,341 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// CUPTI times in nanoseconds on a single rank. Never add two rank clocks.
+struct Activity {
+  start : Int64
+  stop : Int64
+  grid : String
+  name : String
+}
+
+///|
+fn read_trace(text : String) -> Array[Activity] raise {
+  let events : Array[Activity] = []
+  for line in text.split("\n") {
+    if line.is_empty() {
+      continue
+    }
+    let fields = line.split(" ").to_array()
+    guard fields.length() >= 9 else { fail("missing activity fields") }
+    let start = @string.parse_int64(fields[0])
+    let stop = @string.parse_int64(fields[1])
+    guard start > 0 && stop >= start else { fail("invalid timestamps") }
+    events.push({
+      start,
+      stop,
+      grid: "\{fields[5]}x\{fields[6]}x\{fields[7]}",
+      name: fields[8].to_owned(),
+    })
+  }
+  events.sort_by((a, b) => a.start.compare(b.start))
+  events
+}
+
+///|
+fn length(e : Activity) -> Int64 {
+  e.stop - e.start
+}
+
+///|
+fn paced(e : Activity) -> Bool {
+  e.name.has_prefix("_ZN12dsv41_l2pace")
+}
+
+///|
+fn segments(e : Activity) -> Bool {
+  e.name.has_prefix("_ZN6tfl2pf")
+}
+
+///|
+/// Measure the union of the overlap with *other compute or communication*.
+/// No other prefetch, memcpy or memset can count as useful coverage.
+fn coverage(a : Array[Activity], idx : Int32, prefix : Array[Int64]) -> Int64 {
+  let p = a[idx]
+  let mut left = idx
+  while left > 0 && prefix[left - 1] > p.start {
+    left -= 1
+  }
+  let mut cursor = p.start
+  let mut busy = 0L
+  for i in left..<a.length() {
+    let e = a[i]
+    if e.start >= p.stop {
+      break
+    }
+    if paced(e) || segments(e) || e.name == "memcpy" || e.name == "memset" {
+      continue
+    }
+    let l = cursor.max(e.start)
+    let r = p.stop.min(e.stop)
+    if l < r {
+      busy += r - l
+      cursor = r
+    }
+  }
+  busy
+}
+
+///|
+fn dump_tf(a : Array[Activity]) -> Unit raise {
+  let prefix : Array[Int64] = []
+  let mut high = 0L
+  let mut n = 0
+  let mut x = -1
+  let mut o = -1
+  let mut f = -1
+  let mut qa = -1
+  let mut qb = -1
+  let mut oa = -1
+  let mut ob = -1
+  let mut gu = -1
+  let mut last = -1
+  let mut last_pace = -1
+  let mut hb10 = 0
+  for i, e in a {
+    high = high.max(e.stop)
+    prefix.push(high)
+    if paced(e) {
+      last_pace = i
+    }
+    if segments(e) {
+      o = i
+    }
+    if e.name.has_prefix(
+        "_ZN12dsv41_dense319lanes_linear_kernelILi10ELi2ELi8ELi1",
+      ) {
+      match e.grid {
+        "28x1x1" => {
+          qa = i
+          x = last_pace
+          hb10 = 1
+        }
+        "128x1x1" => {
+          qb = i
+          hb10 += 1
+        }
+        "32x1x1" => {
+          oa = i
+          hb10 += 1
+        }
+        "40x1x1" => {
+          ob = i
+          hb10 += 1
+        }
+        _ => fail("unexpected dense grid")
+      }
+    }
+    if e.name == "dsv41_x3ld_epi_gu_1_2_10" && e.grid == "9x8x42" {
+      gu = i
+      f = last_pace
+    }
+    if e.name != "dsv41_x3ld_epi_dnb_1_2_10" || e.grid != "40x1x42" {
+      continue
+    }
+    let layer = n % 40
+    guard last < qa &&
+      qa < qb &&
+      qb < o &&
+      o < oa &&
+      oa < ob &&
+      ob < f &&
+      f < gu &&
+      gu < i &&
+      hb10 == 4 else {
+      fail(
+        "TF order at \{n}, \{last} \{qa} \{qb} \{o} \{oa} \{ob} \{f} \{gu} \{i}",
+      )
+    }
+    if layer > 0 {
+      guard last < x && x < qa else { fail("missing X at \{n}") }
+      println(
+        "X \{n} \{length(a[x])} \{coverage(a,x,prefix)} \{a[qa].start-a[x].start} \{a[qb].start-a[x].start} \{length(a[qa])} \{length(a[qb])}",
+      )
+    }
+    println(
+      "O \{n} \{length(a[o])} \{coverage(a,o,prefix)} \{a[oa].start-a[o].start} \{a[ob].start-a[o].start} \{length(a[oa])} \{length(a[ob])}",
+    )
+    println(
+      "F \{n} \{length(a[f])} \{coverage(a,f,prefix)} \{a[gu].start-a[f].start} \{e.start-a[f].start} \{length(a[gu])} \{length(e)}",
+    )
+    println(
+      "T \{n} \{length(a[qa])} \{length(a[qb])} \{length(a[oa])} \{length(a[ob])} \{length(a[gu])} \{length(e)}",
+    )
+    last = i
+    n += 1
+  }
+  guard n == 1280 else { fail("expected 32 x 40 TF layers") }
+}
+
+///|
+fn dump_lf(a : Array[Activity]) -> Unit raise {
+  let mut n = 0
+  let row : Array[Int64] = []
+  for e in a {
+    let k = e.name
+    let shape = e.grid
+    if (k == "mat_split_6_hb10" || k == "mat_wqb_tp_6_hb10") ||
+      (k.has_prefix("mat_moe_gu_hb") && shape == "9x144x2") ||
+      (k.has_prefix("mat_moe_hb") && shape == "40x36x1") ||
+      k == "mat_shared_6_hb10" ||
+      (k == "mat_gu_merge_swiglu_transform" && shape == "9x6x7") ||
+      (k == "combine_tp_shared" && shape == "40x6x1") {
+      let expected = [
+        "10x16x1", "128x1x1", "4x16x1", "8x16x8", "40x16x1", "9x144x2", "9x16x2",
+        "9x6x7", "40x36x1", "40x4x1", "40x6x1",
+      ]
+      guard shape == expected[row.length()] else {
+        fail("LF order at \{n}, \{k} \{shape}")
+      }
+      row.push(length(e))
+      if row.length() == 11 {
+        println(
+          "L \{n} \{row[0]+row[2]} \{row[1]} \{row[3]} \{row[4]} \{row[5]+row[6]+row[7]} \{row[8]+row[9]+row[10]} \{row[5]} \{row[6]} \{row[7]} \{row[8]}",
+        )
+        row.clear()
+        n += 1
+      }
+    }
+  }
+  guard n == 1280 && row.is_empty() else { fail("expected 32 x 40 LF layers") }
+}
+
+///|
+/// Group per layer so that changing the mix of layers cannot change the result.
+/// Eight shortest and eight longest leads, with step number as tie-breaker.
+/// X lead ends at Q-A entry (before Q-B), O at O-A and F at Gate/Up.
+/// Print sums in ns. For the three sites the reported consumer is Q-B,
+/// O-A and Gate/Up respectively. The fourth measure includes the full
+/// interval from prefetch start to the second consumer's completion.
+fn quartiles(
+  key : String,
+  samples : Array[Array[Int64]],
+  lf : Array[Array[Int64]],
+) -> Unit raise {
+  let offset = if key == "X" { 1 } else { 0 }
+  let dep = if key == "X" { 6 } else { 5 }
+  let col = if key == "X" { 2 } else if key == "O" { 3 } else { 5 }
+  let groups = Array::makei(40, _ => Array(capacity=32))
+  let mut raw = 0L
+  let mut covered = 0L
+  for row in samples {
+    guard row.length() == 7 && row[2] <= row[1] && row[2] >= 0L && row[3] > 0L else {
+      fail("invalid lookahead")
+    }
+    groups[row[0].to_int() % 40].push(row)
+    raw += row[1]
+    covered += row[2]
+  }
+  guard samples.length() == (40 - offset) * 32 else { fail("site count") }
+  let mut wins = 0
+  let mut controls = 0
+  let totals = Array::make(8, 0L)
+  for l in offset..<40 {
+    let g = groups[l]
+    guard g.length() == 32 else { fail("missing layer") }
+    g.sort_by((a, b) => {
+      if a[3] == b[3] {
+        a[0].compare(b[0])
+      } else {
+        a[3].compare(b[3])
+      }
+    })
+    let v = Array::make(8, 0L)
+    for half in 0..<2 {
+      for j in 0..<8 {
+        let r = g[half * 24 + j]
+        let base = half * 4
+        v[base] += r[3]
+        v[base + 1] += r[dep]
+        v[base + 2] += lf[r[0].to_int()][col]
+        v[base + 3] += r[4] + r[6]
+      }
+    }
+    for j in 0..<8 {
+      totals[j] += v[j]
+    }
+    if v[1] > v[5] {
+      wins += 1
+    }
+    if v[2] > v[6] {
+      controls += 1
+    }
+  }
+  println(
+    "\{key} n=\{samples.length()} raw=\{raw} overlap=\{covered} per_group=\{(40-offset)*8} wins=\{wins} control_wins=\{controls} sums=\{totals.map(x=>x.to_string()).join(",")}",
+  )
+}
+
+///|
+/// Input is the output from the two-trace mode below.
+/// L and T contain [id, X, Q-B, O-A, O-B, Gate/Up, Down].
+/// L additionally contains routed Gate/Up, shared Gate/Up, merge and routed Down.
+/// Site rows contain [id, duration, overlap, lead1, lead2, kernel1, kernel2].
+fn summary(src : String) -> Unit raise {
+  let t : Map[String, Array[Array[Int64]]] = {
+    "L": [],
+    "T": [],
+    "X": [],
+    "O": [],
+    "F": [],
+  }
+  for line in src.split("\n") {
+    if line.is_empty() {
+      continue
+    }
+    let f = line.split(" ").to_array()
+    guard t.get(f[0].to_owned()) is Some(dst) else { fail("bad row") }
+    let row = []
+    for j in 1..<f.length() {
+      row.push(@string.parse_int64(f[j]))
+    }
+    dst.push(row)
+  }
+  for k in ["L", "T"] {
+    let a = t[k]
+    let n = if k == "L" { 11 } else { 7 }
+    guard a.length() == 1280 else { fail("expected 32 steps") }
+    let totals = Array::make(n - 1, 0L)
+    for i, r in a {
+      guard r.length() == n && r[0] == i.to_int64() else {
+        fail("unpaired layer")
+      }
+      for j in 1..<n {
+        totals[j - 1] += r[j]
+      }
+    }
+    println("\{k} sums=\{totals.map(x=>x.to_string()).join(",")}")
+  }
+  let mut gu = 0
+  let mut dn = 0
+  for i, r in t["L"] {
+    if r[7] > t["T"][i][5] {
+      gu += 1
+    }
+    if r[10] > t["T"][i][6] {
+      dn += 1
+    }
+  }
+  println("routed_only_slower gu=\{gu} down=\{dn}")
+  for k in ["X", "O", "F"] {
+    quartiles(k, t[k], t["L"])
+  }
+}
+
+///|
+/// One paired rank, exact six-row geometry. All output durations in ns.
+async fn main {
+  guard @env.args() is [_, lf, tf] else { fail("lf.dat tf.dat") }
+  if lf == "summary" {
+    summary(@fs.read_file(tf).text())
+    return
+  }
+  dump_lf(read_trace(@fs.read_file(lf).text()))
+  dump_tf(read_trace(@fs.read_file(tf).text()))
+}

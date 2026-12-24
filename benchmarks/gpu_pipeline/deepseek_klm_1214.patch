@@ -1,0 +1,218 @@
+--- a/cmd/deepseek_service/abc.mbt
++++ b/cmd/deepseek_service/abc.mbt
+@@ -17,6 +17,8 @@
+ fn GPU::abc_init(g : GPU) -> Unit raise {
+   g.buffer("abc_tmp", 4 * 1024 * 1024)
+   g.buffer("abc_diff",16)
++  g.buffer("klm_err",16)
++  g.buffer("klm_scores",512*2)
+   g.buffer("tri_ticket",333*4)
+   g.buffer("tri_down",6*7*1152*2)
+   g.buffer("tri_msg",32)
+@@ -28,6 +30,7 @@
+   g.buffer("quad_ids",4040*4*4)
+   g.buffer("quad_counter",4)
+   g.launches.clear()
++  g.emit("klm_rows",8080,["mtp.2.markov_head.markov_w2.weight","klm_rows_cache"],1,1,false)
+   g.emit("quad_zero",1,["quad_counter"],1,1,false)
+   for l in 0..<40 {
+     let qb = "layers.\{l}.attn.wq_b"
+@@ -37,19 +40,29 @@
+     g.emit("abc_repack",128,["shard\{l}",qb,"link",packed],20,1,false)
+   }
+   g.abc_exec()
+-  for category in 0..<5 {
++  for category in 0..<6 {
++    if category == 5 {
++      g.emit("abc_seed",1680,["hx","u_eid","u_count","u_slots","klm_err"],1,1,false)
++    }
+     g.emit("abc_seed",1680,["hx","u_eid","u_count","u_slots","abc_diff"],1,1,false)
+     for l in 0..<40 {
+       let s="shard\{l}"
+       let a="layers.\{l}.attn."
+       let f="layers.\{l}.ffn."
+-      if category==4 {
++      if category==4 || category==5 {
+         let h=g.bits.get(f).unwrap_or(6)
+         if l==0 {g.emit("tri_zero",2,["tri_ticket","ids"],1,1,false)}
+         g.emit("abc_seed",1680,["hx","u_eid","u_count","u_slots","tri_dummy"],1,1,false)
+-        g.emit("tri_gate_\{h}",9,[s,f,"u_eid","u_count","u_slots","hx","split","shared_split","link","tri_ticket","tri_down"],52,2,false)
++        if category == 5 {
++          g.emit("klm_gate_\{h}",9,[s,f,"u_eid","u_count","u_slots","hx","split","shared_split","link","tri_ticket","tri_down"],160,2,false)
++        } else {
++          g.emit("tri_gate_\{h}",9,[s,f,"u_eid","u_count","u_slots","hx","split","shared_split","link","tri_ticket","tri_down"],52,2,false)
++        }
+         g.emit("quad_gate_\{h}",9,[s,f,"u_eid","u_count","u_slots","hx","split","shared_split"],52,2,false)
+         g.emit("mat_gu_merge_swiglu_transform",9,[s,f,"ids","split","shared_split","hx","link"],6,7,false)
++        if category == 5 {
++          g.emit("klm_error",189,["hx","tri_down","klm_err"],1,1,false)
++        }
+         g.emit("tri_diff",189,["hx","tri_down","abc_diff"],1,1,false)
+       } else if category==3 {
+         let h=g.bits.get(f).unwrap_or(6)
+@@ -85,6 +98,10 @@
+       }
+     }
+     g.abc_exec()
++    if category == 5 {
++      let v = g.get("klm_err")
++      println("klm_error peak=\{le(v,0)} d2=\{le(v,4)} r2=\{le(v,8)} nonfinite=\{le(v,12)}")
++    }
+     let b=g.get("abc_diff")
+     println("abc_gate group=\{category} diff=\{le(b,0)} nonzero=\{le(b,4)} compared=\{le(b,8)} nonfinite=\{le(b,12)}")
+   }
+--- a/cmd/deepseek_service/load_shard.mbt
++++ b/cmd/deepseek_service/load_shard.mbt
+@@ -85,14 +85,8 @@
+         }
+         let half = len / 2
+         if markov {
+-          g.buffer("tri_remote",half)
+-          let other=start+off+((1-g.tp)*half).to_int64()
+-          for i=0; i<half; i=i+block.length() {
+-            let take=(half-i).min(block.length())
+-            file.read_exactly_at(block,destination_offset=0,byte_count=take,position=other+i.to_int64())
+-            pack_markov_rows(block,take)
+-            g.ctx.copy_from_fixed_host(g.buffers["tri_remote"],block,0L,i.to_int64(),take.to_int64())
+-          }
++          // J is disabled. Reserve its old space for a contiguous local W2.
++          g.buffer("klm_rows_cache",half)
+         }
+         let base_off = start + off + (g.tp * half).to_int64()
+         let mut consumed = 0
+--- a/cmd/deepseek_service/draft_graph.mbt
++++ b/cmd/deepseek_service/draft_graph.mbt
+@@ -103,21 +103,20 @@
+     reuse=5,
+   )
+   let narrow = (g.abc & 16) != 0
+-  if narrow {
+-    g.emit("quad_nominate",253,["head_out","quad_ids"],4,1,false)
+-  }
+-  if (g.abc & 512) != 0 {
++  if (g.abc & 8192) != 0 {
+     let w1="mtp.2.markov_head.markov_w1.weight"
+     let w2="mtp.2.markov_head.markov_w2.weight"
++    g.emit("klm_nominate",64,["head_out","quad_ids"],4,1,false)
+     g.emit("markov_tiled_bias_0",253,["mtp_ids",w1,w2,"head_out"],1,1,false)
+-    g.emit("tri_pack",2020,["link","head_out","quad_ids","tri_scores"],1,1,false)
+-    g.emit("tri_anchor",1,["link","head_out","mtp_ids","tri_rx"],1,1,false)
++    g.emit("markov_pick_0",1,["link","head_out","mtp_ids"],1,1,false)
+     for r in 1..<5 {
+-      g.emit("tri_tail_\{r}",64,["link","tri_rx","mtp_ids",w1,w2,"tri_remote","tri_scores"],2,1,false)
+-      g.emit("tri_local_\{r}",1,["tri_scores","tri_pairs"],2,1,false)
+-      g.emit("tri_decide_\{r}",1,["tri_pairs","mtp_ids"],1,1,false)
++      g.emit("klm_tail_\{r}",64,["mtp_ids",w1,"klm_rows_cache","head_out","quad_ids","klm_scores"],1,1,false)
++      g.emit("klm_pick_\{r}",1,["link","klm_scores","quad_ids","mtp_ids"],1,1,false)
+     }
+   } else {
++    if narrow {
++      g.emit("quad_nominate",253,["head_out","quad_ids"],4,1,false)
++    }
+     for r in 0..<5 {
+       if narrow && r > 0 {
+         g.emit("quad_tail_\{r}",64,["mtp_ids","mtp.2.markov_head.markov_w1.weight","mtp.2.markov_head.markov_w2.weight","head_out","quad_ids"],1,1,false)
+--- a/cmd/deepseek_service/forward.mbt
++++ b/cmd/deepseek_service/forward.mbt
+@@ -91,7 +91,24 @@
+       }
+     } else if symbol == "tp_sum" {
+       // Multi-CTA parallel pack + saved-slot RoCE publisher + parallel FP32 add for decode (1..6 rows).
+-      if g.rows == 6 && (g.abc & 32) != 0 {
++      // L. x and the coefficients are consumed only after the sum. Move
++      // the independent two-kernel branch to the start of the transfer.
++      let late = g.rows == 6 && (g.abc & 4096) != 0
++      if late {
++        let a = g.mix_at
++        let end = g.launches.length()
++        guard a >= 0 && end >= a + 3 else { fail("missing coefficient branch") }
++        let marker = g.launches[a]
++        let first = g.launches[a + 1]
++        let second = g.launches[a + 2]
++        for i in (a + 3)..<end {
++          g.launches[i - 3] = g.launches[i]
++        }
++        g.launches[end - 3] = marker
++        g.launches[end - 2] = first
++        g.launches[end - 1] = second
++        g.mix_at = -1
++      } else if g.rows == 6 && (g.abc & 32) != 0 {
+         g.emit("quad_join",1,["token"],1,1,false)
+       }
+       if g.rows == 6 && (g.abc & 64) != 0 {
+@@ -101,6 +118,9 @@
+         g.emit("tp_publish_f32", 1, ["link", "tp_rx"], g.rows, 1, false)
+       }
+       g.run("tp_sum_dec_add", 10, ["tp_rx", key])
++      if late {
++        g.emit("quad_join",1,["token"],1,1,false)
++      }
+     } else {
+       g.run(symbol, 1, ["link", "token", key], reuse=g.rows)
+     }
+@@ -124,6 +144,9 @@
+     g.pf.dense_tiles &&
+     g.regions.get(packed) is Some(_) {
+     if g.rows == 6 && (g.abc & 32) != 0 {
++      if (g.abc & 4096) != 0 {
++        g.mix_at = g.launches.length()
++      }
+       g.emit("quad_start",1,["token"],1,1,false)
+     }
+     g.emit(
+@@ -400,9 +423,9 @@
+     let mode = abc_choice()
+     guard mode >= 0 && mode <= 4 else { fail("invalid experiment") }
+     g.abc = match mode {
+-      0 => 63
+-      4 => 959
+-      _ => 63 | (64 << mode)
++      0 => 447
++      4 => 447 | 2048 | 4096 | 8192
++      _ => 447 | (1024 << mode)
+     }
+     println("abc_choice=\{mode} rows=\{ids.length()}")
+   }
+--- a/cmd/deepseek_service/main.mbt
++++ b/cmd/deepseek_service/main.mbt
+@@ -129,7 +129,7 @@
+         graphs: Map([]),
+         rows: 1,
+         token: "",
+-        shard: "", abc: 0, layer_id: 0,
++        shard: "", abc: 0, mix_at: -1, layer_id: 0,
+         regions: Map([]),
+         functions: Map([]),
+       }
+--- a/cmd/deepseek_service/prefill_layers.mbt
++++ b/cmd/deepseek_service/prefill_layers.mbt
+@@ -299,7 +299,9 @@
+     let rhb = g.bits.get(f).unwrap_or(6)
+     let compact = saved == 6 && (g.abc & 1) != 0 && (rhb == 5 || rhb == 6)
+     let integrated = compact && (g.abc & 256) != 0
+-    if integrated {
++    if integrated && (g.abc & 2048) != 0 {
++      g.emit("klm_gate_\{rhb}",9,[g.shard,f,"u_eid","u_count","u_slots","hx","split","shared_split","link","tri_ticket","tri_down"],160,2,false)
++    } else if integrated {
+       g.emit("tri_gate_\{rhb}",9,[g.shard,f,"u_eid","u_count","u_slots","hx","split","shared_split","link","tri_ticket","tri_down"],52,2,false)
+     } else if compact && (g.abc & 8) != 0 {
+       g.emit("quad_gate_\{rhb}",9,[g.shard,f,"u_eid","u_count","u_slots","hx","split","shared_split"],52,2,false)
+--- a/cmd/deepseek_service/weights.mbt
++++ b/cmd/deepseek_service/weights.mbt
+@@ -29,6 +29,7 @@
+   mut token : String
+   mut shard : String
+   mut abc : Int
++  mut mix_at : Int
+   mut layer_id : Int
+   buffers : Map[String, @device.Allocation]
+   bits : Map[String, Int32]
+@@ -161,7 +162,7 @@
+       192
+     } else if symbol.has_prefix("quad_tail_") || symbol.has_prefix("tri_tail_") {
+       64
+-    } else if symbol.has_prefix("quad_gate_") || symbol.has_prefix("tri_gate_") || symbol=="tri_diff" {
++    } else if symbol.has_prefix("quad_gate_") || symbol.has_prefix("tri_gate_") || symbol.has_prefix("klm_gate_") || symbol=="tri_diff" {
+       128
+     } else if symbol.has_prefix("abc_pf_") {
+       96

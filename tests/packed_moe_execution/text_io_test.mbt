@@ -64,7 +64,7 @@ test "text IO and recurrent decoder share one completion and no step allocations
     aot,
     fixture_block_weights(operand),
     maximum_state_bytes=1088L,
-    maximum_workspace_bytes=1936L,
+    maximum_workspace_bytes=FUSED_BLOCK_WORKSPACE,
     counts=operand,
     sequence_offsets=operand,
     sequence_slots=operand,
@@ -75,7 +75,7 @@ test "text IO and recurrent decoder share one completion and no step allocations
   let launches = io.prefix().to_owned()
   launches.append(decoder.launches())
   launches.append(io.suffix())
-  assert_eq(launches.length(), 20)
+  assert_eq(launches.length(), 13 + 4)
   let queue = context.create_ordered_kernel_executor(stream, launches)
   defer (queue.abort() catch { _ => () })
   defer (queue.close() catch { _ => () })
@@ -83,7 +83,7 @@ test "text IO and recurrent decoder share one completion and no step allocations
   let waits = blocking_syncs()
   begin_allocations()
   for _ in 0..<32 {
-    for stage in 0..<20 {
+    for stage in 0..<launches.length() {
       queue.enqueue(stage)
     }
     queue.record_completion()
@@ -93,9 +93,9 @@ test "text IO and recurrent decoder share one completion and no step allocations
     queue.reset()
   }
   assert_eq(end_allocations(), 0UL)
-  assert_eq(enqueues() - before, 640UL)
+  assert_eq(enqueues() - before, 32UL * 17UL)
   assert_eq(blocking_syncs(), waits)
-  for stage in 0..<20 {
+  for stage in 0..<launches.length() {
     queue.enqueue(stage)
   }
   queue.record_completion()

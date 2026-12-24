@@ -1,5 +1,338 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-24 · Paired production source and integration checks
+
+[Release checkout and binary verification](../PRODUCTION_SOURCE.md). The deployed
+LFV9 source is 85781d4fbb. Keep later Markov, Split-KV and opt26 work on main.
+An identical module alone cannot identify the host executable. Compare both
+hashes, including the native objects and link order when reconstructing a build.
+
+The GLM fused KDA path removed three intermediate convolution buffers and
+three launches. A test executor still enqueued indices past the end of the
+compiled plan. Iterate the emitted launches and check the expected counts,
+workspace, under-budget rejection and generated expressions independently.
+
+## 2026-12-24 · Upstream opt25 and deployed paired decoding
+
+[Single-run measurements and caveats](../DEEPSEEK_1214_OPT25_20261224.md).
+Measure the remote parent and actual paired build separately. Upstream
+`b2f5d3057` uses LFV8 and 16K output. The deployed `a788c00e` has LFV9,
+128K output and local kernel changes. The same profiled request reached
+87.43 token/s on the parent, 87.03 on opt25 and 108.26 on the deployed
+version. The draft selector saved 1.091 ms/step over the parent. The four
+KV partitions plus merge cost 3.924 vs 1.876 ms across matching full
+steps at positions 128–217. Recheck the crossover by effective KV length.
+Recovered the paired service on both ranks and verified public JSON and SSE.
+
+## 2026-12-24 · Paired decoding in service
+
+Deployed `a788c00e` on both ranks with rollback to `133ed3e0`.
+The [L + O run](../DEEPSEEK_1214_NOP_20261224.md) informed the production
+build. Each rank packs an extra 500 MiB of Q-B weights at load. Both
+ranks must speak LFV9. TCP selects the lane. Each neural draft requires
+exactly one 32-byte RoCE verification descriptor within that step. Verify
+the row count, lane, position and seed before using it. Leave copied
+proposals and prefill on their existing path. Keep HTTP writes outside the
+pair lock. Changing the protocol on just one rank breaks the step order.
+
+On the 33-step case, 195 tokens after first text took 1,732.439 ms
+(112.56 token/s). Public SSE reached eight active decoders. Cancelling one
+stream left seven independent sequences intact. Its replacement produced
+text after 600 ms and completed before any of the seven. Two requests
+with one session ID had no overlapping output. A short answer and tool
+call finished during a longer stream. A changed receipt code was retrieved
+correctly with 4,096 of 4,357 input tokens reused. Quality exceptions
+include a four-digit starting point misread before the other streams
+arrived and incorrect arithmetic after a repetitive system filler on both
+cold and cached input. No full-length claims. See the LunaNexa release
+ledger at `docs/DEEPSEEK_1214_OUTPUT_20261224.md`.
+
+Linux native strict check passed. Targeted tests passed 91/91. Full native
+tests passed 5,763/5,773 with the same ten GLM packed upload and execution
+failures as the baseline. All 15 edited source files matched the build host.
+
+## 2026-12-24 · Packed expert reads, mHC projection and KV partitioning
+
+[N–P one-shot ledger](../DEEPSEEK_1214_NOP_20261224.md) and
+[timings from both ranks](../DEEPSEEK_1214_NOP_20261224.json).
+Late fused mHC reached 51.339 ms/step, 115.10 token/s, 7.382 ms behind the
+archived TensorFold run. Moving from two late kernels to one saved 2.014 ms
+of kernel time and 1.479 ms elapsed per step. Of the fused kernel's 2.272 ms,
+2.232 overlapped transport. TensorFold has 77 fused sites plus three separate
+coefficient calls per full step. Count both paths before comparing.
+Gate/Up unpack saved 0.014 ms, split KV including merge saved 0.598 ms.
+Keep the experiments isolated. The three changes together lost 0.378 ms
+against the four-way control. Original service restored on both ranks.
+Native check and all 69 service tests passed. Full native suite passed
+5,761/5,771. Removing N–P and restoring the six K–M files reproduced the
+same ten assertion failures in the GLM packed upload and packed MoE suites.
+
+## 2026-12-24 · Four K partitions, exchange overlap and smaller draft lists
+
+[Implementation, stage ledger and restoration](../DEEPSEEK_1214_KLM_20261224.md).
+On top of A–F, H and I, K saved 0.494 ms in Gate/Up but changed the
+reduction tree and activation bits. L displaced arithmetic overlap and
+cost 1.137 ms across transport and residuals. M kept 505 candidates per
+rank per tail position and saved 0.103 ms in selection. M alone reached
+112.43 tokens/s on this single synthetic task. The third verification
+had five rows and the last had four. Identify a draft by the graph with
+the last Markov pick. Row count alone misclassifies a five-row target.
+All five previous ledgers reproduce byte for byte. Diagnostic only.
+The original pair has been restored and the temporary units cleaned up.
+
+## 2026-12-24 · Two-rank decode dispatch, Gate/Up and draft selection
+
+[Measurements, source comparison and restoration](../DEEPSEEK_1214_TRI_20261224.md).
+Five single-request configurations in one isolated load. A–F took 59.580 ms per step.
+H + I + J on top took 52.454, still 8.496 above the archived TensorFold run.
+H cut exposed target plus draft communication by 2.845 ms. The first publication
+includes peer start skew. A single owner must hold the diagnostic channel until
+the exit message. It lacks cancellation recovery and multi-lane arbitration.
+I saved 0.402 ms in Gate/Up. TensorFold still splits K across four blocks.
+J added 0.210 ms to selection because both ranks scored both halves. Keep it
+out of the serving build. Uncovered rank-0 time accounts for 3.142 ms of the
+7.126 ms combined improvement. Original pair restored and status verified.
+
+## 2026-12-24 · Four follow-up decode experiments
+
+[Code, timing ledger and restoration](../DEEPSEEK_1214_FOUR_20261224.md).
+The four changes together saved 3.011 ms/step against ABC in the same process.
+Deferred mixing saved 2.083 ms of exposed residual time. Sparse tail proposals
+alter confidence even when the target accepts every draft. The fused sender
+increased pack-through-add time on both ranks. Do not promote that candidate
+on a faster total alone. The original 8-lane 512K service was restored.
+
+## 2026-12-24 · DeepSeek 1214 three isolated changes and their combination
+
+[Same-task measurements, patches, per-rank checks and rollback](../DEEPSEEK_1214_ABC_20261224.md).
+One request per mode, original service restored. The combination went from
+62.447 to 57.095 ms/step. The prior TensorFold run was 43.958 ms/step.
+Avoid summing independent wall-clock deltas. Over 99% of prefetch time overlapped
+other kernels, yet attention and residual mixing grew by 1.710 ms/step in the
+combined run. Q-B improved, but the other modified projection multiplications
+regressed in isolation. Keep the diagnostic switch and extra 500 MiB/rank out
+of a release. The benchmark patch is for an isolated build only.
+
+## 2026-12-24 · Decode source and GPU instruction audit
+
+[Matched six-row layers and the three candidate changes](../DEEPSEEK_1214_MAJOR_FACTORS_20261224.md).
+The first comparison to make is routed Gate/Up alone against the entire other
+engine's Gate/Up. Even without the shared branch and merge, rank 0 trails
+by 1.971 ms per six-row step. TensorFold also starts side-stream weight reads
+before dense consumers. Most of their duration overlaps other work. Do not
+report raw prefetch duration as potential savings or logical partial writes
+as DRAM traffic. Inspect the full producer-to-consumer interval.
+The analysis on the builder used archived traces and modules only.
+
+## 2026-12-24 · Single-request paired GPU and host probes
+
+[New measurements for all 21 hypotheses](../DEEPSEEK_1214_NEW_PROBES_20261224.md)
+and [per-rank aggregates](../DEEPSEEK_1214_NEW_PROBES_20261224.json).
+One isolated request accepted 162/162 proposals in 33 steps. No CUPTI drops.
+Delaying the follower moved the first publish by 0.760 ms in draft and
+0.766 ms in verification. Keep rank timestamps local and compare by position.
+For six-row Gate/Up the last, warmer original was 0.854/0.750 ms slower
+than the shadow across 40 layers. Q-B's difference shrank to 0.252/0.285 ms
+against that same comparison. Never charge online repacking as a free operation.
+Probe outputs were discarded. Validate candidate arithmetic before replacing
+any kernel. Both ranks restored their original services (8 lanes, 512K).
+The temporary patch injects delays and additional wire traffic, for isolated use only.
+
+## 2026-12-24 · Seven stages of the paired decode trace
+
+[21 hypotheses and falsification tests](../DEEPSEEK_1214_SEVEN_STAGES_20261224.md)
+and [per-rank breakdown](../DEEPSEEK_1214_SEVEN_STAGES_20261224.json) reuse the one-shot traces.
+On rank 0 the first target publisher took 1.190 ms per step on LunaFlux
+and 0.033 ms on TensorFold. The other 79 combined were 0.452 ms faster
+on LunaFlux. Measure both arrivals before attributing this to bandwidth.
+The 1.193 ms of overlapping TensorFold mHC and RoCE activity is already
+counted once. Avoid adding it to the exclusive totals.
+
+## 2026-12-24 · One identical request on both engines
+
+[Step accounting](../DEEPSEEK_1214_STEP_ACCOUNT_20261224.md) and [numeric record](../DEEPSEEK_1214_STEP_ACCOUNT_20261224.json).
+Use exclusive GPU activity intervals for the client window. Adding the
+TensorFold target prefetch durations yields 11.319 ms per step, of which
+only 0.332 ms runs alone. Both engines accepted 162/162 in 33 steps.
+The measured gap was 17.308 ms against an earlier 16.66 ms baseline.
+Gate/Up and Down together contributed 4.587 ms, attention projections
+4.586 ms and drafting 2.712 ms. Count both shared branches and their
+epilogues against x3ld_epi. The 30.622 ms rank-zero expert interval
+already contains surrounding work and overlaps the activity table.
+No performance changes shipped. The original 133ed3e0 service is ready.
+The standalone trace checks pass. The native suite repeats the same ten
+GLM failures recorded before this measurement.
+
+## 2026-12-24 · Controlled expert decode
+
+[One-pass study](../DEEPSEEK_1214_MOE_20261224.md) and [measurements](../DEEPSEEK_1214_MOE_20261224.json).
+The earlier 30.86 ms interval lacks an expert histogram. Do not treat a
+synthetic 26-expert example as that request. At six rows 1.32 ms of the
+1.60 ms matched projection gap to x3ld_epi came before Down. The warp-K
+prototype reduced time in 17/18 cases but regressed at HB6 four rows.
+Its grid needs six jobs per row even after folding the four split blocks
+into a single CTA. Leave production untouched. One pair per shape gives
+no confidence bound or qualification verdict.
+
+## 2026-12-24 · TP2 timing, split cost and DSpark width
+
+[Three paired studies](../DEEPSEEK_1214_THREE_HYPOTHESES_20261224.md)
+and [numeric records](../DEEPSEEK_1214_THREE_HYPOTHESES_20261224.json).
+The 80 FP32 publisher intervals span 4.01 ms on the repeat control.
+About 1.35 ms follows the later arrival. Counting both ranks or adding
+skew to inter-publisher compute double counts elapsed time. The 40
+expert-side intervals total 30.86 ms. Four projection merges together
+cost about 10 µs per layer. Split 8 and 4 have no median win and change
+final bits. Real three-row drafting cut code step time but raised steps
+from 245 to 279. Keep five. Fixed-position sampling misses the three-row
+repeat entirely. Do not infer zero wait from a missing sample.
+The diagnostic host and GPU ABI are paired and isolated in a benchmark
+patch. Restore completed to 133ed3e0 with 276139a2 available for rollback.
+
+## 2026-12-24 · Offline attention decode candidate
+
+[Paired study](../DEEPSEEK_1214_DENSE_DECODE_20261224.md) and [numeric records](../DEEPSEEK_1214_DENSE_DECODE_20261224.json).
+The current source emits four-group register prefetch for HB10 and HB8
+attention decode. Host 3d6dca24 and cubin e8042913 are offline only.
+Production remains 133ed3e0. Alternating modules after every projection
+graph overstated savings. With 16 consecutive passes the two directions
+saved 0.24 and 0.40 ms across 40 layers at six rows. Retain the FP32
+fold and measure rank arrival skew before changing TP precision.
+
+## 2026-12-24 · Dense 133ed3e0
+
+The [TP2 decode comparison](../DEEPSEEK_1214_TENSORFOLD_DECODE_20261224.md) and
+[timing vectors](../DEEPSEEK_1214_TENSORFOLD_DECODE_20261224.json) cover the register
+prefetch and fused selection/grouping rollout. The 276139a2 pair remains the
+rollback. Keep the vocabulary layout unchanged. The diagnostic lanes mode
+requires a separately packed experimental module. Six-row expert overlap
+changes the synthetic 40-layer savings from 11.52 to 1.39 ms. Measure
+actual per-layer counts before extrapolating. Public code verification
+saved 4.08 ms per step. For the 33-step 162/162 control, verification alone
+still takes 53.97 ms against the historical TensorFold whole step of
+42.89 ms. Measure rank skew separately from transfer and dense work.
+
+## 2026-12-24 · Dense 276139a2
+
+The [paired verification measurements](../DEEPSEEK_1214_DECODE_20261224.md)
+cover both deployed ranks, the matched cubin and 70aac838 rollback.
+Deploy host and cubin together. The tiled Markov head is packed in
+16 KiB tiles during upload, never write this transient layout back to disk.
+The idle trial runner must restore the query on each attention launch.
+The synthetic disjoint expert test rejected both weight rearrangements.
+No change to expert selection, KV layout or the 512K + 128K allocation.
+
+Coding target verification consumed 91.85% of post-first-token service
+time. Each wN field is calls / matching drafts / elapsed milliseconds,
+including host work and peer waits. Short replies below eight steps do
+not emit this diagnostic. In the 196-token control both engines accepted
+every draft on the same number of steps. Timing differences remain even
+at perfect acceptance. Separate the target path before tuning depth.
+
+## 2026-12-24 · Dense 70aac838
+
+Both ranks now run 70aac838 with 30b037ca as the rollback. GPU code and
+weights are unchanged. An irreversible pretoken boundary makes the BPE
+merge order in adjacent segments independent. Reset the scan to the first
+surviving symbol of the current segment, never the start of the prompt.
+Compared with the previous worker, token IDs matched byte for byte for
+4,859 and 9,500 token retrieval, 14,404 token code and 15,364 token
+multilingual fixtures. Retrieval encode medians fell from 79/206 to 1/3 ms.
+The finite E4M3 table also cut a CPU row microbenchmark from 1.38 to
+0.794 µs. The full native suite passed 5,756/5,766 with the identical ten
+pre-existing GLM failures.
+
+Cold TP2 prefill rose from 2,154 to 2,321 tokens/s. Mixed decode was
+54.11 and public coding 46.82. On 36 disjoint experts, changing only
+cp.async depth had inconsistent effects. Use the standalone CUDA driver
+probe with two cubins and either `39 experts` or `73 verify-rows` to
+compare output and median kernel times. Watch the memory cost of a second
+CUDA context. With one member per expert, Gate/Up duration tracked weight
+bytes across HB5/6/8. Measure actual distinct experts and progress per
+verification before assuming the synthetic result holds for chat.
+
+## 2026-12-24 · DeepSeek 1214 output window
+
+Paired Dense 30b037ca accepts 524,288 input positions plus 131,072 output
+positions and defaults to 32,768 output. Expanding host accounting alone
+leaves sparse CUDA row strides inconsistent. Use one 655,360-position
+constant for host and AOT code, and check the marker before weight loading.
+The two GB10 devices passed the last-position CPU oracle and device
+memory checks. A second CUDA context on the tighter rank ran out of memory
+while the old model was resident. Run that gate during the drain window.
+Keep the independent store and 666d9e49 manifest together for rollback.
+The new 8-lane pair retained 32 GiB per-rank cache budgets. Six cold
+requests measured 2,154 input tokens/s; mixed and coding rates were 54.05
+and 47.41 output tokens/s respectively. The full native run had the same
+ten GLM failures as before this change.
+
+## 2026-12-23 · Capacity v1 and relay admission
+
+Both ranks of the DeepSeek 1214 service now run the same capacity build.
+The [contract](../INFERENCE_CAPACITY_V1.md) covers measured prefill rate,
+outstanding rows, active decoders, logical KV positions and reservations,
+and authenticated preflight with read-only checkpoint lookup. An immediate
+admission never enters the legacy pending list. Legacy callers retain the
+bounded gate. One session can hold one lane. Authentication and tenant
+fairness remain outside this worker. The chunk scheduler can still
+interrupt a cold turn for short work at a safe boundary.
+
+A slot count alone did not control backlog. The partial rollout still
+showed five occupied lanes awaiting input work. Once the relay owned the
+queue, six cold prompts followed by two equal-sized prompts from another
+key peaked at two occupied lanes and no sampled internal waiter. Eight
+independent short conversations reached eight simultaneous decoders.
+Streaming and ordinary disconnect tests both retired an 18,037-token
+prompt before completion and allowed the next identified turn through.
+Across two conversations under the same scope the second request reused
+3,072 of 3,598 prompt positions. A different scope reused zero.
+
+The paired restart preserved the cubin, weights and cache directory.
+Leader recovery reported 115 of 115 checkpoints restored in 36.2 seconds.
+Loading and recovery together took about four minutes. Preserve both
+rank configurations on rollback. The previous binary remains available.
+
+Native info, format and warning-denied check passed on the builder.
+Service and lease tests passed 70/70. The complete engine run passed
+5,808/5,818 with the same ten pre-existing GLM expectation failures.
+No GLM fixture was changed.
+
+## 2026-12-23 · Chat admission and interrupted tool turns
+
+Reject invalid histories before admission. A fresh user instruction after
+a complete batch of tool results belongs outside the closed result tags.
+Continue checking each result ID and reject incomplete or duplicate sets.
+A synthetic request using this sequence reproduced the old 400 at the
+public entry. No history replay or prompt recording was needed.
+
+Use the authenticated scope and opaque relay conversation hint as the
+scheduling key. Each keyed conversation can hold one permit on this
+worker. Waiting requests own no KV lane. Reserve a permit before waking
+a waiter, release it on cancellation and keep unrelated sessions running.
+The queue can retain one additional wave of decoded inputs in host memory.
+This is a per-worker scheduling rule, not a distributed concurrency limit.
+There is no per-client branch. A missing hint never groups unrelated calls.
+
+On the eight-lane paged deployment, keep one slot available for interactive
+inputs. One extra anonymous bulk request can wait before admission.
+Report these waiters separately from requests already holding a lane.
+Count `identified_sessions` only while holding a physical slot. The count
+of `unidentified_lanes` must stay separate because those requests may
+belong to any number of conversations. Neither count includes callers
+waiting for admission. Do not log conversation IDs or raw cache keys.
+The estimate includes their uncached upper bound before lookup. A final
+user segment up to 2,048 tokens with at most 16,384 uncached tokens of total
+work can interrupt a backlog at least twice its size. Charge the actual
+bypassed work, repay it from FIFO progress and check elapsed time at chunk
+boundaries. The per-step selection scans at most eight tickets. There is
+no latency guarantee for a full worker or an unidentified caller.
+
+The native focused set passed 70 tests, including a 202,163 versus 14,019
+token replay, FIFO order, owner isolation, disconnects and multi-turn
+admission. The full run on the builder retained the same ten GLM failures
+as the baseline. Kernel source and cubin were unchanged. This candidate
+has not been switched into production.
+
 ## 2026-12-23 · DeepSeek 1214 prefill fairness and cancellation
 
 A long input used to lose its FIFO ticket every 30 seconds or 16,384 rows.
@@ -268,6 +601,12 @@ See [paging and scope](../DEEPSEEK_1214_PAGING.md#private-reuse).
 - Read the nested 5120-wide EXL3 text profile separately. The V4 FP8 path rejects it. A successful source generator build does not establish a linked 1214 generation path.
 - Check the real little-endian Engram magic and the prime-bucket boundaries from the new map. Both ranks need the full EXL3 set and their own two external tables.
 - Bind the half-bit width from each trellis shape. Never run the old three-bit decoder on a 2.5-bit allocation. The original expert projection missed the circular bit order, mul1 codebook and both rotations.
+
+## 2026-12-19 · [fdd54b09 service-path benchmark](../GLM_FDD54B09_BENCHMARK.md)
+
+- Check generated code and the loaded image before crediting a new offline plan. The new exporter uses fixed DSA/KDA defaults. The tuner still sends macros that those regions no longer read. The two distinct rank digests in this experiment contained the same instruction bytes as the earlier non-paired-FP32 candidate.
+- Use the fixed greedy group to assess the skipped sampler writes. The four free tasks sample at temperature one. The comparison sampler already had the parallel CDF enabled.
+- Admission passes the full row capacity as the new decode limit. With an otherwise valid geometry the old scheduler accepted 96, 128 and 256 rows and the new wrapper rejected them. The 64-row workload does not expose that mismatch. Exercise widths separately before increasing prefill capacity.
 
 ## 2026-12-19 · [Complete TP2 generation step](../GLM_COMPLETE_STEP_SEARCH.md)
 
@@ -629,6 +968,69 @@ Documentation-only edits require Markdown and fence checks plus `git diff --chec
 - **Strict package boundaries**: `scheduler/` must never import HTTP, model-family, or device-backend packages, and `internal/cuda/` concrete types must never leak across public APIs. Keep files under 500 lines unless an architecture decision in `docs/DECISIONS.md` justifies an exception.
 - **Evidence scope**: check [STATUS.md](../STATUS.md) and [PLAN.md](../PLAN.md) before citing release readiness. Sealed single-GPU BF16 evidence does not carry over to quantized, tensor-parallel, or newer multi-model diagnostic paths.
 - **Further reading**: see [DEVELOPMENT.md](../DEVELOPMENT.md), [OPERATIONS.md](../OPERATIONS.md), [DEPLOYMENT.md](../DEPLOYMENT.md), and [AGENTS.md](../../AGENTS.md).
+
+## 2026-12-23 · Root and delta KV
+
+LunaCake retains one encrypted root per compatible token prefix per rank.
+LunaFlux links at most one root to each sparse child. Split every plane
+at its own page boundary in both dense prefetch and sparse lookup. Keep
+the lane's reference through the child and release it only after the last
+reader. Side rings are always private to each checkpoint. The lease book
+charges the same rings plus only the child's extra positions. A root
+cannot grow while referenced, and children cannot outlive it.
+
+Index both ranks in ascending id order and validate the hottest chain
+before serving. Cold catalog entries do not count as hits until both ranks
+have verified the extents and rechecked the same grant. A failed root
+invalidates its children. A failed leaf permits fallback to the root.
+A grant-only scan must use the optional v3 inspection ABI. Never point
+a legacy worker at the new worker's directory pair.
+
+The scoped service, lease, tier and bridge target passed 75 tests and the
+bridge passed ASan/UBSan. Native suite 5812/5822 on the release snapshot.
+The same ten GLM packed execution tests failed in the pre-change run.
+
+### Release evidence
+
+Production uses the prefix service 52fc1bd89632 with LunaCake 2bdf9678a53b
+and the previous 9781c96a5856 cubin. Both startup lines still have
+packed=false replay=false dense_tiles=false. The 2,146.66 input tokens/s
+result belongs to the [opt-in packet trial](../DEEPSEEK_1214_EXPERT_FIX.md#one-uncached-pass-on-178-and-179)
+with cubin e452f9d57b62, dense weights, replay and a single 32K pool.
+The final test action restored the eight-lane service. The newest executable
+alone does not select the trial. On both ranks record the matching executable,
+cubin, provider, pack mode, replay eligibility, lane count and context
+together. Compare the same inputs, server work times and peak memory with
+and without checkpoints before advertising a promoted result.
+
+## 2026-12-23 · Dense prefill on the paged 1214 pair
+
+The eight-lane production program b2ae3219caef on the 9781c96a5856 device
+image with LunaCake 2bdf9678a53b uses 2,048 rows, four heads, FP8, pack
+mode 5 and replay. Restored, checkpointed and multimodal requests use
+the full KV path. Include the packing mode in the recovery domain and
+keep the previous archive separate. Never replace this image with the
+earlier single-lane trial image without checking the newer decode ABI.
+
+4,859 and 9,500 cold ledger prompts in forward and reverse order,
+no cache, greedy. Leader loopback first text 2278.2 / 4292.1 / 4346.9 /
+2358.8 ms, 2163.15 input tokens/s aggregate. Both public client paths
+answered correctly. Real 8-way sharing on a registered 30,720-row
+prefix reused 215,040 rows across eight requests. The runtime accepted
+524,288 inputs with 16,384 output in the estimate probe and rejected
+one extra token. No full-window decode is implied.
+
+Linux native check and 76 targeted native tests passed. Full suite
+5752/5762. The ten failure lines matched the prior GLM packed expert
+and recurrent test baseline. Keep this limitation visible. See the
+paired release notes in LunaNexa docs/PAIRED_RUNTIME_RELEASE.md.
+
+The follow-up 666d9e498852 build uses a ratio of decayed microseconds
+and rows for scheduling. Do not average per-strip rates equally. A one-row
+replay tail once pulled the estimate down to 169 tokens/s after a 31,395-row
+request finished its prefill in 11.445 s. The cache format stays identical.
+77 targeted tests passed, full suite 5753/5763 with the identical ten
+pre-existing GLM failures.
 
 ## 2026-12-24 · TP2 tiled FP8 Markov and Split-KV sweep
 

@@ -21,7 +21,7 @@ async fn bind_rank_listeners(
 /// connection refusal before any protocol bytes are sent. The caller owns
 /// one deadline for both sockets. Never reconnect an established session.
 async fn connect_rank_listener(address : @socket.Addr) -> @socket.Tcp {
-  for delay = 10; ; {
+  for delay = 10 {
     try @socket.Tcp::connect(address) catch {
       @os_error.OSError(_) as err if err.is_ECONNREFUSED() => {
         @async.sleep(delay)

@@ -12,6 +12,7 @@
 #include <initializer_list>
 #define CHECK(call) do {auto e=(call);if(e!=CUDA_SUCCESS){const char *s=nullptr;cuGetErrorString(e,&s);fprintf(stderr,"%s %d: %s\n",#call,__LINE__,s);exit(1);}} while(0)
 using P=CUdeviceptr;
+static constexpr int position_capacity=655360;
 struct Job {
   const char *name;
   int x,y,z,threads;
@@ -39,7 +40,7 @@ void randomize(P p,size_t bytes,unsigned mask,unsigned bias){
 }
 CUmodule image[2];
 int repeats;
-void compare(Job jobs[2],P dst,size_t bytes,P query=0,P original=0,int stripe=0,bool e4=false){
+void compare(Job jobs[2],P dst,size_t bytes,P query=0,P original=0,int stripe=0,bool e4=false,size_t restore=512*65536){
   double aa=0,ab=0,bb=0;
   std::vector<unsigned> ref(bytes/4),test(bytes/4);
   std::vector<float> ms[2];
@@ -50,7 +51,7 @@ void compare(Job jobs[2],P dst,size_t bytes,P query=0,P original=0,int stripe=0,
   for(int it=0;it<=repeats;it++){
     for(int j=0;j<2;j++){
       int i=(it+j)&1;
-      if(query)CHECK(cuMemcpyDtoD(query,original,512*65536));
+      if(query)CHECK(cuMemcpyDtoD(query,original,restore));
       CHECK(cuMemsetD32(dst,0xa5a5a5a5,bytes/4));
       CHECK(cuEventRecord(start,nullptr));
       jobs[i].run(fn[i]);
@@ -261,7 +262,7 @@ static void moe_equivalence(){
 static void direct_equivalence(){
   constexpr int rows=32,n=16384;
   P tok=alloc(rows*16),q=alloc(rows*8192),iw=alloc(rows*64),keys=alloc(n*256);
-  P score=alloc(rows*540672*4),compact=alloc(rows*n*4),list=alloc(rows*2048*4);
+  P score=alloc(rows*position_capacity*4),compact=alloc(rows*n*4),list=alloc(rows*2048*4);
   P sel0=alloc(rows*2048),sel1=alloc(rows*2048);
   std::vector<int> tokens;
   for(int i=0;i<rows;i++)tokens.insert(tokens.end(),{0,i<16?510+i:n-rows+i,1,rows});
@@ -278,9 +279,44 @@ static void direct_equivalence(){
 }
 #include "deepseek_reduce_check.cuh"
 #include "deepseek_expert_check.cuh"
+#include "deepseek_expert_timing.cuh"
+#include "deepseek_decode_timing.cuh"
+#include "deepseek_decode_paths.cuh"
+#include "deepseek_projection_pair.cuh"
+#include "deepseek_draft_width.cuh"
 #include "deepseek_attention_check.cuh"
 #include "deepseek_dense_check.cuh"
+// Probe the last cell of every row, including the last row of a full
+// multi-query tile. Scores strictly increase so the CPU oracle is exact.
+static void verify_capacity(){
+  constexpr int rows=32,cap=position_capacity;
+  CUfunction marker;
+  CHECK(cuModuleGetFunction(&marker,image[1],"position_capacity_655360"));
+  P tok=alloc(rows*16),scores=alloc(rows*cap*4),maxima=alloc(rows*(cap/8)*4);
+  P list=alloc(rows*2048*4),sel=alloc(rows*512*4);
+  std::vector<int> t(rows*4),blocks(rows*2048),keys(rows*512);
+  std::vector<float> data(cap);
+  for(int r=0;r<rows;r++){
+    int n=cap-(rows-1-r)*8;
+    t[4*r+1]=n-1;t[4*r+2]=1;t[4*r+3]=rows;
+    for(int j=0;j<cap;j++)data[j]=float(j+cap*(r%8));
+    put(scores+size_t(r)*cap*4,data);
+  }
+  put(tok,t);
+  execute(1,{"block_max",128,rows,1,256,{tok,scores,maxima}});
+  execute(1,{"pick_blocks",1,rows,1,256,{tok,maxima,list}});
+  execute(1,{"pick_keys",1,rows,1,256,{tok,scores,list,sel}});
+  CHECK(cuMemcpyDtoH(blocks.data(),list,blocks.size()*4));
+  CHECK(cuMemcpyDtoH(keys.data(),sel,keys.size()*4));
+  for(int r=0;r<rows;r++){
+    int n=t[4*r+1]+1;
+    for(int i=0;i<2048;i++)if(blocks[r*2048+i]!=n/8-2048+i)std::abort();
+    for(int i=0;i<512;i++)if(keys[r*512+i]!=n-512+i)std::abort();
+  }
+  printf("capacity=%d rows=%d blocks=%zu keys=%zu exact\n",cap,rows,blocks.size(),keys.size());
+}
 int main(int argc,char** argv){
+  bool capacity_check=argc==4 && std::string(argv[3])=="verify-capacity";
   bool dense_check=argc==4 && std::string(argv[3])=="verify-dense";
   bool attention=argc==4 && std::string(argv[3])=="verify-attention";
   bool verify=argc==4 && std::string(argv[3])=="verify";
@@ -291,14 +327,27 @@ int main(int argc,char** argv){
   bool quad=argc==5 && std::string(argv[4])=="quad";
   bool packed=argc==5 && std::string(argv[4])=="packed";
   bool replay=argc==5 && std::string(argv[4])=="replay";
-  if(argc!=4 && !sparse && !quad && !packed && !replay)return 1;
-  bool checking=verify || reduce || wide || attention || dense_check || packets;
+  bool decode=argc==5 && (std::string(argv[4])=="decode" || std::string(argv[4])=="decode-pack");
+  bool experts=(argc==5 && std::string(argv[4])=="overlap") || (argc==5 || argc==6) && (std::string(argv[4])=="experts" || std::string(argv[4])=="verify-rows");
+  const std::string mode=argc==5?argv[4]:"";
+  bool projection=mode=="proj" || mode=="proj-detail" || mode=="proj-small" || mode=="proj-burst" || mode=="split8" || mode=="split4" || mode=="cost-split" || mode=="cost-merge";
+  bool path=projection || mode=="route" || mode=="lanes";
+  if(argc!=4 && !path && !decode && !experts && !sparse && !quad && !packed && !replay)return 1;
+  bool draft=argc==4 && (std::string(argv[3])=="draft-width" || std::string(argv[3])=="draft-three");
+  bool checking=draft || verify || reduce || wide || attention || dense_check || packets || capacity_check;
   repeats=atoi(argv[3]);if(!checking && repeats<1)return 1;
   CHECK(cuInit(0));CUdevice dev;CHECK(cuDeviceGet(&dev,0));CUcontext ctx;
   CHECK(cuDevicePrimaryCtxRetain(&ctx,dev));CHECK(cuCtxSetCurrent(ctx));
   for(int i=0;i<2;i++)CHECK(cuModuleLoad(&image[i],argv[1+i]));
-  if(checking){
-    if(dense_check)dense_equivalence();
+  if(checking || experts || decode || replay || path){
+    if(draft)draft_width_check(std::string(argv[3])=="draft-three");
+    else if(projection)projection_pair(mode);
+    else if(path)(std::string(argv[4])=="route"?routing_path:head_path)();
+    else if(replay){replay_check(254,1050);replay_check(511,8191);}
+    else if(decode)decode_timing(std::string(argv[4])=="decode-pack");
+    else if(experts)expert_timing(std::string(argv[4])!="experts",argc==6?atoi(argv[5]):0,std::string(argv[4])=="overlap");
+    else if(capacity_check)verify_capacity();
+    else if(dense_check)dense_equivalence();
     else if(attention)attention_equivalence();
     else if(wide)expert_equivalence(32,64);
     else if(packets){
@@ -307,13 +356,6 @@ int main(int argc,char** argv){
     }
     else if(reduce)reduce_equivalence();
     else {moe_equivalence();direct_equivalence();}
-    for(auto p:pool)CHECK(cuMemFree(p));
-    for(auto mod:image)CHECK(cuModuleUnload(mod));
-    CHECK(cuDevicePrimaryCtxRelease(dev));return 0;
-  }
-  if(replay){
-    replay_check(254,1050);
-    replay_check(511,8191);
     for(auto p:pool)CHECK(cuMemFree(p));
     for(auto mod:image)CHECK(cuModuleUnload(mod));
     CHECK(cuDevicePrimaryCtxRelease(dev));return 0;
@@ -330,7 +372,7 @@ int main(int argc,char** argv){
     CHECK(cuDevicePrimaryCtxRelease(dev));return 0;
   }
   if(sparse){
-    constexpr int rows=32,cap=540672;
+    constexpr int rows=32,cap=position_capacity;
     P tok=alloc(rows*16),q=alloc(rows*8192),iw=alloc(rows*64,0x3f003f00);
     P keys=alloc(76800*256),score=alloc(rows*cap*4),out=alloc(rows*2048);
     P list=alloc(rows*8192),maxima=alloc(rows*(cap/8)*4);
@@ -384,7 +426,7 @@ int main(int argc,char** argv){
     }
     compare(jobs,y,R*65536,q,x,pos);
   }
-  P score=alloc(32*540672*4),iq=alloc(R*8192),iw=alloc(R*64,0x3f003f00);
+  P score=alloc(32*position_capacity*4),iq=alloc(R*8192),iw=alloc(R*64,0x3f003f00);
   randomize(iq,R*8192,0x81ff81ff,0x3e003e00);
   for(int pos:{1024,4096,8192}){
     for(int r=0;r<32;r++){t[4*r+1]=pos+r;t[4*r+2]=1;}
@@ -393,7 +435,7 @@ int main(int argc,char** argv){
     Job jobs[]={a,a};
     if(quad)jobs[0].name="index_score_four";
     if(quad||std::string(argv[1])!=argv[2])jobs[1].name="index_score_four";
-    compare(jobs,score,32*540672*4,0,0,pos);
+    compare(jobs,score,32*position_capacity*4,0,0,pos);
     Job b={"pick_keys",1,32,1,256,{tok,score,sel,y}};
     Job picks[]={b,b};compare(picks,y,32*2048);
   }

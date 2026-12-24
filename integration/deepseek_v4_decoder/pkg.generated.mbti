@@ -7,6 +7,7 @@ import {
   "vectie/lunaflux/compiler/precision_ir",
   "vectie/lunaflux/device",
   "vectie/lunaflux/engine/precision_materialize",
+  "vectie/lunaflux/integration/deepseek_v4_token_hash_operand_plan",
   "vectie/lunaflux/integration/device_state_snapshot",
   "vectie/lunaflux/integration/serial_decoder_worker",
   "vectie/lunaflux/model/deepseek_v4_spec",
@@ -90,6 +91,17 @@ pub fn DeepSeekDecoderStage::source_bytes(Self) -> Bytes raise
 pub fn DeepSeekDecoderStage::state_backup_bytes(Self) -> Int64
 pub fn DeepSeekDecoderStage::submit(Self, live_rows~ : Int32) -> Unit raise
 pub fn DeepSeekDecoderStage::text_boundary(Self) -> @precision_ir.TextBoundary
+
+pub struct Flash1214Tp2StagePlan {
+  // private fields
+}
+pub fn Flash1214Tp2StagePlan::aot_source_bytes(Self) -> Bytes
+pub fn Flash1214Tp2StagePlan::engram_plan(Self) -> @deepseek_v4_token_hash_operand_plan.ExternalEngramPlan
+pub fn Flash1214Tp2StagePlan::exl3_weight_bytes(Self) -> Int64
+pub fn Flash1214Tp2StagePlan::fp8_kv_pool_bytes(Self) -> Int64
+pub fn Flash1214Tp2StagePlan::new(@deepseek_v4_spec.DeepSeekV4ModelSpec, rank~ : Int32, world_size? : Int32, max_rows? : Int32, pool_tokens? : Int32, parallel_streams? : Int32, expert_top_p? : Double, engram_bytes_per_rank? : Int64) -> Self raise
+pub fn Flash1214Tp2StagePlan::parallel_streams(Self) -> Int32
+pub fn Flash1214Tp2StagePlan::total_gpu_budget_bytes(Self) -> Int64
 
 // Type aliases
 

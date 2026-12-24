@@ -29,7 +29,7 @@ pub fn PrefetchWindow::new(
     bytes <= l2_budget_bytes else {
     raise Capacity
   }
-  { collective_site, target_layer, bytes }
+  { collective_site, target_layer, bytes, }
 }
 
 ///|

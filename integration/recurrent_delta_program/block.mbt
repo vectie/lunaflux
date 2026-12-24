@@ -45,10 +45,16 @@ pub fn RecurrentDeltaProgram::with_block(
     cache_bytes: base.cache_bytes,
     owned_bytes: base.owned_bytes - saved_conv_frames + extra,
     launch_count: (if block.input_region_tiles() is Some(_) {
-        if fused { 7 } else { 10 }
+      if fused {
+        7
       } else {
-        if fused { 12 } else { 15 }
-      }) +
+        10
+      }
+    } else if fused {
+      12
+    } else {
+      15
+    }) +
     (if fused { 1 } else { block.delta().stage_count() }) +
     (if block.plan().publication() == ReduceFloat32BeforeRound { 1 } else { 0 }),
     status: Fresh,

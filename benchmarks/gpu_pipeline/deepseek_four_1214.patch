@@ -1,0 +1,270 @@
+--- a/cmd/deepseek_service/abc.mbt
++++ b/cmd/deepseek_service/abc.mbt
+@@ -17,7 +17,11 @@
+ fn GPU::abc_init(g : GPU) -> Unit raise {
+   g.buffer("abc_tmp", 4 * 1024 * 1024)
+   g.buffer("abc_diff",16)
++  g.buffer("quad_dense", 6*2*16*1152*4)
++  g.buffer("quad_ids",4040*4*4)
++  g.buffer("quad_counter",4)
+   g.launches.clear()
++  g.emit("quad_zero",1,["quad_counter"],1,1,false)
+   for l in 0..<40 {
+     let qb = "layers.\{l}.attn.wq_b"
+     let packed = "qb_lane\{l}"
+@@ -26,13 +30,20 @@
+     g.emit("abc_repack",128,["shard\{l}",qb,"link",packed],20,1,false)
+   }
+   g.abc_exec()
+-  for category in 0..<3 {
++  for category in 0..<4 {
+     g.emit("abc_seed",1680,["hx","u_eid","u_count","u_slots","abc_diff"],1,1,false)
+     for l in 0..<40 {
+       let s="shard\{l}"
+       let a="layers.\{l}.attn."
+       let f="layers.\{l}.ffn."
+-      if category==0 {
++      if category==3 {
++        let h=g.bits.get(f).unwrap_or(6)
++        g.emit("abc_gu_\{h}",9,[s,f,"u_eid","u_count","u_slots","hx","split"],36,2,false)
++        g.emit("mat_shared_6_hb10",9,[s,f,"hx","shared_split","link"],16,2,false)
++        g.emit("quad_gate_\{h}",9,[s,f,"u_eid","u_count","u_slots","hx","abc_tmp","quad_dense"],52,2,false)
++        g.emit("abc_compare",1296,["split","abc_tmp","abc_diff","link"],1,1,false)
++        g.emit("quad_compare",864,["shared_split","quad_dense","abc_diff"],1,1,false)
++      } else if category==0 {
+         let h=g.bits.get(f).unwrap_or(6)
+         guard h==5 || h==6 else {fail("unexpected expert format")}
+         g.emit("mat_moe_gu_hb\{h}",9,[s,f,"u_eid","u_count","u_slots","hx","split"],144,2,false)
+--- a/cmd/deepseek_service/draft_graph.mbt
++++ b/cmd/deepseek_service/draft_graph.mbt
+@@ -102,16 +102,24 @@
+     ["shard39", "head", "hx", "head_out", "link"],
+     reuse=5,
+   )
++  let narrow = (g.abc & 16) != 0
++  if narrow {
++    g.emit("quad_nominate",253,["head_out","quad_ids"],4,1,false)
++  }
+   for r in 0..<5 {
+-    g.run(
+-      "markov_tiled_bias_\{r}",
+-      (64640 + 255) / 256,
+-      [
+-        "mtp_ids", "mtp.2.markov_head.markov_w1.weight", "mtp.2.markov_head.markov_w2.weight",
+-        "head_out",
+-      ],
+-      reuse=5,
+-    )
++    if narrow && r > 0 {
++      g.emit("quad_tail_\{r}",64,["mtp_ids","mtp.2.markov_head.markov_w1.weight","mtp.2.markov_head.markov_w2.weight","head_out","quad_ids"],1,1,false)
++    } else {
++      g.run(
++        "markov_tiled_bias_\{r}",
++        (64640 + 255) / 256,
++        [
++          "mtp_ids", "mtp.2.markov_head.markov_w1.weight", "mtp.2.markov_head.markov_w2.weight",
++          "head_out",
++        ],
++        reuse=5,
++      )
++    }
+     g.run("markov_pick_\{r}", 1, ["link", "head_out", "mtp_ids"], reuse=5)
+   }
+   let q = g.ctx.create_ordered_kernel_executor(
+--- a/cmd/deepseek_service/forward.mbt
++++ b/cmd/deepseek_service/forward.mbt
+@@ -91,8 +91,15 @@
+       }
+     } else if symbol == "tp_sum" {
+       // Multi-CTA parallel pack + saved-slot RoCE publisher + parallel FP32 add for decode (1..6 rows).
+-      g.run("tp_sum_pack_0", 10, ["link", "token", key])
+-      g.emit("tp_publish_f32", 1, ["link", "tp_rx"], g.rows, 1, false)
++      if g.rows == 6 && (g.abc & 32) != 0 {
++        g.emit("quad_join",1,["token"],1,1,false)
++      }
++      if g.rows == 6 && (g.abc & 64) != 0 {
++        g.emit("quad_send",4,["link",key,"tp_rx","quad_counter"],1,1,false)
++      } else {
++        g.run("tp_sum_pack_0", 10, ["link", "token", key])
++        g.emit("tp_publish_f32", 1, ["link", "tp_rx"], g.rows, 1, false)
++      }
+       g.run("tp_sum_dec_add", 10, ["tp_rx", key])
+     } else {
+       g.run(symbol, 1, ["link", "token", key], reuse=g.rows)
+@@ -116,6 +123,9 @@
+     g.rows <= 6 &&
+     g.pf.dense_tiles &&
+     g.regions.get(packed) is Some(_) {
++    if g.rows == 6 && (g.abc & 32) != 0 {
++      g.emit("quad_start",1,["token"],1,1,false)
++    }
+     g.emit(
+       "mix_bf16_dec_split16",
+       3,
+@@ -387,9 +397,14 @@
+   depth~ : Int32 = 40,
+ ) -> @device.OrderedKernelExecutor raise {
+   if pos == 0 && g.tp >= 0 {
+-    g.abc = abc_choice()
+-    guard g.abc >= 0 && g.abc <= 7 else {fail("invalid experiment")}
+-    println("abc_choice=\{g.abc} rows=\{ids.length()}")
++    let mode = abc_choice()
++    guard mode >= 0 && mode <= 5 else { fail("invalid experiment") }
++    g.abc = match mode {
++      0 => 7
++      5 => 127
++      _ => 7 | (4 << mode)
++    }
++    println("abc_choice=\{mode} rows=\{ids.length()}")
+   }
+   let rows = ids.length()
+   let packed = g.batch.second >= 0
+--- a/cmd/deepseek_service/prefill_layers.mbt
++++ b/cmd/deepseek_service/prefill_layers.mbt
+@@ -298,20 +298,24 @@
+     )
+     let rhb = g.bits.get(f).unwrap_or(6)
+     let compact = saved == 6 && (g.abc & 1) != 0 && (rhb == 5 || rhb == 6)
+-    g.rows = saved * 6 * (if compact { 1 } else { 4 })
+-    g.run(
+-      if compact { "abc_gu_\{rhb}" } else { "mat_moe_gu_hb\{rhb}" },
+-      9,
+-      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "split"],
+-      slots=2,
+-    )
+-    g.rows = 16
+-    g.run(
+-      "mat_shared_\{saved}_hb10",
+-      9,
+-      [g.shard, f, "hx", "shared_split", "link"],
+-      slots=2,
+-    )
++    if compact && (g.abc & 8) != 0 {
++      g.emit("quad_gate_\{rhb}",9,[g.shard,f,"u_eid","u_count","u_slots","hx","split","shared_split"],52,2,false)
++    } else {
++      g.rows = saved * 6 * (if compact { 1 } else { 4 })
++      g.run(
++        if compact { "abc_gu_\{rhb}" } else { "mat_moe_gu_hb\{rhb}" },
++        9,
++        [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "split"],
++        slots=2,
++      )
++      g.rows = 16
++      g.run(
++        "mat_shared_\{saved}_hb10",
++        9,
++        [g.shard, f, "hx", "shared_split", "link"],
++        slots=2,
++      )
++    }
+     g.rows = saved
+     g.run(
+       "mat_gu_merge_swiglu_transform",
+--- a/cmd/deepseek_service/weights.mbt
++++ b/cmd/deepseek_service/weights.mbt
+@@ -155,7 +155,15 @@
+     grid_x=blocks,
+     grid_y=height,
+     grid_z=slots,
+-    block_x=if symbol.has_prefix("abc_pf_") {
++    block_x=if symbol == "quad_start" {
++      160
++    } else if symbol == "quad_join" {
++      192
++    } else if symbol.has_prefix("quad_tail_") {
++      64
++    } else if symbol.has_prefix("quad_gate_") {
++      128
++    } else if symbol.has_prefix("abc_pf_") {
+       96
+     } else if symbol.has_prefix("abc_reduce_") {
+       512
+--- a/internal/cuda/ordered_graph.c
++++ b/internal/cuda/ordered_graph.c
+@@ -21,12 +21,38 @@
+         (k->argument_count==4 && d[0]==4));
+ }
+ static int32_t lf_ordered_capture_launches(lf_ordered_executor *executor,
+-    CUstream side, CUevent fork, CUevent join) {
++    CUstream side, CUstream mix, CUevent fork, CUevent join) {
+   lf_cuda_api *api = executor->context->api;
+   CUstream main = (CUstream)executor->stream->handle;
+
++  int pending = 0, armed = 0;
+   for (int32_t index = 0; index < executor->kernel_count; index += 1) {
+     lf_ordered_kernel *kernel = &executor->kernels[index];
++    int32_t *dim=kernel->dimensions;
++    if(mix && kernel->argument_count==1 && dim[0]==1 && dim[1]==1 && dim[2]==1){
++      if(dim[3]==160){
++        if(armed || api->cuEventRecord(fork,main) || api->cuStreamWaitEvent(mix,fork,0))
++          return LF_DRIVER_FAILURE;
++        pending=2;
++        armed=1;
++        continue;
++      }
++      if(dim[3]==192){
++        if(!armed || pending || api->cuEventRecord(join,mix) || api->cuStreamWaitEvent(main,join,0))
++          return LF_DRIVER_FAILURE;
++        armed=0;
++        continue;
++      }
++    }
++    if(pending){
++      if(dim[3]!=32 || kernel->argument_count!=4 ||
++         (pending==2 ? (dim[0]!=3 || dim[1]!=16) : (dim[0]!=1 || dim[1]!=6)))
++        return LF_DRIVER_FAILURE;
++      if(api->cuLaunchKernel(kernel->function->handle,dim[0],dim[1],1,
++         32,1,1,0,mix,kernel->kernel_parameters,NULL))return LF_DRIVER_FAILURE;
++      pending--;
++      continue;
++    }
+     if (side && abc_side(kernel)) {
+       if (api->cuEventRecord(fork,main) || api->cuStreamWaitEvent(side,fork,0))
+         return LF_DRIVER_FAILURE;
+@@ -38,6 +64,7 @@
+     int32_t launch = lf_ordered_launch_record(executor, kernel);
+     if (launch != LF_OK) return launch;
+   }
++  if(armed || pending)return LF_DRIVER_FAILURE;
+   if (side && (api->cuEventRecord(join,side) || api->cuStreamWaitEvent(main,join,0)))
+     return LF_DRIVER_FAILURE;
+   return LF_OK;
+@@ -65,7 +92,7 @@
+   int32_t result = lf_context_current(executor->context);
+   if (result != LF_OK) return result;
+   CUstream stream = (CUstream)executor->stream->handle;
+-  CUstream side=NULL;
++  CUstream side=NULL,mix=NULL;
+   CUevent fork=NULL,join=NULL;
+   for(int32_t i=0;i<executor->kernel_count;i++) if(abc_side(&executor->kernels[i])){
+     if(api->cuStreamCreate(&side,1) || api->cuEventCreate(&fork,2) || api->cuEventCreate(&join,2)){
+@@ -75,18 +102,27 @@
+     }
+     break;
+   }
++  for(int32_t i=0;i<executor->kernel_count;i++) if(executor->kernels[i].dimensions[3]==160){
++    if(!side || api->cuStreamCreate(&mix,1)){
++      if(side){api->cuStreamDestroy(side);api->cuEventDestroy(fork);api->cuEventDestroy(join);}
++      return LF_DRIVER_FAILURE;
++    }
++    break;
++  }
+   result = lf_cuda_map_result(api->cuStreamBeginCapture(
+     stream, CU_STREAM_CAPTURE_MODE_THREAD_LOCAL
+   ));
+   if (result != LF_OK) {
+-    if(side){ api->cuEventDestroy(fork);api->cuEventDestroy(join);api->cuStreamDestroy(side); }
++    if(mix)api->cuStreamDestroy(mix);
++  if(side){ api->cuEventDestroy(fork);api->cuEventDestroy(join);api->cuStreamDestroy(side); }
+     return result;
+   }
+-  int32_t launch_result = lf_ordered_capture_launches(executor,side,fork,join);
++  int32_t launch_result = lf_ordered_capture_launches(executor,side,mix,fork,join);
+   CUgraph graph = NULL;
+   int32_t end_result = lf_cuda_map_result(api->cuStreamEndCapture(
+     stream, &graph
+   ));
++  if(mix)api->cuStreamDestroy(mix);
+   if(side){ api->cuEventDestroy(fork);api->cuEventDestroy(join);api->cuStreamDestroy(side); }
+   executor->graph = graph;
+   if (launch_result != LF_OK || end_result != LF_OK || graph == NULL) {

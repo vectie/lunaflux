@@ -24,16 +24,15 @@ test "lunacake packed artifact contract validates FP8 KV savings, zero-copy mmap
     latent_dim=576L,
     layers=11L,
   )
-  let fp8_bytes = contract.kv_cache().cache_bytes(
-    pages=16385L,
-    page_tokens=16L,
-    latent_dim=576L,
-    layers=11L,
-  )
+  let fp8_bytes = contract
+    .kv_cache()
+    .cache_bytes(pages=16385L, page_tokens=16L, latent_dim=576L, layers=11L)
   assert_eq(bf16_bytes, fp8_bytes * 2L)
   assert_eq(
     contract.companion_drafter(),
-    Some(@precision_format.PackedArtifactFormat::DFlash2CompanionQ4(block_width=7)),
+    Some(
+      @precision_format.PackedArtifactFormat::DFlash2CompanionQ4(block_width=7),
+    ),
   )
 
   try

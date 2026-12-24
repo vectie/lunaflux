@@ -25,9 +25,9 @@ async test "absent rendezvous peer releases the partially connected channel" {
   let reserved = bind_rank_listener(@socket.Addr::parse("127.0.0.1:0"))
   let address = reserved.addr
   reserved.close()
-  let result = @async.with_timeout_opt(200, () =>
+  let result = @async.with_timeout_opt(200, () => {
     pair_rank_channels(None, server.addr.to_string(), address.to_string())
-  )
+  })
   assert_true(result is None)
   @async.with_timeout(2000, () => {
     let (client, _) = server.accept()

@@ -63,15 +63,16 @@ test "packed transport reaches recurrent and sparse GLM experts and startup budg
     assert_eq(source.contains("_token_quantize_0_global"), i == 9)
     assert_eq(source.contains("[owner/8]"), i == 9)
     assert_eq(source.contains("lf_tile_dot<2,4096,"), i == 10)
-    assert_eq(source.contains("LF_BALANCED_TILES"), i == 10)
+    // Lowering now emits the selected wave, layout and narrow paths directly.
+    assert_eq(source.contains("pitch=(stripes+waves-1)/waves"), i == 10)
     assert_eq(source.contains("lf_narrow_dot<2,4096,"), i == 10)
     assert_eq(source.contains("lf_narrow_dot<1,1024,"), i == 10)
     assert_eq(source.contains("if(ids[8]<0)"), i == 10)
     assert_eq(source.contains("lf_resident_grid_v1"), i == 10)
-    assert_eq(source.contains("LF_K32_INTERLEAVE"), i == 10)
+    assert_eq(source.contains("base+(block*2+m)*576"), i == 10)
     assert_eq(source.contains("slots[(k+1)&1]"), i == 10)
-    assert_eq(source.contains("defined(LF_GATE_TRANSPOSE) && 2 == 2"), i == 10)
-    assert_eq(source.contains("defined(LF_GATE_TRANSPOSE) && 1 == 2"), i == 10)
+    assert_eq(source.contains("unsigned pick=(g&1)?0x31:0x20"), i == 10)
+    assert_eq(source.contains("if constexpr(M==1)sf.__x="), i == 10)
     assert_eq(
       source.contains("bulk rows; producers=32; consumers=256; stages=2"),
       i is (6 | 7),

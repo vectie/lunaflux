@@ -1,5 +1,14 @@
 # DeepSeek 1214 TP2 KV paging
 
+## Dense 70aac838 and 30b037ca
+
+The active eight-lane TP2 plan allows 524,288 prompt positions and a
+separate 131,072 output reservation, default 32,768. The full bank uses
+2,000 MiB per rank for its eight planes. Seven 39,424-position compact
+banks and private side rings add about 1,171 MiB. Wider or checkpointed
+turns use the paged path. The historical v24 figures below predate this
+stride. Keep the old release's cache root for rollback.
+
 ## Contract
 
 The v24 worker implements eight logical sequences on one TP2 pair. Each request retains the input bound of 524,288 positions and an output reservation of up to 16,384. Independent requests do not share state by default. Shared compute time and SSD traffic affect latency. A ninth active request receives 503.

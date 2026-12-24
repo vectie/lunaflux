@@ -1,0 +1,398 @@
+{
+  "date_local": "2026-12-24",
+  "model": "DeepSeek-V4.1-Flash-1214",
+  "method": "One greedy streamed request per engine, same synthetic counting task, CUPTI activity 130001, loopback first text to DONE, rank 0 interval union, nanoseconds unless noted",
+  "recorder_sha256": "788c7d4206f32e2d199fece867280349c02158dc39f3cabe619938f5eb13472c",
+  "prior_ms_per_step": {
+    "lf": 59.55,
+    "tf": 42.89,
+    "gap": 16.66
+  },
+  "expert_window_order": [
+    "prev_exchange_end_to_router",
+    "router_to_gate",
+    "gate_to_end_of_combine",
+    "combine_end_to_next_exchange"
+  ],
+  "categories": {
+    "gate_up": [
+      "gate",
+      "shared_gu",
+      "merge_gu"
+    ],
+    "down": [
+      "down",
+      "shared_down",
+      "merge_down"
+    ],
+    "route": [
+      "route"
+    ],
+    "projection": [
+      "wqa_kv",
+      "wqb",
+      "woa",
+      "wob",
+      "projection"
+    ],
+    "attention": [
+      "attention"
+    ],
+    "draft": [
+      "draft_body",
+      "draft_vocab",
+      "draft_selection",
+      "draft_transport",
+      "draft_prefetch"
+    ],
+    "transport": [
+      "transport"
+    ],
+    "residual": [
+      "residual"
+    ],
+    "aux": [
+      "aux"
+    ],
+    "head": [
+      "head"
+    ],
+    "exposed_prefetch": [
+      "prefetch"
+    ],
+    "copy_other": [
+      "copy",
+      "other"
+    ],
+    "uncovered": [
+      "gap"
+    ],
+    "total": [
+      "total"
+    ]
+  },
+  "measurements": {
+    "lf": {
+      "engine": "LunaFlux",
+      "host_sha256": "133ed3e0bf3b352fd0b8272e351cd2e8204008afa8842d5fd2eb733d0c64a170",
+      "module_sha256": "b32ba1d1a1dde02588416dd567c21612e8743a4c18636aba8ea8869c7794f79d",
+      "context_tokens": 524288,
+      "lanes": 8,
+      "shared_kv": true,
+      "order": 2,
+      "activity_records_by_rank": [
+        60937,
+        60870
+      ],
+      "dropped_by_rank": [
+        0,
+        0
+      ],
+      "input_tokens": 26,
+      "output_tokens": 196,
+      "output_equal": true,
+      "steps": 33,
+      "accepted": 162,
+      "proposed": 162,
+      "first_text_us": 215369,
+      "request_us": 2237131,
+      "decode_ns": 2021762000,
+      "ms_per_step": 61.26551515151515,
+      "decode_tok_per_s": 96.45052187151603,
+      "rank0_activity_counts": {
+        "gate": 1320,
+        "down": 1320,
+        "shared_gu": 1320,
+        "shared_down": 1320,
+        "merge_gu": 1320,
+        "merge_down": 1320,
+        "route": 3960,
+        "wqa_kv": 2640,
+        "wqb": 1320,
+        "woa": 1320,
+        "wob": 1320,
+        "projection": 12243,
+        "attention": 4224,
+        "head": 165,
+        "aux": 264,
+        "residual": 10560,
+        "draft_vocab": 33,
+        "draft_selection": 330,
+        "draft_body": 4158,
+        "draft_transport": 594,
+        "draft_prefetch": 0,
+        "other": 132,
+        "transport": 7920,
+        "copy": 295,
+        "prefetch": 0,
+        "gap": 0
+      },
+      "rank0_exclusive_ns": {
+        "gate": 533130772,
+        "down": 258511761,
+        "shared_gu": 55486600,
+        "shared_down": 30714658,
+        "merge_gu": 5705280,
+        "merge_down": 2422592,
+        "route": 65418723,
+        "wqa_kv": 54261636,
+        "wqb": 118169580,
+        "woa": 80440262,
+        "wob": 81142242,
+        "projection": 41732546,
+        "attention": 58969219,
+        "head": 51464097,
+        "aux": 66207780,
+        "residual": 108111781,
+        "draft_vocab": 45256514,
+        "draft_selection": 30367617,
+        "draft_body": 83838981,
+        "draft_transport": 40518980,
+        "draft_prefetch": 0,
+        "other": 365216,
+        "transport": 131862120,
+        "copy": 598464,
+        "prefetch": 0,
+        "gap": 77064579
+      },
+      "rank0_sum_activity_ns": {
+        "gate": 533130772,
+        "down": 258511761,
+        "shared_gu": 55486728,
+        "shared_down": 30714754,
+        "merge_gu": 5705408,
+        "merge_down": 2422784,
+        "route": 65419139,
+        "wqa_kv": 54261636,
+        "wqb": 118169580,
+        "woa": 80440262,
+        "wob": 81142242,
+        "projection": 41782370,
+        "attention": 58969635,
+        "head": 51478945,
+        "aux": 66225828,
+        "residual": 108138213,
+        "draft_vocab": 45256514,
+        "draft_selection": 30416449,
+        "draft_body": 83849605,
+        "draft_transport": 40519076,
+        "draft_prefetch": 0,
+        "other": 365248,
+        "transport": 131875462,
+        "copy": 598464,
+        "prefetch": 0,
+        "gap": 0
+      },
+      "rank0_target_starts_since_first_text_ns": [
+        17137019,
+        78462238,
+        136189921,
+        194788421,
+        252366760,
+        314595564,
+        375003023,
+        434663795,
+        494607158,
+        554732378,
+        614436477,
+        676118049,
+        739392612,
+        799411560,
+        858657931,
+        917077999,
+        982987731,
+        1043911414,
+        1106190938,
+        1167391101,
+        1229314497,
+        1289970020,
+        1351524136,
+        1414870348,
+        1477097775,
+        1538300019,
+        1597552694,
+        1661359098,
+        1720744253,
+        1781015489,
+        1844120996,
+        1904383496,
+        1973209002
+      ],
+      "rank0_last_activity_to_done_ns": 525414,
+      "expert_windows_ns_by_rank": [
+        [
+          56381890,
+          65852227,
+          886681263,
+          1611392
+        ],
+        [
+          57874426,
+          65210460,
+          884591704,
+          1605689
+        ]
+      ]
+    },
+    "tf": {
+      "engine": "TensorFold",
+      "host_sha256": "a3dde1a13a1956b58f58f252bebf962e07be6afce61a3e41949493c935362b02",
+      "pool_tokens": 32768,
+      "lanes": 1,
+      "order": 1,
+      "activity_records_by_rank": [
+        36288,
+        36288
+      ],
+      "dropped_by_rank": [
+        0,
+        0
+      ],
+      "input_tokens": 26,
+      "output_tokens": 196,
+      "output_equal": true,
+      "steps": 33,
+      "accepted": 162,
+      "proposed": 162,
+      "first_text_us": 385176,
+      "request_us": 1835780,
+      "decode_ns": 1450604000,
+      "ms_per_step": 43.95769696969697,
+      "decode_tok_per_s": 134.4267629208247,
+      "rank0_activity_counts": {
+        "gate": 1320,
+        "down": 1320,
+        "shared_gu": 0,
+        "shared_down": 0,
+        "merge_gu": 0,
+        "merge_down": 0,
+        "route": 2640,
+        "wqa_kv": 1320,
+        "wqb": 1320,
+        "woa": 1320,
+        "wob": 1320,
+        "projection": 3234,
+        "attention": 2772,
+        "head": 165,
+        "aux": 330,
+        "residual": 5379,
+        "draft_vocab": 66,
+        "draft_selection": 92,
+        "draft_body": 2204,
+        "draft_transport": 231,
+        "draft_prefetch": 297,
+        "other": 723,
+        "transport": 2906,
+        "copy": 286,
+        "prefetch": 3960,
+        "gap": 0
+      },
+      "rank0_exclusive_ns": {
+        "gate": 468554430,
+        "down": 266044768,
+        "shared_gu": 0,
+        "shared_down": 0,
+        "merge_gu": 0,
+        "merge_down": 0,
+        "route": 60163968,
+        "wqa_kv": 24737856,
+        "wqb": 65289728,
+        "woa": 71397824,
+        "wob": 51037952,
+        "projection": 11938496,
+        "attention": 46905504,
+        "head": 34771872,
+        "aux": 54739905,
+        "residual": 60034112,
+        "draft_vocab": 33823968,
+        "draft_selection": 5019488,
+        "draft_body": 61330784,
+        "draft_transport": 7260896,
+        "draft_prefetch": 3035200,
+        "other": 728992,
+        "transport": 74446112,
+        "copy": 731104,
+        "prefetch": 10941523,
+        "gap": 37669518
+      },
+      "rank0_sum_activity_ns": {
+        "gate": 468554430,
+        "down": 266044768,
+        "shared_gu": 0,
+        "shared_down": 0,
+        "merge_gu": 0,
+        "merge_down": 0,
+        "route": 60163968,
+        "wqa_kv": 24737856,
+        "wqb": 65289728,
+        "woa": 71397824,
+        "wob": 51037952,
+        "projection": 13479424,
+        "attention": 51990272,
+        "head": 34771872,
+        "aux": 54739905,
+        "residual": 61466464,
+        "draft_vocab": 33823968,
+        "draft_selection": 5019488,
+        "draft_body": 62730016,
+        "draft_transport": 7260896,
+        "draft_prefetch": 27875072,
+        "other": 2267584,
+        "transport": 113825952,
+        "copy": 731104,
+        "prefetch": 373518368,
+        "gap": 0
+      },
+      "rank0_target_starts_since_first_text_ns": [
+        1501048,
+        54018776,
+        96566904,
+        139653272,
+        183094680,
+        227320216,
+        271607224,
+        315995608,
+        359247577,
+        403786969,
+        446380537,
+        491356729,
+        536511065,
+        578904185,
+        624120153,
+        665665337,
+        709967705,
+        753528761,
+        797274777,
+        840589082,
+        885002394,
+        926877722,
+        969011642,
+        1011228794,
+        1055699898,
+        1096643930,
+        1139002906,
+        1184044716,
+        1226700492,
+        1271359852,
+        1314760940,
+        1359013162,
+        1405045322
+      ],
+      "rank0_last_activity_to_done_ns": 2671862,
+      "expert_windows_ns_by_rank": [
+        [
+          9844960,
+          61704211,
+          735281694,
+          2001888
+        ],
+        [
+          10432284,
+          65203864,
+          738402524,
+          2023260
+        ]
+      ]
+    }
+  }
+}

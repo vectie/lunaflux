@@ -208,7 +208,7 @@ loses six tensors, even though the checkpoint is complete.
 ## Capacity and execution
 
 The service accepts up to 524,288 **serialized prompt tokens**, including
-BOS and chat delimiters, and up to 16,384 new tokens. The two budgets are
+BOS and chat delimiters, and up to 131,072 new tokens (default 32,768). The two budgets are
 independent. The HTTP request limit is 8 MiB. Preflight the actual request
 without loading weights or logging document text.
 
@@ -238,9 +238,9 @@ in sequence. No tensor-parallel collective is active in this service.
 * Preserve the logical 128-token local window with 136 physical slots. A
   full chunk always starts at an even position. The 2:1 compressor consumes
   preceding even rows in the chunk. A singleton carries its unfinished pair.
-* Layers 2, 8 and 14 each store 270,336 pairs on the first GPU. Layer 20 on
-  the second GPU stores 540,672 rows. Each entry stores 512 BF16 features
-  and 128 BF16 index coordinates. This costs 990 MiB and 660 MiB respectively,
+* Layers 2, 8 and 14 each store 327,680 pairs on the first GPU. Layer 20 on
+  the second GPU stores 655,360 rows. Each entry stores 512 BF16 features
+  and 128 BF16 index coordinates. This costs 1,200 MiB and 800 MiB respectively,
   excluding local windows and scratch. Write the index before it is needed.
 * Above 512 visible rows, rank only causally visible keys. Refresh the
   selection at layers 2, 8, 14, 20, 24, 28, 32 and 36. Above 16,384 rows,

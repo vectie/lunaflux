@@ -1,0 +1,184 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// CUPTI times in nanoseconds on a single rank. Never add two rank clocks.
+struct Activity {
+  start : Int64
+  stop : Int64
+  grid : String
+  name : String
+}
+
+///|
+fn read_trace(text : String) -> Array[Activity] raise {
+  let events : Array[Activity] = []
+  for line in text.split("\n") {
+    if line.is_empty() {
+      continue
+    }
+    let fields = line.split(" ").to_array()
+    guard fields.length() >= 9 else { fail("missing activity fields") }
+    let start = @string.parse_int64(fields[0])
+    let stop = @string.parse_int64(fields[1])
+    guard start > 0 && stop >= start else { fail("invalid timestamps") }
+    events.push({
+      start,
+      stop,
+      grid: "\{fields[5]}x\{fields[6]}x\{fields[7]}",
+      name: fields[8].to_owned(),
+    })
+  }
+  events.sort_by((a, b) => a.start.compare(b.start))
+  events
+}
+
+///|
+/// Profile one local rank. Use the gaps between the six separate requests
+/// rather than subtracting clocks on different hosts. All times in ns.
+fn summarize(a : Array[Activity], mode : Int32) -> Unit raise {
+  let mut n = 0
+  let mut active = false
+  let mut start = 0L
+  let mut comm = 0L
+  let mut comm_count = 0
+  let mut elapsed = 0L
+  let mut early = 0L
+  let mut nmix = 0
+  let mut mix = 0L
+  let mut gate = 0L
+  let mut large = 0
+  let mut first = 0L
+  let mut last = 0L
+  let mut calls = 0
+  let mut nominate = 0
+  let mut tails = 0
+  let mut mask = 0
+  for i, e in a {
+    let k = e.name
+    if k == "quad_nominate" {
+      nominate += 1
+    }
+    if k.has_prefix("quad_tail_") {
+      tails += 1
+    }
+    if k == "embed" && e.grid == "80x6x1" {
+      guard !active else { fail("overlapping target steps") }
+      active = true
+      first = e.start
+      n += 1
+    }
+    if !active {
+      continue
+    }
+    if k == "quad_send" || k == "tp_sum_pack_0" {
+      guard start == 0 else { fail("nested exchange") }
+      start = e.start
+      if k == "quad_send" {
+        mask += 1
+      }
+    }
+    if k == "tp_sum_dec_add" {
+      guard start != 0 else { fail("unpaired exchange") }
+      comm += e.stop - start
+      start = 0L
+      comm_count += 1
+    }
+    if k == "mix_bf16_dec_split16" || k == "mix_split16" {
+      let mut end = e.start
+      mix += e.stop - e.start
+      nmix += 1
+      // The main stream was empty at the fork. Account for a main kernel
+      // that starts before the second (coefficient) kernel.
+      let mut j = i
+      while j > 0 &&
+            a[j - 1].start >= first &&
+            a[j - 1].start + 1000000L > e.start {
+        j -= 1
+      }
+      for p = j; p < a.length(); p = p + 1 {
+        let h = a[p]
+        if h.start >= e.stop {
+          break
+        }
+        if h.name.has_prefix("abc_pf_") ||
+          h.name.has_prefix("mix_") ||
+          h.name == "memcpy" ||
+          h.name == "memset" ||
+          h.stop <= end {
+          continue
+        }
+        if h.start > end {
+          end = h.start
+        }
+        let t = if h.stop < e.stop { h.stop } else { e.stop }
+        early += t - end
+        end = t
+        if end == e.stop {
+          break
+        }
+      }
+    }
+    if k.has_prefix("abc_gu_") ||
+      k.has_prefix("quad_gate_") ||
+      (k == "mat_shared_6_hb10" && e.grid == "9x16x2") ||
+      (k == "mat_gu_merge_swiglu_transform" && e.grid == "9x6x7") {
+      gate += e.stop - e.start
+      if k.has_prefix("quad_gate_") {
+        large += 1
+      }
+    }
+    if k == "tp_argmax" {
+      elapsed += e.stop - first
+      last = e.stop
+      calls += 1
+      active = false
+    }
+  }
+  guard n > 0 &&
+    n == calls &&
+    !active &&
+    start == 0 &&
+    comm_count == n * 80 &&
+    nmix == n * 160 &&
+    last > first else {
+    fail("incomplete six-row graph")
+  }
+  guard large == (if mode == 1 || mode == 5 { n * 40 } else { 0 }) &&
+    mask == (if mode == 4 || mode == 5 { n * 80 } else { 0 }) &&
+    tails == 4 * nominate &&
+    (nominate > 0) == (mode == 2 || mode == 5) &&
+    (early > mix / 100L) == (mode == 3 || mode == 5) else {
+    fail(
+      "dispatch mismatch \{mode} \{large} \{mask} \{nominate} \{tails} \{early}",
+    )
+  }
+  println(
+    "\{mode} \{n} \{elapsed} \{gate} \{mix} \{early} \{comm} \{large} \{mask} \{nominate} \{tails}",
+  )
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, path] else { fail("expected one rank trace") }
+  let all = read_trace(@fs.read_file(path).text())
+  let current : Array[Activity] = []
+  let mut previous = 0L
+  let mut mode = 0
+  for e in all {
+    if previous > 0 && e.start - previous > 1000000000L {
+      summarize(current, mode)
+      mode += 1
+      current.clear()
+    }
+    previous = e.start
+    current.push(e)
+  }
+  summarize(current, mode)
+  guard mode == 5 else { fail("expected 6 runs") }
+}

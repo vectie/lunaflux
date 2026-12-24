@@ -1,0 +1,162 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// CUPTI times in nanoseconds on a single rank. Never add two rank clocks.
+struct Activity {
+  start : Int64
+  stop : Int64
+  grid : String
+  name : String
+}
+
+///|
+fn read_trace(text : String) -> Array[Activity] raise {
+  let events : Array[Activity] = []
+  for line in text.split("\n") {
+    if line.is_empty() {
+      continue
+    }
+    let fields = line.split(" ").to_array()
+    guard fields.length() >= 9 else { fail("missing activity fields") }
+    let start = @string.parse_int64(fields[0])
+    let stop = @string.parse_int64(fields[1])
+    guard start > 0 && stop >= start else { fail("invalid timestamps") }
+    events.push({
+      start,
+      stop,
+      grid: "\{fields[5]}x\{fields[6]}x\{fields[7]}",
+      name: fields[8].to_owned(),
+    })
+  }
+  events.sort_by((a, b) => a.start.compare(b.start))
+  events
+}
+
+///|
+fn length(e : Activity) -> Int64 {
+  e.stop - e.start
+}
+
+///|
+/// One request per mode, in order 0/1/2/4/7, 32 complete verifications each.
+/// Row ID, verification span, completion interval (0 at request start),
+/// prefetch overlap, then (count, ns) per label in output order.
+async fn main {
+  guard @env.args() is [_, path] else { fail("rank steps.dat") }
+  let events = read_trace(@fs.read_file(path).text())
+  let mut start = 0L
+  let work : Array[Activity] = []
+  let side : Array[Activity] = []
+  let mut row = 0
+  let ns : Map[String, Int64] = Map([])
+  let count : Map[String, Int32] = Map([])
+  let mut prev = 0L
+  let mut overlap = 0L
+
+  let mut match_proj = ""
+  for e in events {
+    let k = e.name
+    let grid = e.grid
+    if k == "embed" && grid == "80x6x1" {
+      guard start == 0 else { fail("incomplete step before \{row}") }
+      start = e.start
+      work.clear()
+      side.clear()
+      ns.clear()
+      count.clear()
+      overlap = 0L
+
+      match_proj = ""
+    }
+    if start == 0 {
+      continue
+    }
+    let group = match (k, grid) {
+      ("abc_pf_o", _) => "po"
+      ("abc_pf_x", _) => "px"
+      ("mat_moe_gu_hb5" | "mat_moe_gu_hb6", "9x144x2") => "gu"
+      ("abc_gu_5" | "abc_gu_6", "9x36x2") => "a"
+      ("mat_shared_6_hb10", "9x16x2") => "share"
+      ("mat_gu_merge_swiglu_transform", "9x6x7") => "sw"
+      ("mat_split_6_hb10", "10x16x1") | ("abc_reduce_1280", _) => "qa"
+      ("mat_split_6_hb10", "4x16x1") | ("abc_reduce_512", _) => "kv"
+      ("mat_wqb_tp_6_hb10", _) | ("mat_abc_qb", _) => "qb"
+      ("mat_split_6_hb10", "8x16x8") => "oa"
+      ("mat_split_6_hb10", "40x16x1") | ("abc_reduce_5120", _) => "ob"
+      ("mat_merge" | "mat_abc_finish", _) if match_proj != "" => "merge"
+      ("attend_decode_quad", _) => "attend"
+      ("mix_bf16_dec_split16", _) => "mix"
+      ("tp_publish_f32", _) => "sync"
+      _ => ""
+    }
+    if k.has_prefix("mat_split") || k.has_prefix("abc_reduce") {
+      match_proj = group
+    } else {
+      match_proj = ""
+    }
+    if group == "po" || group == "px" {
+      side.push(e)
+    } else if k != "memcpy" && k != "memset" {
+      work.push(e)
+    }
+    if group != "" {
+      ns[group] = ns.get(group).unwrap_or(0L) + length(e)
+      count[group] = count.get(group).unwrap_or(0) + 1
+    }
+    if k == "tp_argmax" {
+      // CUPTI may attribute all graph nodes to the same replay stream.
+      // Intersect each marker with the union of ordinary kernel intervals.
+      for p in side {
+        let mut cursor = p.start
+        for h in work {
+          if h.start >= p.stop {
+            break
+          }
+          if h.stop <= cursor {
+            continue
+          }
+          if h.start > cursor {
+            cursor = h.start
+          }
+          let end = if h.stop < p.stop { h.stop } else { p.stop }
+          if h.name == "attend_decode_quad" || h.name == "mix_bf16_dec_split16" {
+            let label = if h.name == "attend_decode_quad" {
+              "pf_attend"
+            } else {
+              "pf_mix"
+            }
+            ns[label] = ns.get(label).unwrap_or(0L) + end - cursor
+            count[label] = count.get(label).unwrap_or(0) + 1
+          }
+          overlap += end - cursor
+          cursor = end
+          if cursor >= p.stop {
+            break
+          }
+        }
+      }
+      let gap = if row % 32 == 0 { 0L } else { e.stop - prev }
+      let mut out = "\{row} \{e.stop-start} \{gap} \{overlap}"
+      for
+        key in [
+          "gu", "a", "share", "sw", "qa", "kv", "qb", "oa", "ob", "merge", "sync",
+          "po", "px", "attend", "mix", "pf_attend", "pf_mix",
+        ] {
+        out += " \{count.get(key).unwrap_or(0)} \{ns.get(key).unwrap_or(0L)}"
+      }
+      println(out)
+      row += 1
+      start = 0L
+      prev = e.stop
+    }
+  }
+  guard row == 160 && start == 0 else {
+    fail("expected 5 x 32 steps, got \{row}")
+  }
+}

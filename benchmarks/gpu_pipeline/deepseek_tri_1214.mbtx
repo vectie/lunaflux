@@ -1,0 +1,175 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// CUPTI times in nanoseconds on a single rank. Never add two rank clocks.
+struct Activity {
+  start : Int64
+  stop : Int64
+  grid : String
+  name : String
+}
+
+///|
+fn read_trace(text : String) -> Array[Activity] raise {
+  let events : Array[Activity] = []
+  for line in text.split("\n") {
+    if line.is_empty() {
+      continue
+    }
+    let fields = line.split(" ").to_array()
+    guard fields.length() >= 9 else { fail("missing activity fields") }
+    let start = @string.parse_int64(fields[0])
+    let stop = @string.parse_int64(fields[1])
+    guard start > 0 && stop >= start else { fail("invalid timestamps") }
+    events.push({
+      start,
+      stop,
+      grid: "\{fields[5]}x\{fields[6]}x\{fields[7]}",
+      name: fields[8].to_owned(),
+    })
+  }
+  events.sort_by((a, b) => a.start.compare(b.start))
+  events
+}
+
+///|
+/// Output raw nanoseconds. The first FP32 publication in each graph
+/// includes skew between peers. Extra descriptor kernels are charged
+/// separately on the request leader even when the first publish improves.
+fn analyze(rows : Array[Activity], mode : Int32) -> Unit raise {
+  let mut group = 0
+  let mut first = false
+  let mut started = 0L
+  let mut verify = 0
+  let mut draft = 0
+  let mut gate = 0L
+  let mut ctl = 0L
+  let mut first_v = 0L
+  let mut first_d = 0L
+  let mut later_v = 0L
+  let mut later_d = 0L
+  let mut nv = 0
+  let mut nd = 0
+  let mut gv = 0
+  let mut head = 0
+  let mut tails = 0
+  let mut nc = 0
+  let mut chain = 0L
+  let mut target = 0L
+  let mut proposal = 0L
+  let mut selection = 0L
+  for e in rows {
+    let k = e.name
+    let span = e.stop - e.start
+    if k == "tri_control" {
+      ctl += span
+      nc += 1
+    }
+    if k == "embed" {
+      group = match e.grid {
+        "80x6x1" => 1
+        "80x5x1" => 2
+        _ => 0
+      }
+      first = true
+      started = e.start
+      if group == 1 {
+        verify += 1
+      }
+      if group == 2 {
+        draft += 1
+      }
+    }
+    if group == 0 {
+      continue
+    }
+    if k == "tp_publish_f32" {
+      if group == 1 {
+        nv += 1
+        if first {
+          first_v += span
+        } else {
+          later_v += span
+        }
+      } else {
+        nd += 1
+        if first {
+          first_d += span
+        } else {
+          later_d += span
+        }
+      }
+      first = false
+    }
+    if group == 1 {
+      if k.has_prefix("tri_gate_") {
+        gv += 1
+      }
+      if k.has_prefix("tri_gate_") ||
+        k.has_prefix("quad_gate_") ||
+        k == "mat_gu_merge_swiglu_transform" {
+        gate += span
+      }
+      if k == "tp_argmax" {
+        target += e.stop - started
+        group = 0
+      }
+    } else {
+      if k == "quad_nominate" {
+        chain = e.start
+      }
+      if k == "tri_anchor" {
+        head += 1
+      }
+      if k.has_prefix("tri_decide_") {
+        tails += 1
+      }
+      if k == "markov_pick_4" || k == "tri_decide_4" {
+        guard chain >= started else { fail("missing candidate start") }
+        proposal += e.stop - started
+        selection += e.stop - chain
+        group = 0
+      }
+    }
+  }
+  println(
+    "\{mode} \{verify} \{draft} \{nc} \{gv} \{head} \{tails} \{ctl} \{first_v} \{later_v} \{first_d} \{later_d} \{gate} \{selection} \{target} \{proposal}",
+  )
+  guard nv == verify * 80 &&
+    nd == draft * 6 &&
+    verify == 32 &&
+    draft == 33 &&
+    gv == (if mode == 2 || mode == 4 { verify * 40 } else { 0 }) &&
+    head == (if mode == 3 || mode == 4 { draft } else { 0 }) &&
+    tails == 4 * head &&
+    nc == (if mode == 1 || mode == 4 { 2 * draft + 1 } else { 0 }) else {
+    fail("unexpected launch counts")
+  }
+}
+
+///|
+/// One input per rank. Requests are separated by the mode switch on both
+/// hosts. All events of a request remain on the same rank's clock.
+async fn main {
+  guard @env.args() is [_, path] else { fail("trace path required") }
+  let rows : Array[Activity] = []
+  let mut prev = 0L
+  let mut mode = 0
+  for e in read_trace(@fs.read_file(path).text()) {
+    if prev != 0 && e.start - prev > 1000000000L {
+      analyze(rows, mode)
+      mode += 1
+      rows.clear()
+    }
+    rows.push(e)
+    prev = e.start
+  }
+  analyze(rows, mode)
+  guard mode == 4 else { fail("expected 5 requests") }
+}

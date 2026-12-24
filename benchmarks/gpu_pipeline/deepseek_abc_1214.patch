@@ -1,0 +1,313 @@
+--- /dev/null
++++ b/cmd/deepseek_service/abc.c
+@@ -0,0 +1,10 @@
++#include <stdlib.h>
++#include <stdio.h>
++int abc_choice(void) {
++  char buf[4096];const char *d=getenv("LF_STEP_TRACE_DIR");
++  if(!d)return -1;
++  snprintf(buf,sizeof buf,"%s/choice",d);
++  FILE *f=fopen(buf,"r");
++  if(!f)return -1;
++  int c=fgetc(f);fclose(f);return c-'0';
++}
+--- /dev/null
++++ b/cmd/deepseek_service/abc.mbt
+@@ -0,0 +1,65 @@
++///|
++extern "C" fn abc_choice() -> Int = "abc_choice"
++
++///|
++fn GPU::abc_exec(g : GPU) -> Unit raise {
++  let q = g.ctx.create_ordered_kernel_executor(g.stream,g.launches[:],policy=OrderedKernelCaptureRequired)
++  defer (q.close() catch { _ => () })
++  g.launches.clear()
++  q.launch_captured()
++  q.record_completion()
++  finish(q)
++}
++
++///|
++/// Compare with deterministic synthetic hidden states. Test every Q-B
++/// shard, and both expert encodings. The isolated pilot uses exactly 6 rows.
++fn GPU::abc_init(g : GPU) -> Unit raise {
++  g.buffer("abc_tmp", 4 * 1024 * 1024)
++  g.buffer("abc_diff",16)
++  g.launches.clear()
++  for l in 0..<40 {
++    let qb = "layers.\{l}.attn.wq_b"
++    let packed = "qb_lane\{l}"
++    guard g.bits.get(qb).unwrap_or(10)==10 else {fail("unexpected Q-B format")}
++    g.buffer(packed, 13107200)
++    g.emit("abc_repack",128,["shard\{l}",qb,"link",packed],20,1,false)
++  }
++  g.abc_exec()
++  for category in 0..<3 {
++    g.emit("abc_seed",1680,["hx","u_eid","u_count","u_slots","abc_diff"],1,1,false)
++    for l in 0..<40 {
++      let s="shard\{l}"
++      let a="layers.\{l}.attn."
++      let f="layers.\{l}.ffn."
++      if category==0 {
++        let h=g.bits.get(f).unwrap_or(6)
++        guard h==5 || h==6 else {fail("unexpected expert format")}
++        g.emit("mat_moe_gu_hb\{h}",9,[s,f,"u_eid","u_count","u_slots","hx","split"],144,2,false)
++        g.emit("abc_gu_\{h}",9,[s,f,"u_eid","u_count","u_slots","hx","abc_tmp"],36,2,false)
++        g.emit("abc_compare",1296,["split","abc_tmp","abc_diff","link"],1,1,false)
++      } else if category==1 {
++        g.emit("mat_wqb_tp_6_hb10",128,[s,a+"wq_b","hx","q","link"],1,1,false)
++        g.emit("mat_abc_qb",128,[s,a+"wq_b","hx","abc_tmp","link","qb_lane\{l}"],1,1,false)
++        g.emit("abc_compare",192,["q","abc_tmp","abc_diff","link"],1,1,false)
++      } else {
++        for item in [("wq_a",1280,"qa"),("wkv",512,"kv"),("wo_b",5120,"oa_sum")] {
++          let w=a+item.0
++          let n=item.1
++          let y=item.2
++          guard g.bits.get(w).unwrap_or(10)==10 else {fail("unexpected projection format")}
++          g.emit("mat_split_6_hb10",n/128,[s,w,"ids","hx","split","link"],16,1,false)
++          g.emit("mat_merge",n/128,[s,w,"ids","split",y,"link"],6,1,false)
++          g.emit("abc_reduce_\{n}",n/32,[s,w,"hx",if n==5120 {"abc_tmp"}else{"split"},"link"],1,1,false)
++          if n!=5120 {
++            g.emit("mat_abc_finish",n/128,[s,w,"split","abc_tmp"],6,1,false)
++          }
++          g.emit("abc_compare",if n==5120 {120}else{n*3/256},[y,"abc_tmp","abc_diff","link"],1,1,false)
++        }
++      }
++    }
++    g.abc_exec()
++    let b=g.get("abc_diff")
++    println("abc_gate group=\{category} diff=\{le(b,0)} nonzero=\{le(b,4)} compared=\{le(b,8)} nonfinite=\{le(b,12)}")
++  }
++}
+--- a/cmd/deepseek_service/draft_graph.mbt
++++ b/cmd/deepseek_service/draft_graph.mbt
+@@ -1,6 +1,6 @@
+ ///|
+ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
+-  let key = "dspark/\{g.lane}"
++  let key = "dspark/\{g.abc}/\{g.lane}"
+   if g.graphs.get(key) is Some(q) {
+     return q
+   }
+--- a/cmd/deepseek_service/forward.mbt
++++ b/cmd/deepseek_service/forward.mbt
+@@ -153,7 +153,7 @@
+     rows != 8
+   let tag = if is_dyn { "dyn:" } else { "" }
+   let direct = g.batch.second >= 0 || pos + rows <= DIRECT_KEYS
+-  let key = "\{tag}\{depth}/\{direct}/\{g.lane}/\{g.batch.second}/\{rows}/\{sparse}/\{head}/\{g.large[g.lane]}/\{fault}"
++  let key = "\{tag}\{g.abc}:\{depth}/\{direct}/\{g.lane}/\{g.batch.second}/\{rows}/\{sparse}/\{head}/\{g.large[g.lane]}/\{fault}"
+   if g.graphs.get(key) is Some(q) {
+     if fault {
+       g.run_shortlists(key, rows, pos)
+@@ -186,6 +186,7 @@
+       rank * 20 + 20
+     }) {
+     g.token = attention_metadata(l)
++    g.layer_id = l
+     g.shard = "shard\{l}"
+     let p = "layers.\{l}."
+     if l == 0 {
+@@ -385,6 +386,11 @@
+   head : Bool,
+   depth~ : Int32 = 40,
+ ) -> @device.OrderedKernelExecutor raise {
++  if pos == 0 && g.tp >= 0 {
++    g.abc = abc_choice()
++    guard g.abc >= 0 && g.abc <= 7 else {fail("invalid experiment")}
++    println("abc_choice=\{g.abc} rows=\{ids.length()}")
++  }
+   let rows = ids.length()
+   let packed = g.batch.second >= 0
+   guard (if depth < 40 {
+--- a/cmd/deepseek_service/main.mbt
++++ b/cmd/deepseek_service/main.mbt
+@@ -129,7 +129,7 @@
+         graphs: Map([]),
+         rows: 1,
+         token: "",
+-        shard: "",
++        shard: "", abc: 0, layer_id: 0,
+         regions: Map([]),
+         functions: Map([]),
+       }
+@@ -159,6 +159,7 @@
+         probe_wire(gpu)
+         gpu.load(root, files, rank)
+         gpu.pack_prefill()
++        gpu.abc_init()
+         println(
+           "runtime plan lanes=\{width} input=\{INPUT_LIMIT} paged=\{gpu.tier is Some(_)} dense=\{pf.dense_tiles} replay=\{pf.replay}",
+         )
+--- a/cmd/deepseek_service/moon.pkg
++++ b/cmd/deepseek_service/moon.pkg
+@@ -27,3 +27,5 @@
+ pkgtype(kind: "executable")
+
+ supported_targets = "native"
++
++options("native-stub": ["abc.c"])
+--- a/cmd/deepseek_service/prefill_layers.mbt
++++ b/cmd/deepseek_service/prefill_layers.mbt
+@@ -219,6 +219,9 @@
+     g.graphs["\{key}/index\{l}"] = stage
+     g.launches.clear()
+   }
++  if g.rows == 6 && (g.abc & 2) != 0 {
++    g.emit("abc_pf_o",4,[g.shard,a+"wo_a",a+"wo_b","link"],1,1,false)
++  }
+   let tc_attn = g.tp >= 0 && g.rows >= KEEP
+   g.run(
+     if tc_attn && g.pf.resident_attention && g.batch.second < 0 {
+@@ -294,9 +297,10 @@
+       slots=14,
+     )
+     let rhb = g.bits.get(f).unwrap_or(6)
+-    g.rows = saved * 6 * 4
++    let compact = saved == 6 && (g.abc & 1) != 0 && (rhb == 5 || rhb == 6)
++    g.rows = saved * 6 * (if compact { 1 } else { 4 })
+     g.run(
+-      "mat_moe_gu_hb\{rhb}",
++      if compact { "abc_gu_\{rhb}" } else { "mat_moe_gu_hb\{rhb}" },
+       9,
+       [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "split"],
+       slots=2,
+@@ -338,6 +342,12 @@
+       "prob",
+       "oa_sum",
+     ])
++    if saved == 6 && (g.abc & 2) != 0 && g.layer_id < 39 {
++      let next = g.layer_id + 1
++      let a = "layers.\{next}.attn."
++      g.emit("abc_pf_x",if (g.abc & 4) == 0 {2}else{3},
++        ["shard\{next}",a+"wq_a",a+"wkv",a+"wq_b","link","qb_lane\{next}"],1,1,false)
++    }
+     g.exchange("tp_sum", "oa_sum")
+     g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
+     return
+--- a/cmd/deepseek_service/project.mbt
++++ b/cmd/deepseek_service/project.mbt
+@@ -31,6 +31,23 @@
+     slots~,
+   )
+   if g.split_k && g.rows <= 6 && n != 129280 {
++    if g.rows == 6 && (g.abc & 4) != 0 && slots == 1 && w.has_prefix("layers.") &&
++        g.bits.get(w).unwrap_or(10) == 10 {
++      if k == 1280 && n == 32768 {
++        g.emit("mat_abc_qb",128,[g.shard,w,"hx",y,"link","qb_lane\{g.layer_id}"],1,1,false)
++        return
++      }
++      if (k==5120 && (n==1280 || n==512)) || (k==8192 && n==5120) {
++        g.emit("abc_reduce_\{n}",n/32,[g.shard,w,"hx",if k==8192 {"oa_sum"}else{"split"},"link"],1,1,false)
++        if k==8192 {
++          g.exchange("tp_sum","oa_sum")
++          g.run("mat_finish_scatter",40,[g.shard,w,"oa_sum","x","mix"])
++        }else{
++          g.run("mat_abc_finish",n/128,[g.shard,w,"split",y])
++        }
++        return
++      }
++    }
+     // wq_b (k=1280, n=32768, 16384/rank -> 128 CTAs = 2.67 waves on 48 SMs):
+     // run directly without Split-K or mat_merge (unified across widths 1..6).
+     if g.tp >= 0 && slots == 1 && k == 1280 && n == 32768 {
+--- a/cmd/deepseek_service/weights.mbt
++++ b/cmd/deepseek_service/weights.mbt
+@@ -28,6 +28,8 @@
+   mut rows : Int32
+   mut token : String
+   mut shard : String
++  mut abc : Int
++  mut layer_id : Int
+   buffers : Map[String, @device.Allocation]
+   bits : Map[String, Int32]
+ }
+@@ -153,12 +155,16 @@
+     grid_x=blocks,
+     grid_y=height,
+     grid_z=slots,
+-    block_x=if symbol == "tp_publish_bf16" ||
++    block_x=if symbol.has_prefix("abc_pf_") {
++      96
++    } else if symbol.has_prefix("abc_reduce_") {
++      512
++    } else if symbol == "tp_publish_bf16" ||
+       symbol == "tp_publish_f32" ||
+       symbol == "mix_bf16_dec_split16" ||
+       symbol == "mix_split16" {
+       32
+-    } else if symbol.has_prefix("transform") ||
++    } else if symbol.has_prefix("abc_gu_") || symbol == "abc_repack" || symbol.has_prefix("transform") ||
+       symbol.has_prefix("swiglu_transform") ||
+       symbol == "pack_hx_e4_sh_down" ||
+       symbol == "combine_tp_shared" ||
+--- a/internal/cuda/ordered_graph.c
++++ b/internal/cuda/ordered_graph.c
+@@ -12,12 +12,34 @@
+     api->cuGraphExecDestroy != NULL && api->cuGraphLaunch != NULL;
+ }
+
+-static int32_t lf_ordered_capture_launches(lf_ordered_executor *executor) {
++// This private probe reserves 96 x 1 x 1 only for its two read-only
++// lookahead functions. The production executor has no such convention.
++static int abc_side(lf_ordered_kernel *k) {
++  int32_t *d=k->dimensions;
++  return d[3]==96 && d[4]==1 && d[5]==1 && d[1]==1 && d[2]==1 &&
++       ((k->argument_count==6 && (d[0]==2 || d[0]==3)) ||
++        (k->argument_count==4 && d[0]==4));
++}
++static int32_t lf_ordered_capture_launches(lf_ordered_executor *executor,
++    CUstream side, CUevent fork, CUevent join) {
++  lf_cuda_api *api = executor->context->api;
++  CUstream main = (CUstream)executor->stream->handle;
++
+   for (int32_t index = 0; index < executor->kernel_count; index += 1) {
+     lf_ordered_kernel *kernel = &executor->kernels[index];
++    if (side && abc_side(kernel)) {
++      if (api->cuEventRecord(fork,main) || api->cuStreamWaitEvent(side,fork,0))
++        return LF_DRIVER_FAILURE;
++      if (api->cuLaunchKernel(kernel->function->handle,kernel->dimensions[0],
++           1,1,96,1,1,0,side,kernel->kernel_parameters,NULL))
++        return LF_DRIVER_FAILURE;
++      continue;
++    }
+     int32_t launch = lf_ordered_launch_record(executor, kernel);
+     if (launch != LF_OK) return launch;
+   }
++  if (side && (api->cuEventRecord(join,side) || api->cuStreamWaitEvent(main,join,0)))
++    return LF_DRIVER_FAILURE;
+   return LF_OK;
+ }
+
+@@ -43,15 +65,29 @@
+   int32_t result = lf_context_current(executor->context);
+   if (result != LF_OK) return result;
+   CUstream stream = (CUstream)executor->stream->handle;
++  CUstream side=NULL;
++  CUevent fork=NULL,join=NULL;
++  for(int32_t i=0;i<executor->kernel_count;i++) if(abc_side(&executor->kernels[i])){
++    if(api->cuStreamCreate(&side,1) || api->cuEventCreate(&fork,2) || api->cuEventCreate(&join,2)){
++      if(fork)api->cuEventDestroy(fork);
++      if(side)api->cuStreamDestroy(side);
++      return LF_DRIVER_FAILURE;
++    }
++    break;
++  }
+   result = lf_cuda_map_result(api->cuStreamBeginCapture(
+     stream, CU_STREAM_CAPTURE_MODE_THREAD_LOCAL
+   ));
+-  if (result != LF_OK) return result;
+-  int32_t launch_result = lf_ordered_capture_launches(executor);
++  if (result != LF_OK) {
++    if(side){ api->cuEventDestroy(fork);api->cuEventDestroy(join);api->cuStreamDestroy(side); }
++    return result;
++  }
++  int32_t launch_result = lf_ordered_capture_launches(executor,side,fork,join);
+   CUgraph graph = NULL;
+   int32_t end_result = lf_cuda_map_result(api->cuStreamEndCapture(
+     stream, &graph
+   ));
++  if(side){ api->cuEventDestroy(fork);api->cuEventDestroy(join);api->cuStreamDestroy(side); }
+   executor->graph = graph;
+   if (launch_result != LF_OK || end_result != LF_OK || graph == NULL) {
+     return launch_result != LF_OK ? launch_result :

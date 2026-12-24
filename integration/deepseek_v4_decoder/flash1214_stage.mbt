@@ -57,18 +57,20 @@ pub fn Flash1214Tp2StagePlan::new(
 pub fn Flash1214Tp2StagePlan::exl3_weight_bytes(self : Self) -> Int64 {
   let mut total = 0L
   for layer = 0; layer < self.spec.layer_count(); layer = layer + 1 {
-    for b in @dsv4_weights.exl3_layer_expert_bindings(
-      self.spec,
-      layer_index=layer,
-      rank=self.rank,
-      world_size=self.world_size,
-    ) {
+    for
+      b in @dsv4_weights.exl3_layer_expert_bindings(
+        self.spec,
+        layer_index=layer,
+        rank=self.rank,
+        world_size=self.world_size,
+      ) {
       total += b.trellis_bytes()
     }
-    for b in @dsv4_weights.exl3_layer_attention_bindings(
-      self.spec,
-      layer_index=layer,
-    ) {
+    for
+      b in @dsv4_weights.exl3_layer_attention_bindings(
+        self.spec,
+        layer_index=layer,
+      ) {
       total += b.trellis_bytes()
     }
   }
@@ -175,7 +177,9 @@ pub fn Flash1214Tp2StagePlan::aot_source_bytes(self : Self) -> Bytes {
       symbol="dsv41_tp2_wqb_b5",
       rows~,
       hidden=self.spec.q_lora_rank(),
-      output_dim=self.spec.attention_head_count() * self.spec.head_dimension() / self.world_size,
+      output_dim=self.spec.attention_head_count() *
+        self.spec.head_dimension() /
+        self.world_size,
       trellis_words_u16=80,
     ),
     @expert_src.exl3_mul1_splitk_gemv_source(
@@ -199,7 +203,9 @@ pub fn Flash1214Tp2StagePlan::aot_source_bytes(self : Self) -> Bytes {
     @expert_src.exl3_mul1_gemv_source(
       symbol="dsv41_tp2_wob_b5",
       rows~,
-      hidden=self.spec.output_group_count() * self.spec.o_lora_rank() / self.world_size,
+      hidden=self.spec.output_group_count() *
+        self.spec.o_lora_rank() /
+        self.world_size,
       output_dim=h,
       trellis_words_u16=80,
       k_groups=2,
@@ -214,12 +220,16 @@ pub fn Flash1214Tp2StagePlan::aot_source_bytes(self : Self) -> Bytes {
     @expert_src.exl3_mul1_prefill_gemm_source(
       symbol="dsv41_tp2_prefill_wqb_b5",
       hidden=self.spec.q_lora_rank(),
-      output_dim=self.spec.attention_head_count() * self.spec.head_dimension() / self.world_size,
+      output_dim=self.spec.attention_head_count() *
+        self.spec.head_dimension() /
+        self.world_size,
       trellis_words_u16=80,
     ),
     @expert_src.exl3_mul1_prefill_gemm_source(
       symbol="dsv41_tp2_prefill_wob_b5",
-      hidden=self.spec.output_group_count() * self.spec.o_lora_rank() / self.world_size,
+      hidden=self.spec.output_group_count() *
+        self.spec.o_lora_rank() /
+        self.world_size,
       output_dim=h,
       trellis_words_u16=80,
     ),

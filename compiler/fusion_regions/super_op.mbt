@@ -53,13 +53,10 @@ pub fn SuperOpPlan::new(
       if bytes <= 0 || bytes > shared_budget_bytes {
         raise InvalidRegion
       }
-    TileRegisters(bytes) =>
-      if bytes <= 0 {
-        raise InvalidRegion
-      }
+    TileRegisters(bytes) => if bytes <= 0 { raise InvalidRegion }
     GlobalFallback => ()
   }
-  { kind, region, contract, eliminated_launches: stage_count - 1 }
+  { kind, region, contract, eliminated_launches: stage_count - 1, }
 }
 
 ///|

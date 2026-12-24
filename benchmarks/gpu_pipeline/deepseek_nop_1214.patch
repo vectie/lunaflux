@@ -1,0 +1,248 @@
+--- a/cmd/deepseek_service/abc.mbt
++++ b/cmd/deepseek_service/abc.mbt
+@@ -19,7 +19,17 @@
+   g.buffer("abc_diff",16)
+   g.buffer("klm_err",16)
+   g.buffer("klm_scores",512*2)
+-  g.buffer("tri_ticket",333*4)
++  g.buffer("tri_ticket",335*4)
++  g.buffer("nop_ctr",4)
++  g.buffer("nop_part",160*6*32*4)
++  g.buffer("nop_chunk",8*6*4*2080*4)
++  g.buffer("nop_meta",6*4*4)
++  g.buffer("nop_sink",64*4)
++  g.buffer("nop_x",6*32768*2)
++  g.buffer("nop_sel",512*6*4)
++  g.buffer("nop_buf",6*32768*2)
++  g.buffer("nop_kv",1024*512*2)
++  g.buffer("nop_report",48)
+   g.buffer("tri_down",6*7*1152*2)
+   g.buffer("tri_msg",32)
+   g.buffer("tri_dummy",16)
+@@ -105,4 +115,34 @@
+     let b=g.get("abc_diff")
+     println("abc_gate group=\{category} diff=\{le(b,0)} nonzero=\{le(b,4)} compared=\{le(b,8)} nonfinite=\{le(b,12)}")
+   }
++  // Numerical checks on all 40 layers with real weights and no requests.
++  g.emit("nop_seed",2048,["nop_meta","nop_x","nop_kv","nop_sel","nop_sink","nop_ctr","tri_ticket","nop_report","link"],1,1,false)
++  for l in 0..<40 {
++    let s = "shard\{l}"
++    let f = "layers.\{l}.ffn."
++    let h = g.bits.get(f).unwrap_or(6)
++    g.emit("abc_seed",1680,["hx","u_eid","u_count","u_slots","tri_dummy"],1,1,false)
++    g.emit("nop_ref_\{h}",9,[s,f,"u_eid","u_count","u_slots","hx","split","shared_split","link","tri_ticket","tri_down"],160,2,false)
++    g.emit("nop_gate_\{h}",9,[s,f,"u_eid","u_count","u_slots","hx","split","shared_split","link","tri_ticket","nop_buf"],160,2,false)
++    g.emit("nop_gate_check",189,["tri_down","nop_buf","nop_report"],1,1,false)
++    for which in ["attn","ffn"] {
++      let prefix = "layers.\{l}.hc_" + which
++      let packed = "bf16/" + prefix + "_fn"
++      g.emit("mix_bf16_dec_split16",3,["nop_x",packed,"mix_tmp","nop_meta"],16,1,false)
++      g.emit("mix_split16",1,[prefix+"_base",prefix+"_scale","mix_tmp","abc_tmp"],6,1,false)
++      g.emit("mix_nop_coef",160,["nop_x",packed,prefix+"_base",prefix+"_scale","nop_part","nop_ctr","nop_buf"],1,1,false)
++      g.emit("nop_mix_check",1,["abc_tmp","nop_buf","nop_report"],1,1,false)
++    }
++  }
++  g.emit("attend_nop_chunk",8,["nop_meta","nop_x","nop_kv","nop_kv","nop_sink","nop_sel","nop_chunk"],6,4,false)
++  g.emit("attend_nop_join",8,["nop_meta","nop_chunk","nop_sink","nop_buf"],6,1,false)
++  g.emit("attend_decode_quad",8,["nop_meta","nop_x","nop_kv","nop_kv","nop_sink","nop_sel","abc_tmp"],6,1,false)
++  g.emit("nop_attn_check",384,["abc_tmp","nop_buf","nop_report","link"],1,1,false)
++  g.emit("nop_reset",1,["tri_ticket"],1,1,false)
++  g.abc_exec()
++  let results = g.get("nop_report")
++  for i in 0..<3 {
++    let o = i*16
++    println("nop_error idx=\{i} peak=\{le(results,o)} d2=\{le(results,o+4)} r2=\{le(results,o+8)} nonfinite=\{le(results,o+12)}")
++  }
+ }
+--- a/cmd/deepseek_service/chat.mbt
++++ b/cmd/deepseek_service/chat.mbt
+@@ -381,6 +381,8 @@
+   }
+   if direct_decode {
+     ignore(g.tri_descriptor(b""))
++    let counts = g.get("tri_ticket")
++    println("nop_jobs hb5=\{le(counts,1332)} hb6=\{le(counts,1336)}")
+     g.abc = g.abc & 1023
+   }
+   let raw = if tools || !stream {
+--- a/cmd/deepseek_service/forward.mbt
++++ b/cmd/deepseek_service/forward.mbt
+@@ -97,16 +97,15 @@
+       if late {
+         let a = g.mix_at
+         let end = g.launches.length()
+-        guard a >= 0 && end >= a + 3 else { fail("missing coefficient branch") }
+-        let marker = g.launches[a]
+-        let first = g.launches[a + 1]
+-        let second = g.launches[a + 2]
+-        for i in (a + 3)..<end {
+-          g.launches[i - 3] = g.launches[i]
++        let width = if (g.abc & 32768) != 0 { 2 } else { 3 }
++        guard a >= 0 && end >= a + width else { fail("missing coefficient branch") }
++        let block = g.launches[a:a+width].to_owned()
++        for i in (a + width)..<end {
++          g.launches[i - width] = g.launches[i]
++        }
++        for j in 0..<width {
++          g.launches[end - width + j] = block[j]
+         }
+-        g.launches[end - 3] = marker
+-        g.launches[end - 2] = first
+-        g.launches[end - 1] = second
+         g.mix_at = -1
+       } else if g.rows == 6 && (g.abc & 32) != 0 {
+         g.emit("quad_join",1,["token"],1,1,false)
+@@ -149,15 +148,19 @@
+       }
+       g.emit("quad_start",1,["token"],1,1,false)
+     }
+-    g.emit(
+-      "mix_bf16_dec_split16",
+-      3,
+-      ["x", packed, "mix_tmp", "token"],
+-      16,
+-      1,
+-      false,
+-    )
+-    g.run("mix_split16", 1, [key + "_base", key + "_scale", "mix_tmp", "mix"])
++    if g.rows == 6 && (g.abc & 32768) != 0 {
++      g.emit("mix_nop_coef",160,["x",packed,key+"_base",key+"_scale","nop_part","nop_ctr","mix"],1,1,false)
++    } else {
++      g.emit(
++        "mix_bf16_dec_split16",
++        3,
++        ["x", packed, "mix_tmp", "token"],
++        16,
++        1,
++        false,
++      )
++      g.run("mix_split16", 1, [key + "_base", key + "_scale", "mix_tmp", "mix"])
++    }
+   } else if g.tp >= 0 || g.rows > 1 {
+     g.run("mix_logits_n", 25, ["x", key + "_fn", "mix", "token"], reuse=g.rows)
+     g.run("mix", 1, [key + "_base", key + "_scale", "mix"])
+@@ -421,11 +424,15 @@
+ ) -> @device.OrderedKernelExecutor raise {
+   if pos == 0 && g.tp >= 0 {
+     let mode = abc_choice()
+-    guard mode >= 0 && mode <= 4 else { fail("invalid experiment") }
++    guard mode >= 0 && mode <= 6 else { fail("invalid experiment") }
+     g.abc = match mode {
+-      0 => 447
+-      4 => 447 | 2048 | 4096 | 8192
+-      _ => 447 | (1024 << mode)
++      0 => 2495
++      1 => 2495 | 16384
++      2 => 2495 | 32768
++      3 => 2495 | 65536
++      4 => 2495 | 16384 | 32768 | 65536
++      5 => 2495 | 4096
++      _ => 2495 | 4096 | 32768
+     }
+     println("abc_choice=\{mode} rows=\{ids.length()}")
+   }
+--- a/cmd/deepseek_service/prefill_layers.mbt
++++ b/cmd/deepseek_service/prefill_layers.mbt
+@@ -223,31 +223,36 @@
+     g.emit("abc_pf_o",4,[g.shard,a+"wo_a",a+"wo_b","link"],1,1,false)
+   }
+   let tc_attn = g.tp >= 0 && g.rows >= KEEP
+-  g.run(
+-    if tc_attn && g.pf.resident_attention && g.batch.second < 0 {
+-      if replay {
+-        "attend_replay_resident"
++  if g.rows == 6 && (g.abc & 65536) != 0 && !wide && !replay {
++    g.emit("attend_nop_chunk",8,["token","q",window_arg,cache,a+"attn_sink","sel","nop_chunk"],6,4,false)
++    g.emit("attend_nop_join",8,["token","nop_chunk",a+"attn_sink","attention"],6,1,false)
++  } else {
++    g.run(
++      if tc_attn && g.pf.resident_attention && g.batch.second < 0 {
++        if replay {
++          "attend_replay_resident"
++        } else {
++          "attend_resident"
++        }
++      } else if replay {
++        "attend_replay_tc32"
++      } else if tc_attn {
++        "attend_tc32"
++      } else if g.tp >= 0 && g.rows <= 6 {
++        "attend_decode_quad"
++      } else {
++        "attend"
++      },
++      if replay || tc_attn {
++        1
++      } else if g.tp >= 0 && g.rows <= 6 {
++        8
+       } else {
+-        "attend_resident"
+-      }
+-    } else if replay {
+-      "attend_replay_tc32"
+-    } else if tc_attn {
+-      "attend_tc32"
+-    } else if g.tp >= 0 && g.rows <= 6 {
+-      "attend_decode_quad"
+-    } else {
+-      "attend"
+-    },
+-    if replay || tc_attn {
+-      1
+-    } else if g.tp >= 0 && g.rows <= 6 {
+-      8
+-    } else {
+-      64
+-    },
+-    ["token", "q", window_arg, cache, a + "attn_sink", "sel", "attention"],
+-  )
++        64
++      },
++      ["token", "q", window_arg, cache, a + "attn_sink", "sel", "attention"],
++    )
++  }
+   if wide {
+     g.emit("window_end", 1, ["token", "linear_kv", win], 1024, 1, false)
+   }
+@@ -300,7 +305,8 @@
+     let compact = saved == 6 && (g.abc & 1) != 0 && (rhb == 5 || rhb == 6)
+     let integrated = compact && (g.abc & 256) != 0
+     if integrated && (g.abc & 2048) != 0 {
+-      g.emit("klm_gate_\{rhb}",9,[g.shard,f,"u_eid","u_count","u_slots","hx","split","shared_split","link","tri_ticket","tri_down"],160,2,false)
++      let gate = if (g.abc & 16384) != 0 { "nop_gate_\{rhb}" } else { "nop_ref_\{rhb}" }
++      g.emit(gate,9,[g.shard,f,"u_eid","u_count","u_slots","hx","split","shared_split","link","tri_ticket","tri_down"],160,2,false)
+     } else if integrated {
+       g.emit("tri_gate_\{rhb}",9,[g.shard,f,"u_eid","u_count","u_slots","hx","split","shared_split","link","tri_ticket","tri_down"],52,2,false)
+     } else if compact && (g.abc & 8) != 0 {
+--- a/cmd/deepseek_service/weights.mbt
++++ b/cmd/deepseek_service/weights.mbt
+@@ -156,7 +156,12 @@
+     grid_x=blocks,
+     grid_y=height,
+     grid_z=slots,
+-    block_x=if symbol == "quad_start" {
++    block_x=if symbol == "mix_nop_coef" {
++      192
++    } else if (symbol.has_prefix("nop_gate_") && symbol != "nop_gate_check") ||
++      symbol.has_prefix("nop_ref_") {
++      128
++    } else if symbol == "quad_start" {
+       160
+     } else if symbol == "quad_join" {
+       192
+--- a/internal/cuda/ordered_graph.c
++++ b/internal/cuda/ordered_graph.c
+@@ -44,6 +44,13 @@
+         continue;
+       }
+     }
++    if(pending==2 && dim[3]==192 && dim[0]==160 && dim[1]==1 &&
++        dim[2]==1 && kernel->argument_count==7){
++      if(api->cuLaunchKernel(kernel->function->handle,160,1,1,
++          192,1,1,0,mix,kernel->kernel_parameters,NULL))return LF_DRIVER_FAILURE;
++      pending=0;
++      continue;
++    }
+     if(pending){
+       if(dim[3]!=32 || kernel->argument_count!=4 ||
+          (pending==2 ? (dim[0]!=3 || dim[1]!=16) : (dim[0]!=1 || dim[1]!=6)))

@@ -1,6 +1,8 @@
+<img align="right" src="assets/lunaflux.svg" width="88" height="88" alt="LunaFlux" />
+
 # LunaFlux
 
-[中文文档](README_CN.md)
+[中文文档](README_CN.md) · [Production source map](docs/PRODUCTION_SOURCE.md)
 
 > The supported single-GPU BF16 path has exact sealed-final30-source physical
 > evidence on `sm120`: authenticated model execution, paged KV, required CUDA

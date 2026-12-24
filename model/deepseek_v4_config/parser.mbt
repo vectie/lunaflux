@@ -405,7 +405,8 @@ fn validate_v41_flash_1214(
   ) catch {
     _ => raise UnsupportedProfile
   }
-  guard root.get("architectures") is Some(Array([String("DeepseekV41ForCausalLM")])) else {
+  guard root.get("architectures")
+    is Some(Array([String("DeepseekV41ForCausalLM")])) else {
     raise UnsupportedProfile
   }
   guard root.get("quantization_config") is Some(Object(qc)) &&

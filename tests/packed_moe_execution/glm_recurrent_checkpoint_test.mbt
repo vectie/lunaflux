@@ -301,22 +301,28 @@ async fn exercise_glm_checkpoint_owner(
     // Each parallel control envelope retains one inverse and 4*(4+2) F32
     // control dots per row; these are physical scratch, not semantic frames.
     let control_scratch = 32L * (1L + 4L * (4L + 2L)) * 4L
+    // Fusing Q/K/V convolution into KDA removes three BF16 output frames
+    // and three launches per recurrent layer. Sparse layers are unchanged.
+    let saved_frames = 3L * 32L * 8192L * 2L
     if with_decoder_slice && !with_sparse_block {
       assert_eq(
         workspace_bytes,
-        3L * (148669440L + 2L * control_scratch) + 2L * 1048576L,
+        3L * (148669440L - saved_frames + 2L * control_scratch) + 2L * 1048576L,
       )
     } else if with_sparse_block {
       assert_true(workspace_bytes > 0L)
     } else if with_moe_block {
-      assert_eq(workspace_bytes, 152584580L + 2L * control_scratch)
+      assert_eq(
+        workspace_bytes,
+        152584580L - saved_frames + 2L * control_scratch,
+      )
     } else {
       assert_eq(
         workspace_bytes,
         if with_dense_block {
-          148669440L + 2L * control_scratch
+          148669440L - saved_frames + 2L * control_scratch
         } else {
-          146043392L + control_scratch
+          146043392L - saved_frames + control_scratch
         },
       )
     }
@@ -380,15 +386,15 @@ async fn exercise_glm_checkpoint_owner(
     assert_eq(
       enqueues() - before,
       if with_decoder_slice && !with_sparse_block {
-        32UL * 90UL
+        32UL * 3UL * 27UL
       } else if with_sparse_block {
         32UL * 41UL
       } else if with_moe_block {
-        32UL * 38UL
+        32UL * 35UL
       } else if with_dense_block {
-        32UL * 30UL
+        32UL * 27UL
       } else {
-        32UL * 22UL
+        32UL * 19UL
       },
     )
     assert_eq(blocking_syncs(), waits)
@@ -406,12 +412,12 @@ async fn exercise_glm_checkpoint_owner(
 }
 
 ///|
-async test "GLM full attention sublayer binds nineteen weights and one twenty-two-launch queue" {
+async test "GLM full attention sublayer binds nineteen weights and one nineteen-launch queue" {
   exercise_glm_checkpoint_owner(with_dense_block=false)
 }
 
 ///|
-async test "GLM full dense decoder binds twenty-six weights and one thirty-launch queue" {
+async test "GLM full dense decoder binds twenty-six weights and one twenty-seven-launch queue" {
   exercise_glm_checkpoint_owner(with_dense_block=true)
 }
 

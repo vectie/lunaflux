@@ -1,0 +1,254 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// CUPTI times in nanoseconds on a single rank. Never add two rank clocks.
+struct Activity {
+  start : Int64
+  stop : Int64
+  graph : Int32
+  grid : String
+  name : String
+}
+
+///|
+fn read_trace(text : String) -> Array[Activity] raise {
+  let events : Array[Activity] = []
+  for line in text.split("\n") {
+    if line.is_empty() {
+      continue
+    }
+    let fields = line.split(" ").to_array()
+    guard fields.length() >= 9 else { fail("missing activity fields") }
+    let start = @string.parse_int64(fields[0])
+    let stop = @string.parse_int64(fields[1])
+    guard start > 0 && stop >= start else { fail("invalid timestamps") }
+    events.push({
+      start,
+      stop,
+      graph: @string.parse_int(fields[4]),
+      grid: "\{fields[5]}x\{fields[6]}x\{fields[7]}",
+      name: fields[8].to_owned(),
+    })
+  }
+  events.sort_by((a, b) => a.start.compare(b.start))
+  events
+}
+
+///|
+/// A verification has 80 pack / publish / add sequences. Measure exactly
+/// how much of these kernels intersects either coefficient kernel. Do not
+/// equate the reduction in exposed communication with step speedup.
+fn analyze(rows : Array[Activity], mode : Int32) -> Unit raise {
+  // A verification may have exactly five rows too. Identify the
+  // captured proposal graph by its last pick, independently of height.
+  let proposals_by_graph : Map[Int32, Bool] = {}
+  for e in rows {
+    if e.name == "markov_pick_4" || e.name == "tri_decide_4" ||
+      e.name == "klm_pick_4" {
+      proposals_by_graph[e.graph] = true
+    }
+  }
+  let mut group = 0
+  let mut started = 0L
+  let mut target = 0L
+  let mut draft = 0L
+  let mut gate = 0L
+  let mut mix = 0L
+  let mut comm = 0L
+  let mut launch = 0L
+  // Same-stream CUPTI timestamp edges can overlap. Use the union of
+  // each family before intersecting them with inclusion-exclusion.
+  let mut mix_end = 0L
+  let mut comm_end = 0L
+  let mut covered_pub = 0L
+  let mut selection = 0L
+  let mut chain = 0L
+  let mut score = 0L
+  let mut verify = 0
+  let mut proposals = 0
+  let mut split = 0
+  let mut compact = 0
+  let mut branches = 0
+  let mut pubs = 0
+  let mut control = 0
+  let mut slots = 0
+  let mut anchor = 0
+  let mut overlap_pub = 0L
+  let mut previous = 0L
+  let mut union = 0L
+  let mut mixed_with_compute = 0L
+  for i, e in rows {
+    let k = e.name
+    let span = e.stop - e.start
+    if k == "tri_control" {
+      control += 1
+    }
+    if k == "embed" {
+      started = e.start
+      group = match e.grid {
+        "80x6x1" => 1
+        "80x5x1" => if proposals_by_graph.get(e.graph) == Some(true) { 2 } else { 0 }
+        _ => 0
+      }
+      if group == 1 {
+        verify += 1
+      }
+      if group == 2 {
+        proposals += 1
+      }
+    }
+    if group == 1 {
+      if k.has_prefix("klm_gate_") {
+        guard e.grid == "9x160x2" else { fail("bad split grid") }
+        split += 1
+      }
+      if k.has_prefix("klm_gate_") || k.has_prefix("tri_gate_") {
+        gate += span
+      }
+      let mixing = k == "mix_bf16_dec_split16" || k == "mix_split16"
+      let exchange = k == "tp_sum_pack_0" || k == "tp_publish_f32" ||
+        k == "tp_sum_dec_add"
+      if mixing || exchange {
+        if e.stop > previous {
+          union += e.stop - (if previous > e.start { previous } else { e.start })
+          previous = e.stop
+        }
+      }
+      if mixing {
+        branches += 1
+        let first = if e.start > mix_end { e.start } else { mix_end }
+        if e.stop <= first {
+          continue
+        }
+        mix += e.stop - first
+        mix_end = e.stop
+        // Baseline mixing already overlaps independent arithmetic. Track
+        // that intersection separately from transfers and prefetch.
+        let mut j = i
+        while j > 0 && rows[j - 1].start >= started {
+          j -= 1
+          if rows[j].name == "scatter_f32" || rows[j].name == "embed" {
+            break
+          }
+        }
+        let mut end = first
+        for p = j; p < rows.length() && rows[p].start < e.stop; p = p + 1 {
+          let h = rows[p]
+          if h.name.has_prefix("abc_pf_") || h.name.has_prefix("mix_") ||
+            h.name.has_prefix("tp_") || h.name == "memcpy" || h.name == "memset" ||
+            h.stop <= end {
+            continue
+          }
+          let a = if h.start > end { h.start } else { end }
+          end = if h.stop < e.stop { h.stop } else { e.stop }
+          mixed_with_compute += end - a
+        }
+      }
+      if exchange {
+        let first = if e.start > comm_end { e.start } else { comm_end }
+        if e.stop > first {
+          comm += e.stop - first
+          comm_end = e.stop
+        }
+        if k == "tp_publish_f32" {
+          launch += span
+          pubs += 1
+        }
+        // Ordered kernels on each stream, with a maximum of two mix
+        // kernels per branch. Look back to account for fork ordering.
+        let mut j = i
+        while j > 0 && rows[j - 1].start >= started {
+          if rows[j - 1].name == "tp_sum_dec_add" && k != "tp_sum_dec_add" {
+            break
+          }
+          j -= 1
+          if rows[j].name == "scatter_f32" {
+            break
+          }
+        }
+        let mut found = false
+        for p = j; p < rows.length() && rows[p].start < e.stop; p = p + 1 {
+          let h = rows[p]
+          if (h.name == "mix_bf16_dec_split16" || h.name == "mix_split16") &&
+            h.stop > e.start {
+            let a = if e.start > h.start { e.start } else { h.start }
+            let b = if e.stop < h.stop { e.stop } else { h.stop }
+            if k == "tp_publish_f32" && b > covered_pub {
+              found = true
+              overlap_pub += b - (if a > covered_pub { a } else { covered_pub })
+              covered_pub = b
+            }
+          }
+        }
+        if found {
+          slots += 1
+        }
+      }
+      if k == "tp_argmax" {
+        target += e.stop - started
+        group = 0
+      }
+    } else if group == 2 {
+      if k == "quad_nominate" || k == "klm_nominate" {
+        chain = e.start
+      }
+      if k == "klm_nominate" {
+        guard e.grid == "64x4x1" else { fail("bad candidate grid") }
+        compact += 1
+      }
+      if k == "markov_pick_0" {
+        anchor += 1
+      }
+      if k.has_prefix("quad_tail_") || k.has_prefix("klm_tail_") {
+        score += span
+      }
+      if k == "markov_pick_4" || k == "klm_pick_4" {
+        guard chain >= started else { fail("missing shortlist") }
+        selection += e.stop - chain
+        draft += e.stop - started
+        group = 0
+      }
+    }
+  }
+  let overlap = comm + mix - union
+  guard overlap >= 0 && overlap <= mix && overlap <= comm else {
+    fail("inconsistent interval unions")
+  }
+  println(
+    "\{mode} \{verify} \{proposals} \{split} \{compact} \{control} \{pubs} \{slots} \{target} \{gate} \{comm} \{launch} \{mix} \{overlap} \{overlap_pub} \{union} \{draft} \{selection} \{score} \{mixed_with_compute}",
+  )
+  guard verify > 0 && proposals > 0 && anchor == proposals &&
+    split == (if mode == 1 || mode == 4 { verify * 40 } else { 0 }) &&
+    compact == (if mode == 3 || mode == 4 { proposals } else { 0 }) &&
+    control == 2 * proposals + 1 &&
+    branches == verify * 160 && pubs == verify * 80 else {
+    fail("unexpected dispatch counts")
+  }
+}
+
+///|
+/// One input per rank. Requests are separated by the mode switch on both
+/// hosts. All events of a request remain on the same rank's clock.
+async fn main {
+  guard @env.args() is [_, path] else { fail("trace path required") }
+  let rows : Array[Activity] = []
+  let mut prev = 0L
+  let mut mode = 0
+  for e in read_trace(@fs.read_file(path).text()) {
+    if prev != 0 && e.start - prev > 1000000000L {
+      analyze(rows, mode)
+      mode += 1
+      rows.clear()
+    }
+    rows.push(e)
+    prev = e.start
+  }
+  analyze(rows, mode)
+  guard mode == 4 else { fail("expected 5 requests") }
+}

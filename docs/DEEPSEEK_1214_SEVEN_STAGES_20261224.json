@@ -1,0 +1,216 @@
+{
+  "model": "DeepSeek-V4.1-Flash-1214",
+  "date_local": "2026-12-24",
+  "source": "DEEPSEEK_1214_STEP_ACCOUNT_20261224.json",
+  "sample": "Offline reanalysis of the same two one-request traces. Statistics use 33 verification calls. No reruns.",
+  "units": "Integer nanoseconds summed across 33 calls except counts and explicitly labelled values. Each rank uses its own local clock.",
+  "layout": {
+    "target": "For each target router, nearest preceding and subsequent graph publishers. The first attention publisher is one of these 80 sites per step.",
+    "draft": "In-order standalone exchange activities only. LunaFlux starts with attention. TensorFold also exchanges the embedding.",
+    "gap": "Clipped rank 0 union complement. Transition includes graph ID 0 to or from a graph. Head and tail include only uncovered time.",
+    "overlap": "Sum of intervals where tp_roce starts during proj_coef_kernel, clipped to the earlier end.",
+    "scope": "Only rank 0 has the client window. Rank 1 contributes local target and draft site sums."
+  },
+  "seven_stage_groups": {
+    "experts": [
+      "gate",
+      "shared_gu",
+      "merge_gu",
+      "down",
+      "shared_down",
+      "merge_down"
+    ],
+    "projection": [
+      "wqa_kv",
+      "wqb",
+      "woa",
+      "wob",
+      "projection"
+    ],
+    "draft": [
+      "draft_body",
+      "draft_vocab",
+      "draft_selection",
+      "draft_transport",
+      "draft_prefetch"
+    ],
+    "communication": [
+      "transport"
+    ],
+    "residual": [
+      "residual"
+    ],
+    "uncovered": [
+      "gap"
+    ],
+    "other": [
+      "head",
+      "aux",
+      "attention",
+      "route",
+      "prefetch",
+      "copy",
+      "other"
+    ]
+  },
+  "engines": {
+    "lf": {
+      "program": "133ed3e0",
+      "rank0_seven_exclusive_ns": {
+        "experts": 885971663,
+        "projection": 375746266,
+        "draft": 199982092,
+        "communication": 131862120,
+        "residual": 108111781,
+        "uncovered": 77064579,
+        "other": 243023499
+      },
+      "ranks": [
+        {
+          "rank": 0,
+          "target": {
+            "attention_count": 1320,
+            "ffn_count": 1320,
+            "attention_sum": 79836707,
+            "ffn_sum": 44042531,
+            "first_attention_sum": 39266081,
+            "first_attention_median": 1157504,
+            "other_79_sum": 84613157
+          },
+          "draft": {
+            "count": 198,
+            "per_site_sums": [
+              35443588,
+              919296,
+              749376,
+              1072544,
+              773792,
+              993216
+            ]
+          },
+          "proj_coef_roce_intersection": {
+            "count": 0,
+            "duration": 0
+          },
+          "gap": {
+            "transition": 42348801,
+            "same_graph": 6247424,
+            "both_graph_zero": 26552994,
+            "head": 1389946,
+            "tail": 525414
+          },
+          "gap_before_target_embed": {
+            "count": 33,
+            "first_6row": 7453889,
+            "next_31_6row_sum": 21048320,
+            "only_3row": 8800608
+          }
+        },
+        {
+          "rank": 1,
+          "target": {
+            "attention_count": 1320,
+            "ffn_count": 1320,
+            "attention_sum": 40058535,
+            "ffn_sum": 44956178,
+            "first_attention_sum": 2623559,
+            "first_attention_median": 67105,
+            "other_79_sum": 82391154
+          },
+          "draft": {
+            "count": 198,
+            "per_site_sums": [
+              2279489,
+              700393,
+              823050,
+              521705,
+              743751,
+              792303
+            ]
+          },
+          "proj_coef_roce_intersection": {
+            "count": 0,
+            "duration": 0
+          }
+        }
+      ]
+    },
+    "tf": {
+      "program": "a3dde1a1",
+      "rank0_seven_exclusive_ns": {
+        "experts": 734599198,
+        "projection": 224401856,
+        "draft": 110470336,
+        "communication": 74446112,
+        "residual": 60034112,
+        "uncovered": 37669518,
+        "other": 208982868
+      },
+      "ranks": [
+        {
+          "rank": 0,
+          "target": {
+            "attention_count": 1320,
+            "ffn_count": 1320,
+            "attention_sum": 47685632,
+            "ffn_sum": 52935744,
+            "first_attention_sum": 1093600,
+            "first_attention_median": 15104,
+            "other_79_sum": 99527776
+          },
+          "draft": {
+            "count": 231,
+            "per_site_sums": [
+              2933664,
+              711424,
+              806144,
+              645984,
+              905568,
+              718912,
+              539200
+            ]
+          },
+          "proj_coef_roce_intersection": {
+            "count": 2464,
+            "duration": 39379840
+          },
+          "gap": {
+            "transition": 3761600,
+            "same_graph": 4876224,
+            "both_graph_zero": 25530240,
+            "head": 829592,
+            "tail": 2671862
+          }
+        },
+        {
+          "rank": 1,
+          "target": {
+            "attention_count": 1320,
+            "ffn_count": 1320,
+            "attention_sum": 41510175,
+            "ffn_sum": 45328814,
+            "first_attention_sum": 1054416,
+            "first_attention_median": 28032,
+            "other_79_sum": 85784573
+          },
+          "draft": {
+            "count": 231,
+            "per_site_sums": [
+              937458,
+              996464,
+              674088,
+              1191380,
+              664813,
+              896588,
+              1119311
+            ]
+          },
+          "proj_coef_roce_intersection": {
+            "count": 2464,
+            "duration": 40310154
+          }
+        }
+      ]
+    }
+  }
+}

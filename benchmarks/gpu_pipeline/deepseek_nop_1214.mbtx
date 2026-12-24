@@ -1,0 +1,186 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// CUPTI times in nanoseconds on a single rank. Never add two rank clocks.
+struct Activity {
+  start : Int64
+  stop : Int64
+  grid : String
+  name : String
+}
+
+///|
+fn read_trace(text : String) -> Array[Activity] raise {
+  let events : Array[Activity] = []
+  for line in text.split("\n") {
+    if line.is_empty() {
+      continue
+    }
+    let fields = line.split(" ").to_array()
+    guard fields.length() >= 9 else { fail("missing activity fields") }
+    let start = @string.parse_int64(fields[0])
+    let stop = @string.parse_int64(fields[1])
+    guard start > 0 && stop >= start else { fail("invalid timestamps") }
+    events.push({
+      start,
+      stop,
+      grid: "\{fields[5]}x\{fields[6]}x\{fields[7]}",
+      name: fields[8].to_owned(),
+    })
+  }
+  events.sort_by((a, b) => a.start.compare(b.start))
+  events
+}
+
+///|
+/// Analyze six-row target passes only. All durations in ns. Distinguish
+/// coefficient kernel sums from the union of their time intervals.
+fn analyze(rows : Array[Activity], mode : Int32) -> Unit raise {
+  let mut started = 0L
+  let mut verify = 0
+  let mut gate = 0L
+  let mut gates = 0
+  let mut mix = 0L
+  let mut mix_end = 0L
+  let mut comm = 0L
+  let mut comm_end = 0L
+  let mut both = 0L
+  let mut both_end = 0L
+  let mut projection = 0L
+  let mut finishing = 0L
+  let mut coefs = 0
+  let mut sinks = 0
+  let mut publishes = 0
+  let mut attn = 0L
+  let mut join = 0L
+  let mut heads = 0
+  let mut joins = 0
+  let mut target = 0L
+  let mut compute = 0L
+  let fused = mode == 2 || mode == 4 || mode == 6
+  let chunk = mode == 3 || mode == 4
+  let shuffle = mode == 1 || mode == 4
+  for i, e in rows {
+    let k = e.name
+    if k == "embed" && e.grid == "80x6x1" {
+      guard started == 0L else { fail("missing end of target") }
+      started = e.start
+    }
+    if started == 0L {
+      continue
+    }
+    let span = e.stop - e.start
+    if k.has_prefix("nop_gate_") || k.has_prefix("nop_ref_") {
+      guard e.grid == "9x160x2" && k.has_prefix("nop_gate_") == shuffle else {
+        fail("wrong weight decoder")
+      }
+      gate += span
+      gates += 1
+    }
+    if k == "attend_decode_quad" || k == "attend_nop_chunk" {
+      guard (k == "attend_nop_chunk") == chunk else { fail("wrong KV mode") }
+      attn += span
+      heads += 1
+    }
+    if k == "attend_nop_join" {
+      join += span
+      joins += 1
+    }
+    let project = k == "mix_nop_coef" || k == "mix_bf16_dec_split16"
+    let mixing = project || k == "mix_split16"
+    let exchange = k == "tp_sum_pack_0" || k == "tp_publish_f32" ||
+      k == "tp_sum_dec_add"
+    if mixing || exchange {
+      if e.stop > both_end {
+        both += e.stop - (if both_end > e.start { both_end } else { e.start })
+        both_end = e.stop
+      }
+    }
+    if exchange {
+      if k == "tp_publish_f32" {
+        publishes += 1
+      }
+      if e.stop > comm_end {
+        comm += e.stop - (if comm_end > e.start { comm_end } else { e.start })
+        comm_end = e.stop
+      }
+    }
+    if mixing {
+      if project {
+        guard (k == "mix_nop_coef") == fused else { fail("wrong projection") }
+        projection += span
+        coefs += 1
+      } else {
+        finishing += span
+        sinks += 1
+      }
+      let first = if e.start > mix_end { e.start } else { mix_end }
+      if e.stop <= first {
+        continue
+      }
+      mix += e.stop - first
+      mix_end = e.stop
+      let mut j = i
+      while j > 0 && rows[j - 1].start >= started {
+        j -= 1
+        if rows[j].name == "scatter_f32" || rows[j].name == "embed" {
+          break
+        }
+      }
+      let mut end = first
+      for p = j; p < rows.length() && rows[p].start < e.stop; p = p + 1 {
+        let h = rows[p]
+        if h.name.has_prefix("abc_pf_") || h.name.has_prefix("mix_") ||
+          h.name.has_prefix("tp_") || h.name == "memcpy" || h.name == "memset" ||
+          h.stop <= end {
+          continue
+        }
+        let a = if h.start > end { h.start } else { end }
+        end = if h.stop < e.stop { h.stop } else { e.stop }
+        compute += end - a
+      }
+    }
+    if k == "tp_argmax" {
+      target += e.stop - started
+      verify += 1
+      started = 0L
+    }
+  }
+  let overlap = comm + mix - both
+  guard overlap >= 0 && overlap <= mix && overlap <= comm && compute <= mix else {
+    fail("invalid interval unions")
+  }
+  println(
+    "\{mode} \{verify} \{target} \{gate} \{attn} \{join} \{projection} \{finishing} \{mix} \{comm} \{overlap} \{both} \{compute} \{coefs} \{gates} \{heads}",
+  )
+  guard verify > 0 && started == 0L && gates == verify * 40 && heads == gates &&
+    coefs == verify * 80 && publishes == coefs && sinks == (if fused { 0 } else { coefs }) &&
+    joins == (if chunk { heads } else { 0 }) else { fail("unexpected dispatch counts") }
+}
+
+///|
+/// One input per rank. Requests are separated by the mode switch on both
+/// hosts. All events of a request remain on the same rank's clock.
+async fn main {
+  guard @env.args() is [_, path] else { fail("trace path required") }
+  let rows : Array[Activity] = []
+  let mut prev = 0L
+  let mut mode = 0
+  for e in read_trace(@fs.read_file(path).text()) {
+    if prev != 0 && e.start - prev > 1000000000L {
+      analyze(rows, mode)
+      mode += 1
+      rows.clear()
+    }
+    rows.push(e)
+    prev = e.start
+  }
+  analyze(rows, mode)
+  guard mode == 6 else { fail("expected 7 requests") }
+}
