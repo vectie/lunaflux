@@ -1,5 +1,15 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-25 · opt45 paired GB10, shared-first experts
+
+[Results and launch checks](../DEEPSEEK_1214_OPT45_20261225.md).
+The same Gate/Up symbols now take a 9×8×40 grid. Use `lf-shared:` for
+opt45 and `lf:` for the old 9×160×2 grid in the paired probe. At batch
+one, unprofiled decode reached 125.57 tok/s short and 116.43 tok/s at 8K.
+Gate/Up and mix improved. Both target and draft Down regressed slightly.
+Keep the new grid fixed when isolating Down prefetch depth. Check gross
+communication alongside uncovered time when comparing overlap.
+
 ## 2026-12-25 · opt41–43 paired GB10, shared-only prefetch
 
 [Report and timing data](../DEEPSEEK_1214_OPT43_20261225.md).

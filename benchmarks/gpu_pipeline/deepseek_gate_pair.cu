@@ -1,5 +1,6 @@
 // Host-only CUDA driver probe. Supply frozen cubins, never service pointers.
-// verify|time|rotate|prefetch|profile  HB  used  lf:base.cubin [tf:ref.cubin] [lf:alt.cubin ...]
+// verify|time|rotate|prefetch|profile HB used lf:base.cubin [tf:ref.cubin] [lf-shared:alt.cubin ...]
+// lf: uses the original 9x160x2 grid. lf-shared: uses the shared-first 9x8x40 grid.
 #include "deepseek_moe_probe.cuh"
 constexpr int R = 6, Q = 7, N = R * Q, E = 385;
 struct Epi {
@@ -16,6 +17,7 @@ template <class T> static P upload(const vector<T> &v) {
 }
 struct Side {
   bool tf;
+  bool shared_first;
   CUmodule image;
   CUfunction fn;
   P out;
@@ -103,12 +105,17 @@ int main(int argc, char **argv) {
   vector<Side> sides;
   for (int i = 4; i < argc; i++) {
     string spec = argv[i];
-    if (spec.substr(0, 3) != "tf:" && spec.substr(0, 3) != "lf:")
+    auto sep = spec.find(':');
+    if (sep == string::npos || sep + 1 == spec.size())
+      return 1;
+    string kind = spec.substr(0, sep);
+    if (kind != "tf" && kind != "lf" && kind != "lf-shared")
       return 1;
     Side a{};
-    a.tf = spec[0] == 't';
+    a.tf = kind == "tf";
+    a.shared_first = kind == "lf-shared";
     a.out = alloc(N * I * 2);
-    CU(cuModuleLoad(&a.image, argv[i] + 3));
+    CU(cuModuleLoad(&a.image, argv[i] + sep + 1));
     string sym = a.tf ? "dsv41_x3ld_epi_gu_1_2_10" : "gate_split4_" + to_string(hb);
     CU(cuModuleGetFunction(&a.fn, a.image, sym.c_str()));
     CU(cuEventCreate(&a.begin, 0));
@@ -141,8 +148,9 @@ int main(int argc, char **argv) {
     void *tf[] = {&xg,  &xu, &t0, &t1, &fmt, &fmt, &uids, &num, &mm,
                   &dst, &k,  &n,  &p,  &sk,  &m,   &q,    &ep};
     void *lf[] = {&base, &mat, &ue_d, &ct_d, &mem_d, &hx, &dst, &dense, &pair, &ticket, &a.out};
-    CU(cuLaunchKernel(a.fn, 9, a.tf ? 8 : 160, a.tf ? N : 2, 128, 1, 1, 0, stream, a.tf ? tf : lf,
-                      nullptr));
+    int gy = a.tf || a.shared_first ? 8 : 160;
+    int gz = a.tf ? N : (a.shared_first ? 40 : 2);
+    CU(cuLaunchKernel(a.fn, 9, gy, gz, 128, 1, 1, 0, stream, a.tf ? tf : lf, nullptr));
   };
   CU(cuCtxSynchronize());
   for (auto &a : sides) {

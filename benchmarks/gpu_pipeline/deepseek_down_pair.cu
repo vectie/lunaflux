@@ -1,6 +1,7 @@
-// Compare the opt40 Down producer with isolated variants. Synthetic TP
+// Compare the target or draft Down producer with isolated variants. Synthetic TP
 // matrices rotate over 32 addresses. There is no network peer in this probe.
 // ./down verify|rotate 6 19 opt40.cubin down-active.cubin down-normal.cubin
+// ./down verify|rotate 8 15 opt43.cubin opt45.cubin
 #include "deepseek_moe_probe.cuh"
 
 template <class T> static P upload(const vector<T> &v) {
@@ -18,8 +19,11 @@ int main(int argc, char **argv) {
   if (argc < 5) return 1;
   string mode = argv[1];
   int hb = atoi(argv[2]), used = atoi(argv[3]);
-  if ((mode != "verify" && mode != "rotate") || (hb != 5 && hb != 6) ||
-      used < 6 || used > 36) return 1;
+  const bool draft = hb == 8;
+  const int rows = draft ? 5 : 6, routed = draft ? 3 : 6, shared_bits = draft ? 8 : 10;
+  const int jobs = rows * routed;
+  if ((mode != "verify" && mode != "rotate") || (hb != 5 && hb != 6 && !draft) ||
+      used < routed || used > jobs) return 1;
   CU(cuInit(0));
   CUdevice dev;
   CUcontext ctx;
@@ -28,22 +32,23 @@ int main(int argc, char **argv) {
   CU(cuCtxSetCurrent(ctx));
   CUstream stream;
   CU(cuStreamCreate(&stream, CU_STREAM_NON_BLOCKING));
-  vector<int> eid(36, -1), counts(36), slots(36 * 8, -1);
-  int common = min(3, (36 - used) / 5);
-  for (int r = 0; r < 6; ++r) {
-    for (int j = 0; j < 6; ++j) {
-      int job = j < common ? j : common + (r * (6 - common) + j - common) % (used - common);
+  vector<int> eid(jobs, -1), counts(jobs), slots(jobs * 8, -1);
+  int common = min(3, (jobs - used) / (rows - 1));
+  for (int r = 0; r < rows; ++r) {
+    for (int j = 0; j < routed; ++j) {
+      int job = j < common ? j : common + (r * (routed - common) + j - common) % (used - common);
       eid[job] = job;
+      // Both kernels encode one row in six slots, even for draft top-3.
       slots[8 * job + counts[job]++] = 6 * r + j;
     }
   }
   vector<long long> table(385 * 12);
-  size_t bytes = (size_t(used) * hb + 10) * H * I / 16 + (used + 1) * 4 * H;
+  size_t bytes = (size_t(used) * hb + shared_bits) * H * I / 16 + (used + 1) * 4 * H;
   P base = alloc(bytes);
   size_t off = 0;
   for (int j = 0; j <= used; ++j) {
     int e = j == used ? 384 : j;
-    int bits = e == 384 ? 10 : hb;
+    int bits = e == 384 ? shared_bits : hb;
     size_t len = H * I * bits / 16;
     auto d = table.data() + e * 12 + 8;
     d[0] = off;
@@ -65,19 +70,19 @@ int main(int argc, char **argv) {
       layers.push_back(p);
     }
   }
-  vector<_Float16> inputs(6 * 7 * I);
+  vector<_Float16> inputs(rows * 7 * I);
   for (auto &x : inputs) x = (_Float16)((int(rnd() >> 16) - 32768) / 262144.f);
   P mat = upload(table), ue = upload(eid), count = upload(counts), members = upload(slots);
-  P hx = upload(inputs), partial = alloc(6 * 7 * H * 2), tmp = alloc(6 * 4 * H * 4);
-  P weights = upload(vector<float>(36, 1.f / 6)), ticket = alloc(40 * 4);
-  constexpr size_t size = 6 * H * sizeof(float);
+  P hx = upload(inputs), partial = alloc(rows * 7 * H * 2), tmp = alloc(rows * 4 * H * 4);
+  P weights = upload(vector<float>(rows * 6, 1.f / routed)), ticket = alloc(40 * 4);
+  const size_t size = rows * H * sizeof(float);
   P out = alloc(size), tx;
   void *host;
   CU(cuMemHostAlloc(&host, size, CU_MEMHOSTALLOC_DEVICEMAP));
   CU(cuMemHostGetDevicePointer(&tx, host, 0));
   P link = upload(vector<P>{tx, 0, 0, 0});
   vector<Side> sides(argc - 4);
-  string name = "down_fused_hb" + to_string(hb);
+  string name = "down_fused_hb" + to_string(hb) + (draft ? "_draft" : "");
   for (size_t i = 0; i < sides.size(); ++i) {
     auto &s = sides[i];
     CU(cuModuleLoad(&s.mod, argv[i + 4]));
@@ -88,11 +93,11 @@ int main(int argc, char **argv) {
   auto run = [&](Side &s, int layer) {
     void *args[] = {&layers[layer], &mat, &ue, &count, &members, &hx, &partial,
                     &tmp, &weights, &ticket, &out, &link};
-    CU(cuLaunchKernel(s.fn, 40, 40, 1, 128, 1, 1, 0, stream, args, nullptr));
+    CU(cuLaunchKernel(s.fn, 40, jobs + 4, 1, 128, 1, 1, 0, stream, args, nullptr));
   };
   CU(cuCtxSynchronize());
   int failed = 0;
-  vector<float> ref, values(6 * H);
+  vector<float> ref, values(rows * H);
   auto verify = [&]() {
     CU(cuStreamSynchronize(stream));
     CU(cuMemcpyDtoH(values.data(), out, size));
@@ -106,9 +111,9 @@ int main(int argc, char **argv) {
   };
   for (auto &s : sides) {
     memset(host, 0, size);
-    CU(cuMemsetD32Async(out, 0x7fc00000, 6 * H, stream));
-    CU(cuMemsetD16Async(partial, 0x7fc0, 6 * 7 * H, stream));
-    CU(cuMemsetD32Async(tmp, 0x7fc00000, 6 * 4 * H, stream));
+    CU(cuMemsetD32Async(out, 0x7fc00000, rows * H, stream));
+    CU(cuMemsetD16Async(partial, 0x7fc0, rows * 7 * H, stream));
+    CU(cuMemsetD32Async(tmp, 0x7fc00000, rows * 4 * H, stream));
     run(s, 0);
     verify();
   }

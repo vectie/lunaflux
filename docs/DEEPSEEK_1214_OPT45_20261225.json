@@ -1,0 +1,1115 @@
+{
+  "date": "2026-12-25",
+  "model": "deepseek-v4.1-flash-1214",
+  "source": "9b354c0ecf190407e79169d54e17435517d56e1f",
+  "baseline": "66eeeb325f9ddfcc0838ffa42f37d0b6554bf4c9",
+  "conditions": "TP2 GB10, 8 lanes, 524288 input limit and 655360 shared tokens, RoCE, FP8 Markov, BF16 KV, Split-KV=1 and shared-only F prefetch. One test per shape and mode, off/on denotes CUPTI. Deterministic counting task, 26 and 8192 prompt tokens.",
+  "sha256": {
+    "opt45-serve": "43bc7256a0b13023b782e055879f041cb1c5659d0971a5aa71203cd3f2717658",
+    "opt45.cubin": "e844228b100786578b638602500e974e3c7791b63da714c54b7bcdb7c8b884f2",
+    "host_trace.so": "fb238ae64eacc3780d9910f0968c2771d9a6b97627f1d3eb4da3688b662080aa",
+    "opt45.cu": "39aa4696a34c75901fb7cee558cb4ccd3885d9c6bdb949bd2e1d8bcef6a0e353",
+    "paired-module.o": "5c302c85cfd43310aca8ba47fd3a201415f9af48e6da46a2b1cce496d50b65e8",
+    "paired-graph.o": "1138ca3c5b87d4aad5d333d038f8f88236c2f5d86170e754da32a11060876f74",
+    "on45r0/steps.dat": "266be6770ad8a49366e087f486f93ff4ff63ee3721663c28f11cd5d609f12aa3",
+    "on45r0/host.dat": "0a016d7a92d8acc2badd1cfe396662c92baf930b13eb67d0048a62a7359eb2d1",
+    "on45r1/steps.dat": "9d084f125cf13ad75846d7f35f0df51d0e73a886897dc163315eb1a4b8ff8896",
+    "on45r1/host.dat": "3a193eb9d8b58dea768ed704e8d6aee9d9c4ca05c5183d196afd61b7e0388415",
+    "gate": "734ec0e4042f3a014d28f77ef99216cfe566ee421844c3697152f632fd4d63a3",
+    "down": "9f751fd3d7906145ab5cf0da1e252670da6a6bb5b296807e4ffd1a74ce99baa2",
+    "down-all": "e7f748d719a6c02b82c9d5fa608862be273ac0a873191a9894cb7d7e50b2b091",
+    "scatter": "b7641ef8cb1cacf9d5a8ca0bb858da89975d45f64da9e0a30da9f3506a07dde8",
+    "opt43.cubin": "572c20af6366e1ff72fcbb65208fa9f91890657e7feb65b82eef0918b8c2e9d3",
+    "moe/boundary-down-5-6.log": "fc684f2cbedbde71f1fa3fe418ec2374dc7cc3ac83497b718a9601f340880440",
+    "moe/boundary-down-6-36.log": "075566894cad2dec9a2fb224cf6c06cffd493c934963431f47ac917f6f9f30b1",
+    "moe/boundary-down-8-15.log": "46b7ba73209018357b9f7ce1a35106319d99cd7623884e1d88cef1618e4cbec3",
+    "moe/boundary-down-8-3.log": "67e14d1347fbb987108c192e1f143f6f00692056ff5443e62a8dd6238d423ce4",
+    "moe/rotate-down-5.log": "52f64b676e01ae703680220e5150bd21d1927a4f030dfeb42e2f7ae3701420ce",
+    "moe/rotate-down-6.log": "447e36c524b56e6054d6a9fc7b18d9b3fb29a7ee86fd292e467637ff5c7d1061",
+    "moe/rotate-down-8.log": "c0db32be9b6b48e55ed03e67ab7b15a0a731b7c94d22a88add536d35cd266e74",
+    "moe/rotate-gate-5.log": "3b5146dad7941645ad6404c1d87dad5f2996620a1505b260a356b132b1e99126",
+    "moe/rotate-gate-6.log": "cd982d2dc5a2b7f874a7a521f0bf9b0067837a89d5bf410729a73b78b8c0e4ed",
+    "moe/scatter.log": "6608df6168afe55f3bcccf92bfb5c3520530bb0d312bafff7812313105208d8e",
+    "moe/verify-down-5.log": "83f1c40dfdd4c6ef9c26881d77ef3bf72ab4ed83e2f465ed0d8929bbbd31588e",
+    "moe/verify-down-6.log": "60209bbe92b34b7045b9ffa024084c3ac3d645521309a9c64e9d5c7e46a0522d",
+    "moe/verify-gate-5.log": "dd6d4f5ee5a56668a729fb574f376d2001f5ca77f9796330981d866184e71e83",
+    "moe/verify-gate-6.log": "33fd6823500bd929ca305e7955932750fb40dbadb6359406e5a7de76634f0d8c",
+    "benchmarks/gpu_pipeline/deepseek_gate_pair.cu": "146ff1088629d2989092ab252e26f21a14fc4fd0b8430d96dddc86b9976bea1e",
+    "benchmarks/gpu_pipeline/deepseek_down_pair.cu": "5682cfba693ee384180c56bcee161d915ad0f8bd267da10ed84ef887d1a73633",
+    "benchmarks/gpu_pipeline/deepseek_scatter_pair.cu": "cf4707e96876876b44bd893957c8d11e090a5599b533fce838ab43bb2773fb45"
+  },
+  "trace_records": [
+    94246,
+    94112
+  ],
+  "dropped": [
+    0,
+    0
+  ],
+  "labels": {
+    "experts": "gate shared_gu merge_gu down shared_down merge_down",
+    "projection": "wqa_kv wqb woa wob projection",
+    "draft": "draft_body draft_vocab draft_selection draft_transport draft_prefetch",
+    "communication": "transport",
+    "residual": "residual",
+    "uncovered": "gap",
+    "other": "head aux attention route prefetch copy other"
+  },
+  "requests": {
+    "off43": [
+      {
+        "chunks": 196,
+        "characters": 285,
+        "accepted": 162,
+        "reason": "length",
+        "cached": 0,
+        "tokens": 196,
+        "decode_ms": 1586.843,
+        "tps": 122.885502850629,
+        "status": 200,
+        "rejected": 0,
+        "ttft_ms": 230.638,
+        "matching": 1,
+        "prompt": 26
+      },
+      {
+        "prompt": 8192,
+        "ttft_ms": 3113.77,
+        "accepted": 162,
+        "decode_ms": 1771.941,
+        "cached": 0,
+        "chunks": 196,
+        "rejected": 2,
+        "matching": 1,
+        "status": 200,
+        "tps": 110.048810880272,
+        "reason": "length",
+        "tokens": 196,
+        "characters": 285
+      }
+    ],
+    "off45": [
+      {
+        "reason": "length",
+        "decode_ms": 1552.893,
+        "tps": 125.572077406492,
+        "accepted": 162,
+        "matching": 1,
+        "chunks": 196,
+        "characters": 285,
+        "cached": 0,
+        "status": 200,
+        "tokens": 196,
+        "ttft_ms": 208.337,
+        "rejected": 0,
+        "prompt": 26
+      },
+      {
+        "prompt": 8192,
+        "characters": 285,
+        "matching": 1,
+        "status": 200,
+        "accepted": 162,
+        "decode_ms": 1674.851,
+        "rejected": 2,
+        "reason": "length",
+        "tokens": 196,
+        "chunks": 196,
+        "tps": 116.428267350349,
+        "cached": 0,
+        "ttft_ms": 3134.554
+      }
+    ],
+    "on43": [
+      {
+        "tps": 120.629052672212,
+        "decode_ms": 1616.526,
+        "tokens": 196,
+        "ttft_ms": 210.121,
+        "accepted": 162,
+        "matching": 1,
+        "rejected": 0,
+        "cached": 0,
+        "chunks": 196,
+        "characters": 285,
+        "reason": "length",
+        "prompt": 26,
+        "status": 200
+      },
+      {
+        "rejected": 2,
+        "cached": 0,
+        "matching": 1,
+        "ttft_ms": 3141.122,
+        "tokens": 196,
+        "status": 200,
+        "characters": 285,
+        "reason": "length",
+        "chunks": 196,
+        "decode_ms": 1744.728,
+        "prompt": 8192,
+        "accepted": 162,
+        "tps": 111.765272294593
+      }
+    ],
+    "on45": [
+      {
+        "cached": 0,
+        "ttft_ms": 212.066,
+        "reason": "length",
+        "status": 200,
+        "tokens": 196,
+        "prompt": 26,
+        "decode_ms": 1609.821,
+        "matching": 1,
+        "characters": 285,
+        "accepted": 162,
+        "tps": 121.131479835336,
+        "chunks": 196,
+        "rejected": 0
+      },
+      {
+        "tokens": 196,
+        "prompt": 8192,
+        "matching": 1,
+        "decode_ms": 1719.616,
+        "chunks": 196,
+        "ttft_ms": 3148.042,
+        "accepted": 162,
+        "rejected": 2,
+        "cached": 0,
+        "characters": 285,
+        "tps": 113.397409654248,
+        "status": 200,
+        "reason": "length"
+      }
+    ]
+  },
+  "cycles": {
+    "26": {
+      "stage_ms": {
+        "experts": [
+          24.326378516129033,
+          24.202786838709677,
+          -0.1235916774193555
+        ],
+        "projection": [
+          6.820453548387096,
+          6.509795032258064,
+          -0.31065851612903206
+        ],
+        "draft": [
+          3.8102314516129034,
+          3.788556322580645,
+          -0.021675129032258322
+        ],
+        "communication": [
+          1.0882724838709676,
+          1.6641672258064517,
+          0.5758947419354841
+        ],
+        "residual": [
+          2.607224612903226,
+          2.3347581612903228,
+          -0.27246645161290317
+        ],
+        "uncovered": [
+          1.8469228387096774,
+          1.953936258064516,
+          0.10701341935483866
+        ],
+        "other": [
+          8.02559129032258,
+          7.886405096774193,
+          -0.13918619354838757
+        ],
+        "total": [
+          48.525074741935484,
+          48.34040493548387,
+          -0.18466980645161613
+        ]
+      },
+      "total_ns_31": [
+        1504277317,
+        1498552553
+      ],
+      "total_ns_32": [
+        1561586377,
+        1555997864
+      ],
+      "client_ms_per_step_33": [
+        48.98563636363637,
+        48.78245454545454
+      ],
+      "spread_ms": [
+        {
+          "mean": 48.525074741935484,
+          "min": 45.612284,
+          "p10": 46.761276,
+          "median": 48.473884,
+          "p90": 50.361116,
+          "max": 51.558044
+        },
+        {
+          "mean": 48.34040493548387,
+          "min": 44.90048,
+          "p10": 46.401368,
+          "median": 48.142782,
+          "p90": 50.855488,
+          "max": 51.75584
+        }
+      ],
+      "transport_gross_ms": [
+        3.0678274193548387,
+        3.388537806451613
+      ],
+      "host_sync_return_to_copy_call_ms": [
+        0.5174049032258065,
+        0.5601063225806452
+      ]
+    },
+    "8192": {
+      "stage_ms": {
+        "experts": [
+          24.44888129032258,
+          24.31951206451613,
+          -0.1293692258064496
+        ],
+        "projection": [
+          7.110852774193548,
+          6.82485064516129,
+          -0.28600212903225763
+        ],
+        "draft": [
+          3.763023677419355,
+          3.7528609032258067,
+          -0.010162774193548163
+        ],
+        "communication": [
+          1.2131530967741935,
+          1.3720671290322581,
+          0.15891403225806466
+        ],
+        "residual": [
+          2.628644387096774,
+          2.3492469677419354,
+          -0.27939741935483875
+        ],
+        "uncovered": [
+          1.2792053870967741,
+          0.966493935483871,
+          -0.31271145161290315
+        ],
+        "other": [
+          11.739618129032257,
+          11.662983322580645,
+          -0.07663480645161158
+        ],
+        "total": [
+          52.183378741935485,
+          51.24801496774194,
+          -0.9353637741935472
+        ]
+      },
+      "total_ns_31": [
+        1617684741,
+        1588688464
+      ],
+      "total_ns_32": [
+        1678285482,
+        1653832113
+      ],
+      "client_ms_per_step_33": [
+        52.87054545454546,
+        52.109575757575755
+      ],
+      "spread_ms": [
+        {
+          "mean": 52.18337874193549,
+          "min": 48.876772,
+          "p10": 50.253412,
+          "median": 51.982469,
+          "p90": 54.418277,
+          "max": 59.321509
+        },
+        {
+          "mean": 51.248014967741945,
+          "min": 48.758304,
+          "p10": 49.608865,
+          "median": 50.723073,
+          "p90": 53.21824,
+          "max": 54.47824
+        }
+      ],
+      "transport_gross_ms": [
+        3.2247992258064517,
+        3.099375516129032
+      ],
+      "host_sync_return_to_copy_call_ms": [
+        0.35753290322580644,
+        0.049873548387096775
+      ]
+    }
+  },
+  "kernels": {
+    "26": {
+      "router": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          1.0220624193548387,
+          0.9803385806451613,
+          -0.04172383870967733
+        ]
+      },
+      "select": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          0.6741553548387097,
+          0.6682776774193548,
+          -0.005877677419354854
+        ]
+      },
+      "eng": {
+        "counts": [
+          2,
+          2
+        ],
+        "ms": [
+          1.5073980645161291,
+          1.5044665806451614,
+          -0.002931483870967755
+        ]
+      },
+      "head": {
+        "counts": [
+          2,
+          2
+        ],
+        "ms": [
+          2.3620189032258065,
+          2.4032123548387094,
+          0.04119345161290289
+        ]
+      },
+      "proj": {
+        "counts": [
+          1,
+          1
+        ],
+        "ms": [
+          0.2434756129032258,
+          0.2337723870967742,
+          -0.00970322580645161
+        ]
+      },
+      "shared": {
+        "counts": [
+          3,
+          3
+        ],
+        "ms": [
+          0.10106632258064516,
+          0.10250529032258064,
+          0.0014389677419354846
+        ]
+      },
+      "gate5": {
+        "counts": [
+          8,
+          8
+        ],
+        "ms": [
+          3.002900322580645,
+          2.9489289677419355,
+          -0.05397135483870974
+        ]
+      },
+      "gate6": {
+        "counts": [
+          32,
+          32
+        ],
+        "ms": [
+          12.700620548387096,
+          12.588850483870967,
+          -0.11177006451612925
+        ]
+      },
+      "collapse": {
+        "counts": [
+          8,
+          8
+        ],
+        "ms": [
+          0.03191948387096774,
+          0.0313858064516129,
+          -0.0005336774193548388
+        ]
+      },
+      "scatter": {
+        "counts": [
+          6,
+          6
+        ],
+        "ms": [
+          0.016566709677419356,
+          0.01600825806451613,
+          -0.0005584516129032262
+        ]
+      },
+      "fused": {
+        "counts": [
+          80,
+          80
+        ],
+        "ms": [
+          0.5332252903225807,
+          0.5430213870967742,
+          0.009796096774193463
+        ]
+      },
+      "mix": {
+        "counts": [
+          86,
+          86
+        ],
+        "ms": [
+          2.197449129032258,
+          1.8911566129032258,
+          -0.3062925161290322
+        ]
+      },
+      "publish": {
+        "counts": [
+          86,
+          86
+        ],
+        "ms": [
+          3.2822893548387095,
+          3.551896741935484,
+          0.26960738709677434
+        ]
+      },
+      "wob": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          2.2544555483870967,
+          2.225595870967742,
+          -0.02885967741935458
+        ]
+      },
+      "down": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          8.62286693548387,
+          8.665014612903224,
+          0.042147677419354324
+        ]
+      },
+      "mtp": {
+        "counts": [
+          3,
+          3
+        ],
+        "ms": [
+          0.329953,
+          0.3356036129032258,
+          0.005650612903225827
+        ]
+      },
+      "attention": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          2.330082,
+          2.2474631612903226,
+          -0.08261883870967734
+        ]
+      },
+      "gate": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          15.703520870967742,
+          15.537779451612902,
+          -0.16574141935483944
+        ]
+      },
+      "prefetch": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          1.3811178709677419,
+          1.3746714838709677,
+          -0.006446387096774142
+        ]
+      }
+    },
+    "8192": {
+      "router": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          1.0253937096774193,
+          0.9944433548387097,
+          -0.03095035483870956
+        ]
+      },
+      "select": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          0.6749884193548387,
+          0.6664371612903226,
+          -0.008551258064516065
+        ]
+      },
+      "eng": {
+        "counts": [
+          2,
+          2
+        ],
+        "ms": [
+          1.5123273870967742,
+          1.5049548387096774,
+          -0.007372548387096778
+        ]
+      },
+      "head": {
+        "counts": [
+          2,
+          2
+        ],
+        "ms": [
+          2.3661823548387098,
+          2.4122601612903223,
+          0.046077806451612524
+        ]
+      },
+      "proj": {
+        "counts": [
+          1,
+          1
+        ],
+        "ms": [
+          0.23977393548387096,
+          0.23463432258064515,
+          -0.005139612903225815
+        ]
+      },
+      "shared": {
+        "counts": [
+          3,
+          3
+        ],
+        "ms": [
+          0.0987261935483871,
+          0.10084748387096774,
+          0.0021212903225806407
+        ]
+      },
+      "gate5": {
+        "counts": [
+          8,
+          8
+        ],
+        "ms": [
+          3.049660064516129,
+          2.995167129032258,
+          -0.05449293548387102
+        ]
+      },
+      "gate6": {
+        "counts": [
+          32,
+          32
+        ],
+        "ms": [
+          12.711925677419355,
+          12.614404161290322,
+          -0.09752151612903326
+        ]
+      },
+      "collapse": {
+        "counts": [
+          8,
+          8
+        ],
+        "ms": [
+          0.03112258064516129,
+          0.029582451612903227,
+          -0.001540129032258062
+        ]
+      },
+      "scatter": {
+        "counts": [
+          6,
+          6
+        ],
+        "ms": [
+          0.015319741935483872,
+          0.016202322580645162,
+          0.0008825806451612898
+        ]
+      },
+      "fused": {
+        "counts": [
+          80,
+          80
+        ],
+        "ms": [
+          0.5342514193548387,
+          0.5457383225806451,
+          0.011486903225806477
+        ]
+      },
+      "mix": {
+        "counts": [
+          86,
+          86
+        ],
+        "ms": [
+          2.2157917096774193,
+          1.8946446451612904,
+          -0.32114706451612895
+        ]
+      },
+      "publish": {
+        "counts": [
+          86,
+          86
+        ],
+        "ms": [
+          3.390866870967742,
+          3.252306612903226,
+          -0.138560258064516
+        ]
+      },
+      "wob": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          2.2470339032258067,
+          2.2433630967741935,
+          -0.0036708064516131067
+        ]
+      },
+      "down": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          8.68729864516129,
+          8.709945935483871,
+          0.02264729032258117
+        ]
+      },
+      "mtp": {
+        "counts": [
+          3,
+          3
+        ],
+        "ms": [
+          0.3301316129032258,
+          0.3354394838709677,
+          0.0053078709677419345
+        ]
+      },
+      "attention": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          3.8359869677419356,
+          3.790824258064516,
+          -0.04516270967741942
+        ]
+      },
+      "gate": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          15.761585741935484,
+          15.609571290322581,
+          -0.15201445161290295
+        ]
+      },
+      "prefetch": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          1.3864373548387097,
+          1.3863246451612903,
+          -0.00011270967741938698
+        ]
+      }
+    }
+  },
+  "windows_32": {
+    "26": {
+      "opt43_ms": {
+        "wob": 2.2567678125,
+        "router": 1.02297196875,
+        "gate": 15.71871990625,
+        "down": 8.63084234375,
+        "through_gate": 22.27893853125,
+        "through_down": 30.913898875,
+        "fetch": 1.3819099375,
+        "fetch_wob": 0,
+        "fetch_router": 0.0001,
+        "fetch_gate": 0.007384,
+        "fg": 0,
+        "fg_wob": 0,
+        "fg_mix": 0,
+        "fg_publish": 0,
+        "fg_router": 0,
+        "fg_select": 0,
+        "fg_transform": 0,
+        "fg_gate": 0,
+        "sh": 1.3819099375,
+        "sh_wob": 0,
+        "sh_mix": 0,
+        "sh_publish": 0,
+        "sh_router": 0.0001,
+        "sh_select": 0.672771,
+        "sh_transform": 0.6930509375,
+        "sh_gate": 0.007384,
+        "mix": 0.9853549375,
+        "publish": 1.54836090625,
+        "select": 0.674621,
+        "transform": 0.7565869375
+      },
+      "opt45_ms": {
+        "wob": 2.226679,
+        "router": 0.979882,
+        "gate": 15.55393884375,
+        "down": 8.672763875,
+        "through_gate": 22.20743684375,
+        "through_down": 30.88423471875,
+        "fetch": 1.37439,
+        "fetch_wob": 0,
+        "fetch_router": 0,
+        "fetch_gate": 0.006078,
+        "fg": 0,
+        "fg_wob": 0,
+        "fg_mix": 0,
+        "fg_publish": 0,
+        "fg_router": 0,
+        "fg_select": 0,
+        "fg_transform": 0,
+        "fg_gate": 0,
+        "sh": 1.37439,
+        "sh_wob": 0,
+        "sh_mix": 0,
+        "sh_publish": 0,
+        "sh_router": 0,
+        "sh_select": 0.667228,
+        "sh_transform": 0.692846,
+        "sh_gate": 0.006078,
+        "mix": 0.771471,
+        "publish": 1.739743,
+        "select": 0.668128,
+        "transform": 0.749609
+      },
+      "opt45_nonzero": {
+        "wob": 1280,
+        "router": 1280,
+        "gate": 1280,
+        "down": 1280,
+        "through_gate": 1280,
+        "through_down": 1280,
+        "fetch": 1280,
+        "fetch_wob": 0,
+        "fetch_router": 0,
+        "fetch_gate": 114,
+        "fg": 0,
+        "fg_wob": 0,
+        "fg_mix": 0,
+        "fg_publish": 0,
+        "fg_router": 0,
+        "fg_select": 0,
+        "fg_transform": 0,
+        "fg_gate": 0,
+        "sh": 1280,
+        "sh_wob": 0,
+        "sh_mix": 0,
+        "sh_publish": 0,
+        "sh_router": 0,
+        "sh_select": 1280,
+        "sh_transform": 1273,
+        "sh_gate": 114,
+        "mix": 1280,
+        "publish": 1280,
+        "select": 1280,
+        "transform": 1280
+      }
+    },
+    "8192": {
+      "opt43_ms": {
+        "wob": 2.24619209375,
+        "router": 1.02469715625,
+        "gate": 15.75615325,
+        "down": 8.68461459375,
+        "through_gate": 22.43625984375,
+        "through_down": 31.1250194375,
+        "fetch": 1.38605721875,
+        "fetch_wob": 0,
+        "fetch_router": 0.000003,
+        "fetch_gate": 0.008985,
+        "fg": 0,
+        "fg_wob": 0,
+        "fg_mix": 0,
+        "fg_publish": 0,
+        "fg_router": 0,
+        "fg_select": 0,
+        "fg_transform": 0,
+        "fg_gate": 0,
+        "sh": 1.38605721875,
+        "sh_wob": 0,
+        "sh_mix": 0,
+        "sh_publish": 0,
+        "sh_router": 0.000003,
+        "sh_select": 0.67306403125,
+        "sh_transform": 0.6952191875,
+        "sh_gate": 0.008985,
+        "mix": 0.99733209375,
+        "publish": 1.683611125,
+        "select": 0.67462203125,
+        "transform": 0.7561751875
+      },
+      "opt45_ms": {
+        "wob": 2.242713,
+        "router": 0.993238,
+        "gate": 15.6057191875,
+        "down": 8.708054125,
+        "through_gate": 22.18461225,
+        "through_down": 30.896721375,
+        "fetch": 1.385759,
+        "fetch_wob": 0,
+        "fetch_router": 0,
+        "fetch_gate": 0.006653,
+        "fg": 0,
+        "fg_wob": 0,
+        "fg_mix": 0,
+        "fg_publish": 0,
+        "fg_router": 0,
+        "fg_select": 0,
+        "fg_transform": 0,
+        "fg_gate": 0,
+        "sh": 1.385759,
+        "sh_wob": 0,
+        "sh_mix": 0,
+        "sh_publish": 0,
+        "sh_router": 0,
+        "sh_select": 0.66563,
+        "sh_transform": 0.704879,
+        "sh_gate": 0.006653,
+        "mix": 0.77983,
+        "publish": 1.63374603125,
+        "select": 0.665964,
+        "transform": 0.75316403125
+      },
+      "opt45_nonzero": {
+        "wob": 1280,
+        "router": 1280,
+        "gate": 1280,
+        "down": 1280,
+        "through_gate": 1280,
+        "through_down": 1280,
+        "fetch": 1280,
+        "fetch_wob": 0,
+        "fetch_router": 0,
+        "fetch_gate": 110,
+        "fg": 0,
+        "fg_wob": 0,
+        "fg_mix": 0,
+        "fg_publish": 0,
+        "fg_router": 0,
+        "fg_select": 0,
+        "fg_transform": 0,
+        "fg_gate": 0,
+        "sh": 1280,
+        "sh_wob": 0,
+        "sh_mix": 0,
+        "sh_publish": 0,
+        "sh_router": 0,
+        "sh_select": 1280,
+        "sh_transform": 1277,
+        "sh_gate": 110,
+        "mix": 1280,
+        "publish": 1280,
+        "select": 1280,
+        "transform": 1280
+      }
+    }
+  },
+  "historical_short_reference": {
+    "name": "TensorFold 83b5, router counts, 32K pool, single lane",
+    "stage_ms_tf_vs_opt45": {
+      "experts": [
+        22.302966806451614,
+        24.202786838709677,
+        1.899820032258063
+      ],
+      "projection": [
+        6.778485516129032,
+        6.509795032258064,
+        -0.2686904838709676
+      ],
+      "draft": [
+        3.265554483870968,
+        3.788556322580645,
+        0.5230018387096771
+      ],
+      "communication": [
+        1.9336319677419356,
+        1.6641672258064517,
+        -0.26946474193548386
+      ],
+      "residual": [
+        1.8426002258064516,
+        2.3347581612903228,
+        0.4921579354838712
+      ],
+      "uncovered": [
+        0.8132335161290323,
+        1.953936258064516,
+        1.1407027419354838
+      ],
+      "other": [
+        6.484243258064516,
+        7.886405096774193,
+        1.4021618387096773
+      ],
+      "total": [
+        43.420715774193546,
+        48.34040493548387,
+        4.9196891612903215
+      ]
+    }
+  },
+  "rotating": {
+    "gate": {
+      "hb6_us": [
+        395.646,
+        392.679
+      ],
+      "hb5_us": [
+        360.843,
+        353.191
+      ],
+      "mix_ms_40_delta": -0.1561600000000017
+    },
+    "down": {
+      "hb6_us": [
+        207.254,
+        207.702
+      ],
+      "hb5_us": [
+        210.694,
+        208.322
+      ],
+      "mix_ms_40_delta": -0.004639999999999645
+    },
+    "draft_hb8_us": [
+      215.458,
+      224.212
+    ],
+    "probes": {
+      "gate": "gate",
+      "main_down": "down",
+      "draft_down": "down-all",
+      "mix": "scatter"
+    }
+  },
+  "registers": {
+    "down_fused_hb8_draft": [
+      62,
+      70
+    ],
+    "down_fused_hb6": [
+      64,
+      64
+    ],
+    "down_fused_hb5": [
+      64,
+      64
+    ],
+    "lf_overlap_mix": [
+      38,
+      38
+    ],
+    "gate_split4_6": [
+      80,
+      80
+    ],
+    "gate_split4_5": [
+      80,
+      80
+    ],
+    "attend_tc16_fused": [
+      128,
+      128
+    ],
+    "mat_main_proj_6": [
+      64,
+      64
+    ],
+    "mat_head_tp_6": [
+      64,
+      64
+    ],
+    "mat_head_tp_5": [
+      64,
+      64
+    ],
+    "f16mv_tp_eng": [
+      53,
+      53
+    ],
+    "f16mv_router_96": [
+      38,
+      38
+    ]
+  },
+  "units": "Seven stages use 31 complete six-row GPU intervals in ms per step. Pairs are [opt43, opt45], triples add opt45 minus opt43. Kernel times include concurrent work. Client interval includes tail. TF uses [TF, opt45, opt45 minus TF]. Window data covers 32 complete six-row passes (1,280 layers). Rotating kernel weights use 32 HB6 and 8 HB5 layers for extrapolation.",
+  "launch_grids": {
+    "gate": [
+      "9x160x2",
+      "9x8x40"
+    ],
+    "down": "40x40x1",
+    "draft_down": "40x19x1",
+    "mix": "160x1x1"
+  }
+}

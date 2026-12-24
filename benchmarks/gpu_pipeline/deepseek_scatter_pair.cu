@@ -22,6 +22,37 @@ static void launch(CUmodule mod, string name, int x, int r, int block, vector<P>
   for (auto &a : args) params.push_back(&a);
   CU(cuLaunchKernel(fn, x, r, 1, block, 1, 1, 0, nullptr, params.data(), nullptr));
 }
+// Reuse the scratch after L2 discard. Only the 25 result values per row
+// and the reset ticket are observable after the final CTA.
+static bool check_mix(CUmodule old, CUmodule next) {
+  vector<uint16_t> x(6 * 4 * H), fn(24 * 4 * H);
+  vector<float> base(24), scale{0.5f, 0.75f, 1.f}, ref(150), out(150);
+  for (auto &v : fn) v = bf(sample());
+  for (auto &v : base) v = sample();
+  P input = alloc(x.size() * 2), weights = alloc(fn.size() * 2);
+  P bias = alloc(96), scales = alloc(12), partial = alloc(160 * 6 * 32 * 4);
+  P ticket = alloc(4), result = alloc(150 * 4);
+  put(weights, fn);
+  put(bias, base);
+  put(scales, scale);
+  for (int i = 0; i < 2; ++i) {
+    for (auto &v : x) v = bf(sample());
+    put(input, x);
+    for (auto mod : {old, next}) {
+      CU(cuMemsetD32(result, 0x7fc00000, 150));
+      launch(mod, "lf_overlap_mix", 160, 1, 192,
+             {input, weights, bias, scales, partial, ticket, result});
+      unsigned count;
+      CU(cuMemcpyDtoH(out.data(), result, 150 * 4));
+      CU(cuMemcpyDtoH(&count, ticket, 4));
+      if (count || !all_of(out.begin(), out.end(), [](float v) { return isfinite(v); }))
+        return false;
+      if (mod == old) ref = out;
+      else if (memcmp(ref.data(), out.data(), 150 * 4)) return false;
+    }
+  }
+  return true;
+}
 int main(int argc, char **argv) {
   if (argc != 3) return 1;
   CU(cuInit(0));
@@ -91,6 +122,9 @@ int main(int argc, char **argv) {
       if (!standalone || xr != out || !reset || !(rel < 0.001)) failed = 1;
     }
   }
+  bool mix_equal = check_mix(old, next);
+  printf("lf_overlap_mix_equal=%d\n", mix_equal);
+  if (!mix_equal) failed = 1;
   for (auto m : pool) CU(cuMemFree(m.p));
   CU(cuModuleUnload(next));
   CU(cuModuleUnload(old));
