@@ -3,6 +3,7 @@
 /// contiguous shard payloads once. No files are opened in the routed MLP.
 priv struct GPU {
   pf : PrefillPlan
+  dec : DecodePlan
   lanes : Array[Map[String, @device.KernelArgument]]
   mut tier : @tier.Pool?
   large : FixedArray[Bool]
@@ -162,6 +163,8 @@ fn GPU::emit(
       symbol.has_prefix("swiglu_transform") ||
       symbol == "pack_hx_e4_sh_down" ||
       symbol == "combine_tp_shared" ||
+      symbol == "init_oa_shared" ||
+      symbol == "tp_sum_dec_finish_scatter" ||
       symbol == "tp_sum_dec_add" ||
       symbol.has_prefix("tp_sum_pack_") ||
       symbol.has_prefix("tp_sum_add_") ||
@@ -329,6 +332,8 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
     g.buffer("mtp_token", 5 * 4 * 4)
     g.buffer("mtp_ids", (6 + 5) * 4)
     g.buffer("tp_rx", 8)
+    g.buffer("hx_down", 6 * 7 * 1152 * 2)
+    g.buffer("kv_split_buf", 6 * 4 * 32 * 514 * 4)
     for m in 0..<3 {
       g.buffer("mtp_ring\{m}", RING_BYTES)
     }

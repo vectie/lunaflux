@@ -20,8 +20,16 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
     g.project(a + "wkv", "in", "kv", 5120, 512)
     g.run("mtp_norm_dkv", 1, ["token", "kv", a + "kv_norm.weight", "mtp_dkv"])
     g.run(
-      if g.tp >= 0 { "mtp_attend_quad" } else { "mtp_attend" },
-      if g.tp >= 0 { 8 } else { 64 },
+      if g.tp >= 0 {
+        "mtp_attend_quad"
+      } else {
+        "mtp_attend"
+      },
+      if g.tp >= 0 {
+        8
+      } else {
+        64
+      },
       ["token", "q", "mtp_ring\{m}", "mtp_dkv", a + "attn_sink", "attention"],
     )
     g.project(a + "wo_a", "attention", "oa", 4096, 1024, slots=8)
@@ -41,36 +49,68 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
       [g.shard, f, "ids", "in", "hx", "token"],
       slots=14,
     )
-    g.rows = 15 * 4
-    g.run(
-      "mat_moe_gu_hb8",
-      9,
-      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "split"],
-      slots=2,
-    )
-    g.rows = 16
-    g.run(
-      "mat_shared_5_hb8",
-      9,
-      [g.shard, f, "hx", "shared_split", "link"],
-      slots=2,
-    )
-    g.rows = 5
-    g.run(
-      "mat_gu_merge_swiglu_transform",
-      9,
-      [g.shard, f, "ids", "split", "shared_split", "hx", "link"],
-      slots=7,
-    )
+    let down_hx = if g.dec.fused_gate_up {
+      g.rows = 15
+      g.run(
+        "mat_moe_gu_fused_hb8",
+        9,
+        [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "hx_down", "link"],
+        slots=1,
+      )
+      g.rows = 16
+      g.run(
+        "mat_shared_5_hb8",
+        9,
+        [g.shard, f, "hx", "shared_split", "link"],
+        slots=2,
+      )
+      g.rows = 5
+      g.run("mat_shared_gu_swiglu_transform", 9, [
+        g.shard,
+        f,
+        "shared_split",
+        "hx_down",
+        "link",
+      ])
+      "hx_down"
+    } else {
+      g.rows = 15 * 4
+      g.run(
+        "mat_moe_gu_hb8",
+        9,
+        [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "split"],
+        slots=2,
+      )
+      g.rows = 16
+      g.run(
+        "mat_shared_5_hb8",
+        9,
+        [g.shard, f, "hx", "shared_split", "link"],
+        slots=2,
+      )
+      g.rows = 5
+      g.run(
+        "mat_gu_merge_swiglu_transform",
+        9,
+        [g.shard, f, "ids", "split", "shared_split", "hx", "link"],
+        slots=7,
+      )
+      "hx"
+    }
     g.rows = 15
     g.run(
       "mat_moe_hb8",
       40,
-      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "partial", "link"],
+      [g.shard, f, "u_eid", "u_count", "u_slots", down_hx, "partial", "link"],
       slots=1,
     )
     g.rows = 4
-    g.run("mat_shared_5_hb8", 40, [g.shard, f, "hx", "split", "link"], slots=1)
+    g.run(
+      "mat_shared_5_hb8",
+      40,
+      [g.shard, f, down_hx, "split", "link"],
+      slots=1,
+    )
     g.rows = 5
     g.run("combine_tp_shared", 40, [
       g.shard,
@@ -80,8 +120,7 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
       "prob",
       "oa_sum",
     ])
-    g.exchange("tp_sum", "oa_sum")
-    g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
+    g.exchange_scatter("oa_sum", None)
   }
   g.shard = "shard39"
   g.run("collapse", 1, ["x", "mix", "mtp.2.norm.weight", "in"])
@@ -94,16 +133,29 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
     ["shard39", "head", "hx", "head_out", "link"],
     reuse=5,
   )
+  let markov_fp8 = g.dec.markov_fp8 && g.regions.get("fp8/markov_w2") is Some(_)
   for r in 0..<5 {
-    g.run(
-      "markov_bias_\{r}",
-      (64640 + 255) / 256,
-      [
-        "mtp_ids", "mtp.2.markov_head.markov_w1.weight", "mtp.2.markov_head.markov_w2.weight",
-        "head_out",
-      ],
-      reuse=5,
-    )
+    if markov_fp8 {
+      g.run(
+        "markov_bias_fp8_\{r}",
+        (64640 + 255) / 256,
+        [
+          "mtp_ids", "mtp.2.markov_head.markov_w1.weight", "fp8/markov_w2", "fp8/markov_w2_scale",
+          "head_out",
+        ],
+        reuse=5,
+      )
+    } else {
+      g.run(
+        "markov_bias_\{r}",
+        (64640 + 255) / 256,
+        [
+          "mtp_ids", "mtp.2.markov_head.markov_w1.weight", "mtp.2.markov_head.markov_w2.weight",
+          "head_out",
+        ],
+        reuse=5,
+      )
+    }
     g.run("markov_pick_\{r}", 1, ["link", "head_out", "mtp_ids"], reuse=5)
   }
   let q = g.ctx.create_ordered_kernel_executor(

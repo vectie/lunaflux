@@ -43,6 +43,22 @@ fn GPU::project(
       )
       return
     }
+    // Opt-in sharded replicated wq_a (640 outputs/rank + 7.6 KB RoCE allgather).
+    if g.tp >= 0 &&
+      g.dec.shard_replicated &&
+      slots == 1 &&
+      k == 5120 &&
+      n == 1280 &&
+      g.bits.get(w).unwrap_or(10) == 10 {
+      g.run(
+        "mat_wqa_shard_\{g.rows}_hb10",
+        5,
+        [g.shard, w, "hx", y, "link"],
+        reuse=g.rows,
+      )
+      g.run("tp_allgather_wqa", 1, ["link", y, "token"], reuse=g.rows)
+      return
+    }
     let width = if slots == 14 || n == 32768 { n / 2 } else { n }
     let parts = if slots == 8 || (slots == 1 && n <= 5120) { 16 } else { 4 }
     let reuse = if g.rows >= 2 && g.rows <= 6 && (slots == 1 || slots == 8) {
@@ -76,8 +92,7 @@ fn GPU::project(
       slots~,
     )
     if k == 8192 {
-      g.exchange("tp_sum", "oa_sum")
-      g.run("mat_finish_scatter", 40, [g.shard, w, "oa_sum", "x", "mix"])
+      g.exchange_scatter("oa_sum", Some(w))
     }
     return
   }

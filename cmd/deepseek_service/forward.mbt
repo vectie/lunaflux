@@ -101,6 +101,33 @@ fn GPU::exchange(g : GPU, symbol : String, key : String) -> Unit raise {
 }
 
 ///|
+/// Fused FP32 decode all-reduce + HC scatter (eliminates 86 launches/step + oa_sum reload).
+fn GPU::exchange_scatter(g : GPU, key : String, weight : String?) -> Unit raise {
+  if g.tp >= 0 && g.rows <= 6 && g.dec.fused_tp_scatter {
+    g.run("tp_sum_pack_0", 10, ["link", "token", key])
+    g.emit("tp_publish_f32", 1, ["link", "tp_rx"], g.rows, 1, false)
+    match weight {
+      Some(w) =>
+        g.run("tp_sum_dec_finish_scatter", 40, [
+          g.shard,
+          w,
+          "tp_rx",
+          key,
+          "x",
+          "mix",
+        ])
+      None => g.run("tp_sum_dec_scatter", 20, ["tp_rx", key, "x", "mix"])
+    }
+  } else {
+    g.exchange("tp_sum", key)
+    match weight {
+      Some(w) => g.run("mat_finish_scatter", 40, [g.shard, w, key, "x", "mix"])
+      None => g.run("scatter_f32", 20, ["x", "mix", key])
+    }
+  }
+}
+
+///|
 fn GPU::branch(g : GPU, p : String, which : String) -> Unit raise {
   let key = p + "hc_" + which
   g.run("collapse", 1, ["x", "mix", p + which + "_norm.weight", "in"])
@@ -116,7 +143,14 @@ fn GPU::branch(g : GPU, p : String, which : String) -> Unit raise {
     g.rows <= 6 &&
     g.pf.dense_tiles &&
     g.regions.get(packed) is Some(_) {
-    g.emit("mix_bf16_dec_split16", 3, ["x", packed, "mix_tmp", "token"], 16, 1, false)
+    g.emit(
+      "mix_bf16_dec_split16",
+      3,
+      ["x", packed, "mix_tmp", "token"],
+      16,
+      1,
+      false,
+    )
     g.run("mix_split16", 1, [key + "_base", key + "_scale", "mix_tmp", "mix"])
   } else if g.tp >= 0 || g.rows > 1 {
     g.run("mix_logits_n", 25, ["x", key + "_fn", "mix", "token"], reuse=g.rows)
@@ -146,7 +180,18 @@ fn GPU::plan(
     rows != 8
   let tag = if is_dyn { "dyn:" } else { "" }
   let direct = g.batch.second >= 0 || pos + rows <= DIRECT_KEYS
-  let key = "\{tag}\{depth}/\{direct}/\{g.lane}/\{g.batch.second}/\{rows}/\{sparse}/\{head}/\{g.large[g.lane]}/\{fault}"
+  let pos_band = if rows > 6 {
+    3
+  } else if pos < 128 {
+    0
+  } else if pos + rows <= 512 {
+    1
+  } else if pos + rows <= 1024 {
+    2
+  } else {
+    3
+  }
+  let key = "\{tag}\{depth}/\{direct}/\{pos_band}/\{g.lane}/\{g.batch.second}/\{rows}/\{sparse}/\{head}/\{g.large[g.lane]}/\{fault}"
   if g.graphs.get(key) is Some(q) {
     if fault {
       g.run_shortlists(key, rows, pos)
@@ -256,6 +301,7 @@ fn GPU::plan(
         None
       },
       replay_decoder(l, depth),
+      pos,
     )
     g.experts(p)
     if g.tp >= 0 && l >= 37 {

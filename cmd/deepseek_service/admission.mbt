@@ -191,7 +191,18 @@ async fn serve(
             @async.with_task_group(group => {
               group.spawn_bg(() => g.prefill.watch(lane, c), no_wait=true)
               generate(
-                g, t, spec, c, chat, port, ids, images, plan, lane, scope, user_start.val,
+                g,
+                t,
+                spec,
+                c,
+                chat,
+                port,
+                ids,
+                images,
+                plan,
+                lane,
+                scope,
+                user_start.val,
               )
             })
           } catch {

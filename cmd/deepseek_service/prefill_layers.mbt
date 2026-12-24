@@ -84,6 +84,7 @@ fn GPU::attention(
   direct : Bool,
   boundary : String?,
   replay : Bool,
+  pos : Int32,
 ) -> Unit raise {
   guard !replay || (g.rows == KEEP && l >= 20) else {
     fail("invalid decoder replay extent")
@@ -121,7 +122,7 @@ fn GPU::attention(
   if !replay {
     g.compress(l, src, a)
   }
-  if sparse && index_layer(l) {
+  if sparse && index_layer(l) && !g.dec.can_skip_indexer(l, pos, g.rows) {
     g.project(a + "indexer.wq_b", "qa", "iq", 1280, 4096)
     g.run("index_rotate", 32, ["token", "iq"])
     if g.tp >= 0 && g.rows >= KEEP {
@@ -220,31 +221,43 @@ fn GPU::attention(
     g.launches.clear()
   }
   let tc_attn = g.tp >= 0 && g.rows >= KEEP
-  g.run(
-    if tc_attn && g.pf.resident_attention && g.batch.second < 0 {
-      if replay {
-        "attend_replay_resident"
+  if g.tp >= 0 && g.rows <= 6 && !replay && g.dec.split_kv > 1 && pos >= 128 {
+    g.run("attend_decode_splitkv", 8 * g.dec.split_kv, [
+      "token", "q", window_arg, cache, "sel", "kv_split_buf",
+    ])
+    g.run(
+      "attend_decode_splitkv_merge",
+      8,
+      ["token", a + "attn_sink", "kv_split_buf", "attention"],
+      slots=g.dec.split_kv,
+    )
+  } else {
+    g.run(
+      if tc_attn && g.pf.resident_attention && g.batch.second < 0 {
+        if replay {
+          "attend_replay_resident"
+        } else {
+          "attend_resident"
+        }
+      } else if replay {
+        "attend_replay_tc32"
+      } else if tc_attn {
+        "attend_tc32"
+      } else if g.tp >= 0 && g.rows <= 6 {
+        "attend_decode_quad"
       } else {
-        "attend_resident"
-      }
-    } else if replay {
-      "attend_replay_tc32"
-    } else if tc_attn {
-      "attend_tc32"
-    } else if g.tp >= 0 && g.rows <= 6 {
-      "attend_decode_quad"
-    } else {
-      "attend"
-    },
-    if replay || tc_attn {
-      1
-    } else if g.tp >= 0 && g.rows <= 6 {
-      8
-    } else {
-      64
-    },
-    ["token", "q", window_arg, cache, a + "attn_sink", "sel", "attention"],
-  )
+        "attend"
+      },
+      if replay || tc_attn {
+        1
+      } else if g.tp >= 0 && g.rows <= 6 {
+        8
+      } else {
+        64
+      },
+      ["token", "q", window_arg, cache, a + "attn_sink", "sel", "attention"],
+    )
+  }
   if wide {
     g.emit("window_end", 1, ["token", "linear_kv", win], 1024, 1, false)
   }
@@ -283,78 +296,44 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
       reuse=g.rows,
     )
   }
-  g.run("select6", 1, [
-    "router",
-    f + "gate.bias",
-    "ids",
-    "prob",
-    f + "gate.bias_vl",
-    "token",
-  ])
   let tile = g.pf.expert_tile(g.rows, g.batch.second >= 0)
-  if g.tp >= 0 {
+  if g.tp >= 0 && g.rows <= 6 && g.dec.fused_router_group {
     g.run(
-      expert_group_symbol(g.rows, tile),
+      "select6_group",
       1,
-      ["ids", "u_eid", "u_count", "u_slots", "token"],
+      [
+        "router",
+        f + "gate.bias",
+        "ids",
+        "prob",
+        f + "gate.bias_vl",
+        "u_eid",
+        "u_count",
+        "u_slots",
+        "token",
+      ],
       reuse=g.rows,
     )
+  } else {
+    g.run("select6", 1, [
+      "router",
+      f + "gate.bias",
+      "ids",
+      "prob",
+      f + "gate.bias_vl",
+      "token",
+    ])
+    if g.tp >= 0 {
+      g.run(
+        expert_group_symbol(g.rows, tile),
+        1,
+        ["ids", "u_eid", "u_count", "u_slots", "token"],
+        reuse=g.rows,
+      )
+    }
   }
   if g.tp >= 0 && g.rows <= 6 {
-    let saved = g.rows
-    g.run(
-      "transform_h",
-      5120 / 128,
-      [g.shard, f, "ids", "in", "hx", "token"],
-      slots=14,
-    )
-    let rhb = g.bits.get(f).unwrap_or(6)
-    g.rows = saved * 6 * 4
-    g.run(
-      "mat_moe_gu_hb\{rhb}",
-      9,
-      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "split"],
-      slots=2,
-    )
-    g.rows = 16
-    g.run(
-      "mat_shared_\{saved}_hb10",
-      9,
-      [g.shard, f, "hx", "shared_split", "link"],
-      slots=2,
-    )
-    g.rows = saved
-    g.run(
-      "mat_gu_merge_swiglu_transform",
-      9,
-      [g.shard, f, "ids", "split", "shared_split", "hx", "link"],
-      slots=7,
-    )
-    g.rows = saved * 6
-    g.run(
-      "mat_moe_hb\{rhb}",
-      40,
-      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "partial", "link"],
-      slots=1,
-    )
-    g.rows = 4
-    g.run(
-      "mat_shared_\{saved}_hb10",
-      40,
-      [g.shard, f, "hx", "split", "link"],
-      slots=1,
-    )
-    g.rows = saved
-    g.run("combine_tp_shared", 40, [
-      g.shard,
-      f,
-      "split",
-      "partial",
-      "prob",
-      "oa_sum",
-    ])
-    g.exchange("tp_sum", "oa_sum")
-    g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
+    g.decode_experts(f)
     return
   }
   if g.tp >= 0 && g.rows >= 7 {

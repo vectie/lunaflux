@@ -81,9 +81,11 @@ async fn main {
         fail("Invalid LUNAFLUX_PARALLEL")
       }
       let pf = prefill_plan(mode == "serve-tp")
+      let dec = decode_plan(mode == "serve-tp")
       let gpu : GPU = {
         lanes: [Map([])],
         pf,
+        dec,
         tier: None,
         large: FixedArray::make(width, false),
         book: None,
@@ -153,6 +155,7 @@ async fn main {
         probe_wire(gpu)
         gpu.load(root, files, rank)
         gpu.pack_prefill()
+        gpu.pack_decode()
         peer.write(b"OK")
         guard peer.read_exactly(2) == b"OK" else { fail("TP load failed") }
         gpu.resume_prefixes(peer)

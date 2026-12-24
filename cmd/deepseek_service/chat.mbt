@@ -309,14 +309,14 @@ async fn generate(
   let mut pending = []
   let mut reason = "length"
   let ready = []
-  let speculative = g.tp >= 0 &&
-    @env.get_env_var("LUNAFLUX_SPECULATIVE") != Some("0")
+  let speculative = g.dec.speculative
   let drafts = @draft.CopyFirstDrafter::new()
   let scratch = FixedArray::make(5, 0)
   let inputs = FixedArray::make(6, 0)
   let committed = FixedArray::make(6, 0)
   let mut proposed = 0
   let mut accepted = 0
+  let mut last_accepted = 5
   let mut steps = 0
   while output.length() < limit {
     g.prefill.check_client(lane)
@@ -369,7 +369,13 @@ async fn generate(
         let copied = drafts.propose(history[text_start:], [], scratch)
         let fallback = if copied == 0 && left > 1 && base > 0 {
           ignore(t.prefetch(history))
-          dspark_draft(g, peer, token, base)
+          dspark_draft(
+            g,
+            peer,
+            token,
+            base,
+            max_width=g.dec.adaptive_dspark_width(last_accepted),
+          )
         } else {
           []
         }
@@ -397,6 +403,7 @@ async fn generate(
         }
         steps += 1
         proposed += batch.length() - 1
+        last_accepted = n - 1
         rewind(history, base + n)
         for i in 0..<n {
           ready.push(committed[n - i - 1])
