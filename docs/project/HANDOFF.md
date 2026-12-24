@@ -1,5 +1,40 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-24 · opt31 idle failure on paired GB10
+
+[Single-pass measurements and recovery evidence](../DEEPSEEK_1214_OPT30_OPT31_20261224.md).
+
+Hold opt31. One four-token stream on compact lane 1 ended with a neural
+verification and no subsequent work. Rank 1 stayed at 96% GPU utilization,
+logged Xid 43 after about 12 seconds and exited with SIGABRT. Rank 0 still
+reported 200 and no work at 62 seconds. The next inference failed with
+RoCE completion status 12. opt30 passed the same check on unchanged
+processes. Ensure the peer leaves the GPU wait before an unbounded idle
+period. Test a real request after idle, including cancellation and slow
+readers. A rank-zero status response alone misses this failure.
+
+The 8K opt31 decode had two memcpy-to-embed gaps of 54.3 and 81.9 ms.
+Trace host submissions at both boundaries before attributing the regression
+to steady-state attention. The paired clocks differed by about 10.55 s.
+Keep latency measurements within one clock domain.
+
+## 2026-12-24 · opt31 architecture review, before paired testing
+
+At `0a3aaf47a`, native checking, 73 focused tests and sm_121a compilation
+passed. No paired run or deployment. Two cases need direct verification.
+
+- After neural verification, rank 1 immediately calls verify_descriptor
+  again. Compact lanes can finish without sending RELEASE. The GPU waits
+  in exchange_pair with a 30 billion cycle trap. Check normal EOS,
+  cancellation and a stalled reader followed by idle time and a new
+  request on another lane. Hand the peer back to TCP before an unbounded
+  wait. Both peers still use the LFV9 marker with capability word 2.
+- Keep optional FP8 KV off while testing prefix restore and lane reuse.
+  BF16 allocations remain. Eight paged lanes add 1,402,368,000 bytes per
+  rank for FP8 windows and compressed rows. The pager registers only the
+  original planes and sides. Verify a restored prefix against a cold
+  request after switching lanes before enabling the FP8 read path.
+
 ## 2026-12-24 · opt29 on paired GB10
 
 [Two decode windows, kernel counts and comparison with opt28](../DEEPSEEK_1214_OPT29_20261224.md).
