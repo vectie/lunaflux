@@ -382,10 +382,6 @@ fn GPU::attention(
     }
   }
   g.project(a + "wo_a", "attention", "oa", 4096, 1024, slots=8)
-  if g.tp >= 0 && g.rows == 6 && g.dec.prefetch_f {
-    let f = p + "ffn."
-    g.emit("lf_prefetch_f", 3, [g.shard, f, f + "gate.weight"], 1, 1, false)
-  }
   g.project(a + "wo_b", "oa", "out", 8192, 5120)
   if g.tp < 0 {
     g.run("scatter", 20, ["x", "mix", "out"])
@@ -394,8 +390,11 @@ fn GPU::attention(
 
 ///|
 fn GPU::experts(g : GPU, p : String) -> Unit raise {
-  g.branch(p, "ffn")
   let f = p + "ffn."
+  if g.tp >= 0 && g.rows == 6 && g.dec.prefetch_f {
+    g.emit("lf_prefetch_f", 3, [g.shard, f, f + "gate.weight"], 1, 1, false)
+  }
+  g.branch(p, "ffn")
   // Keep the logits in FP32 through selection. Rounding a near tie to
   // BF16 before adding the correction bias changes the expert set.
   if g.tp >= 0 && g.rows >= KEEP {
