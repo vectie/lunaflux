@@ -335,8 +335,8 @@ fn attention_tc32() -> String {
     $|    float ms[4],ls[4];
     $|    #pragma unroll
     $|    for(int s=0;s<4;s++){
-    $|      const volatile float* p=buf+(long long)((blockIdx.y*4+s)*32+h)*514;
-    $|      ms[s]=p[512]; ls[s]=p[513];
+    $|      const float* p=buf+(long long)((blockIdx.y*4+s)*32+h)*514;
+    $|      ms[s]=ld_cg(p+512); ls[s]=ld_cg(p+513);
     $|      m=fmaxf(m,ms[s]);
     $|    }
     $|    float sum=expf(sink[h0+tid]-m);
@@ -360,11 +360,11 @@ fn attention_tc32() -> String {
     $|    for(int s=0;s<4;s++){
     $|      float w=smem.mult[a][s];
     $|      if(w>0.f){
-    $|        const volatile float* p=buf+(long long)((blockIdx.y*4+s)*32+h)*514;
-    $|        z0=fmaf(w,p[tid],z0);
-    $|        z1=fmaf(w,p[tid+128],z1);
-    $|        z2=fmaf(w,p[tid+256],z2);
-    $|        z3=fmaf(w,p[tid+384],z3);
+    $|        const float* p=buf+(long long)((blockIdx.y*4+s)*32+h)*514;
+    $|        z0=fmaf(w,ld_cg(p+tid),z0);
+    $|        z1=fmaf(w,ld_cg(p+tid+128),z1);
+    $|        z2=fmaf(w,ld_cg(p+tid+256),z2);
+    $|        z3=fmaf(w,ld_cg(p+tid+384),z3);
     $|      }
     $|    }
     $|    y[a*512+tid]=B(z0);

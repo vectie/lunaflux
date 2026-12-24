@@ -141,7 +141,12 @@ fn GPU::init_lanes(g : GPU, width : Int32, paged~ : Bool) -> Unit raise {
 /// a peer exchange. Both ranks switch the private views together.
 async fn GPU::enter(g : GPU, lane : Int32) -> Unit {
   if g.lanes.length() > 1 {
-    @async.sleep(g.ingress.take_tick_ms())
+    let tick = g.ingress.take_tick_ms()
+    if tick > 0 {
+      @async.sleep(tick)
+    } else if g.share.active > 1 {
+      @async.sleep(0)
+    }
   }
   g.step.acquire()
   g.lane = lane

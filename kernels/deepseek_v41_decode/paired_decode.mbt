@@ -490,13 +490,13 @@ fn paired_decode() -> String {
     $|    for(int q=0;q<4;q++){
     $|      int c=base+32*q+lane;
     $|      if(shared){
-    $|        const volatile float* gp=dense+(r*32)*1152+c;
+    $|        const float* gp=dense+(r*32)*1152+c;
     $|        #pragma unroll
-    $|        for(int s=0;s<16;s++){gv[q]+=gp[s*1152];uv[q]+=gp[(s+16)*1152];}
+    $|        for(int s=0;s<16;s++){gv[q]+=ld_cg(gp+s*1152);uv[q]+=ld_cg(gp+(s+16)*1152);}
     $|      }else{
-    $|        const volatile float* gp=dst+(14*r+slot*2)*4*1152+c;
-    $|        gv[q]=gp[0]+gp[1152]+gp[2304]+gp[3456];
-    $|        uv[q]=gp[4608]+gp[5760]+gp[6912]+gp[8064];
+    $|        const float* gp=dst+(14*r+slot*2)*4*1152+c;
+    $|        gv[q]=ld_cg(gp+0)+ld_cg(gp+1152)+ld_cg(gp+2304)+ld_cg(gp+3456);
+    $|        uv[q]=ld_cg(gp+4608)+ld_cg(gp+5760)+ld_cg(gp+6912)+ld_cg(gp+8064);
     $|      }
     $|    }
     $|    wht_reg(gv);
@@ -557,11 +557,11 @@ fn paired_decode() -> String {
     $|  __threadfence();
     $|  float t[8]={};
     $|  if(lane<25){
-    $|    const volatile float* a=partial+32*warp+lane;
+    $|    const float* a=partial+32*warp+lane;
     $|    #pragma unroll 2
     $|    for(int j=0;j<160;j+=8){
     $|      #pragma unroll
-    $|      for(int l=0;l<8;l++)t[l]+=a[(j+l)*192];
+    $|      for(int l=0;l<8;l++)t[l]+=ld_cg(a+(j+l)*192);
     $|    }
     $|  }
     $|  float z=((t[0]+t[1])+(t[2]+t[3]))+((t[4]+t[5])+(t[6]+t[7]));
@@ -640,8 +640,8 @@ fn paired_decode() -> String {
     $|    #pragma unroll
     $|    for(int q=0;q<4;q++){
     $|      int c=base+32*q+lane;
-    $|      const volatile float* src=sh_tmp+(long long)(r*4)*H+c;
-    $|      t[q]=src[0]+src[H]+src[2*H]+src[3*H];
+    $|      const float* src=sh_tmp+(long long)(r*4)*H+c;
+    $|      t[q]=ld_cg(src)+ld_cg(src+H)+ld_cg(src+2*H)+ld_cg(src+3*H);
     $|    }
     $|    #pragma unroll
     $|    for(int dd=1;dd<32;dd*=2){
@@ -718,8 +718,8 @@ fn paired_decode() -> String {
     $|    #pragma unroll
     $|    for(int q=0;q<4;q++){
     $|      int c=base+32*q+lane;
-    $|      const volatile float* src=sh_tmp+(long long)(r*4)*H+c;
-    $|      t[q]=src[0]+src[H]+src[2*H]+src[3*H];
+    $|      const float* src=sh_tmp+(long long)(r*4)*H+c;
+    $|      t[q]=ld_cg(src)+ld_cg(src+H)+ld_cg(src+2*H)+ld_cg(src+3*H);
     $|    }
     $|    #pragma unroll
     $|    for(int dd=1;dd<32;dd*=2){

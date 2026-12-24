@@ -21,6 +21,12 @@ fn branches() -> String {
     $|  return r;
     $|}
     $|__device__ float sig(float x){ return 1.f/(1.f+expf(-x)); }
+    $|// L2-coherent GPU-scope float load (bypasses L1 without emitting system-scope LDG.E.STRONG.SYS).
+    $|__device__ __forceinline__ float ld_cg(const float* p){
+    $|  float v;
+    $|  asm volatile("ld.global.cg.f32 %0, [%1];" : "=f"(v) : "l"(p));
+    $|  return v;
+    $|}
     $|// W2 trellises are sharded along K. SU retains both 1152-channel halves.
     $|// Clip before SwiGLU, round the product to BF16 before the SU scale.
     $|__device__ __forceinline__ float down_input(B gate,B up,__half su){

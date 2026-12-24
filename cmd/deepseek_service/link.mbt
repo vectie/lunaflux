@@ -12,6 +12,7 @@ priv struct Tables {
   cache_vals : Array[FixedArray[Byte]]
   raw_buf : FixedArray[Byte]
   eng_bufs : Array[FixedArray[Byte]]
+  idx_buf : FixedArray[Int32]
 }
 
 ///|
@@ -70,6 +71,7 @@ fn Tables::open(
       FixedArray::make(6 * 12288, b'\x00'),
       FixedArray::make(6 * 12288, b'\x00'),
     ],
+    idx_buf: FixedArray::make(6 * 24, 0),
   }
 }
 
@@ -102,6 +104,84 @@ fn Tables::prefetch(
     }
   }
   indices
+}
+
+///|
+/// Zero-allocation prefetch into `t.idx_buf` at `row * 24` for decode (rows <= 6).
+fn Tables::prefetch_slot(
+  t : Tables,
+  tokens : Array[Int32],
+  row : Int32,
+) -> Unit raise {
+  let base = row * 24
+  let mut from = tokens.length()
+  while from > 0 && tokens.length() - from < 4 && tokens[from - 1] != VISUAL_ROW {
+    from -= 1
+  }
+  for j, f in t.files {
+    let ids = t.profile.engram_rows(t.map, j, tokens[from:])
+    let offset = if t.rank == 0 { 0 } else { t.split[j] }
+    for h in 0..<12 {
+      let r = ids[12 * t.rank + h] - offset
+      t.idx_buf[base + j * 12 + h] = r
+      if t.cache_keys[j][r & (ENGRAM_CACHE_SLOTS - 1)] != r {
+        f.prefetch_at(position=4096L + r.to_int64() * 264L, byte_count=264)
+      }
+    }
+  }
+}
+
+///|
+/// Read and decode `t.idx_buf[row * 24 ..]` directly into `t.eng_bufs` and the
+/// in-memory Engram cache. Safe to call overlapped with DSpark GPU execution.
+fn Tables::read_slot_into_eng(t : Tables, row : Int32) -> Unit raise {
+  let raw = t.raw_buf
+  let ibase = row * 24
+  for j, f in t.files {
+    let keys = t.cache_keys[j]
+    let vals = t.cache_vals[j]
+    let dst_buf = t.eng_bufs[j]
+    let base = row * 12288 + t.rank * 6144
+    for hi in 0..<12 {
+      let row_id = t.idx_buf[ibase + 12 * j + hi]
+      let slot = row_id & (ENGRAM_CACHE_SLOTS - 1)
+      let dst = base + hi * 512
+      let c_off = slot * 512
+      if keys[slot] == row_id {
+        vals.blit_to(dst_buf, len=512, src_offset=c_off, dst_offset=dst)
+      } else {
+        f.read_exactly_at(
+          raw,
+          destination_offset=0,
+          byte_count=264,
+          position=4096L + row_id.to_int64() * 264L,
+        )
+        let decoded = @model.decode_row(Bytes::from_array(raw[:]))
+        for k, v in decoded {
+          let u = v.reinterpret_as_uint()
+          let q = (u + 0x7fffU + ((u >> 16) & 1U)) >> 16
+          let lo = (q & 255U).to_byte()
+          let hi_b = (q >> 8).to_byte()
+          vals[c_off + k * 2] = lo
+          vals[c_off + k * 2 + 1] = hi_b
+          dst_buf[dst + k * 2] = lo
+          dst_buf[dst + k * 2 + 1] = hi_b
+        }
+        keys[slot] = row_id
+      }
+    }
+  }
+}
+
+///|
+/// Warm both the Engram cache and row-0 staging buffer while the GPU runs DSpark.
+fn Tables::warm_seed(t : Tables, tokens : Array[Int32]) -> Unit raise {
+  if t.files.length() == 2 {
+    t.prefetch_slot(tokens, 0)
+    t.read_slot_into_eng(0)
+  } else {
+    ignore(t.prefetch(tokens))
+  }
 }
 
 ///|

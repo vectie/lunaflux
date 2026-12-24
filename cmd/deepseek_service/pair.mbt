@@ -107,6 +107,38 @@ fn stage_local(
   let prof = g.dec.profile
   let t0 = if prof { @env.now() } else { 0UL }
   let pos = history.length()
+  if ids.length() <= 6 && visual.length() == 0 && t.files.length() == 2 {
+    for i, id in ids {
+      guard id >= 0 && id < VISUAL_ROW else { fail("invalid TP token") }
+      history.push(id)
+      t.prefetch_slot(history, i)
+    }
+    let t_pf = if prof { @env.now() } else { 0UL }
+    for i in 0..<ids.length() {
+      t.read_slot_into_eng(i)
+    }
+    let t_rd = if prof { @env.now() } else { 0UL }
+    let nbytes = ids.length() * 12288
+    g.put("eng1", Bytes::from_array(t.eng_bufs[0][:nbytes]))
+    g.put("eng14", Bytes::from_array(t.eng_bufs[1][:nbytes]))
+    let t1 = if prof { @env.now() } else { 0UL }
+    if spill && g.large[g.lane] {
+      g.tier.unwrap().stage(g.lane, pos)
+    }
+    let graph = g.submit(g.tp, ids, pos, head, depth~)
+    t.lookahead(history, ahead)
+    if g.large[g.lane] {
+      g.tier.unwrap().pipeline(g.lane, pos)
+    }
+    finish(graph)
+    if prof {
+      let t2 = @env.now()
+      println(
+        "prof rank=\{g.tp} rows=\{ids.length()} pos=\{pos} pf_ms=\{t_pf-t0} rd_ms=\{t_rd-t_pf} h2d_ms=\{t1-t_rd} gpu_ms=\{t2-t1}",
+      )
+    }
+    return
+  }
   let lookups = []
   let dense = if visual.length() > 0 {
     FixedArray::make(ids.length() * ROW_BYTES, b'\x00')
@@ -220,7 +252,7 @@ async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
         if d_pos <= hist.length() {
           rewind(hist, d_pos)
           hist.push(d_seed)
-          ignore(t.prefetch(hist))
+          t.warm_seed(hist)
           ignore(hist.pop())
         }
         finish(q)
@@ -466,7 +498,7 @@ async fn dspark_draft(
       c.write(msg.to_bytes())
     }
     let q = g.dspark_submit(seed, pos)
-    ignore(t.prefetch(history))
+    t.warm_seed(history)
     finish(q)
   } catch {
     e => {
