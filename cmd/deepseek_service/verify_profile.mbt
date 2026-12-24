@@ -9,6 +9,7 @@ priv struct Verification {
   counts : FixedArray[Int32]
   hits : FixedArray[Int32]
   ms : FixedArray[UInt64]
+  mut last_accepted : Int32
   mut dspark_calls : Int32
   mut dspark_ms : UInt64
   mut copy_calls : Int32
@@ -27,6 +28,7 @@ fn Verification::new() -> Verification {
     counts: FixedArray::make(6, 0),
     hits: FixedArray::make(6, 0),
     ms: FixedArray::make(6, 0UL),
+    last_accepted: 5,
     dspark_calls: 0,
     dspark_ms: 0UL,
     copy_calls: 0,
@@ -93,7 +95,13 @@ async fn Verification::next(
   let fallback = if after_draft {
     ignore(t.prefetch(history))
     let begin = @env.now()
-    let tokens = dspark_draft(g, peer, token, base)
+    let tokens = dspark_draft(
+      g,
+      peer,
+      token,
+      base,
+      max_width=g.dec.adaptive_dspark_width(self.last_accepted),
+    )
     self.dspark_ms += @env.now() - begin
     self.dspark_calls += 1
     tokens
@@ -122,6 +130,7 @@ async fn Verification::next(
     picks[:],
     self.committed,
   )
+  self.last_accepted = n - 1
   self.observe(batch.length(), n, step.used_copy_first, elapsed)
   rewind(history, base + n)
   for i in 0..<n {

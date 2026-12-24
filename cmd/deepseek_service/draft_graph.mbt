@@ -1,6 +1,6 @@
 ///|
 fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
-  let key = "dspark/\{g.lane}"
+  let key = "dspark/\{g.lane}/\{g.dec.markov_fp8}"
   if g.graphs.get(key) is Some(q) {
     return q
   }
@@ -49,36 +49,68 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
       [g.shard, f, "ids", "in", "hx", "token"],
       slots=14,
     )
-    g.rows = 15 * 4
-    g.run(
-      "mat_moe_gu_hb8",
-      9,
-      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "split"],
-      slots=2,
-    )
-    g.rows = 16
-    g.run(
-      "mat_shared_5_hb8",
-      9,
-      [g.shard, f, "hx", "shared_split", "link"],
-      slots=2,
-    )
-    g.rows = 5
-    g.run(
-      "mat_gu_merge_swiglu_transform",
-      9,
-      [g.shard, f, "ids", "split", "shared_split", "hx", "link"],
-      slots=7,
-    )
+    let down_hx = if g.dec.fused_gate_up {
+      g.rows = 15
+      g.run(
+        "mat_moe_gu_fused_hb8",
+        9,
+        [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "hx_down", "link"],
+        slots=1,
+      )
+      g.rows = 16
+      g.run(
+        "mat_shared_5_hb8",
+        9,
+        [g.shard, f, "hx", "shared_split", "link"],
+        slots=2,
+      )
+      g.rows = 5
+      g.run("mat_shared_gu_swiglu_transform", 9, [
+        g.shard,
+        f,
+        "shared_split",
+        "hx_down",
+        "link",
+      ])
+      "hx_down"
+    } else {
+      g.rows = 15 * 4
+      g.run(
+        "mat_moe_gu_hb8",
+        9,
+        [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "split"],
+        slots=2,
+      )
+      g.rows = 16
+      g.run(
+        "mat_shared_5_hb8",
+        9,
+        [g.shard, f, "hx", "shared_split", "link"],
+        slots=2,
+      )
+      g.rows = 5
+      g.run(
+        "mat_gu_merge_swiglu_transform",
+        9,
+        [g.shard, f, "ids", "split", "shared_split", "hx", "link"],
+        slots=7,
+      )
+      "hx"
+    }
     g.rows = 15
     g.run(
       "mat_moe_hb8",
       40,
-      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "partial", "link"],
+      [g.shard, f, "u_eid", "u_count", "u_slots", down_hx, "partial", "link"],
       slots=1,
     )
     g.rows = 4
-    g.run("mat_shared_5_hb8", 40, [g.shard, f, "hx", "split", "link"], slots=1)
+    g.run(
+      "mat_shared_5_hb8",
+      40,
+      [g.shard, f, down_hx, "split", "link"],
+      slots=1,
+    )
     g.rows = 5
     g.run("combine_tp_shared", 40, [
       g.shard,
@@ -88,8 +120,7 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
       "prob",
       "oa_sum",
     ])
-    g.exchange("tp_sum", "oa_sum")
-    g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
+    g.exchange_scatter("oa_sum", None)
   }
   g.shard = "shard39"
   g.run("collapse", 1, ["x", "mix", "mtp.2.norm.weight", "in"])
@@ -105,7 +136,23 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
   // The shortlist only affects drafts. The target still verifies every token.
   g.emit("draft_nominate", 253, ["head_out", "draft_ids"], 4, 1, false)
   for r in 0..<5 {
-    if r > 0 {
+    if g.dec.markov_fp8 {
+      g.emit(
+        "markov_bias_fp8_\{r}",
+        if r == 0 {
+          253
+        } else {
+          64
+        },
+        [
+          "mtp_ids", "mtp.2.markov_head.markov_w1.weight", "fp8/markov_w2", "fp8/markov_w2_scale",
+          "head_out", "draft_ids",
+        ],
+        1,
+        1,
+        false,
+      )
+    } else if r > 0 {
       g.emit(
         "draft_correct_\{r}",
         64,

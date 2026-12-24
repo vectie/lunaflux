@@ -104,7 +104,7 @@ fn stage_local(
   spill~ : Bool = false,
   other~ : Array[Int32]? = None,
 ) -> Unit raise {
-  let prof = @env.get_env_var("LUNAFLUX_PROFILE") == Some("1")
+  let prof = g.dec.profile
   let t0 = if prof { @env.now() } else { 0UL }
   let pos = history.length()
   let lookups = []
@@ -359,11 +359,6 @@ async fn verify_rows(
 }
 
 ///|
-/// A correct draft prefix earns one more visible token per match. A
-/// rejected tail still pays for all of its routed projections. On the
-/// GB10 pair the first row costs ~39 ms and five more cost ~42 ms.
-/// Compare expected tokens per unit time, including the seed, at each
-/// possible depth. A proposal never supplies a target logit.
 fn draft_depth(bytes : Bytes) -> Int32 {
   let seed_ms = 40.0F
   let row_ms = 4.2F
@@ -399,12 +394,13 @@ async fn dspark_draft(
   c : @socket.Tcp,
   seed : Int32,
   pos : Int32,
+  max_width~ : Int32 = 5,
 ) -> Array[Int32] {
   let msg = @buffer.Buffer()
   msg.write_int_le(pos)
   msg.write_int_le(lane_word(0x20000, g.lane))
   msg.write_int_le(seed)
-  let prof = @env.get_env_var("LUNAFLUX_PROFILE") == Some("1")
+  let prof = g.dec.profile
   let t0 = if prof { @env.now() } else { 0UL }
   try {
     c.write(msg.to_bytes())
@@ -416,7 +412,12 @@ async fn dspark_draft(
     }
   }
   let bytes = g.get("mtp_ids")
-  let out = Array::makei(draft_depth(bytes), fn(i) { le(bytes, (i + 1) * 4) })
+  let chosen_width = if !g.dec.calibrated {
+    draft_depth(bytes)
+  } else {
+    g.dec.choose_draft_depth(bytes, max_width~)
+  }
+  let out = Array::makei(chosen_width, fn(i) { le(bytes, (i + 1) * 4) })
   if prof {
     println("prof dspark pos=\{pos} depth=\{out.length()} ms=\{@env.now()-t0}")
   }

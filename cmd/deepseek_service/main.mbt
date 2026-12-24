@@ -81,20 +81,22 @@ async fn main {
         fail("Invalid LUNAFLUX_PARALLEL")
       }
       let pf = prefill_plan(mode == "serve-tp")
+      let dec = decode_plan(mode == "serve-tp")
       let gpu : GPU = {
         lanes: [Map([])],
         pf,
+        dec,
         tier: None,
         large: FixedArray::make(width, false),
         book: None,
         recovery: recovery_domain(
           files,
           if pf.pack {
-            digest + "/packed-e4/\{pf.pack_code()}"
+            digest + dec.kv_domain() + "/packed-e4/\{pf.pack_code()}"
           } else if pf.fp8 {
-            digest + "/e4"
+            digest + dec.kv_domain() + "/e4"
           } else {
-            digest
+            digest + dec.kv_domain()
           },
           width,
           rank,
@@ -162,6 +164,7 @@ async fn main {
         gpu.load(root, files, rank)
         gpu.pack_prefill()
         gpu.prepare_paired_decode()
+        gpu.pack_decode()
         println(
           "runtime plan lanes=\{width} input=\{INPUT_LIMIT} paged=\{gpu.tier is Some(_)} dense=\{pf.dense_tiles} replay=\{pf.replay}",
         )

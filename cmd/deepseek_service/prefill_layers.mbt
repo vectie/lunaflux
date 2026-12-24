@@ -84,6 +84,7 @@ fn GPU::attention(
   direct : Bool,
   boundary : String?,
   replay : Bool,
+  pos : Int32,
 ) -> Unit raise {
   guard !replay || (g.rows == KEEP && l >= 20) else {
     fail("invalid decoder replay extent")
@@ -121,7 +122,7 @@ fn GPU::attention(
   if !replay {
     g.compress(l, src, a)
   }
-  if sparse && index_layer(l) {
+  if sparse && index_layer(l) && !g.dec.can_skip_indexer(l, pos, g.rows) {
     g.project(a + "indexer.wq_b", "qa", "iq", 1280, 4096)
     g.run("index_rotate", 32, ["token", "iq"])
     if g.tp >= 0 && g.rows >= KEEP {
@@ -230,31 +231,44 @@ fn GPU::attention(
     )
   }
   let tc_attn = g.tp >= 0 && g.rows >= KEEP
-  g.run(
-    if tc_attn && g.pf.resident_attention && g.batch.second < 0 {
-      if replay {
-        "attend_replay_resident"
+  let parts = g.dec.kv_parts(pos, g.rows)
+  if g.tp >= 0 && !replay && parts > 1 {
+    g.run("attend_decode_splitkv", 8 * parts, [
+      "token", "q", window_arg, cache, "sel", "kv_split_buf",
+    ])
+    g.run(
+      "attend_decode_splitkv_merge",
+      8,
+      ["token", a + "attn_sink", "kv_split_buf", "attention"],
+      slots=parts,
+    )
+  } else {
+    g.run(
+      if tc_attn && g.pf.resident_attention && g.batch.second < 0 {
+        if replay {
+          "attend_replay_resident"
+        } else {
+          "attend_resident"
+        }
+      } else if replay {
+        "attend_replay_tc32"
+      } else if tc_attn {
+        "attend_tc32"
+      } else if g.tp >= 0 && g.rows <= 6 {
+        "attend_decode_quad"
       } else {
-        "attend_resident"
-      }
-    } else if replay {
-      "attend_replay_tc32"
-    } else if tc_attn {
-      "attend_tc32"
-    } else if g.tp >= 0 && g.rows <= 6 {
-      "attend_decode_quad"
-    } else {
-      "attend"
-    },
-    if replay || tc_attn {
-      1
-    } else if g.tp >= 0 && g.rows <= 6 {
-      8
-    } else {
-      64
-    },
-    ["token", "q", window_arg, cache, a + "attn_sink", "sel", "attention"],
-  )
+        "attend"
+      },
+      if replay || tc_attn {
+        1
+      } else if g.tp >= 0 && g.rows <= 6 {
+        8
+      } else {
+        64
+      },
+      ["token", "q", window_arg, cache, a + "attn_sink", "sel", "attention"],
+    )
+  }
   if wide {
     g.emit("window_end", 1, ["token", "linear_kv", win], 1024, 1, false)
   }
@@ -294,7 +308,30 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
     )
   }
   let tile = g.pf.expert_tile(g.rows, g.batch.second >= 0)
-  g.route_experts(f, tile)
+  if g.tp >= 0 && g.rows <= 6 && g.dec.fused_router_group {
+    g.run(
+      "select6_group",
+      1,
+      [
+        "router",
+        f + "gate.bias",
+        "ids",
+        "prob",
+        f + "gate.bias_vl",
+        "u_eid",
+        "u_count",
+        "u_slots",
+        "token",
+      ],
+      reuse=g.rows,
+    )
+  } else {
+    g.route_experts(f, tile)
+  }
+  if g.tp >= 0 && g.rows <= 6 && (g.dec.fused_gate_up || g.dec.fused_down) {
+    g.decode_experts(f)
+    return
+  }
   if g.tp >= 0 && g.rows <= 6 {
     let saved = g.rows
     g.run(

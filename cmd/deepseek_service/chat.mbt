@@ -301,8 +301,7 @@ async fn generate(
   let mut pending = []
   let mut reason = "length"
   let ready = []
-  let speculative = g.tp >= 0 &&
-    @env.get_env_var("LUNAFLUX_SPECULATIVE") != Some("0")
+  let speculative = g.dec.speculative
   let verification = Verification::new()
   let mut accepted = 0
   let mut steps = 0
