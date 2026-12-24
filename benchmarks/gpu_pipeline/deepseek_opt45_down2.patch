@@ -1,0 +1,42 @@
+diff --git a/kernels/deepseek_v41_decode/decode_expert.mbt b/kernels/deepseek_v41_decode/decode_expert.mbt
+--- a/kernels/deepseek_v41_decode/decode_expert.mbt
++++ b/kernels/deepseek_v41_decode/decode_expert.mbt
+@@ -4,7 +4,7 @@
+ fn decode_expert() -> String {
+   let code =
+     $|// Tensor Core grouped MoE dot product for 1..8 active rows using the same packet layout as dense projections.
+-    $|template<int HB,bool Partial=false>
++    $|template<int HB,bool Partial=false,int Depth=4>
+     $|__device__ __forceinline__ void dot_mma_grouped(
+     $|    const unsigned* __restrict__ tr,const __half* __restrict__ hx,
+     $|    const __half* sv,B* y,float* pbuf,int k_full,int ks,int k,int n,int full,int shift,int os,int part,
+@@ -16,7 +16,7 @@
+     $|  const int base_tile=blockIdx.x*8+warp*2;
+     $|  const int nt=n/16, kt=k>>4;
+     $|  const __half* hxp=(gid<cnt)?(hx+(long long)s_hs[gid]*k_full+ks):nullptr;
+-    $|  prefetch_dot<HB,4,false>(tr+base_tile*(HB*4),hxp,nt,kt,d);
++    $|  prefetch_dot<HB,Depth,false>(tr+base_tile*(HB*4),hxp,nt,kt,d);
+     $|  int r0=2*tig, r1=r0+1;
+     $|  #pragma unroll
+     $|  for(int ti=0;ti<2;ti++){
+diff --git a/kernels/deepseek_v41_decode/paired_decode.mbt b/kernels/deepseek_v41_decode/paired_decode.mbt
+--- a/kernels/deepseek_v41_decode/paired_decode.mbt
++++ b/kernels/deepseek_v41_decode/paired_decode.mbt
+@@ -750,7 +750,7 @@
+     $|        int s_cnt=load_members(u_count,u_slots,rjob,2,s_ri,s_ds,s_hs);
+     $|        const auto tr=(const unsigned*)(b+d.tr);
+     $|        const auto sv=(const __half*)(b+d.sv);
+-    $|        dot_mma_grouped<HB,false>(tr,hx,sv,partial,nullptr,1152,0,1152,H,H,0,7,0,s_cnt,s_ri,s_ds,s_hs);
++    $|        dot_mma_grouped<HB,false,2>(tr,hx,sv,partial,nullptr,1152,0,1152,H,H,0,7,0,s_cnt,s_ri,s_ds,s_hs);
+     $|        wrote=true;
+     $|      }
+     $|    }
+@@ -840,7 +840,7 @@
+     $|        int s_cnt=load_members(u_count,u_slots,rjob,2,s_ri,s_ds,s_hs);
+     $|        const auto tr=(const unsigned*)(b+d.tr);
+     $|        const auto sv=(const __half*)(b+d.sv);
+-    $|        dot_mma_grouped<8,false>(tr,hx,sv,partial,nullptr,1152,0,1152,H,H,0,7,0,s_cnt,s_ri,s_ds,s_hs);
++    $|        dot_mma_grouped<8,false,2>(tr,hx,sv,partial,nullptr,1152,0,1152,H,H,0,7,0,s_cnt,s_ri,s_ds,s_hs);
+     $|        wrote=true;
+     $|      }
+     $|    }

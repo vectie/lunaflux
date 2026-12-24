@@ -1,5 +1,14 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-25 · opt45 routed Down depth on .176
+
+[One paired rotation per shape](../DEEPSEEK_1214_OPT45_20261225.md).
+Changing the grouped helper globally also changes other call sites. The
+offline patch selects depth 2 only for routed fused Down. Shared depth stays
+at 4. HB6 saved 0.115 ms per 32 calls, HB5 cost 0.020 ms per eight calls,
+and three draft calls saved less than 0.001 ms. These are synthetic weights
+with serving call counts. Keep the default pending an HB6-only comparison.
+
 ## 2026-12-25 · opt45 paired GB10, shared-first experts
 
 [Results and launch checks](../DEEPSEEK_1214_OPT45_20261225.md).
