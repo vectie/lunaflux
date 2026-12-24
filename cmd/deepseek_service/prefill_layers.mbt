@@ -242,6 +242,23 @@ fn GPU::attention(
       ["token", a + "attn_sink", "kv_split_buf", "attention"],
       slots=parts,
     )
+  } else if g.tp >= 0 &&
+    !replay &&
+    !tc_attn &&
+    g.rows <= 6 &&
+    g.dec.tc_decode_attn {
+    g.run(
+      "attend_tc16_split",
+      2,
+      ["token", "q", window_arg, cache, "sel", "kv_split_buf"],
+      slots=4,
+    )
+    g.run("attend_tc16_merge", 8, [
+      "token",
+      a + "attn_sink",
+      "kv_split_buf",
+      "attention",
+    ])
   } else {
     g.run(
       if tc_attn && g.pf.resident_attention && g.batch.second < 0 {

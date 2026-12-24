@@ -165,7 +165,9 @@ fn GPU::emit(
       96
     } else if symbol.has_prefix("reduce_decode_") {
       512
-    } else if symbol.has_prefix("gate_split4_") || symbol == "pack_qb_lanes" {
+    } else if symbol.has_prefix("gate_split4_") ||
+      symbol == "pack_qb_lanes" ||
+      symbol == "attend_tc16_split" {
       128
     } else if symbol == "tp_publish_bf16" ||
       symbol == "tp_publish_f32" ||
@@ -346,8 +348,9 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
     g.buffer("mtp_ids", (6 + 5) * 4)
     g.buffer("tp_rx", 8)
     g.buffer("hx_down", 6 * 7 * 1152 * 2)
-    if g.dec.split_kv > 1 {
-      g.buffer("kv_split_buf", 6 * g.dec.split_kv * 32 * 514 * 4)
+    if g.dec.split_kv > 1 || g.dec.tc_decode_attn {
+      let kv_splits = g.dec.split_kv.max(4)
+      g.buffer("kv_split_buf", 6 * kv_splits * 32 * 514 * 4)
     }
     for m in 0..<3 {
       g.buffer("mtp_ring\{m}", RING_BYTES)

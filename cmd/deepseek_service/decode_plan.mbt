@@ -47,6 +47,7 @@ priv struct DecodePlan {
   fused_tp_scatter : Bool
   fused_gate_up : Bool
   fused_router_group : Bool
+  tc_decode_attn : Bool
   split_kv : Int32
   split_min : Int32
   calibrated : Bool
@@ -112,6 +113,7 @@ fn decode_plan(tp : Bool) -> DecodePlan raise {
     fused_tp_scatter: tp && env_bool("LUNAFLUX_FUSED_TP_SCATTER", true),
     fused_gate_up: tp && env_bool("LUNAFLUX_FUSED_GATE_UP", false),
     fused_router_group: tp && env_bool("LUNAFLUX_FUSED_ROUTER_GROUP", false),
+    tc_decode_attn: tp && env_bool("LUNAFLUX_DECODE_TC_ATTN", true),
     split_kv,
     split_min,
     calibrated: env_bool("LUNAFLUX_CALIBRATED_DEPTH", false),
@@ -133,7 +135,7 @@ fn decode_plan(tp : Bool) -> DecodePlan raise {
   }
   if tp {
     println(
-      "decode spec=\{plan.speculative} short_idx_skip=\{plan.short_idx_skip} fused_tp_scatter=\{plan.fused_tp_scatter} fused_gu=\{plan.fused_gate_up} fused_rg=\{plan.fused_router_group} split_kv=\{plan.split_kv} split_min=\{plan.split_min} markov_fp8=\{plan.markov_fp8} pdl=\{plan.pdl} gpu_draft=\{plan.gpu_draft_stage} l2pf=\{plan.l2_prefetch.enabled}/\{plan.l2_prefetch.head_mb}/\{plan.l2_prefetch.dense_mb}/\{plan.l2_prefetch.pace_cycles} fp8_kv=\{plan.fp8_kv} fused_down=\{plan.fused_down} topp=\{plan.expert_topp}",
+      "decode spec=\{plan.speculative} short_idx_skip=\{plan.short_idx_skip} fused_tp_scatter=\{plan.fused_tp_scatter} fused_gu=\{plan.fused_gate_up} fused_rg=\{plan.fused_router_group} tc_attn=\{plan.tc_decode_attn} split_kv=\{plan.split_kv} split_min=\{plan.split_min} markov_fp8=\{plan.markov_fp8} pdl=\{plan.pdl} gpu_draft=\{plan.gpu_draft_stage} l2pf=\{plan.l2_prefetch.enabled}/\{plan.l2_prefetch.head_mb}/\{plan.l2_prefetch.dense_mb}/\{plan.l2_prefetch.pace_cycles} fp8_kv=\{plan.fp8_kv} fused_down=\{plan.fused_down} topp=\{plan.expert_topp}",
     )
   }
   plan
