@@ -171,8 +171,7 @@ lf_function *lunaflux_cuda_function_load(
   atomic_fetch_add(&module->children, 1);
   function->module = module;
   function->handle = handle;
-  if (strcmp(terminated_name, "lf_prefetch_x") == 0 ||
-      strcmp(terminated_name, "lf_prefetch_o") == 0)
+  if (strncmp(terminated_name, "lf_prefetch_", 12) == 0)
     function->capture_role = LF_CAPTURE_PREFETCH;
   else if (strncmp(terminated_name, "lf_overlap_", 11) == 0)
     function->capture_role = LF_CAPTURE_OVERLAP;

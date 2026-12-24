@@ -382,6 +382,10 @@ fn GPU::attention(
     }
   }
   g.project(a + "wo_a", "attention", "oa", 4096, 1024, slots=8)
+  if g.tp >= 0 && g.rows == 6 && g.dec.prefetch_f {
+    let f = p + "ffn."
+    g.emit("lf_prefetch_f", 3, [g.shard, f, f + "gate.weight"], 1, 1, false)
+  }
   g.project(a + "wo_b", "oa", "out", 8192, 5120)
   if g.tp < 0 {
     g.run("scatter", 20, ["x", "mix", "out"])
