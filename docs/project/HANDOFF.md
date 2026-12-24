@@ -1,5 +1,16 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-24 · opt34 Gate/Up and startup graph selection
+
+[Paired measurements, 32 full steps and seven stages](../DEEPSEEK_1214_OPT34_20261224.md).
+On the same GB10 pair, the opt34 Gate/Up stage took 1.364 ms longer per
+verification step for short input and 1.643 ms longer for 8K. The N split
+reduced shared storage, but increased time in 63 of 64 matched full steps.
+Retain the opt33 kernel as the reference. Both uncached prompts used lane
+1. The opt34 pre-capture targets lane 0 and both graph keys include the
+lane. Measure the actual admission path before attributing TTFT to warmup.
+The idle retry and staggered requests passed. No production upgrade.
+
 ## 2026-12-24 · opt33 FP8 KV accounting
 
 [Paired decode and TensorFold trace breakdown](../DEEPSEEK_1214_OPT33_FP8_KV_20261224.md).

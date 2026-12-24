@@ -1,0 +1,858 @@
+{
+  "title": "DeepSeek V4.1 Flash 1214 opt34, Gate/Up N split and lane 0 graph pre-capture",
+  "date": "2026-12-24",
+  "scope": "Two GB10 GPUs on two hosts with RoCE, eight available lanes, one occupied, 524288 input positions, 655360 shared tokens. One fresh load of each build. Diagnostic loopback port, isolated stores, no request queue.",
+  "source": {
+    "opt34": {
+      "git": "f04f78f2324069f0684d37e3a39067e79068e56b",
+      "runtime_change": "dbeb4ad30a5c1b003bf7ead6fef1615d4a48230b",
+      "program": "8ed93b4c644a65a8ecf72fbc3d89fe8a6ce957c68b41d30869c9c274ab8e3edb",
+      "cubin": "4f620d3f7854aa4bad193c9a061477c4706ee99d0dbd6675a9d37ec0d9213fb9",
+      "cuda": "e383ef90235d63a889b87f7bc1d27a00c1f1556058e350bdf64d58774387b771",
+      "ptxas_gate_split4_6": {
+        "registers_per_thread": 71,
+        "smem_bytes": 7728,
+        "spilled_bytes": 0
+      },
+      "ptxas_gate_split4_5": {
+        "registers_per_thread": 71,
+        "smem_bytes": 7600,
+        "spilled_bytes": 0
+      }
+    }
+  },
+  "instrumentation": {
+    "recorder_sha256": "788c7d4206f32e2d199fece867280349c02158dc39f3cabe619938f5eb13472c",
+    "account_sha256": "3198c9b089803b25708618843b41a49cf8b7fe3668d9109508439ad26112740a",
+    "compiler": "CUDA 13.1.115, sm_121a, -O3",
+    "timing": "Rank zero client from send to first nonempty SSE content for TTFT. From there to DONE for decode. Matched rank zero CUPTI time union, series and strict readers. Never add across ranks.",
+    "stages": "Exclusive ms per verification step. ns holds integer totals across the decode window. attention_ns is a subset of other.",
+    "gross": "Per-kernel [calls, inclusive ns] clipped to that window, overlaps possible. Trace digests are for both streams together, rank 0 then rank 1.",
+    "gap_detail": "Within uncovered time. Boundaries are [label, count, ns]. Individual gaps are [left, right, duration ns, end ns from first content]. Median and max describe verify_descriptor to memcpy. Inner median excludes first and last steps.",
+    "idle": "Rank 0 request end to next send. No intermediate HTTP probes. No other inference traffic. The temporary peer PID was observed from the management host."
+  },
+  "workload": {
+    "order": [
+      "opt34"
+    ],
+    "runs_per_config_and_length": 1,
+    "input_tokens": [
+      26,
+      8192
+    ],
+    "decoder": "greedy",
+    "first": "Short counting task, no warmup.",
+    "second": "Reference filler before the same counting task on the same process with no prefix cache hits.",
+    "expected": "285 ASCII characters of comma-separated ascending integers starting at 1",
+    "tokens": 196,
+    "post_first": 195,
+    "steps": 33,
+    "control": "Untraced structured JSON check for the product and 32 integer squares after both streams.",
+    "limitation": "One run per input length and build, in this order. No model warm-up or host page cache reset. The independent idle probes are outside the timing windows. No throughput or concurrency claim beyond the measured stream.",
+    "serialized_bytes": [
+      271,
+      47216
+    ]
+  },
+  "settings": {
+    "markov_fp8": true,
+    "short_idx_skip": true,
+    "fused_tp_scatter": true,
+    "fused_gu": false,
+    "fused_rg": false,
+    "fused_down": false,
+    "fp8_kv": false,
+    "split_kv": 1,
+    "tc_decode_attn": "attend_tc16_fused",
+    "fused_down_epilogue": true,
+    "shared_checkpoint_store": "isolated empty disk and private tmpfs directories",
+    "split_min": 128,
+    "pdl": false,
+    "gpu_draft": false,
+    "l2pf": false,
+    "expert_topp": 1
+  },
+  "groups": {
+    "experts": [
+      "gate",
+      "shared_gu",
+      "merge_gu",
+      "down",
+      "shared_down",
+      "merge_down"
+    ],
+    "projection": [
+      "wqa_kv",
+      "wqb",
+      "woa",
+      "wob",
+      "projection"
+    ],
+    "draft": [
+      "draft_body",
+      "draft_vocab",
+      "draft_selection",
+      "draft_transport",
+      "draft_prefetch"
+    ],
+    "communication": [
+      "transport"
+    ],
+    "residual": [
+      "residual"
+    ],
+    "uncovered": [
+      "gap"
+    ],
+    "other": [
+      "head",
+      "aux",
+      "attention",
+      "route",
+      "prefetch",
+      "copy",
+      "other"
+    ]
+  },
+  "tf": {
+    "reference": "DEEPSEEK_1214_STEP_ACCOUNT_20261224.json",
+    "scope": "Archived short input, not rerun. 32768 pool, one lane. No matching 8192 reference.",
+    "steps": 33,
+    "decode_tok_per_s": 134.4267629208247,
+    "stages": {
+      "experts": 22.260582,
+      "projection": 6.800056,
+      "draft": 3.347586,
+      "communication": 2.255943,
+      "residual": 1.819216,
+      "uncovered": 1.141501,
+      "other": 6.332814,
+      "total": 43.95769696969697
+    }
+  },
+  "references": {
+    "prior": "DEEPSEEK_1214_OPT33_YIELD_20261224.json",
+    "baseline_git": "f9c47ed05c3bbd97bed014cfb88a5d19d8127bc6",
+    "note": "Same reader, instrument and work on the same GB10 pair. The corrected FP8 accounting leaves both BF16 and archived TensorFold results unchanged. Only opt34 rerun."
+  },
+  "results": {
+    "opt34": {
+      "traces": [
+        {
+          "events": 110001,
+          "dropped": 0,
+          "sha256": "2379e734a4215d58d6ac95170a35aaa25ca49d9b34347a97f4002c785279a4a8"
+        },
+        {
+          "events": 109867,
+          "dropped": 0,
+          "sha256": "df50777f66a2016fcd3388f2941e5893eb18d2d7187c0583464226cbab8bd53e"
+        }
+      ],
+      "quality": {
+        "rejected": 6,
+        "match": 1,
+        "body_sha": "f2751b0e6d83da1be7ecaddaa834943c4e8fc4c22a9d0d15ddd9e30a9b96ea8d",
+        "accepted": 59,
+        "time_ms": 1008,
+        "out": 73,
+        "input": 45,
+        "reason": "stop"
+      },
+      "short": {
+        "request": {
+          "input": 26,
+          "tokens": 196,
+          "accepted": 162,
+          "rejected": 0,
+          "ttft_ms": 220.187,
+          "decode_ms": 1771.216,
+          "tps": 110.09386,
+          "output_sha256": "487a293a81c715324d03274644496bb20a909487dd11d7a6a1492866382da986",
+          "http": 200,
+          "ordered": true,
+          "reason": "length",
+          "cached": 0
+        },
+        "steps": 33,
+        "median_inner_step_ms": 52.895872,
+        "stages": {
+          "experts": 26.946452,
+          "projection": 7.410829,
+          "draft": 4.223256,
+          "communication": 1.513658,
+          "residual": 2.847752,
+          "uncovered": 2.538054,
+          "other": 8.193211,
+          "total": 53.673212
+        },
+        "ns": {
+          "experts": 889232927,
+          "projection": 244557344,
+          "draft": 139367456,
+          "communication": 49950720,
+          "residual": 93975809,
+          "uncovered": 83755774,
+          "other": 270375970
+        },
+        "attention_ns": 81869152,
+        "experts_ns": {
+          "gate_up": 599540096,
+          "down": 289692831
+        },
+        "gross": {
+          "collapse": [
+            2904,
+            12884672
+          ],
+          "mat_merge": [
+            1935,
+            5233760
+          ],
+          "q_norm": [
+            1419,
+            2519392
+          ],
+          "lf_overlap_mix": [
+            2758,
+            75720257
+          ],
+          "tp_publish_f32": [
+            2838,
+            104269153
+          ],
+          "tp_sum_dec_finish_scatter": [
+            1419,
+            3942592
+          ],
+          "mat_moe_gu_hb8": [
+            99,
+            18818944
+          ],
+          "down_fused_hb8_draft": [
+            99,
+            10983296
+          ],
+          "tp_sum_dec_scatter": [
+            1419,
+            4601664
+          ],
+          "markov_pick_0": [
+            33,
+            4343776
+          ],
+          "markov_pick_1": [
+            33,
+            571040
+          ],
+          "markov_pick_2": [
+            33,
+            553728
+          ],
+          "markov_pick_3": [
+            33,
+            574880
+          ],
+          "markov_pick_4": [
+            33,
+            575680
+          ],
+          "verify_descriptor": [
+            66,
+            6734784
+          ],
+          "save_kv": [
+            1452,
+            4116800
+          ],
+          "attend_tc16_fused": [
+            1320,
+            74979360
+          ],
+          "mat_split_6_hb10": [
+            1280,
+            22643872
+          ],
+          "select6_jobs": [
+            1320,
+            11313376
+          ],
+          "gate_split4_6": [
+            1024,
+            476249664
+          ],
+          "down_fused_hb6": [
+            1024,
+            228126847
+          ],
+          "index_key": [
+            132,
+            395168
+          ],
+          "gate_split4_5": [
+            256,
+            110152608
+          ],
+          "down_fused_hb5": [
+            256,
+            54872544
+          ],
+          "mat_moe_hb6": [
+            32,
+            4684864
+          ],
+          "combine_tp_shared": [
+            40,
+            60640
+          ],
+          "mat_moe_hb5": [
+            8,
+            1007360
+          ]
+        },
+        "gap_detail": {
+          "f": "result",
+          "largest_single_intervals": [
+            [
+              "memcpy",
+              "embed",
+              9908160,
+              1726078109
+            ],
+            [
+              "memcpy",
+              "embed",
+              9733952,
+              21785036
+            ],
+            [
+              "memcpy",
+              "embed",
+              1678944,
+              282821067
+            ],
+            [
+              "memcpy",
+              "embed",
+              1299584,
+              600257737
+            ],
+            [
+              "memcpy",
+              "embed",
+              1288992,
+              336272586
+            ]
+          ],
+          "verify_descriptor_to_memcpy": [
+            65,
+            17014976
+          ],
+          "median_ns": 249184,
+          "max_ns": 1186784,
+          "largest_by_total_ns": [
+            [
+              "memcpy -> embed",
+              65,
+              53220623
+            ],
+            [
+              "verify_descriptor -> memcpy",
+              65,
+              17014976
+            ],
+            [
+              "memcpy -> memcpy",
+              230,
+              6107680
+            ],
+            [
+              "markov_pick_4 -> memcpy",
+              33,
+              1003424
+            ],
+            [
+              "verify_descriptor -> end",
+              1,
+              902275
+            ]
+          ]
+        },
+        "expert_windows": 1320,
+        "inner_intervals": 31
+      },
+      "long": {
+        "request": {
+          "input": 8192,
+          "tokens": 196,
+          "accepted": 162,
+          "rejected": 1,
+          "ttft_ms": 3137.491,
+          "decode_ms": 1875.596,
+          "tps": 103.96695,
+          "output_sha256": "487a293a81c715324d03274644496bb20a909487dd11d7a6a1492866382da986",
+          "http": 200,
+          "ordered": true,
+          "reason": "length",
+          "cached": 0
+        },
+        "steps": 33,
+        "median_inner_step_ms": 56.157216,
+        "stages": {
+          "experts": 27.194039,
+          "projection": 7.693901,
+          "draft": 4.301633,
+          "communication": 1.143677,
+          "residual": 2.880706,
+          "uncovered": 1.849778,
+          "other": 11.772509,
+          "total": 56.836242
+        },
+        "ns": {
+          "experts": 897403271,
+          "projection": 253898720,
+          "draft": 141953889,
+          "communication": 37741345,
+          "residual": 95063296,
+          "uncovered": 61042677,
+          "other": 388492802
+        },
+        "attention_ns": 129732992,
+        "experts_ns": {
+          "gate_up": 605797476,
+          "down": 291605795
+        },
+        "gross": {
+          "collapse": [
+            2904,
+            12935136
+          ],
+          "mat_merge": [
+            2199,
+            5850304
+          ],
+          "q_norm": [
+            1419,
+            2514528
+          ],
+          "lf_overlap_mix": [
+            2758,
+            76479552
+          ],
+          "tp_publish_f32": [
+            2838,
+            96730721
+          ],
+          "tp_sum_dec_finish_scatter": [
+            1419,
+            3953792
+          ],
+          "mat_moe_gu_hb8": [
+            99,
+            19570784
+          ],
+          "down_fused_hb8_draft": [
+            99,
+            11600352
+          ],
+          "tp_sum_dec_scatter": [
+            1419,
+            4800800
+          ],
+          "markov_pick_0": [
+            33,
+            4469184
+          ],
+          "markov_pick_1": [
+            33,
+            605440
+          ],
+          "markov_pick_2": [
+            33,
+            601248
+          ],
+          "markov_pick_3": [
+            33,
+            664864
+          ],
+          "markov_pick_4": [
+            33,
+            584768
+          ],
+          "verify_descriptor": [
+            66,
+            727456
+          ],
+          "save_kv": [
+            1452,
+            4255648
+          ],
+          "attend_tc16_fused": [
+            1320,
+            122742080
+          ],
+          "mat_split_6_hb10": [
+            1280,
+            21086368
+          ],
+          "select6_jobs": [
+            1320,
+            11335648
+          ],
+          "gate_split4_6": [
+            1024,
+            478523460
+          ],
+          "down_fused_hb6": [
+            1024,
+            227618915
+          ],
+          "index_key": [
+            132,
+            358048
+          ],
+          "gate_split4_5": [
+            256,
+            111792512
+          ],
+          "down_fused_hb5": [
+            256,
+            56129568
+          ],
+          "mat_moe_hb6": [
+            32,
+            5519328
+          ],
+          "combine_tp_shared": [
+            40,
+            71776
+          ],
+          "mat_moe_hb5": [
+            8,
+            1299296
+          ]
+        },
+        "gap_detail": {
+          "f": "long",
+          "largest_single_intervals": [
+            [
+              "memcpy",
+              "embed",
+              9958360,
+              24158959
+            ],
+            [
+              "verify_descriptor",
+              "memcpy",
+              9616864,
+              14153783
+            ],
+            [
+              "memcpy",
+              "embed",
+              8209344,
+              1824879482
+            ],
+            [
+              "verify_descriptor",
+              "end",
+              831718,
+              1875596000
+            ],
+            [
+              "memcpy",
+              "embed",
+              804224,
+              694509299
+            ]
+          ],
+          "verify_descriptor_to_memcpy": [
+            65,
+            11284672
+          ],
+          "median_ns": 34176,
+          "max_ns": 9616864,
+          "largest_by_total_ns": [
+            [
+              "memcpy -> embed",
+              65,
+              40585080
+            ],
+            [
+              "verify_descriptor -> memcpy",
+              65,
+              11284672
+            ],
+            [
+              "memcpy -> memcpy",
+              230,
+              3652928
+            ],
+            [
+              "verify_descriptor -> end",
+              1,
+              831718
+            ],
+            [
+              "tp_argmax -> memcpy",
+              33,
+              433472
+            ]
+          ]
+        },
+        "expert_windows": 1320,
+        "inner_intervals": 31
+      },
+      "idle": {
+        "before": {
+          "http": 200,
+          "done": true,
+          "tokens": 4,
+          "matching": true,
+          "ascii_sha256": "b59e0e2bea083927aa2636fe26d63578bc2a87fdc8262231a3cb6d419293abd6",
+          "ttft_ms": 189.645,
+          "decode_ms": 46.3
+        },
+        "after": {
+          "http": 200,
+          "done": true,
+          "tokens": 4,
+          "matching": true,
+          "ascii_sha256": "b59e0e2bea083927aa2636fe26d63578bc2a87fdc8262231a3cb6d419293abd6",
+          "ttft_ms": 194.586,
+          "decode_ms": 47.591
+        },
+        "idle_seconds": 61.822419,
+        "unchanged_processes": true,
+        "peer_active_at_20_40_60_s": [
+          true,
+          true,
+          true
+        ],
+        "health": 200,
+        "healthz": 200
+      },
+      "serving_lanes": {
+        "short": 1,
+        "long": 1,
+        "idle_before": 1,
+        "idle_after": 1
+      }
+    }
+  },
+  "interleaving": {
+    "method": "Untraced. A nonstreaming JSON request followed by a four-token streaming request from a separate client after a 400 ms shell sleep. Rank 0 loopback. Admission delay approximated from journal and client times on the same host.",
+    "opt33fix": {
+      "offset_ms": 425.689,
+      "first_json_ms": 1320.013,
+      "first_correct": true,
+      "first_output_tokens": 73,
+      "first_output_sha256": "f2751b0e6d83da1be7ecaddaa834943c4e8fc4c22a9d0d15ddd9e30a9b96ea8d",
+      "second_ttft_ms": 383.65,
+      "second_http": 200,
+      "second_matching": true,
+      "second_done": true,
+      "second_total_ms": 708.46,
+      "second_sent_before_first_complete_ms": 894.324,
+      "second_first_token_before_first_complete_ms": 510.674,
+      "admissions": [
+        {
+          "lane": 1,
+          "active": 1,
+          "bytes": 286,
+          "approx_delay_ms": 0.599
+        },
+        {
+          "lane": 2,
+          "active": 2,
+          "bytes": 269,
+          "approx_delay_ms": 146.358
+        }
+      ]
+    },
+    "opt34": {
+      "offset_ms": 417.839,
+      "first_json_ms": 1246.357,
+      "first_correct": true,
+      "first_output_tokens": 73,
+      "first_output_sha256": "f2751b0e6d83da1be7ecaddaa834943c4e8fc4c22a9d0d15ddd9e30a9b96ea8d",
+      "second_ttft_ms": 378.469,
+      "second_http": 200,
+      "second_matching": true,
+      "second_done": true,
+      "second_total_ms": 682.883,
+      "second_sent_before_first_complete_ms": 828.518,
+      "second_first_token_before_first_complete_ms": 450.049,
+      "second_finish_before_first_complete_ms": 145.635,
+      "admissions": [
+        {
+          "lane": 1,
+          "active": 1,
+          "bytes": 286,
+          "approx_delay_ms": 0.795
+        },
+        {
+          "lane": 2,
+          "active": 2,
+          "bytes": 269,
+          "approx_delay_ms": 161.774
+        }
+      ]
+    }
+  },
+  "full_steps": {
+    "method": "Raw inclusive duration of both gate_split4 kernels on rank 0. Each consecutive 40 launches is one full verification step. Excludes the final partial step. Timings are diagnostic subsets, never additive to the seven stages.",
+    "opt33fix_short": {
+      "mean_ns": 16910667.96875,
+      "median_ns": 16941696,
+      "step_ns": [
+        16971424,
+        19094656,
+        16411616,
+        15802591,
+        17044928,
+        16738336,
+        16502687,
+        17210240,
+        17144672,
+        16487008,
+        17341792,
+        18202688,
+        16665344,
+        16329344,
+        15803072,
+        17249504,
+        16785952,
+        16958208,
+        16291008,
+        17217184,
+        16395200,
+        16732960,
+        17061728,
+        17635201,
+        16043968,
+        16047168,
+        17962560,
+        16925184,
+        17517152,
+        16984672,
+        17157184,
+        16426144
+      ]
+    },
+    "opt33fix_long": {
+      "mean_ns": 16728960.125,
+      "median_ns": 16770224,
+      "step_ns": [
+        17640544,
+        16025632,
+        16930272,
+        15976928,
+        16129826,
+        16321632,
+        16192544,
+        16501760,
+        17572544,
+        16392480,
+        16921408,
+        17108576,
+        17494432,
+        16415808,
+        17033504,
+        15701120,
+        16637344,
+        16590368,
+        15866368,
+        16208480,
+        16258016,
+        16903104,
+        15793056,
+        17474273,
+        17202080,
+        15754080,
+        17323072,
+        17076545,
+        17849056,
+        17450560,
+        17458880,
+        17122432
+      ]
+    },
+    "opt34_short": {
+      "mean_ns": 18325071,
+      "median_ns": 18272368,
+      "step_ns": [
+        18181440,
+        16952480,
+        17980960,
+        17237984,
+        18804896,
+        17821855,
+        18281120,
+        18132736,
+        18921216,
+        17695488,
+        19418144,
+        19637120,
+        18263616,
+        18106400,
+        17238816,
+        18287968,
+        18402656,
+        18580448,
+        17784448,
+        19003392,
+        18032512,
+        17398048,
+        18890624,
+        19067392,
+        18076160,
+        17806720,
+        19849217,
+        17627840,
+        19356416,
+        18563872,
+        18616928,
+        18383360
+      ]
+    },
+    "opt34_long": {
+      "mean_ns": 18447374.125,
+      "median_ns": 18586144,
+      "step_ns": [
+        19066688,
+        17329888,
+        18224224,
+        17305152,
+        17570784,
+        18028608,
+        18988640,
+        17909504,
+        19146176,
+        18862304,
+        18625216,
+        18816736,
+        19324864,
+        17591520,
+        19037632,
+        17738113,
+        18547072,
+        18254560,
+        17714528,
+        17943168,
+        17413216,
+        19020192,
+        18307264,
+        19119200,
+        18971617,
+        17416032,
+        18078848,
+        18682849,
+        19935936,
+        19223328,
+        19016033,
+        19106080
+      ]
+    }
+  }
+}
