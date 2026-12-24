@@ -104,6 +104,7 @@ fn decode_kv() -> String {
     $|// Merge S KV splits + sink logit + inverse RoPE (grid_x=8, grid_y=rows, block_x=256).
     $|OP attend_decode_splitkv_merge(
     $|    const int* t,const float* sink,const float* split_buf,B* out){
+    $|  if(blockIdx.z)return;
     $|  const int row=blockIdx.y, hblk=blockIdx.x, tid=threadIdx.x, lane=tid&31;
     $|  const int num_splits=gridDim.z;
     $|  const int* tr=t+row*4;
