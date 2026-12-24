@@ -1,0 +1,605 @@
+{
+  "date": "2026-12-24",
+  "model": "deepseek-v4.1-flash-1214",
+  "source": "993d69561f694988a1652ab13c29551644c72044",
+  "baseline": "372477dcc39d136d7732d3fcfaa24930a11c058e",
+  "opt36": "03fe952c5918a851ee97a366c005368b2f6a2654",
+  "conditions": "TP2 GB10, RoCE, one stream, 8 lanes, 524288 input limit, 655360 shared pool, BF16 KV, FP8 Markov, Split-KV=1. One run per cell. F on for both opt39 processes. off/on refers to CUPTI. opt36/38 from earlier on the same pair.",
+  "sha256": {
+    "opt39-serve": "51f389588d1064fc48cd30dd6d73cf29ab40f12714e9c9e08b92d9d19bc3abfb",
+    "opt39.cubin": "98e83bac73e98cb34fbb39370c9c1ad8b598ba0b1465ebf04f535faa5aafad5e",
+    "host_trace.so": "fb238ae64eacc3780d9910f0968c2771d9a6b97627f1d3eb4da3688b662080aa",
+    "opt39.cu": "6b75814dbf84d915f8005c56594725eb347eab07c14cb97cdcff48574a78a7b4",
+    "paired-module.o": "4af0d29bd76afe77afdab74fc0153a358e4b506b7ded7bbb90bbd21f2eff6830",
+    "paired-graph.o": "1138ca3c5b87d4aad5d333d038f8f88236c2f5d86170e754da32a11060876f74",
+    "on39r0/steps.dat": "44fa361133588c0bce48ce41206c3b0e8762c66aa17bd149d1259cac8beff26e",
+    "on39r0/host.dat": "76cad3edeb9d81dba3d4dadd438f11b5d9619dd850563182860c5e6f46297f52",
+    "on39r1/steps.dat": "5e30c41205ca839d9de47ba591cbfcaca1aa04d3b31dcf29588b6179c559201b",
+    "on39r1/host.dat": "b4f7a4c893f898a91fbe6912210cd3a42cb1f78fde00411b7d1c433af28313ad"
+  },
+  "trace_records": [107361, 107227],
+  "dropped": [0, 0],
+  "labels": {
+    "experts": "gate shared_gu merge_gu down shared_down merge_down",
+    "projection": "wqa_kv wqb woa wob projection",
+    "draft": "draft_body draft_vocab draft_selection draft_transport draft_prefetch",
+    "communication": "transport",
+    "residual": "residual",
+    "uncovered": "gap",
+    "other": "head aux attention route prefetch copy other"
+  },
+  "requests": {
+    "off36": [
+      {
+        "accepted": 162,
+        "rejected": 0,
+        "ttft_ms": 206.752,
+        "matching": 1,
+        "tokens": 196,
+        "characters": 285,
+        "reason": "length",
+        "cached": 0,
+        "prompt": 26,
+        "tps": 120.274670339464,
+        "decode_ms": 1621.289,
+        "status": 200,
+        "chunks": 196
+      },
+      {
+        "chunks": 196,
+        "characters": 285,
+        "accepted": 162,
+        "cached": 0,
+        "decode_ms": 1775.932,
+        "matching": 1,
+        "rejected": 2,
+        "prompt": 8192,
+        "reason": "length",
+        "tokens": 196,
+        "status": 200,
+        "ttft_ms": 3119.695,
+        "tps": 109.801501408838
+      }
+    ],
+    "off38": [
+      {
+        "matching": 1,
+        "characters": 285,
+        "cached": 0,
+        "tps": 119.826491240683,
+        "ttft_ms": 208.86,
+        "status": 200,
+        "rejected": 0,
+        "reason": "length",
+        "tokens": 196,
+        "prompt": 26,
+        "chunks": 196,
+        "accepted": 162,
+        "decode_ms": 1627.353
+      },
+      {
+        "matching": 1,
+        "characters": 285,
+        "chunks": 196,
+        "decode_ms": 1759.45,
+        "cached": 0,
+        "rejected": 2,
+        "accepted": 162,
+        "tps": 110.830088948251,
+        "reason": "length",
+        "tokens": 196,
+        "prompt": 8192,
+        "status": 200,
+        "ttft_ms": 3106.12
+      }
+    ],
+    "off39": [
+      {
+        "characters": 285,
+        "ttft_ms": 208.731,
+        "tps": 119.908648057664,
+        "cached": 0,
+        "matching": 1,
+        "tokens": 196,
+        "rejected": 0,
+        "accepted": 162,
+        "decode_ms": 1626.238,
+        "prompt": 26,
+        "chunks": 196,
+        "status": 200,
+        "reason": "length"
+      },
+      {
+        "tps": 109.597294576732,
+        "ttft_ms": 3108.391,
+        "prompt": 8192,
+        "cached": 0,
+        "chunks": 196,
+        "tokens": 196,
+        "reason": "length",
+        "accepted": 162,
+        "matching": 1,
+        "rejected": 2,
+        "decode_ms": 1779.241,
+        "status": 200,
+        "characters": 285
+      }
+    ],
+    "on38": [
+      {
+        "tokens": 196,
+        "tps": 116.793532393435,
+        "prompt": 26,
+        "rejected": 0,
+        "decode_ms": 1669.613,
+        "accepted": 162,
+        "characters": 285,
+        "status": 200,
+        "matching": 1,
+        "ttft_ms": 255.374,
+        "reason": "length",
+        "chunks": 196,
+        "cached": 0
+      },
+      {
+        "tps": 108.990241740356,
+        "matching": 1,
+        "cached": 0,
+        "decode_ms": 1789.151,
+        "prompt": 8192,
+        "accepted": 162,
+        "status": 200,
+        "tokens": 196,
+        "reason": "length",
+        "rejected": 2,
+        "ttft_ms": 3132.855,
+        "chunks": 196,
+        "characters": 285
+      }
+    ],
+    "on39": [
+      {
+        "tokens": 196,
+        "matching": 1,
+        "reason": "length",
+        "prompt": 26,
+        "rejected": 0,
+        "cached": 0,
+        "tps": 115.762453071682,
+        "characters": 285,
+        "accepted": 162,
+        "ttft_ms": 215.339,
+        "decode_ms": 1684.484,
+        "status": 200,
+        "chunks": 196
+      },
+      {
+        "rejected": 2,
+        "accepted": 162,
+        "reason": "length",
+        "matching": 1,
+        "decode_ms": 1816.362,
+        "tps": 107.357454075784,
+        "status": 200,
+        "prompt": 8192,
+        "cached": 0,
+        "tokens": 196,
+        "chunks": 196,
+        "characters": 285,
+        "ttft_ms": 3126.484
+      }
+    ]
+  },
+  "cycles": {
+    "26": {
+      "stage_ms": {
+        "experts": [24.67851990322581, 24.586906903225806, -0.09161300000000239],
+        "projection": [6.767436451612903, 6.840516032258064, 0.07307958064516118],
+        "draft": [4.160913612903226, 4.206018064516129, 0.045104451612902885],
+        "communication": [1.252322064516129, 1.4214307419354837, 0.16910867741935465],
+        "residual": [2.876192, 3.284468612903226, 0.4082766129032258],
+        "uncovered": [1.932590129032258, 1.9575339677419357, 0.024943838709677646],
+        "other": [8.484300483870967, 8.304837322580644, -0.17946316129032347],
+        "total": [50.15227464516129, 50.60171164516129, 0.4494369999999961]
+      },
+      "total_ns_31": [1554720514, 1568653061],
+      "total_ns_32": [1613348387, 1627459428],
+      "client_ms_per_step_33": [50.59433333333334, 51.044969696969694],
+      "detail_ms_per_step": {
+        "wob": [2.262137806451613, 2.3016196129032256, 0.0394818064516129],
+        "gate": [15.794105935483872, 15.714573419354839, -0.07953251612903225],
+        "down": [8.884413967741935, 8.872333483870968, -0.012080483870967742],
+        "route": [2.5168526451612903, 2.2713218387096776, -0.2455308064516129],
+        "attention": [2.3632155161290322, 2.404278741935484, 0.041063225806451616],
+        "prefetch": [0.06898270967741936, 0.08077212903225807, 0.01178941935483871],
+        "transport": [1.252322064516129, 1.421430741935484, 0.16910867741935484]
+      }
+    },
+    "8192": {
+      "stage_ms": {
+        "experts": [24.51917680645161, 24.51539729032258, -0.0037795161290326007],
+        "projection": [6.966794225806451, 7.010582709677419, 0.04378848387096834],
+        "draft": [4.141248935483871, 4.287660419354839, 0.1464114838709678],
+        "communication": [1.4521589032258064, 1.1245708387096776, -0.3275880645161289],
+        "residual": [2.8861490967741936, 3.2811220645161288, 0.39497296774193513],
+        "uncovered": [1.2829530322580645, 1.4094523870967743, 0.1264993548387099],
+        "other": [12.155090387096774, 11.98359193548387, -0.17149845161290322],
+        "total": [53.40357138709677, 53.612377645161295, 0.20880625806452713]
+      },
+      "total_ns_31": [1655510713, 1661983707],
+      "total_ns_32": [1719500055, 1750144508],
+      "client_ms_per_step_33": [54.21669696969697, 55.04127272727273],
+      "detail_ms_per_step": {
+        "wob": [2.2557325483870967, 2.287194838709677, 0.03146229032258065],
+        "gate": [15.700508580645161, 15.678693225806452, -0.021815354838709677],
+        "down": [8.818668225806451, 8.836704064516129, 0.01803583870967742],
+        "route": [2.514187290322581, 2.252375741935484, -0.26181154838709675],
+        "attention": [3.929429612903226, 3.991333193548387, 0.06190358064516129],
+        "prefetch": [0.06639277419354839, 0.0779592258064516, 0.011566451612903227],
+        "transport": [1.4521589032258064, 1.1245708387096773, -0.32758806451612904]
+      }
+    }
+  },
+  "per_six_row_step": {
+    "26": {
+      "ms": {
+        "wob": {
+          "opt38": 2.262047,
+          "opt39": 2.299354,
+          "delta": 0.0373070000000002,
+          "medianDelta": 0.038448,
+          "improved": 12
+        },
+        "router": {
+          "opt38": 1.254714,
+          "opt39": 0.77692503125,
+          "delta": -0.4777889687500001,
+          "medianDelta": -0.479616,
+          "improved": 32
+        },
+        "gate": {
+          "opt38": 15.776807125,
+          "opt39": 15.703188,
+          "delta": -0.07361912499999868,
+          "medianDelta": -0.061759999999999995,
+          "improved": 20
+        },
+        "down": {
+          "opt38": 8.87544303125,
+          "opt39": 8.86348603125,
+          "delta": -0.011957000000000662,
+          "medianDelta": 0.00728,
+          "improved": 16
+        },
+        "through_gate": {
+          "opt38": 22.62272915625,
+          "opt39": 22.939846,
+          "delta": 0.31711684375000004,
+          "medianDelta": 0.2469605,
+          "improved": 7
+        },
+        "through_down": {
+          "opt38": 31.5022061875,
+          "opt39": 31.80729203125,
+          "delta": 0.3050858437499997,
+          "medianDelta": 0.186911,
+          "improved": 9
+        },
+        "fetch": {
+          "opt38": 2.449939,
+          "opt39": 2.54959696875,
+          "delta": 0.09965796874999988,
+          "medianDelta": 0.069952,
+          "improved": 0
+        },
+        "fetch_wob": {
+          "opt38": 0,
+          "opt39": 0.0001,
+          "delta": 0.0001,
+          "medianDelta": 0.000096,
+          "improved": 0
+        },
+        "fetch_router": {
+          "opt38": 1.24497,
+          "opt39": 0.000004,
+          "delta": -1.244966,
+          "medianDelta": -1.2435040000000002,
+          "improved": 32
+        },
+        "fetch_gate": {
+          "opt38": 0.000147,
+          "opt39": 0.021554,
+          "delta": 0.021407,
+          "medianDelta": 0.002704,
+          "improved": 3
+        }
+      },
+      "extra_spans_ms": {
+        "router_minus_wob": [2.05215203125, 2.64796796875, 0.5958159375000003],
+        "gate_minus_router": [1.277009, 1.512411, 0.2354019999999999],
+        "publish": [1.48626103125, 1.960867, 0.47460596874999994],
+        "select": [0.635026, 0.738563, 0.10353699999999999],
+        "transform": [0.629887, 0.757304, 0.127417],
+        "scatter_end_minus_wob": [1.87381703125, 2.49955796875, 0.6257409375],
+        "mix": [1.038718, 1.44425296875, 0.40553496875000006]
+      },
+      "overlap_counts_opt38": [0, 1280, 4],
+      "overlap_counts_opt39": [33, 2, 49],
+      "split": {
+        "fg": {
+          "ms": 1.12021796875,
+          "layers": 1280
+        },
+        "fg_wob": {
+          "ms": 0.0001,
+          "layers": 33
+        },
+        "fg_mix": {
+          "ms": 1.10121096875,
+          "layers": 1280
+        },
+        "fg_publish": {
+          "ms": 0.759904,
+          "layers": 1280
+        },
+        "fg_router": {
+          "ms": 0,
+          "layers": 0
+        },
+        "fg_select": {
+          "ms": 0,
+          "layers": 0
+        },
+        "fg_transform": {
+          "ms": 0,
+          "layers": 0
+        },
+        "fg_gate": {
+          "ms": 0,
+          "layers": 0
+        },
+        "sh": {
+          "ms": 1.429379,
+          "layers": 1280
+        },
+        "sh_wob": {
+          "ms": 0,
+          "layers": 0
+        },
+        "sh_mix": {
+          "ms": 0,
+          "layers": 0
+        },
+        "sh_publish": {
+          "ms": 0,
+          "layers": 0
+        },
+        "sh_router": {
+          "ms": 0.000004,
+          "layers": 2
+        },
+        "sh_select": {
+          "ms": 0.736952,
+          "layers": 1280
+        },
+        "sh_transform": {
+          "ms": 0.662463,
+          "layers": 1265
+        },
+        "sh_gate": {
+          "ms": 0.021554,
+          "layers": 49
+        }
+      },
+      "relative_timing_ns": {
+        "fg_end_minus_router_start": {
+          "ms_per_step": -1.52239,
+          "p10_ns": -47872,
+          "median_ns": -26576,
+          "p90_ns": -15168,
+          "positive": 0
+        },
+        "sh_end_minus_gate_start": {
+          "ms_per_step": -0.07892,
+          "p10_ns": -4640,
+          "median_ns": -1376,
+          "p90_ns": -480,
+          "positive": 49
+        }
+      }
+    },
+    "8192": {
+      "ms": {
+        "wob": {
+          "opt38": 2.259387875,
+          "opt39": 2.287524,
+          "delta": 0.028136125000000067,
+          "medianDelta": 0.025488499999999997,
+          "improved": 12
+        },
+        "router": {
+          "opt38": 1.278856,
+          "opt39": 0.764592,
+          "delta": -0.5142639999999999,
+          "medianDelta": -0.50552,
+          "improved": 32
+        },
+        "gate": {
+          "opt38": 15.7199026875,
+          "opt39": 15.6886840625,
+          "delta": -0.031218624999999278,
+          "medianDelta": -0.0388795,
+          "improved": 19
+        },
+        "down": {
+          "opt38": 8.83155184375,
+          "opt39": 8.8437500625,
+          "delta": 0.012198218749999157,
+          "medianDelta": -0.015568000000000002,
+          "improved": 18
+        },
+        "through_gate": {
+          "opt38": 22.60872140625,
+          "opt39": 22.6262700625,
+          "delta": 0.017548656249999794,
+          "medianDelta": 0.0508165,
+          "improved": 14
+        },
+        "through_down": {
+          "opt38": 31.44423825,
+          "opt39": 31.474054125,
+          "delta": 0.02981587499999705,
+          "medianDelta": 0.0580325,
+          "improved": 14
+        },
+        "fetch": {
+          "opt38": 2.44819090625,
+          "opt39": 2.524001,
+          "delta": 0.07581009375000036,
+          "medianDelta": 0.0711845,
+          "improved": 0
+        },
+        "fetch_wob": {
+          "opt38": 0,
+          "opt39": 0.000221,
+          "delta": 0.000221,
+          "medianDelta": 0.000224,
+          "improved": 0
+        },
+        "fetch_router": {
+          "opt38": 1.271141,
+          "opt39": 0.000201,
+          "delta": -1.2709400000000002,
+          "medianDelta": -1.262496,
+          "improved": 32
+        },
+        "fetch_gate": {
+          "opt38": 0.000174,
+          "opt39": 0.001125,
+          "delta": 0.0009509999999999999,
+          "medianDelta": 0.00032,
+          "improved": 3
+        }
+      },
+      "extra_spans_ms": {
+        "router_minus_wob": [2.10255690625, 2.378322, 0.27576509375],
+        "gate_minus_router": [1.2480179375, 1.507148, 0.2591300624999999],
+        "publish": [1.5317629375, 1.714163, 0.18240006250000018],
+        "select": [0.61649396875, 0.739851, 0.12335703125000008],
+        "transform": [0.61939696875, 0.750861, 0.13146403124999995],
+        "scatter_end_minus_wob": [1.9246299375, 2.232027, 0.3073970625],
+        "mix": [1.06324, 1.487487, 0.42424700000000004]
+      },
+      "overlap_counts_opt38": [0, 1280, 4],
+      "overlap_counts_opt39": [62, 1, 28],
+      "split": {
+        "fg": {
+          "ms": 1.120592,
+          "layers": 1280
+        },
+        "fg_wob": {
+          "ms": 0.000221,
+          "layers": 62
+        },
+        "fg_mix": {
+          "ms": 1.10217,
+          "layers": 1280
+        },
+        "fg_publish": {
+          "ms": 0.7592,
+          "layers": 1280
+        },
+        "fg_router": {
+          "ms": 0,
+          "layers": 0
+        },
+        "fg_select": {
+          "ms": 0,
+          "layers": 0
+        },
+        "fg_transform": {
+          "ms": 0,
+          "layers": 0
+        },
+        "fg_gate": {
+          "ms": 0,
+          "layers": 0
+        },
+        "sh": {
+          "ms": 1.403409,
+          "layers": 1280
+        },
+        "sh_wob": {
+          "ms": 0,
+          "layers": 0
+        },
+        "sh_mix": {
+          "ms": 0,
+          "layers": 0
+        },
+        "sh_publish": {
+          "ms": 0,
+          "layers": 0
+        },
+        "sh_router": {
+          "ms": 0.000201,
+          "layers": 1
+        },
+        "sh_select": {
+          "ms": 0.737978,
+          "layers": 1280
+        },
+        "sh_transform": {
+          "ms": 0.655959,
+          "layers": 1269
+        },
+        "sh_gate": {
+          "ms": 0.001125,
+          "layers": 28
+        }
+      },
+      "relative_timing_ns": {
+        "fg_end_minus_router_start": {
+          "ms_per_step": -1.252575,
+          "p10_ns": -42272,
+          "median_ns": -25264,
+          "p90_ns": -15488,
+          "positive": 0
+        },
+        "sh_end_minus_gate_start": {
+          "ms_per_step": -0.099757,
+          "p10_ns": -4576,
+          "median_ns": -1440,
+          "p90_ns": -608,
+          "positive": 28
+        }
+      }
+    }
+  },
+  "layout": {
+    "rank_matrix_bytes": 3686400,
+    "rank_k_slices": 16,
+    "rank_slice_bytes": 230400,
+    "requested_stride_bytes": 230400,
+    "requested_bytes_per_slice": 131072,
+    "requested_bytes_outside_each_matrix": 0,
+    "exclusive_last_byte_offset": 3587072,
+    "distinct_16kib_ranges_per_layer": 496
+  },
+  "units": "stage_ms per step uses 31 GPU intervals. Pairs are [opt38, opt39], triples add opt39 minus opt38. client_ms_per_step_33 includes the tail. Per-six-row figures are kernel or interval durations in ms per 40 layers over 32 targets, inclusive. improved counts faster steps by ordinal. fg = router prefetch, sh = shared expert prefetch. mix is lf_overlap_mix and publish is tp_publish_f32 directly after output projection. Overlap counts out of 1280 for each shape. Overlap counts are ordered [wob, router, Gate/Up]. Relative timing percentiles are per layer, positive counts late finishes.",
+  "historical_short_reference": {
+    "name": "TensorFold 83b5 with router counts, 32K pool, 1 slot",
+    "ms_per_step": 43.420715774193546,
+    "gate_ms_per_step": 14.228597032258065,
+    "stage_ms_tf_vs_opt39": {
+      "experts": [22.302966806451614, 24.586906903225806, 2.2839400967741916],
+      "projection": [6.778485516129032, 6.840516032258064, 0.06203051612903199],
+      "draft": [3.265554483870968, 4.206018064516129, 0.9404635806451607],
+      "communication": [1.9336319677419356, 1.4214307419354837, -0.5122012258064519],
+      "residual": [1.8426002258064516, 3.284468612903226, 1.4418683870967743],
+      "uncovered": [0.8132335161290323, 1.9575339677419357, 1.1443004516129034],
+      "other": [6.484243258064516, 8.304837322580644, 1.8205940645161283],
+      "total": [43.420715774193546, 50.60171164516129, 7.180995870967742]
+    }
+  }
+}

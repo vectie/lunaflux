@@ -28,11 +28,35 @@ fn overlap(x : Span, y : Span) -> Int64 {
 }
 
 ///|
+/// Split F runs in two disjoint windows. Never charge the gap between
+/// them as prefetch time. Keep the original columns for version comparison.
+fn split_window(
+  f : Span,
+  w : Span,
+  mix : Span,
+  publish : Span,
+  r : Span,
+  select : Span,
+  transform : Span,
+  g : Span,
+) -> String {
+  "\{f.stop-f.start} \{overlap(f,w)} \{overlap(f,mix)} \{overlap(f,publish)} \{overlap(f,r)} " +
+  "\{overlap(f,select)} \{overlap(f,transform)} \{overlap(f,g)}"
+}
+
+///|
 async fn main {
-  guard @env.args() is [_, flag, rows] && (flag == "on" || flag == "off") else {
-    fail("on|off rows.dat")
+  guard @env.args() is [_, flag, rows] &&
+    (flag == "on" || flag == "off" || flag == "split") else {
+    fail("on|off|split rows.dat")
   }
+  let split = flag == "split"
   let fetch : Array[Span] = []
+  let shared : Array[Span] = []
+  let mix : Array[Span] = []
+  let publish : Array[Span] = []
+  let select : Array[Span] = []
+  let transform : Array[Span] = []
   let wob : Array[Span] = []
   let router : Array[Span] = []
   let gate : Array[Span] = []
@@ -59,10 +83,24 @@ async fn main {
     let stop = start + @string.parse_int64(ns)
     let span = Span::{ start, stop, stream: stream.to_owned(), }
     match op {
-      "lf_prefetch_f" => {
+      "lf_prefetch_f" | "lf_prefetch_f_gate" | "lf_prefetch_f_sh" => {
         guard grid == "3x1x1" else { fail("unexpected prefetch grid") }
-        fetch.push(span)
+        let expected = if op == "lf_prefetch_f" { "on" } else { "split" }
+        guard flag == expected else { fail("unexpected F prefetch mode") }
+        if op == "lf_prefetch_f_sh" {
+          shared.push(span)
+        } else {
+          fetch.push(span)
+        }
       }
+      // Both operations repeat after Down. Only the exchange after wo_b
+      // shares the route prefetch window.
+      "lf_overlap_mix" if split && wob.length() > router.length() =>
+        mix.push(span)
+      "tp_publish_f32" if split && wob.length() > router.length() =>
+        publish.push(span)
+      "select6_jobs" if split => select.push(span)
+      "transform_h" if split && grid == "40x6x14" => transform.push(span)
       "reduce_decode_5120" => wob.push(span)
       "f16mv_router_96" => router.push(span)
       "gate_split4_5" | "gate_split4_6" => gate.push(span)
@@ -75,19 +113,37 @@ async fn main {
         wob.length() == n &&
         router.length() == n &&
         gate.length() == n &&
-        fetch.length() == (if flag == "on" { n } else { 0 }) else {
+        fetch.length() == (if flag == "off" { 0 } else { n }) &&
+        (
+          !split ||
+          (
+            shared.length() == n &&
+            mix.length() == n &&
+            publish.length() == n &&
+            select.length() == n &&
+            transform.length() == n
+          )
+        ) else {
         fail("missing or misplaced layer activity")
       }
     }
   }
   guard steps == 32 &&
     down.length() == steps * 40 &&
-    fetch.length() == (if flag == "on" { steps * 40 } else { 0 }) else {
+    fetch.length() == (if flag == "off" { 0 } else { steps * 40 }) &&
+    shared.length() == (if split { steps * 40 } else { 0 }) else {
     fail("expected 32 complete six-row verifications")
   }
-  println(
-    "step layer wob router gate down through_gate through_down fetch fetch_wob fetch_router fetch_gate",
-  )
+  let header = "step layer wob router gate down through_gate through_down fetch fetch_wob fetch_router fetch_gate"
+  if split {
+    println(
+      header +
+      " fg fg_wob fg_mix fg_publish fg_router fg_select fg_transform fg_gate" +
+      " sh sh_wob sh_mix sh_publish sh_router sh_select sh_transform sh_gate mix publish select transform",
+    )
+  } else {
+    println(header)
+  }
   for i, d in down {
     let w = wob[i]
     let r = router[i]
@@ -97,17 +153,37 @@ async fn main {
     guard w.start < r.start && r.start < g.start && g.start < d.start else {
       fail("inconsistent layer order")
     }
-    let f = if flag == "on" {
+    let empty = Span::{ start: 0L, stop: 0L, stream: "", }
+    let f = if flag != "off" {
       guard fetch[i].stream != g.stream && fetch[i].stream != w.stream else {
         fail("prefetch did not use a separate stream")
       }
       fetch[i]
     } else {
-      Span::{ start: 0L, stop: 0L, stream: "", }
+      empty
     }
-    println(
-      "\{i/40} \{i%40} \{w.stop-w.start} \{r.stop-r.start} \{g.stop-g.start} \{d.stop-d.start} " +
-      "\{g.stop-w.start} \{d.stop-w.start} \{f.stop-f.start} \{overlap(f,w)} \{overlap(f,r)} \{overlap(f,g)}",
-    )
+    let h = if split { shared[i] } else { empty }
+    let row = "\{i/40} \{i%40} \{w.stop-w.start} \{r.stop-r.start} \{g.stop-g.start} \{d.stop-d.start} " +
+      "\{g.stop-w.start} \{d.stop-w.start} \{f.stop-f.start+h.stop-h.start} " +
+      "\{overlap(f,w)+overlap(h,w)} \{overlap(f,r)+overlap(h,r)} \{overlap(f,g)+overlap(h,g)}"
+    if split {
+      guard h.stream != g.stream && h.stream != w.stream && f.stop <= h.start else {
+        fail("unexpected split prefetch order or stream")
+      }
+      let m = mix[i]
+      let p = publish[i]
+      let s = select[i]
+      let t = transform[i]
+      println(
+        row +
+        " " +
+        split_window(f, w, m, p, r, s, t, g) +
+        " " +
+        split_window(h, w, m, p, r, s, t, g) +
+        " \{m.stop-m.start} \{p.stop-p.start} \{s.stop-s.start} \{t.stop-t.start}",
+      )
+    } else {
+      println(row)
+    }
   }
 }

@@ -1,5 +1,16 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-24 · opt39 split F prefetch on paired GB10
+
+[Stage timings and overlap](../DEEPSEEK_1214_OPT39_20261224.md).
+The router matvec saved 0.478 ms per short step. The interval before
+it grew 0.596 ms and the interval after it grew 0.235 ms. All 1,280
+router prefetches overlapped both residual mixing and peer publication.
+All shared prefetches overlapped expert selection. Compare the entire
+projection-to-Down window before drawing conclusions from one kernel.
+Use deepseek_f_windows.mbtx with split for these traces, on for a single
+F prefetch and off when disabled. No production promotion.
+
 ## 2026-12-24 · opt38 paired GB10
 
 [Stage timings and overlap](../DEEPSEEK_1214_OPT38_20261224.md).
