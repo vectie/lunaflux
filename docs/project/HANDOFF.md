@@ -1,5 +1,15 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-24 · opt38 paired GB10
+
+[Stage timings and overlap](../DEEPSEEK_1214_OPT38_20261224.md).
+The corrected F prefetch stayed inside all 16 TP slices. Moving it past
+output projection removed all 1,280 overlaps per shape, but it now overlaps
+every router matvec and nearly every select6_jobs. These two kernels account
+for over 90% of the extra routing time. Compare the full projection-to-Down
+interval when moving prefetch. Unprofiled short and 8K decode reached 119.83
+and 110.83 tok/s, both within 1% of opt36. Original service restored.
+
 ## 2026-12-24 · opt37 F prefetch on paired GB10
 
 [Timings and address accounting](../DEEPSEEK_1214_OPT37_20261224.md).
