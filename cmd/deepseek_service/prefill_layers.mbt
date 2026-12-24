@@ -471,8 +471,8 @@ fn GPU::experts(g : GPU, p : String, next_norm~ : String? = None) -> Unit raise 
           "gate_ticket",
           "gate_down",
         ],
-        160,
-        2,
+        8,
+        40,
         false,
       )
     } else {

@@ -472,8 +472,8 @@ fn paired_decode() -> String {
     $|template<int HB>
     $|__device__ __forceinline__ void gate_routed(
     $|    const char* b,const Matrix* m,const int* ue,const int* count,
-    $|    const int* members,const __half* hx,float* out){
-    $|  int job=blockIdx.y>>2, part=blockIdx.y&3, e=ue[job], branch=blockIdx.z;
+    $|    const int* members,const __half* hx,float* out,int job,int part,int branch){
+    $|  int e=ue[job];
     $|  if(e<0)return;
     $|  Matrix mat=m[3*e+branch];
     $|  if(mat.bits!=HB)return;
@@ -548,14 +548,20 @@ fn paired_decode() -> String {
     $|    const char* b,const Matrix* m,const int* ue,const int* count,
     $|    const int* members,const __half* hx,float* dst,float* dense,
     $|    const Pair* p,unsigned* tickets,__half* down){
-    $|  int j=blockIdx.y>>2, branch=blockIdx.z, tid=threadIdx.x;
-    $|  bool shared=j>=36;
-    $|  int e=shared?384:ue[j];
+    $|  // Grid (9, 8, 40): z=0..3 is shared expert 384 (32 CTAs = 16 parts x 2 branches,
+    $|  // running FIRST while lf_prefetch_f_sh is hot in L2); z=4..39 is routed expert
+    $|  // j=z-4 with Gate/Up interleaved in y=0..7 so partials consume & discard in L2.
+    $|  const int tid=threadIdx.x;
+    $|  const bool shared=blockIdx.z<4;
+    $|  const int j=shared?36:(blockIdx.z-4);
+    $|  const int e=shared?384:ue[j];
     $|  if(e<0)return;
     $|  if(!shared){
-    $|    gate_routed<HB>(b,m,ue,count,members,hx,dst);
+    $|    int branch=blockIdx.y&1, part=blockIdx.y>>1;
+    $|    gate_routed<HB>(b,m,ue,count,members,hx,dst,j,part,branch);
     $|  }else{
-    $|    int part=blockIdx.y-144;
+    $|    int idx=blockIdx.z*8+blockIdx.y;
+    $|    int branch=idx&1, part=idx>>1;
     $|    constexpr int k=H/16,n=1152;
     $|    auto tr=(const unsigned*)(b+m[3*384+branch].tr)+part*k*n*10/64;
     $|    auto x=hx+(12+branch)*H+part*k;
@@ -725,21 +731,8 @@ fn paired_decode() -> String {
     $|    const float* weights,unsigned* tickets,float* oa_sum,const Pair* p){
     $|  const int job=blockIdx.y, tid=threadIdx.x;
     $|  bool wrote=false;
-    $|  if(job<36){
-    $|    int e=ue[job];
-    $|    if(e>=0){
-    $|      Matrix d=m[3*e+2];
-    $|      if(d.bits==HB){
-    $|        __shared__ int s_ri[8], s_ds[8], s_hs[8];
-    $|        int s_cnt=load_members(u_count,u_slots,job,2,s_ri,s_ds,s_hs);
-    $|        const auto tr=(const unsigned*)(b+d.tr);
-    $|        const auto sv=(const __half*)(b+d.sv);
-    $|        dot_mma_grouped<HB,false>(tr,hx,sv,partial,nullptr,1152,0,1152,H,H,0,7,0,s_cnt,s_ri,s_ds,s_hs);
-    $|        wrote=true;
-    $|      }
-    $|    }
-    $|  }else{
-    $|    int part=job-36;
+    $|  if(job<4){
+    $|    int part=job;
     $|    Matrix d=m[3*384+2];
     $|    constexpr int k=1152/4, n=H;
     $|    const auto w=reinterpret_cast<const unsigned*>(b+d.tr)+(long long)(k*part)*n*10/64;
@@ -747,6 +740,20 @@ fn paired_decode() -> String {
     $|    B* out=reinterpret_cast<B*>(sh_tmp+(long long)part*n);
     $|    dot_mma<10,6,true,4,true>(w,x,nullptr,out,k,n,7*4,0,4*n,n);
     $|    wrote=true;
+    $|  }else{
+    $|    int rjob=job-4;
+    $|    int e=ue[rjob];
+    $|    if(e>=0){
+    $|      Matrix d=m[3*e+2];
+    $|      if(d.bits==HB){
+    $|        __shared__ int s_ri[8], s_ds[8], s_hs[8];
+    $|        int s_cnt=load_members(u_count,u_slots,rjob,2,s_ri,s_ds,s_hs);
+    $|        const auto tr=(const unsigned*)(b+d.tr);
+    $|        const auto sv=(const __half*)(b+d.sv);
+    $|        dot_mma_grouped<HB,false>(tr,hx,sv,partial,nullptr,1152,0,1152,H,H,0,7,0,s_cnt,s_ri,s_ds,s_hs);
+    $|        wrote=true;
+    $|      }
+    $|    }
     $|  }
     $|  if(wrote)__threadfence();
     $|  __syncthreads();
@@ -814,21 +821,8 @@ fn paired_decode() -> String {
     $|    const float* weights,unsigned* tickets,float* oa_sum,const Pair* p){
     $|  const int job=blockIdx.y, tid=threadIdx.x;
     $|  bool wrote=false;
-    $|  if(job<15){
-    $|    int e=ue[job];
-    $|    if(e>=0){
-    $|      Matrix d=m[3*e+2];
-    $|      if(d.bits==8){
-    $|        __shared__ int s_ri[8], s_ds[8], s_hs[8];
-    $|        int s_cnt=load_members(u_count,u_slots,job,2,s_ri,s_ds,s_hs);
-    $|        const auto tr=(const unsigned*)(b+d.tr);
-    $|        const auto sv=(const __half*)(b+d.sv);
-    $|        dot_mma_grouped<8,false>(tr,hx,sv,partial,nullptr,1152,0,1152,H,H,0,7,0,s_cnt,s_ri,s_ds,s_hs);
-    $|        wrote=true;
-    $|      }
-    $|    }
-    $|  }else{
-    $|    int part=job-15;
+    $|  if(job<4){
+    $|    int part=job;
     $|    Matrix d=m[3*384+2];
     $|    constexpr int k=1152/4, n=H;
     $|    const auto w=reinterpret_cast<const unsigned*>(b+d.tr)+(long long)(k*part)*n*8/64;
@@ -836,6 +830,20 @@ fn paired_decode() -> String {
     $|    B* out=reinterpret_cast<B*>(sh_tmp+(long long)part*n);
     $|    dot_mma<8,5,true,4,true>(w,x,nullptr,out,k,n,7*4,0,4*n,n);
     $|    wrote=true;
+    $|  }else{
+    $|    int rjob=job-4;
+    $|    int e=ue[rjob];
+    $|    if(e>=0){
+    $|      Matrix d=m[3*e+2];
+    $|      if(d.bits==8){
+    $|        __shared__ int s_ri[8], s_ds[8], s_hs[8];
+    $|        int s_cnt=load_members(u_count,u_slots,rjob,2,s_ri,s_ds,s_hs);
+    $|        const auto tr=(const unsigned*)(b+d.tr);
+    $|        const auto sv=(const __half*)(b+d.sv);
+    $|        dot_mma_grouped<8,false>(tr,hx,sv,partial,nullptr,1152,0,1152,H,H,0,7,0,s_cnt,s_ri,s_ds,s_hs);
+    $|        wrote=true;
+    $|      }
+    $|    }
     $|  }
     $|  if(wrote)__threadfence();
     $|  __syncthreads();

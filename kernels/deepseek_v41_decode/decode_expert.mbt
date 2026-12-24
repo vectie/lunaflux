@@ -16,7 +16,7 @@ fn decode_expert() -> String {
     $|  const int base_tile=blockIdx.x*8+warp*2;
     $|  const int nt=n/16, kt=k>>4;
     $|  const __half* hxp=(gid<cnt)?(hx+(long long)s_hs[gid]*k_full+ks):nullptr;
-    $|  prefetch_dot<HB,2,false>(tr+base_tile*(HB*4),hxp,nt,kt,d);
+    $|  prefetch_dot<HB,4,false>(tr+base_tile*(HB*4),hxp,nt,kt,d);
     $|  int r0=2*tig, r1=r0+1;
     $|  #pragma unroll
     $|  for(int ti=0;ti<2;ti++){
