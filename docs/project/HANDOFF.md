@@ -1,5 +1,23 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-24 · opt33 compact-lane admission
+
+[Paired timings, compiled instructions and staggered requests](../DEEPSEEK_1214_OPT33_20261224.md).
+
+Keep opt32 as the performance baseline. opt33 reached 109.29 and 105.47
+tokens/s for short and 8K inputs. Idle and disconnect recovery passed.
+A second short request sent 402 ms after starting a non-streaming answer
+waited 589 ms for admission and reused lane 1. The restored production
+reference admitted the same request on lane 2 after 83 ms. The first
+response took longer on the restored build, but the second request got
+its first token before the first request finished.
+
+Before adopting the single-lane yield change, isolate it with this test.
+A new connection needs event-loop progress before ingress.pending is set.
+Use a separate client and measure send-to-admit alongside time to first
+content. Bulk throughput or an eight-lane capacity report cannot show this
+interleaving failure.
+
 ## 2026-12-24 · opt32 paired GB10, idle recovery
 
 [Performance and fault checks](../DEEPSEEK_1214_OPT32_20261224.md).
