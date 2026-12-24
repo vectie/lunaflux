@@ -166,8 +166,9 @@ fn GPU::emit(
     } else if symbol.has_prefix("reduce_decode_") {
       512
     } else if symbol.has_prefix("gate_split4_") ||
+      symbol.has_prefix("down_fused_hb") ||
       symbol == "pack_qb_lanes" ||
-      symbol == "attend_tc16_split" {
+      symbol == "attend_tc16_fused" {
       128
     } else if symbol == "tp_publish_bf16" ||
       symbol == "tp_publish_f32" ||

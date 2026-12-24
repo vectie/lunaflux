@@ -132,6 +132,33 @@ fn stage_local(
   if consumed > 0 {
     g.put("visual", Bytes::from_array(dense[:]))
   }
+  let t_pf = if prof { @env.now() } else { 0UL }
+  if ids.length() <= 6 && consumed == 0 && t.files.length() == 2 {
+    for item in lookups {
+      t.read_into_eng(item.1, item.0)
+    }
+    let t_rd = if prof { @env.now() } else { 0UL }
+    let nbytes = ids.length() * 12288
+    g.put("eng1", Bytes::from_array(t.eng_bufs[0][:nbytes]))
+    g.put("eng14", Bytes::from_array(t.eng_bufs[1][:nbytes]))
+    let t1 = if prof { @env.now() } else { 0UL }
+    if spill && g.large[g.lane] {
+      g.tier.unwrap().stage(g.lane, pos)
+    }
+    let graph = g.submit(g.tp, ids, pos, head, depth~)
+    t.lookahead(history, ahead)
+    if g.large[g.lane] {
+      g.tier.unwrap().pipeline(g.lane, pos)
+    }
+    finish(graph)
+    if prof {
+      let t2 = @env.now()
+      println(
+        "prof rank=\{g.tp} rows=\{ids.length()} pos=\{pos} pf_ms=\{t_pf-t0} rd_ms=\{t_rd-t_pf} h2d_ms=\{t1-t_rd} gpu_ms=\{t2-t1}",
+      )
+    }
+    return
+  }
   let rows = []
   for item in lookups {
     rows.push((item.0, t.read_rows(item.1)))

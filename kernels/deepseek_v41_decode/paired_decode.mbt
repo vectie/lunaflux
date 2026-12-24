@@ -375,62 +375,62 @@ fn paired_decode() -> String {
     $|  constexpr int pitch=1152/16*words;
     $|  const auto tr=(const unsigned*)(b+mat.tr)+(part*80+warp*20)*pitch+blockIdx.x*(8*words);
     $|  const auto x=g<n?hx+(long long)offset[g]*H+1280*part+320*warp+2*t:nullptr;
-    $|  __shared__ __align__(16) unsigned stage[4][8*words];
-    $|  unsigned long long cold,hot;
-    $|  asm("createpolicy.fractional.L2::evict_first.b64 %0, 1.0;":"=l"(cold));
+    $|  __shared__ union __align__(16) {
+    $|    unsigned stage[4][3][8*words];
+    $|    float z[4][6][128];
+    $|  } smem;
+    $|  unsigned long long hot;
     $|  asm("createpolicy.fractional.L2::evict_last.b64 %0, 1.0;":"=l"(hot));
-    $|  uint4 cache[2][lines];
-    $|  unsigned a[2],c[2];
-    $|  auto issue=[&](int z,int k){
-    $|    #pragma unroll
-    $|    for(int i=0;i<lines;i++)if(32*i+lane<vectors){
-    $|      auto &v=cache[z][i];
-    $|      asm volatile("ld.global.nc.L1::no_allocate.L2::cache_hint.v4.u32 {%0,%1,%2,%3},[%4],%5;"
-    $|         :"=r"(v.x),"=r"(v.y),"=r"(v.z),"=r"(v.w):"l"(tr+k*pitch+4*(i*32+lane)),"l"(cold));
+    $|  auto issue=[&](int slot,int k){
+    $|    if(k<20){
+    $|      #pragma unroll
+    $|      for(int i=0;i<lines;i++)if(32*i+lane<vectors){
+    $|        unsigned sm=__cvta_generic_to_shared(smem.stage[warp][slot]+4*(i*32+lane));
+    $|        const unsigned* gm=tr+k*pitch+4*(i*32+lane);
+    $|        asm volatile("cp.async.cg.shared.global [%0],[%1],16;"::"r"(sm),"l"(gm):"memory");
+    $|      }
     $|    }
-    $|    a[z]=c[z]=0;
-    $|    if(x){
-    $|      asm volatile("ld.global.L2::cache_hint.u32 %0,[%1],%2;":"=r"(a[z]):"l"(x+16*k),"l"(hot));
-    $|      asm volatile("ld.global.L2::cache_hint.u32 %0,[%1],%2;":"=r"(c[z]):"l"(x+16*k+8),"l"(hot));
-    $|    }
+    $|    asm volatile("cp.async.commit_group;":::"memory");
     $|  };
     $|  float acc[8][4]={};
     $|  issue(0,0);issue(1,1);
     $|  #pragma unroll 1
-    $|  for(int step=0;step<20;step+=2){
-    $|    #pragma unroll
-    $|    for(int z=0;z<2;z++){
-    $|      __syncwarp();
-    $|      #pragma unroll
-    $|      for(int i=0;i<lines;i++)if(32*i+lane<vectors)
-    $|        reinterpret_cast<uint4*>(stage[warp])[32*i+lane]=cache[z][i];
-    $|      unsigned v=a[z],w=c[z];
-    $|      if(step+2<20)issue(z,step+z+2);
-    $|      __syncwarp();
-    $|      #pragma unroll
-    $|      for(int j=0;j<8;j++){
-    $|        unsigned f[4];Packet<HB>(stage[warp]+words*j,lane).fragments(f);
-    $|        asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 "
-    $|           "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};"
-    $|           :"+f"(acc[j][0]),"+f"(acc[j][1]),"+f"(acc[j][2]),"+f"(acc[j][3])
-    $|           :"r"(f[0]),"r"(f[2]),"r"(f[1]),"r"(f[3]),"r"(v),"r"(w));
-    $|      }
+    $|  for(int step=0;step<20;step++){
+    $|    int slot=step%3;
+    $|    issue((step+2)%3,step+2);
+    $|    unsigned v=0u,w=0u;
+    $|    if(x){
+    $|      asm volatile("ld.global.L2::cache_hint.u32 %0,[%1],%2;":"=r"(v):"l"(x+16*step),"l"(hot));
+    $|      asm volatile("ld.global.L2::cache_hint.u32 %0,[%1],%2;":"=r"(w):"l"(x+16*step+8),"l"(hot));
     $|    }
+    $|    asm volatile("cp.async.wait_group 2;":::"memory");
+    $|    __syncwarp();
+    $|    const unsigned* st=smem.stage[warp][slot];
+    $|    #pragma unroll
+    $|    for(int j=0;j<8;j++){
+    $|      unsigned f[4];Packet<HB>(st+words*j,lane).fragments(f);
+    $|      asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 "
+    $|         "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};"
+    $|         :"+f"(acc[j][0]),"+f"(acc[j][1]),"+f"(acc[j][2]),"+f"(acc[j][3])
+    $|         :"r"(f[0]),"r"(f[2]),"r"(f[1]),"r"(f[3]),"r"(v),"r"(w));
+    $|    }
+    $|    __syncwarp();
     $|  }
+    $|  asm volatile("cp.async.wait_group 0;":::"memory");
+    $|  __syncthreads();
     $|  // Store by logical row instead of by expert. Another CTA owns the activation.
-    $|  __shared__ float z[4][6][128];
     $|  #pragma unroll
     $|  for(int r=0;r<2;r++)if(2*t+r<n){
     $|    #pragma unroll
     $|    for(int j=0;j<8;j++){
-    $|      z[warp][2*t+r][16*j+g]=acc[j][r];
-    $|      z[warp][2*t+r][16*j+8+g]=acc[j][r+2];
+    $|      smem.z[warp][2*t+r][16*j+g]=acc[j][r];
+    $|      smem.z[warp][2*t+r][16*j+8+g]=acc[j][r+2];
     $|    }
     $|  }
     $|  __syncthreads();
     $|  for(int r=0;r<n;r++){
     $|    int c=threadIdx.x;
-    $|    float v=z[0][r][c]+z[1][r][c]+z[2][r][c]+z[3][r][c];
+    $|    float v=smem.z[0][r][c]+smem.z[1][r][c]+smem.z[2][r][c]+smem.z[3][r][c];
     $|    out[(offset[r]*4+part)*1152+blockIdx.x*128+c]=v;
     $|  }
     $|}
@@ -591,5 +591,87 @@ fn paired_decode() -> String {
     $|}
     $|// A graph join is a no-op under sequential execution.
     $|OP lf_join_mix(const int*){}
+    $|
+    $|// Fused routed Down + shared Down (Split-K=4) + weighted combine_tp_shared epilogue
+    $|// (grid_x=40, grid_y=40 [0..35 routed, 36..39 shared], grid_z=1, block_x=128).
+    $|// Eliminates 80 launches/step and keeps partial/split L2-resident per 128-col tile.
+    $|template<int HB>
+    $|__device__ __forceinline__ void down_fused_impl(
+    $|    const char* b,const Matrix* m,const int* ue,const int* u_count,
+    $|    const int* u_slots,const __half* hx,B* partial,float* sh_tmp,
+    $|    const float* weights,unsigned* tickets,float* oa_sum){
+    $|  const int job=blockIdx.y, tid=threadIdx.x;
+    $|  bool wrote=false;
+    $|  if(job<36){
+    $|    int e=ue[job];
+    $|    if(e>=0){
+    $|      Matrix d=m[3*e+2];
+    $|      if(d.bits==HB){
+    $|        __shared__ int s_ri[8], s_ds[8], s_hs[8];
+    $|        int s_cnt=load_members(u_count,u_slots,job,2,s_ri,s_ds,s_hs);
+    $|        const auto tr=(const unsigned*)(b+d.tr);
+    $|        const auto sv=(const __half*)(b+d.sv);
+    $|        dot_mma_grouped<HB,false>(tr,hx,sv,partial,nullptr,1152,0,1152,H,H,0,7,0,s_cnt,s_ri,s_ds,s_hs);
+    $|        wrote=true;
+    $|      }
+    $|    }
+    $|  }else{
+    $|    int part=job-36;
+    $|    Matrix d=m[3*384+2];
+    $|    constexpr int k=1152/4, n=H;
+    $|    const auto w=reinterpret_cast<const unsigned*>(b+d.tr)+(long long)(k*part)*n*10/64;
+    $|    const __half* x=hx+(long long)6*1152+k*part;
+    $|    B* out=reinterpret_cast<B*>(sh_tmp+(long long)part*n);
+    $|    dot_mma<10,6,true>(w,x,nullptr,out,k,n,7*4,0,4*n,n);
+    $|    wrote=true;
+    $|  }
+    $|  if(wrote)__threadfence();
+    $|  __syncthreads();
+    $|  __shared__ int final_tile;
+    $|  if(tid==0)final_tile=atomicInc(tickets+blockIdx.x,39)==39;
+    $|  __syncthreads();
+    $|  if(!final_tile)return;
+    $|  __threadfence();
+    $|  const int warp=tid>>5, lane=tid&31, base=blockIdx.x*128;
+    $|  Matrix d=m[3*384+2];
+    $|  const __half* sv=reinterpret_cast<const __half*>(b+d.sv)+base;
+    $|  for(int r=warp;r<6;r+=4){
+    $|    float t[4];
+    $|    #pragma unroll
+    $|    for(int q=0;q<4;q++){
+    $|      int c=base+32*q+lane;
+    $|      const volatile float* src=sh_tmp+(long long)(r*4)*H+c;
+    $|      t[q]=src[0]+src[H]+src[2*H]+src[3*H];
+    $|    }
+    $|    #pragma unroll
+    $|    for(int dd=1;dd<32;dd*=2){
+    $|      #pragma unroll
+    $|      for(int q=0;q<4;q++){
+    $|        float peer=__shfl_xor_sync(0xffffffffu,t[q],dd);
+    $|        t[q]=(lane&dd)?peer-t[q]:t[q]+peer;
+    $|      }
+    $|    }
+    $|    float a=t[0]+t[1], b0=t[0]-t[1], c0=t[2]+t[3], d3=t[2]-t[3];
+    $|    float v[4]={a+c0,b0+d3,a-c0,b0-d3};
+    $|    const float* wr=weights+(long long)r*6;
+    $|    float w0=wr[0],w1=wr[1],w2=wr[2],w3=wr[3],w4=wr[4],w5=wr[5];
+    $|    const B* pr=partial+(long long)r*7*H+base;
+    $|    #pragma unroll
+    $|    for(int q=0;q<4;q++){
+    $|      int i=32*q+lane;
+    $|      float sh=float(B((v[q]*(1.f/128.f))*float(__ldg(sv+i))));
+    $|      if(w0!=0.f)sh+=w0*float(pr[0*H+i]);
+    $|      if(w1!=0.f)sh+=w1*float(pr[1*H+i]);
+    $|      if(w2!=0.f)sh+=w2*float(pr[2*H+i]);
+    $|      if(w3!=0.f)sh+=w3*float(pr[3*H+i]);
+    $|      if(w4!=0.f)sh+=w4*float(pr[4*H+i]);
+    $|      if(w5!=0.f)sh+=w5*float(pr[5*H+i]);
+    $|      oa_sum[(long long)r*H+base+i]=sh;
+    $|    }
+    $|  }
+    $|}
+    $|#define DOWN_FUSED(HB) OP down_fused_hb##HB(const char* b,const Matrix* m,const int* ue,const int* uc,const int* us,const __half* hx,B* partial,float* sh_tmp,const float* prob,unsigned* ticket,float* y){down_fused_impl<HB>(b,m,ue,uc,us,hx,partial,sh_tmp,prob,ticket,y);}
+    $|DOWN_FUSED(5)
+    $|DOWN_FUSED(6)
   code
 }

@@ -10,6 +10,8 @@ priv struct Tables {
   rank : Int32
   cache_keys : Array[FixedArray[Int32]]
   cache_vals : Array[FixedArray[Byte]]
+  raw_buf : FixedArray[Byte]
+  eng_bufs : Array[FixedArray[Byte]]
 }
 
 ///|
@@ -63,6 +65,11 @@ fn Tables::open(
     rank,
     cache_keys,
     cache_vals,
+    raw_buf: FixedArray::make(264, b'\x00'),
+    eng_bufs: [
+      FixedArray::make(6 * 12288, b'\x00'),
+      FixedArray::make(6 * 12288, b'\x00'),
+    ],
   }
 }
 
@@ -95,6 +102,51 @@ fn Tables::prefetch(
     }
   }
   indices
+}
+
+///|
+/// Zero-allocation decode path: write Engram rows directly into the reusable
+/// per-layer device staging buffers at `row * 12288 + rank * 6144`.
+fn Tables::read_into_eng(
+  t : Tables,
+  indices : FixedArray[Int32],
+  row : Int32,
+) -> Unit raise {
+  let raw = t.raw_buf
+  for j, f in t.files {
+    let keys = t.cache_keys[j]
+    let vals = t.cache_vals[j]
+    let dst_buf = t.eng_bufs[j]
+    let base = row * 12288 + t.rank * 6144
+    for hi in 0..<12 {
+      let row_id = indices[12 * j + hi]
+      let slot = row_id & (ENGRAM_CACHE_SLOTS - 1)
+      let dst = base + hi * 512
+      let c_off = slot * 512
+      if keys[slot] == row_id {
+        vals.blit_to(dst_buf, len=512, src_offset=c_off, dst_offset=dst)
+      } else {
+        f.read_exactly_at(
+          raw,
+          destination_offset=0,
+          byte_count=264,
+          position=4096L + row_id.to_int64() * 264L,
+        )
+        let decoded = @model.decode_row(Bytes::from_array(raw[:]))
+        for k, v in decoded {
+          let u = v.reinterpret_as_uint()
+          let q = (u + 0x7fffU + ((u >> 16) & 1U)) >> 16
+          let lo = (q & 255U).to_byte()
+          let hi_b = (q >> 8).to_byte()
+          vals[c_off + k * 2] = lo
+          vals[c_off + k * 2 + 1] = hi_b
+          dst_buf[dst + k * 2] = lo
+          dst_buf[dst + k * 2 + 1] = hi_b
+        }
+        keys[slot] = row_id
+      }
+    }
+  }
 }
 
 ///|

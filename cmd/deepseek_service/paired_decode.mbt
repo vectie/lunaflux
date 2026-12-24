@@ -4,6 +4,10 @@
 fn GPU::prepare_paired_decode(g : GPU) -> Unit raise {
   g.buffer("gate_ticket", 333 * 4)
   g.put("gate_ticket", Bytes::make(333 * 4, b'\x00'))
+  g.buffer("down_ticket", 40 * 4)
+  g.put("down_ticket", Bytes::make(40 * 4, b'\x00'))
+  g.buffer("attn_ticket", 6 * 2 * 4)
+  g.put("attn_ticket", Bytes::make(6 * 2 * 4, b'\x00'))
   g.buffer("gate_down", 6 * 7 * 1152 * 2)
   g.buffer("mix_parts", 160 * 6 * 32 * 4)
   g.buffer("mix_counter", 4)

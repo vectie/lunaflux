@@ -248,17 +248,21 @@ fn GPU::attention(
     g.rows <= 6 &&
     g.dec.tc_decode_attn {
     g.run(
-      "attend_tc16_split",
+      "attend_tc16_fused",
       2,
-      ["token", "q", window_arg, cache, "sel", "kv_split_buf"],
+      [
+        "token",
+        "q",
+        window_arg,
+        cache,
+        a + "attn_sink",
+        "sel",
+        "kv_split_buf",
+        "attn_ticket",
+        "attention",
+      ],
       slots=4,
     )
-    g.run("attend_tc16_merge", 8, [
-      "token",
-      a + "attn_sink",
-      "kv_split_buf",
-      "attention",
-    ])
   } else {
     g.run(
       if tc_attn && g.pf.resident_attention && g.batch.second < 0 {
@@ -404,29 +408,62 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
       )
     }
     let down_input = if fused { "gate_down" } else { "hx" }
-    g.rows = saved * 6
-    g.run(
-      "mat_moe_hb\{rhb}",
-      40,
-      [g.shard, f, "u_eid", "u_count", "u_slots", down_input, "partial", "link"],
-      slots=1,
-    )
-    g.rows = 4
-    g.run(
-      "mat_shared_\{saved}_hb10",
-      40,
-      [g.shard, f, down_input, "split", "link"],
-      slots=1,
-    )
-    g.rows = saved
-    g.run("combine_tp_shared", 40, [
-      g.shard,
-      f,
-      "split",
-      "partial",
-      "prob",
-      "oa_sum",
-    ])
+    if saved == 6 && g.dec.fused_down_epilogue {
+      g.emit(
+        "down_fused_hb\{rhb}",
+        40,
+        [
+          g.shard,
+          f,
+          "u_eid",
+          "u_count",
+          "u_slots",
+          down_input,
+          "partial",
+          "split",
+          "prob",
+          "down_ticket",
+          "oa_sum",
+        ],
+        40,
+        1,
+        false,
+      )
+      g.rows = saved
+    } else {
+      g.rows = saved * 6
+      g.run(
+        "mat_moe_hb\{rhb}",
+        40,
+        [
+          g.shard,
+          f,
+          "u_eid",
+          "u_count",
+          "u_slots",
+          down_input,
+          "partial",
+          "link",
+        ],
+        slots=1,
+      )
+      g.rows = 4
+      g.run(
+        "mat_shared_\{saved}_hb10",
+        40,
+        [g.shard, f, down_input, "split", "link"],
+        slots=1,
+      )
+      g.rows = saved
+      g.run("combine_tp_shared", 40, [
+        g.shard,
+        f,
+        "split",
+        "partial",
+        "prob",
+        "oa_sum",
+      ])
+    }
     if saved == 6 && g.layer_id < 39 {
       let next = g.layer_id + 1
       let a = "layers.\{next}.attn."
