@@ -1,0 +1,718 @@
+{
+  "title": "DeepSeek 1214 TP2, f9c47ed05, opt-in FP8 KV",
+  "date": "2026-12-24",
+  "source": {
+    "git": "f9c47ed05c3bbd97bed014cfb88a5d19d8127bc6",
+    "program": "ca4a12977c46753a36a376f960b18a553801bbc2cec970f0b1f2da60233a84d9",
+    "cubin": "408b2b837c0be29087eb6a750f1d36919a89e411d0425730314d3cec990cb964",
+    "cuda": "93428c1fa3fc39cece5be36ab809f1772cd8c0fc6a8c634a7b522918da334d41",
+    "ptxas_gate_split4_6": {
+      "registers_per_thread": 80,
+      "smem_bytes": 22320,
+      "spilled_bytes": 0
+    }
+  },
+  "hardware": "Two GB10 GPUs on two hosts with RoCE, eight available lanes, one occupied, 524288 input positions, 655360 shared tokens. One fresh load of each build. Diagnostic loopback port, isolated stores, no request queue.",
+  "settings": {
+    "markov_fp8": true,
+    "short_idx_skip": true,
+    "fused_tp_scatter": true,
+    "fused_gu": false,
+    "fused_rg": false,
+    "fused_down": false,
+    "fp8_kv": "false in bf16 (frozen), true on both ranks in fp8 (new)",
+    "split_kv": 1,
+    "tc_decode_attn": "attend_tc16_fused in bf16, attend_tc16_fused_fp8 in fp8",
+    "fused_down_epilogue": true,
+    "shared_checkpoint_store": "isolated empty disk and private tmpfs directories",
+    "split_min": 128,
+    "pdl": false,
+    "gpu_draft": false,
+    "l2pf": false,
+    "expert_topp": 1
+  },
+  "instrumentation": {
+    "recorder_sha256": "788c7d4206f32e2d199fece867280349c02158dc39f3cabe619938f5eb13472c",
+    "account_sha256": "3198c9b089803b25708618843b41a49cf8b7fe3668d9109508439ad26112740a",
+    "compiler": "CUDA 13.1.115, sm_121a, -O3",
+    "timing": "Rank zero client from send to first nonempty SSE content for TTFT. From there to DONE for decode. Matched rank zero CUPTI time union, series and strict readers. Never add across ranks.",
+    "stages": "Exclusive ms per verification step. ns holds integer totals across the decode window. attention_ns is a subset of other.",
+    "attention": "Each row is [launch count, exclusive ns, gross ns] across all 33 steps, rank 0 only. Within the original attention priority, apply reader then convert then norm_store. The three exclusive times sum to attention_ns inside other. Never sum gross for a latency. TF attention excludes draft, as do both LunaFlux traces.",
+    "classes": {
+      "reader": "Target attend* or TensorFold *attn*.",
+      "convert": "save_kv_fp8_row, window_end_fp8",
+      "norm_store": "Remaining attention events. LunaFlux q_norm, save_kv and index_key, TensorFold kv_norm_store and _kv_store."
+    },
+    "gap_detail": "Within uncovered time. Boundaries are [label, count, ns]. Individual gaps are [left, right, duration ns, end ns from first content]. Median and max describe verify_descriptor to memcpy. Inner median excludes first and last steps.",
+    "sm_121a_attend_each": {
+      "registers": 128,
+      "shared_bytes": 22084,
+      "spill_bytes": 0
+    },
+    "fp8_unpack_static_sites": 16
+  },
+  "workload": {
+    "order": [
+      "bf16 archive",
+      "fp8 new"
+    ],
+    "runs_per_config_and_length": 1,
+    "input_tokens": [
+      26,
+      8192
+    ],
+    "decoder": "greedy",
+    "first": "Short counting task, no warmup.",
+    "second": "Reference filler before the same counting task on the same process with no prefix cache hits.",
+    "expected": "285 ASCII characters of comma-separated ascending integers starting at 1",
+    "tokens": 196,
+    "post_first": 195,
+    "steps": 33,
+    "control": "Untraced structured JSON check for the product and 32 integer squares after both streams.",
+    "limitation": "One stream per input and setting. No warmup, no cache hits. Not an interleaved trial. No claim of long-context accuracy. TensorFold only has a matching short request.",
+    "serialized_bytes": [
+      271,
+      47216
+    ]
+  },
+  "references": {
+    "bf16": "DEEPSEEK_1214_OPT33_YIELD_20261224.json",
+    "tf": "DEEPSEEK_1214_STEP_ACCOUNT_20261224.json"
+  },
+  "groups": {
+    "experts": [
+      "gate",
+      "shared_gu",
+      "merge_gu",
+      "down",
+      "shared_down",
+      "merge_down"
+    ],
+    "projection": [
+      "wqa_kv",
+      "wqb",
+      "woa",
+      "wob",
+      "projection"
+    ],
+    "draft": [
+      "draft_body",
+      "draft_vocab",
+      "draft_selection",
+      "draft_transport",
+      "draft_prefetch"
+    ],
+    "communication": [
+      "transport"
+    ],
+    "residual": [
+      "residual"
+    ],
+    "uncovered": [
+      "gap"
+    ],
+    "other": [
+      "head",
+      "aux",
+      "attention",
+      "route",
+      "prefetch",
+      "copy",
+      "other"
+    ]
+  },
+  "attention": {
+    "tf": {
+      "reader": [
+        1320,
+        45627616,
+        45627616
+      ],
+      "convert": [
+        0,
+        0,
+        0
+      ],
+      "norm_store": [
+        1452,
+        1277888,
+        6362656
+      ],
+      "total_exclusive_ns": 46905504,
+      "decode_ns": 1450604000
+    },
+    "bf16_short": {
+      "reader": [
+        1320,
+        74599328,
+        74604672
+      ],
+      "convert": [
+        0,
+        0,
+        0
+      ],
+      "norm_store": [
+        2904,
+        7651263,
+        7651487
+      ],
+      "total_exclusive_ns": 82250591,
+      "decode_ns": 1780906000
+    },
+    "bf16_long": {
+      "reader": [
+        1320,
+        123781472,
+        123792768
+      ],
+      "convert": [
+        0,
+        0,
+        0
+      ],
+      "norm_store": [
+        2904,
+        7180032,
+        7180352
+      ],
+      "total_exclusive_ns": 130961504,
+      "decode_ns": 1869904000
+    },
+    "fp8_short": {
+      "reader": [
+        1320,
+        64000992,
+        64003392
+      ],
+      "convert": [
+        1452,
+        3934272,
+        3935392
+      ],
+      "norm_store": [
+        2904,
+        9148961,
+        9149825
+      ],
+      "total_exclusive_ns": 77084225,
+      "decode_ns": 2413181000
+    },
+    "fp8_long": {
+      "reader": [
+        1320,
+        106412639,
+        106417631
+      ],
+      "convert": [
+        1452,
+        2875200,
+        2875200
+      ],
+      "norm_store": [
+        2904,
+        7791073,
+        7793409
+      ],
+      "total_exclusive_ns": 117078912,
+      "decode_ns": 2111977000
+    }
+  },
+  "results": {
+    "bf16": {
+      "traces": [
+        {
+          "events": 109921,
+          "dropped": 0,
+          "sha256": "1b63c30c44ad822a869c9dbfab7339190abcb2a74e7498db3b5ec7393e21f648"
+        },
+        {
+          "events": 109787,
+          "dropped": 0,
+          "sha256": "6b2cff44d5963fdac6074c96e8d4af2eb695f84b45ef43202c83245c73d09fda"
+        }
+      ],
+      "quality": {
+        "input": 45,
+        "accepted": 58,
+        "rejected": 12,
+        "time_ms": 1074,
+        "match": 1,
+        "out": 73,
+        "body_sha": "f2751b0e6d83da1be7ecaddaa834943c4e8fc4c22a9d0d15ddd9e30a9b96ea8d",
+        "reason": "stop"
+      },
+      "short": {
+        "request": {
+          "input": 26,
+          "tokens": 196,
+          "accepted": 162,
+          "rejected": 0,
+          "ttft_ms": 215.129,
+          "decode_ms": 1780.906,
+          "tps": 109.49483,
+          "output_sha256": "487a293a81c715324d03274644496bb20a909487dd11d7a6a1492866382da986",
+          "http": 200,
+          "ordered": true,
+          "reason": "length",
+          "cached": 0
+        },
+        "steps": 33,
+        "median_inner_step_ms": 51.323104,
+        "stages": {
+          "experts": 25.630186,
+          "projection": 7.498645,
+          "draft": 4.590628,
+          "communication": 1.26589,
+          "residual": 2.885489,
+          "uncovered": 4.037891,
+          "other": 8.058119,
+          "total": 53.966848
+        },
+        "ns": {
+          "experts": 845796125,
+          "projection": 247455299,
+          "draft": 151490719,
+          "communication": 41774369,
+          "residual": 95221152,
+          "uncovered": 133250417,
+          "other": 265917919
+        },
+        "attention_ns": 82250591,
+        "gap_detail": {
+          "largest_single_intervals": [
+            [
+              "memcpy",
+              "embed",
+              44914368,
+              62264857
+            ],
+            [
+              "memcpy",
+              "embed",
+              10546048,
+              1736571763
+            ],
+            [
+              "begin",
+              "embed",
+              2711002,
+              2711002
+            ],
+            [
+              "memcpy",
+              "embed",
+              1765888,
+              331850199
+            ],
+            [
+              "memcpy",
+              "embed",
+              1637984,
+              638637205
+            ]
+          ],
+          "verify_descriptor_to_memcpy": [
+            65,
+            19121087
+          ],
+          "median_ns": 256640,
+          "max_ns": 1054176,
+          "largest_by_total_ns": [
+            [
+              "memcpy -> embed",
+              65,
+              97657788
+            ],
+            [
+              "verify_descriptor -> memcpy",
+              65,
+              19121087
+            ],
+            [
+              "memcpy -> memcpy",
+              230,
+              7010720
+            ],
+            [
+              "begin -> embed",
+              1,
+              2711002
+            ],
+            [
+              "markov_pick_4 -> memcpy",
+              33,
+              1141408
+            ]
+          ]
+        }
+      },
+      "long": {
+        "request": {
+          "input": 8192,
+          "tokens": 196,
+          "accepted": 162,
+          "rejected": 2,
+          "ttft_ms": 3150.464,
+          "decode_ms": 1869.904,
+          "tps": 104.28343,
+          "output_sha256": "487a293a81c715324d03274644496bb20a909487dd11d7a6a1492866382da986",
+          "http": 200,
+          "ordered": true,
+          "reason": "length",
+          "cached": 0
+        },
+        "steps": 33,
+        "median_inner_step_ms": 53.908962,
+        "stages": {
+          "experts": 25.519027,
+          "projection": 7.590265,
+          "draft": 4.184032,
+          "communication": 2.741374,
+          "residual": 2.804801,
+          "uncovered": 2.251918,
+          "other": 11.57234,
+          "total": 56.663758
+        },
+        "ns": {
+          "experts": 842127878,
+          "projection": 250478753,
+          "draft": 138073056,
+          "communication": 90465345,
+          "residual": 92558432,
+          "uncovered": 74313302,
+          "other": 381887234
+        },
+        "attention_ns": 130961504,
+        "gap_detail": {
+          "largest_single_intervals": [
+            [
+              "memcpy",
+              "embed",
+              26796354,
+              1819457393
+            ],
+            [
+              "memcpy",
+              "embed",
+              10691256,
+              15721765
+            ],
+            [
+              "memcpy",
+              "embed",
+              999264,
+              114967942
+            ],
+            [
+              "memcpy",
+              "embed",
+              879584,
+              224256166
+            ],
+            [
+              "memcpy",
+              "embed",
+              851232,
+              169092678
+            ]
+          ],
+          "verify_descriptor_to_memcpy": [
+            65,
+            2683392
+          ],
+          "median_ns": 34208,
+          "max_ns": 542720,
+          "largest_by_total_ns": [
+            [
+              "memcpy -> embed",
+              65,
+              62355642
+            ],
+            [
+              "memcpy -> memcpy",
+              230,
+              4072544
+            ],
+            [
+              "verify_descriptor -> memcpy",
+              65,
+              2683392
+            ],
+            [
+              "verify_descriptor -> end",
+              1,
+              545039
+            ],
+            [
+              "tp_argmax -> memcpy",
+              33,
+              410272
+            ]
+          ]
+        }
+      }
+    },
+    "fp8": {
+      "traces": [
+        {
+          "events": 113109,
+          "dropped": 0,
+          "sha256": "a438eb0cc9eed1a037880b930fd3e3df424ff08e813fa4ab594e9c267f93034c"
+        },
+        {
+          "events": 112975,
+          "dropped": 0,
+          "sha256": "5e43c8d53f500a87137af14fff4f120ede7b1cb852a3a413fa683dda7919b572"
+        }
+      ],
+      "quality": {
+        "time_ms": 1082,
+        "match": 1,
+        "out": 73,
+        "rejected": 12,
+        "accepted": 58,
+        "body_sha": "f2751b0e6d83da1be7ecaddaa834943c4e8fc4c22a9d0d15ddd9e30a9b96ea8d",
+        "input": 45,
+        "reason": "stop"
+      },
+      "short": {
+        "request": {
+          "input": 26,
+          "tokens": 196,
+          "accepted": 162,
+          "rejected": 0,
+          "ttft_ms": 988.73,
+          "decode_ms": 2413.181,
+          "tps": 80.80621,
+          "output_sha256": "487a293a81c715324d03274644496bb20a909487dd11d7a6a1492866382da986",
+          "http": 200,
+          "ordered": true,
+          "reason": "length",
+          "cached": 0
+        },
+        "steps": 33,
+        "median_inner_step_ms": 55.983871,
+        "stages": {
+          "experts": 26.638548,
+          "projection": 8.409194,
+          "draft": 4.779299,
+          "communication": 1.339613,
+          "residual": 3.36794,
+          "uncovered": 20.278955,
+          "other": 8.313148,
+          "total": 73.126697
+        },
+        "ns": {
+          "experts": 879072075,
+          "projection": 277503392,
+          "draft": 157716865,
+          "communication": 44207232,
+          "residual": 111142015,
+          "uncovered": 669205529,
+          "other": 274333892
+        },
+        "attention_ns": 77084225,
+        "gap_detail": {
+          "f": "result",
+          "largest_single_intervals": [
+            [
+              "memcpy",
+              "embed",
+              304262531,
+              346813878
+            ],
+            [
+              "memcpy",
+              "embed",
+              107043038,
+              2369110532
+            ],
+            [
+              "begin",
+              "embed",
+              36594099,
+              36594099
+            ],
+            [
+              "memcpy",
+              "embed",
+              22032512,
+              603380121
+            ],
+            [
+              "memcpy",
+              "embed",
+              19425568,
+              678081209
+            ]
+          ],
+          "verify_descriptor_to_memcpy": [
+            65,
+            27256769
+          ],
+          "median_ns": 373248,
+          "max_ns": 3032928,
+          "largest_by_total_ns": [
+            [
+              "memcpy -> embed",
+              65,
+              556545377
+            ],
+            [
+              "memcpy -> memcpy",
+              230,
+              41564512
+            ],
+            [
+              "begin -> embed",
+              1,
+              36594099
+            ],
+            [
+              "verify_descriptor -> memcpy",
+              65,
+              27256769
+            ],
+            [
+              "markov_pick_4 -> memcpy",
+              33,
+              1269184
+            ]
+          ]
+        }
+      },
+      "long": {
+        "request": {
+          "input": 8192,
+          "tokens": 196,
+          "accepted": 162,
+          "rejected": 1,
+          "ttft_ms": 3289.518,
+          "decode_ms": 2111.977,
+          "tps": 92.33055,
+          "output_sha256": "487a293a81c715324d03274644496bb20a909487dd11d7a6a1492866382da986",
+          "http": 200,
+          "ordered": true,
+          "reason": "length",
+          "cached": 0
+        },
+        "steps": 33,
+        "median_inner_step_ms": 55.846911,
+        "stages": {
+          "experts": 25.597064,
+          "projection": 7.704128,
+          "draft": 4.319352,
+          "communication": 1.566083,
+          "residual": 3.043311,
+          "uncovered": 10.43276,
+          "other": 11.336604,
+          "total": 63.999303
+        },
+        "ns": {
+          "experts": 844703124,
+          "projection": 254236220,
+          "draft": 142538621,
+          "communication": 51680736,
+          "residual": 100429279,
+          "uncovered": 344281088,
+          "other": 374107932
+        },
+        "attention_ns": 117078912,
+        "gap_detail": {
+          "f": "long",
+          "largest_single_intervals": [
+            [
+              "memcpy",
+              "embed",
+              142424450,
+              2063309601
+            ],
+            [
+              "memcpy",
+              "embed",
+              96107839,
+              103113365
+            ],
+            [
+              "verify_descriptor",
+              "memcpy",
+              20103167,
+              1744398490
+            ],
+            [
+              "memcpy",
+              "embed",
+              10727360,
+              444056367
+            ],
+            [
+              "memcpy",
+              "embed",
+              10562912,
+              1004817670
+            ]
+          ],
+          "verify_descriptor_to_memcpy": [
+            65,
+            22415551
+          ],
+          "median_ns": 34208,
+          "max_ns": 20103167,
+          "largest_by_total_ns": [
+            [
+              "memcpy -> embed",
+              66,
+              308969796
+            ],
+            [
+              "verify_descriptor -> memcpy",
+              65,
+              22415551
+            ],
+            [
+              "memcpy -> memcpy",
+              231,
+              6645216
+            ],
+            [
+              "tp_argmax -> memcpy",
+              33,
+              715776
+            ],
+            [
+              "memcpy -> verify_descriptor",
+              66,
+              463296
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "tensorfold": {
+    "reference": "DEEPSEEK_1214_STEP_ACCOUNT_20261224.json",
+    "scope": "Archived short input, not rerun. 32768 pool, one lane. No matching 8192 reference.",
+    "steps": 33,
+    "decode_tok_per_s": 134.4267629208247,
+    "stages": {
+      "experts": 22.260582,
+      "projection": 6.800056,
+      "draft": 3.347586,
+      "communication": 2.255943,
+      "residual": 1.819216,
+      "uncovered": 1.141501,
+      "other": 6.332814,
+      "total": 43.95769696969697
+    },
+    "git": "83b5b7f186570f74066f31454b43f499d54a8628",
+    "host_sha256": "a3dde1a13a1956b58f58f252bebf962e07be6afce61a3e41949493c935362b02",
+    "rank0_trace_sha256": "8b57d21b3a17b562e0b66d3e3a77fa00841524d0e9a83792f63bd49917eb6ec8",
+    "rank0_client_us": [
+      1798052150771879,
+      1798052152222483
+    ],
+    "reader": "dsv41_attn::split_kernel<4,false,false,1>",
+    "format": "448 E4M3 values with block scales plus 64 BF16 RoPE values."
+  }
+}

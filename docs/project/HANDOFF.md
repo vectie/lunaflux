@@ -1,5 +1,17 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-24 · opt33 FP8 KV accounting
+
+[Paired decode and TensorFold trace breakdown](../DEEPSEEK_1214_OPT33_FP8_KV_20261224.md).
+Count the extra FP8 row conversion in attention. Without it the short
+stream undercounts the stage by 0.119 ms per step. On f9c47ed05, FP8
+closed 0.157 of the 1.071 ms attention gap, leaving 0.915 ms after
+rounding. The 8K attention stage saved 0.421 ms. Both streams had longer
+gaps between GPU activities and lower throughput. Keep the default off.
+TensorFold uses block-scaled E4M3 with a BF16 RoPE tail. LunaFlux retains
+BF16 and writes a separate row-scaled view. Do not assume equal memory
+use or precision from the FP8 label.
+
 ## 2026-12-24 · opt33 event-loop yield restored
 
 [Staggered requests, timing windows and idle checks](../DEEPSEEK_1214_OPT33_YIELD_20261224.md).

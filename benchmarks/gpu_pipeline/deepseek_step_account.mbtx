@@ -150,7 +150,14 @@ fn lunaflux(e : Activity, draft : Bool, head : Bool) -> String {
   if k == "collapse" || k.has_prefix("mix") || k.contains("scatter") {
     return "residual"
   }
-  if k.contains("attend") || k == "save_kv" || k == "q_norm" || k == "index_key" {
+  // The FP8 decoder writes a second view after the BF16 store. Charge the
+  // conversion to attention so changing the KV format cannot hide its cost.
+  if k.contains("attend") ||
+    k == "save_kv" ||
+    k == "save_kv_fp8_row" ||
+    k == "window_end_fp8" ||
+    k == "q_norm" ||
+    k == "index_key" {
     return "attention"
   }
   if k == "reduce_decode_5120" || k == "abc_reduce_5120" {
