@@ -50,15 +50,18 @@ fn GPU::prepare_paired_decode(g : GPU) -> Unit raise {
 }
 
 ///|
-/// Pre-capture lane-0 decode graphs (DSpark + rows=6 across all pos_bands) at
-/// startup so the first real decode request never stalls on cold CUDA graph
-/// capture or cross-rank capture skew.
+/// Pre-capture decode graphs (DSpark + rows=6 across all pos_bands) for the
+/// primary compact lane (1 when multi-lane) and lane 0 at startup so the first
+/// real decode request never stalls on cold CUDA graph capture or rank skew.
 fn GPU::precapture_decode(g : GPU, rank : Int32) -> Unit raise {
   let saved_lane = g.lane
-  g.lane = 0
-  ignore(g.dspark_plan())
-  for item in [(0, false), (128, false), (512, true), (2048, true)] {
-    ignore(g.plan(rank, 6, item.1, true, false, item.0, 40))
+  let lanes = if g.lanes.length() > 1 { [0, 1] } else { [0] }
+  for lane in lanes {
+    g.lane = lane
+    ignore(g.dspark_plan())
+    for item in [(0, false), (128, false), (512, true), (2048, true)] {
+      ignore(g.plan(rank, 6, item.1, true, false, item.0, 40))
+    }
   }
   g.lane = saved_lane
 }
