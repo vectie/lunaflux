@@ -1,5 +1,19 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-24 · opt36 dual GB10 and matched expert counts
+
+[Timings and diagnosis](../DEEPSEEK_1214_OPT36_20261224.md).
+With CUPTI off, opt36 reached 120.27 and 109.80 tok/s for 26 and 8192
+input tokens. Both diagnostic engines returned the same text. The TensorFold
+client delivered its first text after 25 six-row targets had started. Discard
+the resulting 509 tok/s estimate. Use the new cycles mode over the full
+request and compare the first 31 six-row intervals on rank zero.
+Matched group counts still leave 2.466 ms per 40 layers. Test the shared
+expert F prefetch separately before assigning a cause. In the stock trace
+486 µs per short step elapsed between sync return and the first Engram
+copy call. That interval includes multiple host operations. The original
+two serving processes were restored and checked. No runtime promoted.
+
 ## 2026-12-24 · opt34 Gate/Up and startup graph selection
 
 [Paired measurements, 32 full steps and seven stages](../DEEPSEEK_1214_OPT34_20261224.md).

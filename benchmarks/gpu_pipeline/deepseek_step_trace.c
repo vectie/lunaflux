@@ -16,13 +16,14 @@
 #define API(name) static __typeof__(&name) name##_fn
 API(cuptiActivityRegisterCallbacks);
 API(cuptiActivityEnable);
+API(cuptiActivityEnableDriverApi);
 API(cuptiActivityGetNextRecord);
 API(cuptiActivityGetNumDroppedRecords);
 API(cuptiActivityFlushAll);
 API(cuptiGetTimestamp);
 API(cuptiGetVersion);
 static int root=-1;
-static FILE *output;
+static FILE *output,*host;
 static atomic_int armed;
 static atomic_ulong lost, nrecords;
 static pthread_mutex_t writer=PTHREAD_MUTEX_INITIALIZER;
@@ -53,6 +54,11 @@ static void CUPTIAPI complete(CUcontext context,uint32_t stream,uint8_t *ptr,siz
       uint64_t a,b;
       uint32_t s,id,g=0,x=0,y=0,z=0;
       const char *name;
+      if(r->kind==CUPTI_ACTIVITY_KIND_DRIVER && host){
+        const CUpti_ActivityAPI *k=(const CUpti_ActivityAPI*)r;
+        fprintf(host,"%lu %lu %u %u %u %u\n",k->start,k->end,k->threadId,k->correlationId,k->cbid,k->returnValue);
+        continue;
+      }
       if(r->kind==CUPTI_ACTIVITY_KIND_CONCURRENT_KERNEL || r->kind==CUPTI_ACTIVITY_KIND_KERNEL){
         const CUpti_ActivityKernel10 *k=(const CUpti_ActivityKernel10*)r;
         a=k->start;b=k->end;name=k->name;s=k->streamId;id=k->correlationId;
@@ -86,6 +92,7 @@ static void* control(void *unused){
   atomic_store(&armed,0);
   pthread_mutex_lock(&writer);
   fflush(output);
+  if(host)fflush(host);
   pthread_mutex_unlock(&writer);
   note("done",rc);
   return NULL;
@@ -112,6 +119,28 @@ int InitializeInjection(void){
   CHECK(cuptiGetVersion_fn(&version));
   if(version!=130001){note("failed",version);return 0;}
   CHECK(cuptiActivityRegisterCallbacks_fn(request,complete));
+  // Only observe driver boundaries in diagnostic runs. Keep host intervals
+  // out of the GPU activity union, joined offline by correlation id.
+  if(getenv("LF_STEP_TRACE_HOST")){
+    int h=openat(root,"host.dat",O_CREAT|O_WRONLY|O_EXCL|O_NOFOLLOW,0600);
+    if(h<0)return 0;
+    host=fdopen(h,"w");if(!host){close(h);return 0;}
+    LOAD(cuptiActivityEnableDriverApi);
+#define TRACE(name) CHECK(cuptiActivityEnableDriverApi_fn(CUPTI_DRIVER_TRACE_CBID_##name,1))
+    TRACE(cuGraphLaunch);
+    TRACE(cuGraphLaunch_ptsz);
+    TRACE(cuStreamBeginCapture_v2);
+    TRACE(cuStreamEndCapture);
+    TRACE(cuGraphInstantiateWithFlags);
+    TRACE(cuGraphInstantiate_v2);
+    TRACE(cuEventSynchronize);
+    TRACE(cuStreamSynchronize);
+    TRACE(cuMemcpyHtoD_v2);
+    TRACE(cuMemcpyDtoH_v2);
+    TRACE(cuMemcpyHtoDAsync_v2);
+    TRACE(cuMemcpyDtoHAsync_v2);
+#undef TRACE
+  }
   CHECK(cuptiActivityEnable_fn(CUPTI_ACTIVITY_KIND_CONCURRENT_KERNEL));
   CHECK(cuptiActivityEnable_fn(CUPTI_ACTIVITY_KIND_MEMCPY));
   CHECK(cuptiActivityEnable_fn(CUPTI_ACTIVITY_KIND_MEMSET));

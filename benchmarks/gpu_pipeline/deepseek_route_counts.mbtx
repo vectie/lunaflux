@@ -1,0 +1,52 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+/// Private measurement builds only. One record per 40 layers. No ids, logits,
+/// inputs or weights. A single benchmark request owns the GPU at a time.
+fn patch(src : String, mode : String) -> String raise {
+  let helper =
+    #|#include <stdio.h>
+    #|static __device__ unsigned int measure_groups[40],measure_calls;
+    #|static __device__ __noinline__ void record_groups(int n) {
+    #|  unsigned int call=atomicAdd(&measure_calls,1u);
+    #|  measure_groups[call%40]=n;
+    #|  if(call%40==39){
+    #|    unsigned int pack[10]={};
+    #|    for(int j=0;j<40;j++)pack[j/4]|=measure_groups[j]<<((j%4)*8);
+    #|    printf("ROUTE40 %u %08x %08x %08x %08x %08x %08x %08x %08x %08x %08x\n",
+    #|        call/40,pack[0],pack[1],pack[2],pack[3],pack[4],pack[5],pack[6],pack[7],pack[8],pack[9]);
+    #|  }
+    #|}
+  let (seam, extra) = match mode {
+    "lf" =>
+      (
+        "if(e>=0)members[base[e]*8+prior]=tid;", "if(tid==32 && rows==6)record_groups(leaders+__popc(votes));",
+      )
+    "tf" =>
+      (
+        "a.gcnt[0] = ntotal;", "if(a.R==6 && a.E==384 && a.K==6)record_groups(total);",
+      )
+    _ => fail("expected lf or tf")
+  }
+  guard src.split(seam).to_array() is [a, b] else {
+    fail("wrong router revision")
+  }
+  helper + "\n" + a.to_owned() + seam + "\n" + extra + b.to_owned()
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, mode, input, output] else {
+    fail("mode input output")
+  }
+  @fs.write_file(
+    output,
+    patch(@fs.read_file(input).text(), mode),
+    create_mode=CreateNew,
+  )
+}

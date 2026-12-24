@@ -65,7 +65,9 @@ fn draft_activity(k : String) -> String {
   if k.contains("exl3_linear") || k == "mat_head_tp_5" {
     return "draft_vocab"
   }
-  if k.has_prefix("draft_") || k.has_prefix("tri_") || k.has_prefix("klm_") ||
+  if k.has_prefix("draft_") ||
+    k.has_prefix("tri_") ||
+    k.has_prefix("klm_") ||
     k == "quad_nominate" ||
     k.has_prefix("quad_tail_") ||
     k.has_prefix("markov_") ||
@@ -84,8 +86,10 @@ fn draft_activity(k : String) -> String {
 
 ///|
 fn ends_proposal(name : String) -> Bool {
-  name == "markov_pick_4" || name == "draft_pick_4" ||
-  name == "tri_decide_4" || name == "klm_pick_4"
+  name == "markov_pick_4" ||
+  name == "draft_pick_4" ||
+  name == "tri_decide_4" ||
+  name == "klm_pick_4"
 }
 
 ///|
@@ -96,7 +100,11 @@ fn lunaflux(e : Activity, draft : Bool, head : Bool) -> String {
   if k == "verify_descriptor" || k == "tri_control" {
     return "transport"
   }
-  if k.has_prefix("nop_gate_") || k.has_prefix("nop_ref_") || k.has_prefix("klm_gate_") || k.has_prefix("tri_gate_") || k.has_prefix("quad_gate_") {
+  if k.has_prefix("nop_gate_") ||
+    k.has_prefix("nop_ref_") ||
+    k.has_prefix("klm_gate_") ||
+    k.has_prefix("tri_gate_") ||
+    k.has_prefix("quad_gate_") {
     return "gate"
   }
   if k == "quad_send" {
@@ -111,8 +119,10 @@ fn lunaflux(e : Activity, draft : Bool, head : Bool) -> String {
   if k == "memcpy" || k == "memset" {
     return "copy"
   }
-  if k.has_prefix("gate_split4_") || k.has_prefix("mat_moe_gu_fused_hb") ||
-    k.has_prefix("mat_moe_gu_hb") || k.has_prefix("abc_gu_") {
+  if k.has_prefix("gate_split4_") ||
+    k.has_prefix("mat_moe_gu_fused_hb") ||
+    k.has_prefix("mat_moe_gu_hb") ||
+    k.has_prefix("abc_gu_") {
     return "gate"
   }
   if k.has_prefix("mat_moe_hb") || k.has_prefix("down_fused_hb") {
@@ -128,7 +138,8 @@ fn lunaflux(e : Activity, draft : Bool, head : Bool) -> String {
     return "merge_gu"
   }
   if k.has_prefix("f16mv_router") ||
-    k.contains("select6") || k == "group_experts" ||
+    k.contains("select6") ||
+    k == "group_experts" ||
     (k == "transform_h" && e.grid.has_suffix("x14")) {
     return "route"
   }
@@ -140,8 +151,10 @@ fn lunaflux(e : Activity, draft : Bool, head : Bool) -> String {
   }
   // Classify fused TP add + scatter by the output it writes once.
   // Keep the peer publication and waiting interval in transport.
-  if k == "lf_overlap_mix" || k == "lf_join_mix" ||
-    k == "tp_sum_dec_scatter" || k == "tp_sum_dec_finish_scatter" {
+  if k == "lf_overlap_mix" ||
+    k == "lf_join_mix" ||
+    k == "tp_sum_dec_scatter" ||
+    k == "tp_sum_dec_finish_scatter" {
     return "residual"
   }
   if k.has_prefix("tp_") {
@@ -154,6 +167,7 @@ fn lunaflux(e : Activity, draft : Bool, head : Bool) -> String {
   // conversion to attention so changing the KV format cannot hide its cost.
   if k.contains("attend") ||
     k == "save_kv" ||
+    k == "lf_overlap_save_kv" ||
     k == "save_kv_fp8_row" ||
     k == "window_end_fp8" ||
     k == "q_norm" ||
@@ -168,7 +182,11 @@ fn lunaflux(e : Activity, draft : Bool, head : Bool) -> String {
   if k == "reduce_decode_woa" {
     return "woa"
   }
-  if k == "reduce_decode_1280" || k == "reduce_decode_512" || k == "abc_reduce_1280" || k == "abc_reduce_512" {
+  if k == "reduce_decode_qakv" ||
+    k == "reduce_decode_1280" ||
+    k == "reduce_decode_512" ||
+    k == "abc_reduce_1280" ||
+    k == "abc_reduce_512" {
     return "wqa_kv"
   }
   if k == "mat_decode_qb" || k.has_prefix("mat_wqb_tp_") || k == "mat_abc_qb" {
@@ -185,7 +203,10 @@ fn lunaflux(e : Activity, draft : Bool, head : Bool) -> String {
       return "wqa_kv"
     }
   }
-  if k.has_prefix("mat_") || k == "transform_h" || k == "f16mv_n" {
+  if k.has_prefix("mat_") ||
+    k == "transform_h" ||
+    k == "transform_h_qakv" ||
+    k == "f16mv_n" {
     return "projection"
   }
   "other"
@@ -261,7 +282,7 @@ fn sweep(
   a : Int64,
   b : Int64,
   engine : String,
-  variable? : Bool = false,
+  variable~ : Bool = false,
 ) -> Unit raise {
   let bounds : Array[(Int64, Int32, Int32)] = []
   let labels = [
@@ -284,6 +305,9 @@ fn sweep(
     }
   }
   let mut groups = 0
+  let mut fused = 0
+  let mut transformed = 0
+  let mut finished = 0
   let mut last = 0L
   let starts : Array[Int64] = []
   for e in events {
@@ -300,6 +324,14 @@ fn sweep(
         starts.push(e.start - a)
       }
     } else {
+      // A fused six-row layer replaces two input projections. The tail
+      // can still take the ordinary two-projection path in the same run.
+      match k {
+        "transform_h_qakv" => transformed += 1
+        "reduce_decode_qakv" => fused += 1
+        "mat_decode_finish_qakv" => finished += 1
+        _ => ()
+      }
       // The client may receive its first token after this proposal has started.
       // Classify a partial first graph even when its embed precedes a.
       if proposals_by_graph.get(e.graph) == Some(true) {
@@ -315,7 +347,9 @@ fn sweep(
       if k == "capture_mean_2" {
         draft = true
       }
-      if k == "collapse" && draft && proposals_by_graph.get(e.graph) != Some(true) {
+      if k == "collapse" &&
+        draft &&
+        proposals_by_graph.get(e.graph) != Some(true) {
         draft = false
         head = true
       }
@@ -381,7 +415,11 @@ fn sweep(
       fail("expected 40 layers in every call")
     }
   }
-  guard counts.get("wqa_kv") == Some(if engine == "tf" { groups * 40 } else { groups * 80 }) else {
+  guard fused == transformed && fused == finished && fused <= groups * 40 else {
+    fail("incomplete fused input projection")
+  }
+  guard counts.get("wqa_kv") ==
+    Some(if engine == "tf" { groups * 40 } else { groups * 80 - fused }) else {
     fail("unexpected input projections")
   }
   guard total == b - a else { fail("time was lost or counted twice") }
@@ -441,7 +479,9 @@ fn expert_windows(
         k.has_prefix("gate_split4_") ||
         k.has_prefix("quad_gate_") ||
         k.has_prefix("tri_gate_") ||
-        k.has_prefix("nop_gate_") || k.has_prefix("nop_ref_") || k.has_prefix("klm_gate_") ||
+        k.has_prefix("nop_gate_") ||
+        k.has_prefix("nop_ref_") ||
+        k.has_prefix("klm_gate_") ||
         k.has_prefix("abc_gu_") ||
         k.has_prefix("dsv41_x3ld_epi_gu_1_2_") {
         gate = e.start
@@ -463,6 +503,58 @@ fn expert_windows(
 
 ///|
 async fn main {
+  // A buffered SSE reader can deliver its first nonempty chunk well into
+  // decoding. Compare complete six-row cycles using GPU boundaries instead.
+  // This fixture has 32 full targets followed by one shorter tail.
+  if @env.args() is [_, "cycles", engine, path, t0, t1] {
+    guard engine == "lf" || engine == "tf" else { fail("expected lf or tf") }
+    let a = @string.parse_int64(t0) * 1000L
+    let b = @string.parse_int64(t1) * 1000L
+    let events = read_trace(@fs.read_file(path).text())
+    let marks : Array[Int64] = []
+    let mut pending = 0L
+    let proposals : Map[Int32, Bool] = Map([])
+    for e in events {
+      if ends_proposal(e.name) {
+        proposals[e.graph] = true
+      }
+    }
+    for e in events {
+      if e.start < a || e.start >= b {
+        continue
+      }
+      if engine == "lf" && e.name == "embed" {
+        if e.grid == "80x6x1" {
+          guard marks.length() < 32 else { fail("extra six-row target") }
+          marks.push(e.start)
+        } else if (e.grid == "80x3x1" || e.grid == "80x5x1") &&
+          !proposals.contains(e.graph) {
+          guard marks.length() == 32 else { fail("unexpected short target") }
+          marks.push(e.start)
+        }
+      } else if engine == "tf" && e.name.contains("positions_dev") {
+        pending = e.start
+      } else if engine == "tf" &&
+        pending != 0L &&
+        e.name.has_prefix("dsv41_x3ld_epi_gu_1_2_") {
+        // The single-row seed graph also has a positions kernel.
+        if e.grid != "9x8x7" {
+          guard e.grid ==
+            (if marks.length() == 32 { "9x8x21" } else { "9x8x42" }) else {
+            fail("unexpected TensorFold target height")
+          }
+          marks.push(pending)
+        }
+        pending = 0L
+      }
+    }
+    guard marks.length() == 33 else { fail("expected 33 verification starts") }
+    for n in [31, 32] {
+      println("cycles \{n} \{marks[0]} \{marks[n]}")
+      sweep(events, marks[0], marks[n], engine, variable=true)
+    }
+    return
+  }
   // Each line identifies a separate rank-zero trace and its client window.
   if @env.args() is [_, "series", index] {
     for line in @fs.read_file(index).text().split("\n") {
@@ -475,7 +567,13 @@ async fn main {
       let b = @string.parse_int64(t1) * 1000L
       guard a < b else { fail("invalid window") }
       println("result \{file}")
-      sweep(read_trace(@fs.read_file(file.to_owned()).text()), a, b, "lf", variable=true)
+      sweep(
+        read_trace(@fs.read_file(file.to_owned()).text()),
+        a,
+        b,
+        "lf",
+        variable=true,
+      )
     }
     return
   }

@@ -1,0 +1,96 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// Local rank only. Driver and GPU intervals can overlap. All output in ns.
+struct Stamp {
+  start : Int64
+  stop : Int64
+  id : String
+  op : String
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, dir, first, done] else {
+    fail("directory first_content_us done_us")
+  }
+  let a = @string.parse_int64(first) * 1000L
+  let b = @string.parse_int64(done) * 1000L
+  let calls : Map[String, Stamp] = Map([])
+  let events : Array[Stamp] = []
+  for line in @fs.read_file(dir + "/host.dat").text().split("\n") {
+    if line.is_empty() {
+      continue
+    }
+    guard line.split(" ").to_array() is [t, end, _, id, code, "0"] else {
+      fail("malformed or failed driver call")
+    }
+    let start = @string.parse_int64(t)
+    let stop = @string.parse_int64(end)
+    let op = code.to_owned()
+    let id = id.to_owned()
+    guard !calls.contains(id) && stop >= start else {
+      fail("invalid driver span")
+    }
+    calls[id] = { start, stop, id, op, }
+    if start >= a && start < b {
+      println("driver-\{op} \{stop-start}")
+    }
+  }
+  for line in @fs.read_file(dir + "/steps.dat").text().split("\n") {
+    if line.is_empty() {
+      continue
+    }
+    guard line.split(" ").to_array() is [t, end, _, id, _, x, y, _, name] else {
+      fail("bad GPU activity")
+    }
+    let start = @string.parse_int64(t)
+    if start < a || start >= b {
+      continue
+    }
+    let op = if name == "memcpy" && x == "1" && (y == "73728" || y == "36864") {
+      "engram"
+    } else {
+      name.to_owned()
+    }
+    events.push({
+      start,
+      stop: @string.parse_int64(end),
+      id: id.to_owned(),
+      op,
+    })
+  }
+  events.sort_by((x, y) => x.start.compare(y.start))
+  let seen : Map[String, Bool] = Map([])
+  for i, e in events {
+    guard calls.get(e.id) is Some(call) else { continue }
+    if (call.op == "514" || call.op == "515") &&
+      !seen.contains(e.id) &&
+      call.start >= a {
+      seen[e.id] = true
+      println("launch-to-first-\{e.op} \{e.start - call.start}")
+    }
+    if i == 0 || e.op != "engram" || events[i - 1].op != "verify_descriptor" {
+      continue
+    }
+    let prev = events[i - 1]
+    let sync_id = (@string.parse_int(prev.id) + 1).to_string()
+    // Only split the gap if the correlation sequence actually matches.
+    guard calls.get(sync_id) is Some(sync) &&
+      sync.op == "121" &&
+      @string.parse_int(e.id) == @string.parse_int(prev.id) + 2 &&
+      call.op == "276" &&
+      sync.stop <= call.start else {
+      fail("unexpected verify-to-Engram sequence")
+    }
+    println("verify-to-sync-return \{sync.stop - prev.stop}")
+    println("sync-return-to-copy-call \{call.start - sync.stop}")
+    println("copy-call-to-GPU \{e.start - call.start}")
+  }
+}
