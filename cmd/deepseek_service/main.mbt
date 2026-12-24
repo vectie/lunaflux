@@ -134,6 +134,7 @@ async fn main {
         shard: "",
         layer_id: 0,
         deferred_mix: None,
+        collapsed_next: false,
         roce_wait: false,
         roce_since: 0UL,
         peer_healthy: true,

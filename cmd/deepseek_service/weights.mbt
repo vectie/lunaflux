@@ -31,6 +31,7 @@ priv struct GPU {
   mut shard : String
   mut layer_id : Int32
   mut deferred_mix : String?
+  mut collapsed_next : Bool
   mut roce_wait : Bool
   mut roce_since : UInt64
   mut peer_healthy : Bool
@@ -184,7 +185,7 @@ fn GPU::emit(
       symbol == "pack_hx_e4_sh_down" ||
       symbol == "combine_tp_shared" ||
       symbol == "init_oa_shared" ||
-      symbol == "tp_sum_dec_finish_scatter" ||
+      symbol.has_prefix("tp_sum_dec_finish_scatter") ||
       symbol == "tp_sum_dec_add" ||
       symbol.has_prefix("tp_sum_pack_") ||
       symbol.has_prefix("tp_sum_add_") ||

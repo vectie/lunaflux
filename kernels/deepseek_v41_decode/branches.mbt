@@ -27,6 +27,11 @@ fn branches() -> String {
     $|  asm volatile("ld.global.cg.f32 %0, [%1];" : "=f"(v) : "l"(p));
     $|  return v;
     $|}
+    $|__device__ __forceinline__ uint4 ld_cg_u4(const uint4* p){
+    $|  uint4 v;
+    $|  asm volatile("ld.global.cg.v4.u32 {%0,%1,%2,%3}, [%4];" : "=r"(v.x),"=r"(v.y),"=r"(v.z),"=r"(v.w) : "l"(p));
+    $|  return v;
+    $|}
     $|// W2 trellises are sharded along K. SU retains both 1152-channel halves.
     $|// Clip before SwiGLU, round the product to BF16 before the SU scale.
     $|__device__ __forceinline__ float down_input(B gate,B up,__half su){
@@ -52,32 +57,41 @@ fn branches() -> String {
     $|  const uint4* x2=reinterpret_cast<const uint4*>(x+2*H);
     $|  const uint4* x3=reinterpret_cast<const uint4*>(x+3*H);
     $|  uint4* yv=reinterpret_cast<uint4*>(y);
-    $|  for(int i=threadIdx.x;i<H/8;i+=blockDim.x){
-    $|    uint4 a0=__ldg(x0+i),a1=__ldg(x1+i),a2=__ldg(x2+i),a3=__ldg(x3+i);
-    $|    const B* b0=reinterpret_cast<const B*>(&a0);
-    $|    const B* b1=reinterpret_cast<const B*>(&a1);
-    $|    const B* b2=reinterpret_cast<const B*>(&a2);
-    $|    const B* b3=reinterpret_cast<const B*>(&a3);
-    $|    uint4 out;
-    $|    B* ob=reinterpret_cast<B*>(&out);
-    $|    #pragma unroll
-    $|    for(int q=0;q<8;q++){
-    $|      float t=p0*float(b0[q])+p1*float(b1[q])+p2*float(b2[q])+p3*float(b3[q]);
-    $|      ob[q]=B(t);
-    $|      float u=float(ob[q]);
-    $|      s+=u*u;
+    $|  uint4 buf[3];
+    $|  #pragma unroll
+    $|  for(int k=0;k<3;k++){
+    $|    int i=threadIdx.x+k*256;
+    $|    if(i<H/8){
+    $|      uint4 a0=__ldg(x0+i),a1=__ldg(x1+i),a2=__ldg(x2+i),a3=__ldg(x3+i);
+    $|      const B* b0=reinterpret_cast<const B*>(&a0);
+    $|      const B* b1=reinterpret_cast<const B*>(&a1);
+    $|      const B* b2=reinterpret_cast<const B*>(&a2);
+    $|      const B* b3=reinterpret_cast<const B*>(&a3);
+    $|      uint4 out;
+    $|      B* ob=reinterpret_cast<B*>(&out);
+    $|      #pragma unroll
+    $|      for(int q=0;q<8;q++){
+    $|        float t=p0*float(b0[q])+p1*float(b1[q])+p2*float(b2[q])+p3*float(b3[q]);
+    $|        ob[q]=B(t);
+    $|        float u=float(ob[q]);
+    $|        s+=u*u;
+    $|      }
+    $|      buf[k]=out;
     $|    }
-    $|    yv[i]=out;
     $|  }
     $|  float inv=rsqrtf(sum256(s)/H+1.e-20f);
     $|  const uint4* nv=reinterpret_cast<const uint4*>(norm);
-    $|  for(int i=threadIdx.x;i<H/8;i+=blockDim.x){
-    $|    uint4 cur=yv[i], nw=__ldg(nv+i);
-    $|    B* cb=reinterpret_cast<B*>(&cur);
-    $|    const B* nb=reinterpret_cast<const B*>(&nw);
-    $|    #pragma unroll
-    $|    for(int q=0;q<8;q++)cb[q]=B(float(cb[q])*inv*float(nb[q]));
-    $|    yv[i]=cur;
+    $|  #pragma unroll
+    $|  for(int k=0;k<3;k++){
+    $|    int i=threadIdx.x+k*256;
+    $|    if(i<H/8){
+    $|      uint4 cur=buf[k], nw=__ldg(nv+i);
+    $|      B* cb=reinterpret_cast<B*>(&cur);
+    $|      const B* nb=reinterpret_cast<const B*>(&nw);
+    $|      #pragma unroll
+    $|      for(int q=0;q<8;q++)cb[q]=B(float(cb[q])*inv*float(nb[q]));
+    $|      yv[i]=cur;
+    $|    }
     $|  }
     $|}
     $|OP mix_logits(const B* x,const float* fn,float* p){

@@ -127,7 +127,13 @@ fn GPU::exchange(g : GPU, symbol : String, key : String) -> Unit raise {
 ///|
 /// Fused FP32 decode all-reduce + HC scatter (overlap-safe with lf_overlap_mix;
 /// eliminates 86 launches/step + 10.5 MB/step oa_sum reload, 100% FP32 exact).
-fn GPU::exchange_scatter(g : GPU, key : String, weight : String?) -> Unit raise {
+fn GPU::exchange_scatter(
+  g : GPU,
+  key : String,
+  weight : String?,
+  prepacked~ : Bool = false,
+  next_norm~ : String? = None,
+) -> Unit raise {
   if g.tp >= 0 && g.rows <= 6 && g.dec.fused_tp_scatter {
     let overlap = g.deferred_mix
     if overlap is Some(mix) {
@@ -149,13 +155,30 @@ fn GPU::exchange_scatter(g : GPU, key : String, weight : String?) -> Unit raise 
         false,
       )
     }
-    g.run("tp_sum_pack_0", 10, ["link", "token", key])
+    if !prepacked {
+      g.run("tp_sum_pack_0", 10, ["link", "token", key])
+    }
     g.emit("tp_publish_f32", 1, ["link", "tp_rx"], g.rows, 1, false)
     if overlap is Some(_) {
       g.emit("lf_join_mix", 1, ["token"], 1, 1, false)
     }
-    match weight {
-      Some(w) =>
+    match (weight, next_norm) {
+      (Some(w), Some(norm)) => {
+        g.run("tp_sum_dec_finish_scatter_collapse", 40, [
+          g.shard,
+          w,
+          "tp_rx",
+          key,
+          "x",
+          "mix",
+          norm,
+          "in",
+          "scatter_rms",
+          "scatter_ticket",
+        ])
+        g.collapsed_next = true
+      }
+      (Some(w), None) =>
         g.run("tp_sum_dec_finish_scatter", 40, [
           g.shard,
           w,
@@ -164,7 +187,14 @@ fn GPU::exchange_scatter(g : GPU, key : String, weight : String?) -> Unit raise 
           "x",
           "mix",
         ])
-      None => g.run("tp_sum_dec_scatter", 20, ["tp_rx", key, "x", "mix"])
+      (None, Some(norm)) => {
+        g.run("tp_sum_dec_scatter_collapse", 20, [
+          "tp_rx", key, "x", "mix", norm, "in", "scatter_rms", "scatter_ticket",
+        ])
+        g.collapsed_next = true
+      }
+      (None, None) =>
+        g.run("tp_sum_dec_scatter", 20, ["tp_rx", key, "x", "mix"])
     }
   } else {
     g.exchange("tp_sum", key)
@@ -178,7 +208,11 @@ fn GPU::exchange_scatter(g : GPU, key : String, weight : String?) -> Unit raise 
 ///|
 fn GPU::branch(g : GPU, p : String, which : String) -> Unit raise {
   let key = p + "hc_" + which
-  g.run("collapse", 1, ["x", "mix", p + which + "_norm.weight", "in"])
+  if g.collapsed_next {
+    g.collapsed_next = false
+  } else {
+    g.run("collapse", 1, ["x", "mix", p + which + "_norm.weight", "in"])
+  }
   let packed = "bf16/" + key + "_fn"
   if g.tp >= 0 && g.rows >= KEEP {
     if g.pf.dense_tiles && g.regions.get(packed) is Some(_) {
@@ -268,6 +302,7 @@ fn GPU::plan(
     }
   }
   g.launches.clear()
+  g.collapsed_next = false
   g.rows = rows
   for
     l in (if g.tp >= 0 { 0 } else { rank * 20 })..<(if g.tp >= 0 {
@@ -283,6 +318,9 @@ fn GPU::plan(
       g.run("embed", 80, ["token", "embed.weight", "x", "mix", "visual"])
     }
     if l == 1 || l == 14 {
+      guard !g.collapsed_next else {
+        fail("unconsumed fused collapse before engram")
+      }
       g.exchange("tp_eng", "eng\{l}")
       let en = p + "engram."
       if g.tp >= 0 {
@@ -356,11 +394,19 @@ fn GPU::plan(
       replay_decoder(l, depth),
       pos,
     )
-    g.experts(p)
+    let next_norm = if depth == 40 && l < 39 && l != 0 && l != 13 {
+      Some("layers.\{l + 1}.attn_norm.weight")
+    } else {
+      None
+    }
+    g.experts(p, next_norm~)
     guard g.deferred_mix is None else { fail("unjoined expert coefficients") }
     if g.tp >= 0 && l >= 37 {
       g.run("capture_mean_\{l - 37}", 20, ["x", "cap"])
     }
+  }
+  guard !g.collapsed_next else {
+    fail("unconsumed fused collapse at end of plan")
   }
   if g.tp >= 0 && (depth == 40 || depth == REPLAY_END) {
     g.shard = "shard39"

@@ -5,6 +5,7 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
     return q
   }
   g.launches.clear()
+  g.collapsed_next = false
   g.rows = 5
   g.token = "mtp_token"
   g.run("embed", 80, ["token", "embed.weight", "x", "mix", "visual"])
@@ -113,6 +114,7 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
           "prob",
           "down_ticket",
           "oa_sum",
+          "link",
         ],
         19,
         1,
@@ -144,11 +146,25 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
         "oa_sum",
       ])
     }
-    g.exchange_scatter("oa_sum", None)
+    let next_norm = if m < 2 {
+      Some("mtp.\{m + 1}.attn_norm.weight")
+    } else {
+      Some("mtp.2.norm.weight")
+    }
+    g.exchange_scatter(
+      "oa_sum",
+      None,
+      prepacked=g.dec.fused_down_epilogue,
+      next_norm~,
+    )
   }
   guard g.deferred_mix is None else { fail("unjoined draft coefficients") }
   g.shard = "shard39"
-  g.run("collapse", 1, ["x", "mix", "mtp.2.norm.weight", "in"])
+  if g.collapsed_next {
+    g.collapsed_next = false
+  } else {
+    g.run("collapse", 1, ["x", "mix", "mtp.2.norm.weight", "in"])
+  }
   g.run("transform_h", 5120 / 128, [
     "shard39", "head", "ids", "in", "hx", "token",
   ])

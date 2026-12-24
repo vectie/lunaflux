@@ -57,17 +57,12 @@ fn GPU::project(
           false,
         )
         if k == 8192 {
-          if g.dec.prefetch_f {
-            g.emit(
-              "lf_prefetch_f_gate",
-              3,
-              ["layers.\{g.layer_id}.ffn.gate.weight"],
-              1,
-              1,
-              false,
-            )
-          }
-          g.exchange_scatter("oa_sum", Some(w))
+          g.exchange_scatter(
+            "oa_sum",
+            Some(w),
+            prepacked=true,
+            next_norm=Some("layers.\{g.layer_id}.ffn_norm.weight"),
+          )
         } else {
           g.run("mat_decode_finish", n / 128, [g.shard, w, "split", y])
         }

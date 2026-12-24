@@ -337,6 +337,61 @@ fn decode_fused() -> String {
     $|  float yi=local[(long long)row*H+i]+peer[i];
     $|  scatter_column(x,mix,i,yi);
     $|}
+    $|// Fused FP32 decode TP add + HC scatter + next collapse/RMSNorm (grid=(20,rows), block=256).
+    $|// Eliminates standalone collapse launch and full 4*H residual DRAM re-read.
+    $|OP tp_sum_dec_scatter_collapse(
+    $|    const uint4* const* received,const float* local,B* x,const float* mix,
+    $|    const B* norm,B* y_out,float* rms_buf,unsigned* ticket){
+    $|  const int row=blockIdx.y, tid=threadIdx.x, c=blockIdx.x*256+tid;
+    $|  const float* peer=reinterpret_cast<const float*>(*received)+(long long)row*H;
+    $|  float yi=local[(long long)row*H+c]+peer[c];
+    $|  B* xr=x+(long long)row*4*H;
+    $|  const float* mp=mix+row*25;
+    $|  float a[4], xn[4];
+    $|  #pragma unroll
+    $|  for(int j=0;j<4;j++)a[j]=float(xr[j*H+c]);
+    $|  #pragma unroll
+    $|  for(int j=0;j<4;j++){
+    $|    float t=mp[4+j]*yi;
+    $|    #pragma unroll
+    $|    for(int k=0;k<4;k++)t+=mp[8+4*k+j]*a[k];
+    $|    B bv=B(t);
+    $|    xr[j*H+c]=bv;
+    $|    xn[j]=float(bv);
+    $|  }
+    $|  float ct=mp[0]*xn[0]+mp[1]*xn[1]+mp[2]*xn[2]+mp[3]*xn[3];
+    $|  B ob=B(ct);
+    $|  y_out[(long long)row*H+c]=ob;
+    $|  float u=float(ob);
+    $|  float s=sum256(u*u);
+    $|  if(tid==0)rms_buf[row*40+blockIdx.x]=s;
+    $|  __threadfence();
+    $|  __syncthreads();
+    $|  __shared__ int last;
+    $|  if(tid==0)last=atomicInc(ticket+row,19)==19;
+    $|  __syncthreads();
+    $|  if(!last)return;
+    $|  __threadfence();
+    $|  __shared__ float s_inv;
+    $|  if(tid<32){
+    $|    float ps=(tid<20)?ld_cg(rms_buf+row*40+tid):0.f;
+    $|    #pragma unroll
+    $|    for(int d=16;d;d>>=1)ps+=__shfl_xor_sync(0xffffffffu,ps,d);
+    $|    if(tid==0)s_inv=rsqrtf(ps/H+1.e-20f);
+    $|  }
+    $|  __syncthreads();
+    $|  float inv=s_inv;
+    $|  uint4* yv=reinterpret_cast<uint4*>(y_out+(long long)row*H);
+    $|  const uint4* nv=reinterpret_cast<const uint4*>(norm);
+    $|  for(int i=tid;i<H/8;i+=256){
+    $|    uint4 cur=ld_cg_u4(yv+i), nw=__ldg(nv+i);
+    $|    B* cb=reinterpret_cast<B*>(&cur);
+    $|    const B* nb=reinterpret_cast<const B*>(&nw);
+    $|    #pragma unroll
+    $|    for(int q=0;q<8;q++)cb[q]=B(float(cb[q])*inv*float(nb[q]));
+    $|    yv[i]=cur;
+    $|  }
+    $|}
     $|// Fused FP32 decode TP add + WHT + sv scale + HC scatter for wo_b (eliminates 43 launches/step).
     $|OP tp_sum_dec_finish_scatter(
     $|    const char* b,const Matrix* m,const uint4* const* received,const float* local,B* x,const float* mix){
@@ -347,6 +402,67 @@ fn decode_fused() -> String {
     $|  float v=wht(sum,scratch);
     $|  float yi=float(B((v*(1.f/128.f))*float(__ldg(reinterpret_cast<const __half*>(b+m[0].sv)+c))));
     $|  scatter_column(x,mix,c,yi);
+    $|}
+    $|// Fused FP32 decode TP add + WHT + sv scale + HC scatter + next collapse/RMSNorm (grid=(40,rows), block=128).
+    $|OP tp_sum_dec_finish_scatter_collapse(
+    $|    const char* b,const Matrix* m,const uint4* const* received,const float* local,B* x,const float* mix,
+    $|    const B* norm,B* y_out,float* rms_buf,unsigned* ticket){
+    $|  const int row=blockIdx.y, tid=threadIdx.x, c=blockIdx.x*128+tid;
+    $|  const float* peer=reinterpret_cast<const float*>(*received)+(long long)row*H;
+    $|  float sum=local[(long long)row*H+c]+peer[c];
+    $|  __shared__ float scratch[128];
+    $|  float v=wht(sum,scratch);
+    $|  float yi=float(B((v*(1.f/128.f))*float(__ldg(reinterpret_cast<const __half*>(b+m[0].sv)+c))));
+    $|  B* xr=x+(long long)row*4*H;
+    $|  const float* mp=mix+row*25;
+    $|  float a[4], xn[4];
+    $|  #pragma unroll
+    $|  for(int j=0;j<4;j++)a[j]=float(xr[j*H+c]);
+    $|  #pragma unroll
+    $|  for(int j=0;j<4;j++){
+    $|    float t=mp[4+j]*yi;
+    $|    #pragma unroll
+    $|    for(int k=0;k<4;k++)t+=mp[8+4*k+j]*a[k];
+    $|    B bv=B(t);
+    $|    xr[j*H+c]=bv;
+    $|    xn[j]=float(bv);
+    $|  }
+    $|  float ct=mp[0]*xn[0]+mp[1]*xn[1]+mp[2]*xn[2]+mp[3]*xn[3];
+    $|  B ob=B(ct);
+    $|  y_out[(long long)row*H+c]=ob;
+    $|  float u=float(ob);
+    $|  float s=u*u;
+    $|  #pragma unroll
+    $|  for(int d=16;d;d>>=1)s+=__shfl_xor_sync(0xffffffffu,s,d);
+    $|  __syncthreads();
+    $|  if(!(tid&31))scratch[tid>>5]=s;
+    $|  __syncthreads();
+    $|  if(tid==0)rms_buf[row*40+blockIdx.x]=(scratch[0]+scratch[1])+(scratch[2]+scratch[3]);
+    $|  __threadfence();
+    $|  __syncthreads();
+    $|  __shared__ int last;
+    $|  if(tid==0)last=atomicInc(ticket+row,39)==39;
+    $|  __syncthreads();
+    $|  if(!last)return;
+    $|  __threadfence();
+    $|  if(tid<32){
+    $|    float ps=ld_cg(rms_buf+row*40+tid)+(tid<8?ld_cg(rms_buf+row*40+32+tid):0.f);
+    $|    #pragma unroll
+    $|    for(int d=16;d;d>>=1)ps+=__shfl_xor_sync(0xffffffffu,ps,d);
+    $|    if(tid==0)scratch[0]=rsqrtf(ps/H+1.e-20f);
+    $|  }
+    $|  __syncthreads();
+    $|  float inv=scratch[0];
+    $|  uint4* yv=reinterpret_cast<uint4*>(y_out+(long long)row*H);
+    $|  const uint4* nv=reinterpret_cast<const uint4*>(norm);
+    $|  for(int i=tid;i<H/8;i+=128){
+    $|    uint4 cur=ld_cg_u4(yv+i), nw=__ldg(nv+i);
+    $|    B* cb=reinterpret_cast<B*>(&cur);
+    $|    const B* nb=reinterpret_cast<const B*>(&nw);
+    $|    #pragma unroll
+    $|    for(int q=0;q<8;q++)cb[q]=B(float(cb[q])*inv*float(nb[q]));
+    $|    yv[i]=cur;
+    $|  }
     $|}
     $|// Sharded replicated wq_a: each rank computes 640 outputs (5 blocks), then allgather 7.6 KB over RoCE.
     $|template<int R>

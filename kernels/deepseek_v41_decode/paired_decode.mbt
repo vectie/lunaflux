@@ -205,7 +205,9 @@ fn paired_decode() -> String {
     $|    float s=partial[0][warp][l];
     $|    #pragma unroll
     $|    for(int j=1;j<16;j++)s+=partial[j][warp][l];
-    $|    out[warp*N+blockIdx.x*32+l]=s;
+    $|    int idx=warp*N+blockIdx.x*32+l;
+    $|    out[idx]=s;
+    $|    if constexpr(N==5120)reinterpret_cast<float*>(p->tx)[idx]=s;
     $|  }
     $|}
     $|#define ABC_REDUCE(N) OP reduce_decode_##N(const char* b,const Matrix* m,const __half* hx,float* out,const Pair* p){reduce_decode<N>(b,m,hx,out,p);}
@@ -701,7 +703,7 @@ fn paired_decode() -> String {
     $|__device__ __forceinline__ void down_fused_impl(
     $|    const char* b,const Matrix* m,const int* ue,const int* u_count,
     $|    const int* u_slots,const __half* hx,B* partial,float* sh_tmp,
-    $|    const float* weights,unsigned* tickets,float* oa_sum){
+    $|    const float* weights,unsigned* tickets,float* oa_sum,const Pair* p){
     $|  const int job=blockIdx.y, tid=threadIdx.x;
     $|  bool wrote=false;
     $|  if(job<36){
@@ -768,18 +770,20 @@ fn paired_decode() -> String {
     $|      if(w3!=0.f)sh+=w3*float(pr[3*H+i]);
     $|      if(w4!=0.f)sh+=w4*float(pr[4*H+i]);
     $|      if(w5!=0.f)sh+=w5*float(pr[5*H+i]);
-    $|      oa_sum[(long long)r*H+base+i]=sh;
+    $|      long long out_idx=(long long)r*H+base+i;
+    $|      oa_sum[out_idx]=sh;
+    $|      reinterpret_cast<float*>(p->tx)[out_idx]=sh;
     $|    }
     $|  }
     $|}
-    $|#define DOWN_FUSED(HB) OP down_fused_hb##HB(const char* b,const Matrix* m,const int* ue,const int* uc,const int* us,const __half* hx,B* partial,float* sh_tmp,const float* prob,unsigned* ticket,float* y){down_fused_impl<HB>(b,m,ue,uc,us,hx,partial,sh_tmp,prob,ticket,y);}
+    $|#define DOWN_FUSED(HB) OP down_fused_hb##HB(const char* b,const Matrix* m,const int* ue,const int* uc,const int* us,const __half* hx,B* partial,float* sh_tmp,const float* prob,unsigned* ticket,float* y,const Pair* p){down_fused_impl<HB>(b,m,ue,uc,us,hx,partial,sh_tmp,prob,ticket,y,p);}
     $|DOWN_FUSED(5)
     $|DOWN_FUSED(6)
     $|// Fused DSpark MTP Down + shared Down (Split-K=4) + weighted combine (5 rows, 15 routed + 4 shared = 19).
     $|OP down_fused_hb8_draft(
     $|    const char* b,const Matrix* m,const int* ue,const int* u_count,
     $|    const int* u_slots,const __half* hx,B* partial,float* sh_tmp,
-    $|    const float* weights,unsigned* tickets,float* oa_sum){
+    $|    const float* weights,unsigned* tickets,float* oa_sum,const Pair* p){
     $|  const int job=blockIdx.y, tid=threadIdx.x;
     $|  bool wrote=false;
     $|  if(job<15){
@@ -843,7 +847,9 @@ fn paired_decode() -> String {
     $|      if(w0!=0.f)sh+=w0*float(pr[0*H+i]);
     $|      if(w1!=0.f)sh+=w1*float(pr[1*H+i]);
     $|      if(w2!=0.f)sh+=w2*float(pr[2*H+i]);
-    $|      oa_sum[(long long)r*H+base+i]=sh;
+    $|      long long out_idx=(long long)r*H+base+i;
+    $|      oa_sum[out_idx]=sh;
+    $|      reinterpret_cast<float*>(p->tx)[out_idx]=sh;
     $|    }
     $|  }
     $|}

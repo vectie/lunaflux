@@ -305,7 +305,8 @@ fn GPU::attention(
     !replay &&
     !tc_attn &&
     g.rows <= 6 &&
-    g.dec.tc_decode_attn {
+    g.dec.tc_decode_attn &&
+    (g.dec.fp8_kv || !g.dec.short_idx_skip || pos + g.rows > 512) {
     if g.dec.fp8_kv {
       g.run(
         "attend_tc16_fused_fp8",
@@ -389,7 +390,7 @@ fn GPU::attention(
 }
 
 ///|
-fn GPU::experts(g : GPU, p : String) -> Unit raise {
+fn GPU::experts(g : GPU, p : String, next_norm~ : String? = None) -> Unit raise {
   let f = p + "ffn."
   g.branch(p, "ffn")
   // Keep the logits in FP32 through selection. Rounding a near tie to
@@ -515,6 +516,7 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
           "prob",
           "down_ticket",
           "oa_sum",
+          "link",
         ],
         40,
         1,
@@ -574,7 +576,12 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
         false,
       )
     }
-    g.exchange_scatter("oa_sum", None)
+    g.exchange_scatter(
+      "oa_sum",
+      None,
+      prepacked=saved == 6 && g.dec.fused_down_epilogue,
+      next_norm~,
+    )
     return
   }
   if g.tp >= 0 && g.rows >= 7 {
@@ -703,7 +710,12 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
     }
     g.rows = saved
     g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
-    g.exchange_scatter("oa_sum", None)
+    g.exchange_scatter(
+      "oa_sum",
+      None,
+      prepacked=saved == 6 && g.dec.fused_down_epilogue,
+      next_norm~,
+    )
     return
   }
   g.project(f, "in", "gu", 5120, 2304, slots=14)
