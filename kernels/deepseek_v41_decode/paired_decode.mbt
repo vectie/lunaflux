@@ -10,6 +10,11 @@ fn paired_decode() -> String {
     $|  asm volatile("cp.async.bulk.prefetch.L2.global [%0], %1;"::"l"(ptr),"r"(bytes):"memory");
     $|#endif
     $|}
+    $|__device__ __forceinline__ void discard_l2_128(const void* ptr){
+    $|#if __CUDA_ARCH__ >= 800
+    $|  asm volatile("discard.global.L2 [%0], 128;"::"l"(ptr):"memory");
+    $|#endif
+    $|}
     $|__device__ __forceinline__ unsigned long long decode_time(){
     $|  unsigned long long stamp;
     $|  asm volatile("mov.u64 %0, %%globaltimer;":"=l"(stamp));
@@ -614,6 +619,16 @@ fn paired_decode() -> String {
     $|      act[q]=down_input(gb,ub,__ldg(su2+i));
     $|    }
     $|    wht128_reg_to_half(act,down+(long long)(r*7+slot)*1152+base);
+    $|    __syncwarp();
+    $|    if(shared){
+    $|      const char* base_p=reinterpret_cast<const char*>(dense+(long long)(r*32+lane)*1152+base);
+    $|      #pragma unroll
+    $|      for(int blk=0;blk<4;blk++)discard_l2_128(base_p+blk*128);
+    $|    }else{
+    $|      int s=lane>>2, blk=lane&3;
+    $|      const char* base_p=reinterpret_cast<const char*>(dst+(long long)((14*r+slot*2)*4+s)*1152+base)+blk*128;
+    $|      discard_l2_128(base_p);
+    $|    }
     $|  }
     $|}
     $|#define GATE_FOUR(HB) OP gate_split4_##HB(const char* b,const Matrix* m,const int* ue,const int* ct,const int* mem,const __half* x,float* dst,float* dense,const Pair* p,unsigned* ticket,__half* down){gate_four<HB>(b,m,ue,ct,mem,x,dst,dense,p,ticket,down);}
@@ -669,6 +684,10 @@ fn paired_decode() -> String {
     $|    }
     $|  }
     $|  float z=((t[0]+t[1])+(t[2]+t[3]))+((t[4]+t[5])+(t[6]+t[7]));
+    $|  __syncthreads();
+    $|  for(int k=threadIdx.x;k<960;k+=192){
+    $|    discard_l2_128(reinterpret_cast<const char*>(partial)+k*128);
+    $|  }
     $|  float ss=__shfl_sync(0xffffffff,z,24);
     $|  float inv=rsqrtf(ss/(4*H)+1.e-20f);
     $|  float* row=result+25*warp;
@@ -774,6 +793,15 @@ fn paired_decode() -> String {
     $|      oa_sum[out_idx]=sh;
     $|      reinterpret_cast<float*>(p->tx)[out_idx]=sh;
     $|    }
+    $|    __syncwarp();
+    $|    if(lane<16){
+    $|      int s=lane>>2, blk=lane&3;
+    $|      discard_l2_128(reinterpret_cast<const char*>(sh_tmp+(long long)(r*4+s)*H+base)+blk*128);
+    $|    }
+    $|    if(lane<12){
+    $|      int sl=lane>>1, blk=lane&1;
+    $|      discard_l2_128(reinterpret_cast<const char*>(partial+(long long)(r*7+sl)*H+base)+blk*128);
+    $|    }
     $|  }
     $|}
     $|#define DOWN_FUSED(HB) OP down_fused_hb##HB(const char* b,const Matrix* m,const int* ue,const int* uc,const int* us,const __half* hx,B* partial,float* sh_tmp,const float* prob,unsigned* ticket,float* y,const Pair* p){down_fused_impl<HB>(b,m,ue,uc,us,hx,partial,sh_tmp,prob,ticket,y,p);}
@@ -850,6 +878,15 @@ fn paired_decode() -> String {
     $|      long long out_idx=(long long)r*H+base+i;
     $|      oa_sum[out_idx]=sh;
     $|      reinterpret_cast<float*>(p->tx)[out_idx]=sh;
+    $|    }
+    $|    __syncwarp();
+    $|    if(lane<16){
+    $|      int s=lane>>2, blk=lane&3;
+    $|      discard_l2_128(reinterpret_cast<const char*>(sh_tmp+(long long)(r*4+s)*H+base)+blk*128);
+    $|    }
+    $|    if(lane<12){
+    $|      int sl=lane>>1, blk=lane&1;
+    $|      discard_l2_128(reinterpret_cast<const char*>(partial+(long long)(r*7+sl)*H+base)+blk*128);
     $|    }
     $|  }
     $|}
