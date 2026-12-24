@@ -375,62 +375,62 @@ fn paired_decode() -> String {
     $|  constexpr int pitch=1152/16*words;
     $|  const auto tr=(const unsigned*)(b+mat.tr)+(part*80+warp*20)*pitch+blockIdx.x*(8*words);
     $|  const auto x=g<n?hx+(long long)offset[g]*H+1280*part+320*warp+2*t:nullptr;
-    $|  __shared__ union __align__(16) {
-    $|    unsigned stage[4][3][8*words];
-    $|    float z[4][6][128];
-    $|  } smem;
-    $|  unsigned long long hot;
+    $|  __shared__ __align__(16) unsigned stage[4][8*words];
+    $|  unsigned long long cold,hot;
+    $|  asm("createpolicy.fractional.L2::evict_first.b64 %0, 1.0;":"=l"(cold));
     $|  asm("createpolicy.fractional.L2::evict_last.b64 %0, 1.0;":"=l"(hot));
-    $|  auto issue=[&](int slot,int k){
-    $|    if(k<20){
-    $|      #pragma unroll
-    $|      for(int i=0;i<lines;i++)if(32*i+lane<vectors){
-    $|        unsigned sm=__cvta_generic_to_shared(smem.stage[warp][slot]+4*(i*32+lane));
-    $|        const unsigned* gm=tr+k*pitch+4*(i*32+lane);
-    $|        asm volatile("cp.async.cg.shared.global [%0],[%1],16;"::"r"(sm),"l"(gm):"memory");
-    $|      }
+    $|  uint4 cache[2][lines];
+    $|  unsigned a[2],c[2];
+    $|  auto issue=[&](int z,int k){
+    $|    #pragma unroll
+    $|    for(int i=0;i<lines;i++)if(32*i+lane<vectors){
+    $|      auto &v=cache[z][i];
+    $|      asm volatile("ld.global.nc.L1::no_allocate.L2::cache_hint.v4.u32 {%0,%1,%2,%3},[%4],%5;"
+    $|         :"=r"(v.x),"=r"(v.y),"=r"(v.z),"=r"(v.w):"l"(tr+k*pitch+4*(i*32+lane)),"l"(cold));
     $|    }
-    $|    asm volatile("cp.async.commit_group;":::"memory");
+    $|    a[z]=c[z]=0;
+    $|    if(x){
+    $|      asm volatile("ld.global.L2::cache_hint.u32 %0,[%1],%2;":"=r"(a[z]):"l"(x+16*k),"l"(hot));
+    $|      asm volatile("ld.global.L2::cache_hint.u32 %0,[%1],%2;":"=r"(c[z]):"l"(x+16*k+8),"l"(hot));
+    $|    }
     $|  };
     $|  float acc[8][4]={};
     $|  issue(0,0);issue(1,1);
     $|  #pragma unroll 1
-    $|  for(int step=0;step<20;step++){
-    $|    int slot=step%3;
-    $|    issue((step+2)%3,step+2);
-    $|    unsigned v=0u,w=0u;
-    $|    if(x){
-    $|      asm volatile("ld.global.L2::cache_hint.u32 %0,[%1],%2;":"=r"(v):"l"(x+16*step),"l"(hot));
-    $|      asm volatile("ld.global.L2::cache_hint.u32 %0,[%1],%2;":"=r"(w):"l"(x+16*step+8),"l"(hot));
-    $|    }
-    $|    asm volatile("cp.async.wait_group 2;":::"memory");
-    $|    __syncwarp();
-    $|    const unsigned* st=smem.stage[warp][slot];
+    $|  for(int step=0;step<20;step+=2){
     $|    #pragma unroll
-    $|    for(int j=0;j<8;j++){
-    $|      unsigned f[4];Packet<HB>(st+words*j,lane).fragments(f);
-    $|      asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 "
-    $|         "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};"
-    $|         :"+f"(acc[j][0]),"+f"(acc[j][1]),"+f"(acc[j][2]),"+f"(acc[j][3])
-    $|         :"r"(f[0]),"r"(f[2]),"r"(f[1]),"r"(f[3]),"r"(v),"r"(w));
+    $|    for(int z=0;z<2;z++){
+    $|      __syncwarp();
+    $|      #pragma unroll
+    $|      for(int i=0;i<lines;i++)if(32*i+lane<vectors)
+    $|        reinterpret_cast<uint4*>(stage[warp])[32*i+lane]=cache[z][i];
+    $|      unsigned v=a[z],w=c[z];
+    $|      if(step+2<20)issue(z,step+z+2);
+    $|      __syncwarp();
+    $|      #pragma unroll
+    $|      for(int j=0;j<8;j++){
+    $|        unsigned f[4];Packet<HB>(stage[warp]+words*j,lane).fragments(f);
+    $|        asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 "
+    $|           "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};"
+    $|           :"+f"(acc[j][0]),"+f"(acc[j][1]),"+f"(acc[j][2]),"+f"(acc[j][3])
+    $|           :"r"(f[0]),"r"(f[2]),"r"(f[1]),"r"(f[3]),"r"(v),"r"(w));
+    $|      }
     $|    }
-    $|    __syncwarp();
     $|  }
-    $|  asm volatile("cp.async.wait_group 0;":::"memory");
-    $|  __syncthreads();
     $|  // Store by logical row instead of by expert. Another CTA owns the activation.
+    $|  __shared__ float z[4][6][128];
     $|  #pragma unroll
     $|  for(int r=0;r<2;r++)if(2*t+r<n){
     $|    #pragma unroll
     $|    for(int j=0;j<8;j++){
-    $|      smem.z[warp][2*t+r][16*j+g]=acc[j][r];
-    $|      smem.z[warp][2*t+r][16*j+8+g]=acc[j][r+2];
+    $|      z[warp][2*t+r][16*j+g]=acc[j][r];
+    $|      z[warp][2*t+r][16*j+8+g]=acc[j][r+2];
     $|    }
     $|  }
     $|  __syncthreads();
     $|  for(int r=0;r<n;r++){
     $|    int c=threadIdx.x;
-    $|    float v=smem.z[0][r][c]+smem.z[1][r][c]+smem.z[2][r][c]+smem.z[3][r][c];
+    $|    float v=z[0][r][c]+z[1][r][c]+z[2][r][c]+z[3][r][c];
     $|    out[(offset[r]*4+part)*1152+blockIdx.x*128+c]=v;
     $|  }
     $|}

@@ -49,7 +49,7 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
       [g.shard, f, "ids", "in", "hx", "token"],
       slots=14,
     )
-    let down_hx = if true {
+    let down_hx = if g.dec.fused_gate_up {
       g.rows = 15
       g.run(
         "mat_moe_gu_fused_hb8",
