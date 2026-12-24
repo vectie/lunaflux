@@ -1,0 +1,107 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// Input: first-content-relative CUPTI rows (ns, ns, stream, graph, grid, op).
+/// A gap is an interval with no recorded GPU activity across any stream.
+/// Classify by its endpoints. No CPU cause is inferred from a timestamp.
+async fn main {
+  guard @env.args() is [_, path, duration] else { fail("rows duration_ns") }
+  let end = @string.parse_int64(duration)
+  let counts : Map[String, Int32] = Map([])
+  let totals : Map[String, Int64] = Map([])
+  let mut total = 0L
+  fn gap(key : String, ns : Int64) {
+    if ns > 0 {
+      totals[key] = totals.get(key).unwrap_or(0L) + ns
+      counts[key] = counts.get(key).unwrap_or(0) + 1
+      total += ns
+    }
+  }
+  let mut prev = 0L
+  let mut last = ""
+  let mut graph = ""
+  let mut begin = 0L
+  let mut groups = 0
+  let mut bytes_ns = 0L
+  let mut span = 0L
+  let mut prior_start = 0L
+  for line in @fs.read_file(path).text().split("\n") {
+    if line.is_empty() {
+      continue
+    }
+    guard line.split(" ").to_array() is [a, b, _, id, grid, name] else {
+      fail("unexpected CUPTI row")
+    }
+    let start = @string.parse_int64(a)
+    let stop = start + @string.parse_int64(b)
+    guard start >= prior_start && stop >= start else { fail("sort by start") }
+    prior_start = start
+    if start >= end || stop <= prev {
+      continue
+    }
+    let op = if name == "memcpy" { grid.to_owned() } else { name.to_owned() }
+    if op == "1x73728x0" || op == "1x36864x0" {
+      if begin == 0L {
+        begin = start
+      }
+    }
+    let staging = begin > 0L
+    if begin > 0L {
+      bytes_ns += stop - start
+      if op == "1x96x0" || op == "1x48x0" {
+        groups += 1
+        if groups % 3 == 0 {
+          span += stop - begin
+          begin = 0L
+        }
+      }
+    }
+    let key = if prev == 0L {
+      "window-start"
+    } else if op == "embed" {
+      if grid == "80x5x1" {
+        "draft-launch"
+      } else if grid == "80x3x1" {
+        "tail-launch"
+      } else if start - prev > 5000000L {
+        "target-launch-large"
+      } else {
+        "target-launch-other"
+      }
+    } else if last == "verify_descriptor" &&
+      (op == "1x73728x0" || op == "1x36864x0") {
+      "verify-to-engram"
+    } else if staging &&
+      (
+        last == "1x73728x0" ||
+        last == "1x96x0" ||
+        last == "1x36864x0" ||
+        last == "1x48x0"
+      ) {
+      "inside-staging"
+    } else if id != "0" && graph == id.to_owned() {
+      "within-graph"
+    } else if name == "memcpy" || last.has_suffix("x0") {
+      "other-transfer-edge"
+    } else {
+      "other"
+    }
+    gap(key, start - prev)
+    prev = stop
+    graph = id.to_owned()
+    last = op
+  }
+  gap("window-end", end - prev)
+  for k, n in counts {
+    println("\{k} \{n} \{totals[k]}")
+  }
+  println(
+    "total \{total} staging_count \{groups/3} staging_copy \{bytes_ns} staging_span \{span}",
+  )
+}

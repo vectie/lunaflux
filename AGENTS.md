@@ -93,6 +93,12 @@ instruction, 2026-11-20). Run builds, checks, tests and benchmarks on
 `192.168.2.191`; keep active caches on its NVMe and verified recovery archives
 on its archive HDD. Do not recreate local compiler caches or validation VMs.
 
+Use the idle GB10 at `.176` for standalone CUDA microbenchmarks, Nsight
+Compute counters and host/device handoff experiments. Build on `.191`.
+Keep the serving pair free of standalone probes. An isolated GPU run does
+not establish paired service latency. Measure each change once per shape
+and report profiler collection separately.
+
 Use targeted checks while working. At a completed phase boundary run:
 
 ~~~sh

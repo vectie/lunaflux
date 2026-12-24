@@ -1,0 +1,198 @@
+{
+  "unit": "us per launch",
+  "samples_per_shape": 1,
+  "grid_cases": [
+    [6, 18],
+    [6, 19],
+    [5, 20],
+    [5, 21]
+  ],
+  "equivalent_layers": [25, 7, 5.90625, 2.09375],
+  "columns": {
+    "repeat": [
+      "base",
+      "tf",
+      "pd1",
+      "shuffle",
+      "adjacent",
+      "shared4",
+      "cg"
+    ],
+    "rotate": [
+      "base",
+      "tf",
+      "pd1",
+      "shuffle"
+    ],
+    "warm": [
+      "base",
+      "tf",
+      "base_with_prefetch",
+      "tf_with_prefetch"
+    ]
+  },
+  "repeat": [
+    [354.089, 374.511, 346.349, 343.725, 350.147, 376.26, 355.518],
+    [365.606, 385.866, 359.084, 361.995, 368.102, 395.973, 369.337],
+    [333.714, 356.658, 319.885, 325.505, 338.991, 361.364, 333.872],
+    [342.316, 361.259, 340.983, 342.024, 344.933, 364.353, 360.992]
+  ],
+  "rotate": [
+    [382.23, 370.733, 380.681, 382.871],
+    [403.136, 390.349, 400.191, 403.287],
+    [360.434, 361.64, 367.325, 361.277],
+    [375.319, 364.038, 388.228, 398.121]
+  ],
+  "warm": [
+    [374.151, 361.348, 416.284, 391.263],
+    [376.279, 374.005, 415.554, 403.642],
+    [335.612, 337.497, 373.825, 367.035],
+    [362.1, 357.886, 402.365, 387.566]
+  ],
+  "mismatches_shared4": [138, 44, 0, 24],
+  "ncu": {
+    "metrics": [
+      "gpu__time_duration.sum",
+      "sm__cycles_elapsed.avg",
+      "sm__cycles_elapsed.avg.per_second",
+      "lts__t_sectors_op_read.sum",
+      "lts__t_sectors_op_read_lookup_miss.sum",
+      "lts__t_sectors_op_write.sum",
+      "lts__t_sector_hit_rate.pct",
+      "sm__throughput.avg.pct_of_peak_sustained_elapsed",
+      "sm__warps_active.avg.pct_of_peak_sustained_active",
+      "smsp__inst_executed.sum",
+      "sm__inst_executed_pipe_tensor.sum",
+      "l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum",
+      "l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_st.sum",
+      "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct",
+      "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct",
+      "smsp__warp_issue_stalled_barrier_per_warp_active.pct",
+      "smsp__warp_issue_stalled_mio_throttle_per_warp_active.pct",
+      "smsp__warp_issue_stalled_math_pipe_throttle_per_warp_active.pct",
+      "smsp__warp_issue_stalled_wait_per_warp_active.pct",
+      "smsp__warp_issue_stalled_not_selected_per_warp_active.pct",
+      "smsp__warp_issue_stalled_lg_throttle_per_warp_active.pct",
+      "smsp__warp_issue_stalled_no_instruction_per_warp_active.pct"
+    ],
+    "profiles": {
+      "base6": [485952, 1244206.75, 2560349067.4, 3396068, 2890659, 73187, 14.92, 20.06, 32.08, 47910258, 921600, 139758, 88406, 66.53, 4.15, 6.5, 0.3, 0.96, 6.22, 1.17, 0.08, 0.23],
+      "tf6": [475040, 1213374.75, 2554258062.48, 3336224, 2892853, 54634, 14.86, 24.08, 24.42, 56090448, 1843200, 1005, 97854, 62.53, 1.05, 11.94, 0.07, 0.93, 6.9, 1.55, 0, 2.32],
+      "shuffle6": [490848, 1262271.75, 2571614328.67, 3402164, 2890603, 74137, 15.04, 20.72, 32.1, 50204178, 921600, 140344, 88207, 67.52, 6.33, 6.99, 0.26, 0.99, 5.68, 1.3, 0.04, 0.25],
+      "pd16": [454880, 1169912, 2571913471.68, 3403356, 2892151, 74471, 15.3, 22.71, 32.17, 51009426, 921600, 139563, 88399, 73.33, 0.48, 7.6, 0.03, 0.77, 6.86, 0.99, 0, 0.3],
+      "shared46": [465472, 1197070.5, 2571734712.29, 3154399, 2890849, 53353, 8.63, 20.07, 24.01, 46118808, 921600, 140782, 90360, 70.1, 1.81, 9.66, 0.12, 0.94, 4.38, 1.17, 0.02, 0.29],
+      "base5": [435392, 1119916.5, 2572202750.62, 3081518, 2568209, 74268, 16.91, 23.35, 32.26, 50198274, 967680, 139458, 86269, 72.17, 2.93, 7.23, 0.15, 1.39, 7.62, 1.54, 0.07, 0.28],
+      "tf5": [455200, 1163693, 2556443321.62, 3017261, 2570335, 54976, 16.52, 26.32, 24.39, 58807296, 1935360, 1034, 91491, 57.72, 1.22, 10.08, 0.09, 1.43, 8.1, 2.2, 0, 2.37],
+      "basehot": [
+        455616,
+        null,
+        null,
+        3397215,
+        2892990,
+        73598,
+        15.27,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "tfhot": [
+        456800,
+        null,
+        null,
+        3340429,
+        2894710,
+        53878,
+        15,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  "hashes": {
+    "input_source": "2022b0c7551ff86323b5054f8b1147c7eca969600d9624cd6850b18932918fdd",
+    "tf_reference_assembly": "5b419be22b9bcc25fab87b63d493f0e908030c848add5ad803f109c476701e65",
+    "base": "68496d7c7a2548a7a6ae7e39439eebf4cea7f148eb85f4cc9f0e74c3fc5d4732",
+    "tf": "af4bd6c2d321ea55d2d6ffdc2b15bca66cb2ad7196c1af24ebc41be5766601bc",
+    "pd1": "298b6ce6ae155549a9177a223c8273b645c799c510c0ae14f4cd654f34c759a3",
+    "shuffle": "c2cbdd085f496e97a06967a1cd31ea3d256bcc78784572dc88f0fb3635a42549",
+    "adjacent": "d9414ac8fb1a9c5e19092f190c631f7e84d96639daec5dbe03e6cce3cc25d8c7",
+    "cg": "3eafbeb6adb6a67aa54740cc54a7b652df580b3996e55d39593d816001dafa85",
+    "shared4": "b5a5c3627b8f32508f593cef84ca1a3c65c4b75ecc199f5a6bdedc06773d971e",
+    "handoff": "3063a7b83bf4d4db0bf07897ef42c3992ed485333f2f25f2b2ffe462f68d76ea"
+  },
+  "handoff_us": {
+    "staging": {
+      "five": 27.475,
+      "packed": 18.408,
+      "packed_pinned": 12.258
+    },
+    "read_draft": 4.525,
+    "read_chosen": 4.472,
+    "graphs": {
+      "columns": [
+        "nodes",
+        "build",
+        "first",
+        "reused",
+        "build_and_upload",
+        "uploaded"
+      ],
+      "rows": [
+        [120, 253.17, 111.025, 86.289, 149.537, 86.161],
+        [1373, 3061.863, 1243.85, 936.359, 1916.559, 935.703],
+        [1574, 1717.229, 1372.059, 1072.312, 1827.63, 1071.272]
+      ]
+    },
+    "submission": {
+      "columns": [
+        "plain",
+        "traced",
+        "traced_after_copy_until_kernel"
+      ],
+      "serial": [2.137, 585.271, 548.023],
+      "branched": [1.904, 606.466, 572.456]
+    }
+  },
+  "archived_ns": {
+    "steps": 33,
+    "lf_gate_hb6": 431834593,
+    "lf_gate_hb5": 101754210,
+    "lf_gate_all": 546866467,
+    "tf_gate_full": 458597630,
+    "tf_gate_all": 468554430,
+    "lf_gap": 90736928,
+    "tf_gap": 37669518,
+    "lf_staging": 1176384,
+    "lf_staging_dma": 258912,
+    "lf_verify_to_engram": 16899712,
+    "lf_target_after_upload": 25064040,
+    "lf_initial_activity": 12179698,
+    "lf_first_six": 10122176,
+    "lf_first_three": 10874720
+  }
+}

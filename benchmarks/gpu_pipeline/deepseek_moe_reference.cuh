@@ -42,8 +42,8 @@ static void external_pair(CUstream stream,CUmodule* image,int hb,int rank,int us
   vector<_Float16> mixed(rows*H*2),gate(rows*H),up(rows*H);
   CU(cuMemcpyDtoH(mixed.data(),hx,mixed.size()*2));
   for(int p=0;p<rows;p++)for(int j=0;j<H;j++){
-    gate[p*H+j]=float(mixed[2*p*H+j])*0.08838834764831845f;
-    up[p*H+j]=float(mixed[(2*p+1)*H+j])*0.08838834764831845f;
+    gate[p*H+j]=static_cast<_Float16>(float(mixed[2*p*H+j])*0.08838834764831845f);
+    up[p*H+j]=static_cast<_Float16>(float(mixed[(2*p+1)*H+j])*0.08838834764831845f);
   }
   P xg=upload(gate),xu=upload(up),xd=alloc(rows*I*2),y=alloc(rows*H*4);
   P z=alloc(8*rows*I*4),out=alloc(R*H*4),ticket=alloc(rows*9*4);

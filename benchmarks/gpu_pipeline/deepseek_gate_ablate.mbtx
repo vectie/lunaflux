@@ -1,0 +1,117 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+/// Isolate edits in the exported six-row kernel. Refuse a changed seam.
+fn edit(source : String, before : String, after : String) -> String raise {
+  guard source.split(before).to_array() is [left, right] else {
+    fail("expected one occurrence of " + before)
+  }
+  left.to_owned() + after + right.to_owned()
+}
+
+///|
+fn variant(source : String, mode : String) -> String raise {
+  let start = "__device__ __forceinline__ void gate_routed("
+  let end = "#define GATE_FOUR(HB)"
+  guard source.split(start).to_array() is [prefix, rest] &&
+    rest.split(end).to_array() is [selected, suffix] else {
+    fail("expected the opt32 Gate/Up export")
+  }
+  let mut head = prefix.to_owned()
+  let mut s = selected.to_owned()
+  match mode {
+    "pd1" => {
+      s = edit(s, "issue(0,0);issue(1,1);", "issue(0,0);")
+      s = edit(s, "step+=2", "step++")
+      s = edit(s, "z<2", "z<1")
+      s = edit(
+        s, "if(step+2<20)issue(z,step+z+2)", "if(step+1<20)issue(z,step+1)",
+      )
+    }
+    "shuffle" => {
+      head = edit(
+        head,
+        "struct Packet {",
+        (
+          #|struct Packet {
+          #|  __device__ __forceinline__ Packet(unsigned lo,unsigned hi,int shift):
+          #|      first(lo),second(hi),third(0),skip(shift){}
+        ),
+      )
+      s = edit(
+        s,
+        "unsigned f[4];Packet<HB>(stage[warp]+words*j,lane).fragments(f);",
+        (
+          #|unsigned f[4];
+          #|        const int bit=lane*(4*HB)+(HB/2)-16, pos=bit>>5;
+          #|        const unsigned w0=lane<words?stage[warp][words*j+lane]:0;
+          #|        const unsigned lo=__shfl_sync(0xffffffffu,w0,pos<0?words-1:pos);
+          #|        const unsigned hi=__shfl_sync(0xffffffffu,w0,pos+1);
+          #|        Packet<HB>(lo,hi,bit&31).fragments(f);
+        ),
+      )
+    }
+    "adjacent" => {
+      // Interleave the gate and up CTA groups. Same grid and ticket numbers.
+      s = s.replace_all(
+        old="blockIdx.y",
+        new="((blockIdx.y/8)*4+blockIdx.y%4+80*blockIdx.z)",
+      )
+      s = s.replace_all(old="branch=blockIdx.z", new="branch=(blockIdx.y/4)%2")
+    }
+    "shared4" => {
+      // Reuse the routed K split for expert 384. Keep the old launch ABI.
+      s = edit(s, "e=ue[job]", "e=HB==10?384:ue[job]")
+      s = edit(
+        s,
+        "int n=load_members(count,members,job,branch,rows,slots,offset);",
+        (
+          #|int n=6;
+          #|  if constexpr(HB==10){
+          #|    if(threadIdx.x<6)offset[threadIdx.x]=14*threadIdx.x+12+branch;
+          #|    __syncthreads();
+          #|  }else n=load_members(count,members,job,branch,rows,slots,offset);
+        ),
+      )
+      guard s.split("    int part=blockIdx.y-144;").to_array() is [a, b] &&
+        b.split("  }\n  __threadfence();").to_array() is [_, c] else {
+        fail("expected dense branch")
+      }
+      s = a.to_owned() +
+        "    if(j!=36)return;\n    gate_routed<10>(b,m,ue,count,members,hx,dst);\n  }\n  __threadfence();" +
+        c.to_owned()
+      s = edit(s, "shared?31:7", "7")
+      guard s.split("      if(shared){").to_array() is [a, b] &&
+        b.split("      }else{").to_array() is [_, c] else {
+        fail("expected dense merge")
+      }
+      s = a.to_owned() + "      {" + c.to_owned()
+    }
+    "cg" => {
+      s = edit(s, "const volatile float* gp=dst", "const float* gp=dst")
+      for i in [0, 1152, 2304, 3456, 4608, 5760, 6912, 8064] {
+        let v = i.to_string()
+        s = edit(s, "gp[" + v + "]", "__ldcg(gp+" + v + ")")
+      }
+    }
+    _ => fail("unknown Gate/Up variant")
+  }
+  head + start + s + end + suffix.to_owned()
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, file, mode, path] else {
+    fail("input.cu mode output.cu")
+  }
+  @fs.write_file(
+    path,
+    variant(@fs.read_file(file).text(), mode),
+    create_mode=CreateNew,
+  )
+}

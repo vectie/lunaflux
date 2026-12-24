@@ -1199,3 +1199,18 @@ lengths. First-content timing can clip the first draft embed, so classify
 that graph by its last pick before attributing the partial interval.
 Both ranks restored the original service. Public JSON and SSE passed.
 Native 5765/5775, with the same ten GLM fixture failures as the paired baseline.
+
+## 2026-12-24 · Independent Gate/Up and host handoff tests
+
+Build on .191 and run standalone probes on the idle .176 GB10. A loaded
+service can leave several GiB available to Linux yet fail to create another
+CUDA context. No serving process was stopped. See the
+[counter and timing ledger](../DEEPSEEK_1214_CORE_20261224.md).
+
+Rotate separate weight buffers before selecting a schedule. Reusing one
+buffer reversed the ranking against x3ld. Use a unique status identifier in
+the driver check macro: a local named e shadowed the expert ID in scale
+copies in the old reference probe. Check the scaled output before timing.
+The combined host staging span was just 0.036 ms per step in the archived
+request. CUPTI strongly changes graph submission costs. Keep first graph
+creation, unprofiled replay and traced gaps separate. No production switch.
