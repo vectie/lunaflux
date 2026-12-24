@@ -1,8 +1,12 @@
 ///|
+/// Physical row stride shared by index selection and the host allocations.
+pub const POSITION_CAPACITY : Int32 = 655360
+
+///|
 fn sparse() -> String {
   let code =
     $|// One query per row. Index keys share the lifetime of their parent pool.
-    $|constexpr int capacity=540672, shortlist=2048, top=512;
+    $|constexpr int shortlist=2048, top=512;
     $|OP index_key(const int* t,const B* k,const B* w,B* cache){
     $|  int r=blockIdx.y,i=threadIdx.x,pos=t[4*r+1],ratio=t[4*r+2];
     $|  if((pos+1)%ratio)return;

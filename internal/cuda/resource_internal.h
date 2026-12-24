@@ -47,12 +47,18 @@ typedef struct lf_module {
   atomic_int children;
 } lf_module;
 
+// Capture-only scheduling hints. Eager execution keeps launch order.
+enum lf_capture_role {
+  LF_CAPTURE_MAIN = 0, LF_CAPTURE_PREFETCH, LF_CAPTURE_OVERLAP, LF_CAPTURE_JOIN
+};
+
 typedef struct lf_function {
   lf_module *module;
   CUfunction handle;
   int resident_grid;
   atomic_int state;
   atomic_int active_operations;
+  enum lf_capture_role capture_role;
 } lf_function;
 
 typedef struct lf_ordered_executor lf_ordered_executor;

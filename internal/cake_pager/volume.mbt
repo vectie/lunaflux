@@ -96,9 +96,27 @@ pub fn Volume::save(self : Volume, id : Int32, grant : Bytes) -> Bool {
 }
 
 ///|
-pub fn Volume::restore(self : Volume, id : Int32, maximum : Int32) -> Bytes? {
+#borrow(handle)
+extern "c" fn metric(handle : Handle, kind : Int32) -> UInt64 = "lf_kv_metric"
+
+///|
+pub fn Volume::usage(self : Volume) -> (UInt64, UInt64, Int32) {
+  (
+    metric(self.handle, 0),
+    metric(self.handle, 1),
+    metric(self.handle, 2).to_int(),
+  )
+}
+
+///|
+pub fn Volume::restore(
+  self : Volume,
+  id : Int32,
+  maximum : Int32,
+  index_only~ : Bool = false,
+) -> Bytes? {
   let data = FixedArray::make(maximum, b'\x00')
-  let n = checkpoint(self.handle, 0, id, data)
+  let n = checkpoint(self.handle, if index_only { 2 } else { 0 }, id, data)
   if n > 0 && n <= maximum {
     Some(Bytes::from_array(data[:n]))
   } else {

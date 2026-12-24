@@ -135,7 +135,7 @@ fn attention() -> String {
     $|  const int tid=threadIdx.x,lane=tid&31;
     $|  const int nw=min(pos+1,128),nc=ratio?(pos+1)/ratio:0,n=nw+min(nc,512);
     $|  __shared__ int offsets[640];
-    $|  __shared__ float weights[4][640],partial[4][8],den[4];
+    $|  __shared__ float weights[4][644],partial[4][8],den[4];
     $|  __shared__ float query[4][512];
     $|  B* x=q+(long long)blockIdx.y*32768+h0*512;
     $|  FOR(j,n)offsets[j]=512*(j<nw?((j+128*((pos-j)/128))&1023):(nc>512?sel[j-nw]:j-nw));
@@ -192,6 +192,7 @@ fn attention() -> String {
     $|  __syncthreads();
     $|  if(tid<4){
     $|    float sum=den[tid];
+    $|    #pragma unroll 16
     $|    for(int j=0;j<n;j++)sum+=weights[tid][j];
     $|    den[tid]=sum;
     $|  }
@@ -204,20 +205,21 @@ fn attention() -> String {
     $|  B* y=out+(long long)blockIdx.y*32768+h0*512;
     $|  float z00=0.f,z01=0.f,z02=0.f,z03=0.f;
     $|  float z10=0.f,z11=0.f,z12=0.f,z13=0.f;
-    $|  #pragma unroll 4
+    $|  #pragma unroll 16
     $|  for(int j=0;j<n;j++){
     $|    const B* kv=(j<nw?window:pooled)+offsets[j];
-    $|    float k0=float(__ldg(kv+tid)), k1=float(__ldg(kv+tid+256));
+    $|    unsigned qv=__ldg(reinterpret_cast<const unsigned*>(kv)+tid);
+    $|    float k0=__uint_as_float(qv<<16),k1=__uint_as_float(qv&0xffff0000u);
     $|    float w0=weights[0][j],w1=weights[1][j],w2=weights[2][j],w3=weights[3][j];
     $|    z00=fmaf(w0,k0,z00); z10=fmaf(w0,k1,z10);
     $|    z01=fmaf(w1,k0,z01); z11=fmaf(w1,k1,z11);
     $|    z02=fmaf(w2,k0,z02); z12=fmaf(w2,k1,z12);
     $|    z03=fmaf(w3,k0,z03); z13=fmaf(w3,k1,z13);
     $|  }
-    $|  y[0*512+tid]=B(z00); y[0*512+tid+256]=B(z10);
-    $|  y[1*512+tid]=B(z01); y[1*512+tid+256]=B(z11);
-    $|  y[2*512+tid]=B(z02); y[2*512+tid+256]=B(z12);
-    $|  y[3*512+tid]=B(z03); y[3*512+tid+256]=B(z13);
+    $|  y[0*512+tid*2]=B(z00); y[0*512+tid*2+1]=B(z10);
+    $|  y[1*512+tid*2]=B(z01); y[1*512+tid*2+1]=B(z11);
+    $|  y[2*512+tid*2]=B(z02); y[2*512+tid*2+1]=B(z12);
+    $|  y[3*512+tid*2]=B(z03); y[3*512+tid*2+1]=B(z13);
     $|  __syncthreads();
     $|  if(tid<128)rotate_pair(y+512*(tid>>5),lane,-pos,ratio>0);
     $|}

@@ -171,6 +171,13 @@ lf_function *lunaflux_cuda_function_load(
   atomic_fetch_add(&module->children, 1);
   function->module = module;
   function->handle = handle;
+  if (strcmp(terminated_name, "lf_prefetch_x") == 0 ||
+      strcmp(terminated_name, "lf_prefetch_o") == 0)
+    function->capture_role = LF_CAPTURE_PREFETCH;
+  else if (strcmp(terminated_name, "lf_overlap_mix") == 0)
+    function->capture_role = LF_CAPTURE_OVERLAP;
+  else if (strcmp(terminated_name, "lf_join_mix") == 0)
+    function->capture_role = LF_CAPTURE_JOIN;
   if (module->has_grid_hints) {
     char hint[sizeof("lf_grid_") + 128] = "lf_grid_";
     memcpy(hint + sizeof("lf_grid_") - 1, terminated_name, (size_t)name_length + 1);

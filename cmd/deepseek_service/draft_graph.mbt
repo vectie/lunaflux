@@ -20,8 +20,16 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
     g.project(a + "wkv", "in", "kv", 5120, 512)
     g.run("mtp_norm_dkv", 1, ["token", "kv", a + "kv_norm.weight", "mtp_dkv"])
     g.run(
-      if g.tp >= 0 { "mtp_attend_quad" } else { "mtp_attend" },
-      if g.tp >= 0 { 8 } else { 64 },
+      if g.tp >= 0 {
+        "mtp_attend_quad"
+      } else {
+        "mtp_attend"
+      },
+      if g.tp >= 0 {
+        8
+      } else {
+        64
+      },
       ["token", "q", "mtp_ring\{m}", "mtp_dkv", a + "attn_sink", "attention"],
     )
     g.project(a + "wo_a", "attention", "oa", 4096, 1024, slots=8)
@@ -94,16 +102,32 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
     ["shard39", "head", "hx", "head_out", "link"],
     reuse=5,
   )
+  // The shortlist only affects drafts. The target still verifies every token.
+  g.emit("draft_nominate", 253, ["head_out", "draft_ids"], 4, 1, false)
   for r in 0..<5 {
-    g.run(
-      "markov_bias_\{r}",
-      (64640 + 255) / 256,
-      [
-        "mtp_ids", "mtp.2.markov_head.markov_w1.weight", "mtp.2.markov_head.markov_w2.weight",
-        "head_out",
-      ],
-      reuse=5,
-    )
+    if r > 0 {
+      g.emit(
+        "draft_correct_\{r}",
+        64,
+        [
+          "mtp_ids", "mtp.2.markov_head.markov_w1.weight", "mtp.2.markov_head.markov_w2.weight",
+          "head_out", "draft_ids",
+        ],
+        1,
+        1,
+        false,
+      )
+    } else {
+      g.run(
+        "markov_tiled_bias_\{r}",
+        (64640 + 255) / 256,
+        [
+          "mtp_ids", "mtp.2.markov_head.markov_w1.weight", "mtp.2.markov_head.markov_w2.weight",
+          "head_out",
+        ],
+        reuse=5,
+      )
+    }
     g.run("markov_pick_\{r}", 1, ["link", "head_out", "mtp_ids"], reuse=5)
   }
   let q = g.ctx.create_ordered_kernel_executor(

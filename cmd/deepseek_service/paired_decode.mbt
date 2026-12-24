@@ -1,0 +1,91 @@
+///|
+/// The pair has a single GPU stream per rank. g.step protects scratch and
+/// the whole draft/verification turn. Only model weights survive a turn.
+fn GPU::prepare_paired_decode(g : GPU) -> Unit raise {
+  g.buffer("gate_ticket", 333 * 4)
+  g.put("gate_ticket", Bytes::make(333 * 4, b'\x00'))
+  g.buffer("gate_down", 6 * 7 * 1152 * 2)
+  g.buffer("mix_parts", 160 * 6 * 32 * 4)
+  g.buffer("mix_counter", 4)
+  g.put("mix_counter", b"\x00\x00\x00\x00")
+  g.buffer("verify_msg", 32)
+  g.buffer("draft_ids", 4040 * 4 * 4)
+  g.launches.clear()
+  for l in 0..<40 {
+    let qb = "layers.\{l}.attn.wq_b"
+    guard g.bits.get(qb).unwrap_or(10) == 10 else {
+      fail("unsupported Q-B encoding")
+    }
+    g.buffer("qb_lane\{l}", 13107200)
+    g.emit(
+      "pack_qb_lanes",
+      128,
+      ["shard\{l}", qb, "link", "qb_lane\{l}"],
+      20,
+      1,
+      false,
+    )
+  }
+  let q = g.ctx.create_ordered_kernel_executor(
+    g.stream,
+    g.launches[:],
+    policy=OrderedKernelCaptureRequired,
+  )
+  defer (q.close() catch { _ => () })
+  g.launches.clear()
+  q.launch_captured()
+  q.record_completion()
+  finish(q)
+  g.emit("verify_descriptor", 1, ["link", "verify_msg"], 1, 1, false)
+  g.graphs["verify_descriptor"] = g.ctx.create_ordered_kernel_executor(
+    g.stream,
+    g.launches[:],
+    policy=OrderedKernelCaptureRequired,
+  )
+  g.launches.clear()
+}
+
+///|
+/// There is exactly one fixed-size follow-up to each neural draft. No
+/// session owns the wire while streaming to HTTP or waiting for its turn.
+fn GPU::verify_descriptor(g : GPU, payload : Bytes) -> Bytes raise {
+  if g.tp == 0 {
+    guard payload.length() >= 12 && payload.length() <= 32 else {
+      fail("bad verification size")
+    }
+    let buf = FixedArray::make(32, b'\x00')
+    buf.blit_from_bytes(0, payload, 0, payload.length())
+    g.put("verify_msg", Bytes::from_array(buf[:]))
+  }
+  let graph = g.graphs["verify_descriptor"]
+  graph.launch_captured()
+  graph.record_completion()
+  finish(graph)
+  if g.tp == 1 {
+    g.get("verify_msg")
+  } else {
+    b""
+  }
+}
+
+///|
+fn verify_followup(
+  msg : Bytes,
+  lane : Int32,
+  pos : Int32,
+  seed : Int32,
+) -> Array[Int32] raise {
+  guard msg.length() == 32 && le(msg, 0) == pos else {
+    fail("mismatched verification position")
+  }
+  let word = le(msg, 4)
+  let rows = word & 0x1fff
+  guard rows >= 1 &&
+    rows <= 6 &&
+    valid_tp(pos, rows) &&
+    word == lane_word(0x10000 | rows, lane) &&
+    le(msg, 8) == seed else {
+    fail("mismatched verification turn")
+  }
+  Array::makei(rows, i => le(msg, 8 + 4 * i))
+}

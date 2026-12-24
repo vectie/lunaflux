@@ -11,16 +11,20 @@ pub fn source() -> Bytes {
       experts(),
       projection(),
       mma(),
+      decode_expert(),
       packed_prefill(),
       split(),
       grouped_moe(),
       dspark(),
+      "constexpr int capacity=\{POSITION_CAPACITY};",
+      "OP position_capacity_\{POSITION_CAPACITY}(){}",
       sparse(),
       prefill_tc(),
       dense_prefill(),
       prefill_pair(),
       attention_tc32(),
       vision(),
+      paired_decode(),
     ] {
     b.write_bytesview(@utf8.encode(part + "\n"))
   }

@@ -1,8 +1,16 @@
 ///|
 /// Estimate the backlog ahead of a new ordinary FIFO arrival. The current
 /// rate is measured on this worker. No history means unknown, not zero.
-fn PrefillTurns::status(q : PrefillTurns, active : Int32) -> Json {
+fn PrefillTurns::status(
+  q : PrefillTurns,
+  active : Int32,
+  pending~ : Array[Arrival] = [],
+  identified~ : Int32 = 0,
+) -> Json {
   let mut rows = 0
+  for arrival in pending {
+    rows += arrival.rows
+  }
   let mut queued = 0
   for i, id in q.ticket {
     if id != 0UL && !q.disconnected[i] {
@@ -19,13 +27,19 @@ fn PrefillTurns::status(q : PrefillTurns, active : Int32) -> Json {
   } else {
     Json::number((rows.to_uint64() * q.us_per_row / 1000UL).to_double())
   }
-  {
+  let status : Json = {
     "active_lanes": active,
+    "identified_sessions": identified,
+    "unidentified_lanes": active - identified,
     "max_lanes": q.ticket.length(),
     "queued_lanes": queued,
     "remaining_prefill_tokens": rows,
     "estimated_wait_ms": estimate,
   }
+  if !pending.is_empty() && status is Object(fields) {
+    fields["waiting_for_lane"] = Json(pending.length())
+  }
+  status
 }
 
 ///|

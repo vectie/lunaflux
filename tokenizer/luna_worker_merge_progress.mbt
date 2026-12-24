@@ -10,12 +10,21 @@ fn LunaTokenizerWorker::start_compaction(self : LunaTokenizerWorker) -> Unit {
 fn LunaTokenizerWorker::progress_select_adjacency(
   self : LunaTokenizerWorker,
 ) -> Unit {
-  if self.scan_left < 0 || self.next[self.scan_left] < 0 {
-    if self.selected_rank < 0 {
-      self.start_compaction()
-    } else {
-      self.scan_left = self.head
+  // Merge rules never consume a pretoken separator. All merges on its
+  // left therefore commute with all merges on its right. Finish one
+  // segment before considering the next, keeping one transition per step.
+  let left = self.scan_left
+  if left < 0 ||
+    self.next[left] < 0 ||
+    self.tokens[left] == LUNA_PRETOKEN_BOUNDARY {
+    if self.selected_rank >= 0 {
+      self.scan_left = self.merge_start
       self.phase = LUNA_WORKER_MERGE_BATCH
+    } else if left >= 0 && self.next[left] >= 0 {
+      self.merge_start = self.next[left]
+      self.scan_left = self.merge_start
+    } else {
+      self.start_compaction()
     }
     return
   }
@@ -60,8 +69,10 @@ fn LunaTokenizerWorker::progress_select_rule(
 fn LunaTokenizerWorker::progress_merge_batch(
   self : LunaTokenizerWorker,
 ) -> Unit {
-  if self.scan_left < 0 || self.next[self.scan_left] < 0 {
-    self.scan_left = self.head
+  if self.scan_left < 0 ||
+    self.next[self.scan_left] < 0 ||
+    self.tokens[self.scan_left] == LUNA_PRETOKEN_BOUNDARY {
+    self.scan_left = self.merge_start
     self.selected_rank = -1
     self.phase = LUNA_WORKER_SELECT_ADJACENCY
     return

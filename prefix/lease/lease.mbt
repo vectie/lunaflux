@@ -10,6 +10,9 @@ priv struct Record {
   digest : FixedArray[Byte]
   expires : UInt64
   mut used : UInt64
+  parent : Int32
+  inherited : Int32
+  mut verified : Bool
 }
 
 ///|
@@ -19,6 +22,7 @@ pub struct Book {
   priv weight : (Int32) -> Int32
   priv ttl_ms : UInt64
   priv mut next : Int32
+  priv counts : Map[String, Int64]
 }
 
 ///|
@@ -27,7 +31,7 @@ pub fn Book::new(
   ttl_ms : UInt64,
   weight~ : (Int32) -> Int32 = _ => 1,
 ) -> Book {
-  { records: Map([]), limit, weight, ttl_ms, next: 0, }
+  { records: Map([]), limit, weight, ttl_ms, next: 0, counts: Map([]), }
 }
 
 ///|
@@ -83,10 +87,23 @@ pub fn Book::longest(
   ids : Array[Int32],
   spans : Array[(Int32, Bytes)],
   now : UInt64,
+  touch~ : Bool = true,
+  allowed~ : String? = None,
+  ceiling~ : Int32 = 2147483647,
+  indexed~ : Bool = false,
 ) -> (String, Int32, Int32)? {
   let candidates = []
   for key, record in self.records {
     if record.scope == Some(scope) &&
+      record.rows <= ceiling &&
+      (indexed || record.verified) &&
+      (
+        record.parent == 0 ||
+        (
+          self.entry(record.parent) is Some(root) &&
+          (root.scope == Some(scope) || root.scope == allowed)
+        )
+      ) &&
       record.expires > now &&
       record.rows < ids.length() &&
       record.last == ids[record.rows - 1] {
@@ -103,7 +120,12 @@ pub fn Book::longest(
       digest = identity(ids, boundary, spans)
     }
     if digest == record.digest {
-      record.used = now
+      if touch {
+        record.used = now
+        if self.entry(record.parent) is Some(root) {
+          root.used = now
+        }
+      }
       return Some((key, record.id, boundary))
     }
   }
@@ -115,7 +137,7 @@ fn Book::available(self : Book, replacing : Int32) -> Int32 {
   let mut free = self.limit
   for _, record in self.records {
     if record.id != replacing {
-      free -= (self.weight)(record.rows)
+      free -= (self.weight)(record.rows - record.inherited)
     }
   }
   free
@@ -128,26 +150,50 @@ pub fn Book::reserve(
   self : Book,
   rows : Int32,
   replacing~ : Int32 = 0,
+  parent~ : Int32 = 0,
 ) -> Array[Int32]? {
-  let cost = (self.weight)(rows)
+  let base = if replacing > 0 { self.parent(replacing).0 } else { parent }
+  let inherited = self.entry(base).map_or(0, r => r.rows)
+  if base > 0 && (inherited == 0 || inherited >= rows) {
+    return None
+  }
+  let cost = (self.weight)(rows - inherited)
   guard cost > 0 && cost <= self.limit else { return None }
   let mut free = self.available(replacing)
   if free >= cost {
     return Some([])
   }
-  let entries = self.records.iter().filter(p => p.1.id != replacing).to_array()
+  let entries = self.records
+    .iter()
+    .filter(p => p.1.id != replacing && p.1.id != base)
+    .to_array()
   entries.sort_by((a, b) => a.1.used.compare(b.1.used))
+  // Select the entire victim set before altering the directory. A root
+  // can be reclaimed only after its last dependent leaves.
   let removed = []
-  for entry in entries {
-    let (key, record) = entry
-    self.records.remove(key)
-    removed.push(record.id)
-    free += (self.weight)(record.rows)
-    if free >= cost {
-      break
+  let victims = []
+  for _ in 0..<2 {
+    for entry in entries {
+      let (key, record) = entry
+      if removed.contains(record.id) ||
+        self.records
+        .iter()
+        .any(p => p.1.parent == record.id && !removed.contains(p.1.id)) {
+        continue
+      }
+      victims.push(key)
+      removed.push(record.id)
+      free += (self.weight)(record.rows - record.inherited)
+      if free >= cost {
+        for k in victims {
+          self.records.remove(k)
+        }
+        self.count("evicted", amount=removed.length())
+        return Some(removed)
+      }
     }
   }
-  Some(removed)
+  None
 }
 
 ///|
@@ -167,6 +213,9 @@ pub fn Book::expire(
     self.records.remove(key)
     id
   })
+  if !removed.is_empty() {
+    self.count("expired", amount=removed.length())
+  }
   if reserve && self.reserve(0) is Some(ids) {
     removed.append(ids)
   }
@@ -181,10 +230,24 @@ pub fn Book::publish(
   spans : Array[(Int32, Bytes)],
   now : UInt64,
   scope~ : String? = None,
+  parent~ : Int32 = 0,
 ) -> (String, Int32) raise {
+  let root = self.entry(parent)
+  if parent > 0 {
+    guard root is Some(r) &&
+      r.verified &&
+      r.parent == 0 &&
+      r.rows < rows &&
+      scope is Some(_) &&
+      r.expires > now &&
+      identity(ids, r.rows, spans) == r.digest else {
+      fail("invalid KV branch")
+    }
+  }
+  let inherited = root.map_or(0, r => r.rows)
   guard rows > 0 &&
     rows < ids.length() &&
-    (self.weight)(rows) <= self.available(0) &&
+    (self.weight)(rows - inherited) <= self.available(0) &&
     self.next < 2147483647 else {
     fail("invalid prefix publication")
   }
@@ -196,13 +259,17 @@ pub fn Book::publish(
   }
   self.records[key] = {
     id: self.next,
+    parent,
+    inherited,
+    verified: true,
     rows,
     scope,
     last: ids[rows - 1],
     digest: identity(ids, rows, spans),
-    expires: now + self.ttl_ms,
+    expires: root.map_or(now + self.ttl_ms, r => r.expires),
     used: now,
   }
+  self.count("saved")
   (key, self.next)
 }
 
@@ -221,7 +288,9 @@ pub fn Book::advance(
     previous.expires > now &&
     rows > previous.rows &&
     rows < ids.length() &&
-    (self.weight)(rows) <= self.available(previous.id) &&
+    previous.verified &&
+    !self.records.iter().any(p => p.1.parent == previous.id) &&
+    (self.weight)(rows - previous.inherited) <= self.available(previous.id) &&
     identity(ids, previous.rows, spans) == previous.digest else {
     return None
   }
@@ -235,11 +304,17 @@ pub fn Book::advance(
   self.records[key] = {
     id,
     rows,
+    parent: previous.parent,
+    inherited: previous.inherited,
+    verified: true,
     scope: previous.scope,
     last: ids[rows - 1],
     digest: identity(ids, rows, spans),
-    expires: now + self.ttl_ms,
+    expires: self
+    .entry(previous.parent)
+    .map_or(now + self.ttl_ms, r => r.expires),
     used: now,
   }
+  self.count("extended")
   Some((key, id))
 }

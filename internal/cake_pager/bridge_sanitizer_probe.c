@@ -30,7 +30,10 @@ int main(void) {
     lf_kv_close(p);
     drop(p);
     p = lf_kv_open(8);
+    assert(lf_kv_checkpoint(p,2,9,ticket)==32);
+    assert(lf_kv_run(p,0,0,1,data));
     assert(lf_kv_checkpoint(p,0,9,ticket)==32);
+    assert(lf_kv_metric(p,2)==1 && lf_kv_metric(p,0)>=65536);
     data[65535]=0;
     assert(!lf_kv_run(p,0,0,1,data) && data[65535]==95);
     assert(!lf_kv_drop(9));

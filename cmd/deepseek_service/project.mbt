@@ -31,6 +31,40 @@ fn GPU::project(
     slots~,
   )
   if g.split_k && g.rows <= 6 && n != 129280 {
+    if g.tp >= 0 &&
+      g.rows == 6 &&
+      slots == 1 &&
+      w.has_prefix("layers.") &&
+      g.bits.get(w).unwrap_or(10) == 10 {
+      if k == 1280 && n == 32768 {
+        g.emit(
+          "mat_decode_qb",
+          128,
+          [g.shard, w, "hx", y, "link", "qb_lane\{g.layer_id}"],
+          1,
+          1,
+          false,
+        )
+        return
+      }
+      if (k == 5120 && (n == 1280 || n == 512)) || (k == 8192 && n == 5120) {
+        g.emit(
+          "reduce_decode_\{n}",
+          n / 32,
+          [g.shard, w, "hx", if k == 8192 { "oa_sum" } else { "split" }, "link"],
+          1,
+          1,
+          false,
+        )
+        if k == 8192 {
+          g.exchange("tp_sum", "oa_sum")
+          g.run("mat_finish_scatter", 40, [g.shard, w, "oa_sum", "x", "mix"])
+        } else {
+          g.run("mat_decode_finish", n / 128, [g.shard, w, "split", y])
+        }
+        return
+      }
+    }
     // wq_b (k=1280, n=32768, 16384/rank -> 128 CTAs = 2.67 waves on 48 SMs):
     // run directly without Split-K or mat_merge (unified across widths 1..6).
     if g.tp >= 0 && slots == 1 && k == 1280 && n == 32768 {

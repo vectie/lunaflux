@@ -293,11 +293,11 @@ fn dspark() -> String {
     $|  __syncthreads();
     $|  int word=blockIdx.x*256+threadIdx.x;
     $|  if(word>=64640)return;
-    $|  const uint4* wv=reinterpret_cast<const uint4*>(w2+(long long)word*256);
+    $|  const uint4* wv=reinterpret_cast<const uint4*>(w2)+(word/32)*1024+(word%32);
     $|  float sum=0.f;
     $|  #pragma unroll 4
     $|  for(int i=0;i<32;i++){
-    $|    uint4 wb=__ldg(wv+i);
+    $|    uint4 wb=__ldg(wv+32*i);
     $|    const __half* wp=reinterpret_cast<const __half*>(&wb);
     $|    int base=i*8;
     $|    #pragma unroll
@@ -306,11 +306,11 @@ fn dspark() -> String {
     $|  B* dst=head_out+(long long)R*64640+word;
     $|  *dst=B(float(*dst)+sum);
     $|}
-    $|OP markov_bias_0(const int* ids,const B* w1,const __half* w2,B* y){markov_bias_impl<0>(ids,w1,w2,y);}
-    $|OP markov_bias_1(const int* ids,const B* w1,const __half* w2,B* y){markov_bias_impl<1>(ids,w1,w2,y);}
-    $|OP markov_bias_2(const int* ids,const B* w1,const __half* w2,B* y){markov_bias_impl<2>(ids,w1,w2,y);}
-    $|OP markov_bias_3(const int* ids,const B* w1,const __half* w2,B* y){markov_bias_impl<3>(ids,w1,w2,y);}
-    $|OP markov_bias_4(const int* ids,const B* w1,const __half* w2,B* y){markov_bias_impl<4>(ids,w1,w2,y);}
+    $|OP markov_tiled_bias_0(const int* ids,const B* w1,const __half* w2,B* y){markov_bias_impl<0>(ids,w1,w2,y);}
+    $|OP markov_tiled_bias_1(const int* ids,const B* w1,const __half* w2,B* y){markov_bias_impl<1>(ids,w1,w2,y);}
+    $|OP markov_tiled_bias_2(const int* ids,const B* w1,const __half* w2,B* y){markov_bias_impl<2>(ids,w1,w2,y);}
+    $|OP markov_tiled_bias_3(const int* ids,const B* w1,const __half* w2,B* y){markov_bias_impl<3>(ids,w1,w2,y);}
+    $|OP markov_tiled_bias_4(const int* ids,const B* w1,const __half* w2,B* y){markov_bias_impl<4>(ids,w1,w2,y);}
     $|// Per-row TP2 argmax + fast-math vectorized softmax mass + 16-byte RoCE exchange.
     $|template<int R>
     $|__device__ __forceinline__ void markov_pick_impl(

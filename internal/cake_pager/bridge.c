@@ -47,8 +47,18 @@ MOONBIT_FFI_EXPORT int lf_kv_ticket(unsigned char *data) {
 
 MOONBIT_FFI_EXPORT int lf_kv_checkpoint(Pager *p, int op, int id, unsigned char *data) {
   if (!p->volume) return -1;
+  if (op == 2) {
+    int (*inspect)(void *,int,unsigned char *,int) = dlsym(p->so,"lc_kv3_inspect");
+    return inspect ? inspect(p->volume,id,data,(int)Moonbit_array_length(data)) : -1;
+  }
   int (*checkpoint)(void *,int,int,unsigned char *,int) = dlsym(p->so, "lc_kv2_checkpoint");
   return checkpoint ? checkpoint(p->volume,op,id,data,(int)Moonbit_array_length(data)) : -1;
+}
+
+MOONBIT_FFI_EXPORT uint64_t lf_kv_metric(Pager *p,int kind) {
+  if (!p->volume) return 0;
+  uint64_t (*metric)(void *,int) = dlsym(p->so,"lc_kv3_metric");
+  return metric ? metric(p->volume,kind) : 0;
 }
 
 MOONBIT_FFI_EXPORT int lf_kv_drop(int id) {

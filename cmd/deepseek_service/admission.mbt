@@ -62,6 +62,8 @@ async fn serve(
   let width = g.lanes.length()
   let limit = if g.tier is Some(_) { CAPACITY } else { shared_tokens(width) }
   let slots = @slots.Slots::new(width, limit)
+  let identified = Ref(0)
+  let gate = BulkGate::new(width, g.tier is Some(_))
   println("first-stage ready parallel=\{width} shared_tokens=\{limit}")
   server.run_forever(
     async fn(req, body, c) {
@@ -74,7 +76,14 @@ async fn serve(
       }
       match (req.meth, req.path) {
         (Get, "/health" | "/healthz") => reply(c, 200, { "status": "ok" })
-        (Get, "/status") => reply(c, 200, g.prefill.status(slots.in_use()))
+        (Get, "/status") =>
+          reply(
+            c,
+            200,
+            g.cache_status(
+              gate.capacity(g.prefill, g.share.active, limit, identified.val),
+            ),
+          )
         (Get, "/v1/models") =>
           reply(c, 200, {
             "object": "list",
@@ -94,11 +103,17 @@ async fn serve(
                 "nvme_paging": g.tier is Some(_),
                 "max_model_len": CAPACITY,
                 "max_input_tokens": INPUT_LIMIT,
+                "default_output_tokens": DEFAULT_OUTPUT,
                 "max_output_tokens": OUTPUT_LIMIT,
               },
             ],
           })
-        (Post, "/v1/chat/completions") => {
+        (Post, "/v1/chat/completions" | "/v1/chat/estimate") => {
+          let estimate = req.path == "/v1/chat/estimate"
+          if estimate && credential is None {
+            reply(c, 404, { "error": "unknown endpoint" })
+            return
+          }
           let started = @env.now()
           let window = request_read_size(req.headers.get("Content-Length"))
           let b = @buffer.Buffer()
@@ -125,14 +140,27 @@ async fn serve(
             return
           }
           if !chat.valid_budget() {
-            reply(c, 400, { "error": "invalid max_tokens" })
+            reply(c, 400, {
+              "error": "max_tokens must be between 1 and \{OUTPUT_LIMIT}",
+            })
             return
           }
           let images = []
           let user_start = Ref(0)
+          let template_end = Ref(0)
           let (ids, plan) = try {
             let plan = tool_plan(chat)
-            (encode(spec, chat.messages, images~, plan~, user_start~), plan)
+            (
+              encode(
+                spec,
+                chat.messages,
+                images~,
+                plan~,
+                user_start~,
+                template_end~,
+              ),
+              plan,
+            )
           } catch {
             PromptError::InvalidTurn => {
               reply(c, 400, {
@@ -160,6 +188,10 @@ async fn serve(
           } else {
             None
           }
+          let session = turn_session(
+            scope,
+            req.headers.get("X-LunaFlux-Session"),
+          )
           let chat = if scope is Some(_) {
             {
               ..chat,
@@ -171,41 +203,130 @@ async fn serve(
           } else {
             chat
           }
-          guard slots.acquire(
-              ids.length() + chat.budget(),
-              compact=g.tier is Some(_) && !chat.large(ids.length(), width),
+          let user_rows = chat.user_rows(ids)
+          let boundary = if chat.cache_prompt == Some(true) &&
+            images.is_empty() &&
+            !plan.closed {
+            boundary_for(
+              scope,
+              req.headers.get("X-LunaFlux-Template"),
+              ids,
+              template_end.val,
+              user_start.val,
             )
-            is Some(lane) else {
-            reply(c, 503, { "error": "busy" })
+          } else {
+            None
+          }
+          if estimate {
+            // Images need device embeddings to establish cache identity.
+            // An unverified match never counts as a restored checkpoint.
+            let cached = if images.is_empty() &&
+              chat.cache_prompt == Some(true) &&
+              scope is Some(owner) &&
+              g.book is Some(book) &&
+              best_match(book, owner, ids, [], boundary, @env.now())
+              is Some((_, _, rows)) {
+              rows
+            } else {
+              0
+            }
+            let snapshot = gate.capacity(
+              g.prefill,
+              g.share.active,
+              limit,
+              identified.val,
+            )
+            if snapshot is Object(fields) {
+              if boundary is Some(b) && cached < b.rows {
+                fields["cold_prefix"] = Json(b.reference)
+              }
+              fields["prompt_tokens"] = Json(ids.length())
+              fields["cached_tokens"] = Json(cached)
+              fields["uncached_tokens"] = Json(ids.length() - cached)
+              fields["user_tokens"] = Json(user_rows)
+              fields["output_budget"] = Json(chat.budget())
+            }
+            reply(c, 200, snapshot)
             return
           }
-          // Clients submit the next turn as soon as [DONE] arrives. Wait
-          // for both ranks to retire the KV view and free the host slot
-          // before publishing completion. Keep deltas streaming meanwhile.
-          let final_frame = try {
-            defer slots.release(lane)
-            println(
-              "admit lane=\{lane} active=\{slots.in_use()} bytes=\{b.length()} reads=\{reads} receive_ms=\{received - started} prepare_ms=\{@env.now() - received}",
-            )
-            g.prefill.disconnected[lane] = false
-            @async.with_task_group(group => {
-              group.spawn_bg(() => g.prefill.watch(lane, c), no_wait=true)
-              generate(
-                g, t, spec, c, chat, port, ids, images, plan, lane, scope, user_start.val,
-              )
-            })
-          } catch {
-            e => {
-              println("generation failed: \{e}")
-              if chat.stream.unwrap_or(false) || g.prefill.disconnected[lane] {
-                c.close()
-              } else {
-                reply(c, 502, { "error": "inference failed" })
-              }
+          let arrival = Arrival::new(
+            ids.length(),
+            user_rows,
+            session,
+            output=chat.budget(),
+          )
+          let stream = chat.stream.unwrap_or(false)
+          let final_frame = {
+            let immediate = credential is Some(_) &&
+              req.headers.get("X-LunaFlux-Admission") == Some("immediate")
+            guard gate.enter(arrival, immediate~) else {
+              reply(c, 503, { "error": "busy" })
               return
             }
+            defer gate.leave(arrival)
+            let held = !arrival.ready
+            if held {
+              gate.wait(arrival, c, stream)
+            }
+            guard slots.acquire(
+                ids.length() + chat.budget(),
+                compact=g.tier is Some(_) && !chat.large(ids.length(), width),
+              )
+              is Some(lane) else {
+              reply(c, 503, { "error": "busy" })
+              return
+            }
+            // Clients submit the next turn as soon as [DONE] arrives. Wait
+            // for both ranks to retire the KV view and free the host slot
+            // before publishing completion. Keep deltas streaming meanwhile.
+            try {
+              defer slots.release(lane)
+              // The gate permits one physical lane per identified session.
+              // Count only after slot acquisition, including during decode.
+              if session is Some(_) {
+                identified.val += 1
+              }
+              defer (if session is Some(_) { identified.val -= 1 })
+              if stream && !held {
+                open_stream(c)
+              }
+              println(
+                "admit lane=\{lane} active=\{slots.in_use()} bytes=\{b.length()} reads=\{reads} receive_ms=\{received - started} prepare_ms=\{@env.now() - received}",
+              )
+              g.prefill.disconnected[lane] = false
+              @async.with_task_group(group => {
+                group.spawn_bg(() => g.prefill.watch(lane, c), no_wait=true)
+                generate(
+                  g,
+                  t,
+                  spec,
+                  c,
+                  chat,
+                  port,
+                  ids,
+                  images,
+                  plan,
+                  lane,
+                  scope,
+                  user_start.val,
+                  boundary,
+                  user_rows,
+                  arrival,
+                )
+              })
+            } catch {
+              e => {
+                println("generation failed: \{e}")
+                if chat.stream.unwrap_or(false) || g.prefill.disconnected[lane] {
+                  c.close()
+                } else {
+                  reply(c, 502, { "error": "inference failed" })
+                }
+                return
+              }
+            }
           }
-          if chat.stream.unwrap_or(false) {
+          if stream {
             c.write("data: " + final_frame.stringify() + "\n\ndata: [DONE]\n\n")
             c.end_response()
           } else {

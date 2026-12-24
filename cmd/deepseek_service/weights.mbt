@@ -28,6 +28,8 @@ priv struct GPU {
   mut rows : Int32
   mut token : String
   mut shard : String
+  mut layer_id : Int32
+  mut deferred_mix : String?
   buffers : Map[String, @device.Allocation]
   bits : Map[String, Int32]
 }
@@ -153,7 +155,17 @@ fn GPU::emit(
     grid_x=blocks,
     grid_y=height,
     grid_z=slots,
-    block_x=if symbol == "tp_publish_bf16" ||
+    block_x=if symbol == "lf_overlap_mix" {
+      192
+    } else if symbol.has_prefix("draft_correct_") {
+      64
+    } else if symbol.has_prefix("lf_prefetch_") {
+      96
+    } else if symbol.has_prefix("reduce_decode_") {
+      512
+    } else if symbol.has_prefix("gate_split4_") || symbol == "pack_qb_lanes" {
+      128
+    } else if symbol == "tp_publish_bf16" ||
       symbol == "tp_publish_f32" ||
       symbol == "mix_bf16_dec_split16" ||
       symbol == "mix_split16" {

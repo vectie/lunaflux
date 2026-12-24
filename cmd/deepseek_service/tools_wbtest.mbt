@@ -238,6 +238,10 @@ test "the encoder orders parallel tool results by invocation ID and rejects brok
     encode(spec, [combined, ask, a, b], plan~),
   )
   let invalid = { ..user, tool_call_id: Some("unexpected"), }
+  let resumed = encode(spec, [user, ask, a, b, user, context, user], plan~)
+  assert_eq(resumed, encode(spec, [user, ask, b, a, combined], plan~))
+  assert_eq(resumed[:forward.length() - 2], forward[:forward.length() - 2])
+  assert_true(resumed.length() > forward.length())
   assert_eq(forward, encode(spec, [user, ask, b, a], plan~))
   assert_true(forward.contains(128825))
   assert_eq(forward[1], 128799)
@@ -249,7 +253,8 @@ test "the encoder orders parallel tool results by invocation ID and rejects brok
       [user, a],
       [user, ask, a, user],
       [user, invalid],
-      [user, ask, a, b, user],
+      [user, ask, a, b, invalid],
+      [user, ask, a, b, a, user],
     ] {
     assert_true((Some(encode(spec, broken, plan~)) catch { _ => None }) is None)
   }

@@ -14,6 +14,12 @@ const SEAL = 2
 const FORGET = 3
 
 ///|
+const BRANCH = 4
+
+///|
+const VERIFY = 5
+
+///|
 // A dedicated relay serves a single deployment. A more specific relay
 // namespace always wins, even during a rolling upgrade.
 fn prefix_scope(header : String?, dedicated : Bool) -> String? {
@@ -21,6 +27,15 @@ fn prefix_scope(header : String?, dedicated : Bool) -> String? {
     Some(s) if !s.is_empty() => Some("relay/" + s)
     None if dedicated => Some("dedicated")
     _ => None
+  }
+}
+
+///|
+fn Chat::user_rows(chat : Chat, ids : Array[Int32]) -> Int32 {
+  if chat.messages.last() is Some({ role: "user", .. }) {
+    last_user_rows(ids)
+  } else {
+    0
   }
 }
 
@@ -85,7 +100,7 @@ fn GPU::apply_control(
       pool.begin(lane, id, rows)
       g.large[lane] = true
     }
-    SEAL => pool.seal(lane, id, rows)
+    SEAL | BRANCH => pool.seal(lane, id, rows, branch=op == BRANCH)
     FORGET => g.forget(id)
     _ => fail("invalid paging record")
   }
@@ -105,12 +120,12 @@ async fn GPU::control(
   msg.write_int_le(lane_word(0, g.lane))
   msg.write_int_le(id)
   msg.write_int_le(rows)
-  let grant = if op == SEAL && !g.recovery.is_empty() {
+  let grant = if (op == SEAL || op == BRANCH) && !g.recovery.is_empty() {
     g.book.unwrap().grant(id)
   } else {
     b""
   }
-  if op == SEAL {
+  if op == SEAL || op == BRANCH {
     guard grant.length() <= GRANT_PAGE - g.recovery.length() else {
       fail("KV grant size")
     }
@@ -125,7 +140,7 @@ async fn GPU::control(
   try {
     c.write(msg.to_bytes())
     g.apply_control(op, id, rows)
-    if op == SEAL {
+    if op == SEAL || op == BRANCH {
       g.retain(id, grant)
     }
     guard c.read_exactly(2) == b"OK" else { fail("KV peer mismatch") }
@@ -151,6 +166,13 @@ async fn GPU::control_peer(
   guard rows >= 0 && rows <= INPUT_LIMIT && rows % CHUNK == 0 else {
     fail("invalid prefix")
   }
+  if op == VERIFY {
+    let parent = le(c.read_exactly(4), 0)
+    let digest = c.read_exactly(32)
+    let ok = g.validate_local(id, parent, rows, digest)
+    c.write(if ok { b"OK" } else { b"NO" })
+    return
+  }
   if op == START {
     history.clear()
     if rows > 0 {
@@ -164,7 +186,7 @@ async fn GPU::control_peer(
     history.clear()
   }
   g.apply_control(op, id, rows)
-  if op == SEAL {
+  if op == SEAL || op == BRANCH {
     let n = le(c.read_exactly(4), 0)
     guard n >= 0 && n <= GRANT_PAGE - g.recovery.length() else {
       fail("KV grant size")
@@ -208,6 +230,8 @@ async fn GPU::begin_request(
   ids : Array[Int32],
   spans : Array[(Int32, Bytes)],
   scope : String?,
+  user : Int32,
+  boundary : Boundary?,
 ) -> (String?, Int32, Int32) {
   if g.tier is None ||
     (lane != 0 && !chat.large(ids.length(), g.lanes.length())) {
@@ -217,26 +241,55 @@ async fn GPU::begin_request(
   defer g.step.release()
   g.evict()
   let book = g.book.unwrap()
-  let now = @env.now()
+  if scope is Some(owner) && chat.cache_prompt == Some(true) {
+    // One missing root and one missing child are the maximum depth.
+    for _ in 0..<2 {
+      guard best_match(
+          book,
+          owner,
+          ids,
+          spans,
+          boundary,
+          @env.now(),
+          indexed=true,
+        )
+        is Some((_, candidate, _)) &&
+        book.pending(candidate) else {
+        break
+      }
+      if g.verify_chain(candidate) {
+        break
+      }
+    }
+  }
   let (parent, id, rows) = match (scope, chat.prompt_cache_key) {
     (Some(owner), _) if chat.cache_prompt == Some(true) =>
-      match book.longest(owner, ids, spans, now) {
+      match
+        best_match(book, owner, ids, spans, boundary, @env.now(), touch=true) {
         Some((key, id, rows)) => (Some(key), id, rows)
         None => (None, 0, 0)
       }
     (None, Some(key)) => {
-      let (id, rows) = book.lookup(key, ids, spans, now)
+      let (id, rows) = book.lookup(key, ids, spans, @env.now())
       (Some(key), id, rows)
     }
     _ => (None, 0, 0)
   }
+  book.count("input", amount=ids.length())
+  book.count("reused", amount=rows)
+  book.count(
+    if rows > 0 {
+      "matched"
+    } else if ids.length() <= CHUNK {
+      "short"
+    } else if chat.cache_prompt != Some(true) {
+      "disabled"
+    } else {
+      "miss"
+    },
+  )
   g.control(START, id, rows, ids~)
   if scope is Some(_) {
-    let user = if chat.messages.last() is Some({ role: "user", .. }) {
-      last_user_rows(ids)
-    } else {
-      0
-    }
     println(
       "prefix lane=\{lane} prompt=\{ids.length()} reused=\{rows} user=\{user} messages=\{chat.messages.length()}",
     )
@@ -262,13 +315,17 @@ async fn GPU::checkpoint(
   restored : Int32,
   parent : String?,
   scope : String?,
-) -> String? {
+  base~ : Int32 = 0,
+) -> (String, Int32)? {
   let book = g.book.unwrap()
   g.evict()
+  if base > 0 && !book.can_branch(base, rows) {
+    return None
+  }
   if restored > 0 && !g.tier.unwrap().can_extend(g.lane, restored) {
     return None
   }
-  guard book.reserve(rows, replacing=restored) is Some(evicted) else {
+  guard book.reserve(rows, replacing=restored, parent=base) is Some(evicted) else {
     return None
   }
   for id in evicted {
@@ -282,9 +339,16 @@ async fn GPU::checkpoint(
       return None
     }
     g.control(SEAL, id, rows)
-    return Some(ticket)
+    return Some((ticket, id))
   }
-  let (ticket, id) = book.publish(ids, rows, spans, @env.now(), scope~)
-  g.control(SEAL, id, rows)
-  Some(ticket)
+  let (ticket, id) = book.publish(
+    ids,
+    rows,
+    spans,
+    @env.now(),
+    scope~,
+    parent=base,
+  )
+  g.control(if base == 0 { SEAL } else { BRANCH }, id, rows)
+  Some((ticket, id))
 }

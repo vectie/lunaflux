@@ -107,6 +107,7 @@ fn LunaTokenizerWorker::progress_initialize(
     self.append_symbol(self.spec.post_processor_token_id)
     self.post_processor_pending = false
   } else if self.input_offset >= self.input_length {
+    self.merge_start = self.head
     self.scan_left = self.head
     self.selected_rank = -1
     if self.spec.ignore_merges {

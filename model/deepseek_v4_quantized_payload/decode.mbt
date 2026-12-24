@@ -14,14 +14,9 @@ fn power_of_two(exponent : Int32) -> Double {
 }
 
 ///|
-/// Decode one proven finite E4M3FN bit pattern without a scale.
-pub fn decode_finite_fp8_e4m3(
-  code : Byte,
-) -> Double raise DeepSeekV4QuantizedPayloadError {
-  if code == b'\x7f' || code == b'\xff' {
-    raise NonFiniteFp8Code(code)
-  }
-  let bits = code.to_int()
+/// One immutable 2 KiB table per process. Engram expands 256 codes per
+/// uncached row. The two reserved codes are rejected before lookup.
+let fp8_values : FixedArray[Double] = FixedArray::makei(256, bits => {
   let negative = (bits & 0x80) != 0
   let exponent = (bits >> 3) & 0x0f
   let mantissa = bits & 0x07
@@ -35,6 +30,17 @@ pub fn decode_finite_fp8_e4m3(
   } else {
     magnitude
   }
+})
+
+///|
+/// Decode one proven finite E4M3FN bit pattern without a scale.
+pub fn decode_finite_fp8_e4m3(
+  code : Byte,
+) -> Double raise DeepSeekV4QuantizedPayloadError {
+  if code == b'\x7f' || code == b'\xff' {
+    raise NonFiniteFp8Code(code)
+  }
+  fp8_values[code.to_int()]
 }
 
 ///|

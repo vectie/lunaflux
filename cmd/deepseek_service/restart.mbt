@@ -66,7 +66,7 @@ async fn GPU::local_grants(g : GPU) -> Map[Int32, Bytes] {
     }
   }
   for id in ids {
-    if pool.recover(id, GRANT_PAGE) is Some(data) &&
+    if pool.inspect(id, GRANT_PAGE) is Some(data) &&
       data.length() > g.recovery.length() &&
       data[:g.recovery.length()].to_owned() == g.recovery {
       grants[id] = data[g.recovery.length():].to_owned()
@@ -95,7 +95,8 @@ async fn GPU::resume_prefixes(g : GPU, c : @socket.Tcp) -> Unit {
   let mut kept = 0
   if g.book is Some(book) {
     let ids = available.keys().to_array()
-    ids.sort_by((a, b) => b.compare(a))
+    // Parent ids always precede descendants.
+    ids.sort()
     for id in ids {
       let data = available[id]
       let b = @buffer.Buffer()
@@ -103,7 +104,7 @@ async fn GPU::resume_prefixes(g : GPU, c : @socket.Tcp) -> Unit {
       b.write_bytesview(fingerprint(data))
       c.write(b.to_bytes())
       let ok = c.read_exactly(2) == b"OK" &&
-        book.recover(id, data, INPUT_LIMIT, CHUNK, @env.now())
+        book.recover(id, data, INPUT_LIMIT, CHUNK, @env.now(), indexed=true)
       if ok {
         kept += 1
       } else {
@@ -133,6 +134,6 @@ async fn GPU::resume_prefixes(g : GPU, c : @socket.Tcp) -> Unit {
     c.write(b"OK")
   }
   println(
-    "KV restart rank=\{g.tp} available=\{count} restored=\{kept} elapsed_ms=\{@env.now()-begin}",
+    "KV restart rank=\{g.tp} available=\{count} indexed=\{kept} elapsed_ms=\{@env.now()-begin}",
   )
 }

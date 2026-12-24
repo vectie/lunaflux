@@ -156,6 +156,7 @@ pub struct LunaTokenizerWorker {
   priv mut special_matches : Bool
   priv mut best_special_id : Int32
   priv mut best_special_bytes : Int32
+  priv mut merge_start : Int32
   priv mut scan_left : Int32
   priv mut lookup_low : Int32
   priv mut lookup_high : Int32

@@ -33,7 +33,8 @@ fn split() -> String {
     $|  B* out=reinterpret_cast<B*>(tmp+(long long)(slot*a.s+part)*a.n);
     $|  int row_step=gridDim.z*a.s*a.n;
     $|  int hx_stride=gridDim.z*a.s*(a.k==8192?2:1);
-    $|  dot_mma<HB,R,true,4>(w,x,nullptr,out,k,pitch,hx_stride,offset,row_step,a.n);
+    $|  // Use register prefetch only for measured dense decode formats.
+    $|  dot_mma<HB,R,true,4,(HB==8||HB==10)>(w,x,nullptr,out,k,pitch,hx_stride,offset,row_step,a.n);
     $|}
     $|template<int R>
     $|__device__ __forceinline__ void mat_split_impl(const char* b,const Matrix* m,const int* ids,const float* hx,float* tmp,const Pair* p){
@@ -62,7 +63,7 @@ fn split() -> String {
     $|OP mat_split(const char* b,const Matrix* m,const int* ids,const float* hx,float* tmp,const Pair* p){mat_split_impl<1>(b,m,ids,hx,tmp,p);}
     $|
   sb.write_string(head)
-  // Bitwidth-specialized split-K kernels: 1 HB per kernel => ~44-56 regs, STACK:0, SHARED:1536.
+  // Each bit width and row count has its own split-K kernel.
   for r in [1, 2, 3, 4, 5, 6] {
     for hb in [5, 6, 8, 10, 12] {
       sb.write_string(
@@ -79,7 +80,7 @@ fn split() -> String {
     $|  Matrix d=m[0];
     $|  const auto tr=reinterpret_cast<const unsigned*>(b+d.tr);
     $|  const auto sv=reinterpret_cast<const __half*>(b+d.sv)+shift;
-    $|  dot_mma<HB,R,false,4>(tr,hx,sv,y+shift,1280,32768,1,shift,32768);
+    $|  dot_mma<HB,R,false,4,(HB==8||HB==10)>(tr,hx,sv,y+shift,1280,32768,1,shift,32768);
     $|}
     $|
   sb.write_string(wqb_head)

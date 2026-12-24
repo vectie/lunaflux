@@ -219,6 +219,16 @@ fn GPU::attention(
     g.graphs["\{key}/index\{l}"] = stage
     g.launches.clear()
   }
+  if g.tp >= 0 && g.rows == 6 {
+    g.emit(
+      "lf_prefetch_o",
+      4,
+      [g.shard, a + "wo_a", a + "wo_b", "link"],
+      1,
+      1,
+      false,
+    )
+  }
   let tc_attn = g.tp >= 0 && g.rows >= KEEP
   g.run(
     if tc_attn && g.pf.resident_attention && g.batch.second < 0 {
@@ -283,23 +293,8 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
       reuse=g.rows,
     )
   }
-  g.run("select6", 1, [
-    "router",
-    f + "gate.bias",
-    "ids",
-    "prob",
-    f + "gate.bias_vl",
-    "token",
-  ])
   let tile = g.pf.expert_tile(g.rows, g.batch.second >= 0)
-  if g.tp >= 0 {
-    g.run(
-      expert_group_symbol(g.rows, tile),
-      1,
-      ["ids", "u_eid", "u_count", "u_slots", "token"],
-      reuse=g.rows,
-    )
-  }
+  g.route_experts(f, tile)
   if g.tp >= 0 && g.rows <= 6 {
     let saved = g.rows
     g.run(
@@ -309,39 +304,64 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
       slots=14,
     )
     let rhb = g.bits.get(f).unwrap_or(6)
-    g.rows = saved * 6 * 4
-    g.run(
-      "mat_moe_gu_hb\{rhb}",
-      9,
-      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "split"],
-      slots=2,
-    )
-    g.rows = 16
-    g.run(
-      "mat_shared_\{saved}_hb10",
-      9,
-      [g.shard, f, "hx", "shared_split", "link"],
-      slots=2,
-    )
-    g.rows = saved
-    g.run(
-      "mat_gu_merge_swiglu_transform",
-      9,
-      [g.shard, f, "ids", "split", "shared_split", "hx", "link"],
-      slots=7,
-    )
+    let fused = saved == 6 && (rhb == 5 || rhb == 6)
+    if fused {
+      g.emit(
+        "gate_split4_\{rhb}",
+        9,
+        [
+          g.shard,
+          f,
+          "u_eid",
+          "u_count",
+          "u_slots",
+          "hx",
+          "split",
+          "shared_split",
+          "link",
+          "gate_ticket",
+          "gate_down",
+        ],
+        160,
+        2,
+        false,
+      )
+    } else {
+      g.rows = saved * 6 * 4
+      g.run(
+        "mat_moe_gu_hb\{rhb}",
+        9,
+        [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "split"],
+        slots=2,
+      )
+      g.rows = 16
+      g.run(
+        "mat_shared_\{saved}_hb10",
+        9,
+        [g.shard, f, "hx", "shared_split", "link"],
+        slots=2,
+      )
+      g.rows = saved
+      g.run(
+        "mat_gu_merge_swiglu_transform",
+        9,
+        [g.shard, f, "ids", "split", "shared_split", "hx", "link"],
+        slots=7,
+      )
+    }
+    let down_input = if fused { "gate_down" } else { "hx" }
     g.rows = saved * 6
     g.run(
       "mat_moe_hb\{rhb}",
       40,
-      [g.shard, f, "u_eid", "u_count", "u_slots", "hx", "partial", "link"],
+      [g.shard, f, "u_eid", "u_count", "u_slots", down_input, "partial", "link"],
       slots=1,
     )
     g.rows = 4
     g.run(
       "mat_shared_\{saved}_hb10",
       40,
-      [g.shard, f, "hx", "split", "link"],
+      [g.shard, f, down_input, "split", "link"],
       slots=1,
     )
     g.rows = saved
@@ -353,6 +373,25 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
       "prob",
       "oa_sum",
     ])
+    if saved == 6 && g.layer_id < 39 {
+      let next = g.layer_id + 1
+      let a = "layers.\{next}.attn."
+      g.emit(
+        "lf_prefetch_x",
+        3,
+        [
+          "shard\{next}",
+          a + "wq_a",
+          a + "wkv",
+          a + "wq_b",
+          "link",
+          "qb_lane\{next}",
+        ],
+        1,
+        1,
+        false,
+      )
+    }
     g.exchange("tp_sum", "oa_sum")
     g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
     return

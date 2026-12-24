@@ -29,6 +29,7 @@ pub fn Pool::seal(
   lane : Int32,
   id : Int32,
   rows : Int32,
+  branch~ : Bool = false,
 ) -> Unit raise {
   let s = self.slots[lane]
   guard self.active == lane &&
@@ -50,12 +51,20 @@ pub fn Pool::seal(
   }
   guard !self.saved.contains(id) else { fail("duplicate KV checkpoint") }
   if s.prefix is Some(prefix) {
-    // The prefix belongs to an independent seal. At a full block boundary
-    // every plane is resident. Copy only its pages into our private tail,
-    // preserving the old directory entry and all concurrent readers.
     guard !s.missing else { fail("incomplete KV fork") }
-    self.write_range(s.tail.unwrap(), 0, s.split)
-    prefix.release()
+    if branch {
+      // Transfer the lane's existing reference. Only a root may be
+      // inherited, and only on complete pages of every plane.
+      guard prefix.root is None && self.planes.all(p => s.split % p.tokens == 0) else {
+        fail("invalid KV parent")
+      }
+      let tail = s.tail.unwrap()
+      tail.root = Some(prefix)
+      tail.inherited = s.split
+    } else {
+      self.write_range(s.tail.unwrap(), 0, s.split)
+      prefix.release()
+    }
     s.prefix = None
   }
   self.flush(lane)
@@ -84,14 +93,39 @@ pub fn discard(id : Int32) -> Unit {
 }
 
 ///|
+pub fn Pool::inspect(self : Pool, id : Int32, maximum : Int32) -> Bytes? {
+  let a = self.allocate() catch { _ => return None }
+  defer a.release()
+  a.store.restore(id, maximum, index_only=true)
+}
+
+///|
 /// A fresh owner serial is essential. Page residency tags are local to
 /// this process and must never be reconstructed from a prefix ticket.
-pub fn Pool::recover(self : Pool, id : Int32, maximum : Int32) -> Bytes? {
+pub fn Pool::recover(
+  self : Pool,
+  id : Int32,
+  maximum : Int32,
+  parent~ : Int32 = 0,
+  inherited~ : Int32 = 0,
+) -> Bytes? {
   guard !self.saved.contains(id) else { return None }
   let a = self.allocate() catch { _ => return None }
   guard a.store.restore(id, maximum) is Some(grant) else {
     a.release()
     return None
+  }
+  if parent > 0 {
+    guard self.saved.get(parent) is Some(root) &&
+      root.root is None &&
+      inherited > 0 &&
+      self.planes.all(p => inherited % p.tokens == 0) else {
+      a.release()
+      return None
+    }
+    root.refs += 1
+    a.root = Some(root)
+    a.inherited = inherited
   }
   self.saved[id] = a
   Some(grant)

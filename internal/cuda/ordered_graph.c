@@ -12,12 +12,76 @@ static int lf_ordered_graph_api_available(const lf_cuda_api *api) {
     api->cuGraphExecDestroy != NULL && api->cuGraphLaunch != NULL;
 }
 
-static int32_t lf_ordered_capture_launches(lf_ordered_executor *executor) {
-  for (int32_t index = 0; index < executor->kernel_count; index += 1) {
-    lf_ordered_kernel *kernel = &executor->kernels[index];
-    int32_t launch = lf_ordered_launch_record(executor, kernel);
-    if (launch != LF_OK) return launch;
+typedef struct {
+  CUstream prefetch, compute;
+  CUevent fork, join;
+} lf_capture_branches;
+
+static void lf_clear_branches(lf_cuda_api *api, lf_capture_branches *b) {
+  if (b->compute) api->cuStreamDestroy(b->compute);
+  if (b->prefetch) api->cuStreamDestroy(b->prefetch);
+  if (b->fork) api->cuEventDestroy(b->fork);
+  if (b->join) api->cuEventDestroy(b->join);
+}
+
+static int32_t lf_prepare_branches(lf_ordered_executor *e, lf_capture_branches *b) {
+  int lookahead = 0, parallel = 0, open = 0;
+  for (int32_t i = 0; i < e->kernel_count; ++i) {
+    switch (e->kernels[i].function->capture_role) {
+      case LF_CAPTURE_PREFETCH: lookahead = 1; break;
+      case LF_CAPTURE_OVERLAP:
+        if (open) return LF_INVALID_ARGUMENT;
+        parallel = open = 1;
+        break;
+      case LF_CAPTURE_JOIN:
+        if (!open) return LF_INVALID_ARGUMENT;
+        open = 0;
+        break;
+      default: break;
+    }
   }
+  if (open) return LF_INVALID_ARGUMENT;
+  if (!parallel && !lookahead) return LF_OK;
+  lf_cuda_api *api = e->context->api;
+  if (!api->cuStreamWaitEvent || !api->cuEventCreate || !api->cuEventRecord ||
+      !api->cuEventDestroy || !api->cuStreamCreate || !api->cuStreamDestroy)
+    return LF_UNSUPPORTED;
+  if ((lookahead && api->cuStreamCreate(&b->prefetch, 1)) ||
+      (parallel && api->cuStreamCreate(&b->compute, 1)) ||
+      api->cuEventCreate(&b->fork, 2) || api->cuEventCreate(&b->join, 2)) {
+    lf_clear_branches(api, b);
+    return LF_DRIVER_FAILURE;
+  }
+  return LF_OK;
+}
+
+// Stream dependencies become graph edges at capture time. The prefetch
+// stream only reads immutable weights and rejoins once at the end.
+static int32_t lf_ordered_capture_launches(lf_ordered_executor *executor,
+                                           lf_capture_branches *b) {
+  lf_cuda_api *api = executor->context->api;
+  CUstream main = (CUstream)executor->stream->handle;
+  for (int32_t i = 0; i < executor->kernel_count; ++i) {
+    lf_ordered_kernel *k = &executor->kernels[i];
+    enum lf_capture_role role = k->function->capture_role;
+    if (role == LF_CAPTURE_MAIN) {
+      int32_t status = lf_ordered_launch_record(executor, k);
+      if (status != LF_OK) return status;
+    } else if (role == LF_CAPTURE_JOIN) {
+      if (api->cuEventRecord(b->join, b->compute) ||
+          api->cuStreamWaitEvent(main, b->join, 0)) return LF_DRIVER_FAILURE;
+    } else {
+      CUstream side = role == LF_CAPTURE_OVERLAP ? b->compute : b->prefetch;
+      int32_t *d = k->dimensions;
+      if (api->cuEventRecord(b->fork, main) ||
+          api->cuStreamWaitEvent(side, b->fork, 0) ||
+          api->cuLaunchKernel(k->function->handle, d[0], d[1], d[2],
+              d[3], d[4], d[5], d[6], side, k->kernel_parameters, NULL))
+        return LF_DRIVER_FAILURE;
+    }
+  }
+  if (b->prefetch && (api->cuEventRecord(b->join, b->prefetch) ||
+      api->cuStreamWaitEvent(main, b->join, 0))) return LF_DRIVER_FAILURE;
   return LF_OK;
 }
 
@@ -43,15 +107,22 @@ int32_t lf_ordered_graph_prepare(
   int32_t result = lf_context_current(executor->context);
   if (result != LF_OK) return result;
   CUstream stream = (CUstream)executor->stream->handle;
+  lf_capture_branches branches = {0};
+  result = lf_prepare_branches(executor, &branches);
+  if (result != LF_OK) return result;
   result = lf_cuda_map_result(api->cuStreamBeginCapture(
     stream, CU_STREAM_CAPTURE_MODE_THREAD_LOCAL
   ));
-  if (result != LF_OK) return result;
-  int32_t launch_result = lf_ordered_capture_launches(executor);
+  if (result != LF_OK) {
+    lf_clear_branches(api, &branches);
+    return result;
+  }
+  int32_t launch_result = lf_ordered_capture_launches(executor, &branches);
   CUgraph graph = NULL;
   int32_t end_result = lf_cuda_map_result(api->cuStreamEndCapture(
     stream, &graph
   ));
+  lf_clear_branches(api, &branches);
   executor->graph = graph;
   if (launch_result != LF_OK || end_result != LF_OK || graph == NULL) {
     return launch_result != LF_OK ? launch_result :

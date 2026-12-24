@@ -16,8 +16,9 @@ pub fn Volume::close(Self) -> Unit
 pub fn Volume::hint(Self, Int32, Int32) -> Unit
 pub fn Volume::io(Self, Bool, Int32, Int32, FixedArray[Byte]) -> Unit raise
 pub fn Volume::open(Int32) -> Self raise
-pub fn Volume::restore(Self, Int32, Int32) -> Bytes?
+pub fn Volume::restore(Self, Int32, Int32, index_only? : Bool) -> Bytes?
 pub fn Volume::save(Self, Int32, Bytes) -> Bool
+pub fn Volume::usage(Self) -> (UInt64, UInt64, Int32)
 
 // Type aliases
 

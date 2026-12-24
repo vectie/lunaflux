@@ -21,6 +21,8 @@ priv struct Archive {
   store : @store.Volume
   id : Int32
   mut refs : Int32
+  mut root : Archive?
+  mut inherited : Int32
 }
 
 ///|
@@ -28,6 +30,9 @@ fn Archive::release(self : Archive) -> Unit {
   self.refs -= 1
   if self.refs == 0 {
     self.store.close()
+    if self.root is Some(root) {
+      root.release()
+    }
   }
 }
 
@@ -170,6 +175,8 @@ fn Pool::allocate(self : Pool) -> Archive raise {
     store: @store.Volume::open(self.pages + self.side_pages),
     id: self.serial,
     refs: 1,
+    root: None,
+    inherited: 0,
   }
 }
 
@@ -304,7 +311,12 @@ pub fn Pool::append_compact(
 ///|
 fn Slot::source(s : Slot, p : Plane, page : Int32) -> Archive {
   if page * p.tokens < s.split {
-    s.prefix.unwrap()
+    let a = s.prefix.unwrap()
+    if page * p.tokens < a.inherited {
+      a.root.unwrap()
+    } else {
+      a
+    }
   } else {
     s.tail.unwrap()
   }
@@ -359,8 +371,15 @@ pub fn Pool::prepare(
       if p.tokens >= 256 || !sparse {
         let cut = s.split / p.tokens
         let end = (pos + p.tokens - 1) / p.tokens
-        if cut > 0 && p.owners[0] != s.prefix.unwrap().id {
-          s.prefix.unwrap().store.hint(p.base, cut)
+        if cut > 0 {
+          let a = s.prefix.unwrap()
+          let boundary = a.inherited / p.tokens
+          if boundary > 0 && p.owners[0] != a.root.unwrap().id {
+            a.root.unwrap().store.hint(p.base, boundary)
+          }
+          if boundary < cut && p.owners[boundary] != a.id {
+            a.store.hint(p.base + boundary, cut - boundary)
+          }
         }
         if end > cut && p.owners[cut] != s.tail.unwrap().id {
           s.tail.unwrap().store.hint(p.base + cut, end - cut)
@@ -396,7 +415,12 @@ pub fn Pool::prepare(
         }
       } else {
         if cut > 0 {
-          self.fetch(p, s.prefix.unwrap(), 0, cut)
+          let a = s.prefix.unwrap()
+          let boundary = a.inherited / p.tokens
+          if boundary > 0 {
+            self.fetch(p, a.root.unwrap(), 0, boundary)
+          }
+          self.fetch(p, a, boundary, cut)
         }
         if stop > cut {
           self.fetch(p, s.tail.unwrap(), cut, stop)

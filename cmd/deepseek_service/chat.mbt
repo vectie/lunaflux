@@ -1,56 +1,4 @@
 ///|
-const MODEL = "deepseek-v4.1-flash-1214"
-
-///|
-const CHUNK = 512
-
-///|
-const INPUT_LIMIT = 524288
-
-///|
-const OUTPUT_LIMIT = 16384
-
-///|
-const CAPACITY : Int32 = INPUT_LIMIT + OUTPUT_LIMIT
-
-///|
-const BODY_LIMIT = 8388608
-
-///|
-#derive(FromJson)
-priv struct Message {
-  role : String
-  content : Json
-  tool_calls : Array[Json]?
-  tool_call_id : String?
-}
-
-///|
-#derive(FromJson)
-priv struct Chat {
-  model : String
-  messages : Array[Message]
-  max_tokens : Int32?
-  max_completion_tokens : Int32?
-  stream : Bool?
-  cache_prompt : Bool?
-  prompt_cache_key : String?
-  tools : Array[Json]?
-  tool_choice : Json?
-  parallel_tool_calls : Bool?
-}
-
-///|
-fn Chat::budget(chat : Chat) -> Int32 {
-  chat.max_completion_tokens.unwrap_or(chat.max_tokens.unwrap_or(128))
-}
-
-///|
-fn Chat::valid_budget(chat : Chat) -> Bool {
-  chat.budget() > 0 && chat.budget() <= OUTPUT_LIMIT
-}
-
-///|
 /// TP2 prefill consumes any prompt tail 7..CHUNK in a single 40-layer pass
 /// (eliminating multi-pass fragmentation like 55 = 32+8+8+6+1).
 fn prefill_rows(left : Int32, tp : Bool) -> Int32 {
@@ -77,6 +25,9 @@ async fn generate(
   lane : Int32,
   scope : String?,
   user_start : Int32,
+  boundary : Boundary?,
+  user_rows : Int32,
+  arrival : Arrival,
 ) -> Json {
   let spans = []
   for img in images {
@@ -99,14 +50,6 @@ async fn generate(
   let req = "chatcmpl-\{start}-\{lane}"
   let created = (start / 1000UL).to_int()
   let limit = chat.budget()
-  if stream {
-    c.send_response(200, "OK", extra_headers={
-      "Connection": "close",
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache",
-    })
-    c.flush()
-  }
   async fn send_delta(delta : Json) -> Unit {
     let data : Json = {
       "id": req,
@@ -122,21 +65,36 @@ async fn generate(
   let mut held = !plan.prefix.is_empty()
   let mut sent = 0
   let (parent, restored, reused) = g.begin_request(
-    lane, chat, ids, spans, scope,
+    lane, chat, ids, spans, scope, user_rows, boundary,
   )
   defer @async.protect_from_cancel(() => g.release_request(lane))
   let history = Array::makei(reused, i => ids[i])
-  let (final_rows, shared, parent_id) = seal_plan(
+  arrival.history = Some(history)
+  let (final_rows, split, parent_id) = seal_plan(
     g.large[lane] && chat.cache_prompt.unwrap_or(false) && !plan.closed,
     ids.length(),
     if scope is Some(_) {
-      user_start
+      boundary.map_or(user_start, b => b.rows)
     } else {
       0
     },
     reused,
     restored,
   )
+  let shared = if boundary is Some(b) && final_rows > 0 {
+    b.rows
+  } else {
+    split
+  }
+  let already_branch = restored > 0 && g.book.unwrap().parent(restored).0 > 0
+  let mut base = if shared > 0 && reused == shared && !already_branch {
+    restored
+  } else {
+    0
+  }
+  if boundary is Some(b) && reused >= b.rows {
+    arrival.published = Some(b.reference)
+  }
   let mut ticket : String? = None
   let mut token = 0
   let mut heartbeat = start
@@ -146,13 +104,17 @@ async fn generate(
   let mut owns_turn = false
   let mut interrupted = false
   let mut queued = false
-  // Never export an approximate local window or reuse a full-mode seal.
+  // A page-backed lane is also valid scratch for an unsealed request.
+  // The replay tail must never become a restorable boundary.
   let replay = g.pf.replay &&
-    !g.large[lane] &&
-    reused == 0 &&
-    spans.is_empty() &&
-    !chat.cache_prompt.unwrap_or(false) &&
-    ids.length() > CHUNK
+    replay_safe(
+      ids.length(),
+      reused,
+      spans.is_empty(),
+      chat.cache_prompt.unwrap_or(false),
+      chat.prompt_cache_key,
+      final_rows,
+    )
   let eligible = !replay &&
     g.batch.enabled &&
     spans.is_empty() &&
@@ -170,7 +132,12 @@ async fn generate(
       (interrupted || ids.length() - history.length() > CHUNK) {
       let before = @env.now()
       if !interrupted {
-        g.prefill.join(lane, ids.length() - history.length(), reused)
+        g.prefill.join(
+          lane,
+          ids.length() - history.length(),
+          reused,
+          user_rows~,
+        )
       }
       if eligible && !interrupted {
         g.batch.waiting[lane] = Some(offered)
@@ -216,6 +183,7 @@ async fn generate(
       let begin = @env.now()
       let answer = if eligible &&
         owns_turn &&
+        !g.prefill.small_turn[lane] &&
         n == CHUNK &&
         pos + CHUNK < ids.length() &&
         pos + CHUNK <= DIRECT_KEYS &&
@@ -255,7 +223,31 @@ async fn generate(
         )
       }
       if save_at > reused && save_at == history.length() {
-        ticket = g.checkpoint(ids, save_at, spans, parent_id, parent, scope)
+        let root = shared > 0 && save_at == shared
+        let owner = if root && boundary is Some(b) {
+          Some(b.scope)
+        } else {
+          scope
+        }
+        let extending = if base > 0 || root {
+          0
+        } else if already_branch {
+          restored
+        } else {
+          parent_id
+        }
+        if g.checkpoint(ids, save_at, spans, extending, parent, owner, base~)
+          is Some((key, id)) {
+          ticket = Some(key)
+          if root {
+            base = id
+            if boundary is Some(b) {
+              arrival.published = Some(b.reference)
+            }
+          }
+        } else {
+          g.book.unwrap().count("unsaved")
+        }
       }
       let spent = @env.now() - begin
       service_ms += spent
@@ -311,11 +303,7 @@ async fn generate(
   let ready = []
   let speculative = g.tp >= 0 &&
     @env.get_env_var("LUNAFLUX_SPECULATIVE") != Some("0")
-  let drafts = @draft.CopyFirstDrafter::new()
-  let scratch = FixedArray::make(5, 0)
-  let inputs = FixedArray::make(6, 0)
-  let committed = FixedArray::make(6, 0)
-  let mut proposed = 0
+  let verification = Verification::new()
   let mut accepted = 0
   let mut steps = 0
   while output.length() < limit {
@@ -363,44 +351,17 @@ async fn generate(
       if ready.is_empty() {
         g.enter(lane)
         defer g.step.release()
-        let base = history.length()
-        history.push(token)
-        let left = limit - output.length()
-        let copied = drafts.propose(history[text_start:], [], scratch)
-        let fallback = if copied == 0 && left > 1 && base > 0 {
-          ignore(t.prefetch(history))
-          dspark_draft(g, peer, token, base)
-        } else {
-          []
-        }
-        let step = drafts.prepare_verify_batch(
+        verification.next(
+          g,
+          t,
+          peer,
+          history,
+          text_start,
           token,
-          history[text_start:],
-          [],
-          fallback[:],
-          scratch,
-          inputs,
-          max_block=(left - 1).max(1),
+          limit - output.length(),
+          ready,
         )
-        ignore(history.pop())
-        let batch = Array::makei(if left == 1 { 1 } else { step.verify_rows }, fn(
-          i,
-        ) {
-          inputs[i]
-        })
-        let picks = verify_rows(g, t, peer, history, batch, true)
-        let n = if left == 1 {
-          committed[0] = picks[0]
-          1
-        } else {
-          @draft.verify_speculative_batch(step, batch[:], picks[:], committed)
-        }
         steps += 1
-        proposed += batch.length() - 1
-        rewind(history, base + n)
-        for i in 0..<n {
-          ready.push(committed[n - i - 1])
-        }
       }
       token = ready.pop().unwrap()
       // The last committed row is a target correction or a bonus. A
@@ -439,7 +400,7 @@ async fn generate(
     "total_tokens": ids.length() + output.length(),
     "completion_tokens_details": {
       "accepted_prediction_tokens": accepted,
-      "rejected_prediction_tokens": proposed - accepted,
+      "rejected_prediction_tokens": verification.proposals - accepted,
     },
   }
   if scope is None && ticket is Some(key) && usage is Object(fields) {
@@ -451,8 +412,11 @@ async fn generate(
       "KV lane=\{lane} reuse=\{reused} nvme_read=\{read} nvme_write=\{written} resident=\{kept}",
     )
   }
+  if speculative && steps >= 8 {
+    verification.report()
+  }
   println(
-    "steps=\{steps} proposed=\{proposed} accepted=\{accepted} prompt=\{ids.length()} completion=\{output.length()} first_ms=\{first-start} total_ms=\{@env.now()-start}",
+    "steps=\{steps} proposed=\{verification.proposals} accepted=\{accepted} prompt=\{ids.length()} completion=\{output.length()} first_ms=\{first-start} total_ms=\{@env.now()-start}",
   )
   if stream {
     if tools &&

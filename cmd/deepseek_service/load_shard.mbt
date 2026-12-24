@@ -79,6 +79,10 @@ fn GPU::load_shard(
       offsets[key] = pos
       if strip == -1 {
         // Row-sharded w2.trellis: contiguous half along K (K/2 = 1152 = 9*128).
+        let markov = key == "mtp.2.markov_head.markov_w2.weight"
+        if markov && len != 129280 * 256 * 2 {
+          fail("invalid Markov projection size")
+        }
         let half = len / 2
         let base_off = start + off + (g.tp * half).to_int64()
         let mut consumed = 0
@@ -90,6 +94,9 @@ fn GPU::load_shard(
             byte_count=take,
             position=base_off + consumed.to_int64(),
           )
+          if markov {
+            pack_markov_rows(block, take)
+          }
           g.ctx.copy_from_fixed_host(a, block, 0L, pos, take.to_int64())
           pos += take.to_int64()
           consumed += take

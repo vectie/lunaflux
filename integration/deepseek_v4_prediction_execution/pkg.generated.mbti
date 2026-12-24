@@ -15,6 +15,7 @@ import {
 }
 
 // Values
+pub fn verify_speculative_batch(Flash1214SpeculativeStep, ArrayView[Int32], ArrayView[Int32], FixedArray[Int32]) -> Int32
 
 // Errors
 
@@ -23,6 +24,7 @@ pub struct CopyFirstDrafter {
   // private fields
 }
 pub fn CopyFirstDrafter::new(min_match? : Int32, max_draft? : Int32, lookback? : Int32, copy_first? : Bool) -> Self
+pub fn CopyFirstDrafter::prepare_verify_batch(Self, Int32, ArrayView[Int32], ArrayView[Int32], ArrayView[Int32], FixedArray[Int32], FixedArray[Int32], max_block? : Int32) -> Flash1214SpeculativeStep
 pub fn CopyFirstDrafter::propose(Self, ArrayView[Int32], ArrayView[Int32], FixedArray[Int32]) -> Int32
 
 pub struct DeepSeekPredictionExecution {
@@ -42,6 +44,13 @@ pub fn DeepSeekPredictionExecution::state_backup_bytes(Self) -> Int64
 pub fn DeepSeekPredictionExecution::submit(Self, @prediction_phase_execution.PredictionPhase) -> Unit raise
 pub fn DeepSeekPredictionExecution::submit_from_committed(Self, Int32) -> Unit raise
 pub fn DeepSeekPredictionExecution::tokens(Self) -> @device.Allocation raise
+
+pub struct Flash1214SpeculativeStep {
+  draft_count : Int32
+  verify_rows : Int32
+  used_copy_first : Bool
+}
+pub fn Flash1214SpeculativeStep::from_proposal(Int32, ArrayView[Int32], FixedArray[Int32], copied~ : Bool, max_block? : Int32) -> Self
 
 // Type aliases
 

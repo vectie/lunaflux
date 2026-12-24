@@ -337,3 +337,21 @@ test "hostile startup bounds and canonical ceiling reject before escape" {
     _ => fail("oversized canonical payload identity was admitted")
   }
 }
+
+///|
+test "all 254 finite E4M3 values in units of 1/512 including signed zeros" {
+  for bits in 0..<256 {
+    if (bits & 127) == 127 {
+      continue
+    }
+    let exponent = (bits >> 3) & 15
+    let m = bits & 7
+    let units = if exponent == 0 { m } else { (m + 8) << (exponent - 1) }
+    let magnitude = units.to_double() / 512.0
+    let expected = if bits >= 128 { -magnitude } else { magnitude }
+    let actual = @deepseek_v4_quantized_payload.decode_finite_fp8_e4m3(
+      bits.to_byte(),
+    )
+    assert_eq(actual.reinterpret_as_uint64(), expected.reinterpret_as_uint64())
+  }
+}

@@ -18,7 +18,11 @@ pub fn CopyFirstDrafter::new(
   copy_first~ : Bool = true,
 ) -> CopyFirstDrafter {
   {
-    min_match: if min_match < 2 { 2 } else { min_match },
+    min_match: if min_match < 2 {
+      2
+    } else {
+      min_match
+    },
     max_draft: if max_draft < 1 {
       1
     } else if max_draft > 8 {
@@ -26,7 +30,11 @@ pub fn CopyFirstDrafter::new(
     } else {
       max_draft
     },
-    lookback: if lookback < 64 { 64 } else { lookback },
+    lookback: if lookback < 64 {
+      64
+    } else {
+      lookback
+    },
     copy_first,
   }
 }
@@ -50,28 +58,31 @@ fn match_continuation(
   }
   let start = if slen > lookback { slen - lookback } else { 0 }
   let max_n = if hlen < 12 { hlen } else { 12 }
-  for n = max_n; n >= min_match; n = n - 1 {
-    let limit = slen - n - 1
-    for pos = limit; pos >= start; pos = pos - 1 {
-      let mut ok = true
-      for j = 0; j < n; j = j + 1 {
-        if source[pos + j] != history[hlen - n + j] {
-          ok = false
-          break
-        }
-      }
-      if ok {
-        let avail = slen - (pos + n)
-        let take = if avail < max_draft { avail } else { max_draft }
-        let take = if take < out.length() { take } else { out.length() }
-        for k = 0; k < take; k = k + 1 {
-          out[k] = source[pos + n + k]
-        }
-        return take
+  // Compare the suffix once per possible end. The latest end wins ties
+  // at a given length, as in a longest-first backwards search. A match
+  // must leave at least one continuation token after the matched prefix.
+  let mut longest = min_match - 1
+  let mut continuation = -1
+  for end = slen - 1; end - start > longest; end = end - 1 {
+    let limit = max_n.min(end - start)
+    let mut n = 0
+    while n < limit && source[end - n - 1] == history[hlen - n - 1] {
+      n += 1
+    }
+    if n > longest {
+      longest = n
+      continuation = end
+      if n == max_n {
+        break
       }
     }
   }
-  0
+  guard continuation >= 0 else { return 0 }
+  let take = (slen - continuation).min(max_draft).min(out.length())
+  for k in 0..<take {
+    out[k] = source[continuation + k]
+  }
+  take
 }
 
 ///|
@@ -130,21 +141,40 @@ pub fn CopyFirstDrafter::prepare_verify_batch(
   verify_tokens : FixedArray[Int32],
   max_block~ : Int32 = 5,
 ) -> Flash1214SpeculativeStep {
-  verify_tokens[0] = seed_token
-  let cap = if max_block > 5 { 5 } else if max_block < 1 { 1 } else { max_block }
   let copied = self.propose(history, prediction, draft_scratch)
-  if copied > 0 {
-    let take = if copied > cap { cap } else { copied }
-    for i = 0; i < take; i = i + 1 {
-      verify_tokens[i + 1] = draft_scratch[i]
-    }
-    return { draft_count: take, verify_rows: take + 1, used_copy_first: true }
+  Flash1214SpeculativeStep::from_proposal(
+    seed_token,
+    if copied > 0 {
+      draft_scratch[:copied]
+    } else {
+      dspark_fallback
+    },
+    verify_tokens,
+    copied=copied > 0,
+    max_block~,
+  )
+}
+
+///|
+/// Assemble a proposal that is already available. Asynchronous DSpark
+/// callers must decide whether to launch it before awaiting its result.
+pub fn Flash1214SpeculativeStep::from_proposal(
+  seed_token : Int32,
+  tokens : ArrayView[Int32],
+  verify_tokens : FixedArray[Int32],
+  copied~ : Bool,
+  max_block~ : Int32 = 5,
+) -> Flash1214SpeculativeStep {
+  verify_tokens[0] = seed_token
+  let take = tokens.length().min(max_block.max(1).min(5))
+  for i in 0..<take {
+    verify_tokens[i + 1] = tokens[i]
   }
-  let fb = if dspark_fallback.length() > cap { cap } else { dspark_fallback.length() }
-  for i = 0; i < fb; i = i + 1 {
-    verify_tokens[i + 1] = dspark_fallback[i]
+  {
+    draft_count: take,
+    verify_rows: take + 1,
+    used_copy_first: copied && take > 0,
   }
-  { draft_count: fb, verify_rows: fb + 1, used_copy_first: false }
 }
 
 ///|

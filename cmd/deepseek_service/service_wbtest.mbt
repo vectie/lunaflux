@@ -15,6 +15,7 @@ test "chat payload may omit all optional generation fields" {
   })
   assert_true(value.messages[0].content is String("你好"))
   assert_eq(value.max_tokens, None)
+  assert_eq(value.budget(), 32768)
   assert_eq(value.stream, None)
 }
 
@@ -32,7 +33,10 @@ test "rank wire format preserves high vocabulary ids and final position" {
 ///|
 test "the template-inclusive input and completion have independent budgets" {
   assert_eq(INPUT_LIMIT, 524288)
-  assert_eq(OUTPUT_LIMIT, 16384)
+  assert_eq(OUTPUT_LIMIT, 131072)
+  assert_eq(CAPACITY, 655360)
+  assert_true(valid_tp(CAPACITY - 1, 1))
+  assert_false(valid_tp(CAPACITY, 1))
   assert_true(valid_chunk(INPUT_LIMIT - CHUNK, CHUNK))
   assert_true(valid_chunk(CAPACITY - CHUNK, CHUNK))
   assert_true(valid_chunk(CAPACITY - 1, 1))
@@ -75,11 +79,23 @@ test "the preflight and live endpoint share the same independent output cap" {
   let chat : Chat = @json.from_json({
     "messages": [],
     "model": MODEL,
-    "max_tokens": 16384,
+    "max_tokens": 131072,
   })
   assert_true(chat.valid_budget())
-  assert_false({ ..chat, max_tokens: Some(16385), }.valid_budget())
+  assert_false({ ..chat, max_tokens: Some(131073), }.valid_budget())
+  assert_true({ ..chat, max_tokens: Some(1), }.valid_budget())
+  assert_eq({ ..chat, max_completion_tokens: Some(7), }.budget(), 7)
   assert_false({ ..chat, max_completion_tokens: Some(0), }.valid_budget())
+  assert_false({ ..chat, max_completion_tokens: Some(131073), }.valid_budget())
+  let standard = parse_chat({
+    "model": MODEL,
+    "messages": [],
+    "max_tokens": null,
+    "max_completion_tokens": null,
+  })
+  assert_eq(standard.budget(), 32768)
+  assert_false(standard.large(CHUNK, MAX_LANES))
+  assert_true(chat.large(CHUNK, MAX_LANES))
 }
 
 ///|

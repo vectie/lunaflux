@@ -54,6 +54,7 @@ pub fn LunaTokenizerWorker::begin_luna_input(
   self.special_matches = true
   self.best_special_id = -1
   self.best_special_bytes = 0
+  self.merge_start = -1
   self.scan_left = -1
   self.lookup_low = 0
   self.lookup_high = 0

@@ -2,7 +2,7 @@
 test "shared compressed prefixes never touch side rings, even at the last valid row" {
   for width in 1..<=MAX_LANES {
     let size = shared_tokens(width)
-    assert_true(size >= OUTPUT_LIMIT)
+    assert_true(size >= DEFAULT_OUTPUT + CHUNK)
     assert_eq(size % CHUNK, 0)
     assert_true(
       size * width * 1024 + SIDE_BYTES * (width - 1) <= CAPACITY * 1024,
@@ -19,7 +19,7 @@ test "shared compressed prefixes never touch side rings, even at the last valid 
     )
   }
   assert_eq(shared_tokens(1), CAPACITY)
-  assert_eq(shared_tokens(8), 25088)
+  assert_eq(shared_tokens(8), 39424)
 }
 
 ///|

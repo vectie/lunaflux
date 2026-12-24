@@ -41,6 +41,7 @@ fn encode(
   messages : Array[Message],
   images~ : Array[VisionInput] = [],
   user_start~ : Ref[Int32] = Ref(0),
+  template_end~ : Ref[Int32] = Ref(0),
   plan~ : ToolPlan = {
     definitions: {},
     parallel: true,
@@ -122,12 +123,21 @@ fn encode(
       }
       continue
     }
+    if msg.role == "user" && template_end.val == 0 {
+      template_end.val = ids.length()
+    }
     match msg.role {
       "system" if i == 0 => if enabled { continue }
       // A client may send workspace context, instructions and the question
-      // as separate user messages. Keep all parts in one model turn. Never
-      // cross an assistant or tool boundary, or skip per-message validation.
+      // as separate user messages. Keep all parts in one model turn.
       "user" if i > 0 && messages[i - 1].role == "user" => add_text("\n\n")
+      // A client can interrupt after all tool results, before the next
+      // assistant reply. The pending-call guard above rejects partial
+      // groups. Append the new instruction outside the closed result tags.
+      "user" if i > 0 && messages[i - 1].role == "tool" => {
+        user_start.val = ids.length()
+        add_text("\n\n")
+      }
       "user" if !answer => {
         // A tool-result group uses the same delimiter. Only a real user
         // turn moves the shared checkpoint, including on later tool calls.

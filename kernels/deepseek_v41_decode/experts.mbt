@@ -2,23 +2,24 @@
 fn experts() -> String {
   let code =
     $|// Text router uses the text correction bias only for selection.
-    $|OP select6(const float* logits,const __half* bias,int* ids,float* weight,const float* vl,const int* t){
-    $|  logits+=blockIdx.y*384;ids+=blockIdx.y*6;weight+=blockIdx.y*6;
-    $|  // Warp-local candidates, lower index wins ties as in the serial scan.
-    $|  int i=threadIdx.x;
-    $|  if(i>=32)return;
-    $|  __shared__ float value[384],key[384];
-    $|  for(int j=i;j<384;j+=32){
-    $|    float x=float(logits[j]);
-    $|    value[j]=sqrtf(fmaxf(x,0.f)+log1pf(expf(-fabsf(x))));
-    $|    key[j]=value[j]+(visual_row(t)?vl[j]:float(bias[j]));
+    $|// All six routes survive, with lower expert IDs winning ties.
+    $|__device__ __forceinline__ void select_row6(const float* logits,const __half* bias,int* ids,
+    $|    float* weight,const float* vl,const int* t,int row,float* value,float* key,int* pick){
+    $|  int lane=threadIdx.x&31;
+    $|  bool image=(t[4*row]&0xfffff)==129280;
+    $|  #pragma unroll
+    $|  for(int j=lane;j<384;j+=32){
+    $|    float x=logits[row*384+j];
+    $|    float v=sqrtf(fmaxf(x,0.f)+log1pf(expf(-fabsf(x))));
+    $|    value[j]=v;
+    $|    key[j]=v+(image?vl[j]:float(bias[j]));
     $|  }
     $|  float total=1.e-20f;
     $|  for(int slot=0;slot<6;slot++){
     $|    __syncwarp();
-    $|    int id=i;float best=key[i];
+    $|    int id=lane;float best=key[lane];
     $|    #pragma unroll
-    $|    for(int j=i+32;j<384;j+=32){
+    $|    for(int j=lane+32;j<384;j+=32){
     $|      if(key[j]>best){best=key[j];id=j;}
     $|    }
     $|    for(int d=16;d;d>>=1){
@@ -26,11 +27,50 @@ fn experts() -> String {
     $|      float v=__shfl_xor_sync(0xffffffff,best,d);
     $|      if(v>best||(best==v&&other<id)){best=v;id=other;}
     $|    }
-    $|    if(!i){ids[slot]=id;total+=value[id];key[id]=-INFINITY;}
+    $|    if(!lane){
+    $|      ids[row*6+slot]=id;
+    $|      if(pick)pick[row*6+slot]=id;
+    $|      total+=value[id];
+    $|      key[id]=-INFINITY;
+    $|    }
     $|  }
-    $|  // The target always evaluates the complete top six. Biased order
-    $|  // selects the experts, it is not a descending mass order for pruning.
-    $|  if(!i)for(int j=0;j<6;j++)weight[j]=1.5f*(value[ids[j]]/total);
+    $|  if(!lane)for(int j=0;j<6;j++)weight[row*6+j]=1.5f*(value[ids[row*6+j]]/total);
+    $|}
+    $|OP select6(const float* logits,const __half* bias,int* ids,float* weight,const float* vl,const int* t){
+    $|  __shared__ float value[384],key[384];
+    $|  if(threadIdx.x<32)select_row6(logits,bias,ids,weight,vl,t,blockIdx.y,value,key,nullptr);
+    $|}
+    $|// Decode-only routing. One warp owns a row. At most 36 picks share
+    $|// the CTA, so use one six-bit mask per expert instead of 128-row tables.
+    $|OP select6_jobs(const float* logits,const __half* bias,int* ids,float* weight,
+    $|                const float* vl,const int* t,int* eid,int* count,int* members){
+    $|  int tid=threadIdx.x,row=tid/32,lane=tid%32,rows=t[3];
+    $|  __shared__ int pick[36],base[384],leaders;
+    $|  __shared__ unsigned seen[384];
+    $|  __shared__ float value[6][384],key[6][384];
+    $|  for(int j=tid;j<384;j+=256)seen[j]=0;
+    $|  if(row<rows){
+    $|    select_row6(logits,bias,ids,weight,vl,t,row,value[row],key[row],pick);
+    $|  }
+    $|  __syncthreads();
+    $|  int n=6*rows,e=tid<n?pick[tid]:-1;
+    $|  if(e>=0){
+    $|    eid[tid]=-1;
+    $|    atomicOr(seen+e,1u<<(tid/6));
+    $|  }
+    $|  __syncthreads();
+    $|  unsigned bits=e>=0?seen[e]:0;
+    $|  int prior=e<0?0:__popc(bits&((1u<<(tid/6))-1));
+    $|  bool lead=e>=0 && !prior;
+    $|  unsigned votes=__ballot_sync(0xffffffff,lead);
+    $|  if(tid==0)leaders=__popc(votes);
+    $|  __syncthreads();
+    $|  if(lead){
+    $|    int job=(row?leaders:0)+__popc(votes&((1u<<lane)-1));
+    $|    eid[job]=e;count[job]=__popc(bits);base[e]=job;
+    $|  }
+    $|  __syncthreads();
+    $|  if(e>=0)members[base[e]*8+prior]=tid;
     $|}
     $|OP swiglu(const B* gate,B* act,const int* t){
     $|  int slot=blockIdx.y*7+blockIdx.z;gate+=slot*4608;const B* up=gate+2304;

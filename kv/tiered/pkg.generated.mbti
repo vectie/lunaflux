@@ -2,6 +2,7 @@
 package "vectie/lunaflux/kv/tiered"
 
 import {
+  "moonbitlang/core/json",
   "vectie/lunaflux/device",
 }
 
@@ -14,20 +15,22 @@ pub fn discard(Int32) -> Unit
 pub struct Pool {
   // private fields
 }
+pub fn Pool::accounting(Self) -> @json.Json
 pub fn Pool::append_compact(Self, Int32, Array[@device.Allocation], Int32, Int32) -> Unit raise
 pub fn Pool::begin(Self, Int32, Int32, Int32) -> Unit raise
 pub fn Pool::can_extend(Self, Int32, Int32) -> Bool
 pub fn Pool::checkpoint_mib(Self, Int32) -> Int32
 pub fn Pool::close(Self) -> Unit
 pub fn Pool::forget(Self, Int32) -> Unit
+pub fn Pool::inspect(Self, Int32, Int32) -> Bytes?
 pub fn Pool::io(Self) -> (Int64, Int64, Int64)
 pub fn Pool::new(@device.Context, Array[(@device.Allocation, Int32)], Array[Array[@device.Allocation]]) -> Self raise
 pub fn Pool::pipeline(Self, Int32, Int32) -> Unit raise
 pub fn Pool::prepare(Self, Int32, Int32, Int32) -> Bool raise
-pub fn Pool::recover(Self, Int32, Int32) -> Bytes?
+pub fn Pool::recover(Self, Int32, Int32, parent? : Int32, inherited? : Int32) -> Bytes?
 pub fn Pool::release(Self, Int32) -> Unit
 pub fn Pool::retain(Self, Int32, Bytes) -> Bool
-pub fn Pool::seal(Self, Int32, Int32, Int32) -> Unit raise
+pub fn Pool::seal(Self, Int32, Int32, Int32, branch? : Bool) -> Unit raise
 pub fn Pool::selected(Self, Int32, Bytes, Int32, Int32, Int32) -> Unit raise
 pub fn Pool::stage(Self, Int32, Int32) -> Unit raise
 

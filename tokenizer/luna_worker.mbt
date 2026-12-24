@@ -58,6 +58,7 @@ pub fn LunaTokenizerWorker::new(
     special_matches: true,
     best_special_id: -1,
     best_special_bytes: 0,
+    merge_start: -1,
     scan_left: -1,
     lookup_low: 0,
     lookup_high: 0,
@@ -102,6 +103,7 @@ fn LunaTokenizerWorker::clear_request(self : LunaTokenizerWorker) -> Unit {
   self.special_matches = true
   self.best_special_id = -1
   self.best_special_bytes = 0
+  self.merge_start = -1
   self.scan_left = -1
   self.lookup_low = 0
   self.lookup_high = 0

@@ -90,7 +90,7 @@ async fn main {
         recovery: recovery_domain(
           files,
           if pf.pack {
-            digest + "/packed-e4"
+            digest + "/packed-e4/\{pf.pack_code()}"
           } else if pf.fp8 {
             digest + "/e4"
           } else {
@@ -130,11 +130,19 @@ async fn main {
         rows: 1,
         token: "",
         shard: "",
+        layer_id: 0,
+        deferred_mix: None,
         regions: Map([]),
         functions: Map([]),
       }
       defer gpu.close()
+      // Refuse a previous stride before loading weights or opening the link.
+      ignore(
+        gpu.image.load_function(@utf8.encode("position_capacity_\{CAPACITY}")),
+      )
       let pair = if mode == "serve-tp" {
+        // Reject a row-major Markov head before starting the peer or loading weights.
+        ignore(gpu.image.load_function(@utf8.encode("markov_tiled_bias_0")))
         Some(@nccl.DirectPair::open())
       } else {
         None
@@ -153,11 +161,21 @@ async fn main {
         probe_wire(gpu)
         gpu.load(root, files, rank)
         gpu.pack_prefill()
+        gpu.prepare_paired_decode()
+        println(
+          "runtime plan lanes=\{width} input=\{INPUT_LIMIT} paged=\{gpu.tier is Some(_)} dense=\{pf.dense_tiles} replay=\{pf.replay}",
+        )
         peer.write(b"OK")
         guard peer.read_exactly(2) == b"OK" else { fail("TP load failed") }
         gpu.resume_prefixes(peer)
         if text is Some(spec) {
           gpu.channel = Some(peer)
+          if gpu.book is Some(book) {
+            let hot = book.hottest()
+            if hot > 0 {
+              ignore(gpu.verify_chain(hot))
+            }
+          }
           @async.with_task_group(group => {
             if gpu.tier is Some(_) {
               group.spawn_bg(() => gpu.expire_loop(), no_wait=true)

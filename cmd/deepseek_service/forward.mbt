@@ -91,9 +91,33 @@ fn GPU::exchange(g : GPU, symbol : String, key : String) -> Unit raise {
       }
     } else if symbol == "tp_sum" {
       // Multi-CTA parallel pack + saved-slot RoCE publisher + parallel FP32 add for decode (1..6 rows).
+      // Projection only reads x. Its consumer is the scatter after the exchange.
+      let overlap = g.deferred_mix
+      if overlap is Some(mix) {
+        g.deferred_mix = None
+        g.emit(
+          "lf_overlap_mix",
+          160,
+          [
+            "x",
+            "bf16/" + mix + "_fn",
+            mix + "_base",
+            mix + "_scale",
+            "mix_parts",
+            "mix_counter",
+            "mix",
+          ],
+          1,
+          1,
+          false,
+        )
+      }
       g.run("tp_sum_pack_0", 10, ["link", "token", key])
       g.emit("tp_publish_f32", 1, ["link", "tp_rx"], g.rows, 1, false)
       g.run("tp_sum_dec_add", 10, ["tp_rx", key])
+      if overlap is Some(_) {
+        g.emit("lf_join_mix", 1, ["token"], 1, 1, false)
+      }
     } else {
       g.run(symbol, 1, ["link", "token", key], reuse=g.rows)
     }
@@ -116,7 +140,19 @@ fn GPU::branch(g : GPU, p : String, which : String) -> Unit raise {
     g.rows <= 6 &&
     g.pf.dense_tiles &&
     g.regions.get(packed) is Some(_) {
-    g.emit("mix_bf16_dec_split16", 3, ["x", packed, "mix_tmp", "token"], 16, 1, false)
+    if g.rows == 6 {
+      guard g.deferred_mix is None else { fail("unjoined coefficient branch") }
+      g.deferred_mix = Some(key)
+      return
+    }
+    g.emit(
+      "mix_bf16_dec_split16",
+      3,
+      ["x", packed, "mix_tmp", "token"],
+      16,
+      1,
+      false,
+    )
     g.run("mix_split16", 1, [key + "_base", key + "_scale", "mix_tmp", "mix"])
   } else if g.tp >= 0 || g.rows > 1 {
     g.run("mix_logits_n", 25, ["x", key + "_fn", "mix", "token"], reuse=g.rows)
@@ -179,6 +215,7 @@ fn GPU::plan(
       rank * 20 + 20
     }) {
     g.token = attention_metadata(l)
+    g.layer_id = l
     g.shard = "shard\{l}"
     let p = "layers.\{l}."
     if l == 0 {
@@ -258,6 +295,7 @@ fn GPU::plan(
       replay_decoder(l, depth),
     )
     g.experts(p)
+    guard g.deferred_mix is None else { fail("unjoined expert coefficients") }
     if g.tp >= 0 && l >= 37 {
       g.run("capture_mean_\{l - 37}", 20, ["x", "cap"])
     }

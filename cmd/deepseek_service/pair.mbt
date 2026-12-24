@@ -29,7 +29,7 @@ async fn open_peer(
           continue
         }
       }
-      guard marker == b"LFV8" else {
+      guard marker == b"LFV9" else {
         link.close()
         fail("TP protocol")
       }
@@ -39,7 +39,7 @@ async fn open_peer(
   }
   errdefer c.close()
   if g.tp == 1 {
-    c.write(b"LFV8")
+    c.write(b"LFV9")
   }
   let width = @buffer.Buffer()
   width.write_int_le(g.lanes.length())
@@ -50,6 +50,7 @@ async fn open_peer(
   width.write_int_le(if g.pf.fp8 { 1 } else { 0 })
   width.write_int_le(g.pf.pack_code())
   width.write_int_le(if g.pf.replay { 1 } else { 0 })
+  width.write_int_le(1) // one RoCE verification descriptor per neural draft
   c.write(width.to_bytes())
   guard le(c.read_exactly(4), 0) == g.lanes.length() else {
     fail("TP lane mismatch")
@@ -60,7 +61,7 @@ async fn open_peer(
   guard le(c.read_exactly(4), 0) == (if g.batch.enabled { 1 } else { 0 }) else {
     fail("TP pack mode mismatch")
   }
-  guard c.read_exactly(20) == width.to_bytes()[12:].to_owned() else {
+  guard c.read_exactly(24) == width.to_bytes()[12:].to_owned() else {
     fail("TP prefill plan mismatch")
   }
   c.write(pair.hello)
@@ -192,6 +193,11 @@ async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
         ignore(history.pop())
       }
       finish(g.dspark_submit(seed, pos))
+      // Consume the paired verification before returning to the socket.
+      // After this the very next command may belong to any lane.
+      let ids = verify_followup(g.verify_descriptor(b""), g.lane, pos, seed)
+      rewind(history, pos)
+      stage_local(g, t, history, ids, true, b"")
       continue
     }
     let head = (raw_n & 0x10000) != 0
@@ -289,6 +295,7 @@ async fn verify_rows(
   depth~ : Int32 = 40,
   ahead~ : Array[Int32] = [],
   spill~ : Bool = false,
+  after_draft~ : Bool = false,
 ) -> Array[Int32] {
   let n = ids.length()
   guard valid_tp(history.length(), n) ||
@@ -312,7 +319,14 @@ async fn verify_rows(
   // failed step cannot be retried on the same pair. Keep HTTP disconnects
   // outside this scope so cancelling a stream does not restart the service.
   try {
-    c.write(msg.to_bytes())
+    if after_draft {
+      guard n <= 6 && flags == 0x10000 && visual.length() == 0 else {
+        fail("invalid draft followup")
+      }
+      ignore(g.verify_descriptor(msg.to_bytes()))
+    } else {
+      c.write(msg.to_bytes())
+    }
     if visual.length() != 0 {
       c.write(visual)
     }

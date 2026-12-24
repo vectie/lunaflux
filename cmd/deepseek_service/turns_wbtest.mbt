@@ -115,3 +115,63 @@ async test "disconnected head and interrupted owner cannot strand another lane" 
   assert_eq(q.owner, -1)
   assert_eq(q.choose(), -1)
 }
+
+///|
+test "cold tools do not put a small user turn behind a 202K prefill" {
+  let q = PrefillTurns::new(5)
+  q.join(0, 202163, 0, user_rows=2621)
+  assert_true(q.take(0))
+  let oldest = q.ticket[0]
+  q.join(1, 14019, 0, user_rows=992)
+  q.join(2, 70299, 0, user_rows=3032)
+  q.step(0, 2048, 200115, 1550UL)
+  assert_true(q.interrupt(0))
+  assert_true(q.take(1))
+  for i in 1..<=6 {
+    q.step(1, 2048, 14019 - i * 2048, 1600UL)
+    assert_false(q.interrupt(1))
+  }
+  q.step(1, 1731, 0, 3200UL)
+  q.leave(1)
+  q.join(3, 14019, 0, user_rows=992)
+  assert_true(q.take(0))
+  assert_eq(q.ticket[0], oldest)
+  q.step(0, 2048, 198067, 2000UL)
+  assert_false(q.interrupt(0))
+  q.join(4, 1024, 0)
+  assert_true(q.interrupt(0))
+  assert_true(q.take(4))
+  q.leave(4)
+  assert_true(q.take(0))
+  for i in 1..<=5 {
+    q.step(0, 2048, 198067 - i * 2048, 1600UL)
+  }
+  assert_true(q.interrupt(0))
+  assert_eq(q.choose(), 3)
+}
+
+///|
+test "bound setup priority by actual work, elapsed time and the user segment" {
+  let q = PrefillTurns::new(6)
+  q.join(0, 20000, 0)
+  q.join(1, 14019, 0, user_rows=992)
+  q.join(2, 7000, 0, user_rows=2049)
+  q.join(3, 6000, 0)
+  q.join(4, DIRECT_KEYS + 1, 0, user_rows=1)
+  assert_eq(q.choose(), 0)
+  q.join(5, 14019, 0, user_rows=992)
+  assert_eq(q.choose(), 0)
+  q.remaining[0] = 90000
+  assert_true(q.take(1))
+  q.step(1, CHUNK, 14019 - CHUNK, PREFILL_TURN_MS)
+  assert_true(q.interrupt(1))
+  assert_eq(q.choose(), 0)
+  for i in 0..<6 {
+    q.leave(i)
+  }
+  assert_eq(q.setup_debt, 0)
+  q.join(0, 202163, 0)
+  q.join(1, 14019, 0, user_rows=992)
+  q.disconnected[1] = true
+  assert_eq(q.choose(), 0)
+}
