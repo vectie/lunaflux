@@ -346,7 +346,7 @@ fn mma_emit() -> String {
     $|  Matrix d=m[0];
     $|  const auto tr=(const unsigned*)(base+d.tr);
     $|  const auto sv=(const __half*)(base+d.sv)+int(p->rank)*64640;
-    $|  dot_mma<12,R,false,4>(tr,hx+(long long)row*H,sv,y+(long long)row*64640,H,64640,1,0,64640);
+    $|  dot_mma<12,R,false,4,true>(tr,hx+(long long)row*H,sv,y+(long long)row*64640,H,64640,1,0,64640);
     $|}
     $|OP mat_head_tp_1(const char* b,const Matrix* m,const __half* x,B* y,const Pair* p){head_tp_mma<1>(b,m,x,y,p);}
     $|OP mat_head_tp_2(const char* b,const Matrix* m,const __half* x,B* y,const Pair* p){head_tp_mma<2>(b,m,x,y,p);}

@@ -555,7 +555,7 @@ fn paired_decode() -> String {
     $|    auto tr=(const unsigned*)(b+m[3*384+branch].tr)+part*k*n*10/64;
     $|    auto x=hx+(12+branch)*H+part*k;
     $|    auto out=(B*)(dense+(branch*16+part)*n);
-    $|    dot_mma<10,6,true>(tr,x,nullptr,out,k,n,14*16,0,32*n,n);
+    $|    dot_mma<10,6,true,4,true>(tr,x,nullptr,out,k,n,14*16,0,32*n,n);
     $|  }
     $|  __threadfence();
     $|  __syncthreads();
@@ -726,7 +726,7 @@ fn paired_decode() -> String {
     $|    const auto w=reinterpret_cast<const unsigned*>(b+d.tr)+(long long)(k*part)*n*10/64;
     $|    const __half* x=hx+(long long)6*1152+k*part;
     $|    B* out=reinterpret_cast<B*>(sh_tmp+(long long)part*n);
-    $|    dot_mma<10,6,true>(w,x,nullptr,out,k,n,7*4,0,4*n,n);
+    $|    dot_mma<10,6,true,4,true>(w,x,nullptr,out,k,n,7*4,0,4*n,n);
     $|    wrote=true;
     $|  }
     $|  if(wrote)__threadfence();
@@ -806,7 +806,7 @@ fn paired_decode() -> String {
     $|    const auto w=reinterpret_cast<const unsigned*>(b+d.tr)+(long long)(k*part)*n*8/64;
     $|    const __half* x=hx+(long long)6*1152+k*part;
     $|    B* out=reinterpret_cast<B*>(sh_tmp+(long long)part*n);
-    $|    dot_mma<8,5,true>(w,x,nullptr,out,k,n,7*4,0,4*n,n);
+    $|    dot_mma<8,5,true,4,true>(w,x,nullptr,out,k,n,7*4,0,4*n,n);
     $|    wrote=true;
     $|  }
     $|  if(wrote)__threadfence();

@@ -85,30 +85,50 @@ fn tp() -> String {
     $|OP f16mv_tp_eng(const B* x,const __half* w,B* y,const Pair* p,const int* tok){
     $|  int total_rows=tok[3];
     $|  int m=blockIdx.x*8+threadIdx.x/32;
+    $|  int lane=threadIdx.x&31;
     $|  int shift=int(p->rank)*12800;
     $|  const uint4* wv=reinterpret_cast<const uint4*>(w+(long long)m*6144);
+    $|  unsigned long long cold, hot;
+    $|  asm("createpolicy.fractional.L2::evict_first.b64 %0, 1.0;":"=l"(cold));
+    $|  asm("createpolicy.fractional.L2::evict_last.b64 %0, 1.0;":"=l"(hot));
+    $|  auto ld_w=[&](int idx){
+    $|    uint4 v;
+    $|    asm volatile("ld.global.nc.L1::no_allocate.L2::cache_hint.v4.u32 {%0,%1,%2,%3},[%4],%5;"
+    $|      :"=r"(v.x),"=r"(v.y),"=r"(v.z),"=r"(v.w):"l"(wv+idx),"l"(cold));
+    $|    return v;
+    $|  };
+    $|  auto ld_x=[&](int r,int idx){
+    $|    uint4 v;
+    $|    asm volatile("ld.global.L2::cache_hint.v4.u32 {%0,%1,%2,%3},[%4],%5;"
+    $|      :"=r"(v.x),"=r"(v.y),"=r"(v.z),"=r"(v.w):"l"(reinterpret_cast<const uint4*>(x+(long long)r*6144)+idx),"l"(hot));
+    $|    return v;
+    $|  };
     $|  for(int base=0;base<total_rows;base+=16){
     $|    int rows=min(16,total_rows-base);
     $|    float v[16]={};
-    $|    for(int i=threadIdx.x&31;i<6144/8;i+=32){
-    $|      uint4 wb=__ldg(wv+i);
-    $|      const __half* wp=reinterpret_cast<const __half*>(&wb);
+    $|    uint4 w_cur=ld_w(lane);
+    $|    #pragma unroll 1
+    $|    for(int i=lane;i<6144/8;i+=32){
+    $|      uint4 w_nxt;
+    $|      if(i+32<6144/8)w_nxt=ld_w(i+32);
+    $|      const __half* wp=reinterpret_cast<const __half*>(&w_cur);
     $|      float wf[8];
     $|      #pragma unroll
     $|      for(int q=0;q<8;q++)wf[q]=float(wp[q]);
     $|      for(int r=0;r<rows;r++){
-    $|        uint4 xb=__ldg(reinterpret_cast<const uint4*>(x+(long long)(base+r)*6144)+i);
+    $|        uint4 xb=ld_x(base+r,i);
     $|        const B* xp=reinterpret_cast<const B*>(&xb);
     $|        float acc=v[r];
     $|        #pragma unroll
     $|        for(int q=0;q<8;q++)acc=fmaf(float(xp[q]),wf[q],acc);
     $|        v[r]=acc;
     $|      }
+    $|      w_cur=w_nxt;
     $|    }
     $|    for(int r=0;r<rows;r++){
     $|      float val=v[r];
     $|      for(int j=16;j;j>>=1)val+=__shfl_xor_sync(0xffffffff,val,j);
-    $|      if(!(threadIdx.x&31))y[(long long)(base+r)*25600+shift+m]=B(val);
+    $|      if(!lane)y[(long long)(base+r)*25600+shift+m]=B(val);
     $|    }
     $|  }
     $|}

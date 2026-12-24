@@ -300,20 +300,39 @@ fn branches() -> String {
     $|    if(rows>4)put(4,v4);if(rows>5)put(5,v5);if(rows>6)put(6,v6);if(rows>7)put(7,v7);
     $|  }
     $|}
-    $|// 96-CTA router (4 outputs/CTA, 128 threads = 2 CTAs/SM for full latency hiding).
+    $|// 96-CTA router (4 outputs/CTA, 128 threads = 2 CTAs/SM) with 2-deep L2::evict_first weight prefetch.
     $|OP f16mv_router_96(const B* x,const __half* w,float* y,const int* tok){
     $|  int total_rows=tok[3];
     $|  int m=blockIdx.x*4+(threadIdx.x>>5);
+    $|  int lane=threadIdx.x&31;
     $|  const uint4* wv=reinterpret_cast<const uint4*>(w+(long long)m*H);
+    $|  unsigned long long cold, hot;
+    $|  asm("createpolicy.fractional.L2::evict_first.b64 %0, 1.0;":"=l"(cold));
+    $|  asm("createpolicy.fractional.L2::evict_last.b64 %0, 1.0;":"=l"(hot));
+    $|  auto ld_w=[&](int idx){
+    $|    uint4 v;
+    $|    asm volatile("ld.global.nc.L1::no_allocate.L2::cache_hint.v4.u32 {%0,%1,%2,%3},[%4],%5;"
+    $|      :"=r"(v.x),"=r"(v.y),"=r"(v.z),"=r"(v.w):"l"(wv+idx),"l"(cold));
+    $|    return v;
+    $|  };
+    $|  auto ld_x=[&](int r,int idx){
+    $|    uint4 v;
+    $|    asm volatile("ld.global.nc.L2::cache_hint.v4.u32 {%0,%1,%2,%3},[%4],%5;"
+    $|      :"=r"(v.x),"=r"(v.y),"=r"(v.z),"=r"(v.w):"l"(reinterpret_cast<const uint4*>(x+(long long)r*H)+idx),"l"(hot));
+    $|    return v;
+    $|  };
     $|  float v0=0.f,v1=0.f,v2=0.f,v3=0.f,v4=0.f,v5=0.f;
-    $|  for(int i=threadIdx.x&31;i<H/8;i+=32){
-    $|    uint4 wb=__ldg(wv+i);
-    $|    const __half* wp=reinterpret_cast<const __half*>(&wb);
+    $|  uint4 w_cur=ld_w(lane);
+    $|  #pragma unroll 1
+    $|  for(int i=lane;i<H/8;i+=32){
+    $|    uint4 w_nxt;
+    $|    if(i+32<H/8)w_nxt=ld_w(i+32);
+    $|    const __half* wp=reinterpret_cast<const __half*>(&w_cur);
     $|    float wf[8];
     $|    #pragma unroll
     $|    for(int q=0;q<8;q++)wf[q]=float(wp[q]);
     $|    auto acc=[&](int r,float& v){
-    $|      uint4 xb=__ldg(reinterpret_cast<const uint4*>(x+(long long)r*H)+i);
+    $|      uint4 xb=ld_x(r,i);
     $|      const B* xp=reinterpret_cast<const B*>(&xb);
     $|      #pragma unroll
     $|      for(int q=0;q<8;q++)v=fmaf(float(xp[q]),wf[q],v);
@@ -321,10 +340,11 @@ fn branches() -> String {
     $|    acc(0,v0);
     $|    if(total_rows>1)acc(1,v1);if(total_rows>2)acc(2,v2);
     $|    if(total_rows>3)acc(3,v3);if(total_rows>4)acc(4,v4);if(total_rows>5)acc(5,v5);
+    $|    w_cur=w_nxt;
     $|  }
     $|  auto put=[&](int r,float v){
     $|    for(int j=16;j;j>>=1)v+=__shfl_xor_sync(0xffffffff,v,j);
-    $|    if(!(threadIdx.x&31))y[r*384+m]=v;
+    $|    if(!lane)y[r*384+m]=v;
     $|  };
     $|  put(0,v0);
     $|  if(total_rows>1)put(1,v1);if(total_rows>2)put(2,v2);

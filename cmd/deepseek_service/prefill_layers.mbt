@@ -305,8 +305,7 @@ fn GPU::attention(
     !replay &&
     !tc_attn &&
     g.rows <= 6 &&
-    g.dec.tc_decode_attn &&
-    (g.dec.fp8_kv || !g.dec.short_idx_skip || pos + g.rows > 512) {
+    g.dec.tc_decode_attn {
     if g.dec.fp8_kv {
       g.run(
         "attend_tc16_fused_fp8",

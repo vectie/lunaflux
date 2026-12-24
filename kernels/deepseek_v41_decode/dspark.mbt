@@ -27,7 +27,7 @@ fn dspark() -> String {
     $|__device__ __forceinline__ void main_proj(const char* base,const Matrix* m,const __half* hx,B* y){
     $|  const auto tr=(const unsigned*)(base+m->tr);
     $|  const auto sv=(const __half*)(base+m->sv);
-    $|  dot_mma<8,R,false,4>(tr,hx+(long long)blockIdx.y*R*15360,sv,y+(long long)blockIdx.y*R*H,15360,H,1);
+    $|  dot_mma<8,R,false,4,true>(tr,hx+(long long)blockIdx.y*R*15360,sv,y+(long long)blockIdx.y*R*H,15360,H,1);
     $|}
     $|OP mat_main_proj_1(const char* b,const Matrix* m,const __half* hx,B* y){main_proj<1>(b,m,hx,y);}
     $|OP mat_main_proj_2(const char* b,const Matrix* m,const __half* hx,B* y){main_proj<2>(b,m,hx,y);}
