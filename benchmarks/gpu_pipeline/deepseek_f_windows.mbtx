@@ -1,0 +1,113 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// Consume sorted rank-zero rows produced by deepseek_step_account.mbtx.
+/// Compare the window around each prefetch, including its potential cost
+/// to the concurrent projection. Durations are ns, not additive stages.
+struct Span {
+  start : Int64
+  stop : Int64
+  stream : String
+}
+
+///|
+fn overlap(x : Span, y : Span) -> Int64 {
+  let start = if x.start < y.start { y.start } else { x.start }
+  let stop = if x.stop < y.stop { x.stop } else { y.stop }
+  if stop > start {
+    stop - start
+  } else {
+    0L
+  }
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, flag, rows] && (flag == "on" || flag == "off") else {
+    fail("on|off rows.dat")
+  }
+  let fetch : Array[Span] = []
+  let wob : Array[Span] = []
+  let router : Array[Span] = []
+  let gate : Array[Span] = []
+  let down : Array[Span] = []
+  let mut target = false
+  let mut steps = 0
+  for line in @fs.read_file(rows).text().split("\n") {
+    if line.is_empty() {
+      continue
+    }
+    guard line.split(" ").to_array() is [t, ns, stream, _, grid, op] else {
+      fail("malformed activity row")
+    }
+    if op == "embed" {
+      target = grid == "80x6x1"
+      if target {
+        steps += 1
+      }
+    }
+    if !target {
+      continue
+    }
+    let start = @string.parse_int64(t)
+    let stop = start + @string.parse_int64(ns)
+    let span = Span::{ start, stop, stream: stream.to_owned(), }
+    match op {
+      "lf_prefetch_f" => {
+        guard grid == "3x1x1" else { fail("unexpected prefetch grid") }
+        fetch.push(span)
+      }
+      "reduce_decode_5120" => wob.push(span)
+      "f16mv_router_96" => router.push(span)
+      "gate_split4_5" | "gate_split4_6" => gate.push(span)
+      "down_fused_hb5" | "down_fused_hb6" => down.push(span)
+      _ => ()
+    }
+    if op == "down_fused_hb5" || op == "down_fused_hb6" {
+      let n = down.length()
+      guard n <= steps * 40 &&
+        wob.length() == n &&
+        router.length() == n &&
+        gate.length() == n &&
+        fetch.length() == (if flag == "on" { n } else { 0 }) else {
+        fail("missing or misplaced layer activity")
+      }
+    }
+  }
+  guard steps == 32 &&
+    down.length() == steps * 40 &&
+    fetch.length() == (if flag == "on" { steps * 40 } else { 0 }) else {
+    fail("expected 32 complete six-row verifications")
+  }
+  println(
+    "step layer wob router gate down through_gate through_down fetch fetch_wob fetch_router fetch_gate",
+  )
+  for i, d in down {
+    let w = wob[i]
+    let r = router[i]
+    let g = gate[i]
+    // Use start order. CUPTI can report small overlaps even for successive
+    // nodes on one stream. The through_* columns use the outer endpoints.
+    guard w.start < r.start && r.start < g.start && g.start < d.start else {
+      fail("inconsistent layer order")
+    }
+    let f = if flag == "on" {
+      guard fetch[i].stream != g.stream && fetch[i].stream != w.stream else {
+        fail("prefetch did not use a separate stream")
+      }
+      fetch[i]
+    } else {
+      Span::{ start: 0L, stop: 0L, stream: "", }
+    }
+    println(
+      "\{i/40} \{i%40} \{w.stop-w.start} \{r.stop-r.start} \{g.stop-g.start} \{d.stop-d.start} " +
+      "\{g.stop-w.start} \{d.stop-w.start} \{f.stop-f.start} \{overlap(f,w)} \{overlap(f,r)} \{overlap(f,g)}",
+    )
+  }
+}

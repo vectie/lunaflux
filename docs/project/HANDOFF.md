@@ -1,5 +1,17 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-24 · opt37 F prefetch on paired GB10
+
+[Timings and address accounting](../DEEPSEEK_1214_OPT37_20261224.md).
+Keep the previous service. Without CUPTI, short decode fell from 120.27
+to 117.66 tok/s. 8K stayed near 110. Gate/Up took less time in all 64
+full steps, but the concurrent output projection slowed in all 64.
+The F prefetch uses a 460,800-byte stride. Each TP rank stores 230,400
+bytes per shared HB10 K slice. Eight of sixteen fetches per branch start
+beyond that matrix, still inside the layer allocation. Check the final
+chunk length as well as the stride. A clean allocation-level memcheck
+and identical text do not establish correct prefetch coverage.
+
 ## 2026-12-24 · opt36 dual GB10 and matched expert counts
 
 [Timings and diagnosis](../DEEPSEEK_1214_OPT36_20261224.md).
