@@ -1,5 +1,16 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-25 · opt40 paired GB10 and rotating MoE weights
+
+[Timings, launch counts and checks](../DEEPSEEK_1214_OPT40_20261225.md).
+The trace confirms 83 fewer pack and 80 fewer standalone collapse launches
+per full step. Classify both scatter-collapse kernels as residual work.
+Short residual time fell by 0.722 ms, while Gate/Up rose by 0.909 ms with
+unchanged SASS. Isolate shared prefetch on the same binary before attributing
+the change. The short attention kernel took an extra 0.247 ms. On .176,
+shared4 differed in 44 HB6 outputs. Skipping empty Down tickets saved only
+0.053 ms per 40 layers in the synthetic mix. No production promotion.
+
 ## 2026-12-24 · opt39 split F prefetch on paired GB10
 
 [Stage timings and overlap](../DEEPSEEK_1214_OPT39_20261224.md).

@@ -16,6 +16,38 @@ fn edit(source : String, before : String, after : String) -> String raise {
 
 ///|
 fn variant(source : String, mode : String) -> String raise {
+  if mode == "down-active" {
+    // select6_jobs fills up to 36 slots. The four shared CTAs participate
+    // regardless of the number of nonempty routed jobs.
+    return edit(
+      source,
+      "if(tid==0)final_tile=atomicInc(tickets+blockIdx.x,39)==39;",
+      (
+        #|if(!wrote)return;
+        #|  if(tid<32){
+        #|    int count=__popc(__ballot_sync(0xffffffffu,ue[tid]>=0));
+        #|    count+=__popc(__ballot_sync(0xffffffffu,tid<4 && ue[32+tid]>=0));
+        #|    unsigned last=count+4-1;
+        #|    if(tid==0)final_tile=atomicInc(tickets+blockIdx.x,last)==last;
+        #|  }
+      ),
+    )
+  }
+  if mode == "down-normal" {
+    // The baseline already uses evict_first. Change only the weight load
+    // in prefetch_dot. Compile just the two Down entry points.
+    return edit(
+      source,
+      (
+        #|asm volatile("ld.global.nc.L1::no_allocate.L2::cache_hint.v4.u32 {%0,%1,%2,%3},[%4],%5;"
+        #|        :"=r"(v.x),"=r"(v.y),"=r"(v.z),"=r"(v.w):"l"(ptr+(long long)t*nt*words+4*wtid),"l"(cold));
+      ),
+      (
+        #|asm volatile("ld.global.nc.L1::no_allocate.v4.u32 {%0,%1,%2,%3},[%4];"
+        #|        :"=r"(v.x),"=r"(v.y),"=r"(v.z),"=r"(v.w):"l"(ptr+(long long)t*nt*words+4*wtid));
+      ),
+    )
+  }
   let start = "__device__ __forceinline__ void gate_routed("
   let end = "#define GATE_FOUR(HB)"
   guard source.split(start).to_array() is [prefix, rest] &&
@@ -25,6 +57,10 @@ fn variant(source : String, mode : String) -> String raise {
   let mut head = prefix.to_owned()
   let mut s = selected.to_owned()
   match mode {
+    "pad" =>
+      // Consecutive lane groups store two rows apart. Shift their
+      // eight-column spans by eight banks instead of mapping all to 0..7.
+      s = edit(s, "float z[4][6][128];", "float z[4][6][132];")
     "pd1" => {
       s = edit(s, "issue(0,0);issue(1,1);", "issue(0,0);")
       s = edit(s, "step+=2", "step++")

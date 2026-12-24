@@ -154,6 +154,8 @@ fn lunaflux(e : Activity, draft : Bool, head : Bool) -> String {
   if k == "lf_overlap_mix" ||
     k == "lf_join_mix" ||
     k == "tp_sum_dec_scatter" ||
+    k == "tp_sum_dec_scatter_collapse" ||
+    k == "tp_sum_dec_finish_scatter_collapse" ||
     k == "tp_sum_dec_finish_scatter" {
     return "residual"
   }
@@ -506,7 +508,8 @@ async fn main {
   // A buffered SSE reader can deliver its first nonempty chunk well into
   // decoding. Compare complete six-row cycles using GPU boundaries instead.
   // This fixture has 32 full targets followed by one shorter tail.
-  if @env.args() is [_, "cycles", engine, path, t0, t1] {
+  if @env.args() is [_, mode, engine, path, t0, t1] &&
+    (mode == "cycles" || mode == "cycle-names") {
     guard engine == "lf" || engine == "tf" else { fail("expected lf or tf") }
     let a = @string.parse_int64(t0) * 1000L
     let b = @string.parse_int64(t1) * 1000L
@@ -549,6 +552,12 @@ async fn main {
       }
     }
     guard marks.length() == 33 else { fail("expected 33 verification starts") }
+    // Count launches on the same complete cycles as the stage comparison.
+    // Keep the nanosecond marks intact when a fused kernel replaces two.
+    if mode == "cycle-names" {
+      count_kernels(events, marks[0], marks[31])
+      return
+    }
     for n in [31, 32] {
       println("cycles \{n} \{marks[0]} \{marks[n]}")
       sweep(events, marks[0], marks[n], engine, variable=true)

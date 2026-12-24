@@ -1,0 +1,417 @@
+{
+  "date": "2026-12-25",
+  "model": "deepseek-v4.1-flash-1214",
+  "source": "d313722b78e280f963c9ebcbbb22d941f5e070f0",
+  "baseline": "993d69561f694988a1652ab13c29551644c72044",
+  "conditions": "TP2 GB10, RoCE, 8 lanes, 524288 input limit, 655360 shared tokens, FP8 Markov, BF16 KV, Split-KV=1. F disabled on opt40, enabled on opt39. One run per shape and mode, off/on refers to CUPTI. 26 and 8192 inputs. Same deterministic counting task.",
+  "sha256": {
+    "opt40-serve": "839efb4ebb0175ace3e49a51bc91c2aaf985e655afe33d8e49ba38336a95d993",
+    "opt40.cubin": "c85fc9c93f80e9afd2ae134019c834ccf16e1242eb3199a1a412a5553eb19428",
+    "host_trace.so": "fb238ae64eacc3780d9910f0968c2771d9a6b97627f1d3eb4da3688b662080aa",
+    "opt40.cu": "6b7350763089c2be5c57dfcf564a4619eaa9fd5c0d8412d12ed40904fb035852",
+    "paired-module.o": "d53367ec002c1d8f913ad02296d4ac64af7deac3bf48efcde212492eddcf7f79",
+    "paired-graph.o": "1138ca3c5b87d4aad5d333d038f8f88236c2f5d86170e754da32a11060876f74",
+    "on40r0/steps.dat": "35efc867129cb7d0bae6045d5c7d22045c6db6a6f1dbd3f82e48d98482e315c1",
+    "on40r0/host.dat": "3bb095f8ba887d74b2a590e819b1342df0b4a3fe2b5dd559156a89a8f814d12d",
+    "on40r1/steps.dat": "37c3073c7e46a67813d3208887075188dab21bf08b526723ed62f3bab00a805a",
+    "on40r1/host.dat": "b706643844ee2fdfe2e8ca98376346269c7242622d9f9c90dbc9d92a637da74c",
+    "gate": "ef26c0c4777bb8f6002fde35ffc10d9df646c48a095838b1f881fed1b48856ab",
+    "down": "9f751fd3d7906145ab5cf0da1e252670da6a6bb5b296807e4ffd1a74ce99baa2",
+    "scatter": "5634b5915738e02960e03e1ce6087f78131d34f1e88ad4fefff9c6d68776e02c",
+    "opt39.cubin": "98e83bac73e98cb34fbb39370c9c1ad8b598ba0b1465ebf04f535faa5aafad5e",
+    "pad.cubin": "abb1fed225d65f17417b23609b6a939eb3aaa928cb41b2f63f0ae155d60c7cf0",
+    "shared4.cubin": "b5233bff4967ecaf88dc3038d0f1a450307e943d0d4095d0be72a8864b64b65c",
+    "down-active.cubin": "e885881ae6d738cccccc63cb2a35cdc6bfadc85bc5c5cad398a9eb684fa7666b",
+    "down-normal.cubin": "1598030a40d5d7e8e212981f252bed6492bf8a2ed63b7b54ca005dc3e168dafe",
+    "moe/boundary-down-36.log": "9f17f56a487f575245f1ef8219175cae8aaafc0ef2ded37153452eb08bfdccc6",
+    "moe/boundary-down-6.log": "cf9dec2ff8e5d4b5cf103259d76203ed21bad7119cc55ae02bf19f5354092bca",
+    "moe/rotate-down-5.log": "96e2bd16a57ec3dedd242d92d77632431c7b8c82c3f3088c6af6287d325536bd",
+    "moe/rotate-down-6.log": "b791a5777b7b5412341cd3e2c4ab98bcb6344b428b97a18744c78e25c1ab38ee",
+    "moe/rotate-gate-5.log": "fbc66f537755488442c5177074b4927fa1578821271bdf2ab28d55408a5af1f9",
+    "moe/rotate-gate-6.log": "548e8d9ba4fe3927f34ae99789fc072982fee17571708f90f94619f8cb7ce5dd",
+    "moe/scatter.log": "3ed0bf3ed2942258a81689a6f374d61b70c770bbe2a4473b0b655af902dc610b",
+    "moe/verify-down-5.log": "e2653dff7c67b67b0de7d65b98550e0ab386528ed3e4c1ca10e324c7de5bea89",
+    "moe/verify-down-6.log": "55e66f865ddf1a84939e80002da2ef53c6ccd814284be2f09cdf1198cbdcad2d",
+    "moe/verify-gate-5.log": "f2ffec06a2b8d03f0d36913faf19d8bfffcca9741f4072cf0570b002199f1834",
+    "moe/verify-gate-6.log": "8be8ba443bd376bace1372eab35aeefbffb75862d9299fbf32cb4bca9d7d7bd7",
+    "moe/verify-shared-5.log": "75df8e84a2b5dc6dd4909bfcc008bdf8c146e8ad925d249b56876ce3d6f28df2",
+    "moe/verify-shared-6.log": "b2d7ba5b84d674268a0192dc39614e9eb7fd8ef7dfed7b49d6d859d4a67fa6dd"
+  },
+  "trace_records": [91686, 91552],
+  "dropped": [0, 0],
+  "labels": {
+    "experts": "gate shared_gu merge_gu down shared_down merge_down",
+    "projection": "wqa_kv wqb woa wob projection",
+    "draft": "draft_body draft_vocab draft_selection draft_transport draft_prefetch",
+    "communication": "transport",
+    "residual": "residual",
+    "uncovered": "gap",
+    "other": "head aux attention route prefetch copy other"
+  },
+  "requests": {
+    "off36": [
+      {
+        "accepted": 162,
+        "rejected": 0,
+        "ttft_ms": 206.752,
+        "matching": 1,
+        "tokens": 196,
+        "characters": 285,
+        "reason": "length",
+        "cached": 0,
+        "prompt": 26,
+        "tps": 120.274670339464,
+        "decode_ms": 1621.289,
+        "status": 200,
+        "chunks": 196
+      },
+      {
+        "chunks": 196,
+        "characters": 285,
+        "accepted": 162,
+        "cached": 0,
+        "decode_ms": 1775.932,
+        "matching": 1,
+        "rejected": 2,
+        "prompt": 8192,
+        "reason": "length",
+        "tokens": 196,
+        "status": 200,
+        "ttft_ms": 3119.695,
+        "tps": 109.801501408838
+      }
+    ],
+    "off38": [
+      {
+        "matching": 1,
+        "characters": 285,
+        "cached": 0,
+        "tps": 119.826491240683,
+        "ttft_ms": 208.86,
+        "status": 200,
+        "rejected": 0,
+        "reason": "length",
+        "tokens": 196,
+        "prompt": 26,
+        "chunks": 196,
+        "accepted": 162,
+        "decode_ms": 1627.353
+      },
+      {
+        "matching": 1,
+        "characters": 285,
+        "chunks": 196,
+        "decode_ms": 1759.45,
+        "cached": 0,
+        "rejected": 2,
+        "accepted": 162,
+        "tps": 110.830088948251,
+        "reason": "length",
+        "tokens": 196,
+        "prompt": 8192,
+        "status": 200,
+        "ttft_ms": 3106.12
+      }
+    ],
+    "off39": [
+      {
+        "characters": 285,
+        "ttft_ms": 208.731,
+        "tps": 119.908648057664,
+        "cached": 0,
+        "matching": 1,
+        "tokens": 196,
+        "rejected": 0,
+        "accepted": 162,
+        "decode_ms": 1626.238,
+        "prompt": 26,
+        "chunks": 196,
+        "status": 200,
+        "reason": "length"
+      },
+      {
+        "tps": 109.597294576732,
+        "ttft_ms": 3108.391,
+        "prompt": 8192,
+        "cached": 0,
+        "chunks": 196,
+        "tokens": 196,
+        "reason": "length",
+        "accepted": 162,
+        "matching": 1,
+        "rejected": 2,
+        "decode_ms": 1779.241,
+        "status": 200,
+        "characters": 285
+      }
+    ],
+    "off40": [
+      {
+        "cached": 0,
+        "decode_ms": 1622.485,
+        "ttft_ms": 207.099,
+        "reason": "length",
+        "tokens": 196,
+        "accepted": 162,
+        "characters": 285,
+        "status": 200,
+        "tps": 120.186010964662,
+        "chunks": 196,
+        "prompt": 26,
+        "rejected": 0,
+        "matching": 1
+      },
+      {
+        "accepted": 162,
+        "status": 200,
+        "cached": 0,
+        "matching": 1,
+        "ttft_ms": 3135.215,
+        "tps": 110.177770420037,
+        "chunks": 196,
+        "prompt": 8192,
+        "tokens": 196,
+        "decode_ms": 1769.867,
+        "reason": "length",
+        "rejected": 2,
+        "characters": 285
+      }
+    ],
+    "on39": [
+      {
+        "tokens": 196,
+        "matching": 1,
+        "reason": "length",
+        "prompt": 26,
+        "rejected": 0,
+        "cached": 0,
+        "tps": 115.762453071682,
+        "characters": 285,
+        "accepted": 162,
+        "ttft_ms": 215.339,
+        "decode_ms": 1684.484,
+        "status": 200,
+        "chunks": 196
+      },
+      {
+        "rejected": 2,
+        "accepted": 162,
+        "reason": "length",
+        "matching": 1,
+        "decode_ms": 1816.362,
+        "tps": 107.357454075784,
+        "status": 200,
+        "prompt": 8192,
+        "cached": 0,
+        "tokens": 196,
+        "chunks": 196,
+        "characters": 285,
+        "ttft_ms": 3126.484
+      }
+    ],
+    "on40": [
+      {
+        "cached": 0,
+        "ttft_ms": 219.438,
+        "matching": 1,
+        "characters": 285,
+        "chunks": 196,
+        "decode_ms": 1682.558,
+        "reason": "length",
+        "tokens": 196,
+        "rejected": 0,
+        "accepted": 162,
+        "prompt": 26,
+        "tps": 115.894964690667,
+        "status": 200
+      },
+      {
+        "tps": 109.345998777568,
+        "cached": 0,
+        "decode_ms": 1783.33,
+        "tokens": 196,
+        "characters": 285,
+        "prompt": 8192,
+        "matching": 1,
+        "status": 200,
+        "rejected": 2,
+        "accepted": 162,
+        "ttft_ms": 3121.317,
+        "reason": "length",
+        "chunks": 196
+      }
+    ]
+  },
+  "cycles": {
+    "26": {
+      "stage_ms": {
+        "experts": [24.586906903225806, 25.442425999999998, 0.8555190967741915],
+        "projection": [6.840516032258064, 7.005248838709678, 0.1647328064516138],
+        "draft": [4.206018064516129, 4.188515967741936, -0.017502096774192566],
+        "communication": [1.4214307419354837, 1.2008578064516129, -0.2205729354838708],
+        "residual": [3.284468612903226, 2.562654935483871, -0.7218136774193549],
+        "uncovered": [1.9575339677419357, 1.9009092258064515, -0.05662474193548417],
+        "other": [8.304837322580644, 8.112841, -0.19199632258064447],
+        "total": [50.60171164516129, 50.41345377419355, -0.18825787096773894]
+      },
+      "total_ns_31": [1568653061, 1562817067],
+      "total_ns_32": [1627459428, 1622931851],
+      "client_ms_per_step_33": [51.044969696969694, 50.98660606060606]
+    },
+    "8192": {
+      "stage_ms": {
+        "experts": [24.51539729032258, 25.64209535483871, 1.1266980645161304],
+        "projection": [7.010582709677419, 7.219258774193548, 0.20867606451612897],
+        "draft": [4.287660419354839, 4.160914580645161, -0.12674583870967737],
+        "communication": [1.1245708387096776, 1.3288164838709677, 0.20424564516129018],
+        "residual": [3.2811220645161288, 2.6158193225806454, -0.6653027419354833],
+        "uncovered": [1.4094523870967743, 1.143428129032258, -0.26602425806451624],
+        "other": [11.98359193548387, 11.511955548387098, -0.4716363870967726],
+        "total": [53.612377645161295, 53.62228819354839, 0.009910548387097151]
+      },
+      "total_ns_31": [1661983707, 1662290934],
+      "total_ns_32": [1750144508, 1724296853],
+      "client_ms_per_step_33": [55.04127272727273, 54.04030303030303]
+    }
+  },
+  "kernels": {
+    "26": {
+      "pack": {
+        "counts": [86, 3],
+        "ms": [0.6151762258064516, 0.013336774193548387, -0.6018394516129032]
+      },
+      "collapse": {
+        "counts": [88, 8],
+        "ms": [0.38871432258064514, 0.036984774193548384, -0.35172954838709675]
+      },
+      "scatter": {
+        "counts": [86, 6],
+        "ms": [0.31103793548387093, 0.015595354838709677, -0.29544258064516127]
+      },
+      "fused": {
+        "counts": [0, 80],
+        "ms": [0, 0.5409476129032258, 0.5409476129032258]
+      },
+      "mix": {
+        "counts": [86, 86],
+        "ms": [2.770423709677419, 2.1561640967741935, -0.6142596129032256]
+      },
+      "publish": {
+        "counts": [86, 86],
+        "ms": [3.5612273870967743, 3.3346157096774194, -0.22661167741935495]
+      },
+      "wob": {
+        "counts": [40, 40],
+        "ms": [2.3016196129032256, 2.2579983548387097, -0.04362125806451589]
+      },
+      "down": {
+        "counts": [40, 40],
+        "ms": [8.872374774193549, 8.818646387096774, -0.05372838709677552]
+      },
+      "mtp": {
+        "counts": [3, 3],
+        "ms": [0.33441445161290323, 0.33359070967741933, -0.0008237419354839015]
+      },
+      "attention": {
+        "counts": [40, 40],
+        "ms": [2.284154870967742, 2.5312390967741933, 0.2470842258064514]
+      },
+      "gate": {
+        "counts": [40, 40],
+        "ms": [15.714573419354839, 16.623779612903228, 0.909206193548389]
+      },
+      "prefetch": {
+        "counts": [80, 0],
+        "ms": [2.5505083548387097, 0, -2.5505083548387097]
+      }
+    },
+    "8192": {
+      "pack": {
+        "counts": [86, 3],
+        "ms": [0.6065476129032258, 0.011911225806451613, -0.5946363870967741]
+      },
+      "collapse": {
+        "counts": [88, 8],
+        "ms": [0.3791153548387097, 0.033873548387096775, -0.3452418064516129]
+      },
+      "scatter": {
+        "counts": [86, 6],
+        "ms": [0.2807607741935484, 0.016561548387096774, -0.2641992258064516]
+      },
+      "fused": {
+        "counts": [0, 80],
+        "ms": [0, 0.5345930322580645, 0.5345930322580645]
+      },
+      "mix": {
+        "counts": [86, 86],
+        "ms": [2.8070534193548387, 2.213404870967742, -0.5936485483870966]
+      },
+      "publish": {
+        "counts": [86, 86],
+        "ms": [3.286871741935484, 3.482444322580645, 0.19557258064516114]
+      },
+      "wob": {
+        "counts": [40, 40],
+        "ms": [2.287194838709677, 2.2423659677419354, -0.044828870967741796]
+      },
+      "down": {
+        "counts": [40, 40],
+        "ms": [8.836708193548386, 8.842023258064517, 0.005315064516130619]
+      },
+      "mtp": {
+        "counts": [3, 3],
+        "ms": [0.34394838709677417, 0.34327432258064516, -0.0006740645161290026]
+      },
+      "attention": {
+        "counts": [40, 40],
+        "ms": [3.8649042903225808, 3.8023462903225806, -0.06255800000000011]
+      },
+      "gate": {
+        "counts": [40, 40],
+        "ms": [15.678693225806452, 16.800072096774194, 1.1213788709677424]
+      },
+      "prefetch": {
+        "counts": [80, 0],
+        "ms": [2.523716129032258, 0, -2.523716129032258]
+      }
+    }
+  },
+  "historical_short_reference": {
+    "name": "TensorFold 83b5, router counts, 32K pool, single lane",
+    "stage_ms_tf_vs_opt40": {
+      "experts": [22.302966806451614, 25.442425999999998, 3.139459193548383],
+      "projection": [6.778485516129032, 7.005248838709678, 0.2267633225806458],
+      "draft": [3.265554483870968, 4.188515967741936, 0.9229614838709681],
+      "communication": [1.9336319677419356, 1.2008578064516129, -0.7327741612903227],
+      "residual": [1.8426002258064516, 2.562654935483871, 0.7200547096774195],
+      "uncovered": [0.8132335161290323, 1.9009092258064515, 1.0876757096774192],
+      "other": [6.484243258064516, 8.112841, 1.6285977419354838],
+      "total": [43.420715774193546, 50.41345377419355, 6.992738000000003]
+    }
+  },
+  "rotating": {
+    "rows": 6,
+    "unroll": 32,
+    "hb6_jobs": 19,
+    "hb5_jobs": 20,
+    "units": "microseconds per call [HB6, HB5]. Weighted delta in ms per 32 HB6 and 8 HB5 layers. Different HB6 output elements disqualify shared4.",
+    "gate": {
+      "base": [401.229, 377.035],
+      "pad": [400.612, 380.892],
+      "shared4": [411.299, 352.654]
+    },
+    "down": {
+      "base": [211.887, 221.434],
+      "active": [210.849, 218.949],
+      "normal": [212.732, 216.363]
+    },
+    "shared4_diff": [44, 0],
+    "delta_ms": {
+      "pad": 0.011112,
+      "shared4": 0.127192,
+      "active": -0.053096,
+      "normal": -0.013528
+    }
+  },
+  "units": "Seven stages use 31 complete six-row GPU intervals in ms per step. Pairs are [opt39, opt40], triples add opt40 minus opt39. Kernel times include concurrent work. Client interval includes tail. TF uses [TF, opt40, opt40 minus TF]."
+}
