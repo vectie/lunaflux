@@ -1,0 +1,35 @@
+--- a/cmd/deepseek_service/weights.mbt
++++ b/cmd/deepseek_service/weights.mbt
+@@ -4,5 +4,6 @@
+ priv struct GPU {
+   pf : PrefillPlan
+-  dec : DecodePlan
++  mut dec : DecodePlan
++  mut experiment : Int
+   lanes : Array[Map[String, @device.KernelArgument]]
+   mut tier : @tier.Pool?
+--- a/cmd/deepseek_service/main.mbt
++++ b/cmd/deepseek_service/main.mbt
+@@ -87,4 +87,5 @@
+         pf,
+         dec,
++        experiment: 0,
+         tier: None,
+         large: FixedArray::make(width, false),
+--- a/cmd/deepseek_service/pair.mbt
++++ b/cmd/deepseek_service/pair.mbt
+@@ -108,4 +108,14 @@
+   let t0 = if prof { @env.now() } else { 0UL }
+   let pos = history.length()
++  // Private, single-client campaign only. Both ranks see the same first stripe.
++  if pos == 0 {
++    let schedule = [0,1,2,4,1,4,0,2,2,0,4,1,4,2,1,0,0,1,2,4,1,4,0,2,2,0,4,1,4,2,1,0,0,1,2,4,1,4,0,2]
++    guard g.experiment < schedule.length() else { fail("campaign complete") }
++    let mode = schedule[g.experiment]
++    g.experiment += 1
++    g.dec = { ..g.dec, markov_fp8: mode > 0, split_kv: mode.max(1), split_min: 0, }
++    println("campaign trial=\{g.experiment} mode=\{mode}")
++  }
++
+   let lookups = []
+   let dense = if visual.length() > 0 {

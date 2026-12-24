@@ -629,3 +629,16 @@ Documentation-only edits require Markdown and fence checks plus `git diff --chec
 - **Strict package boundaries**: `scheduler/` must never import HTTP, model-family, or device-backend packages, and `internal/cuda/` concrete types must never leak across public APIs. Keep files under 500 lines unless an architecture decision in `docs/DECISIONS.md` justifies an exception.
 - **Evidence scope**: check [STATUS.md](../STATUS.md) and [PLAN.md](../PLAN.md) before citing release readiness. Sealed single-GPU BF16 evidence does not carry over to quantized, tensor-parallel, or newer multi-model diagnostic paths.
 - **Further reading**: see [DEVELOPMENT.md](../DEVELOPMENT.md), [OPERATIONS.md](../OPERATIONS.md), [DEPLOYMENT.md](../DEPLOYMENT.md), and [AGENTS.md](../../AGENTS.md).
+
+## 2026-12-24 · TP2 tiled FP8 Markov and Split-KV sweep
+
+[Measurements, reproduction and seven stages](../DEEPSEEK_1214_FP8_SPLIT_20261224.md).
+Keep six-row four-way K. Markov W2 arrives tiled by half8 vectors. Read that
+layout before quantizing and preserve each 4,040-word shortlist. FP8 saves
+0.145 ms per step in the correction kernels. The single-run aggregate improved
+0.43%, with four of ten lengths faster end to end. Leave Split-KV disabled.
+The effective key count saturates at 640 and explicit splitting lost all ten
+lengths. First-content timing can clip the first draft embed, so classify
+that graph by its last pick before attributing the partial interval.
+Both ranks restored the original service. Public JSON and SSE passed.
+Native 5765/5775, with the same ten GLM fixture failures as the paired baseline.

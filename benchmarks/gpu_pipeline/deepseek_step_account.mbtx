@@ -1,0 +1,484 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// CUPTI times in nanoseconds on a single rank. Never add two rank clocks.
+struct Activity {
+  start : Int64
+  stop : Int64
+  stream : Int32
+  graph : Int32
+  grid : String
+  name : String
+}
+
+///|
+fn read_trace(text : String) -> Array[Activity] raise {
+  let events : Array[Activity] = []
+  for line in text.split("\n") {
+    if line.is_empty() {
+      continue
+    }
+    let fields = line.split(" ").to_array()
+    guard fields.length() >= 9 else { fail("missing activity fields") }
+    let start = @string.parse_int64(fields[0])
+    let stop = @string.parse_int64(fields[1])
+    guard start > 0 && stop >= start else { fail("invalid timestamps") }
+    events.push({
+      start,
+      stop,
+      stream: @string.parse_int(fields[2]),
+      graph: @string.parse_int(fields[4]),
+      grid: "\{fields[5]}x\{fields[6]}x\{fields[7]}",
+      name: fields[8].to_owned(),
+    })
+  }
+  events.sort_by((a, b) => a.start.compare(b.start))
+  events
+}
+
+///|
+fn count_kernels(events : Array[Activity], a : Int64, b : Int64) -> Unit {
+  let totals : Map[String, (Int32, Int64)] = Map([])
+  for e in events {
+    if e.start < a || e.start >= b {
+      continue
+    }
+    let key = "\{e.stream} \{e.graph} \{e.name}"
+    let (count, ns) = totals.get(key).unwrap_or((0, 0L))
+    totals[key] = (count + 1, ns + e.stop - e.start)
+  }
+  let rows = totals.to_array()
+  rows.sort_by((l, r) => r.1.1.compare(l.1.1))
+  for (key, (count, ns)) in rows {
+    println("\{ns} \{count} \{key}")
+  }
+}
+
+///|
+fn draft_activity(k : String) -> String {
+  if k.contains("exl3_linear") || k == "mat_head_tp_5" {
+    return "draft_vocab"
+  }
+  if k.has_prefix("draft_") || k.has_prefix("tri_") || k.has_prefix("klm_") ||
+    k == "quad_nominate" ||
+    k.has_prefix("quad_tail_") ||
+    k.has_prefix("markov_") ||
+    k.contains("ds_markov") ||
+    k.contains("ds_cands") {
+    return "draft_selection"
+  }
+  if k == "tp_roce" || k.has_prefix("tp_sum_") || k == "tp_publish_f32" {
+    return "draft_transport"
+  }
+  if k.contains("l2pace") || k.contains("tfl2pf") {
+    return "draft_prefetch"
+  }
+  "draft_body"
+}
+
+///|
+/// The captured draft graph contains markov_pick_4. The target graph also
+/// prepares MTP input, before collapse. Include that preparation in draft.
+fn lunaflux(e : Activity, draft : Bool, head : Bool) -> String {
+  let k = e.name
+  if k == "verify_descriptor" || k == "tri_control" {
+    return "transport"
+  }
+  if k.has_prefix("nop_gate_") || k.has_prefix("nop_ref_") || k.has_prefix("klm_gate_") || k.has_prefix("tri_gate_") || k.has_prefix("quad_gate_") {
+    return "gate"
+  }
+  if k == "quad_send" {
+    return "transport"
+  }
+  if k.has_prefix("lf_prefetch_") || k.has_prefix("abc_pf_") {
+    return "prefetch"
+  }
+  if draft || k.has_prefix("capture_mean") {
+    return draft_activity(k)
+  }
+  if k == "memcpy" || k == "memset" {
+    return "copy"
+  }
+  if k.has_prefix("gate_split4_") || k.has_prefix("mat_moe_gu_fused_hb") ||
+    k.has_prefix("mat_moe_gu_hb") || k.has_prefix("abc_gu_") {
+    return "gate"
+  }
+  if k.has_prefix("mat_moe_hb") {
+    return "down"
+  }
+  if k.has_prefix("mat_shared_") {
+    return if e.grid.has_prefix("9x") { "shared_gu" } else { "shared_down" }
+  }
+  if k == "combine_tp_shared" {
+    return "merge_down"
+  }
+  if k == "mat_gu_merge_swiglu_transform" {
+    return "merge_gu"
+  }
+  if k.has_prefix("f16mv_router") ||
+    k.contains("select6") || k == "group_experts" ||
+    (k == "transform_h" && e.grid.has_suffix("x14")) {
+    return "route"
+  }
+  if head {
+    return "head"
+  }
+  if k.contains("engram") || k.contains("tp_eng") {
+    return "aux"
+  }
+  // Classify fused TP add + scatter by the output it writes once.
+  // Keep the peer publication and waiting interval in transport.
+  if k == "lf_overlap_mix" || k == "lf_join_mix" ||
+    k == "tp_sum_dec_scatter" || k == "tp_sum_dec_finish_scatter" {
+    return "residual"
+  }
+  if k.has_prefix("tp_") {
+    return "transport"
+  }
+  if k == "collapse" || k.has_prefix("mix") || k.contains("scatter") {
+    return "residual"
+  }
+  if k.contains("attend") || k == "save_kv" || k == "q_norm" || k == "index_key" {
+    return "attention"
+  }
+  if k == "reduce_decode_5120" || k == "abc_reduce_5120" {
+    return "wob"
+  }
+  if k == "reduce_decode_1280" || k == "reduce_decode_512" || k == "abc_reduce_1280" || k == "abc_reduce_512" {
+    return "wqa_kv"
+  }
+  if k == "mat_decode_qb" || k.has_prefix("mat_wqb_tp_") || k == "mat_abc_qb" {
+    return "wqb"
+  }
+  if k.has_prefix("mat_split_") {
+    if e.grid.has_prefix("40x") {
+      return "wob"
+    }
+    if e.grid.has_prefix("8x") {
+      return "woa"
+    }
+    if e.grid.has_prefix("10x") || e.grid.has_prefix("4x") {
+      return "wqa_kv"
+    }
+  }
+  if k.has_prefix("mat_") || k == "transform_h" || k == "f16mv_n" {
+    return "projection"
+  }
+  "other"
+}
+
+///|
+/// The two tensor-parallel ranks overlap. Use rank zero for elapsed time.
+/// Labels are ordered by responsibility. Compute wins over concurrent
+/// communication, then prefetch. Also retain gross times to expose overlap.
+fn tensorfold(e : Activity, draft : Bool) -> String {
+  let k = e.name
+  if e.graph == 0 && draft {
+    return draft_activity(k)
+  }
+  if k.contains("l2pace") || k.contains("tfl2pf") {
+    return "prefetch"
+  }
+  if k == "tp_roce" {
+    return "transport"
+  }
+  if k == "memcpy" || k == "memset" {
+    return "copy"
+  }
+  if k.contains("x3ld_epi_gu_1_2_") {
+    return "gate"
+  }
+  if k.contains("x3ld_epi_dnb_1_2_") {
+    return "down"
+  }
+  if k.contains("dsv41_rg") || k.contains("exl3_experts") {
+    return "route"
+  }
+  if k.contains("exl3_linear") || k.contains("pick_") || k.contains("topk_keys") {
+    return "head"
+  }
+  if k.contains("mhc") || k == "_site" {
+    return "residual"
+  }
+  if k.contains("dense3") {
+    match e.grid {
+      "28x1x1" => return "wqa_kv"
+      "128x1x1" => return "wqb"
+      "32x1x1" => return "woa"
+      "40x1x1" => return "wob"
+      _ => return "projection"
+    }
+  }
+  if k.contains("x3seg") ||
+    k.contains("cublasLt") ||
+    (k.contains("cutlass") && e.grid != "8x100x1") {
+    return "projection"
+  }
+  if k.contains("attn") || k.contains("kv_") {
+    return "attention"
+  }
+  if k.contains("cutlass") ||
+    k == "_fuse_dec" ||
+    k.contains("engram_gate") ||
+    k.contains("gather_cols") {
+    return "aux"
+  }
+  "other"
+}
+
+///|
+fn add_ns(table : Map[String, Int64], key : String, span : Int64) -> Unit {
+  table[key] = table.get(key).unwrap_or(0L) + span
+}
+
+///|
+fn sweep(
+  events : Array[Activity],
+  a : Int64,
+  b : Int64,
+  engine : String,
+  variable? : Bool = false,
+) -> Unit raise {
+  let bounds : Array[(Int64, Int32, Int32)] = []
+  let labels = [
+    "gate", "down", "shared_gu", "shared_down", "merge_gu", "merge_down", "route",
+    "wqa_kv", "wqb", "woa", "wob", "projection", "attention", "head", "aux", "residual",
+    "draft_vocab", "draft_selection", "draft_body", "draft_transport", "draft_prefetch",
+    "other", "transport", "copy", "prefetch", "gap",
+  ]
+  let gross : Map[String, Int64] = Map([])
+  let net : Map[String, Int64] = Map([])
+  let counts : Map[String, Int32] = Map([])
+  let mut draft = false
+  let mut head = false
+  // A verification may have exactly five rows too. Identify the
+  // captured proposal graph by its last pick, independently of height.
+  let proposals_by_graph : Map[Int32, Bool] = Map([])
+  for e in events {
+    if e.name == "markov_pick_4" || e.name == "tri_decide_4" ||
+      e.name == "klm_pick_4" {
+      proposals_by_graph[e.graph] = true
+    }
+  }
+  let mut groups = 0
+  let mut last = 0L
+  let starts : Array[Int64] = []
+  for e in events {
+    if e.stop <= a || e.start >= b {
+      continue
+    }
+    let k = e.name
+    if engine == "tf" {
+      if k == "memset" {
+        draft = true
+      }
+      if k.contains("positions_dev") {
+        groups += 1
+        starts.push(e.start - a)
+      }
+    } else {
+      // The client may receive its first token after this proposal has started.
+      // Classify a partial first graph even when its embed precedes a.
+      if proposals_by_graph.get(e.graph) == Some(true) {
+        draft = true
+      }
+      if k == "embed" {
+        draft = proposals_by_graph.get(e.graph) == Some(true)
+        if !draft {
+          groups += 1
+          starts.push(e.start - a)
+        }
+      }
+      if k == "capture_mean_2" {
+        draft = true
+      }
+      if k == "collapse" && draft && proposals_by_graph.get(e.graph) != Some(true) {
+        draft = false
+        head = true
+      }
+    }
+    let label = if engine == "tf" {
+      tensorfold(e, draft)
+    } else {
+      lunaflux(e, draft, head)
+    }
+    if engine == "lf" && (k == "markov_pick_4" || k == "tri_decide_4" || k == "klm_pick_4") {
+      draft = false
+    }
+    if engine == "lf" && k == "tp_argmax" {
+      head = false
+    }
+    if engine == "tf" && k.contains("ds_cands_merge") {
+      draft = false
+    }
+    let begin = if e.start < a { a } else { e.start }
+    let end = if e.stop > b { b } else { e.stop }
+    if end <= begin {
+      continue
+    }
+    guard labels.search(label) is Some(i) else { fail("unknown group") }
+    counts[label] = counts.get(label).unwrap_or(0) + 1
+    add_ns(gross, label, end - begin)
+    bounds.push((begin, i, 1))
+    bounds.push((end, i, -1))
+    if end > last {
+      last = end
+    }
+  }
+  bounds.sort_by((l, r) => l.0.compare(r.0))
+  let active = Array::make(labels.length(), 0)
+  active[labels.length() - 1] = 1
+  let mut previous = a
+  for (t, i, delta) in bounds {
+    if t > previous {
+      for j, n in active {
+        if n > 0 {
+          add_ns(net, labels[j], t - previous)
+          break
+        }
+      }
+    }
+    active[i] += delta
+    previous = t
+  }
+  add_ns(net, "gap", b - previous)
+  let mut total = 0L
+  for label in labels {
+    let value = net.get(label).unwrap_or(0L)
+    total += value
+    println(
+      "\{label} \{counts.get(label).unwrap_or(0)} \{value} \{gross.get(label).unwrap_or(0L)}",
+    )
+  }
+  guard groups > 0 && (variable || groups == 33) && !draft && !head else {
+    fail("incomplete target or draft sequence")
+  }
+  for key in ["gate", "down", "wqb", "woa", "wob"] {
+    guard counts.get(key) == Some(groups * 40) else {
+      fail("expected 40 layers in every call")
+    }
+  }
+  guard counts.get("wqa_kv") == Some(if engine == "tf" { groups * 40 } else { groups * 80 }) else {
+    fail("unexpected input projections")
+  }
+  guard total == b - a else { fail("time was lost or counted twice") }
+  println("total \{groups} \{total} \{b-last}")
+  println("starts \{starts.map(x => x.to_string()).join(",")}")
+}
+
+///|
+/// Separate view of the 40 FFN windows. This overlaps the activity table.
+/// The boundaries use one rank's clock, not inter-host clock alignment.
+fn expert_windows(
+  events : Array[Activity],
+  a : Int64,
+  b : Int64,
+  engine : String,
+) -> Unit raise {
+  let mut prev = 0L
+  let mut router = 0L
+  let mut gate = 0L
+  let mut finish = 0L
+  let mut count = 0
+  let spans = Array::make(4, 0L)
+  for e in events {
+    if e.start < a || e.start >= b {
+      continue
+    }
+    let k = e.name
+    if k == "tp_roce" || k == "tp_publish_f32" || k == "quad_send" {
+      if router != 0 {
+        guard prev > 0 &&
+          router >= prev &&
+          gate > router &&
+          finish > gate &&
+          // The fused sender immediately follows combine, without a pack
+          // in between. One CUPTI tick of boundary overlap is possible.
+          (e.start >= finish || (k == "quad_send" && finish - e.start <= 32L)) else {
+          fail("unmatched FFN boundary")
+        }
+        spans[0] += router - prev
+        spans[1] += gate - router
+        let cut = if finish > e.start { e.start } else { finish }
+        spans[2] += cut - gate
+        spans[3] += e.start - cut
+        count += 1
+        router = 0L
+      }
+      prev = e.stop
+    }
+    if k == "f16mv_router_96" ||
+      (engine == "tf" && e.graph != 0 && k.contains("dsv41_rg")) {
+      guard router == 0 else { fail("duplicate router") }
+      router = e.start
+    }
+    if router != 0 {
+      if k.has_prefix("mat_moe_gu_hb") ||
+        k.has_prefix("mat_moe_gu_fused_hb") ||
+        k.has_prefix("gate_split4_") ||
+        k.has_prefix("quad_gate_") ||
+        k.has_prefix("tri_gate_") ||
+        k.has_prefix("nop_gate_") || k.has_prefix("nop_ref_") || k.has_prefix("klm_gate_") ||
+        k.has_prefix("abc_gu_") ||
+        k.has_prefix("dsv41_x3ld_epi_gu_1_2_") {
+        gate = e.start
+      }
+      if k == "combine_tp_shared" || k.has_prefix("dsv41_x3ld_epi_dnb_1_2_") {
+        finish = e.stop
+      }
+    }
+  }
+  guard count == 33 * 40 && router == 0 else {
+    fail("expected 33 x 40 complete layers")
+  }
+  println("windows \{count} \{spans.map(x => x.to_string()).join(",")}")
+}
+
+///|
+async fn main {
+  // Each line identifies a separate rank-zero trace and its client window.
+  if @env.args() is [_, "series", index] {
+    for line in @fs.read_file(index).text().split("\n") {
+      if line.is_empty() {
+        continue
+      }
+      let parts = line.split(" ").to_array()
+      guard parts is [file, t0, t1] else { fail("trace.dat first_us end_us") }
+      let a = @string.parse_int64(t0) * 1000L
+      let b = @string.parse_int64(t1) * 1000L
+      guard a < b else { fail("invalid window") }
+      println("result \{file}")
+      sweep(read_trace(@fs.read_file(file.to_owned()).text()), a, b, "lf", variable=true)
+    }
+    return
+  }
+  guard @env.args() is [_, mode, path, t0, t1] else {
+    fail("mode trace.dat first_us end_us")
+  }
+  let a = @string.parse_int64(t0) * 1000L
+  let b = @string.parse_int64(t1) * 1000L
+  let events = read_trace(@fs.read_file(path).text())
+  guard a < b && events.length() > 0 else { fail("empty window or input") }
+  if mode == "tf" || mode == "lf" {
+    expert_windows(events, a, b, mode)
+    sweep(events, a, b, mode)
+  } else if mode == "names" {
+    count_kernels(events, a, b)
+  } else if mode == "rows" {
+    for e in events {
+      if e.start >= a && e.start < b {
+        println(
+          "\{e.start - a} \{e.stop - e.start} \{e.stream} \{e.graph} \{e.grid} \{e.name}",
+        )
+      }
+    }
+  } else {
+    fail("unknown mode")
+  }
+}
