@@ -93,11 +93,12 @@ async fn Verification::next(
   }
   let after_draft = copied == 0 && left > 1 && base > 0
   let fallback = if after_draft {
-    ignore(t.prefetch(history))
     let begin = @env.now()
     let tokens = dspark_draft(
       g,
+      t,
       peer,
+      history,
       token,
       base,
       max_width=g.dec.adaptive_dspark_width(self.last_accepted),

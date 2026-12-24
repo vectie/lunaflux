@@ -87,6 +87,20 @@ fn GPU::pack_prefill(g : GPU) -> Unit raise {
       false,
     )
   }
+  if g.pf.dense_tiles {
+    for m in 0..<3 {
+      for which in ["attn", "ffn"] {
+        let key = "mtp.\{m}.hc_\{which}_fn"
+        if g.regions.get(key) is Some(_) {
+          let dst = "bf16/" + key
+          let size = 24 * 4 * 5120 * 2
+          g.buffer(dst, size)
+          bytes += size.to_int64()
+          g.emit("pack_mix_bf16", 3, [key, dst], 4 * 5120 / 128, 1, false)
+        }
+      }
+    }
+  }
   let q = g.ctx.create_ordered_kernel_executor(
     g.stream,
     g.launches[:],

@@ -186,13 +186,14 @@ async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
     let history = histories[g.lane]
     if (raw_n & 0x20000) != 0 {
       let seed = le(c.read_exactly(4), 0)
+      let q = g.dspark_submit(seed, pos)
       if pos <= history.length() {
         rewind(history, pos)
         history.push(seed)
         ignore(t.prefetch(history))
         ignore(history.pop())
       }
-      finish(g.dspark_submit(seed, pos))
+      finish(q)
       // Consume the paired verification before returning to the socket.
       // After this the very next command may belong to any lane.
       let ids = verify_followup(g.verify_descriptor(b""), g.lane, pos, seed)
@@ -391,7 +392,9 @@ fn draft_depth(bytes : Bytes) -> Int32 {
 ///|
 async fn dspark_draft(
   g : GPU,
+  t : Tables,
   c : @socket.Tcp,
+  history : Array[Int32],
   seed : Int32,
   pos : Int32,
   max_width~ : Int32 = 5,
@@ -404,7 +407,9 @@ async fn dspark_draft(
   let t0 = if prof { @env.now() } else { 0UL }
   try {
     c.write(msg.to_bytes())
-    finish(g.dspark_submit(seed, pos))
+    let q = g.dspark_submit(seed, pos)
+    ignore(t.prefetch(history))
+    finish(q)
   } catch {
     e => {
       println("TP dspark step failed: \{e}")

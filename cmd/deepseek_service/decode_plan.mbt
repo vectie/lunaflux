@@ -111,7 +111,7 @@ fn decode_plan(tp : Bool) -> DecodePlan raise {
     short_idx_skip: tp && env_bool("LUNAFLUX_SHORT_IDX_SKIP", true),
     fused_tp_scatter: tp && env_bool("LUNAFLUX_FUSED_TP_SCATTER", true),
     fused_gate_up: tp && env_bool("LUNAFLUX_FUSED_GATE_UP", false),
-    fused_router_group: tp && env_bool("LUNAFLUX_FUSED_ROUTER_GROUP", true),
+    fused_router_group: tp && env_bool("LUNAFLUX_FUSED_ROUTER_GROUP", false),
     split_kv,
     split_min,
     calibrated: env_bool("LUNAFLUX_CALIBRATED_DEPTH", false),

@@ -33,31 +33,6 @@ fn GPU::project(
   if g.split_k && g.rows <= 6 && n != 129280 {
     if g.tp >= 0 &&
       g.rows == 6 &&
-      slots == 8 &&
-      k == 4096 &&
-      n == 1024 &&
-      w.has_prefix("layers.") &&
-      g.bits.get(w).unwrap_or(10) == 10 {
-      g.emit(
-        "reduce_decode_woa",
-        n / 32,
-        [g.shard, w, "hx", "split", "link"],
-        1,
-        4,
-        false,
-      )
-      g.emit(
-        "mat_decode_finish_woa",
-        n / 128,
-        [g.shard, w, "split", y, "link"],
-        6,
-        4,
-        false,
-      )
-      return
-    }
-    if g.tp >= 0 &&
-      g.rows == 6 &&
       slots == 1 &&
       w.has_prefix("layers.") &&
       g.bits.get(w).unwrap_or(10) == 10 {

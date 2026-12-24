@@ -191,7 +191,7 @@ fn GPU::branch(g : GPU, p : String, which : String) -> Unit raise {
     g.rows <= 6 &&
     g.pf.dense_tiles &&
     g.regions.get(packed) is Some(_) {
-    if g.rows == 6 {
+    if g.rows == 5 || g.rows == 6 {
       guard g.deferred_mix is None else { fail("unjoined coefficient branch") }
       g.deferred_mix = Some(key)
       return

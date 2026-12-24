@@ -122,6 +122,7 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
     ])
     g.exchange_scatter("oa_sum", None)
   }
+  guard g.deferred_mix is None else { fail("unjoined draft coefficients") }
   g.shard = "shard39"
   g.run("collapse", 1, ["x", "mix", "mtp.2.norm.weight", "in"])
   g.run("transform_h", 5120 / 128, [
@@ -175,18 +176,7 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
         reuse=5,
       )
     }
-    if r > 0 {
-      g.emit(
-        "draft_pick_\{r}",
-        1,
-        ["link", "head_out", "draft_ids", "mtp_ids"],
-        1,
-        1,
-        false,
-      )
-    } else {
-      g.run("markov_pick_\{r}", 1, ["link", "head_out", "mtp_ids"], reuse=5)
-    }
+    g.run("markov_pick_\{r}", 1, ["link", "head_out", "mtp_ids"], reuse=5)
   }
   let q = g.ctx.create_ordered_kernel_executor(
     g.stream,
