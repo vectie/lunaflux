@@ -391,9 +391,6 @@ fn GPU::attention(
 ///|
 fn GPU::experts(g : GPU, p : String) -> Unit raise {
   let f = p + "ffn."
-  if g.tp >= 0 && g.rows == 6 && g.dec.prefetch_f {
-    g.emit("lf_prefetch_f", 3, [g.shard, f, f + "gate.weight"], 1, 1, false)
-  }
   g.branch(p, "ffn")
   // Keep the logits in FP32 through selection. Rounding a near tie to
   // BF16 before adding the correction bias changes the expert set.
@@ -420,6 +417,9 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
     )
   }
   let tile = g.pf.expert_tile(g.rows, g.batch.second >= 0)
+  if g.tp >= 0 && g.rows == 6 && g.dec.prefetch_f {
+    g.emit("lf_prefetch_f_sh", 3, [g.shard, f], 1, 1, false)
+  }
   if g.tp >= 0 && g.rows <= 6 && g.dec.fused_router_group {
     g.run(
       "select6_group",

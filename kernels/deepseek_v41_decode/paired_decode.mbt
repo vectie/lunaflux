@@ -46,26 +46,28 @@ fn paired_decode() -> String {
     $|    }
     $|  }
     $|}
-    $|// Side-stream F prefetch (matching TensorFold block_prefetch.zig:50-76):
-    $|// warms router gate.weight (240 x 16 KiB) then interleaves the first 8 x 16 KiB
-    $|// of all 16 K-slices (230,400 B each, HB10 = 5 bits/w) of shared expert 384 Gate/Up.
-    $|OP lf_prefetch_f(const char* b,const Matrix* m,const char* gate_w){
+    $|// Split side-stream F prefetch (zero contention with wo_b and router):
+    $|// 1. lf_prefetch_f_gate runs during wo_b's RoCE exchange_scatter (240 x 16 KiB = 3.75 MiB).
+    $|// 2. lf_prefetch_f_sh runs after f16mv_router_96 during select6_jobs + transform_h
+    $|//    (256 x 16 KiB = 4 MiB, first 8 x 16 KiB of all 16 K-slices of shared expert 384 w1/w3).
+    $|OP lf_prefetch_f_gate(const char* gate_w){
+    $|  if(threadIdx.x)return;
+    $|  unsigned long long at=decode_time();
+    $|  for(int j=blockIdx.x;j<240;j+=gridDim.x){
+    $|    decode_touch(gate_w+(long long)j*16384,16384);
+    $|    at+=112*gridDim.x;
+    $|    while(decode_time()<at){}
+    $|  }
+    $|}
+    $|OP lf_prefetch_f_sh(const char* b,const Matrix* m){
     $|  if(threadIdx.x)return;
     $|  Matrix w1=m[3*384+0], w3=m[3*384+1];
-    $|  bool has_sh=(w1.bits==10 && w3.bits==10);
-    $|  int total=has_sh?496:240;
+    $|  if(w1.bits!=10 || w3.bits!=10)return;
     $|  unsigned long long at=decode_time();
-    $|  for(int j=blockIdx.x;j<total;j+=gridDim.x){
-    $|    const char* src=nullptr;
-    $|    if(j<240){
-    $|      src=gate_w+(long long)j*16384;
-    $|    }else{
-    $|      int i=j-240;
-    $|      int chunk=i>>5, branch=(i>>4)&1, part=i&15;
-    $|      long long tr=branch?w3.tr:w1.tr;
-    $|      src=b+tr+(long long)part*230400+(long long)chunk*16384;
-    $|    }
-    $|    decode_touch(src,16384);
+    $|  for(int i=blockIdx.x;i<256;i+=gridDim.x){
+    $|    int chunk=i>>5, branch=(i>>4)&1, part=i&15;
+    $|    long long tr=branch?w3.tr:w1.tr;
+    $|    decode_touch(b+tr+(long long)part*230400+(long long)chunk*16384,16384);
     $|    at+=112*gridDim.x;
     $|    while(decode_time()<at){}
     $|  }
