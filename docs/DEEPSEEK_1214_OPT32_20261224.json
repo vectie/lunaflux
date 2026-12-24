@@ -1,0 +1,741 @@
+{
+  "title": "DeepSeek V4.1 Flash 1214 opt32, paired GB10",
+  "date": "2026-12-24",
+  "scope": "Two GB10 GPUs on two hosts with RoCE, eight available lanes, one occupied, 524288 input positions, 655360 shared tokens. One fresh load of each build. Diagnostic loopback port, isolated stores, no request queue.",
+  "source": {
+    "opt32": {
+      "git": "caee7120be8dbf3377a57d0a411b61473fc5b6ef",
+      "program": "0b63cb0adbb8e39c9977ed8f53a95ed7488ca89695b88e7fc44781be96dbbe31",
+      "cubin": "68496d7c7a2548a7a6ae7e39439eebf4cea7f148eb85f4cc9f0e74c3fc5d4732",
+      "cuda": "2022b0c7551ff86323b5054f8b1147c7eca969600d9624cd6850b18932918fdd",
+      "ptxas_gate_split4_6": {
+        "registers_per_thread": 80,
+        "smem_bytes": 22320,
+        "spilled_bytes": 0
+      }
+    }
+  },
+  "instrumentation": {
+    "recorder_sha256": "788c7d4206f32e2d199fece867280349c02158dc39f3cabe619938f5eb13472c",
+    "account_sha256": "363293f4dc98ae56fd78818cd37119241803cccd6ac1e6950f1141436f3abac4",
+    "compiler": "CUDA 13.1.115, sm_121a, -O3",
+    "timing": "Rank zero client from send to first nonempty SSE content for TTFT. From there to DONE for decode. Matched rank zero CUPTI time union, series and strict readers. Never add across ranks.",
+    "stages": "Exclusive ms per verification step. ns holds integer totals across the decode window. attention_ns is a subset of other.",
+    "gross": "Per-kernel [calls, inclusive ns] clipped to that window, overlaps possible. Trace digests are for both streams together, rank 0 then rank 1.",
+    "gap_detail": "Within uncovered time. Boundaries are [label, count, ns]. Individual gaps are [left, right, duration ns, end ns from first content]. Median and max describe verify_descriptor to memcpy. Inner median excludes first and last steps.",
+    "idle": "Idle duration measured on rank 0 from SSE DONE to next request. No intermediate HTTP probes. GPU samples taken on rank 1, health checked only after inference."
+  },
+  "workload": {
+    "order": [
+      "opt32"
+    ],
+    "runs_per_config_and_length": 1,
+    "input_tokens": [
+      26,
+      8192
+    ],
+    "decoder": "greedy",
+    "first": "Short counting task, no warmup.",
+    "second": "Reference filler before the same counting task on the same process with no prefix cache hits.",
+    "expected": "285 ASCII characters of comma-separated ascending integers starting at 1",
+    "tokens": 196,
+    "post_first": 195,
+    "steps": 33,
+    "control": "Untraced structured JSON check for the product and 32 integer squares after both streams.",
+    "limitation": "One run per input length and build, in this order. No model warm-up or host page cache reset. The independent idle probes are outside the timing windows. No throughput or concurrency claim beyond the measured stream.",
+    "serialized_bytes": [
+      271,
+      47216
+    ]
+  },
+  "settings": {
+    "markov_fp8": true,
+    "short_idx_skip": true,
+    "fused_tp_scatter": true,
+    "fused_gu": false,
+    "fused_rg": false,
+    "fused_down": false,
+    "fp8_kv": false,
+    "split_kv": 1,
+    "tc_decode_attn": "attend_tc16_fused",
+    "fused_down_epilogue": true,
+    "shared_checkpoint_store": "isolated empty disk and private tmpfs directories",
+    "split_min": 128,
+    "pdl": false,
+    "gpu_draft": false,
+    "l2pf": false,
+    "expert_topp": 1
+  },
+  "groups": {
+    "experts": [
+      "gate",
+      "shared_gu",
+      "merge_gu",
+      "down",
+      "shared_down",
+      "merge_down"
+    ],
+    "projection": [
+      "wqa_kv",
+      "wqb",
+      "woa",
+      "wob",
+      "projection"
+    ],
+    "draft": [
+      "draft_body",
+      "draft_vocab",
+      "draft_selection",
+      "draft_transport",
+      "draft_prefetch"
+    ],
+    "communication": [
+      "transport"
+    ],
+    "residual": [
+      "residual"
+    ],
+    "uncovered": [
+      "gap"
+    ],
+    "other": [
+      "head",
+      "aux",
+      "attention",
+      "route",
+      "prefetch",
+      "copy",
+      "other"
+    ]
+  },
+  "results": {
+    "opt32": {
+      "traces": [
+        {
+          "events": 109921,
+          "dropped": 0,
+          "sha256": "76cdf1eea5fb8a9e50ed8191be66a39351631e93d82c56ec3d005c5a1f720b26"
+        },
+        {
+          "events": 109787,
+          "dropped": 0,
+          "sha256": "fc9cff6c4ceb7f77b412d56af65c35595ac8bc5df97e1336ef7bc3e72137d86f"
+        }
+      ],
+      "short": {
+        "request": {
+          "input": 26,
+          "tokens": 196,
+          "accepted": 162,
+          "rejected": 0,
+          "ttft_ms": 212.2,
+          "decode_ms": 1697.085,
+          "tps": 114.90291,
+          "output_sha256": "487a293a81c715324d03274644496bb20a909487dd11d7a6a1492866382da986",
+          "http": 200,
+          "ordered": true,
+          "reason": "length",
+          "cached": 0
+        },
+        "steps": 33,
+        "median_inner_step_ms": 50.426976,
+        "stages": {
+          "experts": 25.303733,
+          "projection": 7.303124,
+          "draft": 4.115117,
+          "communication": 1.135304,
+          "residual": 2.869185,
+          "uncovered": 2.749604,
+          "other": 7.950751,
+          "total": 51.426818
+        },
+        "ns": {
+          "experts": 835023205,
+          "projection": 241003102,
+          "draft": 135798849,
+          "communication": 37465024,
+          "residual": 94683106,
+          "uncovered": 90736928,
+          "other": 262374786
+        },
+        "attention_ns": 81480928,
+        "experts_ns": {
+          "gate_up": 546866467,
+          "down": 288156738
+        },
+        "gross": {
+          "collapse": [
+            2904,
+            12129120
+          ],
+          "mat_merge": [
+            1935,
+            5048320
+          ],
+          "q_norm": [
+            1419,
+            2461600
+          ],
+          "lf_overlap_mix": [
+            2758,
+            77065730
+          ],
+          "tp_publish_f32": [
+            2838,
+            97079906
+          ],
+          "tp_sum_dec_finish_scatter": [
+            1419,
+            3933248
+          ],
+          "mat_moe_gu_hb8": [
+            99,
+            18923552
+          ],
+          "down_fused_hb8_draft": [
+            99,
+            11205440
+          ],
+          "tp_sum_dec_scatter": [
+            1419,
+            4786848
+          ],
+          "markov_pick_0": [
+            33,
+            550592
+          ],
+          "markov_pick_1": [
+            33,
+            511968
+          ],
+          "markov_pick_2": [
+            33,
+            513600
+          ],
+          "markov_pick_3": [
+            33,
+            505408
+          ],
+          "markov_pick_4": [
+            33,
+            533248
+          ],
+          "verify_descriptor": [
+            66,
+            592480
+          ],
+          "save_kv": [
+            1452,
+            4257280
+          ],
+          "attend_tc16_fused": [
+            1320,
+            74520896
+          ],
+          "mat_split_6_hb10": [
+            1280,
+            22641664
+          ],
+          "select6_jobs": [
+            1320,
+            11368096
+          ],
+          "gate_split4_6": [
+            1024,
+            431834593
+          ],
+          "down_fused_hb6": [
+            1024,
+            226746241
+          ],
+          "gate_split4_5": [
+            256,
+            101754210
+          ],
+          "down_fused_hb5": [
+            256,
+            54628897
+          ],
+          "mat_moe_hb6": [
+            32,
+            4749856
+          ],
+          "combine_tp_shared": [
+            40,
+            61984
+          ],
+          "mat_moe_hb5": [
+            8,
+            1051456
+          ]
+        },
+        "gap_detail": {
+          "largest_single_intervals": [
+            [
+              "begin",
+              "embed",
+              12179698,
+              12179698
+            ],
+            [
+              "memcpy",
+              "embed",
+              10874720,
+              1653064482
+            ],
+            [
+              "memcpy",
+              "embed",
+              10122176,
+              26962098
+            ],
+            [
+              "memcpy",
+              "embed",
+              1282880,
+              277679124
+            ],
+            [
+              "memcpy",
+              "embed",
+              1206272,
+              578682836
+            ]
+          ],
+          "verify_descriptor_to_memcpy": [
+            65,
+            17205984
+          ],
+          "median_ns": 283488,
+          "max_ns": 627008,
+          "largest_by_total_ns": [
+            [
+              "memcpy -> embed",
+              65,
+              51874664
+            ],
+            [
+              "verify_descriptor -> memcpy",
+              65,
+              17205984
+            ],
+            [
+              "begin -> embed",
+              1,
+              12179698
+            ],
+            [
+              "memcpy -> memcpy",
+              230,
+              4292864
+            ],
+            [
+              "verify_descriptor -> end",
+              1,
+              668870
+            ]
+          ]
+        },
+        "expert_windows": 1320,
+        "draft_transport_ns": 3139744,
+        "draft_body_ns": 81152672,
+        "inner_intervals": 31
+      },
+      "long": {
+        "request": {
+          "input": 8192,
+          "tokens": 196,
+          "accepted": 162,
+          "rejected": 2,
+          "ttft_ms": 3149.613,
+          "decode_ms": 1836.846,
+          "tps": 106.16023,
+          "output_sha256": "487a293a81c715324d03274644496bb20a909487dd11d7a6a1492866382da986",
+          "http": 200,
+          "ordered": true,
+          "reason": "length",
+          "cached": 0
+        },
+        "steps": 33,
+        "median_inner_step_ms": 54.062272,
+        "stages": {
+          "experts": 25.601192,
+          "projection": 7.678804,
+          "draft": 4.239013,
+          "communication": 1.384532,
+          "residual": 2.91088,
+          "uncovered": 2.235141,
+          "other": 11.612438,
+          "total": 55.662
+        },
+        "ns": {
+          "experts": 844839323,
+          "projection": 253400539,
+          "draft": 139887423,
+          "communication": 45689567,
+          "residual": 96059039,
+          "uncovered": 73759649,
+          "other": 383210460
+        },
+        "attention_ns": 130847040,
+        "experts_ns": {
+          "gate_up": 553900732,
+          "down": 290938591
+        },
+        "gross": {
+          "collapse": [
+            2904,
+            12304224
+          ],
+          "mat_merge": [
+            2199,
+            5867744
+          ],
+          "q_norm": [
+            1419,
+            2660704
+          ],
+          "lf_overlap_mix": [
+            2838,
+            80977503
+          ],
+          "tp_publish_f32": [
+            2838,
+            107921086
+          ],
+          "tp_sum_dec_finish_scatter": [
+            1419,
+            4071968
+          ],
+          "mat_moe_gu_hb8": [
+            99,
+            19544192
+          ],
+          "down_fused_hb8_draft": [
+            99,
+            11680576
+          ],
+          "tp_sum_dec_scatter": [
+            1419,
+            4972896
+          ],
+          "markov_pick_0": [
+            33,
+            925344
+          ],
+          "markov_pick_1": [
+            33,
+            566176
+          ],
+          "markov_pick_2": [
+            33,
+            622560
+          ],
+          "markov_pick_3": [
+            33,
+            599104
+          ],
+          "markov_pick_4": [
+            33,
+            606464
+          ],
+          "verify_descriptor": [
+            66,
+            599424
+          ],
+          "save_kv": [
+            1452,
+            4227328
+          ],
+          "attend_tc16_fused": [
+            1320,
+            123816608
+          ],
+          "mat_split_6_hb10": [
+            1280,
+            21259391
+          ],
+          "select6_jobs": [
+            1320,
+            11342207
+          ],
+          "gate_split4_6": [
+            1024,
+            435006429
+          ],
+          "down_fused_hb6": [
+            1024,
+            227697215
+          ],
+          "gate_split4_5": [
+            256,
+            102239455
+          ],
+          "down_fused_hb5": [
+            256,
+            54823680
+          ],
+          "mat_shared_5_hb10": [
+            80,
+            2764640
+          ],
+          "mat_moe_hb6": [
+            32,
+            5962208
+          ],
+          "combine_tp_shared": [
+            40,
+            82336
+          ],
+          "mat_moe_hb5": [
+            8,
+            1360224
+          ]
+        },
+        "gap_detail": {
+          "largest_single_intervals": [
+            [
+              "memcpy",
+              "embed",
+              11221317,
+              16512042
+            ],
+            [
+              "memcpy",
+              "embed",
+              10850687,
+              1782540984
+            ],
+            [
+              "verify_descriptor",
+              "memcpy",
+              9746016,
+              1435271324
+            ],
+            [
+              "memcpy",
+              "embed",
+              1063648,
+              997536576
+            ],
+            [
+              "memcpy",
+              "embed",
+              1050016,
+              1659370522
+            ]
+          ],
+          "verify_descriptor_to_memcpy": [
+            65,
+            12432064
+          ],
+          "median_ns": 36448,
+          "max_ns": 9746016,
+          "largest_by_total_ns": [
+            [
+              "memcpy -> embed",
+              65,
+              51368612
+            ],
+            [
+              "verify_descriptor -> memcpy",
+              65,
+              12432064
+            ],
+            [
+              "memcpy -> memcpy",
+              230,
+              4525056
+            ],
+            [
+              "verify_descriptor -> end",
+              1,
+              543384
+            ],
+            [
+              "tp_argmax -> memcpy",
+              33,
+              504032
+            ]
+          ]
+        },
+        "expert_windows": 1320,
+        "draft_transport_ns": 2674592,
+        "draft_body_ns": 84091360,
+        "inner_intervals": 31
+      },
+      "quality": {
+        "out": 73,
+        "reason": "stop",
+        "accepted": 58,
+        "input": 45,
+        "match": 1,
+        "time_ms": 1034,
+        "body_sha": "f2751b0e6d83da1be7ecaddaa834943c4e8fc4c22a9d0d15ddd9e30a9b96ea8d",
+        "rejected": 12
+      },
+      "idle": {
+        "probe": "Same 26-token input, cache_prompt=false, max_tokens=4, same processes, rank-0 loopback. No model traffic between probes.",
+        "client_idle_s": 61.812835,
+        "coordinator_lower_bound_s": 61.4961,
+        "before": {
+          "http_or_client_status": 200,
+          "tokens": 4,
+          "accepted": 2,
+          "rejected": 0,
+          "ascii_sha256": "b59e0e2bea083927aa2636fe26d63578bc2a87fdc8262231a3cb6d419293abd6",
+          "matching": 1,
+          "done": true,
+          "ttft_ms": 190.949,
+          "decode_ms": 46.5
+        },
+        "after": {
+          "http_or_client_status": 200,
+          "tokens": 4,
+          "accepted": 2,
+          "rejected": 0,
+          "ascii_sha256": "b59e0e2bea083927aa2636fe26d63578bc2a87fdc8262231a3cb6d419293abd6",
+          "matching": 1,
+          "done": true,
+          "ttft_ms": 195.372,
+          "decode_ms": 47.263
+        },
+        "rank1_samples": 55,
+        "rank1_util_pct_first_18": [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "rank1_clock_mhz_first_12": [
+          2424,
+          2398,
+          2398,
+          2398,
+          2398,
+          2398,
+          2398,
+          2398,
+          2398,
+          2398,
+          2398,
+          2398
+        ],
+        "rank1_first_gone_after_sampling_s": null,
+        "rank1_pid_continuous": true,
+        "rank0_pid_continuous": true,
+        "rank1_after_first_nonzero_util_samples": 0,
+        "rank1_alive_at_20_40_60_seconds": [
+          true,
+          true,
+          true
+        ],
+        "peer_health_probes_before_idle_retry": 0
+      },
+      "serving_lanes": {
+        "short": 1,
+        "long": 1,
+        "idle_before": 1,
+        "idle_after": 1
+      },
+      "fault_checks": {
+        "health_probe_order": [
+          "after idle recovery",
+          "after disconnect recovery",
+          "after stopping the temporary peer"
+        ],
+        "probes": [
+          {
+            "path": "health",
+            "expected": 200,
+            "observed": 200,
+            "reason": "-",
+            "elapsed_ms": 1.397
+          },
+          {
+            "path": "healthz",
+            "expected": 200,
+            "observed": 200,
+            "reason": "-",
+            "elapsed_ms": 0.645
+          },
+          {
+            "path": "health",
+            "expected": 200,
+            "observed": 200,
+            "reason": "-",
+            "elapsed_ms": 2.818
+          },
+          {
+            "path": "healthz",
+            "expected": 200,
+            "observed": 200,
+            "reason": "-",
+            "elapsed_ms": 1.835
+          },
+          {
+            "path": "health",
+            "expected": 503,
+            "observed": 503,
+            "reason": "tp_peer_down",
+            "elapsed_ms": 1.054
+          },
+          {
+            "path": "healthz",
+            "expected": 503,
+            "observed": 503,
+            "reason": "tp_peer_down",
+            "elapsed_ms": 0.273
+          }
+        ],
+        "after_disconnect": {
+          "client_disconnected_after_chunks": 8,
+          "initial_done": false,
+          "wait_s": 17,
+          "http": 200,
+          "matching": true,
+          "done": true,
+          "ttft_ms": 187.862,
+          "decode_ms": 47.196,
+          "server_write_failed": "Broken pipe"
+        },
+        "status_endpoint_after_peer_stop": null,
+        "status_probe_note": "After temporary peer stop, health and healthz both completed. An additional capacity-only /status check did not run due to the probe working directory. Its result is unknown."
+      }
+    }
+  },
+  "tf": {
+    "reference": "DEEPSEEK_1214_STEP_ACCOUNT_20261224.json",
+    "scope": "Archived short input, not rerun. 32768 pool, one lane. No matching 8192 reference.",
+    "steps": 33,
+    "decode_tok_per_s": 134.4267629208247,
+    "stages": {
+      "experts": 22.260582,
+      "projection": 6.800056,
+      "draft": 3.347586,
+      "communication": 2.255943,
+      "residual": 1.819216,
+      "uncovered": 1.141501,
+      "other": 6.332814,
+      "total": 43.95769696969697
+    }
+  },
+  "references": {
+    "prior": "DEEPSEEK_1214_OPT30_OPT31_20261224.json",
+    "note": "Previous paired GB10 run, same request bytes, recorder and accounting. Both baselines frozen."
+  }
+}

@@ -1,5 +1,19 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-24 · opt32 paired GB10, idle recovery
+
+[Performance and fault checks](../DEEPSEEK_1214_OPT32_20261224.md).
+
+Short and 8K single-stream decode reached 114.90 and 106.16 tokens/s.
+The 61.813 s compact-lane idle check passed with the same two workers.
+After disconnecting on the eighth text chunk, the next request also passed.
+Stopping only the experimental peer gave 503 tp_peer_down on both health
+paths. Do not issue health probes during the idle interval. The new PING
+can itself end a pending RoCE wait and mask a missing release. Check the
+next inference first. Keep capacity probes separate and run them from the
+runtime directory. A post-stop capacity query failed before send due to
+the probe working directory.
+
 ## 2026-12-24 · opt31 idle failure on paired GB10
 
 [Single-pass measurements and recovery evidence](../DEEPSEEK_1214_OPT30_OPT31_20261224.md).
