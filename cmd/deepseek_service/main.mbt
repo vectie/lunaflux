@@ -168,6 +168,7 @@ async fn main {
         gpu.pack_prefill()
         gpu.prepare_paired_decode()
         gpu.pack_decode()
+        gpu.precapture_decode(rank)
         println(
           "runtime plan lanes=\{width} input=\{INPUT_LIMIT} paged=\{gpu.tier is Some(_)} dense=\{pf.dense_tiles} replay=\{pf.replay}",
         )

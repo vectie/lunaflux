@@ -359,7 +359,8 @@ fn paired_decode() -> String {
     $|}
     $|
     $|// Split a 5120-column dot into four independent 1280-column blocks.
-    $|// Four warps within each block each perform twenty k16 iterations.
+    $|// Partition N=128 across 4 warps (2 N-tiles/warp) via prefetch_dot<HB,4,false>:
+    $|// 2x deeper prefetch (pd=4), zero z[4][6][128] smem, 2x higher SM occupancy.
     $|template<int HB>
     $|__device__ __forceinline__ void gate_routed(
     $|    const char* b,const Matrix* m,const int* ue,const int* count,
@@ -368,70 +369,26 @@ fn paired_decode() -> String {
     $|  if(e<0)return;
     $|  Matrix mat=m[3*e+branch];
     $|  if(mat.bits!=HB)return;
-    $|  int warp=threadIdx.x/32,lane=threadIdx.x%32,g=lane/4,t=lane%4;
+    $|  int warp=threadIdx.x>>5, lane=threadIdx.x&31, g=lane>>2, t=lane&3;
     $|  __shared__ int rows[8],slots[8],offset[8];
     $|  int n=load_members(count,members,job,branch,rows,slots,offset);
-    $|  constexpr int words=HB*4, vectors=8*words/4, lines=(vectors+31)/32;
-    $|  constexpr int pitch=1152/16*words;
-    $|  const auto tr=(const unsigned*)(b+mat.tr)+(part*80+warp*20)*pitch+blockIdx.x*(8*words);
-    $|  const auto x=g<n?hx+(long long)offset[g]*H+1280*part+320*warp+2*t:nullptr;
-    $|  __shared__ __align__(16) unsigned stage[4][8*words];
-    $|  unsigned long long cold,hot;
-    $|  asm("createpolicy.fractional.L2::evict_first.b64 %0, 1.0;":"=l"(cold));
-    $|  asm("createpolicy.fractional.L2::evict_last.b64 %0, 1.0;":"=l"(hot));
-    $|  uint4 cache[2][lines];
-    $|  unsigned a[2],c[2];
-    $|  auto issue=[&](int z,int k){
-    $|    #pragma unroll
-    $|    for(int i=0;i<lines;i++)if(32*i+lane<vectors){
-    $|      auto &v=cache[z][i];
-    $|      asm volatile("ld.global.nc.L1::no_allocate.L2::cache_hint.v4.u32 {%0,%1,%2,%3},[%4],%5;"
-    $|         :"=r"(v.x),"=r"(v.y),"=r"(v.z),"=r"(v.w):"l"(tr+k*pitch+4*(i*32+lane)),"l"(cold));
-    $|    }
-    $|    a[z]=c[z]=0;
-    $|    if(x){
-    $|      asm volatile("ld.global.L2::cache_hint.u32 %0,[%1],%2;":"=r"(a[z]):"l"(x+16*k),"l"(hot));
-    $|      asm volatile("ld.global.L2::cache_hint.u32 %0,[%1],%2;":"=r"(c[z]):"l"(x+16*k+8),"l"(hot));
-    $|    }
-    $|  };
-    $|  float acc[8][4]={};
-    $|  issue(0,0);issue(1,1);
-    $|  #pragma unroll 1
-    $|  for(int step=0;step<20;step+=2){
-    $|    #pragma unroll
-    $|    for(int z=0;z<2;z++){
-    $|      __syncwarp();
-    $|      #pragma unroll
-    $|      for(int i=0;i<lines;i++)if(32*i+lane<vectors)
-    $|        reinterpret_cast<uint4*>(stage[warp])[32*i+lane]=cache[z][i];
-    $|      unsigned v=a[z],w=c[z];
-    $|      if(step+2<20)issue(z,step+z+2);
-    $|      __syncwarp();
-    $|      #pragma unroll
-    $|      for(int j=0;j<8;j++){
-    $|        unsigned f[4];Packet<HB>(stage[warp]+words*j,lane).fragments(f);
-    $|        asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 "
-    $|           "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};"
-    $|           :"+f"(acc[j][0]),"+f"(acc[j][1]),"+f"(acc[j][2]),"+f"(acc[j][3])
-    $|           :"r"(f[0]),"r"(f[2]),"r"(f[1]),"r"(f[3]),"r"(v),"r"(w));
-    $|      }
-    $|    }
-    $|  }
-    $|  // Store by logical row instead of by expert. Another CTA owns the activation.
-    $|  __shared__ float z[4][6][128];
+    $|  constexpr int words=HB*4, nt=1152/16;
+    $|  const unsigned* tr=reinterpret_cast<const unsigned*>(b+mat.tr)+((long long)(part*80)*nt+blockIdx.x*8+warp*2)*words;
+    $|  const __half* x=g<n?hx+(long long)offset[g]*H+1280*part:nullptr;
+    $|  float d[2][4]={};
+    $|  prefetch_dot<HB,4,false>(tr,x,nt,80,d);
     $|  #pragma unroll
-    $|  for(int r=0;r<2;r++)if(2*t+r<n){
-    $|    #pragma unroll
-    $|    for(int j=0;j<8;j++){
-    $|      z[warp][2*t+r][16*j+g]=acc[j][r];
-    $|      z[warp][2*t+r][16*j+8+g]=acc[j][r+2];
+    $|  for(int ti=0;ti<2;ti++){
+    $|    int c0=blockIdx.x*128+(warp*2+ti)*16+g;
+    $|    int r0=2*t, r1=r0+1;
+    $|    if(r0<n){
+    $|      out[(offset[r0]*4+part)*1152+c0]=d[ti][0];
+    $|      out[(offset[r0]*4+part)*1152+c0+8]=d[ti][2];
     $|    }
-    $|  }
-    $|  __syncthreads();
-    $|  for(int r=0;r<n;r++){
-    $|    int c=threadIdx.x;
-    $|    float v=z[0][r][c]+z[1][r][c]+z[2][r][c]+z[3][r][c];
-    $|    out[(offset[r]*4+part)*1152+blockIdx.x*128+c]=v;
+    $|    if(r1<n){
+    $|      out[(offset[r1]*4+part)*1152+c0]=d[ti][1];
+    $|      out[(offset[r1]*4+part)*1152+c0+8]=d[ti][3];
+    $|    }
     $|  }
     $|}
     $|
