@@ -1,13 +1,14 @@
-# DeepSeek 1214 · 2026-12-24 线上源码
+# DeepSeek 1214 · 2026-12-25 线上源码
 
-双机在服版本对应 `85781d4fbb1751673b66e5ca1b55d3fcdda44c32`，采用 LFV9 和四路 K 分块。
-后续合入的 FP8 Markov、可选 Split-KV 与 opt26 在 `main` 上。本次核对未切换服务。
+双机在服 opt45 对应 `9b354c0ecf190407e79169d54e17435517d56e1f`，HB5、HB6 和 HB8 Down 预取深度均为 4。
+启用 FP8 Markov、BF16 KV、Split-KV 和共享专家预取。保留 8 路、512K 输入与共享 KV。
+[同题对照与选择依据](DEEPSEEK_1214_HB6_DOWN_20261225.md)记录了只缩短 HB6 的实验。补丁未进入在服版本。
 
 ## 从在服版本修改
 
 ```sh
 git fetch origin --tags
-git worktree add -b fix/paired ../flux-paired refs/tags/production/deepseek-1214-a788c00e
+git worktree add -b fix/paired ../flux-paired refs/tags/production/deepseek-1214-43bc7256
 cd ../flux-paired
 git rev-parse HEAD
 moon build cmd/deepseek_service --target native --release --deny-warn
@@ -19,15 +20,24 @@ moon build cmd/deepseek_service --target native --release --deny-warn
 ```sh
 out=$(mktemp -d)
 exe=_build/native/release/build/cmd/deepseek_service/deepseek_service.exe
-"$exe" export "$out/decode.cu"
-nvcc -O3 -std=c++17 -arch=sm_121a -cubin --ptxas-options=-v "$out/decode.cu" -o "$out/decode.cubin"
-sha256sum "$out/decode.cubin"
+exe="$PWD/$exe"
+(cd "$out" && "$exe" export opt45.cu && nvcc -O3 -arch=sm_121a -cubin -Xptxas=-v -o opt45.cubin opt45.cu)
+sha256sum "$out/opt45.cubin"
 ```
 
 ## 验证范围
 
-本次从标签源码重建的服务程序与设备模块均匹配两台在服机器。
-下面的第一项是 **AArch64 部署程序**，上面的本机导出程序只用于生成 CUDA 源码。
+在 .191 的 `lf-opt45-1214-0252` 构建并保留了本次发布的两个文件。双机进程的程序摘要、服务配置和内核均与原版 opt45 的[实测文件](DEEPSEEK_1214_OPT45_20261225.json)对应。
+第一项是 **AArch64 部署程序**，上面的本机导出程序只用于生成 CUDA 源码。复现部署程序还需对应的交叉编译与原生链接环境。
+
+```text
+43bc7256a0b13023b782e055879f041cb1c5659d0971a5aa71203cd3f2717658  opt45-serve
+e844228b100786578b638602500e974e3c7791b63da714c54b7bcdb7c8b884f2  opt45.cubin
+```
+
+## 2026-12-24 回滚版本
+
+标签 `production/deepseek-1214-a788c00e` 对应 `85781d4fbb1751673b66e5ca1b55d3fcdda44c32`。以下编译参数和校验记录仅适用于回滚版。旧 KV 目录与新版本分离。
 
 ```text
 a788c00e7f996eaf4022033cd4796c303d3591cdf311d0038f55d0bf85deb8de  deepseek_service

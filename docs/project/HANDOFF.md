@@ -1,5 +1,14 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-25 · opt45 selected after HB6-only Down test
+
+[Paired results and reproducible patch](../DEEPSEEK_1214_HB6_DOWN_20261225.md).
+Keep HB5/6/8 at depth 4. Depth 2 on HB6 cut registers from 64 to 60,
+but 32 calls in a full step cost an extra 0.051 ms short and 0.034 ms
+at 8K. Short communication and uncovered time masked this in the trace.
+Use the uninstrumented client timings to choose between builds. The
+[deployed tag and rollback hashes](../PRODUCTION_SOURCE.md) cover both ranks.
+
 ## 2026-12-25 · opt45 routed Down depth on .176
 
 [One paired rotation per shape](../DEEPSEEK_1214_OPT45_20261225.md).
