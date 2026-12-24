@@ -75,7 +75,18 @@ async fn serve(
         }
       }
       match (req.meth, req.path) {
-        (Get, "/health" | "/healthz") => reply(c, 200, { "status": "ok" })
+        (Get, "/health" | "/healthz") => {
+          let ok = if g.tp == 0 && g.share.active == 0 {
+            g.ping_peer()
+          } else {
+            g.peer_healthy
+          }
+          if ok {
+            reply(c, 200, { "status": "ok" })
+          } else {
+            reply(c, 503, { "status": "unhealthy", "reason": "tp_peer_down" })
+          }
+        }
         (Get, "/status") =>
           reply(
             c,

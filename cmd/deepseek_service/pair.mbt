@@ -391,6 +391,7 @@ async fn verify_rows(
     stage_local(g, t, history, ids, head, visual, depth~, ahead~, spill~)
     if after_draft {
       g.roce_wait = true
+      g.roce_since = @env.now()
     }
   } catch {
     e => {

@@ -154,12 +154,49 @@ async fn GPU::control(
 }
 
 ///|
+const PING : Int32 = 99
+
+///|
+async fn GPU::ping_peer(g : GPU) -> Bool {
+  if !g.peer_healthy {
+    return false
+  }
+  if g.tp != 0 {
+    return true
+  }
+  guard g.channel is Some(c) else { return false }
+  g.step.acquire()
+  defer g.step.release()
+  try {
+    g.exit_roce_wait()
+    let msg = @buffer.Buffer()
+    msg.write_int_le(PING)
+    msg.write_int_le(lane_word(0, 0))
+    c.write(msg.to_bytes())
+    let ok = c.read_exactly(2) == b"OK"
+    if !ok {
+      g.peer_healthy = false
+    }
+    ok
+  } catch {
+    _ => {
+      g.peer_healthy = false
+      false
+    }
+  }
+}
+
+///|
 async fn GPU::control_peer(
   g : GPU,
   c : @socket.Tcp,
   op : Int32,
   history : Array[Int32],
 ) -> Unit {
+  if op == PING {
+    c.write(b"OK")
+    return
+  }
   guard g.tier is Some(_) else { fail("paging disabled") }
   let data = c.read_exactly(8)
   let id = le(data, 0)
@@ -304,6 +341,16 @@ async fn GPU::release_request(g : GPU, lane : Int32) -> Unit {
     g.enter(lane)
     defer g.step.release()
     g.control(RELEASE, 0, 0)
+  } else if g.roce_wait {
+    g.enter(lane)
+    defer g.step.release()
+    g.exit_roce_wait() catch {
+      e => {
+        g.peer_healthy = false
+        println("TP RoCE release failed: \{e}")
+        @env.exit(1)
+      }
+    }
   }
 }
 

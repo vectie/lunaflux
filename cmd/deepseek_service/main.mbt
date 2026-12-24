@@ -135,6 +135,8 @@ async fn main {
         layer_id: 0,
         deferred_mix: None,
         roce_wait: false,
+        roce_since: 0UL,
+        peer_healthy: true,
         regions: Map([]),
         functions: Map([]),
       }
@@ -184,6 +186,7 @@ async fn main {
             if gpu.tier is Some(_) {
               group.spawn_bg(() => gpu.expire_loop(), no_wait=true)
             }
+            group.spawn_bg(() => gpu.roce_idle_loop(), no_wait=true)
             serve(gpu, tables, spec, addr, port)
           })
         } else {

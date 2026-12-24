@@ -375,10 +375,7 @@ fn paired_decode() -> String {
     $|  constexpr int pitch=1152/16*words;
     $|  const auto tr=(const unsigned*)(b+mat.tr)+(part*80+warp*20)*pitch+blockIdx.x*(8*words);
     $|  const auto x=g<n?hx+(long long)offset[g]*H+1280*part+320*warp+2*t:nullptr;
-    $|  __shared__ union __align__(16) {
-    $|    unsigned stage[4][8*words];
-    $|    float z[2][6][128];
-    $|  } smem;
+    $|  __shared__ __align__(16) unsigned stage[4][8*words];
     $|  unsigned long long cold,hot;
     $|  asm("createpolicy.fractional.L2::evict_first.b64 %0, 1.0;":"=l"(cold));
     $|  asm("createpolicy.fractional.L2::evict_last.b64 %0, 1.0;":"=l"(hot));
@@ -406,13 +403,13 @@ fn paired_decode() -> String {
     $|      __syncwarp();
     $|      #pragma unroll
     $|      for(int i=0;i<lines;i++)if(32*i+lane<vectors)
-    $|        reinterpret_cast<uint4*>(smem.stage[warp])[32*i+lane]=cache[z][i];
+    $|        reinterpret_cast<uint4*>(stage[warp])[32*i+lane]=cache[z][i];
     $|      unsigned v=a[z],w=c[z];
     $|      if(step+2<20)issue(z,step+z+2);
     $|      __syncwarp();
     $|      #pragma unroll
     $|      for(int j=0;j<8;j++){
-    $|        unsigned f[4];Packet<HB>(smem.stage[warp]+words*j,lane).fragments(f);
+    $|        unsigned f[4];Packet<HB>(stage[warp]+words*j,lane).fragments(f);
     $|        asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 "
     $|           "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};"
     $|           :"+f"(acc[j][0]),"+f"(acc[j][1]),"+f"(acc[j][2]),"+f"(acc[j][3])
@@ -420,33 +417,20 @@ fn paired_decode() -> String {
     $|      }
     $|    }
     $|  }
-    $|  // Store by logical row into half-size unioned z[2][6][128] (saves 9.2 KB smem -> 6 CTAs/SM).
-    $|  __syncthreads();
-    $|  if(warp<2){
+    $|  // Store by logical row instead of by expert. Another CTA owns the activation.
+    $|  __shared__ float z[4][6][128];
+    $|  #pragma unroll
+    $|  for(int r=0;r<2;r++)if(2*t+r<n){
     $|    #pragma unroll
-    $|    for(int r=0;r<2;r++)if(2*t+r<n){
-    $|      #pragma unroll
-    $|      for(int j=0;j<8;j++){
-    $|        smem.z[warp][2*t+r][16*j+g]=acc[j][r];
-    $|        smem.z[warp][2*t+r][16*j+8+g]=acc[j][r+2];
-    $|      }
-    $|    }
-    $|  }
-    $|  __syncthreads();
-    $|  if(warp>=2){
-    $|    #pragma unroll
-    $|    for(int r=0;r<2;r++)if(2*t+r<n){
-    $|      #pragma unroll
-    $|      for(int j=0;j<8;j++){
-    $|        smem.z[warp-2][2*t+r][16*j+g]+=acc[j][r];
-    $|        smem.z[warp-2][2*t+r][16*j+8+g]+=acc[j][r+2];
-    $|      }
+    $|    for(int j=0;j<8;j++){
+    $|      z[warp][2*t+r][16*j+g]=acc[j][r];
+    $|      z[warp][2*t+r][16*j+8+g]=acc[j][r+2];
     $|    }
     $|  }
     $|  __syncthreads();
     $|  for(int r=0;r<n;r++){
     $|    int c=threadIdx.x;
-    $|    float v=smem.z[0][r][c]+smem.z[1][r][c];
+    $|    float v=z[0][r][c]+z[1][r][c]+z[2][r][c]+z[3][r][c];
     $|    out[(offset[r]*4+part)*1152+blockIdx.x*128+c]=v;
     $|  }
     $|}

@@ -32,6 +32,8 @@ priv struct GPU {
   mut layer_id : Int32
   mut deferred_mix : String?
   mut roce_wait : Bool
+  mut roce_since : UInt64
+  mut peer_healthy : Bool
   buffers : Map[String, @device.Allocation]
   bits : Map[String, Int32]
 }

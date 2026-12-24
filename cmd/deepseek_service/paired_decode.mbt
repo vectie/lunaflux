@@ -83,6 +83,29 @@ fn GPU::exit_roce_wait(g : GPU) -> Unit raise {
 }
 
 ///|
+/// Safety watchdog: if Rank 1 has been parked in the RoCE spin-wait for >= 2s
+/// (e.g., slow HTTP client backpressure mid-stream), return it to TCP idle well
+/// before the 30B-cycle (~12.1s) GPU watchdog can fire.
+async fn GPU::roce_idle_loop(g : GPU) -> Unit {
+  while true {
+    @async.sleep(1000)
+    if g.roce_wait && @env.now() - g.roce_since >= 2000UL {
+      g.step.acquire()
+      defer g.step.release()
+      if g.roce_wait && @env.now() - g.roce_since >= 2000UL {
+        g.exit_roce_wait() catch {
+          e => {
+            g.peer_healthy = false
+            println("TP RoCE idle watchdog failed: \{e}")
+            @env.exit(1)
+          }
+        }
+      }
+    }
+  }
+}
+
+///|
 fn verify_followup(
   msg : Bytes,
   lane : Int32,

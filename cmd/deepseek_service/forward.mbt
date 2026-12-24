@@ -164,7 +164,7 @@ fn GPU::exchange_scatter(g : GPU, key : String, weight : String?) -> Unit raise 
           "x",
           "mix",
         ])
-      None => g.run("tp_sum_dec_scatter", 10, ["tp_rx", key, "x", "mix"])
+      None => g.run("tp_sum_dec_scatter", 20, ["tp_rx", key, "x", "mix"])
     }
   } else {
     g.exchange("tp_sum", key)
