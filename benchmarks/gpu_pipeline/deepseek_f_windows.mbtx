@@ -47,10 +47,12 @@ fn split_window(
 ///|
 async fn main {
   guard @env.args() is [_, flag, rows] &&
-    (flag == "on" || flag == "off" || flag == "split") else {
-    fail("on|off|split rows.dat")
+    (flag == "on" || flag == "off" || flag == "split" || flag == "shared") else {
+    fail("on|off|split|shared rows.dat")
   }
-  let split = flag == "split"
+  // Shared-only retains the split table schema with an empty Gate window.
+  let split = flag == "split" || flag == "shared"
+  let has_first = flag == "on" || flag == "split"
   let fetch : Array[Span] = []
   let shared : Array[Span] = []
   let mix : Array[Span] = []
@@ -85,8 +87,12 @@ async fn main {
     match op {
       "lf_prefetch_f" | "lf_prefetch_f_gate" | "lf_prefetch_f_sh" => {
         guard grid == "3x1x1" else { fail("unexpected prefetch grid") }
-        let expected = if op == "lf_prefetch_f" { "on" } else { "split" }
-        guard flag == expected else { fail("unexpected F prefetch mode") }
+        let expected = match op {
+          "lf_prefetch_f" => flag == "on"
+          "lf_prefetch_f_gate" => flag == "split"
+          _ => split
+        }
+        guard expected else { fail("unexpected F prefetch mode") }
         if op == "lf_prefetch_f_sh" {
           shared.push(span)
         } else {
@@ -113,7 +119,7 @@ async fn main {
         wob.length() == n &&
         router.length() == n &&
         gate.length() == n &&
-        fetch.length() == (if flag == "off" { 0 } else { n }) &&
+        fetch.length() == (if has_first { n } else { 0 }) &&
         (
           !split ||
           (
@@ -130,7 +136,7 @@ async fn main {
   }
   guard steps == 32 &&
     down.length() == steps * 40 &&
-    fetch.length() == (if flag == "off" { 0 } else { steps * 40 }) &&
+    fetch.length() == (if has_first { steps * 40 } else { 0 }) &&
     shared.length() == (if split { steps * 40 } else { 0 }) else {
     fail("expected 32 complete six-row verifications")
   }
@@ -154,7 +160,7 @@ async fn main {
       fail("inconsistent layer order")
     }
     let empty = Span::{ start: 0L, stop: 0L, stream: "", }
-    let f = if flag != "off" {
+    let f = if has_first {
       guard fetch[i].stream != g.stream && fetch[i].stream != w.stream else {
         fail("prefetch did not use a separate stream")
       }

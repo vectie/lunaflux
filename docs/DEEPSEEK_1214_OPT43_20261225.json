@@ -1,0 +1,1039 @@
+{
+  "date": "2026-12-25",
+  "model": "deepseek-v4.1-flash-1214",
+  "source": "66eeeb325f9ddfcc0838ffa42f37d0b6554bf4c9",
+  "baseline": "d313722b78e280f963c9ebcbbb22d941f5e070f0",
+  "conditions": "TP2 GB10, RoCE, 8 lanes, 524288 input limit, 655360 shared tokens, FP8 Markov, BF16 KV, Split-KV=1. F disabled on opt40, shared-only on opt43. opt43 restores short TC16. One run per shape and mode, off/on refers to CUPTI. 26 and 8192 inputs. Same deterministic counting task.",
+  "sha256": {
+    "opt43-serve": "f18b08ed89e9a0a93aeb5d8e6d03d34b63f4de93a877bd253046007584ce8526",
+    "opt43.cubin": "572c20af6366e1ff72fcbb65208fa9f91890657e7feb65b82eef0918b8c2e9d3",
+    "host_trace.so": "fb238ae64eacc3780d9910f0968c2771d9a6b97627f1d3eb4da3688b662080aa",
+    "opt43.cu": "4f85f70dfa028670bdd2b51335404dec5efc605bc3c53a5c00f122f00e35ccb4",
+    "paired-module.o": "c2dd457490fb15f00c7019ffa3c5153ed4b4af37ed4a6f1ae8502267a7d21963",
+    "paired-graph.o": "1138ca3c5b87d4aad5d333d038f8f88236c2f5d86170e754da32a11060876f74",
+    "on43r0/steps.dat": "9a904306edde6b95d92875ef8e0cd3e06d820875794f124bc7465df25076eaec",
+    "on43r0/host.dat": "f5163b9a079c9c11c739e37f80c217cf6aad843b8515a2bad0dc077ae1700c58",
+    "on43r1/steps.dat": "f34c0b9e4a8e650518ab82ee8203ce7ba35de044eb5cee7e783c80e02172486d",
+    "on43r1/host.dat": "574e9ccf4e1780571dc2a0d75e94933351d8ffb5403b7c71b957a068dbe086fa",
+    "gate": "ef26c0c4777bb8f6002fde35ffc10d9df646c48a095838b1f881fed1b48856ab",
+    "down": "9f751fd3d7906145ab5cf0da1e252670da6a6bb5b296807e4ffd1a74ce99baa2",
+    "scatter": "5634b5915738e02960e03e1ce6087f78131d34f1e88ad4fefff9c6d68776e02c",
+    "opt40.cubin": "c85fc9c93f80e9afd2ae134019c834ccf16e1242eb3199a1a412a5553eb19428",
+    "moe/rotate-down-5.log": "6fc5cb7d9df23d17cd27a7f058dec256e5e6a459095f09e00991ade913647887",
+    "moe/rotate-down-6.log": "31d9908278e11d04950055fd94ef97e71fb42a425915205bb463a120b9087ad9",
+    "moe/rotate-gate-5.log": "6d7fd6e4bd81b9985bd46e6fd494e46980e93ba6f0e762d8c8568df9416d42ca",
+    "moe/rotate-gate-6.log": "623cc02843a07e44b63d077273b6975bbd92902eab66099933dd655e9a1427a7",
+    "moe/scatter.log": "0d955321a293f1f385b12662894331631b87a494aa042c0b4756658532549625",
+    "moe/verify-down-5.log": "54d16567de293d53794943b6c78699043f4cdb28a15521491e465e1ccd6894b3",
+    "moe/verify-down-6.log": "2e2df52018e2d6401e803db7136abec32b67264282c981efc8e1b31fdb371d4d",
+    "moe/verify-gate-5.log": "48fc0a554692d38407e956dac019c6ae3f1921bb30d039c207a7eda3f8a70fc9",
+    "moe/verify-gate-6.log": "d58ef351cbeae8b2bfbc877ff2244cc28db241e9dc8bb80aad5f10c7334ac77b"
+  },
+  "trace_records": [
+    94246,
+    94112
+  ],
+  "dropped": [
+    0,
+    0
+  ],
+  "labels": {
+    "experts": "gate shared_gu merge_gu down shared_down merge_down",
+    "projection": "wqa_kv wqb woa wob projection",
+    "draft": "draft_body draft_vocab draft_selection draft_transport draft_prefetch",
+    "communication": "transport",
+    "residual": "residual",
+    "uncovered": "gap",
+    "other": "head aux attention route prefetch copy other"
+  },
+  "requests": {
+    "off40": [
+      {
+        "cached": 0,
+        "decode_ms": 1622.485,
+        "ttft_ms": 207.099,
+        "reason": "length",
+        "tokens": 196,
+        "accepted": 162,
+        "characters": 285,
+        "status": 200,
+        "tps": 120.186010964662,
+        "chunks": 196,
+        "prompt": 26,
+        "rejected": 0,
+        "matching": 1
+      },
+      {
+        "accepted": 162,
+        "status": 200,
+        "cached": 0,
+        "matching": 1,
+        "ttft_ms": 3135.215,
+        "tps": 110.177770420037,
+        "chunks": 196,
+        "prompt": 8192,
+        "tokens": 196,
+        "decode_ms": 1769.867,
+        "reason": "length",
+        "rejected": 2,
+        "characters": 285
+      }
+    ],
+    "off43": [
+      {
+        "chunks": 196,
+        "characters": 285,
+        "accepted": 162,
+        "reason": "length",
+        "cached": 0,
+        "tokens": 196,
+        "decode_ms": 1586.843,
+        "tps": 122.885502850629,
+        "status": 200,
+        "rejected": 0,
+        "ttft_ms": 230.638,
+        "matching": 1,
+        "prompt": 26
+      },
+      {
+        "prompt": 8192,
+        "ttft_ms": 3113.77,
+        "accepted": 162,
+        "decode_ms": 1771.941,
+        "cached": 0,
+        "chunks": 196,
+        "rejected": 2,
+        "matching": 1,
+        "status": 200,
+        "tps": 110.048810880272,
+        "reason": "length",
+        "tokens": 196,
+        "characters": 285
+      }
+    ],
+    "on40": [
+      {
+        "cached": 0,
+        "ttft_ms": 219.438,
+        "matching": 1,
+        "characters": 285,
+        "chunks": 196,
+        "decode_ms": 1682.558,
+        "reason": "length",
+        "tokens": 196,
+        "rejected": 0,
+        "accepted": 162,
+        "prompt": 26,
+        "tps": 115.894964690667,
+        "status": 200
+      },
+      {
+        "tps": 109.345998777568,
+        "cached": 0,
+        "decode_ms": 1783.33,
+        "tokens": 196,
+        "characters": 285,
+        "prompt": 8192,
+        "matching": 1,
+        "status": 200,
+        "rejected": 2,
+        "accepted": 162,
+        "ttft_ms": 3121.317,
+        "reason": "length",
+        "chunks": 196
+      }
+    ],
+    "on43": [
+      {
+        "tps": 120.629052672212,
+        "decode_ms": 1616.526,
+        "tokens": 196,
+        "ttft_ms": 210.121,
+        "accepted": 162,
+        "matching": 1,
+        "rejected": 0,
+        "cached": 0,
+        "chunks": 196,
+        "characters": 285,
+        "reason": "length",
+        "prompt": 26,
+        "status": 200
+      },
+      {
+        "rejected": 2,
+        "cached": 0,
+        "matching": 1,
+        "ttft_ms": 3141.122,
+        "tokens": 196,
+        "status": 200,
+        "characters": 285,
+        "reason": "length",
+        "chunks": 196,
+        "decode_ms": 1744.728,
+        "prompt": 8192,
+        "accepted": 162,
+        "tps": 111.765272294593
+      }
+    ]
+  },
+  "cycles": {
+    "26": {
+      "stage_ms": {
+        "experts": [
+          25.442425999999998,
+          24.326378516129033,
+          -1.1160474838709646
+        ],
+        "projection": [
+          7.005248838709678,
+          6.820453548387096,
+          -0.18479529032258135
+        ],
+        "draft": [
+          4.188515967741936,
+          3.8102314516129034,
+          -0.3782845161290327
+        ],
+        "communication": [
+          1.2008578064516129,
+          1.0882724838709676,
+          -0.11258532258064524
+        ],
+        "residual": [
+          2.562654935483871,
+          2.607224612903226,
+          0.044569677419354914
+        ],
+        "uncovered": [
+          1.9009092258064515,
+          1.8469228387096774,
+          -0.05398638709677406
+        ],
+        "other": [
+          8.112841,
+          8.02559129032258,
+          -0.08724970967741896
+        ],
+        "total": [
+          50.41345377419355,
+          48.525074741935484,
+          -1.8883790322580651
+        ]
+      },
+      "total_ns_31": [
+        1562817067,
+        1504277317
+      ],
+      "total_ns_32": [
+        1622931851,
+        1561586377
+      ],
+      "client_ms_per_step_33": [
+        50.98660606060606,
+        48.98563636363637
+      ],
+      "spread_ms": [
+        {
+          "mean": 50.413453774193556,
+          "min": 46.895455,
+          "p10": 48.890847,
+          "median": 50.543199,
+          "p90": 52.164575,
+          "max": 53.867102
+        },
+        {
+          "mean": 48.525074741935484,
+          "min": 45.612284,
+          "p10": 46.761276,
+          "median": 48.473884,
+          "p90": 50.361116,
+          "max": 51.558044
+        }
+      ],
+      "route_ms": [
+        1.9973924838709678,
+        2.452729709677419
+      ],
+      "transform_h_x14_ns_31": [
+        19159168,
+        24277662
+      ]
+    },
+    "8192": {
+      "stage_ms": {
+        "experts": [
+          25.64209535483871,
+          24.44888129032258,
+          -1.1932140645161304
+        ],
+        "projection": [
+          7.219258774193548,
+          7.110852774193548,
+          -0.10840600000000045
+        ],
+        "draft": [
+          4.160914580645161,
+          3.763023677419355,
+          -0.39789090322580645
+        ],
+        "communication": [
+          1.3288164838709677,
+          1.2131530967741935,
+          -0.11566338709677426
+        ],
+        "residual": [
+          2.6158193225806454,
+          2.628644387096774,
+          0.012825064516128748
+        ],
+        "uncovered": [
+          1.143428129032258,
+          1.2792053870967741,
+          0.13577725806451602
+        ],
+        "other": [
+          11.511955548387098,
+          11.739618129032257,
+          0.2276625806451591
+        ],
+        "total": [
+          53.62228819354839,
+          52.183378741935485,
+          -1.4389094516129077
+        ]
+      },
+      "total_ns_31": [
+        1662290934,
+        1617684741
+      ],
+      "total_ns_32": [
+        1724296853,
+        1678285482
+      ],
+      "client_ms_per_step_33": [
+        54.04030303030303,
+        52.87054545454546
+      ],
+      "spread_ms": [
+        {
+          "mean": 53.622288193548385,
+          "min": 50.046528,
+          "p10": 51.285344,
+          "median": 53.2832,
+          "p90": 54.806592,
+          "max": 65.111616
+        },
+        {
+          "mean": 52.18337874193549,
+          "min": 48.876772,
+          "p10": 50.253412,
+          "median": 51.982469,
+          "p90": 54.418277,
+          "max": 59.321509
+        }
+      ],
+      "route_ms": [
+        2.0281589677419354,
+        2.4570656451612902
+      ],
+      "transform_h_x14_ns_31": [
+        19409280,
+        24236709
+      ]
+    }
+  },
+  "kernels": {
+    "26": {
+      "router": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          1.0648794516129032,
+          1.0220624193548387,
+          -0.04281703225806455
+        ]
+      },
+      "select": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          0.3416743225806452,
+          0.6741553548387097,
+          0.3324810322580645
+        ]
+      },
+      "eng": {
+        "counts": [
+          2,
+          2
+        ],
+        "ms": [
+          1.6373687741935483,
+          1.5073980645161291,
+          -0.1299707096774192
+        ]
+      },
+      "head": {
+        "counts": [
+          2,
+          2
+        ],
+        "ms": [
+          2.686394709677419,
+          2.3620189032258065,
+          -0.32437580645161246
+        ]
+      },
+      "proj": {
+        "counts": [
+          1,
+          1
+        ],
+        "ms": [
+          0.423902935483871,
+          0.2434756129032258,
+          -0.18042732258064517
+        ]
+      },
+      "shared": {
+        "counts": [
+          3,
+          3
+        ],
+        "ms": [
+          0.10048103225806451,
+          0.10106632258064516,
+          0.000585290322580645
+        ]
+      },
+      "gate5": {
+        "counts": [
+          8,
+          8
+        ],
+        "ms": [
+          3.1542460967741937,
+          3.002900322580645,
+          -0.15134577419354844
+        ]
+      },
+      "gate6": {
+        "counts": [
+          32,
+          32
+        ],
+        "ms": [
+          13.469533516129033,
+          12.700620548387096,
+          -0.7689129677419366
+        ]
+      },
+      "collapse": {
+        "counts": [
+          8,
+          8
+        ],
+        "ms": [
+          0.036984774193548384,
+          0.03191948387096774,
+          -0.005065290322580643
+        ]
+      },
+      "scatter": {
+        "counts": [
+          6,
+          6
+        ],
+        "ms": [
+          0.015595354838709677,
+          0.016566709677419356,
+          0.0009713548387096788
+        ]
+      },
+      "fused": {
+        "counts": [
+          80,
+          80
+        ],
+        "ms": [
+          0.5409476129032258,
+          0.5332252903225807,
+          -0.007722322580645091
+        ]
+      },
+      "mix": {
+        "counts": [
+          86,
+          86
+        ],
+        "ms": [
+          2.1561640967741935,
+          2.197449129032258,
+          0.04128503225806446
+        ]
+      },
+      "publish": {
+        "counts": [
+          86,
+          86
+        ],
+        "ms": [
+          3.3346157096774194,
+          3.2822893548387095,
+          -0.05232635483870984
+        ]
+      },
+      "wob": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          2.2579983548387097,
+          2.2544555483870967,
+          -0.0035428064516129787
+        ]
+      },
+      "down": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          8.818646387096774,
+          8.62286693548387,
+          -0.19577945161290344
+        ]
+      },
+      "mtp": {
+        "counts": [
+          3,
+          3
+        ],
+        "ms": [
+          0.33359070967741933,
+          0.329953,
+          -0.003637709677419332
+        ]
+      },
+      "attention": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          2.5312390967741933,
+          2.330082,
+          -0.20115709677419336
+        ]
+      },
+      "gate": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          16.623779612903228,
+          15.703520870967742,
+          -0.920258741935486
+        ]
+      },
+      "prefetch": {
+        "counts": [
+          0,
+          40
+        ],
+        "ms": [
+          0,
+          1.3811178709677419,
+          1.3811178709677419
+        ]
+      }
+    },
+    "8192": {
+      "router": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          1.0882508387096774,
+          1.0253937096774193,
+          -0.06285712903225815
+        ]
+      },
+      "select": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          0.3437883870967742,
+          0.6749884193548387,
+          0.3312000322580645
+        ]
+      },
+      "eng": {
+        "counts": [
+          2,
+          2
+        ],
+        "ms": [
+          1.6395148387096774,
+          1.5123273870967742,
+          -0.12718745161290324
+        ]
+      },
+      "head": {
+        "counts": [
+          2,
+          2
+        ],
+        "ms": [
+          2.6856381612903224,
+          2.3661823548387098,
+          -0.31945580645161264
+        ]
+      },
+      "proj": {
+        "counts": [
+          1,
+          1
+        ],
+        "ms": [
+          0.40209032258064514,
+          0.23977393548387096,
+          -0.16231638709677418
+        ]
+      },
+      "shared": {
+        "counts": [
+          3,
+          3
+        ],
+        "ms": [
+          0.10415690322580645,
+          0.0987261935483871,
+          -0.005430709677419349
+        ]
+      },
+      "gate5": {
+        "counts": [
+          8,
+          8
+        ],
+        "ms": [
+          3.2382585483870967,
+          3.049660064516129,
+          -0.18859848387096756
+        ]
+      },
+      "gate6": {
+        "counts": [
+          32,
+          32
+        ],
+        "ms": [
+          13.561813548387097,
+          12.711925677419355,
+          -0.8498878709677413
+        ]
+      },
+      "collapse": {
+        "counts": [
+          8,
+          8
+        ],
+        "ms": [
+          0.033873548387096775,
+          0.03112258064516129,
+          -0.0027509677419354853
+        ]
+      },
+      "scatter": {
+        "counts": [
+          6,
+          6
+        ],
+        "ms": [
+          0.016561548387096774,
+          0.015319741935483872,
+          -0.0012418064516129014
+        ]
+      },
+      "fused": {
+        "counts": [
+          80,
+          80
+        ],
+        "ms": [
+          0.5345930322580645,
+          0.5342514193548387,
+          -0.0003416129032258741
+        ]
+      },
+      "mix": {
+        "counts": [
+          86,
+          86
+        ],
+        "ms": [
+          2.213404870967742,
+          2.2157917096774193,
+          0.0023868387096772636
+        ]
+      },
+      "publish": {
+        "counts": [
+          86,
+          86
+        ],
+        "ms": [
+          3.482444322580645,
+          3.390866870967742,
+          -0.0915774516129031
+        ]
+      },
+      "wob": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          2.2423659677419354,
+          2.2470339032258067,
+          0.004667935483871233
+        ]
+      },
+      "down": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          8.842023258064517,
+          8.68729864516129,
+          -0.1547246129032267
+        ]
+      },
+      "mtp": {
+        "counts": [
+          3,
+          3
+        ],
+        "ms": [
+          0.34327432258064516,
+          0.3301316129032258,
+          -0.013142709677419373
+        ]
+      },
+      "attention": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          3.8023462903225806,
+          3.8359869677419356,
+          0.03364067741935495
+        ]
+      },
+      "gate": {
+        "counts": [
+          40,
+          40
+        ],
+        "ms": [
+          16.800072096774194,
+          15.761585741935484,
+          -1.0384863548387102
+        ]
+      },
+      "prefetch": {
+        "counts": [
+          0,
+          40
+        ],
+        "ms": [
+          0,
+          1.3864373548387097,
+          1.3864373548387097
+        ]
+      }
+    }
+  },
+  "windows_32": {
+    "26": {
+      "opt40_ms": {
+        "wob": 2.26214890625,
+        "router": 1.06505596875,
+        "gate": 16.6224575,
+        "down": 8.8213686875,
+        "through_gate": 22.767169375,
+        "through_down": 31.5925680625,
+        "fetch": 0,
+        "fetch_wob": 0,
+        "fetch_router": 0,
+        "fetch_gate": 0
+      },
+      "opt43_ms": {
+        "wob": 2.2567678125,
+        "router": 1.02297196875,
+        "gate": 15.71871990625,
+        "down": 8.63084234375,
+        "through_gate": 22.27893853125,
+        "through_down": 30.913898875,
+        "fetch": 1.3819099375,
+        "fetch_wob": 0,
+        "fetch_router": 0.0001,
+        "fetch_gate": 0.007384,
+        "fg": 0,
+        "fg_wob": 0,
+        "fg_mix": 0,
+        "fg_publish": 0,
+        "fg_router": 0,
+        "fg_select": 0,
+        "fg_transform": 0,
+        "fg_gate": 0,
+        "sh": 1.3819099375,
+        "sh_wob": 0,
+        "sh_mix": 0,
+        "sh_publish": 0,
+        "sh_router": 0.0001,
+        "sh_select": 0.672771,
+        "sh_transform": 0.6930509375,
+        "sh_gate": 0.007384,
+        "mix": 0.9853549375,
+        "publish": 1.54836090625,
+        "select": 0.674621,
+        "transform": 0.7565869375
+      },
+      "opt43_nonzero": {
+        "wob": 1280,
+        "router": 1280,
+        "gate": 1280,
+        "down": 1280,
+        "through_gate": 1280,
+        "through_down": 1280,
+        "fetch": 1280,
+        "fetch_wob": 0,
+        "fetch_router": 3,
+        "fetch_gate": 119,
+        "fg": 0,
+        "fg_wob": 0,
+        "fg_mix": 0,
+        "fg_publish": 0,
+        "fg_router": 0,
+        "fg_select": 0,
+        "fg_transform": 0,
+        "fg_gate": 0,
+        "sh": 1280,
+        "sh_wob": 0,
+        "sh_mix": 0,
+        "sh_publish": 0,
+        "sh_router": 3,
+        "sh_select": 1280,
+        "sh_transform": 1267,
+        "sh_gate": 119,
+        "mix": 1280,
+        "publish": 1280,
+        "select": 1280,
+        "transform": 1280
+      }
+    },
+    "8192": {
+      "opt40_ms": {
+        "wob": 2.24156703125,
+        "router": 1.087422,
+        "gate": 16.79695184375,
+        "down": 8.84083703125,
+        "through_gate": 23.15471884375,
+        "through_down": 31.999651875,
+        "fetch": 0,
+        "fetch_wob": 0,
+        "fetch_router": 0,
+        "fetch_gate": 0
+      },
+      "opt43_ms": {
+        "wob": 2.24619209375,
+        "router": 1.02469715625,
+        "gate": 15.75615325,
+        "down": 8.68461459375,
+        "through_gate": 22.43625984375,
+        "through_down": 31.1250194375,
+        "fetch": 1.38605721875,
+        "fetch_wob": 0,
+        "fetch_router": 0.000003,
+        "fetch_gate": 0.008985,
+        "fg": 0,
+        "fg_wob": 0,
+        "fg_mix": 0,
+        "fg_publish": 0,
+        "fg_router": 0,
+        "fg_select": 0,
+        "fg_transform": 0,
+        "fg_gate": 0,
+        "sh": 1.38605721875,
+        "sh_wob": 0,
+        "sh_mix": 0,
+        "sh_publish": 0,
+        "sh_router": 0.000003,
+        "sh_select": 0.67306403125,
+        "sh_transform": 0.6952191875,
+        "sh_gate": 0.008985,
+        "mix": 0.99733209375,
+        "publish": 1.683611125,
+        "select": 0.67462203125,
+        "transform": 0.7561751875
+      },
+      "opt43_nonzero": {
+        "wob": 1280,
+        "router": 1280,
+        "gate": 1280,
+        "down": 1280,
+        "through_gate": 1280,
+        "through_down": 1280,
+        "fetch": 1280,
+        "fetch_wob": 0,
+        "fetch_router": 2,
+        "fetch_gate": 140,
+        "fg": 0,
+        "fg_wob": 0,
+        "fg_mix": 0,
+        "fg_publish": 0,
+        "fg_router": 0,
+        "fg_select": 0,
+        "fg_transform": 0,
+        "fg_gate": 0,
+        "sh": 1280,
+        "sh_wob": 0,
+        "sh_mix": 0,
+        "sh_publish": 0,
+        "sh_router": 2,
+        "sh_select": 1280,
+        "sh_transform": 1269,
+        "sh_gate": 140,
+        "mix": 1280,
+        "publish": 1280,
+        "select": 1280,
+        "transform": 1280
+      }
+    }
+  },
+  "historical_short_reference": {
+    "name": "TensorFold 83b5, router counts, 32K pool, single lane",
+    "stage_ms_tf_vs_opt43": {
+      "experts": [
+        22.302966806451614,
+        24.326378516129033,
+        2.0234117096774185
+      ],
+      "projection": [
+        6.778485516129032,
+        6.820453548387096,
+        0.04196803225806445
+      ],
+      "draft": [
+        3.265554483870968,
+        3.8102314516129034,
+        0.5446769677419354
+      ],
+      "communication": [
+        1.9336319677419356,
+        1.0882724838709676,
+        -0.8453594838709679
+      ],
+      "residual": [
+        1.8426002258064516,
+        2.607224612903226,
+        0.7646243870967744
+      ],
+      "uncovered": [
+        0.8132335161290323,
+        1.8469228387096774,
+        1.0336893225806452
+      ],
+      "other": [
+        6.484243258064516,
+        8.02559129032258,
+        1.5413480322580648
+      ],
+      "total": [
+        43.420715774193546,
+        48.525074741935484,
+        5.104358967741938
+      ]
+    }
+  },
+  "rotating": {
+    "gate": {
+      "hb6_us": [
+        401.906,
+        395.752
+      ],
+      "hb5_us": [
+        359.2,
+        354.331
+      ],
+      "mix_ms_40_delta": -0.23587999999999965
+    },
+    "down": {
+      "hb6_us": [
+        224.216,
+        213.988
+      ],
+      "hb5_us": [
+        213.378,
+        209.177
+      ],
+      "mix_ms_40_delta": -0.3609040000000002
+    }
+  },
+  "registers": {
+    "down_fused_hb6": [
+      56,
+      64
+    ],
+    "down_fused_hb5": [
+      56,
+      64
+    ],
+    "gate_split4_6": [
+      80,
+      80
+    ],
+    "gate_split4_5": [
+      80,
+      80
+    ],
+    "attend_tc16_fused": [
+      128,
+      128
+    ],
+    "mat_main_proj_6": [
+      39,
+      64
+    ],
+    "mat_head_tp_6": [
+      40,
+      64
+    ],
+    "mat_head_tp_5": [
+      40,
+      64
+    ],
+    "f16mv_tp_eng": [
+      46,
+      53
+    ],
+    "f16mv_router_96": [
+      37,
+      38
+    ]
+  },
+  "units": "Seven stages use 31 complete six-row GPU intervals in ms per step. Pairs are [opt40, opt43], triples add opt43 minus opt40. Kernel times include concurrent work. Client interval includes tail. TF uses [TF, opt43, opt43 minus TF]. Window data covers 32 complete six-row passes (1,280 layers). Rotating kernel weights use 32 HB6 and 8 HB5 layers for extrapolation."
+}

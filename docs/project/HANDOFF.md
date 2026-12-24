@@ -1,5 +1,16 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-25 · opt41–43 paired GB10, shared-only prefetch
+
+[Report and timing data](../DEEPSEEK_1214_OPT43_20261225.md).
+Short decode rose from 120.19 to 122.89 tok/s with CUPTI off. At 8K,
+profiled steps shortened by 1.439 ms but unprofiled throughput stayed
+flat. Use the client measurement for throughput. Use `shared` in the F
+window reader for `66eeeb325`. The 40 shared prefetches overlap selection
+and transform almost entirely. Selection grew by 0.332 ms per short step.
+Isolate the prefetch flag on the same binary before attributing that cost.
+Keep the serving pair on its previous release.
+
 ## 2026-12-25 · opt40 paired GB10 and rotating MoE weights
 
 [Timings, launch counts and checks](../DEEPSEEK_1214_OPT40_20261225.md).
