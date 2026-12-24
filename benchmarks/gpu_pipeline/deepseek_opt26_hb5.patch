@@ -1,0 +1,129 @@
+diff --git a/kernels/deepseek_v41_decode/paired_decode.mbt b/kernels/deepseek_v41_decode/paired_decode.mbt
+index 0e6daaa..0061ed0 100644
+--- a/kernels/deepseek_v41_decode/paired_decode.mbt
++++ b/kernels/deepseek_v41_decode/paired_decode.mbt
+@@ -462,54 +462,84 @@ fn paired_decode() -> String {
+     $|  }
+     $|  __syncthreads();
+     $|  if(!final_tile)return;
+-    $|  __threadfence();
+-    $|  const int warp=tid>>5, lane=tid&31;
+-    $|  const int shift=int(p->rank)*1152, base=blockIdx.x*128;
+-    $|  const int n=shared?6:count[j];
+-    $|  Matrix d0=m[3*e+0], d1=m[3*e+1], d2=m[3*e+2];
+-    $|  const __half* sv0=reinterpret_cast<const __half*>(b+d0.sv)+shift+base;
+-    $|  const __half* sv1=reinterpret_cast<const __half*>(b+d1.sv)+shift+base;
+-    $|  const __half* su2=reinterpret_cast<const __half*>(b+d2.su)+shift+base;
+-    $|  auto wht_reg=[&](float (&t)[4]){
+-    $|    #pragma unroll
+-    $|    for(int d=1;d<32;d*=2){
+-    $|      #pragma unroll
+-    $|      for(int q=0;q<4;q++){
+-    $|        float peer=__shfl_xor_sync(0xffffffffu,t[q],d);
+-    $|        t[q]=(lane&d)?peer-t[q]:t[q]+peer;
+-    $|      }
+-    $|    }
+-    $|    float a=t[0]+t[1], b0=t[0]-t[1], c0=t[2]+t[3], d3=t[2]-t[3];
+-    $|    t[0]=a+c0; t[1]=b0+d3; t[2]=a-c0; t[3]=b0-d3;
+-    $|  };
+-    $|  for(int h=warp;h<n;h+=4){
+-    $|    int pick=shared?6*h:members[j*8+h];
+-    $|    int r=pick/6, slot=shared?6:pick%6;
+-    $|    float gv[4]={}, uv[4]={};
+-    $|    #pragma unroll
+-    $|    for(int q=0;q<4;q++){
+-    $|      int c=base+32*q+lane;
++    $|  if constexpr (HB == 5) {
++    $|    __threadfence();
++    $|    __shared__ float scratch[128];
++    $|    const int shift=int(p->rank)*1152;
++    $|    const int c=blockIdx.x*128+tid;
++    $|    const int n=shared?6:count[j];
++    $|    for(int h=0;h<n;h++){
++    $|      int pick=shared?6*h:members[j*8+h];
++    $|      int r=pick/6, slot=shared?6:pick%6;
++    $|      float g_sum=0.f,u_sum=0.f;
+     $|      if(shared){
+     $|        const volatile float* gp=dense+(r*32)*1152+c;
+     $|        #pragma unroll
+-    $|        for(int s=0;s<16;s++){gv[q]+=gp[s*1152];uv[q]+=gp[(s+16)*1152];}
++    $|        for(int s=0;s<16;s++){g_sum+=gp[s*1152];u_sum+=gp[(s+16)*1152];}
+     $|      }else{
+     $|        const volatile float* gp=dst+(14*r+slot*2)*4*1152+c;
+-    $|        gv[q]=gp[0]+gp[1152]+gp[2304]+gp[3456];
+-    $|        uv[q]=gp[4608]+gp[5760]+gp[6912]+gp[8064];
++    $|        g_sum=gp[0]+gp[1152]+gp[2304]+gp[3456];
++    $|        u_sum=gp[4608]+gp[5760]+gp[6912]+gp[8064];
+     $|      }
++    $|    Matrix d0=m[3*e+0], d1=m[3*e+1], d2=m[3*e+2];
++    $|    float gv=wht(g_sum,scratch);
++    $|    float g=fminf(10.f,float(B((gv*(1.f/128.f))*float(reinterpret_cast<const __half*>(b+d0.sv)[shift+c]))));
++    $|    float uv=wht(u_sum,scratch);
++    $|    float u=fminf(10.f,fmaxf(-10.f,float(B((uv*(1.f/128.f))*float(reinterpret_cast<const __half*>(b+d1.sv)[shift+c])))));
++    $|    float a=float(B(g*sig(g)*u));
++    $|    float v=a*float(reinterpret_cast<const __half*>(b+d2.su)[shift+c]);
++    $|    down[(long long)(r*7+slot)*1152+c]=__float2half_rn(wht(v,scratch));
+     $|    }
+-    $|    wht_reg(gv);
+-    $|    wht_reg(uv);
+-    $|    float act[4];
+-    $|    #pragma unroll
+-    $|    for(int q=0;q<4;q++){
+-    $|      int i=32*q+lane;
+-    $|      B gb=B((gv[q]*(1.f/128.f))*float(__ldg(sv0+i)));
+-    $|      B ub=B((uv[q]*(1.f/128.f))*float(__ldg(sv1+i)));
+-    $|      act[q]=down_input(gb,ub,__ldg(su2+i));
++    $|  } else {
++    $|    __threadfence();
++    $|    const int warp=tid>>5, lane=tid&31;
++    $|    const int shift=int(p->rank)*1152, base=blockIdx.x*128;
++    $|    const int n=shared?6:count[j];
++    $|    Matrix d0=m[3*e+0], d1=m[3*e+1], d2=m[3*e+2];
++    $|    const __half* sv0=reinterpret_cast<const __half*>(b+d0.sv)+shift+base;
++    $|    const __half* sv1=reinterpret_cast<const __half*>(b+d1.sv)+shift+base;
++    $|    const __half* su2=reinterpret_cast<const __half*>(b+d2.su)+shift+base;
++    $|    auto wht_reg=[&](float (&t)[4]){
++    $|      #pragma unroll
++    $|      for(int d=1;d<32;d*=2){
++    $|        #pragma unroll
++    $|        for(int q=0;q<4;q++){
++    $|          float peer=__shfl_xor_sync(0xffffffffu,t[q],d);
++    $|          t[q]=(lane&d)?peer-t[q]:t[q]+peer;
++    $|        }
++    $|      }
++    $|      float a=t[0]+t[1], b0=t[0]-t[1], c0=t[2]+t[3], d3=t[2]-t[3];
++    $|      t[0]=a+c0; t[1]=b0+d3; t[2]=a-c0; t[3]=b0-d3;
++    $|    };
++    $|    for(int h=warp;h<n;h+=4){
++    $|      int pick=shared?6*h:members[j*8+h];
++    $|      int r=pick/6, slot=shared?6:pick%6;
++    $|      float gv[4]={}, uv[4]={};
++    $|      #pragma unroll
++    $|      for(int q=0;q<4;q++){
++    $|        int c=base+32*q+lane;
++    $|        if(shared){
++    $|          const volatile float* gp=dense+(r*32)*1152+c;
++    $|          #pragma unroll
++    $|          for(int s=0;s<16;s++){gv[q]+=gp[s*1152];uv[q]+=gp[(s+16)*1152];}
++    $|        }else{
++    $|          const volatile float* gp=dst+(14*r+slot*2)*4*1152+c;
++    $|          gv[q]=gp[0]+gp[1152]+gp[2304]+gp[3456];
++    $|          uv[q]=gp[4608]+gp[5760]+gp[6912]+gp[8064];
++    $|        }
++    $|      }
++    $|      wht_reg(gv);
++    $|      wht_reg(uv);
++    $|      float act[4];
++    $|      #pragma unroll
++    $|      for(int q=0;q<4;q++){
++    $|        int i=32*q+lane;
++    $|        B gb=B((gv[q]*(1.f/128.f))*float(__ldg(sv0+i)));
++    $|        B ub=B((uv[q]*(1.f/128.f))*float(__ldg(sv1+i)));
++    $|        act[q]=down_input(gb,ub,__ldg(su2+i));
++    $|      }
++    $|      wht128_reg_to_half(act,down+(long long)(r*7+slot)*1152+base);
+     $|    }
+-    $|    wht128_reg_to_half(act,down+(long long)(r*7+slot)*1152+base);
+     $|  }
+     $|}
+     $|#define GATE_FOUR(HB) OP gate_split4_##HB(const char* b,const Matrix* m,const int* ue,const int* ct,const int* mem,const __half* x,float* dst,float* dense,const Pair* p,unsigned* ticket,__half* down){gate_four<HB>(b,m,ue,ct,mem,x,dst,dense,p,ticket,down);}

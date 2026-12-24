@@ -1,0 +1,509 @@
+{
+  "title": "DeepSeek V4.1 Flash 1214 opt26 paired decode",
+  "date": "2026-12-24",
+  "scope": "Two GB10s, LFV9, 8 lanes available, one occupied, 524288 input positions, isolated KV stores. Each configuration reloaded once. No changes to production manifests.",
+  "workload": {
+    "runs_per_config": 1,
+    "order": [
+      "opt26",
+      "parent",
+      "mix",
+      "tuned"
+    ],
+    "input_tokens": 26,
+    "output_tokens": 196,
+    "post_first_tokens": 195,
+    "proposals": 162,
+    "accepted": 162,
+    "steps": 33,
+    "expected_ascii_characters": 285,
+    "expected": "Comma-separated integers from 1 in order, truncated at 285 ASCII characters",
+    "decoder": "greedy",
+    "prefix_cache_hit_tokens": 0,
+    "control": "The second request checks a numeric JSON product and 32 squares. No timing traces for this second request."
+  },
+  "units": {
+    "request": "milliseconds or tokens per second, first non-empty content through SSE DONE",
+    "stages": "exclusive GPU activity or gaps, milliseconds per verified step, rank 0",
+    "ns": "exclusive nanoseconds for all 33 steps",
+    "gross": "kernel name to [calls, inclusive nanoseconds], rank 0. Overlap is possible.",
+    "tr": "rank 0 and rank 1 CUPTI event and drop counts with file digests",
+    "inner_steps_ms": "time between consecutive verification graph starts, excluding first-to-second interval and final tail"
+  },
+  "sources": {
+    "parent": {
+      "git": "443e3c76877afe37965f139f7aa37c192d371c47",
+      "runtime_git": "ad11b4380c3bc63718052e263cd649c8c5825184",
+      "program": "2813d57a767e330ae28ff65428d95cf78b90e5e5c313b7a158d0dfae3f0c0ddd",
+      "cubin": "e43b29d0e5d311aa1eab54fdf2e7efb5ac05d77637ac3247316d64f4a80e6659"
+    },
+    "opt26": {
+      "git": "4bd9a8700511665d0d9f41f7a0616892ecc4ed95",
+      "program": "345d1e3dc3483dc1abf8c5704365148a6d59636cdc334f1e49fd7b498e71baca",
+      "cubin": "2f88cc583647af8279f044e8ec5085d0830dac975ad4463349b7d737ca2a2f6b"
+    },
+    "mix": {
+      "program_from": "opt26",
+      "patch": "benchmarks/gpu_pipeline/deepseek_opt26_hb5.patch",
+      "cuda": "06f93acfd3ae77e4f20efc0c3092bb480d93abc1af7dfb5d39d9d09076220823",
+      "cubin": "37ffed8ae42069c711ce8565cf55081d9e46637c976a71428c466f6d19a6c038",
+      "LUNAFLUX_FUSED_ROUTER_GROUP": 0,
+      "patch_sha256": "4f255200282dd213f2f60e218f6176652868ef27e53d321c49f9d1e4b87ae705"
+    },
+    "tuned": {
+      "program_from": "opt26",
+      "cubin_from": "opt26",
+      "LUNAFLUX_FUSED_ROUTER_GROUP": 0,
+      "LUNAFLUX_FUSED_TP_SCATTER": 0
+    },
+    "trace_recorder": "788c7d4206f32e2d199fece867280349c02158dc39f3cabe619938f5eb13472c",
+    "accounting": "cd9fe09cea99868e23656e79eeea58d80ce08d28d5556d65233cc0d0d1cb4f78"
+  },
+  "results": {
+    "parent": {
+      "request": {
+        "ttft_ms": 211.664,
+        "decode_ms": 1767.34,
+        "tps": 110.33531,
+        "output_sha256": "487a293a81c715324d03274644496bb20a909487dd11d7a6a1492866382da986",
+        "http": 200,
+        "ordered": true,
+        "reason": "length",
+        "cached": 0
+      },
+      "steps": 33,
+      "median_inner_step_ms": 52.97088,
+      "inner_steps_ms": [
+        50.958593,
+        53.628704,
+        49.03936,
+        51.448033,
+        52.063648,
+        53.832609,
+        51.270208,
+        51.583841,
+        52.97088,
+        55.60304,
+        52.029121,
+        53.347008,
+        55.669089,
+        53.234976,
+        56.260971,
+        52.72544,
+        54.363808,
+        53.851199,
+        50.38304,
+        53.212768,
+        52.313312,
+        52.945983,
+        50.538688,
+        55.467008,
+        51.744767,
+        54.501152,
+        57.756959,
+        50.741824,
+        56.759552,
+        51.194112,
+        53.517888
+      ],
+      "stages": {
+        "experts": 25.550991,
+        "projection": 7.257723,
+        "draft": 5.332991,
+        "communication": 2.016258,
+        "residual": 2.693434,
+        "uncovered": 2.410778,
+        "other": 8.293582,
+        "total": 53.555758
+      },
+      "gross": {
+        "collapse": [2904, 12107104],
+        "mat_merge": [1935, 5285536],
+        "q_norm": [1419, 5470656],
+        "tp_publish_f32": [2838, 151775234],
+        "tp_sum_dec_add": [2838, 6790592],
+        "mat_finish_scatter": [1419, 2784416],
+        "scatter_f32": [1419, 2877472],
+        "markov_pick_0": [33, 1647744],
+        "markov_pick_1": [33, 599328],
+        "markov_pick_2": [33, 533728],
+        "markov_pick_3": [33, 532704],
+        "markov_pick_4": [33, 546752],
+        "save_kv": [1452, 4762272],
+        "attend_decode_quad": [1320, 82520160],
+        "select6_jobs": [1320, 11297312],
+        "mat_moe_hb6": [1056, 207270334],
+        "mat_moe_hb5": [264, 52564929],
+        "mat_split_6_hb10": [1280, 23947488],
+        "lf_overlap_mix": [2560, 69711393],
+        "gate_split4_6": [1024, 431457824],
+        "gate_split4_5": [256, 106302240]
+      },
+      "ns": {
+        "experts": 843182719,
+        "projection": 239504866,
+        "draft": 175988705,
+        "communication": 66536512,
+        "residual": 88883329,
+        "uncovered": 79555678,
+        "other": 273688191
+      },
+      "tr": [
+        {
+          "events": 57164,
+          "dropped": 0,
+          "sha256": "dfb302ec60664ec7fc681070b1cbb64da55634dc5b6a464a2ed3a8dacd58526a"
+        },
+        {
+          "events": 57097,
+          "dropped": 0,
+          "sha256": "3843a69d5ac8ef25db4b9c132b522314f72ce80f58a21cea4d08c70b7e4b07d1"
+        }
+      ],
+      "structured_check": {
+        "time_ms": 1031,
+        "accepted": 59,
+        "input": 45,
+        "body_sha": "f2751b0e6d83da1be7ecaddaa834943c4e8fc4c22a9d0d15ddd9e30a9b96ea8d",
+        "match": 1,
+        "rejected": 6,
+        "out": 73,
+        "reason": "stop"
+      }
+    },
+    "opt26": {
+      "request": {
+        "ttft_ms": 212.792,
+        "decode_ms": 1762.599,
+        "tps": 110.63208,
+        "output_sha256": "487a293a81c715324d03274644496bb20a909487dd11d7a6a1492866382da986",
+        "http": 200,
+        "ordered": true,
+        "reason": "length",
+        "cached": 0
+      },
+      "steps": 33,
+      "median_inner_step_ms": 52.779874,
+      "inner_steps_ms": [
+        54.339104,
+        52.051423,
+        50.849054,
+        52.546364,
+        54.499072,
+        53.687744,
+        50.447872,
+        51.719458,
+        51.783072,
+        53.908992,
+        51.932256,
+        53.303968,
+        51.341026,
+        54.550656,
+        51.43392,
+        53.484384,
+        52.339584,
+        52.779874,
+        53.276672,
+        50.982432,
+        53.016384,
+        50.487842,
+        54.296736,
+        54.128896,
+        54.024352,
+        52.088032,
+        54.740642,
+        49.355008,
+        57.439424,
+        52.371712,
+        55.989376
+      ],
+      "stages": {
+        "experts": 25.270923,
+        "projection": 7.415196,
+        "draft": 5.420591,
+        "communication": 2.093946,
+        "residual": 2.947115,
+        "uncovered": 2.074369,
+        "other": 8.189951,
+        "total": 53.412091
+      },
+      "gross": {
+        "collapse": [2904, 12941504],
+        "mat_merge": [655, 1538080],
+        "q_norm": [1419, 2559904],
+        "tp_publish_f32": [2838, 164343647],
+        "tp_sum_dec_finish_scatter": [1419, 4070592],
+        "tp_sum_dec_scatter": [1419, 5068896],
+        "markov_pick_0": [33, 4170400],
+        "draft_pick_1": [33, 656640],
+        "draft_pick_2": [33, 640352],
+        "draft_pick_3": [33, 618976],
+        "draft_pick_4": [33, 612384],
+        "save_kv": [1452, 4088832],
+        "attend_decode_quad": [1320, 81940480],
+        "select6_group": [1320, 13638560],
+        "mat_moe_hb6": [1056, 207915844],
+        "mat_moe_hb5": [264, 52687136],
+        "reduce_decode_woa": [1280, 26485408],
+        "mat_decode_finish_woa": [1280, 2413632],
+        "lf_overlap_mix": [2560, 74029248],
+        "gate_split4_6": [1024, 422615460],
+        "gate_split4_5": [256, 104306785]
+      },
+      "ns": {
+        "experts": 833940457,
+        "projection": 244701472,
+        "draft": 178879487,
+        "communication": 69100224,
+        "residual": 97254784,
+        "uncovered": 68454192,
+        "other": 270268384
+      },
+      "tr": [
+        {
+          "events": 54326,
+          "dropped": 0,
+          "sha256": "bd1e9f58287f0f272e93d837037f669b754093098ec62e60f57963616376b9c7"
+        },
+        {
+          "events": 54259,
+          "dropped": 0,
+          "sha256": "f3143bd0cb2afcf11c26635e1df3e50430756745d34b3a732221a5023bd7be9d"
+        }
+      ],
+      "structured_check": {
+        "time_ms": 1016,
+        "input": 45,
+        "match": 1,
+        "body_sha": "f2751b0e6d83da1be7ecaddaa834943c4e8fc4c22a9d0d15ddd9e30a9b96ea8d",
+        "out": 73,
+        "reason": "stop",
+        "accepted": 59,
+        "rejected": 6
+      }
+    },
+    "mix": {
+      "request": {
+        "ttft_ms": 214.198,
+        "decode_ms": 1773.537,
+        "tps": 109.94978,
+        "output_sha256": "487a293a81c715324d03274644496bb20a909487dd11d7a6a1492866382da986",
+        "http": 200,
+        "ordered": true,
+        "reason": "length",
+        "cached": 0
+      },
+      "steps": 33,
+      "median_inner_step_ms": 53.394464,
+      "inner_steps_ms": [
+        52.40864,
+        50.490049,
+        51.424192,
+        50.369088,
+        52.163808,
+        53.680064,
+        53.61872,
+        49.612128,
+        53.865312,
+        53.394464,
+        60.915713,
+        55.61632,
+        52.489056,
+        54.289984,
+        52.95936,
+        51.08576,
+        53.727072,
+        51.970656,
+        53.088352,
+        51.289056,
+        55.486017,
+        50.70576,
+        54.600192,
+        53.682464,
+        55.322304,
+        55.093888,
+        52.389824,
+        53.80896,
+        57.494272,
+        51.637409,
+        54.937504
+      ],
+      "stages": {
+        "experts": 25.338308,
+        "projection": 7.50612,
+        "draft": 5.498268,
+        "communication": 1.959839,
+        "residual": 2.841148,
+        "uncovered": 2.229005,
+        "other": 8.370858,
+        "total": 53.743545
+      },
+      "gross": {
+        "collapse": [2904, 13121056],
+        "mat_merge": [655, 1499008],
+        "q_norm": [1419, 2653056],
+        "tp_publish_f32": [2838, 158292449],
+        "tp_sum_dec_finish_scatter": [1419, 4013184],
+        "tp_sum_dec_scatter": [1419, 4478912],
+        "markov_pick_0": [33, 4005632],
+        "draft_pick_1": [33, 736768],
+        "draft_pick_2": [33, 652736],
+        "draft_pick_3": [33, 593376],
+        "draft_pick_4": [33, 649856],
+        "save_kv": [1452, 4509344],
+        "attend_decode_quad": [1320, 82890464],
+        "select6_jobs": [1320, 11465728],
+        "mat_moe_hb6": [1056, 209112608],
+        "mat_moe_hb5": [264, 52857120],
+        "reduce_decode_woa": [1280, 26423328],
+        "mat_decode_finish_woa": [1280, 2464608],
+        "lf_overlap_mix": [2560, 71003584],
+        "gate_split4_6": [1024, 423707489],
+        "gate_split4_5": [256, 104569217]
+      },
+      "ns": {
+        "experts": 836164162,
+        "projection": 247701953,
+        "draft": 181442848,
+        "communication": 64674689,
+        "residual": 93757888,
+        "uncovered": 73557156,
+        "other": 276238304
+      },
+      "tr": [
+        {
+          "events": 54326,
+          "dropped": 0,
+          "sha256": "a9b29b093e3dbc01c01993e632404f9d92b7ac111d02d0194c74f022b4ff575e"
+        },
+        {
+          "events": 54259,
+          "dropped": 0,
+          "sha256": "da542ee67f4dd02792ef96d66311c62b1988f91425aa080154fa1499faea7fb9"
+        }
+      ],
+      "structured_check": {
+        "time_ms": 1022,
+        "match": 1,
+        "input": 45,
+        "reason": "stop",
+        "body_sha": "f2751b0e6d83da1be7ecaddaa834943c4e8fc4c22a9d0d15ddd9e30a9b96ea8d",
+        "accepted": 59,
+        "out": 73,
+        "rejected": 6
+      }
+    },
+    "tuned": {
+      "request": {
+        "ttft_ms": 213.968,
+        "decode_ms": 1775.226,
+        "tps": 109.84517,
+        "output_sha256": "487a293a81c715324d03274644496bb20a909487dd11d7a6a1492866382da986",
+        "http": 200,
+        "ordered": true,
+        "reason": "length",
+        "cached": 0
+      },
+      "steps": 33,
+      "median_inner_step_ms": 53.449856,
+      "inner_steps_ms": [
+        52.531617,
+        55.255776,
+        53.153728,
+        50.458624,
+        53.83344,
+        52.947745,
+        54.561088,
+        50.479232,
+        54.181632,
+        53.260033,
+        53.190528,
+        55.462336,
+        51.256128,
+        53.723264,
+        51.08197,
+        54.29744,
+        50.310816,
+        54.242336,
+        49.838176,
+        55.187456,
+        55.252512,
+        53.056032,
+        53.449856,
+        51.389728,
+        53.642304,
+        53.490208,
+        55.472896,
+        51.214432,
+        55.4408,
+        53.736672,
+        52.612608
+      ],
+      "stages": {
+        "experts": 25.294085,
+        "projection": 7.495006,
+        "draft": 5.533271,
+        "communication": 1.869029,
+        "residual": 2.856127,
+        "uncovered": 2.364895,
+        "other": 8.382314,
+        "total": 53.794727
+      },
+      "gross": {
+        "collapse": [2904, 12991872],
+        "mat_merge": [655, 1547520],
+        "q_norm": [1419, 2588896],
+        "tp_publish_f32": [2838, 151118944],
+        "tp_sum_dec_add": [2838, 7256736],
+        "mat_finish_scatter": [1419, 2911137],
+        "scatter_f32": [1419, 2893920],
+        "markov_pick_0": [33, 3868256],
+        "draft_pick_1": [33, 729536],
+        "draft_pick_2": [33, 595904],
+        "draft_pick_3": [33, 655808],
+        "draft_pick_4": [33, 570560],
+        "save_kv": [1452, 4417856],
+        "attend_decode_quad": [1320, 83168320],
+        "select6_jobs": [1320, 11428320],
+        "mat_moe_hb6": [1056, 207917600],
+        "mat_moe_hb5": [264, 52874112],
+        "reduce_decode_woa": [1280, 26233056],
+        "mat_decode_finish_woa": [1280, 2344448],
+        "lf_overlap_mix": [2560, 74181568],
+        "gate_split4_6": [1024, 423528002],
+        "gate_split4_5": [256, 103912704]
+      },
+      "ns": {
+        "experts": 834704802,
+        "projection": 247335200,
+        "draft": 182597953,
+        "communication": 61677952,
+        "residual": 94252192,
+        "uncovered": 78041548,
+        "other": 276616353
+      },
+      "tr": [
+        {
+          "events": 57164,
+          "dropped": 0,
+          "sha256": "7023d2e2bcf34d037f37ff523f256f6804a363e27b19d33f93b0c6d857738b93"
+        },
+        {
+          "events": 57097,
+          "dropped": 0,
+          "sha256": "f1349e3381c24747167c07bb29b446fc3e31a628c772f2dccb9b66f3a0cbd445"
+        }
+      ],
+      "structured_check": {
+        "body_sha": "f2751b0e6d83da1be7ecaddaa834943c4e8fc4c22a9d0d15ddd9e30a9b96ea8d",
+        "time_ms": 1017,
+        "rejected": 6,
+        "match": 1,
+        "accepted": 59,
+        "reason": "stop",
+        "out": 73,
+        "input": 45
+      }
+    }
+  }
+}

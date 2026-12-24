@@ -1,5 +1,20 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-24 · opt26 on paired GB10
+
+[Four single-run comparisons, per-stage data and the exact settings](../DEEPSEEK_1214_OPT26_20261224.md).
+Default opt26 reached 110.63 token/s versus 110.34 for its parent. Reverting
+only the 5-bit gate transform together with the router switch reached 109.95.
+Disabling the two fusion flags on the stock binary reached 109.85. Retain
+the default for development. A single short stream cannot establish a
+production speedup. The active-work interval grew while the uncovered
+interval shrank. Use matching cold starts and account for both.
+
+The CUPTI reader must handle the new draft_pick_4 graph terminator and
+reduce_decode_woa while counting the finish kernel only once. Both reader
+modes agreed on all four runs. Replaying six prior traces reproduced the
+previous seven-stage totals to their published precision.
+
 ## 2026-12-24 · Paired production source and integration checks
 
 [Release checkout and binary verification](../PRODUCTION_SOURCE.md). The deployed
