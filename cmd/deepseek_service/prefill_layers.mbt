@@ -94,26 +94,79 @@ fn GPU::attention(
   }
   g.branch(p, "attn")
   let a = p + "attn."
-  g.project(a + "wq_a", "in", "qa", 5120, 1280)
-  g.run("q_norm", 1, ["qa", a + "q_norm.weight"])
-  g.project(a + "wq_b", "qa", "q", 1280, 32768)
-  g.project(a + "wkv", "in", "kv", 5120, 512)
   let slot = if g.tp >= 0 { l } else { l % 20 }
   let win = "window\{slot}"
   // Keep 127 prior keys for one strip, or two CHUNK windows for paired requests.
   let wide = g.batch.second < 0 && g.rows + KEEP > RING_BYTES / 1024
+  let fused_qakv = g.tp >= 0 &&
+    g.rows == 6 &&
+    !wide &&
+    !replay &&
+    g.split_k &&
+    g.bits.get(a + "wq_a").unwrap_or(10) == 10 &&
+    g.bits.get(a + "wkv").unwrap_or(10) == 10
+  let overlap_kv = fused_qakv && !g.dec.fp8_kv
   if wide {
     g.emit("window_begin", 1, ["token", win, "linear_kv"], 128, 1, false)
   }
   let window_arg = if wide { "linear_kv" } else { win }
-  g.run("save_kv", if wide { 3 } else { 1 }, [
-    "token",
-    "kv",
-    a + "kv_norm.weight",
-    window_arg,
-  ])
-  if !wide && g.dec.fp8_kv {
-    g.run("save_kv_fp8_row", 1, ["token", win, "window_fp8_\{slot}"])
+  if fused_qakv {
+    g.emit(
+      "transform_h_qakv",
+      40,
+      [g.shard, a + "wq_a", a + "wkv", "in", "hx"],
+      6,
+      2,
+      false,
+    )
+    g.emit(
+      "reduce_decode_qakv",
+      56,
+      [g.shard, a + "wq_a", a + "wkv", "hx", "split"],
+      1,
+      1,
+      false,
+    )
+    g.emit(
+      "mat_decode_finish_qakv",
+      14,
+      [g.shard, a + "wq_a", a + "wkv", "split", "qa", "kv"],
+      6,
+      1,
+      false,
+    )
+    if overlap_kv {
+      g.run("lf_overlap_save_kv", 1, [
+        "token",
+        "kv",
+        a + "kv_norm.weight",
+        window_arg,
+      ])
+    } else {
+      g.run("save_kv", 1, ["token", "kv", a + "kv_norm.weight", window_arg])
+      if g.dec.fp8_kv {
+        g.run("save_kv_fp8_row", 1, ["token", win, "window_fp8_\{slot}"])
+      }
+    }
+    g.run("q_norm", 1, ["qa", a + "q_norm.weight"])
+    g.project(a + "wq_b", "qa", "q", 1280, 32768)
+    if overlap_kv {
+      g.emit("lf_join_mix", 1, ["token"], 1, 1, false)
+    }
+  } else {
+    g.project(a + "wq_a", "in", "qa", 5120, 1280)
+    g.run("q_norm", 1, ["qa", a + "q_norm.weight"])
+    g.project(a + "wq_b", "qa", "q", 1280, 32768)
+    g.project(a + "wkv", "in", "kv", 5120, 512)
+    g.run("save_kv", if wide { 3 } else { 1 }, [
+      "token",
+      "kv",
+      a + "kv_norm.weight",
+      window_arg,
+    ])
+    if !wide && g.dec.fp8_kv {
+      g.run("save_kv_fp8_row", 1, ["token", win, "window_fp8_\{slot}"])
+    }
   }
   let src = if l >= 20 {
     20

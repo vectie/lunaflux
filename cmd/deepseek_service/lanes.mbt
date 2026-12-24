@@ -59,7 +59,7 @@ fn GPU::init_lanes(g : GPU, width : Int32, paged~ : Bool) -> Unit raise {
         }
         for l in [2, 8, 14, 20] {
           let rows = if l == 20 { size } else { size / 2 }
-          let n = (rows * 528).to_int64()
+          let n = (rows * 608).to_int64()
           let a = g.allocate(n)
           view["cache_fp8_\{l}"] = region(a, 0L, n)
         }

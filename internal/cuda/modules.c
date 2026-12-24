@@ -174,7 +174,7 @@ lf_function *lunaflux_cuda_function_load(
   if (strcmp(terminated_name, "lf_prefetch_x") == 0 ||
       strcmp(terminated_name, "lf_prefetch_o") == 0)
     function->capture_role = LF_CAPTURE_PREFETCH;
-  else if (strcmp(terminated_name, "lf_overlap_mix") == 0)
+  else if (strncmp(terminated_name, "lf_overlap_", 11) == 0)
     function->capture_role = LF_CAPTURE_OVERLAP;
   else if (strcmp(terminated_name, "lf_join_mix") == 0)
     function->capture_role = LF_CAPTURE_JOIN;

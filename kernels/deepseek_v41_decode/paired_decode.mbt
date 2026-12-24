@@ -192,6 +192,82 @@ fn paired_decode() -> String {
     $|  float v=wht(tmp[i],scratch);
     $|  out[i]=B(v*(1.f/128.f)*float(((const __half*)(b+m[0].sv))[c]));
     $|}
+    $|// Fused wq_a + wkv input transform (grid_x=40, grid_y=6, grid_z=2, block_x=128).
+    $|// Reads `in` once from L2; z=0 writes hx[0..5] for wq_a, z=1 writes hx[6..11] for wkv.
+    $|OP transform_h_qakv(const char* b,const Matrix* m_qa,const Matrix* m_kv,const B* x,__half* hx){
+    $|  __shared__ float tmp[128];
+    $|  int i=blockIdx.x*128+threadIdx.x, r=blockIdx.y, z=blockIdx.z;
+    $|  const Matrix& d=z?m_kv[0]:m_qa[0];
+    $|  float v=float(__ldg(x+(long long)r*H+i))*float(__ldg(reinterpret_cast<const __half*>(b+d.su)+i));
+    $|  hx[(long long)(z*6+r)*H+i]=__float2half_rn(wht(v,tmp));
+    $|}
+    $|// Fused wq_a (1280, blocks 0..39) + wkv (512, blocks 40..55) decode reduction (grid_x=56, block_x=512).
+    $|// Single shared staging block (27.6 KB, matching reduce_decode_1280).
+    $|OP reduce_decode_qakv(const char* b,const Matrix* m_qa,const Matrix* m_kv,const __half* hx,float* out){
+    $|  const bool is_kv=blockIdx.x>=40;
+    $|  const int N=is_kv?512:1280, bx=is_kv?(blockIdx.x-40):blockIdx.x;
+    $|  const Matrix& mat=is_kv?m_kv[0]:m_qa[0];
+    $|  const __half* hx_base=is_kv?(hx+6*H):hx;
+    $|  float* dst=is_kv?(out+6*1280):out;
+    $|  constexpr int K=5120, steps=K/256;
+    $|  const int warp=threadIdx.x/32,l=threadIdx.x%32,g=l/4,t=l%4;
+    $|  const int start=warp*(K/16);
+    $|  const int nt=N>>4;
+    $|  const unsigned* src=(const unsigned*)(b+mat.tr)+((start>>4)*nt+bx*2)*40;
+    $|  const __half* x=hx_base+min(g,5)*5120+start+2*t;
+    $|  __shared__ __align__(16) unsigned tile[16][3][80];
+    $|  __shared__ float partial[16][6][32];
+    $|  float v[2][4]={};
+    $|  auto send=[&](int j){
+    $|    if(j<steps && l<20){
+    $|      unsigned sm=__cvta_generic_to_shared(tile[warp][j%3]+4*l);
+    $|      asm volatile("cp.async.cg.shared.global [%0],[%1],16;"::"r"(sm),"l"(src+j*nt*40+l*4):"memory");
+    $|    }
+    $|    asm volatile("cp.async.commit_group;":::"memory");
+    $|  };
+    $|  send(0);send(1);
+    $|  #pragma unroll 1
+    $|  for(int j=0;j<steps;j++){
+    $|    send(j+2);
+    $|    asm volatile("cp.async.wait_group 2;":::"memory");
+    $|    __syncwarp();
+    $|    const unsigned* a=tile[warp][j%3];
+    $|    Packet<10> q(a,l),s(a+40,l);
+    $|    __syncwarp();
+    $|    unsigned f[4],h[4];
+    $|    q.fragments(f);s.fragments(h);
+    $|    unsigned u=__ldg((const unsigned*)(x+j*16)),z=__ldg((const unsigned*)(x+j*16+8));
+    $|    decode_mma(v[0],f,u,z);decode_mma(v[1],h,u,z);
+    $|  }
+    $|  asm volatile("cp.async.wait_group 0;":::"memory");
+    $|  #pragma unroll
+    $|  for(int j=0;j<2;j++)if(t<3){
+    $|    int c=j*16+g;
+    $|    partial[warp][2*t][c]=v[j][0];partial[warp][2*t][8+c]=v[j][2];
+    $|    partial[warp][2*t+1][c]=v[j][1];partial[warp][2*t+1][8+c]=v[j][3];
+    $|  }
+    $|  __syncthreads();
+    $|  if(warp<6){
+    $|    float s=partial[0][warp][l];
+    $|    #pragma unroll
+    $|    for(int j=1;j<16;j++)s+=partial[j][warp][l];
+    $|    dst[warp*N+bx*32+l]=s;
+    $|  }
+    $|}
+    $|// Fused wq_a (blocks 0..9) + wkv (blocks 10..13) finish WHT + sv scale (grid_x=14, grid_y=6, block_x=128).
+    $|OP mat_decode_finish_qakv(const char* b,const Matrix* m_qa,const Matrix* m_kv,const float* tmp,B* qa,B* kv){
+    $|  __shared__ float scratch[128];
+    $|  bool is_kv=blockIdx.x>=10;
+    $|  int bx=is_kv?(blockIdx.x-10):blockIdx.x;
+    $|  int n=is_kv?512:1280;
+    $|  int c=bx*128+threadIdx.x;
+    $|  const float* src=is_kv?(tmp+6*1280):tmp;
+    $|  B* dst=is_kv?kv:qa;
+    $|  const Matrix& d=is_kv?m_kv[0]:m_qa[0];
+    $|  int idx=blockIdx.y*n+c;
+    $|  float v=wht(src[idx],scratch);
+    $|  dst[idx]=B(v*(1.f/128.f)*float(__ldg(reinterpret_cast<const __half*>(b+d.sv)+c)));
+    $|}
     $|// In-shared-memory Split-K=16 for wo_a (k=4096, n=1024, 4 active slots/rank, 0 idle CTAs).
     $|OP reduce_decode_woa(const char* b,const Matrix* m,const __half* hx,float* out,const Pair* p){
     $|  constexpr int K=4096, N=1024, steps=K/256;

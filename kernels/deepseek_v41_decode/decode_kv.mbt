@@ -149,6 +149,14 @@ fn decode_kv() -> String {
     $|  asm("cvt.rn.f16x2.e4m3x2 %0, %1;":"=r"(f16x2):"h"((unsigned short)q));
     $|  return __half2float(__ushort_as_half((unsigned short)(f16x2&0xffffu)));
     $|}
+    $|__device__ __forceinline__ unsigned e4m3x2_to_bf16x2(unsigned short q2,float sc){
+    $|  unsigned f16x2;
+    $|  asm("cvt.rn.f16x2.e4m3x2 %0, %1;":"=r"(f16x2):"h"(q2));
+    $|  __half2 h=*reinterpret_cast<const __half2*>(&f16x2);
+    $|  float2 f=__half22float2(h);
+    $|  __nv_bfloat162 b2=make_bfloat162(B(f.x*sc),B(f.y*sc));
+    $|  return *reinterpret_cast<const unsigned*>(&b2);
+    $|}
     $|#else
     $|__device__ __forceinline__ unsigned char f32_to_e4m3(float v){
     $|  float c=fminf(448.f,fmaxf(-448.f,v));
@@ -156,6 +164,10 @@ fn decode_kv() -> String {
     $|}
     $|__device__ __forceinline__ float e4m3_to_f32(unsigned char q){
     $|  return (float(int(q)-128))*(448.f/127.f);
+    $|}
+    $|__device__ __forceinline__ unsigned e4m3x2_to_bf16x2(unsigned short q2,float sc){
+    $|  __nv_bfloat162 b2=make_bfloat162(B(e4m3_to_f32(q2&255u)*sc),B(e4m3_to_f32(q2>>8)*sc));
+    $|  return *reinterpret_cast<const unsigned*>(&b2);
     $|}
     $|#endif
     $|OP save_kv_fp8(const int* t,const B* kv_bf16,unsigned char* kv_u8,float* kv_scale){
@@ -196,49 +208,38 @@ fn decode_kv() -> String {
     $|  k_u8[(long long)row*128+i]=f32_to_e4m3(v*(448.f/amax));
     $|  pdl_trigger();
     $|}
-    $|// Quantize a rotated BF16 KV row into a 16-byte-aligned 528-byte FP8 E4M3 row
-    $|// (512 u8 values + 4B float scale + 12B pad). Grid: x=1 (window) or 2 (pooled), y=rows.
+    $|// Hybrid 448-FP8 (per-64 scale) + 64-BF16 RoPE KV row (608 bytes = 38*16B, matching TensorFold).
+    $|// Bytes 0..447: 7 blocks of 64 E4M3; 448..575: 64 exact BF16 RoPE dims; 576..603: 7 float scales.
+    $|__device__ __forceinline__ void quantize_hybrid_kv_row(const B* src,unsigned char* dst){
+    $|  int warp=threadIdx.x>>5, lane=threadIdx.x&31;
+    $|  if(warp<7){
+    $|    int c0=warp*64+lane, c1=c0+32;
+    $|    float v0=float(__ldg(src+c0)), v1=float(__ldg(src+c1));
+    $|    float amax=fmaxf(fabsf(v0),fabsf(v1));
+    $|    #pragma unroll
+    $|    for(int d=16;d;d>>=1)amax=fmaxf(amax,__shfl_xor_sync(0xffffffff,amax,d));
+    $|    amax=fmaxf(amax,1.e-6f);
+    $|    float sc=amax*(1.f/448.f), inv=448.f/amax;
+    $|    dst[c0]=f32_to_e4m3(v0*inv);
+    $|    dst[c1]=f32_to_e4m3(v1*inv);
+    $|    if(!lane)reinterpret_cast<float*>(dst+576)[warp]=sc;
+    $|  }else{
+    $|    reinterpret_cast<unsigned*>(dst+448)[lane]=__ldg(reinterpret_cast<const unsigned*>(src+448)+lane);
+    $|  }
+    $|}
     $|OP save_kv_fp8_row(const int* t,const B* kv_bf16,unsigned char* kv_fp8){
     $|  t+=blockIdx.y*4;
     $|  int pos=t[1], ratio=t[2];
     $|  bool pooled=gridDim.x==2;
     $|  if(blockIdx.x || (pooled && ratio==2 && !(pos&1)))return;
     $|  int row=pooled?(pos/ratio):(pos&1023);
-    $|  const B* src=kv_bf16+(long long)row*512;
-    $|  float v0=float(__ldg(src+threadIdx.x)), v1=float(__ldg(src+threadIdx.x+256));
-    $|  float amax=fmaxf(fabsf(v0),fabsf(v1));
-    $|  for(int d=16;d;d>>=1)amax=fmaxf(amax,__shfl_xor_sync(0xffffffff,amax,d));
-    $|  __shared__ float sm[8];
-    $|  if(!(threadIdx.x&31))sm[threadIdx.x>>5]=amax;
-    $|  __syncthreads();
-    $|  amax=sm[threadIdx.x&7];
-    $|  for(int d=4;d;d>>=1)amax=fmaxf(amax,__shfl_xor_sync(0xffffffff,amax,d));
-    $|  amax=fmaxf(amax,1.e-6f);
-    $|  float sc=amax*(1.f/448.f), inv=448.f/amax;
-    $|  unsigned char* dst=kv_fp8+(long long)row*528;
-    $|  dst[threadIdx.x]=f32_to_e4m3(v0*inv);
-    $|  dst[threadIdx.x+256]=f32_to_e4m3(v1*inv);
-    $|  if(!threadIdx.x)*reinterpret_cast<float*>(dst+512)=sc;
+    $|  quantize_hybrid_kv_row(kv_bf16+(long long)row*512,kv_fp8+(long long)row*608);
     $|}
     $|OP window_end_fp8(const int* t,const B* ring_bf16,unsigned char* ring_fp8){
     $|  int j=t[3]-1024+blockIdx.y;
     $|  if(j<0)return;
     $|  int row=(t[1]+j)&1023;
-    $|  const B* src=ring_bf16+(long long)row*512;
-    $|  float v0=float(__ldg(src+threadIdx.x)), v1=float(__ldg(src+threadIdx.x+256));
-    $|  float amax=fmaxf(fabsf(v0),fabsf(v1));
-    $|  for(int d=16;d;d>>=1)amax=fmaxf(amax,__shfl_xor_sync(0xffffffff,amax,d));
-    $|  __shared__ float sm[8];
-    $|  if(!(threadIdx.x&31))sm[threadIdx.x>>5]=amax;
-    $|  __syncthreads();
-    $|  amax=sm[threadIdx.x&7];
-    $|  for(int d=4;d;d>>=1)amax=fmaxf(amax,__shfl_xor_sync(0xffffffff,amax,d));
-    $|  amax=fmaxf(amax,1.e-6f);
-    $|  float sc=amax*(1.f/448.f), inv=448.f/amax;
-    $|  unsigned char* dst=ring_fp8+(long long)row*528;
-    $|  dst[threadIdx.x]=f32_to_e4m3(v0*inv);
-    $|  dst[threadIdx.x+256]=f32_to_e4m3(v1*inv);
-    $|  if(!threadIdx.x)*reinterpret_cast<float*>(dst+512)=sc;
+    $|  quantize_hybrid_kv_row(ring_bf16+(long long)row*512,ring_fp8+(long long)row*608);
     $|}
     $|// Single-launch Tensor Core 16-head Split-KV FP8 E4M3 decode FlashAttention
     $|// (528 B/row vs 1024 B/row BF16 -> 1.94x less KV HBM traffic, grid=2 x rows x 4, block=128).
@@ -302,26 +303,37 @@ fn decode_kv() -> String {
     $|    float o[16][4]={};
     $|    for(int jb=0;jb<n;jb+=16){
     $|      int tile_n=min(16,n-jb);
-    $|      // Load 16 FP8 rows = 16*32 uint4 (8 KB vs 16 KB BF16) + per-row scale -> dequant to kv_s.
-    $|      for(int idx=tid;idx<16*32;idx+=128){
-    $|        int kk=idx>>5, c16=idx&31;
+    $|      // Load 16 hybrid rows = 16*(28 FP8 uint4 + 8 BF16 uint4) = 16*36 uint4 (paired e4m3x2 dequant).
+    $|      for(int idx=tid;idx<16*36;idx+=128){
+    $|        int kk=idx/36, c=idx-kk*36;
     $|        int i=jb+kk;
-    $|        uint4 out0=make_uint4(0u,0u,0u,0u), out1=make_uint4(0u,0u,0u,0u);
-    $|        if(i<n){
-    $|          int j=k_begin+i;
-    $|          const unsigned char* src=(j<nw?window_fp8:pooled_fp8)+(long long)offsets[i]*528;
-    $|          float sc=__ldg(reinterpret_cast<const float*>(src+512));
-    $|          uint4 raw=__ldg(reinterpret_cast<const uint4*>(src)+c16);
-    $|          const unsigned char* bp=reinterpret_cast<const unsigned char*>(&raw);
-    $|          B* d0=reinterpret_cast<B*>(&out0);
-    $|          B* d1=reinterpret_cast<B*>(&out1);
-    $|          #pragma unroll
-    $|          for(int q=0;q<8;q++)d0[q]=B(e4m3_to_f32(bp[q])*sc);
-    $|          #pragma unroll
-    $|          for(int q=0;q<8;q++)d1[q]=B(e4m3_to_f32(bp[q+8])*sc);
+    $|        if(c<28){
+    $|          uint4 out0=make_uint4(0u,0u,0u,0u), out1=make_uint4(0u,0u,0u,0u);
+    $|          if(i<n){
+    $|            int j=k_begin+i;
+    $|            const unsigned char* src=(j<nw?window_fp8:pooled_fp8)+(long long)offsets[i]*608;
+    $|            float sc=__ldg(reinterpret_cast<const float*>(src+576)+(c>>2));
+    $|            uint4 raw=__ldg(reinterpret_cast<const uint4*>(src)+c);
+    $|            out0.x=e4m3x2_to_bf16x2(raw.x&0xffffu,sc);
+    $|            out0.y=e4m3x2_to_bf16x2(raw.x>>16,sc);
+    $|            out0.z=e4m3x2_to_bf16x2(raw.y&0xffffu,sc);
+    $|            out0.w=e4m3x2_to_bf16x2(raw.y>>16,sc);
+    $|            out1.x=e4m3x2_to_bf16x2(raw.z&0xffffu,sc);
+    $|            out1.y=e4m3x2_to_bf16x2(raw.z>>16,sc);
+    $|            out1.z=e4m3x2_to_bf16x2(raw.w&0xffffu,sc);
+    $|            out1.w=e4m3x2_to_bf16x2(raw.w>>16,sc);
+    $|          }
+    $|          reinterpret_cast<uint4*>(smem.w.kv_s[kk])[c*2]=out0;
+    $|          reinterpret_cast<uint4*>(smem.w.kv_s[kk])[c*2+1]=out1;
+    $|        }else{
+    $|          uint4 v=make_uint4(0u,0u,0u,0u);
+    $|          if(i<n){
+    $|            int j=k_begin+i;
+    $|            const unsigned char* src=(j<nw?window_fp8:pooled_fp8)+(long long)offsets[i]*608;
+    $|            v=__ldg(reinterpret_cast<const uint4*>(src+448)+(c-28));
+    $|          }
+    $|          reinterpret_cast<uint4*>(smem.w.kv_s[kk])[56+(c-28)]=v;
     $|        }
-    $|        reinterpret_cast<uint4*>(smem.w.kv_s[kk])[c16*2]=out0;
-    $|        reinterpret_cast<uint4*>(smem.w.kv_s[kk])[c16*2+1]=out1;
     $|      }
     $|      __syncthreads();
     $|      float d00=0.f,d01=0.f,d02=0.f,d03=0.f;

@@ -390,7 +390,7 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
   for i in 0..<(if g.tp >= 0 { 40 } else { 20 }) {
     g.buffer("window\{i}", RING_BYTES)
     if g.dec.fp8_kv {
-      g.buffer("window_fp8_\{i}", 1024 * 528)
+      g.buffer("window_fp8_\{i}", 1024 * 608)
     }
   }
   for
@@ -404,7 +404,7 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
     let rows = if i != 20 { CAPACITY / 2 } else { CAPACITY }
     g.buffer("cache\{i}", rows * 1024)
     if g.dec.fp8_kv {
-      g.buffer("cache_fp8_\{i}", rows * 528)
+      g.buffer("cache_fp8_\{i}", rows * 608)
     }
     g.buffer("keys\{i}", rows * 256)
     g.buffer("carry\{i}", CARRY_BYTES)

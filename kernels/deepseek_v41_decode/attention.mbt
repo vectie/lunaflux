@@ -68,6 +68,19 @@ fn attention() -> String {
     $|  __syncthreads();
     $|  if(threadIdx.x<32)rotate_pair(dest,threadIdx.x,pooled?row*ratio:pos,ratio>0);
     $|}
+    $|// Side-stream overlapped window save_kv (runs on b->compute concurrently with q_norm + wq_b).
+    $|OP lf_overlap_save_kv(const int* t,const B* a,const B* w,B* cache){
+    $|  t+=blockIdx.y*4;a+=blockIdx.y*512;
+    $|  int pos=t[1],ratio=t[2];
+    $|  int row=pos&1023;
+    $|  B* dest=cache+row*512;
+    $|  float v0=float(__ldg(a+threadIdx.x)), v1=float(__ldg(a+threadIdx.x+256));
+    $|  float inv=rsqrtf(sum256(v0*v0+v1*v1)/512+1.e-20f);
+    $|  dest[threadIdx.x]=B(v0*inv*float(__ldg(w+threadIdx.x)));
+    $|  dest[threadIdx.x+256]=B(v1*inv*float(__ldg(w+threadIdx.x+256)));
+    $|  __syncthreads();
+    $|  if(threadIdx.x<32)rotate_pair(dest,threadIdx.x,pos,ratio>0);
+    $|}
     $|// The strip planner guarantees >=254 rows. Read the extent from
     $|// immutable ratio-0 metadata, never from the in-place destination.
     $|OP replay_compact(const int* header,int4* t,uint4* x,float* mix){
