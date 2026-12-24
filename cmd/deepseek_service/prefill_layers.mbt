@@ -429,8 +429,7 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
         false,
       )
     }
-    g.exchange("tp_sum", "oa_sum")
-    g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
+    g.exchange_scatter("oa_sum", None)
     return
   }
   if g.tp >= 0 && g.rows >= 7 {
@@ -559,8 +558,7 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
     }
     g.rows = saved
     g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
-    g.exchange("tp_sum", "oa_sum")
-    g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
+    g.exchange_scatter("oa_sum", None)
     return
   }
   g.project(f, "in", "gu", 5120, 2304, slots=14)
@@ -568,8 +566,7 @@ fn GPU::experts(g : GPU, p : String) -> Unit raise {
   if g.tp >= 0 {
     g.project(f, "act", "partial", 1152, 5120, slots=7)
     g.run("combine_tp", 20, ["partial", "prob", "oa_sum"])
-    g.exchange("tp_sum", "oa_sum")
-    g.run("scatter_f32", 20, ["x", "mix", "oa_sum"])
+    g.exchange_scatter("oa_sum", None)
   } else {
     g.project(f, "act", "partial", 2304, 5120, slots=7)
     g.run("combine", 20, ["partial", "prob", "out", "token"])

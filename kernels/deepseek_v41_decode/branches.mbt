@@ -37,6 +37,7 @@ fn branches() -> String {
     $|  if(i<4)prior[i]=i==0;
     $|}
     $|// The pre coefficients for the collapse belong to the preceding site.
+    $|// Keeps all 3 uint4 chunks per thread in explicit registers across sum256 (0 stack, 0 global reload).
     $|OP collapse(const B* x,const float* prior,const B* norm,B* y){
     $|  x+=(long long)blockIdx.y*4*H;prior+=blockIdx.y*25;y+=(long long)blockIdx.y*H;
     $|  float p0=prior[0],p1=prior[1],p2=prior[2],p3=prior[3];
@@ -46,7 +47,7 @@ fn branches() -> String {
     $|  const uint4* x2=reinterpret_cast<const uint4*>(x+2*H);
     $|  const uint4* x3=reinterpret_cast<const uint4*>(x+3*H);
     $|  uint4* yv=reinterpret_cast<uint4*>(y);
-    $|  for(int i=threadIdx.x;i<H/8;i+=blockDim.x){
+    $|  auto step=[&](int i)->uint4{
     $|    uint4 a0=__ldg(x0+i),a1=__ldg(x1+i),a2=__ldg(x2+i),a3=__ldg(x3+i);
     $|    const B* b0=reinterpret_cast<const B*>(&a0);
     $|    const B* b1=reinterpret_cast<const B*>(&a1);
@@ -61,18 +62,25 @@ fn branches() -> String {
     $|      float u=float(ob[q]);
     $|      s+=u*u;
     $|    }
-    $|    yv[i]=out;
-    $|  }
+    $|    return out;
+    $|  };
+    $|  int tid=threadIdx.x;
+    $|  uint4 r0=step(tid);
+    $|  uint4 r1=step(tid+256);
+    $|  uint4 r2=(tid+512<H/8)?step(tid+512):make_uint4(0,0,0,0);
     $|  float inv=rsqrtf(sum256(s)/H+1.e-20f);
     $|  const uint4* nv=reinterpret_cast<const uint4*>(norm);
-    $|  for(int i=threadIdx.x;i<H/8;i+=blockDim.x){
-    $|    uint4 cur=yv[i], nw=__ldg(nv+i);
+    $|  auto finish=[&](int i,uint4 cur){
+    $|    uint4 nw=__ldg(nv+i);
     $|    B* cb=reinterpret_cast<B*>(&cur);
     $|    const B* nb=reinterpret_cast<const B*>(&nw);
     $|    #pragma unroll
     $|    for(int q=0;q<8;q++)cb[q]=B(float(cb[q])*inv*float(nb[q]));
     $|    yv[i]=cur;
-    $|  }
+    $|  };
+    $|  finish(tid,r0);
+    $|  finish(tid+256,r1);
+    $|  if(tid+512<H/8)finish(tid+512,r2);
     $|}
     $|OP mix_logits(const B* x,const float* fn,float* p){
     $|  x+=blockIdx.y*4*H;p+=blockIdx.y*25;

@@ -175,7 +175,18 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
         reuse=5,
       )
     }
-    g.run("markov_pick_\{r}", 1, ["link", "head_out", "mtp_ids"], reuse=5)
+    if r > 0 {
+      g.emit(
+        "draft_pick_\{r}",
+        1,
+        ["link", "head_out", "draft_ids", "mtp_ids"],
+        1,
+        1,
+        false,
+      )
+    } else {
+      g.run("markov_pick_\{r}", 1, ["link", "head_out", "mtp_ids"], reuse=5)
+    }
   }
   let q = g.ctx.create_ordered_kernel_executor(
     g.stream,

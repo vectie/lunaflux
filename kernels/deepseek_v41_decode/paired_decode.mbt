@@ -192,6 +192,61 @@ fn paired_decode() -> String {
     $|  float v=wht(tmp[i],scratch);
     $|  out[i]=B(v*(1.f/128.f)*float(((const __half*)(b+m[0].sv))[c]));
     $|}
+    $|// In-shared-memory Split-K=16 for wo_a (k=4096, n=1024, 4 active slots/rank, 0 idle CTAs).
+    $|OP reduce_decode_woa(const char* b,const Matrix* m,const __half* hx,float* out,const Pair* p){
+    $|  constexpr int K=4096, N=1024, steps=K/256;
+    $|  const int warp=threadIdx.x/32, l=threadIdx.x%32, g=l/4, t=l%4;
+    $|  const int s=int(p->rank)*4+blockIdx.z;
+    $|  const int start=warp*(K/16);
+    $|  const unsigned* src=(const unsigned*)(b+m[s].tr)+((start>>4)*(N/16)+blockIdx.x*2)*40;
+    $|  const __half* x=hx+((long long)min(g,5)*8+s)*K+start+2*t;
+    $|  __shared__ __align__(16) unsigned tile[16][3][80];
+    $|  __shared__ float partial[16][6][32];
+    $|  float v[2][4]={};
+    $|  auto send=[&](int j){
+    $|    if(j<steps && l<20){
+    $|      unsigned sm=__cvta_generic_to_shared(tile[warp][j%3]+4*l);
+    $|      asm volatile("cp.async.cg.shared.global [%0],[%1],16;"::"r"(sm),"l"(src+j*(N/16)*40+l*4):"memory");
+    $|    }
+    $|    asm volatile("cp.async.commit_group;":::"memory");
+    $|  };
+    $|  send(0);send(1);
+    $|  #pragma unroll 1
+    $|  for(int j=0;j<steps;j++){
+    $|    send(j+2);
+    $|    asm volatile("cp.async.wait_group 2;":::"memory");
+    $|    __syncwarp();
+    $|    const unsigned* a=tile[warp][j%3];
+    $|    Packet<10> q(a,l),r(a+40,l);
+    $|    __syncwarp();
+    $|    unsigned f[4],h[4];
+    $|    q.fragments(f);r.fragments(h);
+    $|    unsigned u=__ldg((const unsigned*)(x+j*16)),z=__ldg((const unsigned*)(x+j*16+8));
+    $|    decode_mma(v[0],f,u,z);decode_mma(v[1],h,u,z);
+    $|  }
+    $|  asm volatile("cp.async.wait_group 0;":::"memory");
+    $|  #pragma unroll
+    $|  for(int j=0;j<2;j++)if(t<3){
+    $|    int c=j*16+g;
+    $|    partial[warp][2*t][c]=v[j][0];partial[warp][2*t][8+c]=v[j][2];
+    $|    partial[warp][2*t+1][c]=v[j][1];partial[warp][2*t+1][8+c]=v[j][3];
+    $|  }
+    $|  __syncthreads();
+    $|  if(warp<6){
+    $|    float sum=partial[0][warp][l];
+    $|    #pragma unroll
+    $|    for(int j=1;j<16;j++)sum+=partial[j][warp][l];
+    $|    out[((long long)warp*8+s)*N+blockIdx.x*32+l]=sum;
+    $|  }
+    $|}
+    $|OP mat_decode_finish_woa(const char* b,const Matrix* m,const float* tmp,B* out,const Pair* p){
+    $|  __shared__ float scratch[128];
+    $|  const int s=int(p->rank)*4+blockIdx.z;
+    $|  const int c=blockIdx.x*128+threadIdx.x;
+    $|  const long long idx=((long long)blockIdx.y*8+s)*1024+c;
+    $|  float v=wht(tmp[idx],scratch);
+    $|  out[idx]=B(v*(1.f/128.f)*float(__ldg(reinterpret_cast<const __half*>(b+m[s].sv)+c)));
+    $|}
     $|
     $|// one winner per 16 raw logits on tail rows. Preserve the first full
     $|// correction and cross-rank choice. Normalize over the corrected subset.
@@ -236,6 +291,66 @@ fn paired_decode() -> String {
     $|DRAFT_CORRECTION(2)
     $|DRAFT_CORRECTION(3)
     $|DRAFT_CORRECTION(4)
+    $|// Shortlist-only argmax + softmax mass over 4040 nominated draft_ids (16x faster than 64640 scan).
+    $|template<int R>
+    $|__device__ __forceinline__ void draft_pick_impl(
+    $|    const Pair* p,const B* head_out,const int* draft_ids,int* mtp_ids){
+    $|  const B* x=head_out+(long long)R*64640;
+    $|  const int* cand=draft_ids+(R-1)*4040;
+    $|  const int off=int(p->rank)*64640;
+    $|  const int i=threadIdx.x;
+    $|  int id=0;
+    $|  float best=-INFINITY;
+    $|  for(int j=i;j<4040;j+=256){
+    $|    int tok=cand[j];
+    $|    float v=float(__ldg(x+tok));
+    $|    if(v>best||(v==best&&tok<id)){best=v;id=tok;}
+    $|  }
+    $|  __shared__ float vals[8];__shared__ int idx[8];
+    $|  for(int d=16;d;d>>=1){
+    $|    float v=__shfl_xor_sync(0xffffffff,best,d);
+    $|    int k=__shfl_xor_sync(0xffffffff,id,d);
+    $|    if(v>best||(v==best&&k<id)){best=v;id=k;}
+    $|  }
+    $|  if(!(i&31)){vals[i>>5]=best;idx[i>>5]=id;}
+    $|  __syncthreads();
+    $|  if(i<8){
+    $|    best=vals[i];id=idx[i];
+    $|    for(int d=4;d;d>>=1){
+    $|      float v=__shfl_xor_sync(0xff,best,d);
+    $|      int k=__shfl_xor_sync(0xff,id,d);
+    $|      if(v>best||(v==best&&k<id)){best=v;id=k;}
+    $|    }
+    $|    if(!i){
+    $|      reinterpret_cast<float*>(p->tx)[0]=best;
+    $|      reinterpret_cast<int*>(p->tx)[1]=id+off;
+    $|    }
+    $|  }
+    $|  __syncthreads();
+    $|  float peak=reinterpret_cast<float*>(p->tx)[0];
+    $|  float mass=0.f;
+    $|  for(int j=i;j<4040;j+=256){
+    $|    mass+=__expf(float(__ldg(x+cand[j]))-peak);
+    $|  }
+    $|  mass=sum256(mass);
+    $|  if(!i)reinterpret_cast<float*>(p->tx)[2]=mass;
+    $|  const uint4* other=exchange_pair(p,1);
+    $|  if(!i){
+    $|    float lv=reinterpret_cast<float*>(p->tx)[0];
+    $|    int li=reinterpret_cast<int*>(p->tx)[1];
+    $|    float pv=reinterpret_cast<const float*>(other)[0];
+    $|    int pi=reinterpret_cast<const int*>(other)[1];
+    $|    mtp_ids[R+1]=(pv>lv||(pv==lv&&pi<li))?pi:li;
+    $|    float pm=reinterpret_cast<const float*>(other)[2], peak2=fmaxf(lv,pv);
+    $|    float total=mass*__expf(lv-peak2)+pm*__expf(pv-peak2);
+    $|    mtp_ids[6+R]=__float_as_int(1.f/total);
+    $|  }
+    $|}
+    $|#define DRAFT_PICK(R) OP draft_pick_##R(const Pair* p,const B* y,const int* c,int* ids){draft_pick_impl<R>(p,y,c,ids);}
+    $|DRAFT_PICK(1)
+    $|DRAFT_PICK(2)
+    $|DRAFT_PICK(3)
+    $|DRAFT_PICK(4)
     $|OP verify_descriptor(const Pair* p,uint4* msg){
     $|  int i=threadIdx.x;
     $|  if(i<2)p->tx[i]=p->rank?make_uint4(0,0,0,0):msg[i];
@@ -348,31 +463,53 @@ fn paired_decode() -> String {
     $|  __syncthreads();
     $|  if(!final_tile)return;
     $|  __threadfence();
-    $|  __shared__ float scratch[128];
-    $|  const int shift=int(p->rank)*1152;
-    $|  const int c=blockIdx.x*128+tid;
+    $|  const int warp=tid>>5, lane=tid&31;
+    $|  const int shift=int(p->rank)*1152, base=blockIdx.x*128;
     $|  const int n=shared?6:count[j];
-    $|  for(int h=0;h<n;h++){
+    $|  Matrix d0=m[3*e+0], d1=m[3*e+1], d2=m[3*e+2];
+    $|  const __half* sv0=reinterpret_cast<const __half*>(b+d0.sv)+shift+base;
+    $|  const __half* sv1=reinterpret_cast<const __half*>(b+d1.sv)+shift+base;
+    $|  const __half* su2=reinterpret_cast<const __half*>(b+d2.su)+shift+base;
+    $|  auto wht_reg=[&](float (&t)[4]){
+    $|    #pragma unroll
+    $|    for(int d=1;d<32;d*=2){
+    $|      #pragma unroll
+    $|      for(int q=0;q<4;q++){
+    $|        float peer=__shfl_xor_sync(0xffffffffu,t[q],d);
+    $|        t[q]=(lane&d)?peer-t[q]:t[q]+peer;
+    $|      }
+    $|    }
+    $|    float a=t[0]+t[1], b0=t[0]-t[1], c0=t[2]+t[3], d3=t[2]-t[3];
+    $|    t[0]=a+c0; t[1]=b0+d3; t[2]=a-c0; t[3]=b0-d3;
+    $|  };
+    $|  for(int h=warp;h<n;h+=4){
     $|    int pick=shared?6*h:members[j*8+h];
     $|    int r=pick/6, slot=shared?6:pick%6;
-    $|    float g_sum=0.f,u_sum=0.f;
-    $|    if(shared){
-    $|      const volatile float* gp=dense+(r*32)*1152+c;
-    $|      #pragma unroll
-    $|      for(int s=0;s<16;s++){g_sum+=gp[s*1152];u_sum+=gp[(s+16)*1152];}
-    $|    }else{
-    $|      const volatile float* gp=dst+(14*r+slot*2)*4*1152+c;
-    $|      g_sum=gp[0]+gp[1152]+gp[2304]+gp[3456];
-    $|      u_sum=gp[4608]+gp[5760]+gp[6912]+gp[8064];
+    $|    float gv[4]={}, uv[4]={};
+    $|    #pragma unroll
+    $|    for(int q=0;q<4;q++){
+    $|      int c=base+32*q+lane;
+    $|      if(shared){
+    $|        const volatile float* gp=dense+(r*32)*1152+c;
+    $|        #pragma unroll
+    $|        for(int s=0;s<16;s++){gv[q]+=gp[s*1152];uv[q]+=gp[(s+16)*1152];}
+    $|      }else{
+    $|        const volatile float* gp=dst+(14*r+slot*2)*4*1152+c;
+    $|        gv[q]=gp[0]+gp[1152]+gp[2304]+gp[3456];
+    $|        uv[q]=gp[4608]+gp[5760]+gp[6912]+gp[8064];
+    $|      }
     $|    }
-    $|  Matrix d0=m[3*e+0], d1=m[3*e+1], d2=m[3*e+2];
-    $|  float gv=wht(g_sum,scratch);
-    $|  float g=fminf(10.f,float(B((gv*(1.f/128.f))*float(reinterpret_cast<const __half*>(b+d0.sv)[shift+c]))));
-    $|  float uv=wht(u_sum,scratch);
-    $|  float u=fminf(10.f,fmaxf(-10.f,float(B((uv*(1.f/128.f))*float(reinterpret_cast<const __half*>(b+d1.sv)[shift+c])))));
-    $|  float a=float(B(g*sig(g)*u));
-    $|  float v=a*float(reinterpret_cast<const __half*>(b+d2.su)[shift+c]);
-    $|  down[(long long)(r*7+slot)*1152+c]=__float2half_rn(wht(v,scratch));
+    $|    wht_reg(gv);
+    $|    wht_reg(uv);
+    $|    float act[4];
+    $|    #pragma unroll
+    $|    for(int q=0;q<4;q++){
+    $|      int i=32*q+lane;
+    $|      B gb=B((gv[q]*(1.f/128.f))*float(__ldg(sv0+i)));
+    $|      B ub=B((uv[q]*(1.f/128.f))*float(__ldg(sv1+i)));
+    $|      act[q]=down_input(gb,ub,__ldg(su2+i));
+    $|    }
+    $|    wht128_reg_to_half(act,down+(long long)(r*7+slot)*1152+base);
     $|  }
     $|}
     $|#define GATE_FOUR(HB) OP gate_split4_##HB(const char* b,const Matrix* m,const int* ue,const int* ct,const int* mem,const __half* x,float* dst,float* dense,const Pair* p,unsigned* ticket,__half* down){gate_four<HB>(b,m,ue,ct,mem,x,dst,dense,p,ticket,down);}

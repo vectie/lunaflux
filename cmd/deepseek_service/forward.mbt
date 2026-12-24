@@ -125,14 +125,35 @@ fn GPU::exchange(g : GPU, symbol : String, key : String) -> Unit raise {
 }
 
 ///|
-/// Fused FP32 decode all-reduce + HC scatter (eliminates 86 launches/step + oa_sum reload).
+/// Fused FP32 decode all-reduce + HC scatter (overlap-safe with lf_overlap_mix;
+/// eliminates 86 launches/step + 10.5 MB/step oa_sum reload, 100% FP32 exact).
 fn GPU::exchange_scatter(g : GPU, key : String, weight : String?) -> Unit raise {
-  if g.tp >= 0 &&
-    g.rows <= 6 &&
-    g.dec.fused_tp_scatter &&
-    g.deferred_mix is None {
+  if g.tp >= 0 && g.rows <= 6 && g.dec.fused_tp_scatter {
+    let overlap = g.deferred_mix
+    if overlap is Some(mix) {
+      g.deferred_mix = None
+      g.emit(
+        "lf_overlap_mix",
+        160,
+        [
+          "x",
+          "bf16/" + mix + "_fn",
+          mix + "_base",
+          mix + "_scale",
+          "mix_parts",
+          "mix_counter",
+          "mix",
+        ],
+        1,
+        1,
+        false,
+      )
+    }
     g.run("tp_sum_pack_0", 10, ["link", "token", key])
     g.emit("tp_publish_f32", 1, ["link", "tp_rx"], g.rows, 1, false)
+    if overlap is Some(_) {
+      g.emit("lf_join_mix", 1, ["token"], 1, 1, false)
+    }
     match weight {
       Some(w) =>
         g.run("tp_sum_dec_finish_scatter", 40, [

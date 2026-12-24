@@ -13,9 +13,18 @@ fn attention() -> String {
     $|}
     $|OP q_norm(B* a,const B* w){
     $|  a+=blockIdx.y*1280;
-    $|  float ss=0;FOR(i,1280){float v=float(a[i]);ss+=v*v;}
+    $|  float reg[5], ss=0.f;
+    $|  #pragma unroll
+    $|  for(int k=0;k<5;k++){
+    $|    float v=float(__ldg(a+k*256+threadIdx.x));
+    $|    reg[k]=v; ss+=v*v;
+    $|  }
     $|  float inv=rsqrtf(sum256(ss)/1280+1.e-20f);
-    $|  FOR(i,1280)a[i]=B(float(a[i])*inv*float(w[i]));
+    $|  #pragma unroll
+    $|  for(int k=0;k<5;k++){
+    $|    int i=k*256+threadIdx.x;
+    $|    a[i]=B(reg[k]*inv*float(__ldg(w+i)));
+    $|  }
     $|}
     $|// Stage the previous 128 rows before overwriting the ring. Absolute
     $|// positions and modulo-128 key traversal stay in the original order.
@@ -50,9 +59,12 @@ fn attention() -> String {
     $|  if(blockIdx.x || (pooled && ratio==2 && !(pos&1)))return;
     $|  int row=pooled?pos/ratio:gridDim.x==3?128+int(blockIdx.y):(pos&1023);
     $|  B* dest=cache+row*512;
-    $|  float ss=0;FOR(i,512){float v=float(a[i]);ss+=v*v;}
-    $|  float inv=rsqrtf(sum256(ss)/512+1.e-20f);
-    $|  FOR(i,512){dest[i]=B(float(a[i])*inv*float(w[i]));if(pooled)a[i]=dest[i];}
+    $|  float v0=float(__ldg(a+threadIdx.x)), v1=float(__ldg(a+threadIdx.x+256));
+    $|  float inv=rsqrtf(sum256(v0*v0+v1*v1)/512+1.e-20f);
+    $|  B d0=B(v0*inv*float(__ldg(w+threadIdx.x)));
+    $|  B d1=B(v1*inv*float(__ldg(w+threadIdx.x+256)));
+    $|  dest[threadIdx.x]=d0; dest[threadIdx.x+256]=d1;
+    $|  if(pooled){a[threadIdx.x]=d0; a[threadIdx.x+256]=d1;}
     $|  __syncthreads();
     $|  if(threadIdx.x<32)rotate_pair(dest,threadIdx.x,pooled?row*ratio:pos,ratio>0);
     $|}
