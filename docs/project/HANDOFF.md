@@ -1,5 +1,23 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-24 · opt27 and opt28 on paired GB10
+
+[Cold short and 8K streams, seven stages and per-kernel counts](../DEEPSEEK_1214_OPT27_OPT28_20261224.md).
+At 8K, opt28 reached 105.96 token/s versus 96.68 on opt27. Short streams
+reached 110.23 versus 108.62. Both gave identical outputs on both streams and
+the JSON control. Each input ran once. No release change.
+
+Separate the 2.260 ms/step attention reduction at 8K from the 2.404 ms
+reduction between verify_descriptor and the next memcpy. The latter spans
+host staging. Instrument Engram reads and vary the run order before
+attributing this interval to the attention change. A separate KV store does
+not isolate the filesystem page cache.
+
+Create both isolated directories before launch. In particular,
+LUNACAKE_KV_RUNTIME must exist on tmpfs with mode 0700 and service-user
+ownership. Omitting it caused a checkpoint removal warning on both ranks
+before the first token of each 8K stream. These runs only cover cold KV.
+
 ## 2026-12-24 · opt26 on paired GB10
 
 [Four single-run comparisons, per-stage data and the exact settings](../DEEPSEEK_1214_OPT26_20261224.md).
