@@ -115,7 +115,7 @@ fn lunaflux(e : Activity, draft : Bool, head : Bool) -> String {
     k.has_prefix("mat_moe_gu_hb") || k.has_prefix("abc_gu_") {
     return "gate"
   }
-  if k.has_prefix("mat_moe_hb") {
+  if k.has_prefix("mat_moe_hb") || k.has_prefix("down_fused_hb") {
     return "down"
   }
   if k.has_prefix("mat_shared_") {
@@ -439,7 +439,11 @@ fn expert_windows(
         k.has_prefix("dsv41_x3ld_epi_gu_1_2_") {
         gate = e.start
       }
-      if k == "combine_tp_shared" || k.has_prefix("dsv41_x3ld_epi_dnb_1_2_") {
+      // The six-row fused Down kernel also completes the shared expert
+      // and the weighted combine. Shorter tails still end in combine_tp_shared.
+      if k == "combine_tp_shared" ||
+        k.has_prefix("down_fused_hb") ||
+        k.has_prefix("dsv41_x3ld_epi_dnb_1_2_") {
         finish = e.stop
       }
     }

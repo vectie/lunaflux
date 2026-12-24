@@ -1,5 +1,21 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-24 · opt29 on paired GB10
+
+[Two decode windows, kernel counts and comparison with opt28](../DEEPSEEK_1214_OPT29_20261224.md).
+Short and 8K streams reached 103.57 and 96.17 token/s. Gate/Up cost an
+extra 3.678 and 4.084 ms/step with the same launch counts. Isolate the
+three-stage load change before promoting it. The 8K request finished
+earlier because its first token arrived sooner. The serialized input size,
+lane selection and isolated KV setup differed across runs. The two
+streamed outputs and the JSON control matched the reference.
+
+Count down_fused_hb as both the Down operation and the end of its expert
+window. Shorter tails still use combine_tp_shared. The new reader reproduces
+five earlier windows from opt26 to opt28. Create the private tmpfs
+directory before starting either rank. Both opt29 ranks reported zero
+dropped CUPTI events and no checkpoint removal warnings.
+
 ## 2026-12-24 · opt27 and opt28 on paired GB10
 
 [Cold short and 8K streams, seven stages and per-kernel counts](../DEEPSEEK_1214_OPT27_OPT28_20261224.md).
