@@ -196,5 +196,267 @@ fn decode_kv() -> String {
     $|  k_u8[(long long)row*128+i]=f32_to_e4m3(v*(448.f/amax));
     $|  pdl_trigger();
     $|}
+    $|// Quantize a rotated BF16 KV row into a 16-byte-aligned 528-byte FP8 E4M3 row
+    $|// (512 u8 values + 4B float scale + 12B pad). Grid: x=1 (window) or 2 (pooled), y=rows.
+    $|OP save_kv_fp8_row(const int* t,const B* kv_bf16,unsigned char* kv_fp8){
+    $|  t+=blockIdx.y*4;
+    $|  int pos=t[1], ratio=t[2];
+    $|  bool pooled=gridDim.x==2;
+    $|  if(blockIdx.x || (pooled && ratio==2 && !(pos&1)))return;
+    $|  int row=pooled?(pos/ratio):(pos&1023);
+    $|  const B* src=kv_bf16+(long long)row*512;
+    $|  float v0=float(__ldg(src+threadIdx.x)), v1=float(__ldg(src+threadIdx.x+256));
+    $|  float amax=fmaxf(fabsf(v0),fabsf(v1));
+    $|  for(int d=16;d;d>>=1)amax=fmaxf(amax,__shfl_xor_sync(0xffffffff,amax,d));
+    $|  __shared__ float sm[8];
+    $|  if(!(threadIdx.x&31))sm[threadIdx.x>>5]=amax;
+    $|  __syncthreads();
+    $|  amax=sm[threadIdx.x&7];
+    $|  for(int d=4;d;d>>=1)amax=fmaxf(amax,__shfl_xor_sync(0xffffffff,amax,d));
+    $|  amax=fmaxf(amax,1.e-6f);
+    $|  float sc=amax*(1.f/448.f), inv=448.f/amax;
+    $|  unsigned char* dst=kv_fp8+(long long)row*528;
+    $|  dst[threadIdx.x]=f32_to_e4m3(v0*inv);
+    $|  dst[threadIdx.x+256]=f32_to_e4m3(v1*inv);
+    $|  if(!threadIdx.x)*reinterpret_cast<float*>(dst+512)=sc;
+    $|}
+    $|OP window_end_fp8(const int* t,const B* ring_bf16,unsigned char* ring_fp8){
+    $|  int j=t[3]-1024+blockIdx.y;
+    $|  if(j<0)return;
+    $|  int row=(t[1]+j)&1023;
+    $|  const B* src=ring_bf16+(long long)row*512;
+    $|  float v0=float(__ldg(src+threadIdx.x)), v1=float(__ldg(src+threadIdx.x+256));
+    $|  float amax=fmaxf(fabsf(v0),fabsf(v1));
+    $|  for(int d=16;d;d>>=1)amax=fmaxf(amax,__shfl_xor_sync(0xffffffff,amax,d));
+    $|  __shared__ float sm[8];
+    $|  if(!(threadIdx.x&31))sm[threadIdx.x>>5]=amax;
+    $|  __syncthreads();
+    $|  amax=sm[threadIdx.x&7];
+    $|  for(int d=4;d;d>>=1)amax=fmaxf(amax,__shfl_xor_sync(0xffffffff,amax,d));
+    $|  amax=fmaxf(amax,1.e-6f);
+    $|  float sc=amax*(1.f/448.f), inv=448.f/amax;
+    $|  unsigned char* dst=ring_fp8+(long long)row*528;
+    $|  dst[threadIdx.x]=f32_to_e4m3(v0*inv);
+    $|  dst[threadIdx.x+256]=f32_to_e4m3(v1*inv);
+    $|  if(!threadIdx.x)*reinterpret_cast<float*>(dst+512)=sc;
+    $|}
+    $|// Single-launch Tensor Core 16-head Split-KV FP8 E4M3 decode FlashAttention
+    $|// (528 B/row vs 1024 B/row BF16 -> 1.94x less KV HBM traffic, grid=2 x rows x 4, block=128).
+    $|OP attend_tc16_fused_fp8(
+    $|    const int* t,const B* q,const unsigned char* window_fp8,const unsigned char* pooled_fp8,
+    $|    const float* sink,const int* sel,float* buf,unsigned* tickets,B* out){
+    $|  t+=blockIdx.y*4;sel+=blockIdx.y*512;
+    $|  const int h_local=16*blockIdx.x;
+    $|  const int h0=32*((t[0]>>20)-1)+h_local;
+    $|  const int pos=t[1],ratio=t[2];
+    $|  const int tid=threadIdx.x,warp=tid>>5,lane=tid&31;
+    $|  const int gid=lane>>2,tig=lane&3;
+    $|  const int nw=min(pos+1,128),nc=ratio?(pos+1)/ratio:0,total=nw+min(nc,512);
+    $|  const int split=blockIdx.z;
+    $|  const int chunk=(total+3)>>2;
+    $|  const int k_begin=split*chunk;
+    $|  const int k_end=min(total,k_begin+chunk);
+    $|  const int n=max(0,k_end-k_begin);
+    $|  float* base=buf+(long long)((blockIdx.y*4+split)*32+h_local)*514;
+    $|  __shared__ int offsets[160];
+    $|  __shared__ union __align__(16) {
+    $|    B q_s[16][512];
+    $|    struct {
+    $|      B kv_s[16][520];
+    $|      float s_red[4][16][16];
+    $|      B p_s[16][16];
+    $|    } w;
+    $|    float mult[16][4];
+    $|  } smem;
+    $|  __shared__ float row_m[16], row_l[16], row_alpha[16];
+    $|  if(n==0){
+    $|    if(tid<16){base[tid*514+512]=-INFINITY;base[tid*514+513]=0.f;}
+    $|  }else{
+    $|    const B* qrow=q+(long long)blockIdx.y*32768+h0*512;
+    $|    for(int idx=tid;idx<16*64;idx+=128){
+    $|      int hh=idx>>6, c8=idx&63;
+    $|      reinterpret_cast<uint4*>(smem.q_s[hh])[c8]=__ldg(reinterpret_cast<const uint4*>(qrow+hh*512)+c8);
+    $|    }
+    $|    for(int i=tid;i<n;i+=128){
+    $|      int j=k_begin+i;
+    $|      int off=j<nw?((j+128*((pos-j)/128))&1023):(nc>512?sel[j-nw]:j-nw);
+    $|      offsets[i]=off;
+    $|    }
+    $|    __syncthreads();
+    $|    #pragma unroll
+    $|    for(int hh=warp;hh<16;hh+=4)rotate_pair(smem.q_s[hh],lane,pos,ratio>0);
+    $|    if(tid<16){row_m[tid]=-INFINITY;row_l[tid]=0.f;}
+    $|    __syncthreads();
+    $|    const int k_start=warp*128, o_col0=warp*128;
+    $|    const B* qa0=smem.q_s[gid];
+    $|    const B* qa1=smem.q_s[gid+8];
+    $|    uint4 fragments[8];
+    $|    #pragma unroll
+    $|    for(int i=0;i<8;i++){
+    $|      int c=k_start+i*16+2*tig;
+    $|      fragments[i]=make_uint4(*reinterpret_cast<const unsigned*>(qa0+c),
+    $|        *reinterpret_cast<const unsigned*>(qa1+c),*reinterpret_cast<const unsigned*>(qa0+c+8),
+    $|        *reinterpret_cast<const unsigned*>(qa1+c+8));
+    $|    }
+    $|    __syncthreads();
+    $|    float o[16][4]={};
+    $|    for(int jb=0;jb<n;jb+=16){
+    $|      int tile_n=min(16,n-jb);
+    $|      // Load 16 FP8 rows = 16*32 uint4 (8 KB vs 16 KB BF16) + per-row scale -> dequant to kv_s.
+    $|      for(int idx=tid;idx<16*32;idx+=128){
+    $|        int kk=idx>>5, c16=idx&31;
+    $|        int i=jb+kk;
+    $|        uint4 out0=make_uint4(0u,0u,0u,0u), out1=make_uint4(0u,0u,0u,0u);
+    $|        if(i<n){
+    $|          int j=k_begin+i;
+    $|          const unsigned char* src=(j<nw?window_fp8:pooled_fp8)+(long long)offsets[i]*528;
+    $|          float sc=__ldg(reinterpret_cast<const float*>(src+512));
+    $|          uint4 raw=__ldg(reinterpret_cast<const uint4*>(src)+c16);
+    $|          const unsigned char* bp=reinterpret_cast<const unsigned char*>(&raw);
+    $|          B* d0=reinterpret_cast<B*>(&out0);
+    $|          B* d1=reinterpret_cast<B*>(&out1);
+    $|          #pragma unroll
+    $|          for(int q=0;q<8;q++)d0[q]=B(e4m3_to_f32(bp[q])*sc);
+    $|          #pragma unroll
+    $|          for(int q=0;q<8;q++)d1[q]=B(e4m3_to_f32(bp[q+8])*sc);
+    $|        }
+    $|        reinterpret_cast<uint4*>(smem.w.kv_s[kk])[c16*2]=out0;
+    $|        reinterpret_cast<uint4*>(smem.w.kv_s[kk])[c16*2+1]=out1;
+    $|      }
+    $|      __syncthreads();
+    $|      float d00=0.f,d01=0.f,d02=0.f,d03=0.f;
+    $|      float d10=0.f,d11=0.f,d12=0.f,d13=0.f;
+    $|      #pragma unroll
+    $|      for(int kk=0;kk<128;kk+=16){
+    $|        int kc=k_start+kk;
+    $|        uint4 f=fragments[kk/16];
+    $|        unsigned b00,b01,b10,b11;
+    $|        unsigned addr=__cvta_generic_to_shared(&smem.w.kv_s[(lane&7)+(lane>>4)*8][kc+8*((lane>>3)&1)]);
+    $|        asm volatile("ldmatrix.sync.aligned.m8n8.x4.shared.b16 {%0,%1,%2,%3}, [%4];"
+    $|          :"=r"(b00),"=r"(b01),"=r"(b10),"=r"(b11):"r"(addr):"memory");
+    $|        asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};"
+    $|          :"+f"(d00),"+f"(d01),"+f"(d02),"+f"(d03):"r"(f.x),"r"(f.y),"r"(f.z),"r"(f.w),"r"(b00),"r"(b01));
+    $|        asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};"
+    $|          :"+f"(d10),"+f"(d11),"+f"(d12),"+f"(d13):"r"(f.x),"r"(f.y),"r"(f.z),"r"(f.w),"r"(b10),"r"(b11));
+    $|      }
+    $|      smem.w.s_red[warp][gid][2*tig]=d00;
+    $|      smem.w.s_red[warp][gid][2*tig+1]=d01;
+    $|      smem.w.s_red[warp][gid+8][2*tig]=d02;
+    $|      smem.w.s_red[warp][gid+8][2*tig+1]=d03;
+    $|      smem.w.s_red[warp][gid][8+2*tig]=d10;
+    $|      smem.w.s_red[warp][gid][8+2*tig+1]=d11;
+    $|      smem.w.s_red[warp][gid+8][8+2*tig]=d12;
+    $|      smem.w.s_red[warp][gid+8][8+2*tig+1]=d13;
+    $|      __syncthreads();
+    $|      int sh0=tid>>4, sj=tid&15;
+    $|      #pragma unroll
+    $|      for(int hp=0;hp<2;hp++){
+    $|        int sh=hp*8+sh0;
+    $|        float sc=-INFINITY;
+    $|        if(sj<tile_n){
+    $|          sc=(smem.w.s_red[0][sh][sj]+smem.w.s_red[1][sh][sj]+smem.w.s_red[2][sh][sj]+smem.w.s_red[3][sh][sj])*0.044194173824f;
+    $|        }
+    $|        float mx=sc;
+    $|        #pragma unroll
+    $|        for(int off=8;off;off>>=1)mx=fmaxf(mx,__shfl_xor_sync(0xffffffff,mx,off));
+    $|        float m_old=row_m[sh];
+    $|        float m_new=fmaxf(m_old,mx);
+    $|        float alpha=(m_old==-INFINITY)?0.f:expf(m_old-m_new);
+    $|        float pv=sj<tile_n?expf(sc-m_new):0.f;
+    $|        smem.w.p_s[sh][sj]=B(pv);
+    $|        float ls=pv;
+    $|        #pragma unroll
+    $|        for(int off=8;off;off>>=1)ls+=__shfl_xor_sync(0xffffffff,ls,off);
+    $|        if(!sj){
+    $|          row_m[sh]=m_new;
+    $|          row_l[sh]=row_l[sh]*alpha+ls;
+    $|          row_alpha[sh]=alpha;
+    $|        }
+    $|      }
+    $|      __syncthreads();
+    $|      float a_lo=row_alpha[gid], a_hi=row_alpha[gid+8];
+    $|      unsigned pa0=*reinterpret_cast<const unsigned*>(&smem.w.p_s[gid][2*tig]);
+    $|      unsigned pa1=*reinterpret_cast<const unsigned*>(&smem.w.p_s[gid+8][2*tig]);
+    $|      unsigned pa2=*reinterpret_cast<const unsigned*>(&smem.w.p_s[gid][2*tig+8]);
+    $|      unsigned pa3=*reinterpret_cast<const unsigned*>(&smem.w.p_s[gid+8][2*tig+8]);
+    $|      #pragma unroll
+    $|      for(int nt=0;nt<16;nt++){
+    $|        o[nt][0]*=a_lo; o[nt][1]*=a_lo; o[nt][2]*=a_hi; o[nt][3]*=a_hi;
+    $|        unsigned vb0,vb1;
+    $|        unsigned addr=__cvta_generic_to_shared(&smem.w.kv_s[lane&15][o_col0+nt*8]);
+    $|        asm volatile("ldmatrix.sync.aligned.m8n8.x2.trans.shared.b16 {%0,%1}, [%2];"
+    $|          :"=r"(vb0),"=r"(vb1):"r"(addr):"memory");
+    $|        asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};"
+    $|          :"+f"(o[nt][0]),"+f"(o[nt][1]),"+f"(o[nt][2]),"+f"(o[nt][3]):"r"(pa0),"r"(pa1),"r"(pa2),"r"(pa3),"r"(vb0),"r"(vb1));
+    $|      }
+    $|      __syncthreads();
+    $|    }
+    $|    #pragma unroll
+    $|    for(int nt=0;nt<16;nt++){
+    $|      int c0=o_col0+nt*8+2*tig;
+    $|      base[gid*514+c0]=o[nt][0];
+    $|      base[gid*514+c0+1]=o[nt][1];
+    $|      base[(gid+8)*514+c0]=o[nt][2];
+    $|      base[(gid+8)*514+c0+1]=o[nt][3];
+    $|    }
+    $|    if(tid<16){
+    $|      base[tid*514+512]=row_m[tid];
+    $|      base[tid*514+513]=row_l[tid];
+    $|    }
+    $|  }
+    $|  __threadfence();
+    $|  __syncthreads();
+    $|  __shared__ int last;
+    $|  if(tid==0)last=atomicInc(tickets+blockIdx.y*2+blockIdx.x,3)==3;
+    $|  __syncthreads();
+    $|  if(!last)return;
+    $|  __threadfence();
+    $|  if(tid<16){
+    $|    int h=h_local+tid;
+    $|    float m=sink[h0+tid];
+    $|    float ms[4],ls[4];
+    $|    #pragma unroll
+    $|    for(int s=0;s<4;s++){
+    $|      const volatile float* p=buf+(long long)((blockIdx.y*4+s)*32+h)*514;
+    $|      ms[s]=p[512]; ls[s]=p[513];
+    $|      m=fmaxf(m,ms[s]);
+    $|    }
+    $|    float sum=expf(sink[h0+tid]-m);
+    $|    #pragma unroll
+    $|    for(int s=0;s<4;s++){
+    $|      float f=(ls[s]>0.f)?expf(ms[s]-m):0.f;
+    $|      sum+=f*ls[s];
+    $|      smem.mult[tid][s]=f;
+    $|    }
+    $|    float inv=1.f/sum;
+    $|    #pragma unroll
+    $|    for(int s=0;s<4;s++)smem.mult[tid][s]*=inv;
+    $|  }
+    $|  __syncthreads();
+    $|  B* y=out+(long long)blockIdx.y*32768+h0*512;
+    $|  #pragma unroll
+    $|  for(int a=0;a<16;a++){
+    $|    int h=h_local+a;
+    $|    float z0=0.f,z1=0.f,z2=0.f,z3=0.f;
+    $|    #pragma unroll
+    $|    for(int s=0;s<4;s++){
+    $|      float w=smem.mult[a][s];
+    $|      if(w>0.f){
+    $|        const volatile float* p=buf+(long long)((blockIdx.y*4+s)*32+h)*514;
+    $|        z0=fmaf(w,p[tid],z0);
+    $|        z1=fmaf(w,p[tid+128],z1);
+    $|        z2=fmaf(w,p[tid+256],z2);
+    $|        z3=fmaf(w,p[tid+384],z3);
+    $|      }
+    $|    }
+    $|    y[a*512+tid]=B(z0);
+    $|    y[a*512+tid+128]=B(z1);
+    $|    y[a*512+tid+256]=B(z2);
+    $|    y[a*512+tid+384]=B(z3);
+    $|  }
+    $|  __syncthreads();
+    $|  #pragma unroll
+    $|  for(int hh=warp;hh<16;hh+=4)rotate_pair(y+hh*512,lane,-pos,ratio>0);
+    $|}
   code
 }

@@ -50,6 +50,20 @@ fn GPU::init_lanes(g : GPU, width : Int32, paged~ : Bool) -> Unit raise {
         view[k] = region(a, 0L, n)
         side.push(a)
       }
+      if g.dec.fp8_kv {
+        for i in 0..<40 {
+          let k = "window_fp8_\{i}"
+          let n = g.buffers[k].byte_count()
+          let a = g.allocate(n)
+          view[k] = region(a, 0L, n)
+        }
+        for l in [2, 8, 14, 20] {
+          let rows = if l == 20 { size } else { size / 2 }
+          let n = (rows * 528).to_int64()
+          let a = g.allocate(n)
+          view["cache_fp8_\{l}"] = region(a, 0L, n)
+        }
+      }
       sides.push(side)
       let planes = []
       g.batch.compact.push(planes)

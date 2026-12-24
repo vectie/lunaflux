@@ -73,6 +73,16 @@ fn GPU::verify_descriptor(g : GPU, payload : Bytes) -> Bytes raise {
 }
 
 ///|
+/// Return Rank 1 from its RoCE fast-path loop back to TCP command dispatch
+/// whenever Rank 0 needs to send a non-draft command (prefill, control, copy).
+fn GPU::exit_roce_wait(g : GPU) -> Unit raise {
+  if g.roce_wait {
+    g.roce_wait = false
+    ignore(g.verify_descriptor(Bytes::make(12, b'\x00')))
+  }
+}
+
+///|
 fn verify_followup(
   msg : Bytes,
   lane : Int32,

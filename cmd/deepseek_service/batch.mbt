@@ -190,6 +190,7 @@ async fn packed_step(
   }
   try {
     let begin = @env.now()
+    g.exit_roce_wait()
     c.write(msg.to_bytes())
     g.batch.second = second
     g.batch.offset = offset

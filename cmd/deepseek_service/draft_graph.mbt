@@ -97,29 +97,53 @@ fn GPU::dspark_plan(g : GPU) -> @device.OrderedKernelExecutor raise {
       )
       "hx"
     }
-    g.rows = 15
-    g.run(
-      "mat_moe_hb8",
-      40,
-      [g.shard, f, "u_eid", "u_count", "u_slots", down_hx, "partial", "link"],
-      slots=1,
-    )
-    g.rows = 4
-    g.run(
-      "mat_shared_5_hb8",
-      40,
-      [g.shard, f, down_hx, "split", "link"],
-      slots=1,
-    )
-    g.rows = 5
-    g.run("combine_tp_shared", 40, [
-      g.shard,
-      f,
-      "split",
-      "partial",
-      "prob",
-      "oa_sum",
-    ])
+    if g.dec.fused_down_epilogue {
+      g.emit(
+        "down_fused_hb8_draft",
+        40,
+        [
+          g.shard,
+          f,
+          "u_eid",
+          "u_count",
+          "u_slots",
+          down_hx,
+          "partial",
+          "split",
+          "prob",
+          "down_ticket",
+          "oa_sum",
+        ],
+        19,
+        1,
+        false,
+      )
+      g.rows = 5
+    } else {
+      g.rows = 15
+      g.run(
+        "mat_moe_hb8",
+        40,
+        [g.shard, f, "u_eid", "u_count", "u_slots", down_hx, "partial", "link"],
+        slots=1,
+      )
+      g.rows = 4
+      g.run(
+        "mat_shared_5_hb8",
+        40,
+        [g.shard, f, down_hx, "split", "link"],
+        slots=1,
+      )
+      g.rows = 5
+      g.run("combine_tp_shared", 40, [
+        g.shard,
+        f,
+        "split",
+        "partial",
+        "prob",
+        "oa_sum",
+      ])
+    }
     g.exchange_scatter("oa_sum", None)
   }
   guard g.deferred_mix is None else { fail("unjoined draft coefficients") }

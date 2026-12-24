@@ -138,6 +138,7 @@ async fn GPU::control(
     }
   }
   try {
+    g.exit_roce_wait()
     c.write(msg.to_bytes())
     g.apply_control(op, id, rows)
     if op == SEAL || op == BRANCH {

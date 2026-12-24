@@ -48,6 +48,9 @@ fn GPU::compress(g : GPU, l : Int32, src : Int32, a : String) -> Unit raise {
       ])
     }
     g.run("save_kv", 2, ["token", "pooled", c + "norm.weight", cache])
+    if g.dec.fp8_kv {
+      g.run("save_kv_fp8_row", 2, ["token", cache, "cache_fp8_\{src}"])
+    }
     // Populate the key index even while every row fits in the shortlist.
     if g.tp >= 0 && g.rows >= KEEP {
       g.run(
@@ -109,6 +112,9 @@ fn GPU::attention(
     a + "kv_norm.weight",
     window_arg,
   ])
+  if !wide && g.dec.fp8_kv {
+    g.run("save_kv_fp8_row", 1, ["token", win, "window_fp8_\{slot}"])
+  }
   let src = if l >= 20 {
     20
   } else if l >= 14 {
@@ -247,22 +253,41 @@ fn GPU::attention(
     !tc_attn &&
     g.rows <= 6 &&
     g.dec.tc_decode_attn {
-    g.run(
-      "attend_tc16_fused",
-      2,
-      [
-        "token",
-        "q",
-        window_arg,
-        cache,
-        a + "attn_sink",
-        "sel",
-        "kv_split_buf",
-        "attn_ticket",
-        "attention",
-      ],
-      slots=4,
-    )
+    if g.dec.fp8_kv {
+      g.run(
+        "attend_tc16_fused_fp8",
+        2,
+        [
+          "token",
+          "q",
+          "window_fp8_\{slot}",
+          "cache_fp8_\{src}",
+          a + "attn_sink",
+          "sel",
+          "kv_split_buf",
+          "attn_ticket",
+          "attention",
+        ],
+        slots=4,
+      )
+    } else {
+      g.run(
+        "attend_tc16_fused",
+        2,
+        [
+          "token",
+          "q",
+          window_arg,
+          cache,
+          a + "attn_sink",
+          "sel",
+          "kv_split_buf",
+          "attn_ticket",
+          "attention",
+        ],
+        slots=4,
+      )
+    }
   } else {
     g.run(
       if tc_attn && g.pf.resident_attention && g.batch.second < 0 {
@@ -292,6 +317,16 @@ fn GPU::attention(
   }
   if wide {
     g.emit("window_end", 1, ["token", "linear_kv", win], 1024, 1, false)
+    if g.dec.fp8_kv {
+      g.emit(
+        "window_end_fp8",
+        1,
+        ["token", win, "window_fp8_\{slot}"],
+        1024,
+        1,
+        false,
+      )
+    }
   }
   g.project(a + "wo_a", "attention", "oa", 4096, 1024, slots=8)
   g.project(a + "wo_b", "oa", "out", 8192, 5120)

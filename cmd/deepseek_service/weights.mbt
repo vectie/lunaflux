@@ -31,6 +31,7 @@ priv struct GPU {
   mut shard : String
   mut layer_id : Int32
   mut deferred_mix : String?
+  mut roce_wait : Bool
   buffers : Map[String, @device.Allocation]
   bits : Map[String, Int32]
 }
@@ -168,7 +169,8 @@ fn GPU::emit(
     } else if symbol.has_prefix("gate_split4_") ||
       symbol.has_prefix("down_fused_hb") ||
       symbol == "pack_qb_lanes" ||
-      symbol == "attend_tc16_fused" {
+      symbol == "attend_tc16_fused" ||
+      symbol == "attend_tc16_fused_fp8" {
       128
     } else if symbol == "tp_publish_bf16" ||
       symbol == "tp_publish_f32" ||
@@ -385,6 +387,9 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
   }
   for i in 0..<(if g.tp >= 0 { 40 } else { 20 }) {
     g.buffer("window\{i}", RING_BYTES)
+    if g.dec.fp8_kv {
+      g.buffer("window_fp8_\{i}", 1024 * 528)
+    }
   }
   for
     i in (if g.tp >= 0 {
@@ -396,6 +401,9 @@ fn GPU::init_scratch(g : GPU, rank : Int32) -> Unit raise {
     }) {
     let rows = if i != 20 { CAPACITY / 2 } else { CAPACITY }
     g.buffer("cache\{i}", rows * 1024)
+    if g.dec.fp8_kv {
+      g.buffer("cache_fp8_\{i}", rows * 528)
+    }
     g.buffer("keys\{i}", rows * 256)
     g.buffer("carry\{i}", CARRY_BYTES)
   }

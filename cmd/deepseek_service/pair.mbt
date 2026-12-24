@@ -50,7 +50,7 @@ async fn open_peer(
   width.write_int_le(if g.pf.fp8 { 1 } else { 0 })
   width.write_int_le(g.pf.pack_code())
   width.write_int_le(if g.pf.replay { 1 } else { 0 })
-  width.write_int_le(1) // one RoCE verification descriptor per neural draft
+  width.write_int_le(2) // RoCE verification + RoCE fast-path next-draft
   c.write(width.to_bytes())
   guard le(c.read_exactly(4), 0) == g.lanes.length() else {
     fail("TP lane mismatch")
@@ -212,20 +212,41 @@ async fn tp_worker(g : GPU, t : Tables, c : @socket.Tcp) -> Unit {
     g.lane = read_lane(raw_n, g.lanes.length())
     let history = histories[g.lane]
     if (raw_n & 0x20000) != 0 {
-      let seed = le(c.read_exactly(4), 0)
-      let q = g.dspark_submit(seed, pos)
-      if pos <= history.length() {
-        rewind(history, pos)
-        history.push(seed)
-        ignore(t.prefetch(history))
-        ignore(history.pop())
+      let mut d_pos = pos
+      let mut d_seed = le(c.read_exactly(4), 0)
+      while true {
+        let hist = histories[g.lane]
+        let q = g.dspark_submit(d_seed, d_pos)
+        if d_pos <= hist.length() {
+          rewind(hist, d_pos)
+          hist.push(d_seed)
+          ignore(t.prefetch(hist))
+          ignore(hist.pop())
+        }
+        finish(q)
+        // Consume the paired verification before accepting the next RoCE command.
+        let ids = verify_followup(
+          g.verify_descriptor(b""),
+          g.lane,
+          d_pos,
+          d_seed,
+        )
+        rewind(hist, d_pos)
+        stage_local(g, t, hist, ids, true, b"")
+        // Fast-path: wait on RoCE for either another neural draft (~10 us)
+        // or a zero sentinel to yield back to TCP for prefill/control/copy.
+        let next = g.verify_descriptor(b"")
+        let next_word = le(next, 4)
+        if next_word == 0 {
+          break
+        }
+        guard (next_word & 0x20000) != 0 else {
+          fail("unexpected RoCE fast-path command")
+        }
+        g.lane = read_lane(next_word, g.lanes.length())
+        d_pos = le(next, 0)
+        d_seed = le(next, 8)
       }
-      finish(q)
-      // Consume the paired verification before returning to the socket.
-      // After this the very next command may belong to any lane.
-      let ids = verify_followup(g.verify_descriptor(b""), g.lane, pos, seed)
-      rewind(history, pos)
-      stage_local(g, t, history, ids, true, b"")
       continue
     }
     let head = (raw_n & 0x10000) != 0
@@ -353,6 +374,7 @@ async fn verify_rows(
       }
       ignore(g.verify_descriptor(msg.to_bytes()))
     } else {
+      g.exit_roce_wait()
       c.write(msg.to_bytes())
     }
     if visual.length() != 0 {
@@ -367,6 +389,9 @@ async fn verify_rows(
       c.write(extra.to_bytes())
     }
     stage_local(g, t, history, ids, head, visual, depth~, ahead~, spill~)
+    if after_draft {
+      g.roce_wait = true
+    }
   } catch {
     e => {
       println("TP rank step failed: \{e}")
@@ -433,7 +458,12 @@ async fn dspark_draft(
   let prof = g.dec.profile
   let t0 = if prof { @env.now() } else { 0UL }
   try {
-    c.write(msg.to_bytes())
+    if g.roce_wait {
+      g.roce_wait = false
+      ignore(g.verify_descriptor(msg.to_bytes()))
+    } else {
+      c.write(msg.to_bytes())
+    }
     let q = g.dspark_submit(seed, pos)
     ignore(t.prefetch(history))
     finish(q)

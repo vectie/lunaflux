@@ -33,6 +33,7 @@ async fn GPU::verify_chain(g : GPU, id : Int32) -> Bool {
     msg.write_int_le(rows)
     msg.write_int_le(parent)
     msg.write_bytesview(digest)
+    g.exit_roce_wait()
     c.write(msg.to_bytes())
     let valid = g.validate_local(target, parent, rows, digest)
     let peer = c.read_exactly(2) == b"OK"

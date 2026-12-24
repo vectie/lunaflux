@@ -134,6 +134,7 @@ async fn main {
         shard: "",
         layer_id: 0,
         deferred_mix: None,
+        roce_wait: false,
         regions: Map([]),
         functions: Map([]),
       }

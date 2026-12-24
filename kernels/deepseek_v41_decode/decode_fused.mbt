@@ -329,13 +329,32 @@ fn decode_fused() -> String {
     $|  __syncthreads();
     $|  if(e>=0)members[base[e]*8+ordinal]=tid;
     $|}
-    $|// Fused FP32 decode TP add + HC scatter (eliminates 43 launches/step + oa_sum reload, 100% FP32 exact).
+    $|// Fused FP32 decode TP add + vectorized 2-col HC scatter (grid_x=10, block_x=256, 100% FP32 exact).
     $|OP tp_sum_dec_scatter(const uint4* const* received,const float* local,B* x,const float* mix){
-    $|  int row=blockIdx.y, i=blockIdx.x*256+threadIdx.x;
-    $|  if(i>=H)return;
-    $|  const float* peer=reinterpret_cast<const float*>(*received)+(long long)row*H;
-    $|  float yi=local[(long long)row*H+i]+peer[i];
-    $|  scatter_column(x,mix,i,yi);
+    $|  int row=blockIdx.y, i2=blockIdx.x*256+threadIdx.x;
+    $|  if(i2>=H/2)return;
+    $|  int i=i2*2;
+    $|  const float2* peer2=reinterpret_cast<const float2*>(reinterpret_cast<const float*>(*received)+(long long)row*H);
+    $|  const float2* loc2=reinterpret_cast<const float2*>(local+(long long)row*H);
+    $|  float2 lv=__ldg(loc2+i2), pv=__ldg(peer2+i2);
+    $|  float y0=lv.x+pv.x, y1=lv.y+pv.y;
+    $|  B* xr=x+(long long)row*4*H;
+    $|  const float* p=mix+row*25;
+    $|  float a0[4], a1[4];
+    $|  #pragma unroll
+    $|  for(int j=0;j<4;j++){
+    $|    unsigned u=__ldg(reinterpret_cast<const unsigned*>(xr+j*H+i));
+    $|    a0[j]=__uint_as_float(u<<16);
+    $|    a1[j]=__uint_as_float(u&0xffff0000u);
+    $|  }
+    $|  #pragma unroll
+    $|  for(int j=0;j<4;j++){
+    $|    float t0=p[4+j]*y0, t1=p[4+j]*y1;
+    $|    #pragma unroll
+    $|    for(int k=0;k<4;k++){t0+=p[8+4*k+j]*a0[k];t1+=p[8+4*k+j]*a1[k];}
+    $|    __nv_bfloat162 out2=make_bfloat162(B(t0),B(t1));
+    $|    *reinterpret_cast<unsigned*>(xr+j*H+i)=*reinterpret_cast<const unsigned*>(&out2);
+    $|  }
     $|}
     $|// Fused FP32 decode TP add + WHT + sv scale + HC scatter for wo_b (eliminates 43 launches/step).
     $|OP tp_sum_dec_finish_scatter(
