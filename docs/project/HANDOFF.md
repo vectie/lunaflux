@@ -1,5 +1,21 @@
 # LunaFlux Engineering Handoff
 
+## 2026-12-24 · opt33 event-loop yield restored
+
+[Staggered requests, timing windows and idle checks](../DEEPSEEK_1214_OPT33_YIELD_20261224.md).
+
+With f9c47ed05, the four-token stream entered lane 2 while the first
+request continued on lane 1. Its first content arrived after 384 ms
+instead of 781 ms. The first request took 329 ms longer and both
+requests finished 91 ms later overall. Keep the between-step yield for
+interactivity. Admission should not depend on a second decoder already
+being active.
+
+The opt33 generated CUDA and device module were identical. Short and 8K
+decode reached 109.49 and 104.28 tokens/s. Keep opt32 as the single-stream
+reference. Capacity remained readable when the test peer was stopped.
+Both health paths correctly reported 503.
+
 ## 2026-12-24 · opt33 compact-lane admission
 
 [Paired timings, compiled instructions and staggered requests](../DEEPSEEK_1214_OPT33_20261224.md).
