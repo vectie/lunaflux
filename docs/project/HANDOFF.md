@@ -10,6 +10,22 @@ Silicon, verify the GGUF ID and audio modality after login before
 admission; model processes and the listener may start in either order.
 Do not promote a loopback fixture to physical CUDA acceptance.
 
+Validation of 5f694c81f on .191: native check with warnings denied;
+5,775/5,775 baseline and 5,779/5,779 after the addition. Optional MiniCPM
+asset cases printed SKIP. A separate loopback run used the session_chat
+fixture with real authentication, buffering and SSE and a test generator.
+The M4 installation ran actual ASR, translation, image and text inference
+through the local service. OCI packaging passed. Full release qualification
+was not run to completion. Existing service, online, request, authority
+and CUDA ABI static gates still fail on both source archives.
+
+On this host, set CPATH for the extracted libibverbs-dev include directory
+for NCCL (including separate release builds). Use a PCRE2-enabled ripgrep
+and stable path ordering to compare static diagnostics: xargs splits the
+CUDA vocabulary scan into batches. Keep alternate target directories under
+_build or outside the module: generated format copies containing moon.pkg
+were otherwise discovered as additional test packages.
+
 ## 2026-12-25 · opt45 selected after HB6-only Down test
 
 [Paired results and reproducible patch](../DEEPSEEK_1214_HB6_DOWN_20261225.md).
