@@ -35,6 +35,10 @@ the Python runtime and compatibility debt of existing inference systems.
 
 **LunaNexa manages the fleet. LunaFlux executes inference.**
 
+[Unified local inference](docs/LOCAL_INFERENCE.md) is an optional, separate
+MoonBit command for applications sharing Apple Silicon Metal workers or
+standalone CUDA endpoints. It does not replace the managed runtime.
+
 The [numerical-program integration for DeepSeek and GLM](docs/NUMERICAL_MODEL_INTEGRATION_2026-10-12.md)
 covers their prediction heads. The subsequent
 [decoder migration](docs/DECODER_NUMERICAL_MIGRATION_2026-10-12.md) extends typed
