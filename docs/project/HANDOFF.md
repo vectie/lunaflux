@@ -1,5 +1,15 @@
 # LunaFlux Engineering Handoff
 
+## Local inference · 2026-12-29
+
+[Standalone adapter](../LOCAL_INFERENCE.md) is opt-in, outside managed
+serving. Session-chat workers have no ready endpoint: a TCP connection
+is not model readiness. Use fixed Content-Length for that HTTP parser.
+Multipart rewriting must not decode the recording as UTF-8. On Apple
+Silicon, verify the GGUF ID and audio modality after login before
+admission; model processes and the listener may start in either order.
+Do not promote a loopback fixture to physical CUDA acceptance.
+
 ## 2026-12-25 · opt45 selected after HB6-only Down test
 
 [Paired results and reproducible patch](../DEEPSEEK_1214_HB6_DOWN_20261225.md).
